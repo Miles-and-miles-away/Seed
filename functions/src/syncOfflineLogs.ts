@@ -257,7 +257,10 @@ function summaryFor(
   }
   if (goalCount > MAX_SUMMARY_GOALS || totalPoints > MAX_SUMMARY_POINTS ||
       totalCo2Grams > MAX_SUMMARY_CO2) {
-    invalid(`Summary of ${day} is over its limit.`);
+    const message = `Summary of ${day} is over its limit.`;
+    throw new HttpsError('invalid-argument', message, {
+      rejected: logs.map((l) => ({ id: l.id, reason: 'summary-limit' })),
+    });
   }
   return {
     date: day,
@@ -288,44 +291,57 @@ export async function handleSyncOfflineLogs(
   if (!isVerifiedUser(auth.token)) {
     throw new HttpsError('permission-denied', 'Email is not verified.');
   }
-  const data = decodeTimestamps(rawData);
-  if (!isMap(data)) invalid('Bad request.');
-  const { baseCount, user, customActions } = data;
-  const logs = data.logs;
-  if (!isInt(baseCount, 0, 10000000)) invalid('Bad baseCount.');
-  if (!isMap(user)) invalid('Bad user.');
-  if (!Array.isArray(logs) || logs.length < 1 ||
-      logs.length > MAX_LOGS_PER_CALL) {
+  if (!isMap(rawData)) invalid('Bad request.');
+  const rawLogs = rawData.logs;
+  if (!Array.isArray(rawLogs) || rawLogs.length < 1 ||
+      rawLogs.length > MAX_LOGS_PER_CALL) {
     invalid('Bad logs.');
   }
+  const data = decodeTimestamps({ ...rawData, logs: [] }) as Data;
+  const { baseCount, user, customActions } = data;
+  if (!isInt(baseCount, 0, 10000000)) invalid('Bad baseCount.');
+  if (!isMap(user)) invalid('Bad user.');
   if (customActions !== undefined && !isList(customActions, MAX_LOGS_PER_CALL)) {
     invalid('Bad customActions.');
   }
-  const ids = new Set<string>();
-  for (const log of logs) {
-    if (!isMap(log) || typeof log.id !== 'string' || !ID_PATTERN.test(log.id)) {
-      invalid('Bad log id.');
+  // A failure one log causes names that log, so the client drops only it.
+  const rejectedEarly: { id: string; reason: string }[] = [];
+  const entries: Data[] = [];
+  const seen = new Set<string>();
+  for (const raw of rawLogs) {
+    const id = isMap(raw) ? raw.id : undefined;
+    if (typeof id !== 'string') invalid('Bad log id.');
+    if (!ID_PATTERN.test(id)) {
+      rejectedEarly.push({ id, reason: 'id' });
+    } else if (seen.has(id)) {
+      rejectedEarly.push({ id, reason: 'duplicate' });
+    } else {
+      seen.add(id);
+      try {
+        entries.push(decodeTimestamps(raw) as Data);
+      } catch (err) {
+        if (!(err instanceof HttpsError)) throw err;
+        rejectedEarly.push({ id, reason: 'timestamp' });
+      }
     }
-    ids.add(log.id);
   }
-  if (ids.size !== logs.length) invalid('Duplicate log id.');
+  // A bad template is dropped; a log that needs it fails as a mismatch.
   const templates = new Map<string, Data>();
   for (const t of (customActions) ?? []) {
     if (!isMap(t) || typeof t.id !== 'string' || !ID_PATTERN.test(t.id)) {
-      invalid('Bad custom action id.');
+      continue;
     }
     const { id, ...rest } = t;
     templates.set(id, rest);
   }
-  const entries = logs as Data[];
   // Everything that needs no read is checked before the transaction.
   const malformed = entries
     .map((log) => ({ id: log.id as string, reason: logShapeError(log, nowMs) }))
     .filter((r): r is { id: string; reason: string } =>
       r.reason !== null && r.reason !== 'expired');
-  if (malformed.length > 0) {
+  if (rejectedEarly.length + malformed.length > 0) {
     throw new HttpsError('invalid-argument', 'Logs rejected.', {
-      rejected: malformed,
+      rejected: [...rejectedEarly, ...malformed],
     });
   }
   for (const [key, value] of Object.entries(user)) {

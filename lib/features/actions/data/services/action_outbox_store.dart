@@ -105,6 +105,8 @@ class OutboxContents {
     this.pending = const [],
     this.rejected = const [],
     this.rejectedSeen = 0,
+    this.sent = const {},
+    this.sentTarget = 0,
   });
 
   final List<OutboxEntry> pending;
@@ -113,19 +115,30 @@ class OutboxContents {
   /// How many of [rejected] the user has already dismissed.
   final int rejectedSeen;
 
+  /// The last batch sent whose outcome is not known yet, and the server
+  /// action count that shows it has landed.
+  final Set<String> sent;
+  final int sentTarget;
+
   OutboxContents copyWith({
     List<OutboxEntry>? pending,
     List<OutboxEntry>? rejected,
     int? rejectedSeen,
+    Set<String>? sent,
+    int? sentTarget,
   }) => OutboxContents(
     pending: pending ?? this.pending,
     rejected: rejected ?? this.rejected,
     rejectedSeen: rejectedSeen ?? this.rejectedSeen,
+    sent: sent ?? this.sent,
+    sentTarget: sentTarget ?? this.sentTarget,
   );
 }
 
 /// Persists one user's [OutboxContents] on this device.
 abstract interface class OutboxStore {
+  /// Throws when the file exists but cannot be read now, so the caller
+  /// never saves over entries it did not load.
   Future<OutboxContents> load();
 
   /// Throws when the write fails, so a log is never silently lost.
@@ -155,21 +168,44 @@ class FileOutboxStore implements OutboxStore {
   @override
   Future<OutboxContents> load() async {
     final file = await _file(_name);
+    final List<int> bytes;
     try {
-      return _decode(await file.readAsString());
+      bytes = await file.readAsBytes();
     } on PathNotFoundException {
       return const OutboxContents();
-    } on Object catch (e, stackTrace) {
-      // Kept for recovery by hand; the app continues with an empty outbox.
-      final kept = '$_name.corrupt-${DateTime.now().millisecondsSinceEpoch}';
-      appLogger.error(
-        'Outbox file unreadable, kept as $kept',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      await file.rename((await _file(kept)).path);
+    }
+    final Object? json;
+    try {
+      json = jsonDecode(utf8.decode(bytes));
+    } on FormatException catch (e, stackTrace) {
+      await _quarantine(file, e, stackTrace);
       return const OutboxContents();
     }
+    if (json is! Map<String, dynamic>) {
+      await _quarantine(file, json, StackTrace.current);
+      return const OutboxContents();
+    }
+    var skipped = false;
+    final contents = _decode(json, () => skipped = true);
+    if (skipped) {
+      await file.copy((await _file(_keptName())).path);
+      await save(contents);
+    }
+    return contents;
+  }
+
+  String _keptName() =>
+      '$_name.corrupt-${DateTime.now().millisecondsSinceEpoch}';
+
+  /// Keeps an unparseable file for recovery by hand.
+  Future<void> _quarantine(File file, Object? error, StackTrace stack) async {
+    final kept = _keptName();
+    appLogger.error(
+      'Outbox file unreadable, kept as $kept',
+      error: error,
+      stackTrace: stack,
+    );
+    await file.rename((await _file(kept)).path);
   }
 
   @override
@@ -200,20 +236,45 @@ String _encode(OutboxContents contents) => jsonEncode({
   'pending': [for (final e in contents.pending) e.toJson()],
   'rejected': [for (final e in contents.rejected) e.toJson()],
   'rejectedSeen': contents.rejectedSeen,
+  if (contents.sent.isNotEmpty) 'sent': contents.sent.toList(),
+  if (contents.sent.isNotEmpty) 'sentTarget': contents.sentTarget,
 });
 
-OutboxContents _decode(String text) {
-  final json = jsonDecode(text) as Map<String, dynamic>;
+OutboxContents _decode(Map<String, dynamic> json, void Function() onSkip) {
   if (json['v'] != _formatVersion) {
     throw FormatException('Unknown outbox format ${json['v']}');
   }
   List<OutboxEntry> entries(String key) => [
-    for (final e in json[key] as List)
-      OutboxEntry.fromJson(Map<String, dynamic>.from(e as Map)),
+    if (json[key] case final List<dynamic> list)
+      for (final e in list) ?_decodeEntry(e, onSkip),
   ];
+  final rejected = entries('rejected');
+  final seen = switch (json['rejectedSeen']) {
+    final int n => n,
+    _ => 0,
+  };
   return OutboxContents(
     pending: entries('pending'),
-    rejected: entries('rejected'),
-    rejectedSeen: json['rejectedSeen'] as int? ?? 0,
+    rejected: rejected,
+    rejectedSeen: seen.clamp(0, rejected.length),
+    sent: {
+      if (json['sent'] case final List<dynamic> ids)
+        for (final id in ids)
+          if (id is String) id,
+    },
+    sentTarget: switch (json['sentTarget']) {
+      final int n => n,
+      _ => 0,
+    },
   );
+}
+
+OutboxEntry? _decodeEntry(Object? json, void Function() onSkip) {
+  try {
+    return OutboxEntry.fromJson(Map<String, dynamic>.from(json! as Map));
+  } on Object catch (e) {
+    appLogger.warning('Outbox: skipped an unreadable entry: $e');
+    onSkip();
+    return null;
+  }
 }

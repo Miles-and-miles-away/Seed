@@ -742,9 +742,10 @@ through a temporary file and a rename).
   document. Points, level, streak, mascot progress, the daily
   challenge, today's summary and today's logs change at once.
 - The file stays at sign-out and is deleted at account deletion.
-- A file that the app cannot read is renamed to `.corrupt-<ms>` and
-  the app continues with an empty outbox. The banner does not count
-  those logs.
+- A file that is not a JSON object is renamed to `.corrupt-<ms>` and
+  the app continues with an empty outbox. An entry that the app cannot
+  read is skipped: the app copies the file to `.corrupt-<ms>` and saves
+  the other entries. The sync button does not count the lost logs.
 
 **The sync.** The client sends the waiting logs, oldest first, in
 batches of `AppConstants.maxOfflineLogsPerSync`, to the
@@ -773,22 +774,22 @@ while logs wait. One sync runs at a time.
   - `stale-base`: the server count moved, so the client scores again
     from a fresh server read, at most three times per sync.
   - `rejected`: the client moves those logs to the rejected list,
-    which the Home banner reports.
+    which a Home snackbar reports once.
 - A banked saving made offline carries its template in the request,
   under the stable content-hash id that `CustomActionRepository` uses.
 - An offline error, `resource-exhausted`, `unavailable`,
   `deadline-exceeded` or `aborted` stops the sync with no state
   change. The next trigger tries again.
 - Any other error sets the failed state. The client then waits 30 s,
-  and doubles the wait after each failure, up to 1 h. While the state
-  is failed and the device is online, a new log uses the live
-  transaction and does not go to the outbox.
+  and doubles the wait after each failure, up to 1 h. App resume, a
+  new log and a tap on the Home sync button retry at once. A new log
+  goes to the outbox while older logs wait, also when online.
 
 **The 30-day limit.** A log older than
 `AppConstants.maxOfflineLogAgeDays` (30) is not sent. The client moves
 it to the rejected list with the reason `expired`, and the function
 refuses it as well. The two values must stay equal to the constants
-in `syncOfflineLogs.ts`. The Home banner warns 3 days before the limit.
+in `syncOfflineLogs.ts`. The Home sync button tooltip warns 3 days before the limit.
 
 **`lastActionDay`.** The user document stores the local day key of the
 last log (`YYYY-MM-DD`). The streak uses the later of this day and

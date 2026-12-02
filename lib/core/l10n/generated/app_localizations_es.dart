@@ -3264,7 +3264,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Guardada en este dispositivo. Se sincronizará cuando vuelvas a tener conexión.';
 
   @override
-  String offlineBannerRejected(int count) {
+  String offlineSyncRejected(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -3276,7 +3276,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String offlineBannerExpiry(int days, int count) {
+  String offlineSyncExpiry(int days, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
@@ -3293,7 +3293,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String offlineBannerSyncing(int count) {
+  String offlineSyncSyncing(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -3304,7 +3304,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String offlineBannerFailed(int count) {
+  String offlineSyncFailed(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -3317,7 +3317,14 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String offlineBannerWaiting(int count) {
+  String get offlineSyncRetry =>
+      'No se ha podido sincronizar. Toca para reintentar.';
+
+  @override
+  String get offlineSyncDone => 'Se han sincronizado todas las acciones.';
+
+  @override
+  String offlineSyncWaiting(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,

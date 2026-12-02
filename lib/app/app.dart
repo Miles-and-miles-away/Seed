@@ -92,7 +92,7 @@ class _SeedAppState extends ConsumerState<SeedApp> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      unawaited(ref.read(actionOutboxProvider.notifier).drain());
+      unawaited(ref.read(actionOutboxProvider.notifier).drain(retryNow: true));
     }
   }
 

@@ -598,6 +598,12 @@ describe('users/{userId} update: lastActionUtcOffsetMinutes', () => {
     await assertSucceeds(scoringWrite({lastActionDay: dayKey(0)}));
   });
 
+  test('an old client scoring write without lastActionDay keeps it',
+    async () => {
+      await seedLogged({lastActionDay: dayKey(1)});
+      await assertSucceeds(scoringWrite({}));
+    });
+
   test('rejects a lastActionDay change outside the scoring write',
     async () => {
       await seedLogged({lastActionDay: '2026-06-10'});

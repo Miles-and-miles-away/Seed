@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -88,6 +89,39 @@ void main() {
     final names = dir.listSync().map((f) => f.uri.pathSegments.last);
     expect(names.single, startsWith('action_outbox_u1.json.corrupt-'));
   });
+
+  test('a bad entry is skipped and the good ones are kept', () async {
+    await store().save(OutboxContents(pending: [_entry('a'), _entry('b')]));
+    final file = File('${dir.path}/action_outbox_u1.json');
+    final json = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+    (json['pending'] as List)[0] = {'logId': 1};
+    file.writeAsStringSync(jsonEncode(json));
+
+    await store().load();
+    final loaded = await store().load();
+
+    expect([for (final e in loaded.pending) e.logId], ['b']);
+    final names = dir.listSync().map((f) => f.uri.pathSegments.last);
+    expect(names, hasLength(2));
+    expect(
+      names.firstWhere((n) => n.contains('corrupt')),
+      startsWith('action_outbox_u1.json.corrupt-'),
+    );
+  });
+
+  test(
+    'a read error or an unknown version throws and keeps the file',
+    () async {
+      final path = '${dir.path}/action_outbox_u1.json';
+      Directory(path).createSync();
+      await expectLater(store().load(), throwsA(isA<FileSystemException>()));
+      Directory(path).deleteSync();
+
+      File(path).writeAsStringSync('{"v": 99, "pending": []}');
+      await expectLater(store().load(), throwsFormatException);
+      expect(dir.listSync().single.path, path);
+    },
+  );
 
   test('delete removes the file', () async {
     final s = store();

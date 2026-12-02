@@ -38,6 +38,15 @@ const _transientCodes = {
   'aborted',
 };
 
+// Function errors that can arrive after the server committed the batch.
+const _unknownOutcomeCodes = {
+  'deadline-exceeded',
+  'unavailable',
+  'internal',
+  'unknown',
+  'cancelled',
+};
+
 /// Opens the outbox file of one user.
 final outboxStoreProvider = Provider<OutboxStore Function(String userId)>(
   (_) => FileOutboxStore.new,
@@ -58,25 +67,23 @@ final syncOfflineLogsCallProvider =
 class OutboxState {
   OutboxState({
     this.contents = const OutboxContents(),
-    this.inFlight = const {},
-    this.inFlightTarget = 0,
     this.landed = false,
     this.syncing = false,
     this.failed = false,
   });
 
   final OutboxContents contents;
-
-  /// The batch the function is writing, and the server action count
-  /// that shows it has landed.
-  final Set<String> inFlight;
-  final int inFlightTarget;
   final bool landed;
   final bool syncing;
 
-  /// The last sync failed for a reason a retry may not fix; new logs go
-  /// live until a sync succeeds.
+  /// The last sync failed for a reason a retry may not fix; the banner
+  /// says so until a sync succeeds.
   final bool failed;
+
+  /// The batch the function is writing or whose outcome was lost, and
+  /// the server action count that shows it has landed.
+  Set<String> get inFlight => contents.sent;
+  int get inFlightTarget => contents.sentTarget;
 
   List<OutboxEntry> get pending => contents.pending;
 
@@ -100,15 +107,11 @@ class OutboxState {
 
   OutboxState copyWith({
     OutboxContents? contents,
-    Set<String>? inFlight,
-    int? inFlightTarget,
     bool? landed,
     bool? syncing,
     bool? failed,
   }) => OutboxState(
     contents: contents ?? this.contents,
-    inFlight: inFlight ?? this.inFlight,
-    inFlightTarget: inFlightTarget ?? this.inFlightTarget,
     landed: landed ?? this.landed,
     syncing: syncing ?? this.syncing,
     failed: failed ?? this.failed,
@@ -128,6 +131,7 @@ class ActionOutbox extends _$ActionOutbox {
   Completer<void>? _landing;
   int _failures = 0;
   DateTime? _retryAfter;
+  bool _loadFailed = false;
 
   @override
   OutboxState build() {
@@ -135,6 +139,7 @@ class ActionOutbox extends _$ActionOutbox {
     _draining = null;
     _failures = 0;
     _retryAfter = null;
+    _loadFailed = false;
     ref.onDispose(() {
       _timer?.cancel();
       _timer = null;
@@ -155,20 +160,39 @@ class ActionOutbox extends _$ActionOutbox {
   }
 
   Future<void> _load(String userId, OutboxStore store) async {
-    OutboxContents contents;
+    final OutboxContents contents;
     try {
       contents = await store.load();
-    } on Object catch (e) {
-      appLogger.warning('Outbox: load failed: $e');
-      contents = const OutboxContents();
+    } on Object catch (e, stackTrace) {
+      appLogger.error('Outbox: load failed', error: e, stackTrace: stackTrace);
+      if (ref.mounted && _userId == userId) _loadFailed = true;
+      return;
     }
     if (!ref.mounted || _userId != userId) return;
+    _loadFailed = false;
     _set(state.copyWith(contents: contents));
+    _onServerCount(_serverCount);
     unawaited(drain());
   }
 
+  /// Waits for the outbox file and loads it again after a failed read;
+  /// throws while it stays unreadable, so nothing saves over it.
+  Future<void> _ready() async {
+    final loading = _loaded;
+    await loading;
+    if (!_loadFailed) return;
+    final userId = _userId;
+    final store = _store;
+    if (userId == null || store == null) return;
+    if (identical(loading, _loaded)) _loaded = _load(userId, store);
+    await _loaded;
+    if (_loadFailed) throw StateError('Outbox file could not be read');
+  }
+
   void _set(OutboxState next) {
-    state = next;
+    state = next.pending.isEmpty && next.failed
+        ? next.copyWith(failed: false)
+        : next;
     if (next.pending.isEmpty) {
       _timer?.cancel();
       _timer = null;
@@ -190,12 +214,18 @@ class ActionOutbox extends _$ActionOutbox {
     _landing = null;
   }
 
-  /// Whether a new log must wait here: earlier logs still wait and can
-  /// sync, or there is no connection.
+  /// Whether a new log must wait here: earlier logs still wait, or there
+  /// is no connection. A log never goes live ahead of older ones.
+  /// With an unreadable outbox file, only the connection decides.
   Future<bool> shouldQueue() async {
-    await _loaded;
-    return (state.pending.isNotEmpty && !state.failed) ||
-        await ref.read(isOfflineProvider)();
+    final isOffline = ref.read(isOfflineProvider);
+    try {
+      await _ready();
+    } on Object {
+      return isOffline();
+    }
+    if (!ref.mounted) return isOffline();
+    return state.pending.isNotEmpty || await isOffline();
   }
 
   /// Appends [entry] and returns what the log does to the projected
@@ -204,7 +234,7 @@ class ActionOutbox extends _$ActionOutbox {
     OutboxEntry entry, {
     required int goalCountBefore,
   }) async {
-    await _loaded;
+    await _ready();
     final userId = _userId;
     final store = _store;
     if (userId == null || store == null) {
@@ -214,7 +244,45 @@ class ActionOutbox extends _$ActionOutbox {
       pending: [...state.pending, entry],
     );
     _set(state.copyWith(contents: contents));
-    await store.save(contents);
+    try {
+      await store.save(contents);
+    } on Object {
+      if (!ref.mounted || _userId != userId) rethrow;
+      bool waiting() => state.pending.any((e) => e.logId == entry.logId);
+      // A later save may already hold the entry, so one more save decides.
+      if (waiting()) {
+        try {
+          await store.save(state.contents);
+        } on Object {
+          if (!ref.mounted || _userId != userId) rethrow;
+          if (state.contents.sent.contains(entry.logId)) {
+            try {
+              await _draining;
+            } on Object {
+              // The pending check below decides.
+            }
+            if (!ref.mounted || _userId != userId) rethrow;
+          }
+          // Gone from pending only after the server confirmed it.
+          if (waiting()) {
+            _set(
+              state.copyWith(
+                contents: state.contents.copyWith(
+                  pending: [
+                    for (final e in state.pending)
+                      if (e.logId != entry.logId) e,
+                  ],
+                ),
+              ),
+            );
+            rethrow;
+          }
+        }
+      }
+    }
+    if (!ref.mounted || _userId != userId) {
+      throw StateError('Outbox closed during a log');
+    }
     markActionLogged();
 
     final repo = await ref.read(actionLogRepositoryProvider.future);
@@ -230,7 +298,7 @@ class ActionOutbox extends _$ActionOutbox {
       ],
     );
     final result = fold.results.last;
-    unawaited(drain());
+    unawaited(drain(retryNow: true));
     return ActionLogResult(
       actionLog: result.actionLog,
       newStreakDays: result.newStreakDays,
@@ -250,30 +318,36 @@ class ActionOutbox extends _$ActionOutbox {
   );
 
   /// Sends the waiting entries, one batch at a time. One drain runs at
-  /// a time; a second call joins it.
-  Future<void> drain() {
+  /// a time; a second call joins it. [retryNow] skips the wait after a
+  /// failed sync, for a drain the user started.
+  Future<void> drain({bool retryNow = false}) {
     if (_draining case final running?) return running;
     late final Future<void> run;
-    run = _drain().whenComplete(() {
+    run = _drain(retryNow: retryNow).whenComplete(() {
       if (identical(_draining, run)) _draining = null;
     });
     return _draining = run;
   }
 
-  Future<void> _drain() async {
-    await _loaded;
+  Future<void> _drain({required bool retryNow}) async {
+    try {
+      await _ready();
+    } on Object {
+      return;
+    }
     final userId = _userId;
     if (userId == null || state.pending.isEmpty) return;
     if (_retryAfter case final at?
-        when ref.read(clockProvider)().isBefore(at)) {
+        when !retryNow && ref.read(clockProvider)().isBefore(at)) {
       return;
     }
     if (await ref.read(isOfflineProvider)()) return;
     if (!ref.mounted || _userId != userId) return;
-    await _expire();
 
     _set(state.copyWith(syncing: true));
     try {
+      if (!await _settleSent(userId)) return;
+      await _expire();
       var staleRetries = 0;
       while (ref.mounted && _userId == userId && state.pending.isNotEmpty) {
         final outcome = await _sendBatch(userId);
@@ -286,15 +360,46 @@ class ActionOutbox extends _$ActionOutbox {
       }
     } finally {
       if (ref.mounted && _userId == userId) {
-        _set(
-          state.copyWith(
-            syncing: false,
-            inFlight: const {},
-            inFlightTarget: 0,
-            landed: false,
-          ),
-        );
+        _set(state.copyWith(syncing: false));
       }
+    }
+  }
+
+  /// Finds out whether a batch whose answer was lost reached the server,
+  /// and drops the logs the server has. False when the check failed.
+  Future<bool> _settleSent(String userId) async {
+    final sent = state.contents.sent;
+    if (sent.isEmpty) return true;
+    final logs = ref
+        .read(firestoreProvider)
+        .collection(AppConstants.collectionUsers)
+        .doc(userId)
+        .collection(AppConstants.collectionActionLog);
+    try {
+      final snapshots = await Future.wait([
+        for (final e in state.pending)
+          if (sent.contains(e.logId))
+            logs.doc(e.logId).get(const GetOptions(source: Source.server)),
+      ]);
+      if (!ref.mounted || _userId != userId) return false;
+      await _remove({
+        for (final s in snapshots)
+          if (s.exists) s.id,
+      });
+      return true;
+    } on Object catch (e, stackTrace) {
+      if (!ref.mounted || _userId != userId) return false;
+      _fail(e, stackTrace);
+      return false;
+    }
+  }
+
+  Future<void> _forgetSent() async {
+    _set(state.copyWith(landed: false));
+    try {
+      await _save(state.contents.copyWith(sent: const {}, sentTarget: 0));
+    } on Object catch (e) {
+      appLogger.warning('Outbox: could not save the settled batch: $e');
     }
   }
 
@@ -327,14 +432,18 @@ class ActionOutbox extends _$ActionOutbox {
     );
   }
 
+  /// Drops [ids] once the server has them; the sent batch is settled.
   Future<void> _remove(Set<String> ids) {
     final contents = state.contents;
+    _set(state.copyWith(landed: false));
     return _save(
       contents.copyWith(
         pending: [
           for (final e in contents.pending)
             if (!ids.contains(e.logId)) e,
         ],
+        sent: const {},
+        sentTarget: 0,
       ),
     );
   }
@@ -344,6 +453,7 @@ class ActionOutbox extends _$ActionOutbox {
         .take(AppConstants.maxOfflineLogsPerSync)
         .toList();
     final ids = {for (final e in batch) e.logId};
+    var called = false;
     try {
       final repo = await ref.read(actionLogRepositoryProvider.future);
       final snapshot = await ref
@@ -360,13 +470,16 @@ class ActionOutbox extends _$ActionOutbox {
         inputs: [for (final e in batch) e.toInput()],
       );
       if (!ref.mounted || _userId != userId) return _Outcome.stop;
-      _set(
-        state.copyWith(
-          inFlight: ids,
-          inFlightTarget: baseCount + batch.length,
-          landed: false,
+      _set(state.copyWith(landed: false));
+      // Saved before the call, so a lost answer survives a restart.
+      await _save(
+        state.contents.copyWith(
+          sent: ids,
+          sentTarget: baseCount + batch.length,
         ),
       );
+      if (!ref.mounted || _userId != userId) return _Outcome.stop;
+      called = true;
       await ref.read(syncOfflineLogsCallProvider)(
         buildSyncPayload(baseCount: baseCount, batch: batch, fold: fold),
       );
@@ -378,6 +491,10 @@ class ActionOutbox extends _$ActionOutbox {
       await _remove(ids);
       return _Outcome.sent;
     } on FirebaseFunctionsException catch (e, stackTrace) {
+      if (!ref.mounted || _userId != userId) return _Outcome.stop;
+      if (!called || !_unknownOutcomeCodes.contains(e.code)) {
+        await _forgetSent();
+      }
       final details = switch (e.details) {
         final Map<Object?, Object?> map => map,
         _ => const <Object?, Object?>{},
@@ -400,13 +517,9 @@ class ActionOutbox extends _$ActionOutbox {
       }
       return _fail(e, stackTrace);
     } on Object catch (e, stackTrace) {
+      if (!ref.mounted || _userId != userId) return _Outcome.stop;
+      if (!called) await _forgetSent();
       return _fail(e, stackTrace);
-    } finally {
-      if (ref.mounted && _userId == userId) {
-        _set(
-          state.copyWith(inFlight: const {}, inFlightTarget: 0, landed: false),
-        );
-      }
     }
   }
 

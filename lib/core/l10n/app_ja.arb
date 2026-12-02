@@ -1330,33 +1330,35 @@
   "settingsReplayWalkthroughAction": "もう一度見る",
   "routeNotFound": "このページは見つかりませんでした。",
   "actionSavedOffline": "この端末に保存しました。オンラインに戻ると同期されます。",
-  "offlineBannerRejected": "オフラインで記録したアクション{count}件を同期できませんでした。",
-  "@offlineBannerRejected": {
+  "offlineSyncRejected": "オフラインで記録したアクション{count}件を同期できませんでした。",
+  "@offlineSyncRejected": {
     "placeholders": {
       "count": {"type": "int"}
     }
   },
-  "offlineBannerExpiry": "{count}件のアクションを残すには、{days}日以内にオンラインにしてください。",
-  "@offlineBannerExpiry": {
+  "offlineSyncExpiry": "{count}件のアクションを残すには、{days}日以内にオンラインにしてください。",
+  "@offlineSyncExpiry": {
     "placeholders": {
       "days": {"type": "int"},
       "count": {"type": "int"}
     }
   },
-  "offlineBannerSyncing": "{count}件のアクションを同期中",
-  "@offlineBannerSyncing": {
+  "offlineSyncSyncing": "{count}件のアクションを同期中",
+  "@offlineSyncSyncing": {
     "placeholders": {
       "count": {"type": "int"}
     }
   },
-  "offlineBannerFailed": "{count}件のアクションをまだ同期できていません。あとでもう一度試します。",
-  "@offlineBannerFailed": {
+  "offlineSyncFailed": "{count}件のアクションをまだ同期できていません。あとでもう一度試します。",
+  "@offlineSyncFailed": {
     "placeholders": {
       "count": {"type": "int"}
     }
   },
-  "offlineBannerWaiting": "{count}件のアクションをこの端末に保存しています。オンラインに戻ると同期されます。",
-  "@offlineBannerWaiting": {
+  "offlineSyncRetry": "同期に失敗しました。タップして再試行してください。",
+  "offlineSyncDone": "すべてのアクションを同期しました。",
+  "offlineSyncWaiting": "{count}件のアクションをこの端末に保存しています。オンラインに戻ると同期されます。",
+  "@offlineSyncWaiting": {
     "placeholders": {
       "count": {"type": "int"}
     }

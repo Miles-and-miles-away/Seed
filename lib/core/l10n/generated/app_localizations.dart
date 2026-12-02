@@ -4787,35 +4787,47 @@ abstract class AppLocalizations {
   /// **'Saved on this device. It will sync when you are back online.'**
   String get actionSavedOffline;
 
-  /// No description provided for @offlineBannerRejected.
+  /// No description provided for @offlineSyncRejected.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, one{1 offline action could not be synced.} other{{count} offline actions could not be synced.}}'**
-  String offlineBannerRejected(int count);
+  String offlineSyncRejected(int count);
 
-  /// No description provided for @offlineBannerExpiry.
+  /// No description provided for @offlineSyncExpiry.
   ///
   /// In en, this message translates to:
   /// **'Go online within {days, plural, one{1 day} other{{days} days}} to keep {count, plural, one{1 action} other{{count} actions}}.'**
-  String offlineBannerExpiry(int days, int count);
+  String offlineSyncExpiry(int days, int count);
 
-  /// No description provided for @offlineBannerSyncing.
+  /// No description provided for @offlineSyncSyncing.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, one{Syncing 1 action} other{Syncing {count} actions}}'**
-  String offlineBannerSyncing(int count);
+  String offlineSyncSyncing(int count);
 
-  /// No description provided for @offlineBannerFailed.
+  /// No description provided for @offlineSyncFailed.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, one{1 action could not sync yet. Seed will try again.} other{{count} actions could not sync yet. Seed will try again.}}'**
-  String offlineBannerFailed(int count);
+  String offlineSyncFailed(int count);
 
-  /// No description provided for @offlineBannerWaiting.
+  /// No description provided for @offlineSyncRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed. Tap to retry.'**
+  String get offlineSyncRetry;
+
+  /// No description provided for @offlineSyncDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All actions synced.'**
+  String get offlineSyncDone;
+
+  /// No description provided for @offlineSyncWaiting.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, one{1 action saved on this device. It syncs when you are back online.} other{{count} actions saved on this device. They sync when you are back online.}}'**
-  String offlineBannerWaiting(int count);
+  String offlineSyncWaiting(int count);
 }
 
 class _AppLocalizationsDelegate

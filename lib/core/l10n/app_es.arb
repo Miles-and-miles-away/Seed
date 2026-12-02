@@ -1330,33 +1330,35 @@
   "settingsReplayWalkthroughAction": "Repetir",
   "routeNotFound": "No se ha encontrado esta página.",
   "actionSavedOffline": "Guardada en este dispositivo. Se sincronizará cuando vuelvas a tener conexión.",
-  "offlineBannerRejected": "{count, plural, one{No se ha podido sincronizar 1 acción registrada sin conexión.} other{No se han podido sincronizar {count} acciones registradas sin conexión.}}",
-  "@offlineBannerRejected": {
+  "offlineSyncRejected": "{count, plural, one{No se ha podido sincronizar 1 acción registrada sin conexión.} other{No se han podido sincronizar {count} acciones registradas sin conexión.}}",
+  "@offlineSyncRejected": {
     "placeholders": {
       "count": {"type": "int"}
     }
   },
-  "offlineBannerExpiry": "Conéctate en un plazo de {days, plural, one{1 día} other{{days} días}} para conservar {count, plural, one{1 acción} other{{count} acciones}}.",
-  "@offlineBannerExpiry": {
+  "offlineSyncExpiry": "Conéctate en un plazo de {days, plural, one{1 día} other{{days} días}} para conservar {count, plural, one{1 acción} other{{count} acciones}}.",
+  "@offlineSyncExpiry": {
     "placeholders": {
       "days": {"type": "int"},
       "count": {"type": "int"}
     }
   },
-  "offlineBannerSyncing": "{count, plural, one{Sincronizando 1 acción} other{Sincronizando {count} acciones}}",
-  "@offlineBannerSyncing": {
+  "offlineSyncSyncing": "{count, plural, one{Sincronizando 1 acción} other{Sincronizando {count} acciones}}",
+  "@offlineSyncSyncing": {
     "placeholders": {
       "count": {"type": "int"}
     }
   },
-  "offlineBannerFailed": "{count, plural, one{1 acción aún no se ha podido sincronizar. Seed volverá a intentarlo.} other{{count} acciones aún no se han podido sincronizar. Seed volverá a intentarlo.}}",
-  "@offlineBannerFailed": {
+  "offlineSyncFailed": "{count, plural, one{1 acción aún no se ha podido sincronizar. Seed volverá a intentarlo.} other{{count} acciones aún no se han podido sincronizar. Seed volverá a intentarlo.}}",
+  "@offlineSyncFailed": {
     "placeholders": {
       "count": {"type": "int"}
     }
   },
-  "offlineBannerWaiting": "{count, plural, one{1 acción guardada en este dispositivo. Se sincronizará cuando vuelvas a tener conexión.} other{{count} acciones guardadas en este dispositivo. Se sincronizarán cuando vuelvas a tener conexión.}}",
-  "@offlineBannerWaiting": {
+  "offlineSyncRetry": "No se ha podido sincronizar. Toca para reintentar.",
+  "offlineSyncDone": "Se han sincronizado todas las acciones.",
+  "offlineSyncWaiting": "{count, plural, one{1 acción guardada en este dispositivo. Se sincronizará cuando vuelvas a tener conexión.} other{{count} acciones guardadas en este dispositivo. Se sincronizarán cuando vuelvas a tener conexión.}}",
+  "@offlineSyncWaiting": {
     "placeholders": {
       "count": {"type": "int"}
     }

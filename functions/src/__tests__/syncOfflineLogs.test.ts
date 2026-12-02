@@ -392,8 +392,13 @@ describe('handleSyncOfflineLogs', () => {
       date: '2026-06-19', goalCount: 100000, totalPoints: 0,
       totalCo2Grams: 0,
     });
-    const err = await rejection(call(db, payload([log('l1', 1)])));
+    const err = await rejection(
+      call(db, payload([log('l1', 1), log('l2', 2)])),
+    );
     expect(err.code).toBe('invalid-argument');
+    expect(err.details).toEqual({
+      rejected: [{ id: 'l1', reason: 'summary-limit' }],
+    });
     expect(db.writes).toBe(0);
   });
 
@@ -415,6 +420,25 @@ describe('handleSyncOfflineLogs', () => {
         NOW + MIN_SYNC_GAP_MS,
       )).resolves.toEqual({ ok: true });
     });
+
+  it('names the log behind a bad id, time or duplicate', async () => {
+    const db = seeded();
+    const err = await rejection(call(db, payload([
+      log('ok', 1),
+      log('bad id', 1),
+      log('l2', 1, { loggedAt: { __ts: 1.5 } }),
+      log('ok', 1),
+    ])));
+    expect(err.code).toBe('invalid-argument');
+    expect(err.details).toEqual({
+      rejected: [
+        { id: 'bad id', reason: 'id' },
+        { id: 'l2', reason: 'timestamp' },
+        { id: 'ok', reason: 'duplicate' },
+      ],
+    });
+    expect(db.writes).toBe(0);
+  });
 
   it('rejects duplicate ids and an empty batch', async () => {
     expect((await rejection(call(seeded(),

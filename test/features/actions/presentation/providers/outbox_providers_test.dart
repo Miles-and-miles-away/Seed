@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart' show SetOptions;
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
@@ -67,6 +70,40 @@ class _FakeSync {
       AppConstants.fieldTotalActionsCount:
           (payload['baseCount'] as int) + logs.length,
     }, SetOptions(merge: true));
+  }
+}
+
+/// A store whose next loads or every save can fail like a busy disk.
+class _FlakyStore extends MemoryOutboxStore {
+  _FlakyStore([super.contents]);
+
+  int failedLoads = 0;
+  bool failSaves = false;
+  Completer<void>? gate;
+  final gates = <Completer<void>>[];
+
+  @override
+  Future<OutboxContents> load() async {
+    if (failedLoads > 0) {
+      failedLoads--;
+      throw const FileSystemException('busy');
+    }
+    return super.load();
+  }
+
+  @override
+  Future<void> save(OutboxContents next) async {
+    if (gates.isNotEmpty) {
+      await gates.removeAt(0).future;
+      throw const FileSystemException('full');
+    }
+    if (gate case final g?) {
+      gate = null;
+      await g.future;
+      throw const FileSystemException('full');
+    }
+    if (failSaves) throw const FileSystemException('full');
+    return super.save(next);
   }
 }
 
@@ -171,6 +208,116 @@ void main() {
       final c = await container();
       offline = false;
       expect(await outbox(c).shouldQueue(), isTrue);
+    });
+
+    test('a failed save leaves no entry behind', () async {
+      final flaky = store = _FlakyStore();
+      offline = true;
+      final c = await container();
+      flaky.failSaves = true;
+
+      await expectLater(
+        outbox(c).enqueue(_entry('a'), goalCountBefore: 0),
+        throwsA(isA<FileSystemException>()),
+      );
+      await pumpEventQueue();
+
+      expect(pendingIds(c), isEmpty);
+      expect(c.read(currentUserProvider).value!.totalActionsCount, 0);
+    });
+
+    test('a failed save keeps an entry a drain already sent', () async {
+      final flaky = store = _FlakyStore();
+      final c = await container();
+      final gate = flaky.gate = Completer<void>();
+
+      final logged = outbox(c).enqueue(_entry('a'), goalCountBefore: 0);
+      await pumpEventQueue();
+      await outbox(c).drain();
+      gate.complete();
+
+      expect((await logged).queuedOffline, isTrue);
+      expect(sync.ids(0), ['a']);
+      expect(pendingIds(c), isEmpty);
+    });
+
+    test(
+      'a log is not reported when its save and the marker save fail',
+      () async {
+        final flaky = store = _FlakyStore();
+        final c = await container();
+        final first = Completer<void>();
+        final marker = Completer<void>();
+        flaky.gates.addAll([first, marker]);
+
+        final logged = outbox(c).enqueue(_entry('a'), goalCountBefore: 0);
+        await pumpEventQueue();
+        final drained = outbox(c).drain();
+        await pumpEventQueue();
+        expect(c.read(actionOutboxProvider).contents.sent, {'a'});
+        flaky.failSaves = true;
+        first.complete();
+        await pumpEventQueue();
+        marker.complete();
+
+        await expectLater(logged, throwsA(isA<FileSystemException>()));
+        await drained;
+        expect(pendingIds(c), isEmpty);
+        expect(sync.payloads, isEmpty);
+      },
+    );
+
+    test('a failed save that saves again keeps the entry', () async {
+      final flaky = store = _FlakyStore();
+      offline = true;
+      final c = await container();
+      final gate = flaky.gate = Completer<void>();
+
+      final logged = outbox(c).enqueue(_entry('a'), goalCountBefore: 0);
+      await pumpEventQueue();
+      gate.complete();
+
+      expect((await logged).queuedOffline, isTrue);
+      expect(pendingIds(c), ['a']);
+      expect([for (final e in flaky.contents.pending) e.logId], ['a']);
+    });
+
+    test('a dropped entry never reaches a later save', () async {
+      final flaky = store = _FlakyStore();
+      offline = true;
+      final c = await container();
+      flaky.failSaves = true;
+      await expectLater(
+        outbox(c).enqueue(_entry('a'), goalCountBefore: 0),
+        throwsA(isA<FileSystemException>()),
+      );
+      flaky.failSaves = false;
+      await outbox(c).enqueue(_entry('b'), goalCountBefore: 0);
+
+      expect([for (final e in flaky.contents.pending) e.logId], ['b']);
+    });
+
+    test('an unreadable file is never saved over and is read again', () async {
+      final flaky = store = _FlakyStore(OutboxContents(pending: [_entry('a')]))
+        ..failedLoads = 1;
+      offline = true;
+      final c = await container();
+
+      await expectLater(outbox(c).shouldQueue(), completion(isTrue));
+
+      expect(pendingIds(c), ['a']);
+      expect(flaky.saved, isEmpty);
+    });
+
+    test('an outbox that never loads still lets online logs go live', () async {
+      store = _FlakyStore()..failedLoads = 1000;
+      final c = await container();
+
+      expect(await outbox(c).shouldQueue(), isFalse);
+      await expectLater(
+        outbox(c).enqueue(_entry('a'), goalCountBefore: 0),
+        throwsStateError,
+      );
     });
   });
 
@@ -310,7 +457,7 @@ void main() {
       expect(c.read(actionOutboxProvider).syncing, isFalse);
     });
 
-    test('another error keeps the entries, lets new logs go live and '
+    test('another error keeps the entries, still queues new logs and '
         'waits before the next try', () async {
       offline = true;
       store.contents = OutboxContents(pending: [_entry('a')]);
@@ -322,7 +469,7 @@ void main() {
       expect(sync.payloads, hasLength(1));
       expect(pendingIds(c), ['a']);
       expect(c.read(actionOutboxProvider).failed, isTrue);
-      expect(await outbox(c).shouldQueue(), isFalse);
+      expect(await outbox(c).shouldQueue(), isTrue);
 
       await outbox(c).drain();
       expect(sync.payloads, hasLength(1));
@@ -332,6 +479,91 @@ void main() {
       expect(sync.payloads, hasLength(2));
       expect(pendingIds(c), isEmpty);
       expect(c.read(actionOutboxProvider).failed, isFalse);
+    });
+
+    test('a failure clears once no entry waits', () async {
+      offline = true;
+      store.contents = OutboxContents(pending: [_entry('a')]);
+      final c = await container();
+      offline = false;
+      sync.responses.add(_error('permission-denied', {}));
+      await outbox(c).drain();
+      expect(c.read(actionOutboxProvider).failed, isTrue);
+
+      now = now.add(
+        const Duration(days: AppConstants.maxOfflineLogAgeDays + 1),
+      );
+      await outbox(c).drain(retryNow: true);
+
+      expect(pendingIds(c), isEmpty);
+      expect(sync.payloads, hasLength(1));
+      expect(c.read(actionOutboxProvider).failed, isFalse);
+    });
+
+    test('a new log after a failure queues and retries at once', () async {
+      offline = true;
+      store.contents = OutboxContents(pending: [_entry('a')]);
+      final c = await container();
+      offline = false;
+      sync.responses.add(_error('failed-precondition', {}));
+      await outbox(c).drain();
+      expect(c.read(actionOutboxProvider).failed, isTrue);
+
+      expect(await outbox(c).shouldQueue(), isTrue);
+      await outbox(c).enqueue(_entry('b'), goalCountBefore: 1);
+      await outbox(c).drain();
+
+      expect(sync.ids(1), ['a', 'b']);
+      expect(pendingIds(c), isEmpty);
+      expect(c.read(actionOutboxProvider).failed, isFalse);
+    });
+
+    test('a refusal that names no log keeps every entry', () async {
+      offline = true;
+      store.contents = OutboxContents(
+        pending: [_entry('a'), _entry('b'), _entry('c')],
+      );
+      final c = await container();
+      offline = false;
+      sync.responses.add(_error('invalid-argument', {}));
+      await outbox(c).drain();
+
+      expect(sync.payloads, hasLength(1));
+      expect(pendingIds(c), ['a', 'b', 'c']);
+      expect(c.read(actionOutboxProvider).contents.rejected, isEmpty);
+      expect(c.read(actionOutboxProvider).failed, isTrue);
+    });
+
+    test('a batch whose answer was lost is not counted twice', () async {
+      offline = true;
+      store.contents = OutboxContents(pending: [_entry('a')]);
+      final c = await container();
+      offline = false;
+      final user = firestore.collection(AppConstants.collectionUsers).doc(_uid);
+      sync
+        ..during = () async {
+          await user.set({
+            AppConstants.fieldTotalActionsCount: 1,
+          }, SetOptions(merge: true));
+          await user.collection(AppConstants.collectionActionLog).doc('a').set({
+            'actionId': 'walk',
+          });
+        }
+        ..responses.add(_error('deadline-exceeded', {}));
+      await outbox(c).drain();
+      await pumpEventQueue();
+
+      expect(pendingIds(c), ['a']);
+      expect(store.contents.sent, {'a'});
+      expect(c.read(currentUserProvider).value!.totalActionsCount, 1);
+      expect(c.read(waitingLogsProvider), isEmpty);
+
+      sync.during = null;
+      await outbox(c).drain();
+      expect(sync.payloads, hasLength(1));
+      expect(pendingIds(c), isEmpty);
+      expect(store.contents.sent, isEmpty);
+      expect(c.read(currentUserProvider).value!.totalActionsCount, 1);
     });
 
     test('a rate limit is no failure and the next drain tries again', () async {

@@ -12,7 +12,7 @@ import 'package:seed_app/features/challenge/challenge.dart';
 import 'package:seed_app/features/eco_fact/presentation/widgets/mail_icon_button.dart';
 import 'package:seed_app/features/home/presentation/providers/home_providers.dart';
 import 'package:seed_app/features/home/presentation/widgets/my_goal_card.dart';
-import 'package:seed_app/features/home/presentation/widgets/offline_outbox_banner.dart';
+import 'package:seed_app/features/home/presentation/widgets/sync_icon_button.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/features/sdg/presentation/providers/sdg_providers.dart';
 import 'package:seed_app/features/sdg/presentation/widgets/sdg_carousel.dart';
@@ -54,7 +54,11 @@ class HomeScreen extends ConsumerWidget {
                   ],
                 ),
                 centerTitle: true,
-                actions: const [MailIconButton(), SettingsIconButton()],
+                actions: const [
+                  SyncIconButton(),
+                  MailIconButton(),
+                  SettingsIconButton(),
+                ],
               ),
 
               // Main content
@@ -68,7 +72,6 @@ class HomeScreen extends ConsumerWidget {
                     else if (mascotsLoaded)
                       _buildMascotSelectionPrompt(context, ref, l10n),
                     const SizedBox(height: spacingMd),
-                    const OfflineOutboxBanner(),
 
                     const WalkthroughShimmer(
                       item: WalkthroughItem.dailyChallenge,

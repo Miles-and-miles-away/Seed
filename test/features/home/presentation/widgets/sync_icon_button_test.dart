@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/presentation/providers/outbox_providers.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
-import 'package:seed_app/features/home/presentation/widgets/offline_outbox_banner.dart';
+import 'package:seed_app/features/home/presentation/widgets/sync_icon_button.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
 
 import '../../../../helpers/test_helpers.dart';
@@ -46,10 +46,29 @@ class _FailedOutbox extends ActionOutbox {
   );
 }
 
+class _SyncedOnTapOutbox extends _FailedOutbox {
+  int drains = 0;
+
+  @override
+  Future<void> drain({bool retryNow = false}) async {
+    drains++;
+    state = OutboxState();
+  }
+}
+
+class _RejectedOnTapOutbox extends _FailedOutbox {
+  @override
+  Future<void> drain({bool retryNow = false}) async {
+    state = OutboxState(
+      contents: OutboxContents(rejected: [_entry('a').rejectedFor('refused')]),
+    );
+  }
+}
+
 void main() {
   late MemoryOutboxStore store;
 
-  Future<void> pumpBanner(
+  Future<void> pumpButton(
     WidgetTester tester,
     OutboxContents contents, {
     List<Override> overrides = const [],
@@ -57,7 +76,7 @@ void main() {
     store = MemoryOutboxStore(contents);
     await tester.pumpWidget(
       createTestWidget(
-        child: const OfflineOutboxBanner(),
+        child: const SyncIconButton(),
         scaffold: true,
         locale: const Locale('en'),
         outbox: outboxOverrides(store: store, offline: true),
@@ -72,34 +91,44 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('shows nothing with an empty outbox', (tester) async {
-    await pumpBanner(tester, const OutboxContents());
-    expect(find.byType(Card), findsNothing);
+  testWidgets('hides with an empty outbox', (tester) async {
+    await pumpButton(tester, const OutboxContents());
+    expect(find.byIcon(Icons.sync), findsNothing);
   });
 
-  testWidgets('says how many actions wait on this device', (tester) async {
-    await pumpBanner(
+  testWidgets('shows with a badge while actions wait', (tester) async {
+    await pumpButton(
       tester,
       OutboxContents(pending: [_entry('a'), _entry('b')]),
     );
+    expect(find.byIcon(Icons.sync), findsOneWidget);
+    expect(find.byType(Badge), findsOneWidget);
     expect(
-      find.text(
+      find.byTooltip(
         '2 actions saved on this device. They sync when you are back online.',
       ),
       findsOneWidget,
     );
-    expect(find.byIcon(Icons.close), findsNothing);
+  });
+
+  testWidgets('offers a retry after a failed sync', (tester) async {
+    await pumpButton(
+      tester,
+      const OutboxContents(),
+      overrides: [actionOutboxProvider.overrideWith(_FailedOutbox.new)],
+    );
+    expect(find.byTooltip('Sync failed. Tap to retry.'), findsOneWidget);
   });
 
   testWidgets('warns when the oldest actions near the age limit', (
     tester,
   ) async {
-    await pumpBanner(
+    await pumpButton(
       tester,
       OutboxContents(pending: [_entry('old', daysAgo: 28), _entry('new')]),
     );
     expect(
-      find.text('Go online within 2 days to keep 1 action.'),
+      find.byTooltip('Go online within 2 days to keep 1 action.'),
       findsOneWidget,
     );
   });
@@ -113,7 +142,7 @@ void main() {
     ),
   ]) {
     testWidgets('warns at an age of $age', (tester) async {
-      await pumpBanner(
+      await pumpButton(
         tester,
         OutboxContents(
           pending: [
@@ -122,54 +151,93 @@ void main() {
           ],
         ),
       );
-      expect(find.text(text), findsOneWidget);
+      expect(find.byTooltip(text), findsOneWidget);
     });
   }
 
   testWidgets('gives no warning 4 days before the limit', (tester) async {
-    await pumpBanner(
+    await pumpButton(
       tester,
       OutboxContents(pending: [_entry('old', daysAgo: 26)]),
     );
-    expect(find.textContaining('saved on this device'), findsOneWidget);
-  });
-
-  testWidgets('shows the sync, not the age warning, during a sync', (
-    tester,
-  ) async {
-    await pumpBanner(
-      tester,
-      const OutboxContents(),
-      overrides: [actionOutboxProvider.overrideWith(_SyncingOldOutbox.new)],
-    );
-    expect(find.text('Syncing 1 action'), findsOneWidget);
-  });
-
-  testWidgets('says that a failed sync will be tried again', (tester) async {
-    await pumpBanner(
-      tester,
-      const OutboxContents(),
-      overrides: [actionOutboxProvider.overrideWith(_FailedOutbox.new)],
-    );
     expect(
-      find.text('1 action could not sync yet. Seed will try again.'),
+      find.byTooltip(
+        '1 action saved on this device. It syncs when you are back online.',
+      ),
       findsOneWidget,
     );
   });
 
-  testWidgets('reports refused actions until the user closes it', (
+  testWidgets('ignores taps during a sync', (tester) async {
+    await pumpButton(
+      tester,
+      const OutboxContents(),
+      overrides: [actionOutboxProvider.overrideWith(_SyncingOldOutbox.new)],
+    );
+    expect(find.byTooltip('Syncing 1 action'), findsOneWidget);
+    final button = tester.widget<IconButton>(find.byType(IconButton));
+    expect(button.onPressed, isNull);
+  });
+
+  testWidgets('a tap retries now and reports the sync', (tester) async {
+    late _SyncedOnTapOutbox outbox;
+    await pumpButton(
+      tester,
+      const OutboxContents(),
+      overrides: [
+        actionOutboxProvider.overrideWith(() => outbox = _SyncedOnTapOutbox()),
+      ],
+    );
+    await tester.tap(find.byIcon(Icons.sync));
+    await tester.pump();
+
+    expect(outbox.drains, 1);
+    expect(find.text('All actions synced.'), findsOneWidget);
+    expect(find.byIcon(Icons.sync), findsNothing);
+  });
+
+  testWidgets('a tap that ends in a refusal reports only the refusal', (
     tester,
   ) async {
-    await pumpBanner(
+    await pumpButton(
+      tester,
+      const OutboxContents(),
+      overrides: [actionOutboxProvider.overrideWith(_RejectedOnTapOutbox.new)],
+    );
+    await tester.tap(find.byIcon(Icons.sync));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('All actions synced.'), findsNothing);
+    expect(find.text('1 offline action could not be synced.'), findsOneWidget);
+  });
+
+  testWidgets('a tap while offline says the actions still wait', (
+    tester,
+  ) async {
+    await pumpButton(tester, OutboxContents(pending: [_entry('a')]));
+    await tester.tap(find.byIcon(Icons.sync));
+    await tester.pump();
+
+    expect(
+      find.text(
+        '1 action saved on this device. It syncs when you are back online.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('reports refused actions once', (tester) async {
+    await pumpButton(
       tester,
       OutboxContents(rejected: [_entry('a').rejectedFor('expired')]),
     );
     expect(find.text('1 offline action could not be synced.'), findsOneWidget);
-
-    await tester.tap(find.byIcon(Icons.close));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(Card), findsNothing);
     expect(store.contents.rejectedSeen, 1);
+
+    final seen = store.contents;
+    await tester.pumpWidget(const SizedBox());
+    await pumpButton(tester, seen);
+    expect(find.text('1 offline action could not be synced.'), findsNothing);
   });
 }
