@@ -3189,4 +3189,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get routeNotFound => 'This page could not be found.';
+
+  @override
+  String get actionSavedOffline =>
+      'Saved on this device. It will sync when you are back online.';
+
+  @override
+  String offlineBannerRejected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count offline actions could not be synced.',
+      one: '1 offline action could not be synced.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String offlineBannerExpiry(int days, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count actions',
+      one: '1 action',
+    );
+    return 'Go online within $_temp0 to keep $_temp1.';
+  }
+
+  @override
+  String offlineBannerSyncing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Syncing $count actions',
+      one: 'Syncing 1 action',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String offlineBannerFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count actions could not sync yet. Seed will try again.',
+      one: '1 action could not sync yet. Seed will try again.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String offlineBannerWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count actions saved on this device. They sync when you are back online.',
+      one: '1 action saved on this device. It syncs when you are back online.',
+    );
+    return '$_temp0';
+  }
 }

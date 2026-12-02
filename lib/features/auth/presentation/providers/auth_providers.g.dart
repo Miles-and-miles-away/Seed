@@ -386,14 +386,65 @@ final class UserDocRecoveryProvider
 
 String _$userDocRecoveryHash() => r'55c5bec53105b9852f511bb0471b6b867cf4d52a';
 
-/// Stream of the current app user from Firestore.
-/// Updates in real-time when user data changes.
+/// The current user's raw document, without the logs that wait on this
+/// device. Most readers want [currentUserProvider].
+
+@ProviderFor(currentUserData)
+final currentUserDataProvider = CurrentUserDataProvider._();
+
+/// The current user's raw document, without the logs that wait on this
+/// device. Most readers want [currentUserProvider].
+
+final class CurrentUserDataProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Map<String, dynamic>?>,
+          Map<String, dynamic>?,
+          Stream<Map<String, dynamic>?>
+        >
+    with
+        $FutureModifier<Map<String, dynamic>?>,
+        $StreamProvider<Map<String, dynamic>?> {
+  /// The current user's raw document, without the logs that wait on this
+  /// device. Most readers want [currentUserProvider].
+  CurrentUserDataProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'currentUserDataProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$currentUserDataHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<Map<String, dynamic>?> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<Map<String, dynamic>?> create(Ref ref) {
+    return currentUserData(ref);
+  }
+}
+
+String _$currentUserDataHash() => r'6a651ab5a0e380a8eb4978ce0d64d3e3673d180a';
+
+/// Stream of the current app user from Firestore, with the actions that
+/// wait on this device applied. Updates in real-time when user data or
+/// the outbox changes.
 
 @ProviderFor(currentUser)
 final currentUserProvider = CurrentUserProvider._();
 
-/// Stream of the current app user from Firestore.
-/// Updates in real-time when user data changes.
+/// Stream of the current app user from Firestore, with the actions that
+/// wait on this device applied. Updates in real-time when user data or
+/// the outbox changes.
 
 final class CurrentUserProvider
     extends
@@ -403,8 +454,9 @@ final class CurrentUserProvider
           Stream<AppUserModel?>
         >
     with $FutureModifier<AppUserModel?>, $StreamProvider<AppUserModel?> {
-  /// Stream of the current app user from Firestore.
-  /// Updates in real-time when user data changes.
+  /// Stream of the current app user from Firestore, with the actions that
+  /// wait on this device applied. Updates in real-time when user data or
+  /// the outbox changes.
   CurrentUserProvider._()
     : super(
         from: null,
@@ -431,7 +483,7 @@ final class CurrentUserProvider
   }
 }
 
-String _$currentUserHash() => r'7849a8067e18dfcd4366cbd11ac1b4531da58698';
+String _$currentUserHash() => r'd0fa7a2350964fe94a33fa3a9698447ea031a37f';
 
 /// Notifier that handles authentication actions.
 /// Uses AsyncValue to track loading and error states.
@@ -490,7 +542,7 @@ final class AuthNotifierProvider
   }
 }
 
-String _$authNotifierHash() => r'4068d5f75273ed445efd4b8250bdb22497d311dc';
+String _$authNotifierHash() => r'6bc2e6e511e5f17e531c3c91a5774459f838b1e5';
 
 /// Notifier that handles authentication actions.
 /// Uses AsyncValue to track loading and error states.

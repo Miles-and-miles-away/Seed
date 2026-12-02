@@ -120,6 +120,13 @@ Main hub with mascot summary, challenges, and SDG carousel.
   sheet), infinite SDG carousel under a "Discover the SDGs" header
   (official UN goal icons bundled per app language, EN/JA/ES),
   "Learn more at UN.org" external link.
+- Offline banner: under the mascot card while actions wait on this
+  device. One message at a time, highest first: refused actions
+  ("{n} offline actions could not be synced.", with a close button
+  that hides it until more are refused), a sync in progress, actions
+  within 3 days of the 30-day limit, a sync that failed and will run
+  again, or the count that waits for a connection. Hidden when
+  nothing waits.
 - Daily greeting: on the first Home visit of a day with no log yet,
   the mascot waves (a smile under reduced motion), and a speech bubble
   covers the name, stage and stats for 4 s. The bubble says "Welcome

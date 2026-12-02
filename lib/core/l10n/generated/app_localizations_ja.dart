@@ -3082,4 +3082,32 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get routeNotFound => 'このページは見つかりませんでした。';
+
+  @override
+  String get actionSavedOffline => 'この端末に保存しました。オンラインに戻ると同期されます。';
+
+  @override
+  String offlineBannerRejected(int count) {
+    return 'オフラインで記録したアクション$count件を同期できませんでした。';
+  }
+
+  @override
+  String offlineBannerExpiry(int days, int count) {
+    return '$count件のアクションを残すには、$days日以内にオンラインにしてください。';
+  }
+
+  @override
+  String offlineBannerSyncing(int count) {
+    return '$count件のアクションを同期中';
+  }
+
+  @override
+  String offlineBannerFailed(int count) {
+    return '$count件のアクションをまだ同期できていません。あとでもう一度試します。';
+  }
+
+  @override
+  String offlineBannerWaiting(int count) {
+    return '$count件のアクションをこの端末に保存しています。オンラインに戻ると同期されます。';
+  }
 }

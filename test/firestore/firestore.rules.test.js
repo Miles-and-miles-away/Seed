@@ -125,6 +125,49 @@ describe('users/{userId} create', () => {
     await assertSucceeds(writeUser({}));
   });
 
+  // Mirrors AppUserModel.toJson() for a new account, nulls included.
+  test('accepts the document the app writes at sign-up', async () => {
+    await assertSucceeds(
+      writeUser({
+        displayName: null,
+        photoUrl: null,
+        personalGoal: null,
+        currentStreak: 0,
+        longestStreak: 0,
+        language: 'en',
+        notificationTime: '09:00',
+        createdAt: Timestamp.now(),
+        emailVerified: false,
+        dailyGoalTarget: null,
+        mascots: [],
+        activeMascotId: null,
+        egg: null,
+        eggPendingDiscovery: false,
+        eggPendingDiscoverySince: null,
+        notificationsEnabled: false,
+        lastActionDate: null,
+        lastActionUtcOffsetMinutes: null,
+        fcmToken: null,
+        totalCo2Grams: 0,
+        totalActionsCount: 0,
+        sdgStats: {},
+        viewedFactDates: [],
+        unlockedFactDates: [],
+        challengeCompletedDate: '',
+        lastActionDay: '',
+        challengeStreak: 0,
+        challengesCompleted: 0,
+        recentChallengeIds: [],
+        activeMultiDayChallenge: {},
+        completedMultiDayChallenges: [],
+        ecodexDiscovered: [],
+        uniqueActionIds: [],
+        categoryActionCounts: {},
+        settings: {language: 'en'},
+      }),
+    );
+  });
+
   test('a user cannot create another user document', async () => {
     await assertFails(writeUser({}, bobDb()));
   });
@@ -546,6 +589,34 @@ describe('users/{userId} update: lastActionUtcOffsetMinutes', () => {
       updateDoc(doc(aliceDb(), `users/${ALICE}`), {language: 'ja'}),
     );
   });
+
+  const dayKey = (daysAgo) =>
+    new Date(Date.now() - daysAgo * 86400000).toISOString().slice(0, 10);
+
+  test('accepts lastActionDay in the scoring write', async () => {
+    await seedLogged({lastActionDay: '2026-06-10'});
+    await assertSucceeds(scoringWrite({lastActionDay: dayKey(0)}));
+  });
+
+  test('rejects a lastActionDay change outside the scoring write',
+    async () => {
+      await seedLogged({lastActionDay: '2026-06-10'});
+      await assertFails(
+        updateDoc(doc(aliceDb(), `users/${ALICE}`), {
+          lastActionDay: '2026-06-11',
+        }),
+      );
+    });
+
+  for (const bad of [
+    20260611, '2026-06-11T00:00', null, '', 'aaaaaaaaaa', '9999-12-31',
+    '2026-02-30', dayKey(5), dayKey(-3),
+  ]) {
+    test(`rejects lastActionDay ${JSON.stringify(bad)}`, async () => {
+      await seedLogged({lastActionDay: '2026-06-10'});
+      await assertFails(scoringWrite({lastActionDay: bad}));
+    });
+  }
 });
 
 describe('users/{userId} update — large established document', () => {

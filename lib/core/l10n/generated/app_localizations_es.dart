@@ -3258,4 +3258,74 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get routeNotFound => 'No se ha encontrado esta página.';
+
+  @override
+  String get actionSavedOffline =>
+      'Guardada en este dispositivo. Se sincronizará cuando vuelvas a tener conexión.';
+
+  @override
+  String offlineBannerRejected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'No se han podido sincronizar $count acciones registradas sin conexión.',
+      one: 'No se ha podido sincronizar 1 acción registrada sin conexión.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String offlineBannerExpiry(int days, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days días',
+      one: '1 día',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count acciones',
+      one: '1 acción',
+    );
+    return 'Conéctate en un plazo de $_temp0 para conservar $_temp1.';
+  }
+
+  @override
+  String offlineBannerSyncing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sincronizando $count acciones',
+      one: 'Sincronizando 1 acción',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String offlineBannerFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count acciones aún no se han podido sincronizar. Seed volverá a intentarlo.',
+      one:
+          '1 acción aún no se ha podido sincronizar. Seed volverá a intentarlo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String offlineBannerWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count acciones guardadas en este dispositivo. Se sincronizarán cuando vuelvas a tener conexión.',
+      one:
+          '1 acción guardada en este dispositivo. Se sincronizará cuando vuelvas a tener conexión.',
+    );
+    return '$_temp0';
+  }
 }

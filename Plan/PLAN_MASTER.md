@@ -663,6 +663,7 @@ users/
 │   ├── currentStreak: number
 │   ├── longestStreak: number
 │   ├── lastActionDate: timestamp          # For streak calculation (Phase 3)
+│   ├── lastActionDay: string              # Local day of the last log
 │   ├── language: "en" | "es" | "ja"
 │   ├── notificationTime: string (e.g., "09:00")
 │   ├── notificationsEnabled: boolean      # Phase 3 addition
@@ -721,28 +722,96 @@ cosmeticItems/                    # Read-only, admin-managed
 
 ### Offline Support Strategy
 
-Firestore provides offline persistence by default. Configure it explicitly:
+Firestore persistence keeps reads working offline: the user document,
+the logs and the summaries come from the cache. A Firestore
+transaction cannot run offline, so an action log does not go through
+the cache. It goes through the outbox instead.
 
-```dart
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
+**The outbox.** `ActionOutbox` (`outbox_providers.dart`) keeps the logs
+that the server does not have yet in one JSON file per user
+(`action_outbox_<uid>.json` in the app support directory, written
+through a temporary file and a rename).
+- A log goes to the outbox when the device is offline, when a live log
+  fails with an offline error, or when earlier logs still wait. The
+  last rule keeps the order of the logs.
+- With an empty outbox and a connection, a log uses the live
+  transaction and the strict rules, as before.
+- The same pure `ActionScorer.fold` scores the live transaction, the
+  projection, the sync request and the result of a queued log.
+- `currentUserProvider` folds the waiting logs over the raw user
+  document. Points, level, streak, mascot progress, the daily
+  challenge, today's summary and today's logs change at once.
+- The file stays at sign-out and is deleted at account deletion.
+- A file that the app cannot read is renamed to `.corrupt-<ms>` and
+  the app continues with an empty outbox. The banner does not count
+  those logs.
 
-  // Enable offline persistence
-  FirebaseFirestore.instance.settings = const Settings(
-    persistenceEnabled: true,
-    cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
-  );
+**The sync.** The client sends the waiting logs, oldest first, in
+batches of `AppConstants.maxOfflineLogsPerSync`, to the
+`syncOfflineLogs` callable (`functions/src/syncOfflineLogs.ts`). It
+tries on sign-in, on app resume, after each queued log and every 30 s
+while logs wait. One sync runs at a time.
+- The request carries `baseCount` (the server `totalActionsCount` the
+  client scored from), the logs with their ids and local day keys,
+  any banked-saving templates, and the user fields after the fold.
+- The function checks every log against the action library or the
+  custom-action template, checks the totals against the sums of the
+  logs, and writes the logs, the summaries, the new templates and the
+  user in one transaction. It validates the shape of the request
+  before the transaction starts. A log category must be one of the
+  categories that the summary rules allow, and the summary totals
+  have upper bounds.
+- The function sets `lastActionDate` to the time of the newest log,
+  never later than the server time and never earlier than the stored
+  value. A client that reads only `lastActionDate` then still finds
+  the day of the last log.
+- The function keeps the time of the last sync in
+  `users/{uid}/syncState/offlineLogs`. A second sync inside 10 s gets
+  `resource-exhausted`.
+- Answers that the client handles:
+  - `existing`: the client drops those ids and sends the rest again.
+  - `stale-base`: the server count moved, so the client scores again
+    from a fresh server read, at most three times per sync.
+  - `rejected`: the client moves those logs to the rejected list,
+    which the Home banner reports.
+- A banked saving made offline carries its template in the request,
+  under the stable content-hash id that `CustomActionRepository` uses.
+- An offline error, `resource-exhausted`, `unavailable`,
+  `deadline-exceeded` or `aborted` stops the sync with no state
+  change. The next trigger tries again.
+- Any other error sets the failed state. The client then waits 30 s,
+  and doubles the wait after each failure, up to 1 h. While the state
+  is failed and the device is online, a new log uses the live
+  transaction and does not go to the outbox.
 
-  runApp(const SeedApp());
-}
-```
+**The 30-day limit.** A log older than
+`AppConstants.maxOfflineLogAgeDays` (30) is not sent. The client moves
+it to the rejected list with the reason `expired`, and the function
+refuses it as well. The two values must stay equal to the constants
+in `syncOfflineLogs.ts`. The Home banner warns 3 days before the limit.
 
-**Offline behavior:**
-- User can log actions offline → queued in local cache
-- When online, Firestore auto-syncs
-- Points update optimistically in UI
-- Action library cached locally after first fetch. Each start reads the cache first and refreshes it from the server in the background, so a reseed shows one start later
+**`lastActionDay`.** The user document stores the local day key of the
+last log (`YYYY-MM-DD`). The streak uses the later of this day and
+the local day of `lastActionDate` at its offset (`lastLogDay` in
+`streak_service.dart`). An app version that does not write
+`lastActionDay` moves only the date, so the later value is the true
+one. The function refuses a `lastActionDay` that moves backward. It
+accepts a new value only if that value is the day of a log in the
+request or the local day of the stored `lastActionDate`.
+
+**Rules.** `firestore.rules` allows `lastActionDay` as an empty
+string or a `YYYY-MM-DD` string. A client write may change it only
+inside the scoring write, the same as `lastActionUtcOffsetMinutes`,
+and the day must start less than 48 h before and less than 24 h after
+the request time. The 24 h and 48 h windows of the live log rules do
+not change: an offline log reaches the server through the function,
+not through the client rules. The rules have no match for
+`syncState`, so a client cannot read or write it.
+
+**Deploy order.** Deploy the rules and the function before a build
+that writes `lastActionDay` or calls `syncOfflineLogs` ships.
+Otherwise the old rules refuse every live log that writes the new
+field, and a queued log has no function to go to.
 
 ---
 

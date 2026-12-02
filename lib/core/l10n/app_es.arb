@@ -1328,5 +1328,37 @@
   "settingsReplayWalkthroughSubtitle": "Deja que tu mascota te enseñe la app otra vez",
   "settingsReplayWalkthroughConfirm": "¿Repetir el recorrido? Todo volverá a brillar en dorado hasta que lo encuentres.",
   "settingsReplayWalkthroughAction": "Repetir",
-  "routeNotFound": "No se ha encontrado esta página."
+  "routeNotFound": "No se ha encontrado esta página.",
+  "actionSavedOffline": "Guardada en este dispositivo. Se sincronizará cuando vuelvas a tener conexión.",
+  "offlineBannerRejected": "{count, plural, one{No se ha podido sincronizar 1 acción registrada sin conexión.} other{No se han podido sincronizar {count} acciones registradas sin conexión.}}",
+  "@offlineBannerRejected": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "offlineBannerExpiry": "Conéctate en un plazo de {days, plural, one{1 día} other{{days} días}} para conservar {count, plural, one{1 acción} other{{count} acciones}}.",
+  "@offlineBannerExpiry": {
+    "placeholders": {
+      "days": {"type": "int"},
+      "count": {"type": "int"}
+    }
+  },
+  "offlineBannerSyncing": "{count, plural, one{Sincronizando 1 acción} other{Sincronizando {count} acciones}}",
+  "@offlineBannerSyncing": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "offlineBannerFailed": "{count, plural, one{1 acción aún no se ha podido sincronizar. Seed volverá a intentarlo.} other{{count} acciones aún no se han podido sincronizar. Seed volverá a intentarlo.}}",
+  "@offlineBannerFailed": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "offlineBannerWaiting": "{count, plural, one{1 acción guardada en este dispositivo. Se sincronizará cuando vuelvas a tener conexión.} other{{count} acciones guardadas en este dispositivo. Se sincronizarán cuando vuelvas a tener conexión.}}",
+  "@offlineBannerWaiting": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  }
 }

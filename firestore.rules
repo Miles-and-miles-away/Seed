@@ -58,7 +58,7 @@ service cloud.firestore {
           'notificationsEnabled', 'lastActionDate', 'lastActionUtcOffsetMinutes',
           'streakGracePeriodAvailable', 'fcmToken', 'totalCo2Grams',
           'totalActionsCount', 'sdgStats', 'viewedFactDates',
-          'unlockedFactDates', 'challengeCompletedDate',
+          'unlockedFactDates', 'challengeCompletedDate', 'lastActionDay',
           'challengeStreak', 'challengesCompleted',
           'recentChallengeIds', 'activeMultiDayChallenge',
           'completedMultiDayChallenges', 'ecodexDiscovered',
@@ -75,6 +75,12 @@ service cloud.firestore {
       // document -- this keeps evaluation under Firestore's 1000-
       // expression cap as an established user document grows. Values are
       // read from `d`, the merged post-write document.
+      // UTC start of a 'yyyy-MM-dd' day, the window of the summary rule.
+      function dayStart(day) {
+        return timestamp.date(
+          int(day[0:4]), int(day[5:7]), int(day[8:10]));
+      }
+
       function userFieldsOk(d, keys) {
         return (!('uid' in keys) || d.uid == userId)
         // Empty email allowed: social providers can hide it and the
@@ -152,9 +158,14 @@ service cloud.firestore {
         && (!('lastActionDate' in keys) || d.lastActionDate == null
             || d.lastActionDate is timestamp)
         && (!('lastActionUtcOffsetMinutes' in keys)
+            || (resource == null && d.lastActionUtcOffsetMinutes == null)
             || (d.lastActionUtcOffsetMinutes is int
                 && d.lastActionUtcOffsetMinutes >= -720
                 && d.lastActionUtcOffsetMinutes <= 840))
+        && (!('lastActionDay' in keys)
+            || (d.lastActionDay is string
+                && (d.lastActionDay == '' || d.lastActionDay.matches(
+                    '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))))
         && (!('lastCustomActionAt' in keys)
             || d.lastCustomActionAt is timestamp)
         && (!('lastCustomActionId' in keys)
@@ -257,10 +268,16 @@ service cloud.firestore {
             // previous bump. The client writes it with
             // FieldValue.serverTimestamp(), which rules evaluate as
             // request.time.
-            // The offset moves only inside the scoring write.
+            // The offset and the log day move only inside the scoring write.
             && (d.get('lastActionUtcOffsetMinutes', null)
                     == old.get('lastActionUtcOffsetMinutes', null)
                 || d.get('lastActionDate', null) == request.time)
+            && (d.get('lastActionDay', '') == old.get('lastActionDay', '')
+                || (d.get('lastActionDate', null) == request.time
+                    && dayStart(d.lastActionDay)
+                        > request.time - duration.value(48, 'h')
+                    && dayStart(d.lastActionDay)
+                        < request.time + duration.value(24, 'h')))
             && (d.get('lastActionDate', null)
                     == old.get('lastActionDate', null)
                 || (d.get('lastActionDate', null) == request.time

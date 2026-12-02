@@ -461,6 +461,7 @@ void main() {
 
       c.updateOverrides([
         languageStoreOverride(store),
+        ...outboxOverrides(),
         userIdProvider.overrideWithValue('b'),
       ]);
       await c.pump();

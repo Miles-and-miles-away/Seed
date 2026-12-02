@@ -1,0 +1,440 @@
+import { HttpsError } from 'firebase-functions/v2/https';
+import { FieldValue, Timestamp } from 'firebase-admin/firestore';
+import {
+  handleSyncOfflineLogs,
+  decodeTimestamps,
+  MIN_SYNC_GAP_MS,
+} from '../syncOfflineLogs';
+
+const UID = 'alice';
+const NOW = Date.UTC(2026, 5, 20, 3);
+const DAY = 24 * 60 * 60 * 1000;
+const GOOGLE = { firebase: { sign_in_provider: 'google.com' } };
+const AUTH = { uid: UID, token: GOOGLE };
+
+type Data = Record<string, unknown>;
+
+// --- In-memory Firestore with transactional getAll/create/set/update ---
+
+class FakeRef {
+  constructor(readonly db: FakeDb, readonly path: string) {}
+  get id(): string {
+    return this.path.split('/').pop() as string;
+  }
+  collection(name: string) {
+    return new FakeCollection(this.db, `${this.path}/${name}`);
+  }
+}
+
+class FakeCollection {
+  constructor(readonly db: FakeDb, readonly path: string) {}
+  doc(id: string) {
+    return new FakeRef(this.db, `${this.path}/${id}`);
+  }
+}
+
+class FakeDb {
+  docs = new Map<string, Data>();
+  writes = 0;
+  collection(name: string) {
+    return new FakeCollection(this, name);
+  }
+  async runTransaction(fn: (tx: unknown) => Promise<void>) {
+    const queued: (() => void)[] = [];
+    const tx = {
+      getAll: (...refs: FakeRef[]) =>
+        Promise.resolve(refs.map((r) => ({
+          id: r.id,
+          exists: this.docs.has(r.path),
+          data: () => this.docs.get(r.path),
+        }))),
+      create: (r: FakeRef, d: Data) => {
+        queued.push(() => {
+          if (this.docs.has(r.path)) throw new Error('exists');
+          this.docs.set(r.path, resolve(d));
+        });
+      },
+      set: (r: FakeRef, d: Data) => {
+        queued.push(() => this.docs.set(r.path, resolve(d)));
+      },
+      update: (r: FakeRef, d: Data) => {
+        queued.push(() => {
+          const merged: Data = { ...this.docs.get(r.path) };
+          for (const [k, v] of Object.entries(d)) {
+            if (v instanceof FieldValue && v.isEqual(FieldValue.delete())) {
+              delete merged[k];
+            } else {
+              merged[k] = v;
+            }
+          }
+          this.docs.set(r.path, resolve(merged));
+        });
+      },
+    };
+    await fn(tx);
+    queued.forEach((w) => w());
+    this.writes += queued.length;
+  }
+}
+
+function resolve(d: Data): Data {
+  return Object.fromEntries(Object.entries(d).map(([k, v]) => [
+    k,
+    v instanceof FieldValue && v.isEqual(FieldValue.serverTimestamp())
+      ? Timestamp.fromMillis(NOW)
+      : v,
+  ]));
+}
+
+// --- Fixtures ---
+
+const ts = (ms: number) => ({ __ts: ms });
+
+function log(id: string, daysAgo: number, extra: Data = {}): Data {
+  const at = NOW - daysAgo * DAY;
+  return {
+    id,
+    actionId: 'recycle',
+    actionName: 'Recycle',
+    category: 'recycling',
+    points: 10,
+    co2Grams: 500,
+    loggedAt: ts(at),
+    relatedSdgs: ['12'],
+    day: new Date(at).toISOString().slice(0, 10),
+    ...extra,
+  };
+}
+
+function seeded(): FakeDb {
+  const db = new FakeDb();
+  db.docs.set('actionLibrary/recycle', { points: 10, co2Grams: 500 });
+  db.docs.set(`users/${UID}`, {
+    points: 100,
+    level: 2,
+    totalCo2Grams: 1000,
+    totalActionsCount: 4,
+    lastActionDay: '2026-06-10',
+  });
+  return db;
+}
+
+function payload(logs: Data[], user: Data = {}, extra: Data = {}): Data {
+  const points = logs.reduce((a, l) => a + (l.points as number), 0);
+  const co2 = logs.reduce((a, l) => a + (l.co2Grams as number), 0);
+  return {
+    baseCount: 4,
+    logs,
+    customActions: [],
+    user: {
+      points: 100 + points,
+      level: 2,
+      totalCo2Grams: 1000 + co2,
+      totalActionsCount: 4 + logs.length,
+      currentStreak: 2,
+      lastActionDay: logs.map((l) => l.day as string).sort().pop() ?? '',
+      ...user,
+    },
+    ...extra,
+  };
+}
+
+async function rejection(promise: Promise<unknown>): Promise<HttpsError> {
+  try {
+    await promise;
+  } catch (err) {
+    expect(err).toBeInstanceOf(HttpsError);
+    return err as HttpsError;
+  }
+  throw new Error('Expected a rejection');
+}
+
+const call = (db: FakeDb, data: unknown, auth: unknown = AUTH) =>
+  handleSyncOfflineLogs(
+    db as unknown as FirebaseFirestore.Firestore,
+    auth as { uid: string; token: Data },
+    data,
+    NOW,
+  );
+
+// --- Tests ---
+
+describe('handleSyncOfflineLogs', () => {
+  it('writes logs on several days, a banked template and summaries',
+    async () => {
+      const db = seeded();
+      db.docs.set(`users/${UID}/dailySummaries/2026-06-19`, {
+        date: '2026-06-19',
+        goalCount: 2,
+        totalPoints: 20,
+        totalCo2Grams: 100,
+        completedSdgs: [13],
+        categoryCo2Grams: { recycling: 100 },
+        createdAt: Timestamp.fromMillis(NOW - DAY),
+      });
+      const banked = log('l3', 1, {
+        actionId: 'bank-1',
+        actionName: 'Train',
+        category: 'transport',
+        points: 3,
+        co2Grams: 4200,
+        relatedSdgs: [],
+      });
+      const result = await call(db, payload(
+        [log('l1', 2), log('l2', 1), banked],
+        { egg: null },
+        {
+          customActions: [{
+            id: 'bank-1', name: 'Train', co2Grams: 4200, points: 3,
+            category: 'transport',
+          }],
+        },
+      ));
+      expect(result).toEqual({ ok: true });
+      expect(db.docs.get(`users/${UID}/actionLog/l1`)).toEqual(
+        expect.objectContaining({ points: 10, actionId: 'recycle' }),
+      );
+      expect(db.docs.get(`users/${UID}/actionLog/l1`)).not.toHaveProperty(
+        'day',
+      );
+      expect(db.docs.get(`users/${UID}/customActions/bank-1`)).toEqual(
+        expect.objectContaining({ co2Grams: 4200, points: 3 }),
+      );
+      const user = db.docs.get(`users/${UID}`) as Data;
+      expect(user.totalActionsCount).toBe(7);
+      expect(user.points).toBe(123);
+      expect(user).not.toHaveProperty('egg');
+      expect(user.lastActionDate).toEqual(Timestamp.fromMillis(NOW - DAY));
+      expect(db.docs.get(`users/${UID}/dailySummaries/2026-06-18`)).toEqual(
+        expect.objectContaining({ goalCount: 1, totalPoints: 10 }),
+      );
+      const merged = db.docs.get(`users/${UID}/dailySummaries/2026-06-19`);
+      expect(merged).toEqual(expect.objectContaining({
+        goalCount: 4,
+        totalPoints: 33,
+        totalCo2Grams: 4800,
+        categoryCo2Grams: { recycling: 600, transport: 4200 },
+        createdAt: Timestamp.fromMillis(NOW - DAY),
+      }));
+      expect((merged as Data).completedSdgs).toEqual([13, 12]);
+    });
+
+  it('a stored template wins over the payload template', async () => {
+    const db = seeded();
+    db.docs.set(`users/${UID}/customActions/bank-1`, {
+      name: 'Train', co2Grams: 100, points: 1,
+    });
+    const err = await rejection(call(db, payload(
+      [log('l1', 1, { actionId: 'bank-1', points: 3, co2Grams: 4200 })],
+      {},
+      { customActions: [{ id: 'bank-1', name: 'x', co2Grams: 4200, points: 3 }] },
+    )));
+    expect(err.code).toBe('invalid-argument');
+    expect(err.details).toEqual({ rejected: [{ id: 'l1', reason: 'mismatch' }] });
+  });
+
+  it('reports existing ids before the base check and writes nothing',
+    async () => {
+      const db = seeded();
+      db.docs.set(`users/${UID}/actionLog/l1`, { points: 10 });
+      const err = await rejection(
+        call(db, { ...payload([log('l1', 1), log('l2', 1)]), baseCount: 99 }),
+      );
+      expect(err.code).toBe('failed-precondition');
+      expect(err.details).toEqual({ reason: 'existing', ids: ['l1'] });
+      expect(db.writes).toBe(0);
+    });
+
+  it('rejects a stale base', async () => {
+    const db = seeded();
+    const err = await rejection(
+      call(db, { ...payload([log('l1', 1)]), baseCount: 3 }),
+    );
+    expect(err.code).toBe('failed-precondition');
+    expect(err.details).toEqual({ reason: 'stale-base' });
+  });
+
+  it('rejects a log 31 days old and collects every failure', async () => {
+    const db = seeded();
+    const err = await rejection(call(db, payload([
+      log('old', 31),
+      log('ok', 1),
+      log('bad', 1, { points: 9999 }),
+    ])));
+    expect(err.code).toBe('invalid-argument');
+    expect(err.details).toEqual({
+      rejected: [
+        { id: 'old', reason: 'expired' },
+        { id: 'bad', reason: 'mismatch' },
+      ],
+    });
+    expect(db.writes).toBe(0);
+  });
+
+  it('accepts a log 29 days old', async () => {
+    await expect(call(
+      seeded(), payload([log('l1', 29)], { lastActionDay: '2026-06-10' }),
+    )).resolves.toEqual({ ok: true });
+  });
+
+  it('rejects a day that does not match loggedAt', async () => {
+    const err = await rejection(
+      call(seeded(), payload([log('l1', 1, { day: '2026-06-15' })])),
+    );
+    expect(err.details).toEqual({ rejected: [{ id: 'l1', reason: 'day' }] });
+  });
+
+  it('rejects a forbidden user key', async () => {
+    const err = await rejection(
+      call(seeded(), payload([log('l1', 1)], { settings: {} })),
+    );
+    expect(err.code).toBe('invalid-argument');
+  });
+
+  it('rejects a bad user field type', async () => {
+    const err = await rejection(
+      call(seeded(), payload([log('l1', 1)], { mascots: 'x' })),
+    );
+    expect(err.code).toBe('invalid-argument');
+  });
+
+  it('rejects totals that do not match the logs', async () => {
+    for (const user of [
+      { points: 999 },
+      { totalCo2Grams: 1 },
+      { totalActionsCount: 6 },
+    ]) {
+      const db = seeded();
+      const err = await rejection(call(db, payload([log('l1', 1)], user)));
+      expect(err.code).toBe('invalid-argument');
+      expect(db.writes).toBe(0);
+    }
+  });
+
+  it('rejects a decreasing level and a backward lastActionDay', async () => {
+    for (const user of [{ level: 1 }, { lastActionDay: '2026-06-01' }]) {
+      const err = await rejection(
+        call(seeded(), payload([log('l1', 1)], user)),
+      );
+      expect(err.code).toBe('invalid-argument');
+    }
+  });
+
+  it('rejects an unverified password account and no auth', async () => {
+    const unverified = {
+      uid: UID,
+      token: { firebase: { sign_in_provider: 'password' } },
+    };
+    expect((await rejection(call(seeded(), payload([log('l1', 1)]),
+      unverified))).code).toBe('permission-denied');
+    expect((await rejection(call(seeded(), payload([log('l1', 1)]),
+      null))).code).toBe('unauthenticated');
+  });
+
+  it('a repeated identical call returns existing with all ids', async () => {
+    const db = seeded();
+    const data = payload([log('l1', 2), log('l2', 1)]);
+    await call(db, data);
+    const writes = db.writes;
+    const err = await rejection(call(db, data));
+    expect(err.details).toEqual({ reason: 'existing', ids: ['l1', 'l2'] });
+    expect(db.writes).toBe(writes);
+  });
+
+  it('keeps a later lastActionDate', async () => {
+    const db = seeded();
+    const later = Timestamp.fromMillis(NOW - 1000);
+    db.docs.set(`users/${UID}`, {
+      ...db.docs.get(`users/${UID}`), lastActionDate: later,
+    });
+    await call(db, payload([log('l1', 2)], { lastActionDay: '2026-06-18' }));
+    expect((db.docs.get(`users/${UID}`) as Data).lastActionDate).toEqual(later);
+  });
+
+  it('rejects an unknown category before any read', async () => {
+    for (const category of ['__proto__', 'constructor', 'pets']) {
+      const db = seeded();
+      db.runTransaction = () => {
+        throw new Error('no transaction expected');
+      };
+      const err = await rejection(
+        call(db, payload([log('l1', 1, { category })])),
+      );
+      expect(err.details).toEqual({
+        rejected: [{ id: 'l1', reason: 'category' }],
+      });
+    }
+  });
+
+  it('rejects a lastActionDay that is no log day', async () => {
+    for (const lastActionDay of ['2026-06-20', '9999-12-31', '2026-02-30']) {
+      const err = await rejection(
+        call(seeded(), payload([log('l1', 1)], { lastActionDay })),
+      );
+      expect(err.code).toBe('invalid-argument');
+    }
+  });
+
+  it('accepts the day of the stored lastActionDate', async () => {
+    const db = seeded();
+    db.docs.set(`users/${UID}`, {
+      points: 100, level: 2, totalCo2Grams: 1000, totalActionsCount: 4,
+      lastActionDate: Timestamp.fromMillis(NOW),
+    });
+    await expect(call(
+      db, payload([log('l1', 2)], { lastActionDay: '2026-06-20' }),
+    )).resolves.toEqual({ ok: true });
+  });
+
+  it('rejects a summary over its limit', async () => {
+    const db = seeded();
+    db.docs.set(`users/${UID}/dailySummaries/2026-06-19`, {
+      date: '2026-06-19', goalCount: 100000, totalPoints: 0,
+      totalCo2Grams: 0,
+    });
+    const err = await rejection(call(db, payload([log('l1', 1)])));
+    expect(err.code).toBe('invalid-argument');
+    expect(db.writes).toBe(0);
+  });
+
+  it('allows one sync in the gap, and reports a repeat as existing',
+    async () => {
+      const db = seeded();
+      await call(db, payload([log('l1', 2)]));
+      const next = payload(
+        [log('l2', 1)],
+        { points: 120, totalCo2Grams: 2000, totalActionsCount: 6 },
+        { baseCount: 5 },
+      );
+      const err = await rejection(call(db, next));
+      expect(err.code).toBe('resource-exhausted');
+      await expect(handleSyncOfflineLogs(
+        db as unknown as FirebaseFirestore.Firestore,
+        AUTH as { uid: string; token: Data },
+        next,
+        NOW + MIN_SYNC_GAP_MS,
+      )).resolves.toEqual({ ok: true });
+    });
+
+  it('rejects duplicate ids and an empty batch', async () => {
+    expect((await rejection(call(seeded(),
+      payload([log('l1', 1), log('l1', 1)])))).code).toBe('invalid-argument');
+    expect((await rejection(call(seeded(), payload([]))))
+      .code).toBe('invalid-argument');
+  });
+});
+
+describe('decodeTimestamps', () => {
+  it('rejects a time outside the Timestamp range', () => {
+    for (const ms of [1e18, -1e18, 1.5, NaN]) {
+      expect(() => decodeTimestamps({ __ts: ms })).toThrow(HttpsError);
+    }
+  });
+
+
+  it('decodes nested timestamps', () => {
+    expect(decodeTimestamps({ a: [{ b: { __ts: 5 } }] })).toEqual({
+      a: [{ b: Timestamp.fromMillis(5) }],
+    });
+  });
+});

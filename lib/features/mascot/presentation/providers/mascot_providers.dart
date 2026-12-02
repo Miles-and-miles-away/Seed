@@ -21,6 +21,7 @@ import 'package:seed_app/features/mascot/data/models/mascot_species_model.dart';
 import 'package:seed_app/features/mascot/data/repositories/mascot_repository.dart';
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
+import 'package:seed_app/shared/services/streak_service.dart';
 
 part 'mascot_providers.g.dart';
 
@@ -324,23 +325,27 @@ class DailyGreeted extends _$DailyGreeted {
 @riverpod
 bool dailyGreetingDue(Ref ref) {
   if (ref.watch(mascotCelebrationPendingProvider)) return false;
-  final (lastActionDate, offsetMinutes, greetedDate) = ref.watch(
+  final (last, greetedDate) = ref.watch(
     currentUserProvider.select((async) {
       final user = async.value;
       return (
-        user?.lastActionDate,
-        user?.lastActionUtcOffsetMinutes,
+        user == null
+            ? null
+            : lastLogDay(
+                lastActionDay: user.lastActionDay,
+                lastActionDate: user.lastActionDate,
+                lastActionUtcOffsetMinutes: user.lastActionUtcOffsetMinutes,
+              ),
         user?.greetedDate,
       );
     }),
   );
-  if (lastActionDate == null) return false;
+  if (last == null) return false;
   final now = ref.watch(clockProvider)();
   final today = formatDateKey(now);
   if (greetedDate == today || ref.watch(dailyGreetedProvider) == today) {
     return false;
   }
-  final last = localDateAt(lastActionDate, offsetMinutes);
   return calendarDaysBetween(last, now) > 0;
 }
 

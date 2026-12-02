@@ -69,12 +69,14 @@ class UserRemoteDataSource {
     await _usersCollection.doc(uid).update(data);
   }
 
-  Stream<AppUserModel?> watchUser(String uid) {
-    return _usersCollection.doc(uid).snapshots().map((doc) {
-      if (!doc.exists || doc.data() == null) return null;
-      return AppUserModel.fromJson({...doc.data()!, 'uid': uid});
-    });
-  }
+  Stream<AppUserModel?> watchUser(String uid) => watchUserData(uid).map(
+    (data) =>
+        data == null ? null : AppUserModel.fromJson({...data, 'uid': uid}),
+  );
+
+  /// The raw user document, null while it does not exist.
+  Stream<Map<String, dynamic>?> watchUserData(String uid) =>
+      _usersCollection.doc(uid).snapshots().map((doc) => doc.data());
 
   /// Whether every local write reached the server within [timeout].
   Future<bool> pendingWritesSynced(Duration timeout) async {

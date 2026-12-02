@@ -163,9 +163,15 @@ Future<void> _logAndReport(
       color: category?.color,
     );
 
+    final l10n = AppLocalizations.of(context);
+    final logged = l10n.actionLogged(action.points);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(AppLocalizations.of(context).actionLogged(action.points)),
+        content: Text(
+          logResult.queuedOffline
+              ? '$logged\n${l10n.actionSavedOffline}'
+              : logged,
+        ),
         behavior: SnackBarBehavior.floating,
         backgroundColor: Theme.of(context).colorScheme.primary,
       ),

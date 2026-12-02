@@ -43,6 +43,7 @@ _AppUserModel _$AppUserModelFromJson(Map<String, dynamic> json) =>
       ),
       lastActionUtcOffsetMinutes: (json['lastActionUtcOffsetMinutes'] as num?)
           ?.toInt(),
+      lastActionDay: json['lastActionDay'] as String? ?? '',
       fcmToken: json['fcmToken'] as String?,
       totalCo2Grams: (json['totalCo2Grams'] as num?)?.toInt() ?? 0,
       totalActionsCount: (json['totalActionsCount'] as num?)?.toInt() ?? 0,
@@ -126,6 +127,7 @@ Map<String, dynamic> _$AppUserModelToJson(
   'notificationsEnabled': instance.notificationsEnabled,
   'lastActionDate': const TimestampConverter().toJson(instance.lastActionDate),
   'lastActionUtcOffsetMinutes': instance.lastActionUtcOffsetMinutes,
+  'lastActionDay': instance.lastActionDay,
   'fcmToken': instance.fcmToken,
   'totalCo2Grams': instance.totalCo2Grams,
   'totalActionsCount': instance.totalActionsCount,

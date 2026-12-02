@@ -1328,5 +1328,37 @@
   "settingsReplayWalkthroughSubtitle": "マスコットがもう一度アプリを案内します",
   "settingsReplayWalkthroughConfirm": "アプリ案内をもう一度見ますか？見つけるまで、すべてがまた金色に光ります。",
   "settingsReplayWalkthroughAction": "もう一度見る",
-  "routeNotFound": "このページは見つかりませんでした。"
+  "routeNotFound": "このページは見つかりませんでした。",
+  "actionSavedOffline": "この端末に保存しました。オンラインに戻ると同期されます。",
+  "offlineBannerRejected": "オフラインで記録したアクション{count}件を同期できませんでした。",
+  "@offlineBannerRejected": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "offlineBannerExpiry": "{count}件のアクションを残すには、{days}日以内にオンラインにしてください。",
+  "@offlineBannerExpiry": {
+    "placeholders": {
+      "days": {"type": "int"},
+      "count": {"type": "int"}
+    }
+  },
+  "offlineBannerSyncing": "{count}件のアクションを同期中",
+  "@offlineBannerSyncing": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "offlineBannerFailed": "{count}件のアクションをまだ同期できていません。あとでもう一度試します。",
+  "@offlineBannerFailed": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "offlineBannerWaiting": "{count}件のアクションをこの端末に保存しています。オンラインに戻ると同期されます。",
+  "@offlineBannerWaiting": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  }
 }
