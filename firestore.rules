@@ -75,13 +75,45 @@ service cloud.firestore {
       // document -- this keeps evaluation under Firestore's 1000-
       // expression cap as an established user document grows. Values are
       // read from `d`, the merged post-write document.
-      // UTC start of a 'yyyy-MM-dd' day, the window of the summary rule.
-      function dayStart(day) {
-        return timestamp.date(
+      // A 'yyyy-MM-dd' day inside the window of the summary rule.
+      function dayInWindow(day) {
+        let start = timestamp.date(
           int(day[0:4]), int(day[5:7]), int(day[8:10]));
+        return start > request.time - duration.value(48, 'h')
+          && start < request.time + duration.value(24, 'h');
       }
 
       function userFieldsOk(d, keys) {
+        return scoringFieldsOk(d, keys)
+            && (!keys.hasAny(profileKeys()) || profileFieldsOk(d, keys));
+      }
+
+      // Fields a scoring write never touches, skipped by one gate.
+      function profileKeys() {
+        return [
+          'uid',
+          'email',
+          'displayName',
+          'photoUrl',
+          'personalGoal',
+          'language',
+          'notificationTime',
+          'createdAt',
+          'emailVerified',
+          'dailyGoalTarget',
+          'activeMascotId',
+          'notificationsEnabled',
+          'streakGracePeriodAvailable',
+          'fcmToken',
+          'lastCustomActionAt',
+          'lastCustomActionId',
+          'viewedFactDates',
+          'settings',
+          'lastStreakReminderDate'
+        ];
+      }
+
+      function profileFieldsOk(d, keys) {
         return (!('uid' in keys) || d.uid == userId)
         // Empty email allowed: social providers can hide it and the
         // client then stores ''.
@@ -105,11 +137,36 @@ service cloud.firestore {
         && (!('dailyGoalTarget' in keys) || d.dailyGoalTarget == null
             || (d.dailyGoalTarget is int && d.dailyGoalTarget >= 1
                 && d.dailyGoalTarget <= 100))
-        && (!('mascots' in keys)
-            || (d.mascots is list && d.mascots.size() <= 20))
         && (!('activeMascotId' in keys) || d.activeMascotId == null
             || (d.activeMascotId is string
                 && d.activeMascotId.size() <= 100))
+        && (!('notificationsEnabled' in keys)
+            || d.notificationsEnabled is bool)
+        // Legacy field (removed from the model 2026-06-12); kept
+        // writable so docs that still carry it pass hasOnly checks.
+        && (!('streakGracePeriodAvailable' in keys)
+            || d.streakGracePeriodAvailable is bool)
+        && (!('fcmToken' in keys) || !('fcmToken' in d)
+            || d.fcmToken == null
+            || (d.fcmToken is string && d.fcmToken.size() <= 4096))
+        && (!('lastCustomActionAt' in keys)
+            || d.lastCustomActionAt is timestamp)
+        && (!('lastCustomActionId' in keys)
+            || (d.lastCustomActionId is string
+                && d.lastCustomActionId.size() <= 200))
+        && (!('viewedFactDates' in keys)
+            || (d.viewedFactDates is list
+                && d.viewedFactDates.size() <= 40000))
+        && (!('settings' in keys) || d.settings is map)
+        && (!('lastStreakReminderDate' in keys)
+            || d.lastStreakReminderDate == null
+            || (d.lastStreakReminderDate is string
+                && d.lastStreakReminderDate.size() <= 10));
+      }
+
+      function scoringFieldsOk(d, keys) {
+        return (!('mascots' in keys)
+            || (d.mascots is list && d.mascots.size() <= 20))
         // A removed field is absent from the merged document, so a
         // null check alone errors and denies the delete.
         && (!('egg' in keys) || !('egg' in d) || d.egg == null
@@ -129,15 +186,6 @@ service cloud.firestore {
             || !('eggPendingDiscoverySince' in d)
             || d.eggPendingDiscoverySince == null
             || d.eggPendingDiscoverySince is timestamp)
-        && (!('notificationsEnabled' in keys)
-            || d.notificationsEnabled is bool)
-        // Legacy field (removed from the model 2026-06-12); kept
-        // writable so docs that still carry it pass hasOnly checks.
-        && (!('streakGracePeriodAvailable' in keys)
-            || d.streakGracePeriodAvailable is bool)
-        && (!('fcmToken' in keys) || !('fcmToken' in d)
-            || d.fcmToken == null
-            || (d.fcmToken is string && d.fcmToken.size() <= 4096))
         && (!('points' in keys)
             || (d.points is int && d.points >= 0
                 && d.points <= 1000000000))
@@ -166,19 +214,11 @@ service cloud.firestore {
             || (d.lastActionDay is string
                 && (d.lastActionDay == '' || d.lastActionDay.matches(
                     '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))))
-        && (!('lastCustomActionAt' in keys)
-            || d.lastCustomActionAt is timestamp)
-        && (!('lastCustomActionId' in keys)
-            || (d.lastCustomActionId is string
-                && d.lastCustomActionId.size() <= 200))
         && (!('sdgStats' in keys)
             || (d.sdgStats is map
                 && d.sdgStats.keys().hasOnly([
                      '1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
                      '11', '12', '13', '14', '15', '16', '17'])))
-        && (!('viewedFactDates' in keys)
-            || (d.viewedFactDates is list
-                && d.viewedFactDates.size() <= 40000))
         && (!('unlockedFactDates' in keys)
             || (d.unlockedFactDates is list
                 && d.unlockedFactDates.size() <= 40000))
@@ -207,12 +247,7 @@ service cloud.firestore {
             || (d.uniqueActionIds is list
                 && d.uniqueActionIds.size() <= 2000))
         && (!('categoryActionCounts' in keys)
-            || d.categoryActionCounts is map)
-        && (!('settings' in keys) || d.settings is map)
-        && (!('lastStreakReminderDate' in keys)
-            || d.lastStreakReminderDate == null
-            || (d.lastStreakReminderDate is string
-                && d.lastStreakReminderDate.size() <= 10));
+            || d.categoryActionCounts is map);
       }
 
       // Full-shape check for CREATE: the new document may contain only
@@ -225,6 +260,15 @@ service cloud.firestore {
       // Gameplay-counter integrity on updates. `d` is the merged
       // post-write document, `old` the pre-write document.
       function userUpdateOk(d, old) {
+        // Bound once: each repeated read counts toward the 1000 cap.
+        let pts = d.get('points', 0);
+        let oldPts = old.get('points', 0);
+        let count = d.get('totalActionsCount', 0);
+        let oldCount = old.get('totalActionsCount', 0);
+        let co2 = d.get('totalCo2Grams', 0);
+        let oldCo2 = old.get('totalCo2Grams', 0);
+        let oldDate = old.get('lastActionDate', null);
+        let scoring = d.get('lastActionDate', null) == request.time;
         // Score fields cannot be removed once set: removal would allow
         // re-creating them at a lower value, bypassing the
         // never-decreases checks below.
@@ -241,49 +285,39 @@ service cloud.firestore {
             && (d.get('lastCustomActionAt', null)
                     == old.get('lastCustomActionAt', null)
                 || d.get('lastCustomActionAt', null) == request.time)
-            && d.get('points', 0) >= old.get('points', 0)
+            && pts >= oldPts
             && d.get('level', 1) >= old.get('level', 1)
             && d.get('longestStreak', 0) >= old.get('longestStreak', 0)
-            && d.get('totalCo2Grams', 0) >= old.get('totalCo2Grams', 0)
-            && d.get('totalActionsCount', 0)
-                >= old.get('totalActionsCount', 0)
+            && co2 >= oldCo2
+            && count >= oldCount
             && d.get('challengesCompleted', 0)
                 >= old.get('challengesCompleted', 0)
-            && d.get('totalActionsCount', 0)
-                - old.get('totalActionsCount', 0) <= 1
+            && count - oldCount <= 1
             // 100 t per log, so extreme banked journeys pass. The app
             // checks AppConstants.maxBankCo2Grams before any write.
-            && d.get('totalCo2Grams', 0)
-                - old.get('totalCo2Grams', 0) <= 100000000
+            && co2 - oldCo2 <= 100000000
             // Points may only grow as part of an action-log shaped
             // write: bounded jump, lastActionDate bumped to now, and
             // exactly one new action counted.
-            && (d.get('points', 0) == old.get('points', 0)
-                || (d.get('points', 0) - old.get('points', 0) <= 10000
-                    && d.get('lastActionDate', null) == request.time
-                    && d.get('totalActionsCount', 0)
-                        == old.get('totalActionsCount', 0) + 1))
+            && (pts == oldPts
+                || (pts - oldPts <= 10000
+                    && scoring
+                    && count == oldCount + 1))
             // lastActionDate is either untouched, or bumped to the
             // server time of this write with at least 5s since the
             // previous bump. The client writes it with
             // FieldValue.serverTimestamp(), which rules evaluate as
             // request.time.
             // The offset and the log day move only inside the scoring write.
-            && (d.get('lastActionUtcOffsetMinutes', null)
-                    == old.get('lastActionUtcOffsetMinutes', null)
-                || d.get('lastActionDate', null) == request.time)
+            && (scoring
+                || d.get('lastActionUtcOffsetMinutes', null)
+                    == old.get('lastActionUtcOffsetMinutes', null))
             && (d.get('lastActionDay', '') == old.get('lastActionDay', '')
-                || (d.get('lastActionDate', null) == request.time
-                    && dayStart(d.lastActionDay)
-                        > request.time - duration.value(48, 'h')
-                    && dayStart(d.lastActionDay)
-                        < request.time + duration.value(24, 'h')))
-            && (d.get('lastActionDate', null)
-                    == old.get('lastActionDate', null)
-                || (d.get('lastActionDate', null) == request.time
-                    && (old.get('lastActionDate', null) == null
-                        || request.time > old.lastActionDate
-                            + duration.value(5, 's'))));
+                || (scoring && dayInWindow(d.lastActionDay)))
+            && (d.get('lastActionDate', null) == oldDate
+                || (scoring
+                    && (oldDate == null
+                        || request.time > oldDate + duration.value(5, 's'))));
       }
 
       // Update-shape check: only whitelisted fields may change, and only

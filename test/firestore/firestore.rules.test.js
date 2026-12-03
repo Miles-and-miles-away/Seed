@@ -713,6 +713,44 @@ describe('users/{userId} update — large established document', () => {
       );
     });
 
+  test('allows a scoring update that changes every scoring field',
+    async () => {
+      const today = new Date().toISOString().slice(0, 10);
+      await seed(`users/${ALICE}`, establishedUserDoc);
+      await assertSucceeds(
+        updateDoc(doc(aliceDb(), `users/${ALICE}`), {
+          points: 838,
+          level: 6,
+          currentStreak: 2,
+          longestStreak: 3,
+          totalCo2Grams: 9000,
+          totalActionsCount: increment(1),
+          lastActionDate: serverTimestamp(),
+          lastActionDay: today,
+          lastActionUtcOffsetMinutes: 540,
+          sdgStats: {...establishedUserDoc.sdgStats, 13: {co2: 5340, count: 9}},
+          categoryActionCounts: {
+            ...establishedUserDoc.categoryActionCounts, advocacy: 2,
+          },
+          uniqueActionIds: [...establishedUserDoc.uniqueActionIds, 'x'],
+          mascots: establishedUserDoc.mascots,
+          egg: {receivedAt: Timestamp.now(), hatchingStreakDays: 1,
+            lastHatchingActivityDate: Timestamp.now()},
+          eggPendingDiscovery: true,
+          eggPendingDiscoverySince: Timestamp.now(),
+          challengeCompletedDate: today,
+          challengeStreak: 2,
+          challengesCompleted: 4,
+          recentChallengeIds: ['water_3', 'transport_3'],
+          unlockedFactDates: [today],
+          activeMultiDayChallenge: {
+            templateId: 'md1', currentDay: 1, lastCompletionDate: today,
+          },
+          completedMultiDayChallenges: ['md0'],
+        }),
+      );
+    });
+
   test('still rejects a junk field on a full-sized doc', async () => {
     await seed(`users/${ALICE}`, establishedUserDoc);
     await assertFails(
