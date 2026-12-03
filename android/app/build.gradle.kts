@@ -32,7 +32,7 @@ gradle.taskGraph.whenReady {
 
 android {
     namespace = "com.seedahabit.app"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

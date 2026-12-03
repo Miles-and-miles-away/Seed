@@ -163,64 +163,6 @@ final class ReminderSchedulerProvider
 
 String _$reminderSchedulerHash() => r'0d54c7a75eee2079c7dc9b633e612ef17ab677e1';
 
-/// Provider that handles FCM token registration.
-///
-/// Watches auth state and updates FCM token when user logs in.
-
-@ProviderFor(FCMTokenManager)
-final fCMTokenManagerProvider = FCMTokenManagerProvider._();
-
-/// Provider that handles FCM token registration.
-///
-/// Watches auth state and updates FCM token when user logs in.
-final class FCMTokenManagerProvider
-    extends $AsyncNotifierProvider<FCMTokenManager, void> {
-  /// Provider that handles FCM token registration.
-  ///
-  /// Watches auth state and updates FCM token when user logs in.
-  FCMTokenManagerProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'fCMTokenManagerProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$fCMTokenManagerHash();
-
-  @$internal
-  @override
-  FCMTokenManager create() => FCMTokenManager();
-}
-
-String _$fCMTokenManagerHash() => r'd6e5fb6e2d1f087bccdee75ba6f8928f09d775ca';
-
-/// Provider that handles FCM token registration.
-///
-/// Watches auth state and updates FCM token when user logs in.
-
-abstract class _$FCMTokenManager extends $AsyncNotifier<void> {
-  FutureOr<void> build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<void>, void>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<AsyncValue<void>, void>,
-              AsyncValue<void>,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
-
 /// Whether the OS lets this app post notifications, rechecked on
 /// resume since the user changes it in the OS settings.
 

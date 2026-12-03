@@ -89,15 +89,10 @@ class FCMService {
     return settings.authorizationStatus;
   }
 
-  /// Get the current FCM token.
-  Future<String?> getToken() async {
-    return _messaging.getToken();
-  }
-
-  /// Delete the FCM token (e.g., on logout).
+  /// Unregister this app instance from FCM (e.g., on logout).
   Future<void> deleteToken() async {
-    await _messaging.deleteToken();
-    appLogger.debug('FCM token deleted');
+    await _messaging.unregister();
+    appLogger.debug('FCM registration removed');
   }
 
   void _handleForegroundMessage(RemoteMessage message) {
