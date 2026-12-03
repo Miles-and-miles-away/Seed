@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/core/constants/app_constants.dart';
@@ -206,6 +208,48 @@ void main() {
           .last['speciesId'];
       expect(again, species);
     }
+  });
+
+  test('scoring writes never touch a rules profile key', () {
+    final rules = File('firestore.rules').readAsStringSync();
+    final start = rules.indexOf('function profileKeys()');
+    final profileKeys = RegExp(r"'(\w+)'")
+        .allMatches(rules.substring(start, rules.indexOf('}', start)))
+        .map((m) => m[1]!)
+        .toSet();
+    expect(profileKeys, contains(AppConstants.fieldActiveMascotId));
+
+    const bike = ActionModel(
+      id: 'bike',
+      nameEn: 'Bike',
+      nameJa: '自転車',
+      category: 'transport',
+      points: 20,
+      co2Grams: 500,
+      relatedSdgs: ['13'],
+    );
+    final fold = _scorer.fold(
+      userId: _uid,
+      user: const {
+        AppConstants.fieldActiveMascotId: 'm1',
+        AppConstants.fieldMascots: [
+          {'id': 'm1', 'speciesId': 'seed', 'mascotLevel': 30},
+        ],
+      },
+      summaries: const {},
+      inputs: [
+        for (var i = 0; i < 30; i++) _input(DateTime.utc(2026, 5, 1 + i, 3)),
+        ScoringInput(
+          action: bike,
+          logId: 'log-bike',
+          instant: _noonJst(1),
+          utcOffsetMinutes: _jst,
+          languageCode: 'en',
+        ),
+      ],
+    );
+    expect(fold.userUpdates, contains(AppConstants.fieldChallengeStreak));
+    expect(fold.userUpdates.keys.toSet().intersection(profileKeys), isEmpty);
   });
 
   test('arrays are full merged lists, not field transforms', () {

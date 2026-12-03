@@ -77,6 +77,45 @@ async function seed(docPath, data) {
   });
 }
 
+// Mirrors AppUserModel.toJson() for a new account, nulls included.
+const SIGN_UP_DOC = {
+  displayName: null,
+  photoUrl: null,
+  personalGoal: null,
+  currentStreak: 0,
+  longestStreak: 0,
+  language: 'en',
+  notificationTime: '09:00',
+  createdAt: Timestamp.now(),
+  emailVerified: false,
+  dailyGoalTarget: null,
+  mascots: [],
+  activeMascotId: null,
+  egg: null,
+  eggPendingDiscovery: false,
+  eggPendingDiscoverySince: null,
+  notificationsEnabled: false,
+  lastActionDate: null,
+  lastActionUtcOffsetMinutes: null,
+  fcmToken: null,
+  totalCo2Grams: 0,
+  totalActionsCount: 0,
+  sdgStats: {},
+  viewedFactDates: [],
+  unlockedFactDates: [],
+  challengeCompletedDate: '',
+  lastActionDay: '',
+  challengeStreak: 0,
+  challengesCompleted: 0,
+  recentChallengeIds: [],
+  activeMultiDayChallenge: {},
+  completedMultiDayChallenges: [],
+  ecodexDiscovered: [],
+  uniqueActionIds: [],
+  categoryActionCounts: {},
+  settings: {language: 'en'},
+};
+
 const writeUser = (overrides, db = aliceDb()) =>
   setDoc(doc(db, `users/${ALICE}`), {...baseUserDoc, ...overrides});
 
@@ -125,47 +164,8 @@ describe('users/{userId} create', () => {
     await assertSucceeds(writeUser({}));
   });
 
-  // Mirrors AppUserModel.toJson() for a new account, nulls included.
   test('accepts the document the app writes at sign-up', async () => {
-    await assertSucceeds(
-      writeUser({
-        displayName: null,
-        photoUrl: null,
-        personalGoal: null,
-        currentStreak: 0,
-        longestStreak: 0,
-        language: 'en',
-        notificationTime: '09:00',
-        createdAt: Timestamp.now(),
-        emailVerified: false,
-        dailyGoalTarget: null,
-        mascots: [],
-        activeMascotId: null,
-        egg: null,
-        eggPendingDiscovery: false,
-        eggPendingDiscoverySince: null,
-        notificationsEnabled: false,
-        lastActionDate: null,
-        lastActionUtcOffsetMinutes: null,
-        fcmToken: null,
-        totalCo2Grams: 0,
-        totalActionsCount: 0,
-        sdgStats: {},
-        viewedFactDates: [],
-        unlockedFactDates: [],
-        challengeCompletedDate: '',
-        lastActionDay: '',
-        challengeStreak: 0,
-        challengesCompleted: 0,
-        recentChallengeIds: [],
-        activeMultiDayChallenge: {},
-        completedMultiDayChallenges: [],
-        ecodexDiscovered: [],
-        uniqueActionIds: [],
-        categoryActionCounts: {},
-        settings: {language: 'en'},
-      }),
-    );
+    await assertSucceeds(writeUser(SIGN_UP_DOC));
   });
 
   test('a user cannot create another user document', async () => {
@@ -761,6 +761,131 @@ describe('users/{userId} update — large established document', () => {
         hackerField: 'x',
       }),
     );
+  });
+
+  // Tripwire: the heaviest client writes must keep headroom under the
+  // 1000-expression cap, or a small rule addition locks them out.
+  describe('expression headroom', () => {
+    // Each `1 == 1` term costs about 5 expressions.
+    const HEADROOM_TERMS = 15;
+    const PAD = Array(HEADROOM_TERMS).fill('1 == 1').join(' && ');
+    let paddedEnv;
+    const paddedDb = () =>
+      paddedEnv.authenticatedContext(ALICE, GOOGLE).firestore();
+
+    function padUserRule(rules, verb) {
+      const anchor = `allow ${verb}: if isOwner(userId)`;
+      if (!rules.includes(anchor)) throw new Error(`missing: ${anchor}`);
+      return rules.replace(anchor, `allow ${verb}: if ${PAD} && isOwner(userId)`);
+    }
+
+    beforeAll(async () => {
+      const rules = fs.readFileSync(RULES_PATH, 'utf8');
+      paddedEnv = await initializeTestEnvironment({
+        projectId: `${PROJECT_ID}-headroom`,
+        firestore: {
+          rules: padUserRule(padUserRule(rules, 'update'), 'create'),
+          host: '127.0.0.1',
+          port: 8080,
+        },
+      });
+    });
+
+    afterAll(async () => {
+      await paddedEnv.cleanup();
+    });
+
+    beforeEach(async () => {
+      await paddedEnv.clearFirestore();
+    });
+
+    test('a log with egg, challenge and multi-day progress keeps headroom',
+      async () => {
+        const today = new Date().toISOString().slice(0, 10);
+        const u = establishedUserDoc;
+        await paddedEnv.withSecurityRulesDisabled(async (context) => {
+          const db = context.firestore();
+          await setDoc(doc(db, `users/${ALICE}`), {
+            ...u,
+            egg: {receivedAt: secondsAgo(90000), hatchingStreakDays: 3},
+            activeMultiDayChallenge: {
+              templateId: 'md1', currentDay: 2, lastCompletionDate: '',
+            },
+          });
+          await setDoc(doc(db, 'actionLibrary/recycle'),
+            {points: 10, co2Grams: 500});
+        });
+        const db = paddedDb();
+        const batch = writeBatch(db);
+        batch.set(doc(db, `users/${ALICE}/actionLog/log1`), {
+          actionId: 'recycle', actionName: 'Recycle', category: 'recycling',
+          points: 10, co2Grams: 500, loggedAt: Timestamp.now(),
+          relatedSdgs: ['12', '13'],
+        });
+        batch.update(doc(db, `users/${ALICE}`), {
+          points: 838,
+          level: 6,
+          currentStreak: 2,
+          longestStreak: 3,
+          totalCo2Grams: 8955,
+          totalActionsCount: increment(1),
+          lastActionDate: serverTimestamp(),
+          lastActionDay: today,
+          lastActionUtcOffsetMinutes: 540,
+          sdgStats: {...u.sdgStats, 13: {co2: 5840, count: 9}},
+          categoryActionCounts: {...u.categoryActionCounts, recycling: 2},
+          uniqueActionIds: [...u.uniqueActionIds, 'recycle'],
+          mascots: u.mascots,
+          egg: {receivedAt: secondsAgo(90000), hatchingStreakDays: 4,
+            lastHatchingActivityDate: Timestamp.now()},
+          challengeCompletedDate: today,
+          challengeStreak: 2,
+          challengesCompleted: 4,
+          recentChallengeIds: [...u.recentChallengeIds, 'recycling_2'],
+          unlockedFactDates: [...u.unlockedFactDates, today],
+          activeMultiDayChallenge: {
+            templateId: 'md1', currentDay: 3, lastCompletionDate: today,
+          },
+        });
+        batch.set(doc(db, `users/${ALICE}/dailySummaries/${today}`), {
+          date: today, goalCount: 1, completedSdgs: [12, 13],
+          totalPoints: 10, totalCo2Grams: 500,
+          categoryCo2Grams: {recycling: 500},
+          createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+        });
+        await assertSucceeds(batch.commit());
+      });
+
+    test('the sign-up create keeps headroom', async () => {
+      await assertSucceeds(
+        setDoc(doc(paddedDb(), `users/${ALICE}`),
+          {...baseUserDoc, ...SIGN_UP_DOC}),
+      );
+    });
+  });
+});
+
+describe('users/{userId} key lists', () => {
+  const rules = fs.readFileSync(RULES_PATH, 'utf8');
+
+  function body(name) {
+    const start = rules.indexOf(`function ${name}(`);
+    if (start < 0) throw new Error(`missing: ${name}`);
+    return rules.slice(start, rules.indexOf('\n      }\n', start));
+  }
+
+  const listed = (name) => [...body(name).matchAll(/'(\w+)'/g)]
+    .map((m) => m[1]).sort();
+  const gated = (name) => [...body(name).matchAll(/'(\w+)' in keys\)/g)]
+    .map((m) => m[1]).sort();
+
+  test('profileKeys() names exactly the fields profileFieldsOk checks', () => {
+    expect(listed('profileKeys')).toEqual(gated('profileFieldsOk'));
+  });
+
+  test('userKeys() is the profile fields plus the scoring fields', () => {
+    expect(listed('userKeys')).toEqual(
+      [...gated('profileFieldsOk'), ...gated('scoringFieldsOk')].sort());
   });
 });
 

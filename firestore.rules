@@ -164,22 +164,24 @@ service cloud.firestore {
                 && d.lastStreakReminderDate.size() <= 10));
       }
 
+      function eggOk(e) {
+        let h = e.get('hatchingStreakDays', 0);
+        return e is map
+            && e.keys().hasOnly(['receivedAt',
+                'hatchingStreakDays', 'lastHatchingActivityDate'])
+            && e.get('receivedAt', null) is timestamp
+            && h is int && h >= 0 && h <= 30
+            && (e.get('lastHatchingActivityDate', null) == null
+                || e.lastHatchingActivityDate is timestamp);
+      }
+
       function scoringFieldsOk(d, keys) {
         return (!('mascots' in keys)
             || (d.mascots is list && d.mascots.size() <= 20))
         // A removed field is absent from the merged document, so a
         // null check alone errors and denies the delete.
         && (!('egg' in keys) || !('egg' in d) || d.egg == null
-            || (d.egg is map
-                && d.egg.keys().hasOnly(['receivedAt',
-                    'hatchingStreakDays', 'lastHatchingActivityDate'])
-                && 'receivedAt' in d.egg
-                && d.egg.receivedAt is timestamp
-                && d.egg.get('hatchingStreakDays', 0) is int
-                && d.egg.get('hatchingStreakDays', 0) >= 0
-                && d.egg.get('hatchingStreakDays', 0) <= 30
-                && (d.egg.get('lastHatchingActivityDate', null) == null
-                    || d.egg.lastHatchingActivityDate is timestamp)))
+            || eggOk(d.egg))
         && (!('eggPendingDiscovery' in keys)
             || d.eggPendingDiscovery is bool)
         && (!('eggPendingDiscoverySince' in keys)
@@ -253,8 +255,9 @@ service cloud.firestore {
       // Full-shape check for CREATE: the new document may contain only
       // whitelisted fields, all well-typed.
       function validUserShape(d) {
-        return d.keys().hasOnly(userKeys())
-            && userFieldsOk(d, d.keys());
+        let keys = d.keys();
+        return keys.hasOnly(userKeys())
+            && scoringFieldsOk(d, keys) && profileFieldsOk(d, keys);
       }
 
       // Gameplay-counter integrity on updates. `d` is the merged
@@ -272,15 +275,9 @@ service cloud.firestore {
         // Score fields cannot be removed once set: removal would allow
         // re-creating them at a lower value, bypassing the
         // never-decreases checks below.
-        return (!('points' in old) || 'points' in d)
-            && (!('level' in old) || 'level' in d)
-            && (!('longestStreak' in old) || 'longestStreak' in d)
-            && (!('totalCo2Grams' in old) || 'totalCo2Grams' in d)
-            && (!('totalActionsCount' in old)
-                || 'totalActionsCount' in d)
-            && (!('challengesCompleted' in old)
-                || 'challengesCompleted' in d)
-            && (!('lastActionDate' in old) || 'lastActionDate' in d)
+        return !d.diff(old).removedKeys().hasAny(['points', 'level',
+            'longestStreak', 'totalCo2Grams', 'totalActionsCount',
+            'challengesCompleted', 'lastActionDate'])
             // Only ever bumped to now, next to a template create.
             && (d.get('lastCustomActionAt', null)
                     == old.get('lastCustomActionAt', null)
