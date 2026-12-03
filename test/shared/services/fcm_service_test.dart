@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,8 +12,6 @@ class MockFirebaseMessaging extends Mock implements FirebaseMessaging {}
 
 void main() {
   const userId = 'user-1';
-  // Long enough for the token-prefix debug log (substring(0, 20)).
-  const fakeToken = 'fake-fcm-token-0123456789abcdef';
 
   late MockFirebaseMessaging messaging;
   late MockFirebaseAuth auth;
@@ -33,10 +29,6 @@ void main() {
     );
 
     when(() => auth.currentUser).thenReturn(null);
-    when(
-      () => messaging.onTokenRefresh,
-    ).thenAnswer((_) => const Stream<String>.empty());
-    when(messaging.getToken).thenAnswer((_) async => null);
     when(messaging.getInitialMessage).thenAnswer((_) async => null);
   });
 
@@ -67,11 +59,14 @@ void main() {
 
     test('stores no token for a signed-in user', () async {
       await signIn();
-      when(messaging.getToken).thenAnswer((_) async => fakeToken);
-
       await service.initialize();
 
-      verifyNever(messaging.getToken);
+      verifyNever(
+        () => messaging.register(
+          vapidKey: any(named: 'vapidKey'),
+          serviceWorkerScriptPath: any(named: 'serviceWorkerScriptPath'),
+        ),
+      );
       expect(await storedToken(), isNull);
     });
 

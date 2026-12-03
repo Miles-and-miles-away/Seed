@@ -204,23 +204,6 @@ Future<void> reminderScheduler(Ref ref) async {
   }
 }
 
-/// Provider that handles FCM token registration.
-///
-/// Watches auth state and updates FCM token when user logs in.
-@riverpod
-class FCMTokenManager extends _$FCMTokenManager {
-  @override
-  Future<void> build() async {
-    final user = ref.watch(currentUserProvider).value;
-    if (user == null) return;
-
-    final fcmService = ref.read(fcmServiceProvider);
-
-    // FCMService persists the token itself; only the fetch is needed here.
-    await fcmService.getToken();
-  }
-}
-
 /// Whether the OS lets this app post notifications, rechecked on
 /// resume since the user changes it in the OS settings.
 @riverpod
