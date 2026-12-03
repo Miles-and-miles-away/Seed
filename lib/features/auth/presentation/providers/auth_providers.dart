@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
@@ -5,6 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart'
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:seed_app/core/utils/app_logger.dart';
+import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart'
+    show actionLogRepositoryProvider;
+import 'package:seed_app/features/actions/presentation/providers/outbox_providers.dart';
 import 'package:seed_app/features/auth/data/datasources/auth_remote_datasource.dart';
 import 'package:seed_app/features/auth/data/datasources/user_remote_datasource.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
@@ -88,21 +93,53 @@ Future<void> userDocRecovery(Ref ref) async {
       .ensureUserDoc(language: ref.read(currentLanguageProvider));
 }
 
-/// Stream of the current app user from Firestore.
-/// Updates in real-time when user data changes.
+/// The current user's raw document, without the logs that wait on this
+/// device. Most readers want [currentUserProvider].
+@riverpod
+Stream<Map<String, dynamic>?> currentUserData(Ref ref) {
+  if (ref.watch(userIdProvider) == null) return Stream.value(null);
+  return ref.watch(authRepositoryProvider).watchCurrentUserData();
+}
+
+/// Stream of the current app user from Firestore, with the actions that
+/// wait on this device applied. Updates in real-time when user data or
+/// the outbox changes.
 @riverpod
 Stream<AppUserModel?> currentUser(Ref ref) {
   ref.listen(userDocRecoveryProvider, (_, _) {});
-  final authState = ref.watch(authStateChangesProvider);
+  final userId = ref.watch(userIdProvider);
+  if (userId == null) return Stream.value(null);
 
-  return authState.when(
-    data: (user) {
-      if (user == null) return Stream.value(null);
-      return ref.watch(authRepositoryProvider).watchCurrentUser();
-    },
-    loading: () => Stream.value(null),
-    error: (_, _) => Stream.value(null),
-  );
+  final controller = StreamController<AppUserModel?>();
+  void emit() {
+    if (controller.isClosed) return;
+    final data = ref.read(currentUserDataProvider);
+    if (data case AsyncError(:final error, :final stackTrace)) {
+      controller.addError(error, stackTrace);
+      return;
+    }
+    if (!data.hasValue) return;
+    try {
+      controller.add(projectUser(ref, userId, data.value));
+    } on Object catch (error, stackTrace) {
+      controller.addError(error, stackTrace);
+      return;
+    }
+    if (projectionNeedsScorer(ref)) {
+      unawaited(
+        ref
+            .read(actionLogRepositoryProvider.future)
+            .then((_) => emit(), onError: (_) {}),
+      );
+    }
+  }
+
+  ref
+    ..listen(currentUserDataProvider, (_, _) => emit())
+    ..listen(actionOutboxProvider, (_, _) => emit())
+    ..onDispose(controller.close);
+  emit();
+  return controller.stream;
 }
 
 // =============================================================================
@@ -249,6 +286,14 @@ class AuthNotifier extends _$AuthNotifier {
 
   /// Deletes the user's account and all data.
   /// Requires re-authentication first.
-  Future<void> deleteAccount() =>
-      _guarded(() => ref.read(authRepositoryProvider).deleteAccount());
+  Future<void> deleteAccount() => _guarded(() async {
+    final userId = ref.read(userIdProvider);
+    await ref.read(authRepositoryProvider).deleteAccount();
+    if (userId == null) return;
+    try {
+      await ref.read(outboxStoreProvider)(userId).delete();
+    } on Object catch (e) {
+      appLogger.warning('Auth: outbox file not deleted: $e');
+    }
+  });
 }

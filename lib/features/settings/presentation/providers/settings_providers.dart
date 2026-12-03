@@ -145,6 +145,8 @@ Set<String>? walkthroughFound(Ref ref) {
   final days = displayedStreak(
     storedStreak: u.currentStreak,
     lastActionDate: u.lastActionDate,
+    lastActionUtcOffsetMinutes: u.lastActionUtcOffsetMinutes,
+    lastActionDay: u.lastActionDay,
     now: ref.watch(clockProvider)(),
   );
   final week = days ~/ 7;

@@ -27,6 +27,7 @@ class _FailingActionLog extends ActionLogNotifier {
   final Object error;
   final calls = <ActionModel>[];
   final uniqueKeys = <String?>[];
+  final customActions = <CustomAction?>[];
 
   @override
   Future<ActionLogResult?> logAction(
@@ -35,9 +36,11 @@ class _FailingActionLog extends ActionLogNotifier {
     String languageCode = 'en',
     bool countsAsUnique = true,
     String? uniqueKey,
+    CustomAction? customAction,
   }) async {
     calls.add(action);
     uniqueKeys.add(countsAsUnique ? uniqueKey : null);
+    customActions.add(customAction);
     state = AsyncValue.error(error, StackTrace.current);
     return null;
   }
@@ -52,14 +55,25 @@ const _template = CustomAction(
   relatedSdgs: ['13'],
 );
 
+_MockCustomActionRepository _repo() {
+  final repo = _MockCustomActionRepository();
+  when(() => repo.stableId(any())).thenReturn(_template.id);
+  return repo;
+}
+
 Future<ProviderContainer> _bankContainer(
   CustomActionRepository repo,
-  ActionLogNotifier log,
-) => pumpedContainer([
-  userIdProvider.overrideWith((_) => 'u'),
-  customActionRepositoryProvider.overrideWithValue(repo),
-  actionLogProvider.overrideWith(() => log),
-], warm: userIdProvider);
+  ActionLogNotifier log, {
+  bool offline = false,
+}) => pumpedContainer(
+  [
+    userIdProvider.overrideWith((_) => 'u'),
+    customActionRepositoryProvider.overrideWithValue(repo),
+    actionLogProvider.overrideWith(() => log),
+  ],
+  warm: userIdProvider,
+  outbox: outboxOverrides(offline: offline),
+);
 
 Future<AsyncValue<void>?> _bank(ProviderContainer container) => container
     .read(transportChoiceLoggerProvider.notifier)
@@ -84,39 +98,41 @@ void main() {
     );
   });
 
-  test('a template write that never answers times out as offline', () async {
-    final repo = _MockCustomActionRepository();
+  test('a template write that never answers logs it offline', () async {
+    final repo = _repo();
     when(
       () => repo.create(any(), any()),
     ).thenAnswer((_) => Completer<CustomAction>().future);
-    final container = await pumpedContainer([
-      userIdProvider.overrideWith((_) => 'u'),
-      customActionRepositoryProvider.overrideWithValue(repo),
-    ], warm: userIdProvider);
+    final log = _FailingActionLog(Exception('rejected'));
+    final container = await _bankContainer(repo, log);
     container.listen(transportChoiceLoggerProvider, (_, _) {});
 
     fakeAsync((async) {
-      AsyncValue<void>? result;
-      unawaited(
-        container
-            .read(transportChoiceLoggerProvider.notifier)
-            .logChoice(
-              name: 'Train over plane',
-              co2Grams: 500,
-              chosenIds: const ['train'],
-              baselineIds: const ['plane'],
-            )
-            .then((r) => result = r),
-      );
+      unawaited(_bank(container));
       async.elapse(const Duration(seconds: 6));
 
-      expect(result?.error, isA<TimeoutException>());
-      expect(container.read(transportChoiceLoggerProvider).hasError, isTrue);
+      expect(log.calls.single.id, _template.id);
+      expect(log.customActions.single?.id, _template.id);
     });
   });
 
+  test('offline, the template travels with the log, unwritten', () async {
+    final repo = _repo();
+    final log = _FailingActionLog(Exception('rejected'));
+    final container = await _bankContainer(repo, log, offline: true);
+
+    await _bank(container);
+
+    verifyNever(() => repo.create(any(), any()));
+    final template = log.customActions.single!;
+    expect(template.id, _template.id);
+    expect(template.co2Grams, 500);
+    expect(template.category, 'transport');
+    expect(log.calls.single, template.toActionModel());
+  });
+
   test('a saving above the rules cap is refused before any write', () async {
-    final repo = _MockCustomActionRepository();
+    final repo = _repo();
     final log = _FailingActionLog(StateError('unused'));
     final container = await _bankContainer(repo, log);
     container.listen(transportChoiceLoggerProvider, (_, _) {});
@@ -136,7 +152,7 @@ void main() {
   });
 
   test('a name above the rules cap is shortened, not denied', () async {
-    final repo = _MockCustomActionRepository();
+    final repo = _repo();
     when(() => repo.create(any(), any())).thenAnswer((_) async => _template);
     final container = await _bankContainer(
       repo,
@@ -160,7 +176,7 @@ void main() {
   });
 
   test('leaving during the template write still logs the action', () async {
-    final repo = _MockCustomActionRepository();
+    final repo = _repo();
     final create = Completer<CustomAction>();
     when(() => repo.create(any(), any())).thenAnswer((_) => create.future);
     final log = _FailingActionLog(Exception('rejected'));
@@ -177,7 +193,7 @@ void main() {
   });
 
   test('an offline log failure surfaces as an offline error', () async {
-    final repo = _MockCustomActionRepository();
+    final repo = _repo();
     when(() => repo.create(any(), any())).thenAnswer((_) async => _template);
     final container = await _bankContainer(
       repo,
@@ -190,7 +206,7 @@ void main() {
   });
 
   test('a rules rejection surfaces as permission-denied', () async {
-    final repo = _MockCustomActionRepository();
+    final repo = _repo();
     when(() => repo.create(any(), any())).thenAnswer((_) async => _template);
     final container = await _bankContainer(
       repo,
@@ -212,7 +228,7 @@ void main() {
   });
 
   test('a banked action counts once per kind of choice', () async {
-    final repo = _MockCustomActionRepository();
+    final repo = _repo();
     when(() => repo.create(any(), any())).thenAnswer((_) async => _template);
     final log = _FailingActionLog(Exception('rejected'));
     final container = await _bankContainer(repo, log);

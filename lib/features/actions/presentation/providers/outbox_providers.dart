@@ -1,0 +1,670 @@
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart'
+    show Provider, ProviderListenableSelect;
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+import 'package:seed_app/core/constants/app_constants.dart';
+import 'package:seed_app/core/utils/app_logger.dart';
+import 'package:seed_app/core/utils/date_helpers.dart';
+import 'package:seed_app/core/utils/is_offline.dart';
+import 'package:seed_app/core/utils/log_error_message.dart';
+import 'package:seed_app/features/actions/data/models/action_log_model.dart';
+import 'package:seed_app/features/actions/data/services/action_outbox_store.dart';
+import 'package:seed_app/features/actions/data/services/action_scorer.dart';
+import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
+import 'package:seed_app/features/auth/data/models/app_user_model.dart';
+import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
+import 'package:seed_app/features/progress/data/repositories/progress_repository.dart'
+    show SummaryOverlay;
+import 'package:seed_app/shared/providers/clock_provider.dart';
+
+export 'package:seed_app/features/actions/data/services/action_outbox_store.dart';
+
+part 'outbox_providers.g.dart';
+
+const _retryInterval = Duration(seconds: 30);
+const _landingWait = Duration(seconds: 5);
+const _maxStaleRetries = 3;
+const _maxRetryDelay = Duration(hours: 1);
+
+// Function errors that pass with no change on this device.
+const _transientCodes = {
+  'resource-exhausted',
+  'unavailable',
+  'deadline-exceeded',
+  'aborted',
+};
+
+// Function errors that can arrive after the server committed the batch.
+const _unknownOutcomeCodes = {
+  'deadline-exceeded',
+  'unavailable',
+  'internal',
+  'unknown',
+  'cancelled',
+};
+
+/// Opens the outbox file of one user.
+final outboxStoreProvider = Provider<OutboxStore Function(String userId)>(
+  (_) => FileOutboxStore.new,
+);
+
+final isOfflineProvider = Provider<Future<bool> Function()>((_) => isOffline);
+
+/// Sends one batch to the syncOfflineLogs function.
+final syncOfflineLogsCallProvider =
+    Provider<Future<void> Function(Map<String, dynamic> payload)>(
+      (_) =>
+          (payload) => FirebaseFunctions.instanceFor(
+            region: AppConstants.functionsRegion,
+          ).httpsCallable('syncOfflineLogs').call<Object?>(payload),
+    );
+
+/// The outbox as the app sees it.
+class OutboxState {
+  OutboxState({
+    this.contents = const OutboxContents(),
+    this.landed = false,
+    this.syncing = false,
+    this.failed = false,
+  });
+
+  final OutboxContents contents;
+  final bool landed;
+  final bool syncing;
+
+  /// The last sync failed for a reason a retry may not fix; the banner
+  /// says so until a sync succeeds.
+  final bool failed;
+
+  /// The batch the function is writing or whose outcome was lost, and
+  /// the server action count that shows it has landed.
+  Set<String> get inFlight => contents.sent;
+  int get inFlightTarget => contents.sentTarget;
+
+  List<OutboxEntry> get pending => contents.pending;
+
+  /// The rejected entries the user has not dismissed yet.
+  int get unseenRejected => contents.rejected.length - contents.rejectedSeen;
+
+  /// The waiting entries that a server user with [serverCount] actions
+  /// does not include yet.
+  List<OutboxEntry> visibleFor(int serverCount) =>
+      inFlight.isEmpty || serverCount < inFlightTarget
+      ? pending
+      : [
+          for (final e in pending)
+            if (!inFlight.contains(e.logId)) e,
+        ];
+
+  /// The waiting entries the server summaries and logs do not show yet.
+  late final List<OutboxEntry> unlanded = landed
+      ? visibleFor(inFlightTarget)
+      : pending;
+
+  OutboxState copyWith({
+    OutboxContents? contents,
+    bool? landed,
+    bool? syncing,
+    bool? failed,
+  }) => OutboxState(
+    contents: contents ?? this.contents,
+    landed: landed ?? this.landed,
+    syncing: syncing ?? this.syncing,
+    failed: failed ?? this.failed,
+  );
+}
+
+/// Actions logged without a connection, kept on this device and sent to
+/// the server in one function call per batch.
+@Riverpod(keepAlive: true)
+class ActionOutbox extends _$ActionOutbox {
+  String? _userId;
+  OutboxStore? _store;
+  Future<void> _loaded = Future.value();
+  Future<void>? _draining;
+  Timer? _timer;
+  int _serverCount = 0;
+  Completer<void>? _landing;
+  int _failures = 0;
+  DateTime? _retryAfter;
+  bool _loadFailed = false;
+
+  @override
+  OutboxState build() {
+    final userId = _userId = ref.watch(userIdProvider);
+    _draining = null;
+    _failures = 0;
+    _retryAfter = null;
+    _loadFailed = false;
+    ref.onDispose(() {
+      _timer?.cancel();
+      _timer = null;
+    });
+    if (userId == null) {
+      _store = null;
+      return OutboxState();
+    }
+    final store = _store = ref.read(outboxStoreProvider)(userId);
+    ref.listen(
+      currentUserDataProvider.select(
+        (data) => data.value?[AppConstants.fieldTotalActionsCount] as int?,
+      ),
+      (_, total) => _onServerCount(total ?? 0),
+    );
+    _loaded = _load(userId, store);
+    return OutboxState();
+  }
+
+  Future<void> _load(String userId, OutboxStore store) async {
+    final OutboxContents contents;
+    try {
+      contents = await store.load();
+    } on Object catch (e, stackTrace) {
+      appLogger.error('Outbox: load failed', error: e, stackTrace: stackTrace);
+      if (ref.mounted && _userId == userId) _loadFailed = true;
+      return;
+    }
+    if (!ref.mounted || _userId != userId) return;
+    _loadFailed = false;
+    _set(state.copyWith(contents: contents));
+    _onServerCount(_serverCount);
+    unawaited(drain());
+  }
+
+  /// Waits for the outbox file and loads it again after a failed read;
+  /// throws while it stays unreadable, so nothing saves over it.
+  Future<void> _ready() async {
+    final loading = _loaded;
+    await loading;
+    if (!_loadFailed) return;
+    final userId = _userId;
+    final store = _store;
+    if (userId == null || store == null) return;
+    if (identical(loading, _loaded)) _loaded = _load(userId, store);
+    await _loaded;
+    if (_loadFailed) throw StateError('Outbox file could not be read');
+  }
+
+  void _set(OutboxState next) {
+    state = next.pending.isEmpty && next.failed
+        ? next.copyWith(failed: false)
+        : next;
+    if (next.pending.isEmpty) {
+      _timer?.cancel();
+      _timer = null;
+    } else {
+      _timer ??= Timer.periodic(_retryInterval, (_) => unawaited(drain()));
+    }
+  }
+
+  Future<void> _save(OutboxContents contents) async {
+    _set(state.copyWith(contents: contents));
+    await _store?.save(contents);
+  }
+
+  void _onServerCount(int count) {
+    _serverCount = count;
+    if (state.inFlight.isEmpty || count < state.inFlightTarget) return;
+    if (!state.landed) _set(state.copyWith(landed: true));
+    _landing?.complete();
+    _landing = null;
+  }
+
+  /// Whether a new log must wait here: earlier logs still wait, or there
+  /// is no connection. A log never goes live ahead of older ones.
+  /// With an unreadable outbox file, only the connection decides.
+  Future<bool> shouldQueue() async {
+    final isOffline = ref.read(isOfflineProvider);
+    try {
+      await _ready();
+    } on Object {
+      return isOffline();
+    }
+    if (!ref.mounted) return isOffline();
+    return state.pending.isNotEmpty || await isOffline();
+  }
+
+  /// Appends [entry] and returns what the log does to the projected
+  /// user, with [goalCountBefore] logs already on today's goal.
+  Future<ActionLogResult> enqueue(
+    OutboxEntry entry, {
+    required int goalCountBefore,
+  }) async {
+    await _ready();
+    final userId = _userId;
+    final store = _store;
+    if (userId == null || store == null) {
+      throw StateError('Outbox used while signed out');
+    }
+    final contents = state.contents.copyWith(
+      pending: [...state.pending, entry],
+    );
+    _set(state.copyWith(contents: contents));
+    try {
+      await store.save(contents);
+    } on Object {
+      if (!ref.mounted || _userId != userId) rethrow;
+      bool waiting() => state.pending.any((e) => e.logId == entry.logId);
+      // A later save may already hold the entry, so one more save decides.
+      if (waiting()) {
+        try {
+          await store.save(state.contents);
+        } on Object {
+          if (!ref.mounted || _userId != userId) rethrow;
+          if (state.contents.sent.contains(entry.logId)) {
+            try {
+              await _draining;
+            } on Object {
+              // The pending check below decides.
+            }
+            if (!ref.mounted || _userId != userId) rethrow;
+          }
+          // Gone from pending only after the server confirmed it.
+          if (waiting()) {
+            _set(
+              state.copyWith(
+                contents: state.contents.copyWith(
+                  pending: [
+                    for (final e in state.pending)
+                      if (e.logId != entry.logId) e,
+                  ],
+                ),
+              ),
+            );
+            rethrow;
+          }
+        }
+      }
+    }
+    if (!ref.mounted || _userId != userId) {
+      throw StateError('Outbox closed during a log');
+    }
+    markActionLogged();
+
+    final repo = await ref.read(actionLogRepositoryProvider.future);
+    final raw = ref.read(currentUserDataProvider).value ?? const {};
+    final fold = repo.scorer.fold(
+      userId: userId,
+      user: raw,
+      summaries: const {},
+      inputs: [
+        for (final e in state.visibleFor(_serverCount))
+          if (e.logId != entry.logId) e.toInput(),
+        entry.toInput(),
+      ],
+    );
+    final result = fold.results.last;
+    unawaited(drain(retryNow: true));
+    return ActionLogResult(
+      actionLog: result.actionLog,
+      newStreakDays: result.newStreakDays,
+      crossedMilestoneWeek: result.crossedMilestoneWeek,
+      hatchedMascotId: result.hatchedMascotId,
+      eggStreakReset: result.eggStreakReset,
+      challengeCompleted: result.challengeCompleted,
+      newTotalActionsCount: result.newTotalActionsCount,
+      newGoalCount: goalCountBefore + 1,
+      queuedOffline: true,
+    );
+  }
+
+  /// Marks every rejected entry as seen by the user.
+  Future<void> acknowledgeRejected() => _save(
+    state.contents.copyWith(rejectedSeen: state.contents.rejected.length),
+  );
+
+  /// Sends the waiting entries, one batch at a time. One drain runs at
+  /// a time; a second call joins it. [retryNow] skips the wait after a
+  /// failed sync, for a drain the user started.
+  Future<void> drain({bool retryNow = false}) {
+    if (_draining case final running?) return running;
+    late final Future<void> run;
+    run = _drain(retryNow: retryNow).whenComplete(() {
+      if (identical(_draining, run)) _draining = null;
+    });
+    return _draining = run;
+  }
+
+  Future<void> _drain({required bool retryNow}) async {
+    try {
+      await _ready();
+    } on Object {
+      return;
+    }
+    final userId = _userId;
+    if (userId == null || state.pending.isEmpty) return;
+    if (_retryAfter case final at?
+        when !retryNow && ref.read(clockProvider)().isBefore(at)) {
+      return;
+    }
+    if (await ref.read(isOfflineProvider)()) return;
+    if (!ref.mounted || _userId != userId) return;
+
+    _set(state.copyWith(syncing: true));
+    try {
+      if (!await _settleSent(userId)) return;
+      await _expire();
+      var staleRetries = 0;
+      while (ref.mounted && _userId == userId && state.pending.isNotEmpty) {
+        final outcome = await _sendBatch(userId);
+        if (outcome == _Outcome.stop) return;
+        if (outcome == _Outcome.sent) _clearFailure();
+        if (outcome == _Outcome.staleBase &&
+            ++staleRetries > _maxStaleRetries) {
+          return;
+        }
+      }
+    } finally {
+      if (ref.mounted && _userId == userId) {
+        _set(state.copyWith(syncing: false));
+      }
+    }
+  }
+
+  /// Finds out whether a batch whose answer was lost reached the server,
+  /// and drops the logs the server has. False when the check failed.
+  Future<bool> _settleSent(String userId) async {
+    final sent = state.contents.sent;
+    if (sent.isEmpty) return true;
+    final logs = ref
+        .read(firestoreProvider)
+        .collection(AppConstants.collectionUsers)
+        .doc(userId)
+        .collection(AppConstants.collectionActionLog);
+    try {
+      final snapshots = await Future.wait([
+        for (final e in state.pending)
+          if (sent.contains(e.logId))
+            logs.doc(e.logId).get(const GetOptions(source: Source.server)),
+      ]);
+      if (!ref.mounted || _userId != userId) return false;
+      await _remove({
+        for (final s in snapshots)
+          if (s.exists) s.id,
+      });
+      return true;
+    } on Object catch (e, stackTrace) {
+      if (!ref.mounted || _userId != userId) return false;
+      _fail(e, stackTrace);
+      return false;
+    }
+  }
+
+  Future<void> _forgetSent() async {
+    _set(state.copyWith(landed: false));
+    try {
+      await _save(state.contents.copyWith(sent: const {}, sentTarget: 0));
+    } on Object catch (e) {
+      appLogger.warning('Outbox: could not save the settled batch: $e');
+    }
+  }
+
+  Future<void> _expire() async {
+    final cutoff = ref
+        .read(clockProvider)()
+        .subtract(const Duration(days: AppConstants.maxOfflineLogAgeDays));
+    final expired = [
+      for (final e in state.pending)
+        if (!e.loggedAt.isAfter(cutoff)) e,
+    ];
+    if (expired.isEmpty) return;
+    await _reject({for (final e in expired) e.logId: 'expired'});
+  }
+
+  Future<void> _reject(Map<String, String> reasons) {
+    final contents = state.contents;
+    return _save(
+      contents.copyWith(
+        pending: [
+          for (final e in contents.pending)
+            if (!reasons.containsKey(e.logId)) e,
+        ],
+        rejected: [
+          ...contents.rejected,
+          for (final e in contents.pending)
+            if (reasons[e.logId] case final reason?) e.rejectedFor(reason),
+        ],
+      ),
+    );
+  }
+
+  /// Drops [ids] once the server has them; the sent batch is settled.
+  Future<void> _remove(Set<String> ids) {
+    final contents = state.contents;
+    _set(state.copyWith(landed: false));
+    return _save(
+      contents.copyWith(
+        pending: [
+          for (final e in contents.pending)
+            if (!ids.contains(e.logId)) e,
+        ],
+        sent: const {},
+        sentTarget: 0,
+      ),
+    );
+  }
+
+  Future<_Outcome> _sendBatch(String userId) async {
+    final batch = state.pending
+        .take(AppConstants.maxOfflineLogsPerSync)
+        .toList();
+    final ids = {for (final e in batch) e.logId};
+    var called = false;
+    try {
+      final repo = await ref.read(actionLogRepositoryProvider.future);
+      final snapshot = await ref
+          .read(firestoreProvider)
+          .collection(AppConstants.collectionUsers)
+          .doc(userId)
+          .get(const GetOptions(source: Source.server));
+      final user = snapshot.data() ?? const <String, dynamic>{};
+      final baseCount = user[AppConstants.fieldTotalActionsCount] as int? ?? 0;
+      final fold = repo.scorer.fold(
+        userId: userId,
+        user: user,
+        summaries: const {},
+        inputs: [for (final e in batch) e.toInput()],
+      );
+      if (!ref.mounted || _userId != userId) return _Outcome.stop;
+      _set(state.copyWith(landed: false));
+      // Saved before the call, so a lost answer survives a restart.
+      await _save(
+        state.contents.copyWith(
+          sent: ids,
+          sentTarget: baseCount + batch.length,
+        ),
+      );
+      if (!ref.mounted || _userId != userId) return _Outcome.stop;
+      called = true;
+      await ref.read(syncOfflineLogsCallProvider)(
+        buildSyncPayload(baseCount: baseCount, batch: batch, fold: fold),
+      );
+      if (_serverCount < baseCount + batch.length) {
+        final landing = _landing = Completer<void>();
+        await landing.future.timeout(_landingWait, onTimeout: () {});
+      }
+      if (!ref.mounted || _userId != userId) return _Outcome.stop;
+      await _remove(ids);
+      return _Outcome.sent;
+    } on FirebaseFunctionsException catch (e, stackTrace) {
+      if (!ref.mounted || _userId != userId) return _Outcome.stop;
+      if (!called || !_unknownOutcomeCodes.contains(e.code)) {
+        await _forgetSent();
+      }
+      final details = switch (e.details) {
+        final Map<Object?, Object?> map => map,
+        _ => const <Object?, Object?>{},
+      };
+      if (details case {
+        'reason': 'existing',
+        'ids': final List<Object?> existing,
+      }) {
+        await _remove({...existing.cast<String>()});
+        return _Outcome.sent;
+      }
+      if (details['reason'] == 'stale-base') return _Outcome.staleBase;
+      if (details['rejected'] case final List<Object?> rejected
+          when rejected.isNotEmpty) {
+        await _reject({
+          for (final r in rejected.whereType<Map<Object?, Object?>>())
+            r['id']! as String: r['reason']! as String,
+        });
+        return _Outcome.sent;
+      }
+      return _fail(e, stackTrace);
+    } on Object catch (e, stackTrace) {
+      if (!ref.mounted || _userId != userId) return _Outcome.stop;
+      if (!called) await _forgetSent();
+      return _fail(e, stackTrace);
+    }
+  }
+
+  _Outcome _fail(Object error, StackTrace stackTrace) {
+    if (isOfflineError(error) ||
+        (error is FirebaseFunctionsException &&
+            _transientCodes.contains(error.code))) {
+      appLogger.warning('Outbox: sync stopped: $error');
+      return _Outcome.stop;
+    }
+    appLogger.error(
+      'Outbox: sync failed',
+      error: error,
+      stackTrace: stackTrace,
+    );
+    final delay = _retryInterval * (1 << _failures.clamp(0, 10));
+    _failures++;
+    _retryAfter = ref
+        .read(clockProvider)()
+        .add(delay < _maxRetryDelay ? delay : _maxRetryDelay);
+    if (ref.mounted) _set(state.copyWith(failed: true));
+    return _Outcome.stop;
+  }
+
+  void _clearFailure() {
+    _failures = 0;
+    _retryAfter = null;
+    if (ref.mounted && state.failed) _set(state.copyWith(failed: false));
+  }
+}
+
+enum _Outcome { sent, staleBase, stop }
+
+/// The syncOfflineLogs request for [batch], scored as [fold] over the
+/// server user with [baseCount] actions.
+Map<String, dynamic> buildSyncPayload({
+  required int baseCount,
+  required List<OutboxEntry> batch,
+  required ScoredFold fold,
+}) {
+  final customActions = {
+    for (final e in batch)
+      if (e.customAction case final custom?) custom.id: custom.toJson(),
+  };
+  return {
+    'baseCount': baseCount,
+    'logs': [
+      for (final (i, log) in fold.logs.indexed)
+        {
+          ...?_encodeTimestamps(log.toJson()) as Map<String, dynamic>?,
+          'id': log.id,
+          'day': batch[i].dayKey,
+        }..removeWhere((_, value) => value == null),
+    ],
+    if (customActions.isNotEmpty)
+      'customActions': customActions.values.toList(),
+    'user': _encodeTimestamps(
+      Map<String, dynamic>.from(fold.userUpdates)
+        ..remove(AppConstants.fieldLastActionDate),
+    ),
+  };
+}
+
+/// The function's wire format: every time becomes `{"__ts": ms}`.
+Object? _encodeTimestamps(Object? value) => switch (value) {
+  Timestamp() => {'__ts': value.millisecondsSinceEpoch},
+  DateTime() => {'__ts': value.millisecondsSinceEpoch},
+  Map<dynamic, dynamic>() => <String, dynamic>{
+    for (final MapEntry(:key, value: v) in value.entries)
+      '$key': _encodeTimestamps(v),
+  },
+  List<dynamic>() => [for (final v in value) _encodeTimestamps(v)],
+  _ => value,
+};
+
+extension on OutboxEntry {
+  String get dayKey => formatDateKey(localDateAt(loggedAt, utcOffsetMinutes));
+}
+
+/// The user document [data] with the waiting logs applied, so points,
+/// streak and mascot move at once while the logs wait on this device.
+AppUserModel? projectUser(Ref ref, String userId, Map<String, dynamic>? data) {
+  if (data == null) return null;
+  final entries = ref
+      .read(actionOutboxProvider)
+      .visibleFor(data[AppConstants.fieldTotalActionsCount] as int? ?? 0);
+  final scorer = ref.read(actionLogRepositoryProvider).value?.scorer;
+  if (entries.isEmpty || scorer == null) {
+    return AppUserModel.fromJson({...data, 'uid': userId});
+  }
+  final fold = scorer.fold(
+    userId: userId,
+    user: data,
+    summaries: const {},
+    inputs: [for (final e in entries) e.toInput()],
+  );
+  return AppUserModel.fromJson({...fold.user, 'uid': userId});
+}
+
+/// Whether [projectUser] still waits for the scorer to load.
+bool projectionNeedsScorer(Ref ref) =>
+    ref.read(actionOutboxProvider).pending.isNotEmpty &&
+    !ref.read(actionLogRepositoryProvider).hasValue;
+
+/// Adds the waiting logs to the server summaries of days [from] to [to].
+@riverpod
+SummaryOverlay summaryOverlay(Ref ref) {
+  final entries = ref.watch(actionOutboxProvider.select((s) => s.unlanded));
+  if (entries.isEmpty) return (server, _, _) => server;
+  return (server, from, to) {
+    final byDay = {for (final s in server) s.date: s};
+    for (final e in entries) {
+      final day = e.dayKey;
+      if (day.compareTo(from) < 0 || day.compareTo(to) > 0) continue;
+      byDay[day] = addLogToSummary(byDay[day], e.action, day, e.loggedAt);
+    }
+    return byDay.values.toList();
+  };
+}
+
+/// The waiting logs, newest first.
+@riverpod
+List<ActionLogModel> waitingLogs(Ref ref) {
+  final entries = ref.watch(actionOutboxProvider.select((s) => s.unlanded));
+  return [for (final e in entries.reversed) e.toInput().log];
+}
+
+/// [server] logs (newest first) with the [waiting] ones logged in
+/// `[start, end)` merged in.
+List<ActionLogModel> mergeWaitingLogs(
+  List<ActionLogModel> server,
+  List<ActionLogModel> waiting, {
+  DateTime? start,
+  DateTime? end,
+}) {
+  if (waiting.isEmpty) return server;
+  final ids = {for (final log in server) log.id};
+  final extra = [
+    for (final log in waiting)
+      if (!ids.contains(log.id) &&
+          (start == null || !log.loggedAt.isBefore(start)) &&
+          (end == null || log.loggedAt.isBefore(end)))
+        log,
+  ];
+  if (extra.isEmpty) return server;
+  return [...extra, ...server]
+    ..sort((a, b) => b.loggedAt.compareTo(a.loggedAt));
+}

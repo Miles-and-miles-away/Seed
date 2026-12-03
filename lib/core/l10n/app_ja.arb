@@ -1328,5 +1328,39 @@
   "settingsReplayWalkthroughSubtitle": "マスコットがもう一度アプリを案内します",
   "settingsReplayWalkthroughConfirm": "アプリ案内をもう一度見ますか？見つけるまで、すべてがまた金色に光ります。",
   "settingsReplayWalkthroughAction": "もう一度見る",
-  "routeNotFound": "このページは見つかりませんでした。"
+  "routeNotFound": "このページは見つかりませんでした。",
+  "actionSavedOffline": "この端末に保存しました。オンラインに戻ると同期されます。",
+  "offlineSyncRejected": "オフラインで記録したアクション{count}件を同期できませんでした。",
+  "@offlineSyncRejected": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "offlineSyncExpiry": "{count}件のアクションを残すには、{days}日以内にオンラインにしてください。",
+  "@offlineSyncExpiry": {
+    "placeholders": {
+      "days": {"type": "int"},
+      "count": {"type": "int"}
+    }
+  },
+  "offlineSyncSyncing": "{count}件のアクションを同期中",
+  "@offlineSyncSyncing": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "offlineSyncFailed": "{count}件のアクションをまだ同期できていません。あとでもう一度試します。",
+  "@offlineSyncFailed": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "offlineSyncRetry": "同期に失敗しました。タップして再試行してください。",
+  "offlineSyncDone": "すべてのアクションを同期しました。",
+  "offlineSyncWaiting": "{count}件のアクションをこの端末に保存しています。オンラインに戻ると同期されます。",
+  "@offlineSyncWaiting": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  }
 }

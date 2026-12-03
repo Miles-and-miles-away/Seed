@@ -107,7 +107,7 @@ Main hub with mascot summary, challenges, and SDG carousel.
   - `/log-action?category=<category>&action=<id>` (incomplete daily
     challenge card; `category` alone if the library lacks the action)
   - External: UN SDG page (`AppConstants.sdgGoalsUrl`)
-- Functionality: settings gear beside the mail icon in the app bar,
+- Functionality: sync button, mail icon and settings gear in the app bar,
   mascot card with streak/points, daily challenge card in a tertiary
   shade (names one action; any action in its category completes it;
   tap opens Log Action filtered to the category with that action
@@ -120,6 +120,15 @@ Main hub with mascot summary, challenges, and SDG carousel.
   sheet), infinite SDG carousel under a "Discover the SDGs" header
   (official UN goal icons bundled per app language, EN/JA/ES),
   "Learn more at UN.org" external link.
+- Sync button: a sync icon with a red dot, first in the app bar, while
+  actions wait on this device or the last sync failed. A tap retries
+  the sync now and a snackbar gives the result: synced, still waiting
+  for a connection, or failed. Taps do nothing during a sync. The
+  tooltip (long press, also the semantic label) gives the state, one
+  at a time, highest first: a sync in progress, actions within 3 days
+  of the 30-day limit, "Sync failed. Tap to retry.", or the count that
+  waits. Refused or expired actions show once in a snackbar ("{n}
+  offline actions could not be synced.") and are then marked as seen.
 - Daily greeting: on the first Home visit of a day with no log yet,
   the mascot waves (a smile under reduced motion), and a speech bubble
   covers the name, stage and stats for 4 s. The bubble says "Welcome

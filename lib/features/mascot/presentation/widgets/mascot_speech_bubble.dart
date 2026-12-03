@@ -207,6 +207,7 @@ class _MascotGreetingBubbleState extends ConsumerState<MascotGreetingBubble> {
       storedStreak: user?.currentStreak ?? 0,
       lastActionDate: user?.lastActionDate,
       lastActionUtcOffsetMinutes: user?.lastActionUtcOffsetMinutes,
+      lastActionDay: user?.lastActionDay ?? '',
       now: ref.read(clockProvider)(),
     );
     return SpeechBubble(

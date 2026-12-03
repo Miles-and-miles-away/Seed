@@ -514,7 +514,7 @@ final class PendingStreakMilestoneProvider
 }
 
 String _$pendingStreakMilestoneHash() =>
-    r'da7a0d8a549462d9734e46fa1b1572bd4c3aee34';
+    r'0c301498cfeca78b4e8bf8b742ea7751d9fa8e24';
 
 /// Returns the preferred theme mode, defaulting to the system setting.
 

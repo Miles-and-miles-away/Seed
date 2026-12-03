@@ -1,10 +1,10 @@
 import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/features/challenge/domain/models/challenge_templates.dart';
 
-/// 32-bit FNV-1a over the seed key. String.hashCode is not guaranteed
+/// 32-bit FNV-1a over [input]. String.hashCode is not guaranteed
 /// stable across platforms or SDK versions, which would let "today's
 /// challenge" change mid-day after an app update.
-int _fnv1a(String input) {
+int fnv1a(String input) {
   var hash = 0x811c9dc5;
   for (final unit in input.codeUnits) {
     hash ^= unit;
@@ -16,7 +16,7 @@ int _fnv1a(String input) {
 /// Deterministic seed from userId + date.
 int dailySeed(String userId, DateTime date) {
   final key = '$userId:${date.year}-${date.month}-${date.day}';
-  return _fnv1a(key);
+  return fnv1a(key);
 }
 
 /// Selects today's challenge template, excluding recently

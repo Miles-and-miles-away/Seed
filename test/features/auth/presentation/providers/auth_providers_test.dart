@@ -28,11 +28,14 @@ void main() {
       when(
         () => repo.authStateChanges,
       ).thenAnswer((_) => Stream.value(createMockUser(uid: 'abc')));
-      when(repo.watchCurrentUser).thenAnswer(
-        (_) => Stream.value(const AppUserModel(uid: 'abc', email: 'e')),
-      );
+      when(
+        repo.watchCurrentUserData,
+      ).thenAnswer((_) => Stream.value({'email': 'e'}));
       final c = ProviderContainer(
-        overrides: [authRepositoryProvider.overrideWithValue(repo)],
+        overrides: [
+          authRepositoryProvider.overrideWithValue(repo),
+          ...outboxOverrides(),
+        ],
       );
       addTearDown(c.dispose);
 
@@ -47,7 +50,10 @@ void main() {
       final repo = _MockAuthRepository();
       when(() => repo.authStateChanges).thenAnswer((_) => Stream.value(null));
       final c = ProviderContainer(
-        overrides: [authRepositoryProvider.overrideWithValue(repo)],
+        overrides: [
+          authRepositoryProvider.overrideWithValue(repo),
+          ...outboxOverrides(),
+        ],
       );
       addTearDown(c.dispose);
 
@@ -57,7 +63,7 @@ void main() {
       expect(c.read(currentUserProvider), isA<AsyncData<AppUserModel?>>());
       expect(c.read(currentUserProvider).value, isNull);
       expect(c.read(userIdProvider), isNull);
-      verifyNever(repo.watchCurrentUser);
+      verifyNever(repo.watchCurrentUserData);
     });
 
     test('is null when the auth stream errors', () async {
@@ -66,7 +72,10 @@ void main() {
         () => repo.authStateChanges,
       ).thenAnswer((_) => Stream.error(Exception('auth down')));
       final c = ProviderContainer(
-        overrides: [authRepositoryProvider.overrideWithValue(repo)],
+        overrides: [
+          authRepositoryProvider.overrideWithValue(repo),
+          ...outboxOverrides(),
+        ],
       );
       addTearDown(c.dispose);
 
@@ -75,7 +84,7 @@ void main() {
 
       expect(c.read(currentUserProvider), isA<AsyncData<AppUserModel?>>());
       expect(c.read(currentUserProvider).value, isNull);
-      verifyNever(repo.watchCurrentUser);
+      verifyNever(repo.watchCurrentUserData);
     });
 
     test('end to end: Firebase auth user resolves to the user doc', () async {
@@ -91,6 +100,7 @@ void main() {
         overrides: [
           firebaseAuthProvider.overrideWithValue(auth),
           firestoreProvider.overrideWithValue(firestore),
+          ...outboxOverrides(),
         ],
       );
       addTearDown(c.dispose);

@@ -1202,7 +1202,7 @@ final class DailyGreetingDueProvider
   }
 }
 
-String _$dailyGreetingDueHash() => r'773b7c441068f48ce5149e3858418a0e21a9b6fb';
+String _$dailyGreetingDueHash() => r'8886a2da4e9cb7ea38c209fd8c4f53ac9e71fb39';
 
 /// Fires the mascot smile animation, e.g. before opening the action log.
 ///

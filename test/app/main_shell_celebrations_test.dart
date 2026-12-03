@@ -24,6 +24,7 @@ import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/features/settings/presentation/widgets/streak_milestone_dialog.dart';
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
+import 'package:seed_app/shared/models/custom_action_model.dart';
 import 'package:seed_app/shared/providers/analytics_providers.dart';
 import 'package:seed_app/shared/services/analytics_service.dart';
 
@@ -153,6 +154,7 @@ Future<void> _pumpApp(
     ProviderScope(
       overrides: [
         languageStoreOverride(),
+        ...outboxOverrides(),
         crashlyticsProvider.overrideWithValue(_FakeCrashlytics()),
         firebaseAuthProvider.overrideWithValue(_auth(createMockUser())),
         firestoreProvider.overrideWithValue(fs),
@@ -219,6 +221,7 @@ class _ChallengeLog extends ActionLogNotifier {
     String languageCode = 'en',
     bool countsAsUnique = true,
     String? uniqueKey,
+    CustomAction? customAction,
   }) async {
     final r = await super.logAction(
       action,
@@ -226,6 +229,7 @@ class _ChallengeLog extends ActionLogNotifier {
       languageCode: languageCode,
       countsAsUnique: countsAsUnique,
       uniqueKey: uniqueKey,
+      customAction: customAction,
     );
     if (r == null) return null;
     return ActionLogResult(
