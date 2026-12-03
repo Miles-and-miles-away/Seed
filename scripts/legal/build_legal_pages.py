@@ -467,9 +467,9 @@ BETA_TEXT = {
             ),
             (
                 'Install Seed from Google Play',
-                'Install Seed like any other app. It can take a few minutes to '
-                'appear after joining, so if it is not there yet, wait a little '
-                'and try again.',
+                'Install Seed like any other app. **Google Play can take 10 to '
+                '15 minutes to add you**, and until then it says "Item not found". '
+                'This is normal: wait a little and try again.',
                 'Install Seed from Google Play',
             ),
         ],
@@ -580,9 +580,9 @@ BETA_TEXT = {
             ),
             (
                 'Google PlayからSeedをインストールする',
-                'ほかのアプリと同じようにSeedをインストールできます。参加してから'
-                '表示されるまで数分かかることがあるので、見つからない場合は少し'
-                '待ってからもう一度お試しください。',
+                'ほかのアプリと同じようにSeedをインストールできます。**参加が反映される'
+                'まで10〜15分ほどかかり**、その間Google Playには「見つかりません」と'
+                '表示されます。故障ではないので、少し待ってからもう一度お試しください。',
                 'Google PlayからSeedをインストール',
             ),
         ],
@@ -700,9 +700,10 @@ BETA_TEXT = {
             ),
             (
                 'Instala Seed desde Google Play',
-                'Instala Seed como cualquier otra aplicación. Puede tardar unos '
-                'minutos en aparecer después de unirte; si aún no aparece, espera '
-                'un poco y vuelve a intentarlo.',
+                'Instala Seed como cualquier otra aplicación. **Google Play puede '
+                'tardar de 10 a 15 minutos en añadirte** y, mientras tanto, dirá '
+                'que no encuentra la aplicación. Es normal: espera un poco y '
+                'vuelve a intentarlo.',
                 'Instalar Seed desde Google Play',
             ),
         ],
@@ -785,11 +786,15 @@ def linked(text: str, links: dict[str, str]) -> str:
     return out
 
 
+def bold(escaped: str) -> str:
+    return re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', escaped)
+
+
 def beta_steps(steps: list[tuple[str, str, str]], urls: tuple[str, ...]) -> str:
     if len(steps) != len(urls):
         raise ValueError(f'{len(steps)} steps for {len(urls)} URLs')
     items = ''.join(
-        f'<li><h3>{html.escape(title)}</h3><p>{html.escape(body)}</p>'
+        f'<li><h3>{html.escape(title)}</h3><p>{bold(html.escape(body))}</p>'
         f'<a class="btn" href="{html.escape(url)}">{html.escape(label)}</a>'
         '</li>'
         for (title, body, label), url in zip(steps, urls)
