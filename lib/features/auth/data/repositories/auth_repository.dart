@@ -127,6 +127,13 @@ class AuthRepository {
     return _userDataSource.watchUser(firebaseUser.uid);
   }
 
+  /// Watches the current user's raw document.
+  Stream<Map<String, dynamic>?> watchCurrentUserData() {
+    final firebaseUser = _authDataSource.currentUser;
+    if (firebaseUser == null) return Stream.value(null);
+    return _userDataSource.watchUserData(firebaseUser.uid);
+  }
+
   /// Reloads the current user to check for email verification status.
   Future<void> reloadCurrentUser() async {
     await _authDataSource.reloadCurrentUser();

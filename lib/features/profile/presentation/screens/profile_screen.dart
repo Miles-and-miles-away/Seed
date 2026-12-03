@@ -326,7 +326,7 @@ class ProfileScreen extends ConsumerWidget {
                 // broken the streak (the stored value is only corrected
                 // at the next log).
                 value:
-                    '${displayedStreak(storedStreak: user.currentStreak, lastActionDate: user.lastActionDate, lastActionUtcOffsetMinutes: user.lastActionUtcOffsetMinutes, now: ref.watch(clockProvider)())}',
+                    '${displayedStreak(storedStreak: user.currentStreak, lastActionDate: user.lastActionDate, lastActionUtcOffsetMinutes: user.lastActionUtcOffsetMinutes, lastActionDay: user.lastActionDay, now: ref.watch(clockProvider)())}',
                 label: l10n.profileCurrentStreak,
                 iconColor: Colors.orange,
               ),

@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ProviderListenableSelect;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import 'package:seed_app/features/actions/presentation/providers/outbox_providers.dart'
+    show summaryOverlayProvider;
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/progress/data/impact_equivalencies_data.dart';
 import 'package:seed_app/features/progress/data/models/daily_summary_model.dart';
@@ -16,6 +18,7 @@ ProgressRepository progressRepository(Ref ref) {
   return ProgressRepository(
     ref.watch(firestoreProvider),
     clock: ref.watch(clockProvider),
+    overlay: ref.watch(summaryOverlayProvider),
   );
 }
 

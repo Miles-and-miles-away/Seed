@@ -92,6 +92,7 @@ void main() {
 
   setUp(() {
     repo = _MockRepository();
+    when(() => repo.newLogId(any())).thenReturn('log-1');
     analytics = _RecordingAnalytics();
   });
 
@@ -103,6 +104,7 @@ void main() {
       action: any(named: 'action'),
       languageCode: any(named: 'languageCode'),
       note: any(named: 'note'),
+      logId: any(named: 'logId'),
     ),
   );
 
@@ -111,6 +113,7 @@ void main() {
     action: action,
     languageCode: any(named: 'languageCode'),
     note: any(named: 'note'),
+    logId: any(named: 'logId'),
   );
 
   Future<ProviderContainer> container({
@@ -141,6 +144,7 @@ void main() {
           action: _action,
           languageCode: 'ja',
           note: 'with a bag',
+          logId: 'log-1',
         ),
       ).called(1);
     });
@@ -241,6 +245,7 @@ void main() {
           action: any(named: 'action'),
           languageCode: any(named: 'languageCode'),
           note: any(named: 'note'),
+          logId: any(named: 'logId'),
         ),
       );
     });
@@ -267,6 +272,7 @@ void main() {
           action: any(named: 'action'),
           languageCode: any(named: 'languageCode'),
           note: any(named: 'note'),
+          logId: any(named: 'logId'),
         ),
       ).called(1);
     });

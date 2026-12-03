@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/core/utils/log_error_message.dart';
 import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
+import 'package:seed_app/features/actions/presentation/providers/outbox_providers.dart';
 import 'package:seed_app/shared/domain/carbon_comparison.dart';
 import 'package:seed_app/shared/models/custom_action_model.dart';
 import 'package:seed_app/shared/providers/custom_action_providers.dart';
@@ -12,7 +13,8 @@ const _templateTimeout = Duration(seconds: 5);
 /// Banks [co2Grams] of avoided emissions under [name] as a real action
 /// (Phase 8.6 transport, 8.12 food): creates the custom-action
 /// template, then logs it through the standard action transaction
-/// (points/streak/mascot/daily summary all handled there).
+/// (points/streak/mascot/daily summary all handled there). Without a
+/// connection the template travels with the log saved on this device.
 ///
 /// The only cap is [AppConstants.maxBankCo2Grams], the rules' per-write
 /// limit, checked before any write. Users are isolated (no
@@ -38,26 +40,30 @@ Future<AsyncValue<void>?> bankChoice(
     if (co2Grams > AppConstants.maxBankCo2Grams) {
       throw const SavingTooLargeException();
     }
-    final template = await ref
-        .read(customActionRepositoryProvider)
-        .create(
-          userId,
-          CustomAction(
-            id: '',
-            name: _fitName(name),
-            co2Grams: co2Grams,
-            points: choicePoints(co2Grams),
-            category: category,
-            relatedSdgs: relatedSdgs,
-          ),
-        )
-        .timeout(_templateTimeout);
+    final repository = ref.read(customActionRepositoryProvider);
+    final draft = CustomAction(
+      id: '',
+      name: _fitName(name),
+      co2Grams: co2Grams,
+      points: choicePoints(co2Grams),
+      category: category,
+      relatedSdgs: relatedSdgs,
+    );
+    final template = draft.copyWith(id: repository.stableId(draft));
+    if (!await ref.read(actionOutboxProvider.notifier).shouldQueue()) {
+      try {
+        await repository.create(userId, draft).timeout(_templateTimeout);
+      } on Object catch (e) {
+        if (!isOfflineError(e)) rethrow;
+      }
+    }
     final logged = await ref
         .read(actionLogProvider.notifier)
         .logAction(
           template.toActionModel(),
           languageCode: ref.read(userLanguageCodeProvider),
           uniqueKey: bankUniqueKey(category, chosenIds, baselineIds),
+          customAction: template,
         );
     if (logged == null) _throwLogFailure(ref.read(actionLogProvider));
   });

@@ -14,6 +14,7 @@ import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/data/repositories/action_log_repository.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/actions/domain/enums/action_sort_option.dart';
+import 'package:seed_app/features/actions/presentation/providers/outbox_providers.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/challenge/challenge.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
@@ -21,6 +22,7 @@ import 'package:seed_app/features/progress/presentation/providers/co2_chart_data
 import 'package:seed_app/features/progress/presentation/providers/co2_stats_provider.dart';
 import 'package:seed_app/features/progress/presentation/providers/progress_providers.dart';
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
+import 'package:seed_app/shared/models/custom_action_model.dart';
 import 'package:seed_app/shared/providers/analytics_providers.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
 
@@ -103,8 +105,11 @@ Stream<List<ActionLogModel>> userActionLogs(Ref ref) async* {
     return;
   }
   final pages = ref.watch(actionHistoryPagesProvider);
+  final waiting = ref.watch(waitingLogsProvider);
   final repo = await ref.watch(actionLogRepositoryProvider.future);
-  yield* repo.watchUserActionLogs(userId, limit: pages * actionHistoryPageSize);
+  yield* repo
+      .watchUserActionLogs(userId, limit: pages * actionHistoryPageSize)
+      .map((logs) => mergeWaitingLogs(logs, waiting));
 }
 
 // =============================================================================
@@ -214,8 +219,10 @@ Future<List<ActionLogModel>> actionsForDay(Ref ref, DateTime day) async {
   if (userId == null) return const [];
 
   final (start, end) = _dayBounds(day);
+  final waiting = ref.watch(waitingLogsProvider);
   final repo = await ref.watch(actionLogRepositoryProvider.future);
-  return repo.getActionLogsForRange(userId, start, end);
+  final logs = await repo.getActionLogsForRange(userId, start, end);
+  return mergeWaitingLogs(logs, waiting, start: start, end: end);
 }
 
 /// Streams today's action logs for the current user via a day-range
@@ -232,9 +239,12 @@ Stream<List<ActionLogModel>> todayActions(Ref ref) async* {
   }
 
   final (start, end) = _dayBounds(ref.watch(clockProvider)());
+  final waiting = ref.watch(waitingLogsProvider);
 
   final repo = await ref.watch(actionLogRepositoryProvider.future);
-  yield* repo.watchActionLogsForRange(userId, start, end);
+  yield* repo
+      .watchActionLogsForRange(userId, start, end)
+      .map((logs) => mergeWaitingLogs(logs, waiting, start: start, end: end));
 }
 
 /// The app language, for action names and the A-Z sort.
@@ -361,6 +371,7 @@ class ActionLogNotifier extends _$ActionLogNotifier {
     String languageCode = 'en',
     bool countsAsUnique = true,
     String? uniqueKey,
+    CustomAction? customAction,
   }) async {
     // A repeat of an action still waiting or in flight would double-log.
     if (!_pending.add(action.id)) return null;
@@ -371,6 +382,7 @@ class ActionLogNotifier extends _$ActionLogNotifier {
         languageCode: languageCode,
         countsAsUnique: countsAsUnique,
         uniqueKey: uniqueKey,
+        customAction: customAction,
       );
     } finally {
       _pending.remove(action.id);
@@ -392,6 +404,7 @@ class ActionLogNotifier extends _$ActionLogNotifier {
     required String languageCode,
     required bool countsAsUnique,
     required String? uniqueKey,
+    required CustomAction? customAction,
   }) async {
     appLogger.debug('ActionLog: logAction called for ${action.nameEn}');
 
@@ -419,18 +432,43 @@ class ActionLogNotifier extends _$ActionLogNotifier {
     // The daily summary is written inside the logAction transaction,
     // so only analytics remain as follow-up work here.
     final result = await AsyncValue.guard(() async {
-      // A write inside the rules' gap is rejected, so wait it out instead.
-      final cooldown = actionLogCooldown();
-      if (cooldown > Duration.zero) await Future<void>.delayed(cooldown);
       final actionLogRepo = await ref.read(actionLogRepositoryProvider.future);
-      return actionLogRepo.logAction(
-        userId: user.uid,
+      final outbox = ref.read(actionOutboxProvider.notifier);
+      final now = ref.read(clockProvider)();
+      final entry = OutboxEntry(
+        logId: actionLogRepo.newLogId(user.uid),
         action: action,
         languageCode: languageCode,
+        loggedAtMs: now.millisecondsSinceEpoch,
+        utcOffsetMinutes: now.timeZoneOffset.inMinutes,
         note: note,
         countsAsUnique: countsAsUnique,
         uniqueKey: uniqueKey,
+        customAction: customAction,
       );
+      Future<ActionLogResult> queue() => outbox.enqueue(
+        entry,
+        goalCountBefore: ref.read(todaySummaryProvider).value?.goalCount ?? 0,
+      );
+      if (await outbox.shouldQueue()) return queue();
+      // A write inside the rules' gap is rejected, so wait it out instead.
+      final cooldown = actionLogCooldown();
+      if (cooldown > Duration.zero) await Future<void>.delayed(cooldown);
+      try {
+        return await actionLogRepo.logAction(
+          userId: user.uid,
+          action: action,
+          languageCode: languageCode,
+          note: note,
+          countsAsUnique: countsAsUnique,
+          uniqueKey: uniqueKey,
+          logId: entry.logId,
+        );
+      } on Object catch (e) {
+        if (!isOfflineError(e)) rethrow;
+        appLogger.warning('ActionLog: offline, saved on this device');
+        return queue();
+      }
     });
     written.complete();
 

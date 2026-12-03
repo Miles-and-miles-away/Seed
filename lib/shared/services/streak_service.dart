@@ -17,6 +17,21 @@ const List<int> weekMilestones = [
   52, // 1 year
 ];
 
+/// The local calendar day of the user's last log: the later of
+/// [lastActionDay] and the day of [lastActionDate] at its offset. An
+/// app version that does not write [lastActionDay] moves only the date.
+DateTime? lastLogDay({
+  required String lastActionDay,
+  required DateTime? lastActionDate,
+  int? lastActionUtcOffsetMinutes,
+}) {
+  final stored = DateTime.tryParse(lastActionDay);
+  if (lastActionDate == null) return stored;
+  final dated = localDateAt(lastActionDate, lastActionUtcOffsetMinutes);
+  if (stored == null) return dated;
+  return calendarDaysBetween(stored, dated) > 0 ? dated : stored;
+}
+
 /// Calculates streak data when a user logs an action.
 ///
 /// Returns a [StreakUpdateResult] containing:
@@ -29,8 +44,14 @@ StreakUpdateResult calculateStreakUpdate({
   required int longestStreak,
   required DateTime now,
   int? lastActionUtcOffsetMinutes,
+  String lastActionDay = '',
 }) {
-  if (lastActionDate == null) {
+  final lastDay = lastLogDay(
+    lastActionDay: lastActionDay,
+    lastActionDate: lastActionDate,
+    lastActionUtcOffsetMinutes: lastActionUtcOffsetMinutes,
+  );
+  if (lastDay == null) {
     // First action ever - start streak at 1
     return StreakUpdateResult(
       currentStreak: 1,
@@ -39,10 +60,7 @@ StreakUpdateResult calculateStreakUpdate({
     );
   }
 
-  final difference = calendarDaysBetween(
-    localDateAt(lastActionDate, lastActionUtcOffsetMinutes),
-    now,
-  );
+  final difference = calendarDaysBetween(lastDay, now);
 
   if (difference <= 0) {
     // Same day - streak continues but doesn't increment. Negative
@@ -92,9 +110,14 @@ int displayedStreak({
   required DateTime? lastActionDate,
   required DateTime now,
   int? lastActionUtcOffsetMinutes,
+  String lastActionDay = '',
 }) {
-  if (lastActionDate == null) return storedStreak;
-  final last = localDateAt(lastActionDate, lastActionUtcOffsetMinutes);
+  final last = lastLogDay(
+    lastActionDay: lastActionDay,
+    lastActionDate: lastActionDate,
+    lastActionUtcOffsetMinutes: lastActionUtcOffsetMinutes,
+  );
+  if (last == null) return storedStreak;
   if (calendarDaysBetween(last, now) > 1) return 0;
   return storedStreak;
 }

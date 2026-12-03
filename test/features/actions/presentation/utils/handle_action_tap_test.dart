@@ -29,6 +29,7 @@ import 'package:seed_app/features/sdg/presentation/providers/sdg_providers.dart'
 import 'package:seed_app/features/settings/data/models/user_settings_model.dart';
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/features/settings/presentation/widgets/streak_milestone_dialog.dart';
+import 'package:seed_app/shared/models/custom_action_model.dart';
 
 import '../../../../helpers/test_helpers.dart';
 import '../../../eco_dex/eco_dex_fixtures.dart';
@@ -58,6 +59,7 @@ class _FakeActionLog extends ActionLogNotifier {
     String languageCode = 'en',
     bool countsAsUnique = true,
     String? uniqueKey,
+    CustomAction? customAction,
   }) async {
     calls.add((action: action, note: note, lang: languageCode));
     final gate = this.gate;
@@ -123,6 +125,7 @@ ActionLogResult _result({
   bool challengeCompleted = false,
   int newTotalActionsCount = 1,
   int newGoalCount = 1,
+  bool queuedOffline = false,
 }) => ActionLogResult(
   actionLog: ActionLogModel(
     id: 'log-1',
@@ -138,6 +141,7 @@ ActionLogResult _result({
   challengeCompleted: challengeCompleted,
   newTotalActionsCount: newTotalActionsCount,
   newGoalCount: newGoalCount,
+  queuedOffline: queuedOffline,
 );
 
 void main() {
@@ -298,6 +302,23 @@ void main() {
     expect(discovery.receivedMinCount, 42);
     expect(find.byType(StreakMilestoneDialog), findsNothing);
     expect(find.byType(EcoDexCelebrationScreen), findsNothing);
+    await drain(tester);
+  });
+
+  testWidgets('a log saved on this device says it will sync', (tester) async {
+    log.result = _result(queuedOffline: true);
+    await pumpHost(tester);
+
+    await tester.tap(find.text('tap'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm'));
+    const message =
+        'Action logged! 20 points earned\n'
+        'Saved on this device. It will sync when you are back online.';
+    await pumpUntil(tester, find.text(message));
+
+    expect(find.text(message), findsOneWidget);
+    expect(find.byType(PointsAnimationOverlay), findsOneWidget);
     await drain(tester);
   });
 

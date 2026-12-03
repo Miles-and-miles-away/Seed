@@ -19,8 +19,10 @@ import 'package:seed_app/shared/data/language_store.dart';
 import 'package:seed_app/shared/providers/app_language_provider.dart';
 
 import 'memory_language_store.dart';
+import 'memory_outbox_store.dart';
 
 export 'memory_language_store.dart';
+export 'memory_outbox_store.dart';
 
 // =============================================================================
 // Mock Classes
@@ -48,10 +50,12 @@ Widget createTestWidget({
   Locale? locale,
   ThemeData? theme,
   LanguageStore? languageStore,
+  List<Override>? outbox,
 }) {
   return ProviderScope(
     overrides: [
       languageStoreOverride(languageStore),
+      ...outbox ?? outboxOverrides(),
       if (firebaseAuth != null)
         firebaseAuthProvider.overrideWithValue(firebaseAuth),
       if (firestore != null) firestoreProvider.overrideWithValue(firestore),
@@ -81,15 +85,20 @@ Override userOverride(AppUserModel? user) =>
 
 /// A container that is disposed with the test and has already let
 /// [warm] (the current user by default) emit once, so synchronous
-/// reads see settled state.
+/// reads see settled state. [outbox] replaces [outboxOverrides].
 Future<ProviderContainer> pumpedContainer(
   List<Override> overrides, {
   ProviderListenable<Object?>? warm,
   LanguageStore? languageStore,
   Duration? Function(int retryCount, Object error)? retry,
+  List<Override>? outbox,
 }) async {
   final container = ProviderContainer(
-    overrides: [languageStoreOverride(languageStore), ...overrides],
+    overrides: [
+      languageStoreOverride(languageStore),
+      ...outbox ?? outboxOverrides(),
+      ...overrides,
+    ],
     retry: retry,
   );
   addTearDown(container.dispose);

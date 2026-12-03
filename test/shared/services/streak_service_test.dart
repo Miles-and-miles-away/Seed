@@ -322,4 +322,52 @@ void main() {
       expect(result.currentStreak, 7);
     });
   });
+
+  group('lastActionDay as the streak source', () {
+    test('a later lastActionDate wins: a version without the day', () {
+      expect(
+        displayedStreak(
+          storedStreak: 4,
+          lastActionDate: DateTime(2026, 6, 17, 12),
+          lastActionDay: '2026-06-14',
+          now: DateTime(2026, 6, 17, 13),
+        ),
+        4,
+      );
+    });
+
+    test('a stored day that is no date falls back to lastActionDate', () {
+      expect(
+        lastLogDay(
+          lastActionDay: 'aaaaaaaaaa',
+          lastActionDate: DateTime(2026, 6, 17, 12),
+        ),
+        DateTime(2026, 6, 17, 12),
+      );
+      expect(lastLogDay(lastActionDay: 'x', lastActionDate: null), isNull);
+    });
+
+    test('continues the streak from the stored day', () {
+      final result = calculateStreakUpdate(
+        lastActionDate: DateTime(2026, 6, 10),
+        lastActionDay: '2026-06-16',
+        currentStreak: 6,
+        longestStreak: 6,
+        now: DateTime(2026, 6, 17, 9),
+      );
+      expect(result.currentStreak, 7);
+    });
+
+    test('lastLogDay falls back to lastActionDate and its offset', () {
+      expect(
+        lastLogDay(
+          lastActionDay: '',
+          lastActionDate: DateTime.utc(2026, 6, 16, 20),
+          lastActionUtcOffsetMinutes: 540,
+        ),
+        DateTime.utc(2026, 6, 17, 5),
+      );
+      expect(lastLogDay(lastActionDay: '', lastActionDate: null), isNull);
+    });
+  });
 }

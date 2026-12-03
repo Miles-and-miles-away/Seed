@@ -58,7 +58,7 @@ service cloud.firestore {
           'notificationsEnabled', 'lastActionDate', 'lastActionUtcOffsetMinutes',
           'streakGracePeriodAvailable', 'fcmToken', 'totalCo2Grams',
           'totalActionsCount', 'sdgStats', 'viewedFactDates',
-          'unlockedFactDates', 'challengeCompletedDate',
+          'unlockedFactDates', 'challengeCompletedDate', 'lastActionDay',
           'challengeStreak', 'challengesCompleted',
           'recentChallengeIds', 'activeMultiDayChallenge',
           'completedMultiDayChallenges', 'ecodexDiscovered',
@@ -75,7 +75,29 @@ service cloud.firestore {
       // document -- this keeps evaluation under Firestore's 1000-
       // expression cap as an established user document grows. Values are
       // read from `d`, the merged post-write document.
-      function userFieldsOk(d, keys) {
+      // A 'yyyy-MM-dd' day inside the window of the summary rule.
+      function dayInWindow(day) {
+        let start = timestamp.date(
+          int(day[0:4]), int(day[5:7]), int(day[8:10]));
+        return start > request.time - duration.value(48, 'h')
+          && start < request.time + duration.value(24, 'h');
+      }
+
+      // A write that changes only these keys skips the profile checks.
+      function scoringKeys() {
+        return [
+          'mascots', 'egg', 'eggPendingDiscovery', 'eggPendingDiscoverySince',
+          'points', 'level', 'currentStreak', 'longestStreak',
+          'totalCo2Grams', 'totalActionsCount', 'lastActionDate',
+          'lastActionUtcOffsetMinutes', 'lastActionDay', 'sdgStats',
+          'unlockedFactDates', 'challengeCompletedDate', 'challengeStreak',
+          'challengesCompleted', 'recentChallengeIds',
+          'activeMultiDayChallenge', 'completedMultiDayChallenges',
+          'ecodexDiscovered', 'uniqueActionIds', 'categoryActionCounts'
+        ];
+      }
+
+      function profileFieldsOk(d, keys) {
         return (!('uid' in keys) || d.uid == userId)
         // Empty email allowed: social providers can hide it and the
         // client then stores ''.
@@ -99,30 +121,9 @@ service cloud.firestore {
         && (!('dailyGoalTarget' in keys) || d.dailyGoalTarget == null
             || (d.dailyGoalTarget is int && d.dailyGoalTarget >= 1
                 && d.dailyGoalTarget <= 100))
-        && (!('mascots' in keys)
-            || (d.mascots is list && d.mascots.size() <= 20))
         && (!('activeMascotId' in keys) || d.activeMascotId == null
             || (d.activeMascotId is string
                 && d.activeMascotId.size() <= 100))
-        // A removed field is absent from the merged document, so a
-        // null check alone errors and denies the delete.
-        && (!('egg' in keys) || !('egg' in d) || d.egg == null
-            || (d.egg is map
-                && d.egg.keys().hasOnly(['receivedAt',
-                    'hatchingStreakDays', 'lastHatchingActivityDate'])
-                && 'receivedAt' in d.egg
-                && d.egg.receivedAt is timestamp
-                && d.egg.get('hatchingStreakDays', 0) is int
-                && d.egg.get('hatchingStreakDays', 0) >= 0
-                && d.egg.get('hatchingStreakDays', 0) <= 30
-                && (d.egg.get('lastHatchingActivityDate', null) == null
-                    || d.egg.lastHatchingActivityDate is timestamp)))
-        && (!('eggPendingDiscovery' in keys)
-            || d.eggPendingDiscovery is bool)
-        && (!('eggPendingDiscoverySince' in keys)
-            || !('eggPendingDiscoverySince' in d)
-            || d.eggPendingDiscoverySince == null
-            || d.eggPendingDiscoverySince is timestamp)
         && (!('notificationsEnabled' in keys)
             || d.notificationsEnabled is bool)
         // Legacy field (removed from the model 2026-06-12); kept
@@ -132,6 +133,45 @@ service cloud.firestore {
         && (!('fcmToken' in keys) || !('fcmToken' in d)
             || d.fcmToken == null
             || (d.fcmToken is string && d.fcmToken.size() <= 4096))
+        && (!('lastCustomActionAt' in keys)
+            || d.lastCustomActionAt is timestamp)
+        && (!('lastCustomActionId' in keys)
+            || (d.lastCustomActionId is string
+                && d.lastCustomActionId.size() <= 200))
+        && (!('viewedFactDates' in keys)
+            || (d.viewedFactDates is list
+                && d.viewedFactDates.size() <= 40000))
+        && (!('settings' in keys) || d.settings is map)
+        && (!('lastStreakReminderDate' in keys)
+            || d.lastStreakReminderDate == null
+            || (d.lastStreakReminderDate is string
+                && d.lastStreakReminderDate.size() <= 10));
+      }
+
+      function eggOk(e) {
+        let h = e.get('hatchingStreakDays', 0);
+        return e is map
+            && e.keys().hasOnly(['receivedAt',
+                'hatchingStreakDays', 'lastHatchingActivityDate'])
+            && e.get('receivedAt', null) is timestamp
+            && h is int && h >= 0 && h <= 30
+            && (e.get('lastHatchingActivityDate', null) == null
+                || e.lastHatchingActivityDate is timestamp);
+      }
+
+      function scoringFieldsOk(d, keys) {
+        return (!('mascots' in keys)
+            || (d.mascots is list && d.mascots.size() <= 20))
+        // A removed field is absent from the merged document, so a
+        // null check alone errors and denies the delete.
+        && (!('egg' in keys) || !('egg' in d) || d.egg == null
+            || eggOk(d.egg))
+        && (!('eggPendingDiscovery' in keys)
+            || d.eggPendingDiscovery is bool)
+        && (!('eggPendingDiscoverySince' in keys)
+            || !('eggPendingDiscoverySince' in d)
+            || d.eggPendingDiscoverySince == null
+            || d.eggPendingDiscoverySince is timestamp)
         && (!('points' in keys)
             || (d.points is int && d.points >= 0
                 && d.points <= 1000000000))
@@ -152,22 +192,19 @@ service cloud.firestore {
         && (!('lastActionDate' in keys) || d.lastActionDate == null
             || d.lastActionDate is timestamp)
         && (!('lastActionUtcOffsetMinutes' in keys)
+            || (resource == null && d.lastActionUtcOffsetMinutes == null)
             || (d.lastActionUtcOffsetMinutes is int
                 && d.lastActionUtcOffsetMinutes >= -720
                 && d.lastActionUtcOffsetMinutes <= 840))
-        && (!('lastCustomActionAt' in keys)
-            || d.lastCustomActionAt is timestamp)
-        && (!('lastCustomActionId' in keys)
-            || (d.lastCustomActionId is string
-                && d.lastCustomActionId.size() <= 200))
+        && (!('lastActionDay' in keys)
+            || (d.lastActionDay is string
+                && (d.lastActionDay == '' || d.lastActionDay.matches(
+                    '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))))
         && (!('sdgStats' in keys)
             || (d.sdgStats is map
                 && d.sdgStats.keys().hasOnly([
                      '1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
                      '11', '12', '13', '14', '15', '16', '17'])))
-        && (!('viewedFactDates' in keys)
-            || (d.viewedFactDates is list
-                && d.viewedFactDates.size() <= 40000))
         && (!('unlockedFactDates' in keys)
             || (d.unlockedFactDates is list
                 && d.unlockedFactDates.size() <= 40000))
@@ -196,102 +233,103 @@ service cloud.firestore {
             || (d.uniqueActionIds is list
                 && d.uniqueActionIds.size() <= 2000))
         && (!('categoryActionCounts' in keys)
-            || d.categoryActionCounts is map)
-        && (!('settings' in keys) || d.settings is map)
-        && (!('lastStreakReminderDate' in keys)
-            || d.lastStreakReminderDate == null
-            || (d.lastStreakReminderDate is string
-                && d.lastStreakReminderDate.size() <= 10));
+            || d.categoryActionCounts is map);
       }
 
       // Full-shape check for CREATE: the new document may contain only
       // whitelisted fields, all well-typed.
       function validUserShape(d) {
-        return d.keys().hasOnly(userKeys())
-            && userFieldsOk(d, d.keys());
+        let keys = d.keys();
+        return keys.hasOnly(userKeys())
+            && scoringFieldsOk(d, keys) && profileFieldsOk(d, keys);
       }
 
       // Gameplay-counter integrity on updates. `d` is the merged
       // post-write document, `old` the pre-write document.
       function userUpdateOk(d, old) {
+        // Bound once: each repeated read counts toward the 1000 cap.
+        let pts = d.get('points', 0);
+        let oldPts = old.get('points', 0);
+        let count = d.get('totalActionsCount', 0);
+        let oldCount = old.get('totalActionsCount', 0);
+        let co2 = d.get('totalCo2Grams', 0);
+        let oldCo2 = old.get('totalCo2Grams', 0);
+        let oldDate = old.get('lastActionDate', null);
+        let scoring = d.get('lastActionDate', null) == request.time;
         // Score fields cannot be removed once set: removal would allow
         // re-creating them at a lower value, bypassing the
         // never-decreases checks below.
-        return (!('points' in old) || 'points' in d)
-            && (!('level' in old) || 'level' in d)
-            && (!('longestStreak' in old) || 'longestStreak' in d)
-            && (!('totalCo2Grams' in old) || 'totalCo2Grams' in d)
-            && (!('totalActionsCount' in old)
-                || 'totalActionsCount' in d)
-            && (!('challengesCompleted' in old)
-                || 'challengesCompleted' in d)
-            && (!('lastActionDate' in old) || 'lastActionDate' in d)
+        return !d.diff(old).removedKeys().hasAny(['points', 'level',
+            'longestStreak', 'totalCo2Grams', 'totalActionsCount',
+            'challengesCompleted', 'lastActionDate'])
             // Only ever bumped to now, next to a template create.
             && (d.get('lastCustomActionAt', null)
                     == old.get('lastCustomActionAt', null)
                 || d.get('lastCustomActionAt', null) == request.time)
-            && d.get('points', 0) >= old.get('points', 0)
+            && pts >= oldPts
             && d.get('level', 1) >= old.get('level', 1)
             && d.get('longestStreak', 0) >= old.get('longestStreak', 0)
-            && d.get('totalCo2Grams', 0) >= old.get('totalCo2Grams', 0)
-            && d.get('totalActionsCount', 0)
-                >= old.get('totalActionsCount', 0)
+            && co2 >= oldCo2
+            && count >= oldCount
             && d.get('challengesCompleted', 0)
                 >= old.get('challengesCompleted', 0)
-            && d.get('totalActionsCount', 0)
-                - old.get('totalActionsCount', 0) <= 1
+            && count - oldCount <= 1
             // 100 t per log, so extreme banked journeys pass. The app
             // checks AppConstants.maxBankCo2Grams before any write.
-            && d.get('totalCo2Grams', 0)
-                - old.get('totalCo2Grams', 0) <= 100000000
+            && co2 - oldCo2 <= 100000000
             // Points may only grow as part of an action-log shaped
             // write: bounded jump, lastActionDate bumped to now, and
             // exactly one new action counted.
-            && (d.get('points', 0) == old.get('points', 0)
-                || (d.get('points', 0) - old.get('points', 0) <= 10000
-                    && d.get('lastActionDate', null) == request.time
-                    && d.get('totalActionsCount', 0)
-                        == old.get('totalActionsCount', 0) + 1))
+            && (pts == oldPts
+                || (pts - oldPts <= 10000
+                    && scoring
+                    && count == oldCount + 1))
             // lastActionDate is either untouched, or bumped to the
             // server time of this write with at least 5s since the
             // previous bump. The client writes it with
             // FieldValue.serverTimestamp(), which rules evaluate as
             // request.time.
-            // The offset moves only inside the scoring write.
-            && (d.get('lastActionUtcOffsetMinutes', null)
-                    == old.get('lastActionUtcOffsetMinutes', null)
-                || d.get('lastActionDate', null) == request.time)
-            && (d.get('lastActionDate', null)
-                    == old.get('lastActionDate', null)
-                || (d.get('lastActionDate', null) == request.time
-                    && (old.get('lastActionDate', null) == null
-                        || request.time > old.lastActionDate
-                            + duration.value(5, 's'))));
+            // The offset and the log day move only inside the scoring write.
+            && (scoring
+                || d.get('lastActionUtcOffsetMinutes', null)
+                    == old.get('lastActionUtcOffsetMinutes', null))
+            && (d.get('lastActionDay', '') == old.get('lastActionDay', '')
+                || (scoring && dayInWindow(d.lastActionDay)))
+            && (d.get('lastActionDate', null) == oldDate
+                || (scoring
+                    && (oldDate == null
+                        || request.time > oldDate + duration.value(5, 's'))));
       }
 
       // Update-shape check: only whitelisted fields may change, and only
       // the changed fields are type-checked (cost scales with the diff,
-      // not the document size -- see userFieldsOk).
+      // not the document size).
       function validUserUpdate(d, old, changed) {
-        return changed.hasOnly(userKeys())
-            && userFieldsOk(d, changed)
+        return scoringFieldsOk(d, changed)
+            && (changed.hasOnly(scoringKeys())
+                || (changed.hasOnly(userKeys())
+                    && profileFieldsOk(d, changed)))
             && userUpdateOk(d, old);
+      }
+
+      // Created once at registration with zeroed gameplay state.
+      function validUserCreate(d) {
+        return validUserShape(d)
+            && d.get('points', 0) == 0
+            && d.get('level', 1) == 1
+            && d.get('currentStreak', 0) == 0
+            && d.get('longestStreak', 0) == 0
+            && d.get('totalCo2Grams', 0) == 0
+            && d.get('totalActionsCount', 0) == 0
+            && d.get('challengeStreak', 0) == 0
+            && d.get('challengesCompleted', 0) == 0
+            && d.get('lastActionDate', null) == null;
       }
 
       allow read: if isOwner(userId);
 
-      // Created once at registration with zeroed gameplay state.
       allow create: if isOwner(userId)
-          && validUserShape(request.resource.data)
-          && request.resource.data.get('points', 0) == 0
-          && request.resource.data.get('level', 1) == 1
-          && request.resource.data.get('currentStreak', 0) == 0
-          && request.resource.data.get('longestStreak', 0) == 0
-          && request.resource.data.get('totalCo2Grams', 0) == 0
-          && request.resource.data.get('totalActionsCount', 0) == 0
-          && request.resource.data.get('challengeStreak', 0) == 0
-          && request.resource.data.get('challengesCompleted', 0) == 0
-          && request.resource.data.get('lastActionDate', null) == null;
+          && validUserCreate(request.resource.data);
 
       allow update: if isOwner(userId)
           && validUserUpdate(

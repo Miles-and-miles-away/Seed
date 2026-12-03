@@ -55,7 +55,7 @@ final class ProgressRepositoryProvider
 }
 
 String _$progressRepositoryHash() =>
-    r'23a26d96d5087f480fb7eff90d31cfd15bbe5827';
+    r'58097b6b532cb3efac51e480cb25f5f0cda6c002';
 
 /// Loads and caches impact equivalency metadata (conversion factors
 /// and source URLs) from the bundled JSON asset. Cached for the

@@ -28,6 +28,11 @@ abstract class AppConstants {
 
   /// Cloud Functions region; matches the Firestore location.
   static const functionsRegion = 'asia-northeast1';
+
+  /// Must match MAX_LOG_AGE_DAYS and MAX_LOGS_PER_CALL in the
+  /// syncOfflineLogs function.
+  static const maxOfflineLogAgeDays = 30;
+  static const maxOfflineLogsPerSync = 200;
   static const collectionActionLog = 'actionLog';
   static const collectionCustomActions = 'customActions';
   static const collectionActionLibrary = 'actionLibrary';
@@ -83,6 +88,7 @@ abstract class AppConstants {
   static const fieldLongestStreak = 'longestStreak';
   static const fieldLastActionDate = 'lastActionDate';
   static const fieldLastActionUtcOffsetMinutes = 'lastActionUtcOffsetMinutes';
+  static const fieldLastActionDay = 'lastActionDay';
   static const fieldLastCustomActionAt = 'lastCustomActionAt';
   static const fieldLastCustomActionId = 'lastCustomActionId';
   static const fieldTotalCo2Grams = 'totalCo2Grams';

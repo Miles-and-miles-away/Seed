@@ -324,7 +324,7 @@ final class UserActionLogsProvider
   }
 }
 
-String _$userActionLogsHash() => r'8e8ac3c908776816872390fe4d1523417a6675cd';
+String _$userActionLogsHash() => r'5a62cb7fd475f22ba42bcd41f5734c4189f6a2b2';
 
 /// Currently selected action category for filtering.
 /// Null means "All" categories.
@@ -789,7 +789,7 @@ final class ActionsForDayProvider
   }
 }
 
-String _$actionsForDayHash() => r'3eb187bd73992a585261c3b56d62c324a6cf2445';
+String _$actionsForDayHash() => r'32e706c4c1ef52ecb419853d6bd1585301d86af4';
 
 /// One-shot fetch of the logs for a single calendar day (used by the
 /// calendar's day-detail sheet; a range query instead of streaming
@@ -873,7 +873,7 @@ final class TodayActionsProvider
   }
 }
 
-String _$todayActionsHash() => r'0d390fdbec8c078f298da747ad5141d6b44d87b6';
+String _$todayActionsHash() => r'25a6e894a696184d7b7eabda225372285a7b729e';
 
 /// Filtered actions (category, SDG, search) -- no sort.
 /// Separated so that changing sort doesn't re-filter.
@@ -1032,7 +1032,7 @@ final class ActionLogNotifierProvider
   }
 }
 
-String _$actionLogNotifierHash() => r'f4ccdcb7dba0a27bb1a4c8f6901340cedeae26d1';
+String _$actionLogNotifierHash() => r'1a1f7f0c42558aa13d40defa027dc4b0267fa871';
 
 /// Notifier that handles logging actions.
 ///

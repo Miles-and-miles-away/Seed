@@ -14,6 +14,7 @@ import 'package:seed_app/features/eco_fact/data/models/eco_fact_model.dart';
 import 'package:seed_app/features/eco_fact/presentation/providers/eco_fact_providers.dart';
 import 'package:seed_app/features/eco_fact/presentation/widgets/eco_fact_card.dart';
 import 'package:seed_app/features/progress/presentation/widgets/day_detail_bottom_sheet.dart';
+import 'package:seed_app/shared/models/custom_action_model.dart';
 
 import '../../../../helpers/test_helpers.dart';
 
@@ -46,6 +47,7 @@ class _FailingLog extends ActionLogNotifier {
     String languageCode = 'en',
     bool countsAsUnique = true,
     String? uniqueKey,
+    CustomAction? customAction,
   }) async {
     state = AsyncValue.error(error, StackTrace.current);
     return null;

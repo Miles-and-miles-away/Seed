@@ -12,6 +12,7 @@ import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/eco_fact/presentation/widgets/mail_icon_button.dart';
 import 'package:seed_app/features/home/presentation/providers/home_providers.dart';
 import 'package:seed_app/features/home/presentation/screens/home_screen.dart';
+import 'package:seed_app/features/home/presentation/widgets/sync_icon_button.dart';
 import 'package:seed_app/features/mascot/data/models/mascot_model.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_display.dart';
@@ -400,6 +401,7 @@ void main() {
           .widget<SliverAppBar>(find.byType(SliverAppBar))
           .actions!;
       expect(actions.map((a) => a.runtimeType), [
+        SyncIconButton,
         MailIconButton,
         SettingsIconButton,
       ]);

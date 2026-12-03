@@ -12,6 +12,7 @@ import 'package:seed_app/features/challenge/challenge.dart';
 import 'package:seed_app/features/eco_fact/presentation/widgets/mail_icon_button.dart';
 import 'package:seed_app/features/home/presentation/providers/home_providers.dart';
 import 'package:seed_app/features/home/presentation/widgets/my_goal_card.dart';
+import 'package:seed_app/features/home/presentation/widgets/sync_icon_button.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/features/sdg/presentation/providers/sdg_providers.dart';
 import 'package:seed_app/features/sdg/presentation/widgets/sdg_carousel.dart';
@@ -53,7 +54,11 @@ class HomeScreen extends ConsumerWidget {
                   ],
                 ),
                 centerTitle: true,
-                actions: const [MailIconButton(), SettingsIconButton()],
+                actions: const [
+                  SyncIconButton(),
+                  MailIconButton(),
+                  SettingsIconButton(),
+                ],
               ),
 
               // Main content
@@ -142,13 +147,14 @@ class HomeScreen extends ConsumerWidget {
     final locale = Localizations.localeOf(context).languageCode;
 
     final mascot = ref.watch(activeMascotProvider).value;
-    final (streak, lastActionDate, lastOffset, points) = ref.watch(
+    final (streak, lastActionDate, lastOffset, lastDay, points) = ref.watch(
       currentUserProvider.select((async) {
         final user = async.value;
         return (
           user?.currentStreak ?? 0,
           user?.lastActionDate,
           user?.lastActionUtcOffsetMinutes,
+          user?.lastActionDay ?? '',
           user?.points ?? 0,
         );
       }),
@@ -221,7 +227,7 @@ class HomeScreen extends ConsumerWidget {
                       // displayedStreak shows 0 once a missed day has
                       // already broken the streak (the stored value is
                       // only corrected at the next log).
-                      '${displayedStreak(storedStreak: streak, lastActionDate: lastActionDate, lastActionUtcOffsetMinutes: lastOffset, now: ref.watch(clockProvider)())}',
+                      '${displayedStreak(storedStreak: streak, lastActionDate: lastActionDate, lastActionUtcOffsetMinutes: lastOffset, lastActionDay: lastDay, now: ref.watch(clockProvider)())}',
                       l10n.profileCurrentStreak,
                       Colors.orange,
                     ),

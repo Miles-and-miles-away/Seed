@@ -11,11 +11,31 @@ import 'package:seed_app/features/progress/domain/entities/calendar_day_data.dar
 /// Summary increments on action logging happen inside
 /// ActionLogRepository.logAction's transaction so they can never
 /// diverge from the action log; this repository only reads summaries.
+/// Adds data the server does not have yet to the summaries of the
+/// days `from` to `to` (date keys, inclusive).
+typedef SummaryOverlay =
+    List<DailySummaryModel> Function(
+      List<DailySummaryModel> server,
+      String from,
+      String to,
+    );
+
+List<DailySummaryModel> _noOverlay(
+  List<DailySummaryModel> server,
+  String from,
+  String to,
+) => server;
+
 class ProgressRepository {
-  ProgressRepository(this._firestore, {this.clock = DateTime.now});
+  ProgressRepository(
+    this._firestore, {
+    this.clock = DateTime.now,
+    this.overlay = _noOverlay,
+  });
 
   final FirebaseFirestore _firestore;
   final DateTime Function() clock;
+  final SummaryOverlay overlay;
 
   CollectionReference<Map<String, dynamic>> _summariesCollection(
     String userId,
@@ -29,7 +49,8 @@ class ProgressRepository {
     final todayId = formatDateKey(clock());
     return _summariesCollection(userId).doc(todayId).snapshots().map((doc) {
       final data = doc.data();
-      return data == null ? null : DailySummaryModel.fromJson(data);
+      final server = data == null ? null : DailySummaryModel.fromJson(data);
+      return overlay([?server], todayId, todayId).firstOrNull;
     });
   }
 
@@ -39,20 +60,20 @@ class ProgressRepository {
     DateTime startDate,
     DateTime endDate,
   ) async {
+    final from = formatDateKey(startDate);
+    final to = formatDateKey(endDate);
     final snapshot = await _summariesCollection(userId)
-        .where(
-          AppConstants.fieldDate,
-          isGreaterThanOrEqualTo: formatDateKey(startDate),
-        )
-        .where(
-          AppConstants.fieldDate,
-          isLessThanOrEqualTo: formatDateKey(endDate),
-        )
+        .where(AppConstants.fieldDate, isGreaterThanOrEqualTo: from)
+        .where(AppConstants.fieldDate, isLessThanOrEqualTo: to)
         .get();
 
-    return snapshot.docs
-        .map((doc) => DailySummaryModel.fromJson(doc.data()))
-        .toList();
+    return overlay(
+      snapshot.docs
+          .map((doc) => DailySummaryModel.fromJson(doc.data()))
+          .toList(),
+      from,
+      to,
+    );
   }
 
   /// Get summaries for a month (for calendar view).
