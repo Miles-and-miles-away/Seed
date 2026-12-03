@@ -210,14 +210,14 @@ void main() {
     }
   });
 
-  test('scoring writes never touch a rules profile key', () {
+  test('scoring writes change only rules scoring keys', () {
     final rules = File('firestore.rules').readAsStringSync();
-    final start = rules.indexOf('function profileKeys()');
-    final profileKeys = RegExp(r"'(\w+)'")
+    final start = rules.indexOf('function scoringKeys()');
+    final scoringKeys = RegExp(r"'(\w+)'")
         .allMatches(rules.substring(start, rules.indexOf('}', start)))
         .map((m) => m[1]!)
         .toSet();
-    expect(profileKeys, contains(AppConstants.fieldActiveMascotId));
+    expect(scoringKeys, contains(AppConstants.fieldPoints));
 
     const bike = ActionModel(
       id: 'bike',
@@ -249,7 +249,7 @@ void main() {
       ],
     );
     expect(fold.userUpdates, contains(AppConstants.fieldChallengeStreak));
-    expect(fold.userUpdates.keys.toSet().intersection(profileKeys), isEmpty);
+    expect(scoringKeys, containsAll(fold.userUpdates.keys));
   });
 
   test('arrays are full merged lists, not field transforms', () {

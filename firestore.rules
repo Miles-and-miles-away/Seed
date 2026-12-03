@@ -83,33 +83,17 @@ service cloud.firestore {
           && start < request.time + duration.value(24, 'h');
       }
 
-      function userFieldsOk(d, keys) {
-        return scoringFieldsOk(d, keys)
-            && (!keys.hasAny(profileKeys()) || profileFieldsOk(d, keys));
-      }
-
-      // Fields a scoring write never touches, skipped by one gate.
-      function profileKeys() {
+      // A write that changes only these keys skips the profile checks.
+      function scoringKeys() {
         return [
-          'uid',
-          'email',
-          'displayName',
-          'photoUrl',
-          'personalGoal',
-          'language',
-          'notificationTime',
-          'createdAt',
-          'emailVerified',
-          'dailyGoalTarget',
-          'activeMascotId',
-          'notificationsEnabled',
-          'streakGracePeriodAvailable',
-          'fcmToken',
-          'lastCustomActionAt',
-          'lastCustomActionId',
-          'viewedFactDates',
-          'settings',
-          'lastStreakReminderDate'
+          'mascots', 'egg', 'eggPendingDiscovery', 'eggPendingDiscoverySince',
+          'points', 'level', 'currentStreak', 'longestStreak',
+          'totalCo2Grams', 'totalActionsCount', 'lastActionDate',
+          'lastActionUtcOffsetMinutes', 'lastActionDay', 'sdgStats',
+          'unlockedFactDates', 'challengeCompletedDate', 'challengeStreak',
+          'challengesCompleted', 'recentChallengeIds',
+          'activeMultiDayChallenge', 'completedMultiDayChallenges',
+          'ecodexDiscovered', 'uniqueActionIds', 'categoryActionCounts'
         ];
       }
 
@@ -319,27 +303,33 @@ service cloud.firestore {
 
       // Update-shape check: only whitelisted fields may change, and only
       // the changed fields are type-checked (cost scales with the diff,
-      // not the document size -- see userFieldsOk).
+      // not the document size).
       function validUserUpdate(d, old, changed) {
-        return changed.hasOnly(userKeys())
-            && userFieldsOk(d, changed)
+        return scoringFieldsOk(d, changed)
+            && (changed.hasOnly(scoringKeys())
+                || (changed.hasOnly(userKeys())
+                    && profileFieldsOk(d, changed)))
             && userUpdateOk(d, old);
+      }
+
+      // Created once at registration with zeroed gameplay state.
+      function validUserCreate(d) {
+        return validUserShape(d)
+            && d.get('points', 0) == 0
+            && d.get('level', 1) == 1
+            && d.get('currentStreak', 0) == 0
+            && d.get('longestStreak', 0) == 0
+            && d.get('totalCo2Grams', 0) == 0
+            && d.get('totalActionsCount', 0) == 0
+            && d.get('challengeStreak', 0) == 0
+            && d.get('challengesCompleted', 0) == 0
+            && d.get('lastActionDate', null) == null;
       }
 
       allow read: if isOwner(userId);
 
-      // Created once at registration with zeroed gameplay state.
       allow create: if isOwner(userId)
-          && validUserShape(request.resource.data)
-          && request.resource.data.get('points', 0) == 0
-          && request.resource.data.get('level', 1) == 1
-          && request.resource.data.get('currentStreak', 0) == 0
-          && request.resource.data.get('longestStreak', 0) == 0
-          && request.resource.data.get('totalCo2Grams', 0) == 0
-          && request.resource.data.get('totalActionsCount', 0) == 0
-          && request.resource.data.get('challengeStreak', 0) == 0
-          && request.resource.data.get('challengesCompleted', 0) == 0
-          && request.resource.data.get('lastActionDate', null) == null;
+          && validUserCreate(request.resource.data);
 
       allow update: if isOwner(userId)
           && validUserUpdate(

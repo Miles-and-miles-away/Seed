@@ -767,7 +767,7 @@ describe('users/{userId} update — large established document', () => {
   // 1000-expression cap, or a small rule addition locks them out.
   describe('expression headroom', () => {
     // Each `1 == 1` term costs about 5 expressions.
-    const HEADROOM_TERMS = 15;
+    const HEADROOM_TERMS = 18;
     const PAD = Array(HEADROOM_TERMS).fill('1 == 1').join(' && ');
     let paddedEnv;
     const paddedDb = () =>
@@ -879,8 +879,8 @@ describe('users/{userId} key lists', () => {
   const gated = (name) => [...body(name).matchAll(/'(\w+)' in keys\)/g)]
     .map((m) => m[1]).sort();
 
-  test('profileKeys() names exactly the fields profileFieldsOk checks', () => {
-    expect(listed('profileKeys')).toEqual(gated('profileFieldsOk'));
+  test('scoringKeys() names exactly the fields scoringFieldsOk checks', () => {
+    expect(listed('scoringKeys')).toEqual(gated('scoringFieldsOk'));
   });
 
   test('userKeys() is the profile fields plus the scoring fields', () => {
