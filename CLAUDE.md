@@ -14,8 +14,8 @@ flutter pub get
 
 # Run code generation (required after modifying @riverpod or @freezed classes)
 # Generated files (.g.dart, .freezed.dart) ARE committed -- run this locally
-# and stage the regenerated files alongside your source change. CI does not
-# run codegen. Note: `flutter pub run` is deprecated, and build_runner 2.7+
+# and stage the regenerated files alongside your source change. CI reruns
+# codegen and fails if the committed files differ. Note: `flutter pub run` is deprecated, and build_runner 2.7+
 # deletes conflicting outputs by default (the old flag was removed).
 dart run build_runner build
 
@@ -129,8 +129,8 @@ Strict analysis enabled in `analysis_options.yaml`:
 
 ### Generated Files
 Excluded from linting (via `analysis_options.yaml`) but **committed** to
-git so CI does not need to run codegen. Regenerate locally and commit
-alongside source changes:
+git. CI reruns codegen and fails on any diff under `lib/`, so regenerate
+locally and commit alongside source changes:
 - `*.g.dart` (Riverpod, json_serializable)
 - `*.freezed.dart` (Freezed)
 - `lib/core/l10n/generated/` (localization)
