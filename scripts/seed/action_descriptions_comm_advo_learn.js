@@ -15,23 +15,23 @@ const descriptions = {
   // ---------------------------------------------------
   tree_planting: {
     en:
-      'The app claims no CO2 saving for planting a tree. A young tree '
-      + 'absorbs little CO2 in its first years, its survival is uncertain, and '
-      + 'it stores carbon only while it lives. '
-      + 'Planting even one tree is a lasting investment in your community, and '
-      + 'the action still earns points for the effort.',
+      'Planting even one tree is a lasting investment in your '
+      + 'community. A young tree absorbs little CO2 in its first '
+      + 'years, its survival is uncertain, and it stores carbon only '
+      + 'while it lives. The app therefore claims no CO2 saving for '
+      + 'this action, but it still earns points for the effort.',
     ja:
-      'アプリは植樹によるCO2削減量を計上していません。若い木が最初の数年で吸'
-      + '収するCO2はわずかで、育つかどうかも不確かであり、炭素を蓄えるのは木が'
-      + '生きている間だけだからです。'
-      + '1本の植樹でも地域社会への長期'
-      + '的な投資になり、この行動にはポイントが付きます。',
+      '1本の植樹でも地域社会への長期的な投資になります。若'
+      + 'い木が最初の数年で吸収するCO2はわずかで、育つかど'
+      + 'うかも不確かであり、炭素を蓄えるのは木が生きている間'
+      + 'だけです。そのため、アプリはCO2削減量を計上してい'
+      + 'ませんが、この行動にはポイントが付きます。',
     es:
-      'La app no atribuye ningún ahorro de CO2 a plantar un árbol. Un árbol '
-      + 'joven absorbe poco CO2 en sus primeros años, su supervivencia es '
-      + 'incierta y solo almacena carbono mientras vive. Plantar un árbol es una '
-      + 'inversión duradera en tu comunidad, y la acción sigue sumando puntos '
-      + 'por el esfuerzo.',
+      'Plantar un árbol es una inversión duradera en tu comunidad. '
+      + 'Un árbol joven absorbe poco CO2 en sus primeros años, su '
+      + 'supervivencia es incierta y solo almacena carbono mientras '
+      + 'vive. Por eso, la app no le atribuye ningún ahorro de CO2, '
+      + 'pero la acción sigue sumando puntos por el esfuerzo.',
   },
 
   beach_cleanup: {
@@ -359,84 +359,55 @@ const descriptions = {
 
   support_eco_business: {
     en:
-      'The app claims no CO2 saving for '
-      + 'supporting an eco-friendly '
-      + 'business. The footprint of a '
-      + 'purchase depends on the product and '
-      + 'the business, so no single figure '
-      + 'applies. Your spending still '
-      + 'signals demand for responsible '
-      + 'production, which is the aim of [UN '
-      + 'SDG 12]'
-      + '(https://sdgs.un.org/goals/goal12)'
-      + '. The action still earns points for '
-      + 'the effort.',
+      'Your spending signals demand for responsible production, '
+      + 'which is the aim of [UN SDG '
+      + '12](https://sdgs.un.org/goals/goal12). The footprint of a '
+      + 'purchase depends on the product and the business, so no '
+      + 'single figure applies. The app therefore claims no CO2 '
+      + 'saving for this action, but it still earns points for the '
+      + 'effort.',
     ja:
-      'アプリはエコフレンドリーなビジネスの'
-      + '支援によるCO2削減量を計上していま'
-      + 'せん。購入のフットプリントは商品や事'
-      + '業者によって変わり、ひとつの数値では'
-      + '表せないためです。それでも、あなたの'
-      + '支出は責任ある生産への需要を示します'
-      + '。これは[UN SDG 12]'
-      + '(https://sdgs.un.org/goals/goal12)'
-      + 'が目指すものです。この行動にはポイン'
-      + 'トが付きます。',
+      'あなたの支出は責任ある生産への需要を示します。これは'
+      + '[UN SDG 12](https://sdgs.un.org/goals/goal12)が'
+      + '目指すものです。購入のフットプリントは商品や事業者に'
+      + 'よって変わり、ひとつの数値では表せません。そのため、'
+      + 'アプリはCO2削減量を計上していませんが、この行動に'
+      + 'はポイントが付きます。',
     es:
-      'La app no atribuye ningún ahorro de '
-      + 'CO2 a apoyar un negocio ecológico. '
-      + 'La huella de una compra depende del '
-      + 'producto y del negocio, así que no '
-      + 'hay una cifra única. Aun así, tu '
-      + 'gasto indica demanda de una '
-      + 'producción responsable, que es el '
-      + 'objetivo del [UN SDG 12]'
-      + '(https://sdgs.un.org/goals/goal12)'
-      + '. La acción sigue sumando puntos '
-      + 'por el esfuerzo.',
+      'Tu gasto indica demanda de una producción responsable, que '
+      + 'es el objetivo del [UN SDG '
+      + '12](https://sdgs.un.org/goals/goal12). La huella de una '
+      + 'compra depende del producto y del negocio, así que no hay '
+      + 'una cifra única. Por eso, la app no le atribuye ningún '
+      + 'ahorro de CO2, pero la acción sigue sumando puntos por el '
+      + 'esfuerzo.',
   },
 
   organize_swap: {
     en:
-      'The app claims no CO2 saving for '
-      + 'organising or joining a swap. The '
-      + 'saving depends on how many items '
-      + 'change hands and whether each one '
-      + 'replaces a new purchase, so one '
-      + 'event has no measurable figure. A '
-      + 'swap still keeps usable items in '
-      + 'use for longer, which supports [UN '
-      + 'SDG 12]'
-      + '(https://sdgs.un.org/goals/goal12)'
-      + '. The action still earns points for '
-      + 'the effort.',
+      'A swap keeps usable items in use for longer, which supports '
+      + '[UN SDG 12](https://sdgs.un.org/goals/goal12). The saving '
+      + 'depends on how many items change hands and whether each one '
+      + 'replaces a new purchase, so one event has no measurable '
+      + 'figure. The app therefore claims no CO2 saving for this '
+      + 'action, but it still earns points for the effort.',
     ja:
-      'アプリはスワップの企画や参加によるC'
-      + 'O2削減量を計上していません。削減量'
-      + 'は、交換された品物の数や、それが新品'
-      + 'の購入の代わりになったかどうかによっ'
-      + 'て変わり、イベント1回分として測れる'
-      + '数値がないためです。それでも、スワッ'
-      + 'プはまだ使える物を長く使い続けること'
-      + 'につながり、[UN SDG 12]'
-      + '(https://sdgs.un.org/goals/goal12)'
-      + 'を後押しします。この行動にはポイント'
+      'スワップはまだ使える物を長く使い続けることにつながり'
+      + '、[UN SDG 12](https://sdgs.'
+      + 'un.org/goals/goal12)を後押ししま'
+      + 'す。削減量は、交換された品物の数や、それが新品の購入'
+      + 'の代わりになったかどうかによって変わり、イベント1回'
+      + '分として測れる数値はありません。そのため、アプリはC'
+      + 'O2削減量を計上していませんが、この行動にはポイント'
       + 'が付きます。',
     es:
-      'La app no atribuye ningún ahorro de '
-      + 'CO2 a organizar un intercambio o '
-      + 'participar en él. El ahorro depende '
-      + 'de cuántos artículos cambian de '
-      + 'manos y de si cada uno sustituye '
-      + 'una compra nueva, así que un evento '
-      + 'no tiene una cifra medible. Aun '
-      + 'así, un intercambio mantiene en uso '
-      + 'durante más tiempo artículos que '
-      + 'todavía sirven, lo que apoya el [UN '
-      + 'SDG 12]'
-      + '(https://sdgs.un.org/goals/goal12)'
-      + '. La acción sigue sumando puntos '
-      + 'por el esfuerzo.',
+      'Un intercambio mantiene en uso durante más tiempo artículos '
+      + 'que todavía sirven, lo que apoya el [UN SDG '
+      + '12](https://sdgs.un.org/goals/goal12). El ahorro depende de '
+      + 'cuántos artículos cambian de manos y de si cada uno '
+      + 'sustituye una compra nueva, así que un evento no tiene una '
+      + 'cifra medible. Por eso, la app no le atribuye ningún ahorro '
+      + 'de CO2, pero la acción sigue sumando puntos por el esfuerzo.',
   },
 
   use_library: {
@@ -996,65 +967,44 @@ const descriptions = {
   // ---------------------------------------------------
   buy_fair_trade: {
     en:
-      'Fair Trade certification ensures '
-      + 'producers in developing countries '
-      + 'receive a guaranteed minimum price '
-      + 'above market rates. Research from '
-      + 'Cote d\'Ivoire shows Fair Trade '
-      + 'increased household consumption by '
-      + '**13.6%** for poor farmers '
-      + '([Fairtrade Impact]'
-      + '(https://www.fairtrade.net/en'
-      + '/why-fairtrade/impact)). '
-      + 'Since 2016, Fair Trade farmers have '
-      + 'earned over **$1 billion** in '
-      + 'premiums for community development '
-      + '([Fairtrade Smallholders]'
-      + '(https://www.fairtrade.net/us-en'
-      + '/why-fairtrade/why-we-do-it'
-      + '/smallholder-farmers.html)). '
-      + 'Choosing Fair Trade also supports '
-      + 'climate-resilient farming practices '
-      + 'like agroforestry and crop rotation.',
+      'Fairtrade certification ensures producers in developing '
+      + 'countries receive a guaranteed minimum price above market '
+      + 'rates. Research from Cote d\'Ivoire shows Fairtrade '
+      + 'increased household consumption by **13.6%** for poor '
+      + 'farmers ([Fairtrade '
+      + 'Impact](https://www.fairtrade.net/en/why-fairtrade/impact)).'
+      + ' Since 2016, Fairtrade farmers have earned over **$1 '
+      + 'billion** in premiums for community development ([Fairtrade '
+      + 'Smallholders](https://www.fairtrade.net/us-en/why-fairtrade/'
+      + 'why-we-do-it/smallholder-farmers.html)). Choosing Fairtrade '
+      + 'also supports climate-resilient farming practices like '
+      + 'agroforestry and crop rotation.',
     ja:
-      'フェアトレード認証は、途上国の生産者が'
-      + '市場価格を上回る最低保証価格を受け取る'
-      + 'ことを保証します。コートジボワールの'
-      + '研究では、フェアトレードにより貧困層の'
-      + '家計消費が**13.6%増加**しました'
-      + '（[Fairtrade Impact]'
-      + '(https://www.fairtrade.net/en'
-      + '/why-fairtrade/impact)）。'
-      + '2016年以降、フェアトレード農家は'
-      + 'コミュニティ開発のために**10億ドル以上'
-      + '**のプレミアムを獲得しています'
-      + '（[Fairtrade Smallholders]'
-      + '(https://www.fairtrade.net/us-en'
-      + '/why-fairtrade/why-we-do-it'
-      + '/smallholder-farmers.html)）。'
-      + 'フェアトレードは農林業や輪作など気候に'
-      + '強い農業も支援しています。',
+      'フェアトレード認証は、途上国の生産者が市場価格を上回'
+      + 'る最低保証価格を受け取ることを保証します。コートジボ'
+      + 'ワールの研究では、フェアトレードにより貧困層の家計消'
+      + '費が**13.6%増加**しました（[Fairtra'
+      + 'de Impact](https://www.fairtrade.net/en/why-fairtrade/impact'
+      + ')）。2016年以降、フェアトレード農家はコミュニテ'
+      + 'ィ開発のために**10億ドル以上**のプレミアムを獲'
+      + '得しています（[Fairtrade Smallhol'
+      + 'ders](https://www.fairtrade.net/us-en/why-fairtrade/why-we-d'
+      + 'o-it/smallholder-farmers.html)）'
+      + '。フェアトレードは農林業や輪作など気候に強い農業も支'
+      + '援しています。',
     es:
-      'La certificación de comercio justo '
-      + 'garantiza que los productores de '
-      + 'países en desarrollo reciban un '
-      + 'precio mínimo garantizado. Una '
-      + 'investigación en Costa de Marfil '
-      + 'muestra que el comercio justo '
-      + 'aumentó el consumo de los hogares '
-      + 'pobres un **13,6%** '
-      + '([Fairtrade Impact]'
-      + '(https://www.fairtrade.net/en'
-      + '/why-fairtrade/impact)). '
-      + 'Desde 2016, los agricultores han '
-      + 'ganado más de **1.000 millones de dólares** en '
-      + 'primas para desarrollo comunitario '
-      + '([Fairtrade Smallholders]'
-      + '(https://www.fairtrade.net/us-en'
-      + '/why-fairtrade/why-we-do-it'
-      + '/smallholder-farmers.html)). '
-      + 'Elegir comercio justo también apoya '
-      + 'prácticas agrícolas resilientes al '
+      'La certificación de comercio justo garantiza que los '
+      + 'productores de países en desarrollo reciban un precio '
+      + 'mínimo garantizado. Una investigación en Costa de Marfil '
+      + 'muestra que el comercio justo aumentó el consumo de los '
+      + 'hogares pobres un **13,6%** ([Fairtrade '
+      + 'Impact](https://www.fairtrade.net/en/why-fairtrade/impact)).'
+      + ' Desde 2016, los agricultores han ganado más de **1.000 '
+      + 'millones de dólares** en primas para desarrollo comunitario '
+      + '([Fairtrade '
+      + 'Smallholders](https://www.fairtrade.net/us-en/why-fairtrade/'
+      + 'why-we-do-it/smallholder-farmers.html)). Elegir comercio '
+      + 'justo también apoya prácticas agrícolas resilientes al '
       + 'clima.',
   },
 

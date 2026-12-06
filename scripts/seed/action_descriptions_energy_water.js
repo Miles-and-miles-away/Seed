@@ -616,6 +616,43 @@ const descriptions = {
       + ')). Calentar a la persona y no la habitación es uno '
       + 'de los hábitos de invierno más baratos de mantener.',
   },
+  layer_up_heating_down: {
+    en:
+      'An extra jumper or layer lets you stay warm with the '
+      + 'heating set lower. Japan\'s energy agency estimates that '
+      + 'turning a 2.5kW air conditioner\'s heating down by 1°C saves '
+      + '15.80kWh a year in a model wooden house in Tokyo ([Agency '
+      + 'for Natural Resources and '
+      + 'Energy](https://www.enecho.meti.go.jp/category/saving_and_ne'
+      + 'w/saving/general/howto/airconditioning/index.html)). That '
+      + 'saving comes from the lower setting, so log Set Heating 1°C '
+      + 'Lower for the CO2. The app therefore claims no CO2 saving '
+      + 'for this action, but it still earns points for the effort.',
+    ja:
+      'セーターなどを1枚重ね着すれば、暖房の設定温度を低く'
+      + 'しても暖かく過ごせます。資源エネルギー庁によると、東'
+      + '京の木造住宅をモデルに、2.5kWのエアコンの暖房設'
+      + '定を1℃下げると年間15.80kWhの省エネになりま'
+      + 'す（[資源エネルギー庁](https://www.e'
+      + 'necho.meti.go.jp/category/saving_and_new/saving/general/howt'
+      + 'o/airconditioning/index.html)）'
+      + '。この削減は設定温度を下げることで生まれるので、CO'
+      + '2は「暖房を1度下げる」で記録しましょう。そのため、'
+      + 'アプリはCO2削減量を計上していませんが、この行動に'
+      + 'はポイントが付きます。',
+    es:
+      'Un jersey o una capa más te permite estar abrigado con la '
+      + 'calefacción más baja. Según la agencia de energía de Japón, '
+      + 'en una vivienda modelo de madera en Tokio, bajar 1°C la '
+      + 'calefacción de un aparato de 2,5kW ahorra 15,80kWh al año '
+      + '([Agency for Natural Resources and '
+      + 'Energy](https://www.enecho.meti.go.jp/category/saving_and_ne'
+      + 'w/saving/general/howto/airconditioning/index.html)). Ese '
+      + 'ahorro viene de bajar la temperatura, así que registra el '
+      + 'CO2 con «Bajar la calefacción 1 grado». Por eso, la app no '
+      + 'le atribuye ningún ahorro de CO2, pero la acción sigue '
+      + 'sumando puntos por el esfuerzo.',
+  },
   shorter_shower: {
     en:
       'Cutting your shower by two minutes saves roughly **130g** of CO2. A '
@@ -948,48 +985,45 @@ const descriptions = {
 
   water_plants_morning: {
     en:
-      'The app claims no CO2 saving for '
-      + 'watering plants in the morning. No '
-      + 'source that we found measures how '
-      + 'much water this saves, and one '
-      + 'watering session has no defined '
-      + 'volume. Watering in the middle of '
-      + 'the day still loses much of the '
-      + 'water to evaporation before it '
-      + 'reaches the plants ([EPA WaterSense]'
-      + '(https://www.epa.gov/watersense/watering-tips)'
-      + '), so a cooler time of day wastes '
-      + 'less water. The action still earns '
-      + 'points for the effort.',
+      'Water the garden early in the morning if you can: less '
+      + 'water evaporates, and plants can use it through the day '
+      + '([RHS](https://www.rhs.org.uk/garden-jobs/watering)). '
+      + 'Evening watering also works, but damp leaves overnight can '
+      + 'encourage pests and fungal diseases. Watering in the middle '
+      + 'of the day loses much of the water to evaporation before it '
+      + 'reaches the plants ([EPA '
+      + 'WaterSense](https://www.epa.gov/watersense/watering-tips)). '
+      + 'No source that we found measures how much water this saves, '
+      + 'and one watering session has no defined volume. The app '
+      + 'therefore claims no CO2 saving for this action, but it '
+      + 'still earns points for the effort.',
     ja:
-      'アプリは朝の水やりによるCO2削減量'
-      + 'を計上していません。どれだけ水を節約'
-      + 'できるかを測定した出典が見つからず、'
-      + '水やり1回分の水量も決まっていないた'
-      + 'めです。それでも、日中の暑い時間に水'
-      + 'をやると、水の多くが植物に届く前に蒸'
-      + '発してしまうため（[EPA Wate'
-      + 'rSense]'
-      + '(https://www.epa.gov/watersense/watering-tips)'
-      + '）、涼しい時間帯に水をやれば無駄にな'
-      + 'る水を減らせます。この行動にはポイン'
-      + 'トが付きます。',
+      'できれば朝早くに庭へ水をやりましょう。蒸発が少なく、'
+      + '植物が日中に水を使えます（[RHS](https:/'
+      + '/www.rhs.org.uk/garden-jobs/watering)）'
+      + '。夕方の水やりでも構いませんが、夜の間に葉が湿ってい'
+      + 'ると害虫やカビによる病気が起きやすくなります。日中の'
+      + '暑い時間に水をやると、水の多くが植物に届く前に蒸発し'
+      + 'てしまいます（[EPA WaterSense](ht'
+      + 'tps://www.epa.gov/watersense/watering-tips)）'
+      + '。どれだけ水を節約できるかを測定した出典は見つからず'
+      + '、水やり1回分の水量も決まっていません。そのため、ア'
+      + 'プリはCO2削減量を計上していませんが、この行動には'
+      + 'ポイントが付きます。',
     es:
-      'La app no atribuye ningún ahorro de '
-      + 'CO2 a regar las plantas por la '
-      + 'mañana. No hemos encontrado ninguna '
-      + 'fuente que mida cuánta agua se '
-      + 'ahorra, y un riego no tiene un '
-      + 'volumen definido. Aun así, al regar '
-      + 'en las horas centrales del día gran '
-      + 'parte del agua se evapora antes de '
-      + 'llegar a las plantas ([EPA '
-      + 'WaterSense]'
-      + '(https://www.epa.gov/watersense/watering-tips)'
-      + '), así que regar a una hora más '
-      + 'fresca desperdicia menos agua. La '
-      + 'acción sigue sumando puntos por el '
-      + 'esfuerzo.',
+      'Si puedes, riega el jardín a primera hora de la mañana: se '
+      + 'evapora menos agua y las plantas pueden aprovecharla '
+      + 'durante el día '
+      + '([RHS](https://www.rhs.org.uk/garden-jobs/watering)). Regar '
+      + 'al atardecer también sirve, pero las hojas húmedas durante '
+      + 'la noche pueden favorecer plagas y enfermedades por hongos. '
+      + 'Al regar en las horas centrales del día, gran parte del '
+      + 'agua se evapora antes de llegar a las plantas ([EPA '
+      + 'WaterSense](https://www.epa.gov/watersense/watering-tips)). '
+      + 'No hemos encontrado ninguna fuente que mida cuánta agua se '
+      + 'ahorra, y un riego no tiene un volumen definido. Por eso, '
+      + 'la app no le atribuye ningún ahorro de CO2, pero la acción '
+      + 'sigue sumando puntos por el esfuerzo.',
   },
 
   reuse_cooking_water: {

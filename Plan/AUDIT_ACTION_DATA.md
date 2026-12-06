@@ -146,7 +146,7 @@ The `impact` score should reflect this broader value.
 > docs until `npm run seed` prunes the demoted action.
 > Backfilling the rest needs each primary re-fetched and quoted
 > live per section 2, so it is its own pass per category. Update
-> this count when that happens. Current count: **92 shipping
+> this count when that happens. Current count: **93 shipping
 > actions, 30 with both an empty `sources[]` and a null
 > `confidence`, none of them nonzero** (all 30 are 0 g).
 
