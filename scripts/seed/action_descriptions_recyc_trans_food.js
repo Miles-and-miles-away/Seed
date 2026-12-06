@@ -394,36 +394,37 @@ const descriptions = {
 
   recycle_batteries: {
     en:
-      'Recycling batteries keeps them out of general waste and '
-      + 'lets their materials be recovered. The value of this action '
-      + 'is not carbon: UK emission factors put battery recycling '
-      + 'only about 4kg of CO2 per tonne below landfill, which is '
-      + 'less than one gram for a household batch ([DESNZ '
+      'Recycling batteries keeps them out of general waste and lets '
+      + 'their materials be recovered. The value of this action is '
+      + 'not carbon: UK emission factors put battery recycling only '
+      + 'about 4kg of CO2 per tonne below landfill, which is less '
+      + 'than one gram for a household batch ([DESNZ '
       + '2026](https://www.gov.uk/government/publications/greenhouse-'
       + 'gas-reporting-conversion-factors-2026)). The app therefore '
-      + 'claims no CO2 saving for this action, but it still earns '
-      + 'points for the effort.',
+      + 'claims no CO2 saving for this action, but logging it still '
+      + 'earns points for the effort.',
     ja:
-      '電池をリサイクルすれば、一般ごみに混ぜずに済み、素材'
-      + 'を回収できます。この行動の価値は炭素ではありません。'
-      + '英国の排出係数では、電池のリサイクルと埋め立ての差は'
-      + '1トンあたり約4kgのCO2しかなく、家庭から出る量'
-      + 'では1gに満たないためです（[DESNZ 2026]'
-      + '(https://www.gov.uk/government/publications/greenhouse-gas-r'
-      + 'eporting-conversion-factors-2026)）'
-      + '。そのため、アプリはCO2削減量を計上していませんが'
-      + '、この行動にはポイントが付きます。',
+      '電池をリサイクルすれば、一般ごみに混ぜずに済み、素材を回'
+      + '収できます。この行動の価値は炭素ではありません。英国の排'
+      + '出係数では、電池のリサイクルと埋め立ての差は1トンあたり'
+      + '約4kgのCO2しかなく、家庭から出る量では1gにも満た'
+      + 'ないからです（[DESNZ 2026](https://'
+      + 'www.gov.uk/government/public'
+      + 'ations/greenhouse-gas-report'
+      + 'ing-conversion-factors-2026)'
+      + '）。そのため、アプリはCO2削減量を計上していませんが、'
+      + 'この行動にはポイントが付きます。',
     es:
       'Reciclar pilas las mantiene fuera de la basura general y '
-      + 'permite recuperar sus materiales. El valor de esta acción '
-      + 'no está en el carbono: según los factores de emisión '
+      + 'permite recuperar sus materiales. El valor de esta acción no '
+      + 'está en el carbono: según los factores de emisión '
       + 'británicos, reciclar pilas emite solo unos 4kg de CO2 por '
       + 'tonelada menos que llevarlas al vertedero, lo que supone '
       + 'menos de un gramo para la cantidad de un hogar ([DESNZ '
       + '2026](https://www.gov.uk/government/publications/greenhouse-'
       + 'gas-reporting-conversion-factors-2026)). Por eso, la app no '
-      + 'le atribuye ningún ahorro de CO2, pero la acción sigue '
-      + 'sumando puntos por el esfuerzo.',
+      + 'atribuye ningún ahorro de CO2 a esta acción, pero '
+      + 'registrarla sigue sumando puntos por el esfuerzo.',
   },
 
   recycle_cooking_oil: {
@@ -1253,10 +1254,10 @@ const descriptions = {
       + 'greenhouses in Europe beat UK vegetables from heated '
       + 'greenhouses ([Frankowska et al. '
       + '2019](https://pubmed.ncbi.nlm.nih.gov/31108271/)). Seasonal '
-      + 'local produce is not always the lower-carbon choice, and '
-      + 'the saving depends on what the produce replaces and how '
-      + 'much you buy. The app therefore claims no CO2 saving for '
-      + 'this action, but it still earns points for the effort.',
+      + 'local produce is not always the lower-carbon choice, and the '
+      + 'saving depends on what the produce replaces and how much you '
+      + 'buy. The app therefore claims no CO2 saving for this action, '
+      + 'but logging it still earns points for the effort.',
     ja:
       '近くの露地で旬に育つ食材なら、空輸も温室の加温も避け'
       + 'られます。英国の研究によると、空輸された生鮮野菜の環'
@@ -1269,20 +1270,19 @@ const descriptions = {
       + '。そのため、アプリはCO2削減量を計上していませんが'
       + '、この行動にはポイントが付きます。',
     es:
-      'Los productos que crecen al aire libre en temporada cerca '
-      + 'de ti evitan tanto el transporte aéreo como la calefacción '
-      + 'de invernaderos. Un estudio británico concluyó que las '
-      + 'verduras frescas transportadas en avión tienen un impacto '
-      + 'unas cinco veces mayor que las nacionales, pero que las '
-      + 'importadas de invernaderos sin calefacción de Europa '
-      + 'superan a las verduras británicas de invernaderos con '
-      + 'calefacción ([Frankowska et al. '
-      + '2019](https://pubmed.ncbi.nlm.nih.gov/31108271/)). El '
-      + 'producto local de temporada no siempre es la opción con '
-      + 'menos carbono, y el ahorro depende de qué productos '
-      + 'sustituyen y de cuánto compras. Por eso, la app no le '
-      + 'atribuye ningún ahorro de CO2, pero la acción sigue sumando '
-      + 'puntos por el esfuerzo.',
+      'Los productos que crecen al aire libre en temporada cerca de '
+      + 'ti evitan tanto el transporte aéreo como la calefacción de '
+      + 'invernaderos. Un estudio británico concluyó que las verduras '
+      + 'frescas transportadas en avión tienen un impacto unas cinco '
+      + 'veces mayor que las nacionales, pero que las importadas de '
+      + 'invernaderos sin calefacción de Europa tienen menos impacto '
+      + 'que las verduras británicas de invernaderos con calefacción '
+      + '([Frankowska et al. 2019](https://pubmed.ncbi.nlm.nih.gov/31'
+      + '108271/)). El producto local de temporada no siempre es la '
+      + 'opción con menos carbono, y el ahorro depende de qué '
+      + 'productos sustituyen y de cuánto compras. Por eso, la app no '
+      + 'atribuye ningún ahorro de CO2 a esta acción, pero '
+      + 'registrarla sigue sumando puntos por el esfuerzo.',
   },
 
 
@@ -1357,11 +1357,11 @@ const descriptions = {
   bring_lunch: {
     en:
       'A homemade lunch in a reusable container avoids single-use '
-      + 'containers, cutlery and bags. The CO2 saving depends on '
-      + 'what the bought meal would have been and how it was packed, '
-      + 'and no source gives a figure for one lunch. The app '
-      + 'therefore claims no CO2 saving for this action, but it '
-      + 'still earns points for the effort.',
+      + 'containers, cutlery and bags. The CO2 saving depends on what '
+      + 'the bought meal would have been and how it was packed, and '
+      + 'no source gives a figure for one lunch. The app therefore '
+      + 'claims no CO2 saving for this action, but logging it still '
+      + 'earns points for the effort.',
     ja:
       '繰り返し使える容器に入れた手作りの昼食なら、使い捨て'
       + 'の容器やカトラリー、袋を使わずに済みます。CO2削減'
@@ -1371,11 +1371,12 @@ const descriptions = {
       + 'ポイントが付きます。',
     es:
       'Una comida casera en un recipiente reutilizable evita '
-      + 'envases, cubiertos y bolsas de un solo uso. El ahorro de '
-      + 'CO2 depende de qué comida habrías comprado y de cómo venía '
-      + 'envasada, y ninguna fuente da una cifra para un almuerzo. '
-      + 'Por eso, la app no le atribuye ningún ahorro de CO2, pero '
-      + 'la acción sigue sumando puntos por el esfuerzo.',
+      + 'envases, cubiertos y bolsas de un solo uso. El ahorro de CO2 '
+      + 'depende de qué comida habrías comprado y de cómo venía '
+      + 'envasada, y ninguna fuente da una cifra para una sola '
+      + 'comida. Por eso, la app no atribuye ningún ahorro de CO2 a '
+      + 'esta acción, pero registrarla sigue sumando puntos por el '
+      + 'esfuerzo.',
   },
 
 };

@@ -198,39 +198,37 @@ const descriptions = {
 
   secondhand_clothing: {
     en:
-      'Buying a secondhand garment instead of new avoids roughly '
-      + '**15,000g** of CO2 from fibre production, dyeing, and '
-      + 'global shipping. The figure is for one pair of jeans. Other '
-      + 'secondhand clothes save a different amount, but each '
-      + 'purchase still builds the habit. According to [WRAP '
-      + 'UK](https://wrap.org.uk/), extending a garment\'s life by '
-      + 'just nine months reduces its carbon footprint by about 30%. '
-      + 'The fashion industry accounts for roughly 10% of global '
-      + 'carbon emissions, making secondhand shopping one of the '
-      + 'highest-impact individual actions in the consumption '
-      + 'category.',
+      'Buying a secondhand pair of jeans instead of a new pair '
+      + 'avoids roughly **15,000g** of CO2 from fibre production, '
+      + 'dyeing, and global shipping. Other secondhand clothes save a '
+      + 'different amount, but each purchase still builds the habit. '
+      + 'According to [WRAP UK](https://wrap.org.uk/), extending a '
+      + 'garment\'s life by just nine months reduces its carbon '
+      + 'footprint by about 30%. The fashion industry accounts for '
+      + 'roughly 10% of global carbon emissions, making secondhand '
+      + 'shopping one of the highest-impact individual actions in the '
+      + 'consumption category.',
     ja:
-      '新品の代わりに古着を購入すると、繊維生産・染色・国際'
-      + '輸送による約**15,000g**のCO2を回避でき'
-      + 'ます。この数値はジーンズ1本の場合です。ほかの古着で'
-      + 'は削減量が異なりますが、どの購入も習慣づくりにつなが'
-      + 'ります。[WRAP UK](https://wrap'
-      + '.org.uk/)によると、衣類の寿命をわずか9ヶ月'
-      + '延ばすだけで炭素排出量を約30%削減できます。ファッ'
-      + 'ション業界は世界の炭素排出量の約10%を占めており、'
-      + '古着の購入は消費カテゴリにおいて最もインパクトの大き'
-      + 'い個人行動の一つです。',
+      '新品の代わりに古着のジーンズを1本購入すると、繊維生産・'
+      + '染色・国際輸送による約**15,000g**のCO2を回'
+      + '避できます。他の古着では削減量が異なりますが、どの購入も'
+      + '習慣づくりにつながります。[WRAP UK](https'
+      + '://wrap.org.uk/)によると、衣類の寿命をわ'
+      + 'ずか9か月延ばすだけで炭素排出量を約30%削減できます。'
+      + 'ファッション業界は世界の炭素排出量の約10%を占めており'
+      + '、古着の購入は消費カテゴリにおいて最もインパクトの大きい'
+      + '個人行動の一つです。',
     es:
-      'Comprar una prenda de segunda mano en lugar de nueva evita '
-      + 'aproximadamente **15.000g** de CO2 de la producción de '
-      + 'fibras, el teñido y el envío global. La cifra corresponde a '
-      + 'un par de vaqueros. Otras prendas de segunda mano ahorran '
-      + 'una cantidad distinta, pero cada compra ayuda a crear el '
-      + 'hábito. Según [WRAP UK](https://wrap.org.uk/), extender la '
-      + 'vida de una prenda solo nueve meses reduce su huella de '
-      + 'carbono en un 30%. La industria de la moda representa '
-      + 'alrededor del 10% de las emisiones globales de carbono, lo '
-      + 'que convierte la compra de segunda mano en una de las '
+      'Comprar unos vaqueros de segunda mano en lugar de nuevos '
+      + 'evita aproximadamente **15.000g** de CO2 de la producción de '
+      + 'fibras, el teñido y el envío global. Otras prendas de '
+      + 'segunda mano ahorran una cantidad distinta, pero cada compra '
+      + 'ayuda a crear el hábito. Según [WRAP '
+      + 'UK](https://wrap.org.uk/), extender la vida de una prenda '
+      + 'solo nueve meses reduce su huella de carbono en '
+      + 'aproximadamente un 30%. La industria de la moda representa '
+      + 'aproximadamente el 10% de las emisiones globales de carbono, '
+      + 'lo que convierte la compra de segunda mano en una de las '
       + 'acciones individuales de mayor impacto en la categoría de '
       + 'consumo.',
   },
@@ -303,8 +301,8 @@ const descriptions = {
       'Bar soap and shampoo bars avoid plastic bottles, which '
       + 'reduces plastic waste. No source that we found compares the '
       + 'daily CO2 of bar products and bottled products. The app '
-      + 'therefore claims no CO2 saving for this action, but it '
-      + 'still earns points for the effort.',
+      + 'therefore claims no CO2 saving for this action, but logging '
+      + 'it still earns points for the effort.',
     ja:
       '固形石鹸やシャンプーバーはプラスチックボトルを使わな'
       + 'いため、プラスチックごみを減らせます。固形タイプとボ'
@@ -315,9 +313,9 @@ const descriptions = {
       'El jabón en barra y el champú sólido evitan botellas de '
       + 'plástico, lo que reduce los residuos plásticos. No hemos '
       + 'encontrado ninguna fuente que compare el CO2 diario de los '
-      + 'productos sólidos y de los envasados en botella. Por eso, '
-      + 'la app no le atribuye ningún ahorro de CO2, pero la acción '
-      + 'sigue sumando puntos por el esfuerzo.',
+      + 'productos sólidos y de los envasados en botella. Por eso, la '
+      + 'app no atribuye ningún ahorro de CO2 a esta acción, pero '
+      + 'registrarla sigue sumando puntos por el esfuerzo.',
   },
 
   buy_bulk: {
@@ -326,8 +324,8 @@ const descriptions = {
       + 'amount of product. The saving depends on which products you '
       + 'buy and how much packaging they replace, so one shopping '
       + 'trip has no measurable figure. The app therefore claims no '
-      + 'CO2 saving for this action, but it still earns points for '
-      + 'the effort.',
+      + 'CO2 saving for this action, but logging it still earns '
+      + 'points for the effort.',
     ja:
       '大容量の商品や詰め替え品は、同じ量の中身に対して使う'
       + '包装が少なくて済みます。削減量は、買う商品や減らせる'
@@ -335,12 +333,12 @@ const descriptions = {
       + 'はありません。そのため、アプリはCO2削減量を計上し'
       + 'ていませんが、この行動にはポイントが付きます。',
     es:
-      'Los formatos grandes y las recargas usan menos embalaje '
-      + 'para la misma cantidad de producto. El ahorro depende de '
-      + 'qué productos compras y de cuánto embalaje sustituyen, así '
-      + 'que una compra no tiene una cifra medible. Por eso, la app '
-      + 'no le atribuye ningún ahorro de CO2, pero la acción sigue '
-      + 'sumando puntos por el esfuerzo.',
+      'Los formatos grandes y las recargas generan menos envases '
+      + 'para la misma cantidad de producto. El ahorro depende de qué '
+      + 'productos compras y de cuántos envases evitan, así que una '
+      + 'compra no tiene una cifra medible. Por eso, la app no '
+      + 'atribuye ningún ahorro de CO2 a esta acción, pero '
+      + 'registrarla sigue sumando puntos por el esfuerzo.',
   },
 
   donate_items: {
@@ -376,31 +374,31 @@ const descriptions = {
       + 'ship, and buying less avoids that. The footprint of a '
       + 'product that you did not buy depends entirely on what it '
       + 'was, so no single figure applies. The app therefore claims '
-      + 'no CO2 saving for this action, but it still earns points '
-      + 'for the effort.',
+      + 'no CO2 saving for this action, but logging it still earns '
+      + 'points for the effort.',
     ja:
-      'どんな商品も製造・包装・輸送に資源とエネルギーを使う'
-      + 'ため、買う量を減らせばその分を避けられます。買わなか'
-      + 'った商品のフットプリントはその商品次第で、ひとつの数'
-      + '値では表せません。そのため、アプリはCO2削減量を計'
-      + '上していませんが、この行動にはポイントが付きます。',
+      'どんな商品も製造・包装・輸送に資源とエネルギーを使うため'
+      + '、買う量を減らせばその分を避けられます。買わなかった商品'
+      + 'のフットプリントはその商品次第で、一つの数値では表せませ'
+      + 'ん。そのため、アプリはCO2削減量を計上していませんが、'
+      + 'この行動にはポイントが付きます。',
     es:
       'Fabricar, embalar y enviar cualquier producto requiere '
-      + 'materiales y energía, y comprar menos lo evita. La huella '
-      + 'de un producto que no compraste depende por completo de '
-      + 'cuál era, así que no hay una cifra única. Por eso, la app '
-      + 'no le atribuye ningún ahorro de CO2, pero la acción sigue '
-      + 'sumando puntos por el esfuerzo.',
+      + 'materiales y energía, y comprar menos lo evita. La huella de '
+      + 'un producto que no compraste depende por completo de cuál '
+      + 'era, así que no hay una cifra única. Por eso, la app no '
+      + 'atribuye ningún ahorro de CO2 a esta acción, pero '
+      + 'registrarla sigue sumando puntos por el esfuerzo.',
   },
 
   choose_minimal_packaging: {
     en:
       'Loose produce, concentrated products and refills reduce the '
       + 'material that must be made and thrown away. The saving '
-      + 'depends on the material and weight of the packaging '
-      + 'avoided, and one purchase has no defined amount. The app '
-      + 'therefore claims no CO2 saving for this action, but it '
-      + 'still earns points for the effort.',
+      + 'depends on the material and weight of the packaging avoided, '
+      + 'and one purchase has no defined amount. The app therefore '
+      + 'claims no CO2 saving for this action, but logging it still '
+      + 'earns points for the effort.',
     ja:
       'ばら売りの青果や濃縮タイプ、詰め替え品を選べば、作ら'
       + 'れて捨てられる素材を減らせます。削減量は減らせた包装'
@@ -410,10 +408,10 @@ const descriptions = {
     es:
       'Los productos sueltos, los concentrados y las recargas '
       + 'reducen el material que hay que fabricar y desechar. El '
-      + 'ahorro depende del material y del peso del embalaje '
-      + 'evitado, y una compra no tiene una cantidad definida. Por '
-      + 'eso, la app no le atribuye ningún ahorro de CO2, pero la '
-      + 'acción sigue sumando puntos por el esfuerzo.',
+      + 'ahorro depende del material y del peso del envase evitado, y '
+      + 'una compra no tiene una cantidad definida. Por eso, la app '
+      + 'no atribuye ningún ahorro de CO2 a esta acción, pero '
+      + 'registrarla sigue sumando puntos por el esfuerzo.',
   },
 
   used_car_purchase: {
