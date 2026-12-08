@@ -519,6 +519,7 @@
   "aboutFooterSdg": "Seed ayuda a registrar acciones sostenibles alineadas con los Objetivos de Desarrollo Sostenible de la ONU.",
   "aboutFooterMade": "Hecho con cariño para nuestro planeta.",
   "aboutSdgIconsCredit": "Iconos de los ODS: Naciones Unidas",
+  "aboutFactSources": "Fuentes de los eco-datos",
   "aboutSubtitleTracker": "Seed - Seguimiento de hábitos sostenibles",
   "feedbackTitle": "Enviar comentarios",
   "feedbackCategoryLabel": "Categoría",
@@ -658,6 +659,7 @@
   "ecoFactTitle": "Eco-dato del día",
   "ecoFactDidYouKnow": "¿Sabías que...?",
   "ecoFactSource": "Fuente",
+  "ecoFactSourceSays": "La fuente dice",
   "labelPrefix": "{label}: ",
   "@labelPrefix": {
     "placeholders": {

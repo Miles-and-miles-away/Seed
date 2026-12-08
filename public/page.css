@@ -71,3 +71,21 @@ code {
   .ground { padding-inline: .75rem; }
   .sheet { padding: 1.5rem 1.25rem 1.75rem; }
 }
+
+/* Sources page */
+.facts { margin-top: 2.5rem; }
+.fact {
+  margin: 0; padding: 1.5rem 0; border-top: 3px dotted var(--leaf);
+  scroll-margin-top: 5rem;
+}
+.fact h3 { margin-top: 0; }
+.fact p { margin: .5rem 0; }
+.fact blockquote {
+  margin: .75rem 0; padding: .75rem 1rem; border-left: 4px solid var(--grass);
+  border-radius: .5rem; background: var(--sky-bottom);
+}
+.fact .cite { font-size: .9rem; }
+/* The page font is cut to the glyphs of the other pages, not the facts. */
+.facts :lang(ja) {
+  font-family: "Hiragino Maru Gothic ProN", ui-rounded, system-ui, sans-serif;
+}

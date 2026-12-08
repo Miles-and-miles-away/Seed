@@ -1040,6 +1040,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get aboutSdgIconsCredit => 'SDGアイコンは国際連合と国連広報センターの提供です';
 
   @override
+  String get aboutFactSources => 'エコファクトの出典';
+
+  @override
   String get aboutSubtitleTracker => 'Seed - サステナビリティ習慣トラッカー';
 
   @override
@@ -1361,6 +1364,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ecoFactSource => '出典';
+
+  @override
+  String get ecoFactSourceSays => '出典の記述';
 
   @override
   String labelPrefix(String label) {

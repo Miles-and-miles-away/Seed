@@ -3,7 +3,8 @@
 Reads lib/features/settings/data/legal_content.dart (the single source
 of truth shown inside the app) and writes public/privacy.html,
 public/terms.html and public/delete-account.html, plus the tester page
-public/beta.html.
+public/beta.html. Renders the eco fact sources page public/sources.html
+from data/app/eco_facts.json.
 
 Also renders the home page public/index.html from home.html and
 home_text.json beside this script and cuts the app font down to the
@@ -37,6 +38,7 @@ ARB_DIR = ROOT / 'lib' / 'core' / 'l10n'
 OUT = ROOT / 'public'
 HERE = Path(__file__).resolve().parent
 SPECIES = ROOT / 'data' / 'app' / 'mascot_species.json'
+FACTS = ROOT / 'data' / 'app' / 'eco_facts.json'
 FONT_DIR = ROOT / 'assets' / 'fonts'
 FONT_WEIGHTS = {'Medium': 500, 'Bold': 700}
 FONT_BASE_RANGE = 'U+0020-007E,U+00A0-00FF'
@@ -175,6 +177,7 @@ def footer(email: str) -> str:
 <a href="/privacy">{tr(arb_text('privacyPolicyTitle'))}</a>
 <a href="/terms">{tr(arb_text('termsOfServiceTitle'))}</a>
 <a href="/delete-account">{tr(arb_text('accountSettingsDeleteAccount'))}</a>
+<a href="/sources">{tr(SOURCES_TITLE)}</a>
 </nav>
 </div>
 </footer>"""
@@ -188,6 +191,7 @@ def page(
     hero: str = '',
     head: str = '',
     pill: bool = True,
+    after: str = '',
 ) -> str:
     langs = [lang for lang in LANGS if sections_by_lang.get(lang)]
     options = ''.join(
@@ -236,7 +240,7 @@ def page(
 </div>
 <div class="ground">
 <article class="sheet">
-{hero}{blocks}
+{hero}{blocks}{after}
 </article>
 </div>
 </main>
@@ -349,6 +353,85 @@ def not_found_page(email: str) -> str:
         'es': 'Página no encontrada',
     }
     return page(title, by_lang, email)
+
+
+SOURCES_TITLE = {'en': 'Sources', 'ja': '出典', 'es': 'Fuentes'}
+SOURCES_INTRO = {
+    'en': 'Every daily Eco-Fact in Seed comes from a published source. Each '
+    'fact below shows its source and a short quote from it that confirms the '
+    'fact. Web pages change, so each quote shows the date we retrieved the '
+    'page. If you find an error, email {email}.',
+    'ja': 'Seedの毎日のエコファクトは、すべて公表された出典に基づいています。'
+    '以下の各エコファクトには、出典と、その内容を裏付ける出典からの短い引用を'
+    '載せています。ウェブページは変更されることがあるため、各引用には'
+    'ページを取得した日付を記載しています。誤りを見つけた場合は、'
+    '{email} までご連絡ください。',
+    'es': 'Cada eco-dato diario de Seed procede de una fuente publicada. '
+    'Cada dato de esta página muestra su fuente y una cita breve de ella que '
+    'lo confirma. Las páginas web cambian, por lo que cada cita indica la '
+    'fecha en que consultamos la página. Si encuentra un error, escriba a '
+    '{email}.',
+}
+SOURCES_DAY = {'en': 'Day {n}', 'ja': '{n}日目', 'es': 'Día {n}'}
+SOURCES_RETRIEVED = {
+    'en': 'Retrieved {date}', 'ja': '取得日：{date}', 'es': 'Consultado el {date}',
+}
+SOURCES_NO_QUOTE = {
+    'en': 'Quote not yet recorded.',
+    'ja': '引用はまだ記録されていません。',
+    'es': 'Cita aún no registrada.',
+}
+
+
+def citation(name: str, url: str, quote: str | None, accessed: str | None) -> str:
+    link = f'<a href="{html.escape(url)}" rel="noopener">{html.escape(name)}</a>'
+    if not quote:
+        return f'<p class="cite">{link} · {tr(SOURCES_NO_QUOTE)}</p>'
+    retrieved = {
+        lang: SOURCES_RETRIEVED[lang].format(date=accessed) for lang in LANGS
+    }
+    # No lang attribute: lang.js hides every [lang] that is not the reader's.
+    return (
+        f'<blockquote>{html.escape(quote)}</blockquote>'
+        f'<p class="cite">{link} · {tr(retrieved)}</p>'
+    )
+
+
+def fact_entry(fact: dict) -> str:
+    n = fact['dayOfYear']
+    name = {lang: fact['name' + lang.capitalize()] for lang in LANGS}
+    day = {lang: SOURCES_DAY[lang].format(n=n) for lang in LANGS}
+    text = {lang: fact['fact' + lang.capitalize()] for lang in LANGS}
+    evidence = citation(
+        fact['sourceEn'], fact['sourceUrl'],
+        fact.get('sourceQuote'), fact.get('sourceAccessed'),
+    ) + ''.join(
+        citation(s['name'], s['url'], s['quote'], s['accessed'])
+        for s in fact.get('additionalSources', [])
+    )
+    headline = {
+        lang: fact.get('headline' + lang.capitalize(), '') for lang in LANGS
+    }
+    lead = f'<strong>{tr(headline)}</strong> ' if headline['en'] else ''
+    return (
+        f'<div class="fact" id="day-{n}"><h3>{tr(day)}: {tr(name)}</h3>'
+        f'<p>{lead}{tr(text)}</p>{evidence}</div>'
+    )
+
+
+def sources_page(email: str) -> str:
+    facts = json.loads(FACTS.read_text(encoding='utf-8'))
+    by_lang = {
+        lang: '<p>{}</p>'.format(
+            html.escape(SOURCES_INTRO[lang]).replace(
+                '{email}', f'<a href="mailto:{email}">{email}</a>'
+            )
+        )
+        for lang in LANGS
+    }
+    entries = ''.join(fact_entry(f) for f in facts)
+    return page(SOURCES_TITLE, by_lang, email,
+                after=f'<div class="facts">{entries}</div>')
 
 
 HOME_BETA_BUTTON = {
@@ -884,10 +967,13 @@ def main() -> None:
         'index': index_page(email),
         '404': not_found_page(email),
     }
+    # Fact text would pull thousands of kanji into every page's font.
+    subset_source = ''.join(pages.values())
+    pages['sources'] = sources_page(email)
     for name, text in pages.items():
         (OUT / f'{name}.html').write_text(text, encoding='utf-8')
     if FONT_DIR.exists():
-        subset_fonts(''.join(pages.values()))
+        subset_fonts(subset_source)
     else:
         print(f'fonts: skipped, {FONT_DIR} not found')
     for name, sections in lists.items():

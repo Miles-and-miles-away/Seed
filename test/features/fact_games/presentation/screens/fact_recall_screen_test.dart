@@ -517,7 +517,7 @@ void main() {
                   (true, true) => 268,
                   (true, false) => 316,
                   (false, true) => anyOf(288, 320, 328),
-                  (false, false) => anyOf(376, 408, 440, 472),
+                  (false, false) => anyOf(336, 376, 408, 440, 472),
                 });
 
                 await tester.drag(_body, const Offset(0, -400));

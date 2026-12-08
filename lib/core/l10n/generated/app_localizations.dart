@@ -1786,6 +1786,12 @@ abstract class AppLocalizations {
   /// **'SDG icons: United Nations'**
   String get aboutSdgIconsCredit;
 
+  /// No description provided for @aboutFactSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Eco-Fact Sources'**
+  String get aboutFactSources;
+
   /// No description provided for @aboutSubtitleTracker.
   ///
   /// In en, this message translates to:
@@ -2307,6 +2313,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Source'**
   String get ecoFactSource;
+
+  /// No description provided for @ecoFactSourceSays.
+  ///
+  /// In en, this message translates to:
+  /// **'The source says'**
+  String get ecoFactSourceSays;
 
   /// No description provided for @labelPrefix.
   ///

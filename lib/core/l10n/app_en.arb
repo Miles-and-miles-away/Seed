@@ -575,6 +575,7 @@
   "aboutFooterSdg": "Seed helps track sustainable actions aligned with the UN Sustainable Development Goals.",
   "aboutFooterMade": "Made with care for our planet.",
   "aboutSdgIconsCredit": "SDG icons: United Nations",
+  "aboutFactSources": "Eco-Fact Sources",
   "aboutSubtitleTracker": "Seed - Sustainability Habit Tracker",
   "feedbackTitle": "Send Feedback",
   "feedbackCategoryLabel": "Category",
@@ -732,6 +733,7 @@
   "ecoFactTitle": "Today's Eco-Fact",
   "ecoFactDidYouKnow": "Did you know?",
   "ecoFactSource": "Source",
+  "ecoFactSourceSays": "The source says",
   "labelPrefix": "{label}: ",
   "@labelPrefix": {
     "placeholders": {

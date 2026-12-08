@@ -10,6 +10,10 @@ class EcoFact {
     this.nameEs = '',
     this.factJa = '',
     this.factEs = '',
+    this.headlineEn = '',
+    this.headlineJa = '',
+    this.headlineEs = '',
+    this.sourceQuote = '',
     this.sourceJa = '',
     this.sourceEs = '',
     this.sourceUrl = '',
@@ -34,6 +38,10 @@ class EcoFact {
       sourceEn: json['sourceEn'] as String,
       factJa: json['factJa'] as String? ?? '',
       factEs: json['factEs'] as String? ?? '',
+      headlineEn: json['headlineEn'] as String? ?? '',
+      headlineJa: json['headlineJa'] as String? ?? '',
+      headlineEs: json['headlineEs'] as String? ?? '',
+      sourceQuote: json['sourceQuote'] as String? ?? '',
       sourceJa: json['sourceJa'] as String? ?? '',
       sourceEs: json['sourceEs'] as String? ?? '',
       sourceUrl: json['sourceUrl'] as String? ?? '',
@@ -60,6 +68,14 @@ class EcoFact {
   final String factEn;
   final String factJa;
   final String factEs;
+
+  /// One punchy sentence shown in bold before the fact; all set or all empty.
+  final String headlineEn;
+  final String headlineJa;
+  final String headlineEs;
+
+  /// Verbatim from the source, in the source's language.
+  final String sourceQuote;
   final String sourceEn;
   final String sourceJa;
   final String sourceEs;
@@ -83,11 +99,26 @@ class EcoFact {
     _ => nameEn,
   };
 
-  String fact(String locale) => switch (locale) {
+  String headline(String locale) => switch (locale) {
+    'ja' when headlineJa.isNotEmpty => headlineJa,
+    'es' when headlineEs.isNotEmpty => headlineEs,
+    _ => headlineEn,
+  };
+
+  /// The text after the headline.
+  String body(String locale) => switch (locale) {
     'ja' when factJa.isNotEmpty => factJa,
     'es' when factEs.isNotEmpty => factEs,
     _ => factEn,
   };
+
+  /// The whole fact: the headline, when set, then the body.
+  String fact(String locale) {
+    final headline = this.headline(locale);
+    if (headline.isEmpty) return body(locale);
+    final gap = headline.endsWith('。') ? '' : ' ';
+    return '$headline$gap${body(locale)}';
+  }
 
   String source(String locale) => switch (locale) {
     'ja' when sourceJa.isNotEmpty => sourceJa,

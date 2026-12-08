@@ -45,6 +45,32 @@ void main() {
     expect(partial, isEmpty);
   });
 
+  test('headlines are set in all three languages or none', () {
+    final partial = [
+      for (final fact in facts)
+        if ({
+              fact.headlineEn.isEmpty,
+              fact.headlineJa.isEmpty,
+              fact.headlineEs.isEmpty,
+            }.length !=
+            1)
+          fact.dayOfYear,
+    ];
+    expect(partial, isEmpty);
+  });
+
+  test('a headline carries the key figure', () {
+    final missing = [
+      for (final fact in playable)
+        for (final locale in _locales)
+          if (fact.headline(locale) case final headline
+              when headline.isNotEmpty &&
+                  !headline.contains(fact.keyFigure(locale)!))
+            '${fact.dayOfYear} $locale: ${fact.keyFigure(locale)}',
+    ];
+    expect(missing, isEmpty);
+  });
+
   test('each figure is a verbatim substring of its fact text', () {
     final missing = [
       for (final fact in playable)
