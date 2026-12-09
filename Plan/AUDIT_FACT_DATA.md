@@ -127,8 +127,24 @@ The fact games read both as one text, so write them as one passage.
 - The title must fit the text. When a rewrite removes the claim
   that the title states, change the title in all three languages.
 
-Planned, not yet in the data: a `teaser*` question per fact for
-reminders and Fact pairs. See Open items in `PDR_FACT_GAMES.md`.
+**Teaser (`teaser*`)**
+
+The body of the daily challenge reminder: a question that the fact
+answers, written to make a person on a lock screen open the app.
+
+- One question, built from the headline with one important detail
+  left out. The key figure is never in it, and no other figure lets
+  the reader compute the answer.
+- It presupposes only what the headline and body state, with their
+  scope and hedges.
+- It never refers to a study, report or programme that the reader
+  does not know. Ask the general question; the fact gives the scope.
+- The reader can form a guess. No exam tone ("What share of"), no
+  clickbait formula, no exclamation mark, no second sentence.
+- At most 75 characters in EN, 85 in ES, 38 in JA. ES begins with
+  "¿". JA ends with "？".
+- JA and ES are natural questions with the same gap and scope, not
+  word-for-word translations.
 
 ### Source Quotes
 

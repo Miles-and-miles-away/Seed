@@ -888,11 +888,14 @@ Settings hub.
   in a sheet from the bell on the Home daily challenge card.
 - Links: none
 - Functionality:
-  - Daily challenge reminder toggle (off by default) and a reminder-time
+  - Daily challenge reminder toggle (on by default) and a reminder-time
     tile (system time picker, default 18:00, disabled while the toggle
     is off). One local notification a day nudges the user to complete
-    the daily challenge that unlocks the eco-fact; once today's
-    challenge is done, today's reminder is dropped.
+    the daily challenge that unlocks the eco-fact; its body is the
+    teaser question of that day's fact. Once today's challenge is
+    done, today's reminder is dropped. The app asks the OS for
+    notification permission after a completed daily challenge, and
+    turns the toggle off if the OS refuses.
   - Action reminders toggle, a line explaining the bell and the limit
     of 10, then one tile per action reminder sorted by action name
     (action icon, name, days, time and last day; a tap opens the

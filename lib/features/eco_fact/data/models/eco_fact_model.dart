@@ -13,6 +13,9 @@ class EcoFact {
     this.headlineEn = '',
     this.headlineJa = '',
     this.headlineEs = '',
+    this.teaserEn = '',
+    this.teaserJa = '',
+    this.teaserEs = '',
     this.sourceQuote = '',
     this.sourceJa = '',
     this.sourceEs = '',
@@ -41,6 +44,9 @@ class EcoFact {
       headlineEn: json['headlineEn'] as String? ?? '',
       headlineJa: json['headlineJa'] as String? ?? '',
       headlineEs: json['headlineEs'] as String? ?? '',
+      teaserEn: json['teaserEn'] as String? ?? '',
+      teaserJa: json['teaserJa'] as String? ?? '',
+      teaserEs: json['teaserEs'] as String? ?? '',
       sourceQuote: json['sourceQuote'] as String? ?? '',
       sourceJa: json['sourceJa'] as String? ?? '',
       sourceEs: json['sourceEs'] as String? ?? '',
@@ -74,6 +80,11 @@ class EcoFact {
   final String headlineJa;
   final String headlineEs;
 
+  /// A question the fact answers, for the reminder; all set or all empty.
+  final String teaserEn;
+  final String teaserJa;
+  final String teaserEs;
+
   /// Verbatim from the source, in the source's language.
   final String sourceQuote;
   final String sourceEn;
@@ -103,6 +114,12 @@ class EcoFact {
     'ja' when headlineJa.isNotEmpty => headlineJa,
     'es' when headlineEs.isNotEmpty => headlineEs,
     _ => headlineEn,
+  };
+
+  String teaser(String locale) => switch (locale) {
+    'ja' when teaserJa.isNotEmpty => teaserJa,
+    'es' when teaserEs.isNotEmpty => teaserEs,
+    _ => teaserEn,
   };
 
   /// The text after the headline.

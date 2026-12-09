@@ -245,18 +245,10 @@ comparison figures pinned.
 
 ## 9. Open items
 
-**Fact teasers (to do).** Give each eco fact a `teaserEn/Ja/Es`
-field: the headline turned into a question with one important
-detail left out ("Which country says it planted more than 350
-million trees in just 12 hours?"). Two uses:
-
-- The daily challenge reminder shows the teaser of that day's fact
-  as its title, in place of the fixed "Today's eco-fact is waiting".
-- Fact pairs can show the teaser as the clue side of a pair.
-
-Needs: the three fields, a model getter, a data test (a question,
-a length limit, the key figure absent), and a pilot of 20 facts
-for the owner to check the style before all 366 are written.
+**Fact teasers in Fact pairs (to do).** Each eco fact has a
+`teaserEn/Ja/Es` question (rules in `AUDIT_FACT_DATA.md`). The daily
+challenge reminder shows it as the notification body. Fact pairs
+can show the teaser as the clue side of a pair; this is not built.
 
 Decoys: no open item. Decoy steps stay at a quarter, a half, double and four times by
 owner decision; a tenth, ten times and shifted ranges were considered and

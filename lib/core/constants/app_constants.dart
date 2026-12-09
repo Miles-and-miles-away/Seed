@@ -106,6 +106,7 @@ abstract class AppConstants {
   static const fieldSettings = 'settings';
   static const fieldLanguage = 'language';
   static const fieldNotificationsEnabled = 'notificationsEnabled';
+  static const fieldDailyReminderOn = 'dailyReminderOn';
   static const fieldDailyGoalTarget = 'dailyGoalTarget';
 
   // Firestore eco-fact fields
