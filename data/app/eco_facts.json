@@ -124,7 +124,7 @@
     "keyFigureJa": "1,300倍",
     "clueEn": "How much more virus jet dryers spread than paper towels",
     "clueJa": "ペーパータオルと比べたジェット式ドライヤーのウイルス拡散量の倍率",
-    "clueEs": "Cuánto más virus propaga un secador de chorro que el papel",
+    "clueEs": "Cuánto más virus esparce un secador de manos de chorro de aire que las toallas de papel",
     "sourceQuote": "To use a MS2 bacteriophage model to compare three hand-drying methods, paper towels (PT), a warm air dryer (WAD) and a jet air dryer (JAD), for their potential to disperse viruses and contaminate the immediate environment during use. ... Over a height range of 0·15-1·65 m, the JAD dispersed an average of >60 and >1300-fold more plaque-forming units (PFU) compared to the WAD and PT (P < 0·0001), respectively.",
     "sourceAccessed": "2026-12-06"
   },
@@ -184,9 +184,9 @@
     "keyFigureEn": "10 years",
     "keyFigureEs": "10 años",
     "keyFigureJa": "10年間",
-    "clueEn": "How long EU appliance repairs must be offered",
-    "clueJa": "EUで家電の修理提供が義務付けられる期間",
-    "clueEs": "Tiempo que deben ofrecerse reparaciones de electrodomésticos en la UE"
+    "clueEn": "Longest time EU appliance repairs must be offered",
+    "clueJa": "EUで家電の修理提供が義務付けられる最長期間",
+    "clueEs": "Tiempo máximo que deben ofrecerse reparaciones de electrodomésticos en la UE"
   },
   {
     "dayOfYear": 7,
@@ -217,9 +217,9 @@
     "keyFigureEn": "88 kg",
     "keyFigureEs": "88 kg",
     "keyFigureJa": "88 kg",
-    "clueEn": "Food and drink wasted per person in UK homes",
+    "clueEn": "UK homes' food and drink waste per person in 2022",
     "clueJa": "2022年に英国の家庭で1人が廃棄した飲食物",
-    "clueEs": "Alimentos y bebidas desperdiciados por persona en hogares británicos"
+    "clueEs": "Alimentos y bebidas desperdiciados por persona en hogares británicos en 2022"
   },
   {
     "dayOfYear": 8,
@@ -792,9 +792,9 @@
     "keyFigureEn": "90%",
     "keyFigureEs": "90%",
     "keyFigureJa": "90%",
-    "clueEn": "Share of sunlight that snow reflects",
-    "clueJa": "雪が反射する太陽光の割合",
-    "clueEs": "Proporción de luz solar que refleja la nieve",
+    "clueEn": "Most sunlight that snow-covered sea ice can reflect",
+    "clueJa": "雪に覆われた海氷が反射する太陽光の最大割合",
+    "clueEs": "Proporción máxima de luz solar que refleja el hielo marino nevado",
     "sourceQuote": "The sea ice absorbs less solar energy and keeps the surface cooler. Snow has an even higher albedo than sea ice, so thick sea ice covered with snow reflects as much as 90 percent of the incoming solar radiation.",
     "sourceAccessed": "2026-11-23",
     "additionalSources": [
@@ -839,9 +839,9 @@
     "keyFigureEn": "99.6%",
     "keyFigureEs": "99,6%",
     "keyFigureJa": "99.6%",
-    "clueEn": "Drop in the price of solar modules",
-    "clueJa": "太陽光モジュールの価格の下落率",
-    "clueEs": "Caída del precio de los módulos solares",
+    "clueEn": "Drop in solar module prices from 1976 to 2020",
+    "clueJa": "1976〜2020年の太陽光モジュールの価格の下落率",
+    "clueEs": "Caída del precio de los módulos solares entre 1976 y 2020",
     "sourceQuote": "There are two reasons why, instead of dying, solar has developed to become the world's cheapest source of electricity today. ... The data point for 1976 in the top left corner of the chart shows the state of solar technology at the time. Back then, the price of a solar module, adjusted for inflation, was US-$106 per watt. ... The price of solar modules declined from $106 to $0.38 per watt. A decline of 99.6%.",
     "sourceAccessed": "2026-12-06"
   },
@@ -1012,9 +1012,9 @@
     "keyFigureEn": "50%",
     "keyFigureEs": "50%",
     "keyFigureJa": "50%",
-    "clueEn": "Cut in Baltic phosphorus loads",
-    "clueJa": "バルト海のリン負荷の削減率",
-    "clueEs": "Reducción de la carga de fósforo en el Báltico",
+    "clueEn": "Cut in Baltic phosphorus loads since the 1980s",
+    "clueJa": "1980年代以降のバルト海のリン負荷の削減率",
+    "clueEs": "Reducción de la carga de fósforo en el Báltico desde los años ochenta",
     "sourceQuote": "Since the 1980s, the total load of nitrogen has decreased by about one third and the phosphorus load by just over half. ... The decrease is mainly due to improved wastewater treatment and measures to prevent nutrient leakage from the agricultural sector through, for example, improved fertilisation techniques. ... In large areas of the open sea, however, the situation is still very worrying and 96 percent of the Baltic Sea remains classified as eutrophic.",
     "sourceAccessed": "2026-12-05",
     "additionalSources": [
@@ -1403,9 +1403,9 @@
     "keyFigureEn": "96.2%",
     "keyFigureEs": "96,2%",
     "keyFigureJa": "96.2%",
-    "clueEn": "Share of food waste South Korea recycles",
-    "clueJa": "韓国がリサイクルする食品廃棄物の割合",
-    "clueEs": "Proporción del desperdicio de alimentos que recicla Corea del Sur",
+    "clueEn": "Share of food waste South Korea recycled in 2019",
+    "clueJa": "2019年に韓国がリサイクルした食品廃棄物の割合",
+    "clueEs": "Proporción del desperdicio de alimentos que recicló Corea del Sur en 2019",
     "sourceQuote": "According to the statistics in Tables 2 and 96.2% of food waste was recycled in 2019, and the remaining food from abroad and foods imported without permission were incinerated. In South Korea, direct landfilling of food waste has been prohibited since 2005, marine dumping has been prohibited by the London Convention since 2013 and land treatment is required. Consequently, material recycling methods, such as feed production and composting, are being used ... with 152 wet feed production facilities, 37 dry feed production facilities, and 78 composting facilities comprising material recycling facilities. As shown in Fig. 2 A, of the 13,162 t/a of generated food waste, approximately 75% was treated by material recycling in 2019, and biogas production accounted for 14.6%. ... Recently, in South Korea, food waste recycling through feed production has shown a decreasing trend because livestock farms do not favor food waste feeds, and the demand has diminished because of epidemics such as ASF [ 21 ]. Furthermore, compost recycling is decreasing",
     "sourceAccessed": "2026-12-06"
   },
@@ -1535,9 +1535,9 @@
     "keyFigureEn": "8,800 tonnes",
     "keyFigureEs": "8.800 toneladas",
     "keyFigureJa": "8,800トン",
-    "clueEn": "Plastic saved yearly by selling loose produce",
-    "clueJa": "包装なしの青果販売で毎年減らせるプラスチック",
-    "clueEs": "Plástico evitado al año vendiendo productos frescos a granel"
+    "clueEn": "UK plastic cut yearly by selling apples, bananas, potatoes loose",
+    "clueJa": "英国でリンゴ・バナナ・ジャガイモをばら売りして毎年減る包装",
+    "clueEs": "Plástico ahorrado al año en el Reino Unido vendiendo a granel manzanas, plátanos y patatas"
   },
   {
     "dayOfYear": 48,
@@ -1723,7 +1723,7 @@
     "keyFigureEn": "4%",
     "keyFigureEs": "4%",
     "keyFigureJa": "4%",
-    "clueEn": "Share of the Great Green Wall goal met by 2020",
+    "clueEn": "Share of Great Green Wall goal officially met by 2020",
     "clueJa": "2020年までに公式に達成されたグレート・グリーン・ウォールの目標の割合",
     "clueEs": "Parte del objetivo de la Gran Muralla Verde cumplida oficialmente en 2020"
   },
@@ -1979,9 +1979,9 @@
     "keyFigureEn": "2.8%",
     "keyFigureEs": "2,8%",
     "keyFigureJa": "2.8%",
-    "clueEn": "Share of UK fibre-composite cups recycled in 2019",
-    "clueJa": "2019年に英国でリサイクルされた紙複合カップの割合",
-    "clueEs": "Parte de los vasos de fibra compuesta reciclados en el Reino Unido en 2019"
+    "clueEn": "Share of UK single-use paper cups recycled in 2019",
+    "clueJa": "2019年に英国でリサイクルされた使い捨て紙カップの割合",
+    "clueEs": "Parte de los vasos de papel de un solo uso reciclados en el Reino Unido en 2019"
   },
   {
     "dayOfYear": 62,
@@ -2078,9 +2078,9 @@
     "keyFigureEn": "52%",
     "keyFigureEs": "52%",
     "keyFigureJa": "52%",
-    "clueEn": "Share of US home energy used for heating and cooling",
-    "clueJa": "米国の家庭のエネルギーのうち冷暖房が占める割合",
-    "clueEs": "Parte de la energía de los hogares de EE. UU. que va a la climatización",
+    "clueEn": "Share of US home energy for heating and cooling, 2020",
+    "clueJa": "2020年の米国の家庭のエネルギーのうち冷暖房が占める割合",
+    "clueEs": "Parte de la energía de los hogares de EE. UU. que fue a la climatización en 2020",
     "sourceQuote": "on average, more than half-52% in 2020-of a household's annual energy consumption is for just two energy end uses: space heating and air conditioning. 1 These uses are mostly seasonal; are energy-intensive; and vary significantly by geographic location, home size and structure, and equipment and fuels used. ... Water heating, lighting, and refrigeration are year-round home energy uses. In 2020, these three end uses accounted for 25% of total annual home energy use.",
     "sourceAccessed": "2026-11-23"
   },
@@ -2302,9 +2302,9 @@
     "keyFigureEn": "6%",
     "keyFigureEs": "6%",
     "keyFigureJa": "6%",
-    "clueEn": "Transport's share of food's carbon footprint",
-    "clueJa": "食品のカーボンフットプリントに占める輸送の割合",
-    "clueEs": "Proporción de la huella de carbono de los alimentos debida al transporte"
+    "clueEn": "Transport's share of the carbon footprint of EU diets",
+    "clueJa": "EUの食生活のカーボンフットプリントに占める輸送の割合",
+    "clueEs": "Proporción de la huella de carbono de la dieta en la UE debida al transporte"
   },
   {
     "dayOfYear": 72,
@@ -2359,8 +2359,8 @@
     "keyFigureEn": "65%",
     "keyFigureEs": "65%",
     "keyFigureJa": "65%",
-    "clueEn": "Per-wear climate impact cut from wearing a T-shirt more",
-    "clueJa": "Tシャツを多く着ると減る、1回当たりの気候への影響の割合",
+    "clueEn": "Per-wear climate cut from wearing a T-shirt three times more",
+    "clueJa": "Tシャツを3倍多く着ると減る、1回当たりの気候への影響の割合",
     "clueEs": "Reducción del impacto climático por uso al llevar una camiseta el triple de veces",
     "sourceQuote": "The first figure shows the climate benefits of using a T-shirt three times as often during its life as the average T-shirt modelled in the present study ... In total, the per-use impact of your favourite T-shirt is 65% lower than the average one. ... Overall, using clothes longer is an effective way of reducing all kinds of impact throughout (almost) the entire life cycle.",
     "sourceAccessed": "2026-12-06"
@@ -2401,9 +2401,9 @@
     "keyFigureEn": "5,000 kelvin",
     "keyFigureEs": "5.000 kelvin",
     "keyFigureJa": "5,000ケルビン",
-    "clueEn": "Heat reported inside a cavitation bubble",
-    "clueJa": "キャビテーション気泡の内部で報告された温度",
-    "clueEs": "Temperatura descrita dentro de una burbuja de cavitación"
+    "clueEn": "Heat reported inside bubbles like those a pistol shrimp makes",
+    "clueJa": "テッポウエビが作るような気泡の内部で報告された温度",
+    "clueEs": "Temperatura descrita dentro de burbujas como las del camarón pistola"
   },
   {
     "dayOfYear": 75,
@@ -2556,9 +2556,9 @@
     "keyFigureEn": "10%",
     "keyFigureEs": "10%",
     "keyFigureJa": "10%",
-    "clueEn": "Share of EU food waste linked to date labels",
-    "clueJa": "日付表示に関連するEUの食品ロスの割合",
-    "clueEs": "Parte del desperdicio de alimentos de la UE ligada a las fechas de las etiquetas",
+    "clueEn": "Upper estimate of EU food waste linked to date labels",
+    "clueJa": "日付表示に関連するEUの食品ロスの割合の上限",
+    "clueEs": "Parte máxima del desperdicio de alimentos de la UE ligada a las fechas de las etiquetas",
     "sourceQuote": "A study carried out by the European Commission (2018), estimates that up to 10% of food waste generated annually in the EU is linked to date marking . ... consumers have a good understanding of the meaning of date marking (and the difference between \"use by\" as an indicator of safety and \"best before\" as an indicator of quality)",
     "sourceAccessed": "2026-12-05",
     "additionalSources": [
@@ -2722,7 +2722,7 @@
     "keyFigureJa": "15〜30%",
     "clueEn": "Fuel economy lost to aggressive driving at highway speeds",
     "clueJa": "乱暴な運転で高速走行時に燃費が悪化する割合",
-    "clueEs": "Rendimiento perdido por la conducción agresiva en autopista"
+    "clueEs": "Eficiencia de combustible perdida por la conducción agresiva en autopista"
   },
   {
     "dayOfYear": 85,
@@ -2840,9 +2840,9 @@
     "keyFigureEn": "0.5 degrees C",
     "keyFigureEs": "0,5 °C",
     "keyFigureJa": "0.5°C",
-    "clueEn": "Warming that limiting HFC gases could help avoid",
-    "clueJa": "HFCを制限することで防げる可能性のある温暖化",
-    "clueEs": "Calentamiento que limitar los HFC podría ayudar a evitar"
+    "clueEn": "Most warming that limiting HFC gases could avoid by 2100",
+    "clueJa": "HFCの制限で2100年までに防げる可能性のある最大の温暖化",
+    "clueEs": "Calentamiento máximo que limitar los HFC podría evitar para 2100"
   },
   {
     "dayOfYear": 89,
@@ -3002,9 +3002,9 @@
     "keyFigureEn": "2.33 million",
     "keyFigureJa": "233万",
     "keyFigureEs": "2,33 millones",
-    "clueEn": "Tonnes of edible food thrown away by Japanese homes",
-    "clueJa": "日本の家庭で捨てられた食べられる食品（トン）",
-    "clueEs": "Toneladas de alimentos aún comestibles que tiraron los hogares japoneses"
+    "clueEn": "Tonnes of edible food Japanese homes wasted in fiscal 2023",
+    "clueJa": "2023年度に日本の家庭で捨てられた食べられる食品（トン）",
+    "clueEs": "Toneladas de alimentos aún comestibles que tiraron los hogares japoneses en el año fiscal 2023"
   },
   {
     "dayOfYear": 94,
@@ -3070,9 +3070,9 @@
     "keyFigureEn": "46 cm",
     "keyFigureEs": "46 cm",
     "keyFigureJa": "46 cm",
-    "clueEn": "Daily growth of kelp",
-    "clueJa": "コンブが1日に伸びる長さ",
-    "clueEs": "Crecimiento diario del kelp"
+    "clueEn": "Top daily growth of kelp in ideal conditions",
+    "clueJa": "理想的な条件でコンブが1日に伸びる最大の長さ",
+    "clueEs": "Crecimiento diario máximo del kelp en condiciones ideales"
   },
   {
     "dayOfYear": 96,
@@ -3370,7 +3370,7 @@
     "keyFigureEn": "25 to 47%",
     "keyFigureEs": "25-47%",
     "keyFigureJa": "25〜47%",
-    "clueEn": "Drop in bags' share of US shoreline litter",
+    "clueEn": "Bag policies' cut in bags' share of US shoreline litter",
     "clueJa": "米国のレジ袋規制による海岸ごみに占めるレジ袋の割合の減少",
     "clueEs": "Reducción de las bolsas en la basura de las costas de EE. UU. con políticas sobre bolsas",
     "sourceQuote": "Leveraging the patchwork of bag policies across different geographic scales in the United States and citizen science data on 45,067 shoreline cleanups, we assess the impact of these policies on plastic bag litter. We find that plastic bag policies lead to a 25 to 47% decrease in plastic bags as a share of total items collected at cleanups relative to areas without policies",
@@ -3437,9 +3437,9 @@
     "keyFigureEn": "62%",
     "keyFigureEs": "62%",
     "keyFigureJa": "62%",
-    "clueEn": "Fall in global CO2 per dollar of economic output",
-    "clueJa": "経済生産1ドル当たりの世界のCO2排出の減少",
-    "clueEs": "Caída del CO2 mundial por dólar de producción económica",
+    "clueEn": "Fall in global CO2 per dollar of output since 1990",
+    "clueJa": "1990〜2023年の経済生産1ドル当たりの世界のCO2排出の減少",
+    "clueEs": "Caída del CO2 mundial por dólar de producción económica entre 1990 y 2023",
     "sourceQuote": "Globally, carbon intensity decreased by 62 per cent from 1990 (936 g ... /$) to 2023 (357 g/$), indicating that CO 2 emissions have grown more slowly than GDP ... per dollar (GDP at current prices)",
     "sourceAccessed": "2026-12-06"
   },
@@ -3469,9 +3469,9 @@
     "keyFigureEn": "1%",
     "keyFigureEs": "1%",
     "keyFigureJa": "1%",
-    "clueEn": "Share of clothing material recycled into new clothes",
-    "clueJa": "新しい服にリサイクルされる衣類素材の割合",
-    "clueEs": "Proporción del material de la ropa reciclado en ropa nueva",
+    "clueEn": "Share of clothing material recycled into new clothes in 2015",
+    "clueJa": "2015年に新しい服にリサイクルされた衣類素材の割合",
+    "clueEs": "Proporción del material de la ropa reciclado en ropa nueva en 2015",
     "sourceQuote": "Less than 1% of material used to produce ... clothing is recycled into new clothing. ... Material blends make it more difficult to capture material value through recycling. ... FIGURE 3: GLOBAL MATERIAL FLOWS FOR CLOTHING IN 2015",
     "sourceAccessed": "2026-12-06"
   },
@@ -3729,9 +3729,9 @@
     "keyFigureEn": "5 times",
     "keyFigureEs": "5 veces",
     "keyFigureJa": "5倍",
-    "clueEn": "How much stronger spider silk is than steel",
-    "clueJa": "クモの糸が鋼鉄より強い倍率",
-    "clueEs": "Cuánto más resistente es la seda de araña que el acero",
+    "clueEn": "How much stronger spider silk is than steel by weight",
+    "clueJa": "重さ当たりでクモの糸が鋼鉄より強い倍率",
+    "clueEs": "Cuánto más resistente es la seda de araña que el acero a igual peso",
     "sourceQuote": "Spider silk has been found to be five times stronger than steel (by weight) and three times stronger compared to Kevlar ... In addition to their mechanical versatility, spider silk proteins are soluble in water and biodegradable. This allows spider silk to be used as biodegradable bandages in the treatment of wounds",
     "sourceAccessed": "2026-12-06",
     "additionalSources": [
@@ -3770,9 +3770,9 @@
     "keyFigureEn": "$30",
     "keyFigureEs": "30 dólares",
     "keyFigureJa": "30ドル",
-    "clueEn": "Yearly saving from computer sleep mode",
-    "clueJa": "パソコンのスリープ機能で節約できる年間の電気代",
-    "clueEs": "Ahorro anual por usar el modo de suspensión del ordenador",
+    "clueEn": "Top yearly saving from computer sleep mode in the US",
+    "clueJa": "米国でパソコンのスリープ機能で節約できる年間の電気代の上限",
+    "clueEs": "Ahorro anual máximo en EE. UU. por usar el modo de suspensión del ordenador",
     "sourceQuote": "Consider buying a laptop for your next computer upgrade; laptops use much less energy than desktop computers. Sleep Mode and Power Management Features Many computers available today come with a sleep mode or power management feature. ENERGY STAR® estimates that using these features will save you up to $30 each year on your electricity bills.",
     "sourceAccessed": "2026-12-06"
   },
@@ -3805,9 +3805,9 @@
     "keyFigureEn": "25",
     "keyFigureEs": "25",
     "keyFigureJa": "25人",
-    "clueEn": "Early deaths a year in a coal-powered EU town",
-    "clueJa": "石炭火力でまかなうEUの町での年間の早期死亡者数",
-    "clueEs": "Muertes prematuras al año en una ciudad de la UE con carbón"
+    "clueEn": "Early deaths yearly in a coal-powered EU town of 150,000",
+    "clueJa": "石炭火力でまかなう人口15万人のEUの町での年間の早期死亡者数",
+    "clueEs": "Muertes prematuras al año en una ciudad de la UE de 150.000 habitantes con carbón"
   },
   {
     "dayOfYear": 118,
@@ -3891,9 +3891,9 @@
     "keyFigureEn": "39%",
     "keyFigureEs": "39%",
     "keyFigureJa": "39%",
-    "clueEn": "Drop in EU greenhouse gas emissions as its economy grew",
-    "clueJa": "経済成長の一方でEUの温室効果ガス排出量が減った割合",
-    "clueEs": "Caída de las emisiones de gases de efecto invernadero de la UE mientras crecía su economía"
+    "clueEn": "Drop in EU greenhouse gas emissions since 1990",
+    "clueJa": "1990年以降にEUの温室効果ガス排出量が減った割合",
+    "clueEs": "Caída de las emisiones de gases de efecto invernadero de la UE desde 1990"
   },
   {
     "dayOfYear": 121,
@@ -3974,9 +3974,9 @@
     "keyFigureEn": "84%",
     "keyFigureEs": "84%",
     "keyFigureJa": "84%",
-    "clueEn": "Share of contiguous US wildfires started by people",
-    "clueJa": "米国本土で人間が起こした山火事の割合",
-    "clueEs": "Proporción de incendios forestales en los estados contiguos de EE. UU. causados por personas",
+    "clueEn": "Share of contiguous US wildfires started by people, 1992-2012",
+    "clueJa": "米国本土で人間が起こした山火事の割合（1992〜2012年）",
+    "clueEs": "Parte de los incendios de los 48 estados contiguos de EE. UU. causados por personas, 1992-2012",
     "sourceQuote": "We evaluate over 1.5 million government records of wildfires that had to be extinguished or managed by state or federal agencies from 1992 to 2012 ... Humans have vastly expanded the spatial and seasonal \"fire niche\" in the coterminous United States, accounting for 84% of all wildfires and 44% of total area burned. During the 21-y time period, the human-caused fire season was three times longer than the lightning-caused fire season",
     "sourceAccessed": "2026-12-08"
   },
@@ -4040,9 +4040,9 @@
     "keyFigureEn": "23 to 30%",
     "keyFigureEs": "23-30%",
     "keyFigureJa": "23〜30%",
-    "clueEn": "Yearly footprint cut from keeping a phone longer",
-    "clueJa": "スマホを長く使って減る年間のカーボンフットプリント",
-    "clueEs": "Reducción de la huella anual al conservar más el móvil",
+    "clueEn": "Yearly carbon cut from keeping a phone a third year",
+    "clueJa": "スマホを2年でなく3年使って減る年間のカーボンフットプリント",
+    "clueEs": "Reducción de la huella anual al conservar el móvil tres años en vez de dos",
     "sourceQuote": "Results show that a major contribution to the CF of smartphones is due to extraction and processing of materials and following manufacturing of parts: 10.7 kg CO2,eq/year, when assuming a biennial replacement cycle. ... An extension of the replacement cycle from 2 to 3 years could decrease theCF by23–30%and the LCCby 4–10%, depending on whether repair operations are required.",
     "sourceAccessed": "2026-12-06",
     "additionalSources": [
@@ -4237,9 +4237,9 @@
     "keyFigureEn": "40%",
     "keyFigureEs": "40%",
     "keyFigureJa": "40%",
-    "clueEn": "Share of Singapore's water demand met by NEWater",
-    "clueJa": "NEWaterがまかなうシンガポールの水需要の割合",
-    "clueEs": "Proporción de la demanda de agua de Singapur que cubre NEWater",
+    "clueEn": "Share of Singapore's water demand recycled water can supply",
+    "clueJa": "再生水でまかなえるシンガポールの水需要の割合",
+    "clueEs": "Proporción de la demanda de agua de Singapur que puede cubrir el agua reciclada",
     "sourceQuote": "The NEWater factories in Singapore have a supply capacity of ... almost 40% of Singapore's water demand (WHO, 2017a) ... Singapore's Public Utilities Board (PUB) - Singapore's National Water Agency",
     "sourceAccessed": "2026-12-06",
     "additionalSources": [
@@ -5112,9 +5112,9 @@
     "keyFigureEn": "132 kg",
     "keyFigureEs": "132 kg",
     "keyFigureJa": "132 kg",
-    "clueEn": "Food wasted per person in a year",
-    "clueJa": "一人当たり1年間に廃棄された食料の量",
-    "clueEs": "Alimentos desperdiciados por persona en un año"
+    "clueEn": "Food wasted per person worldwide in 2022",
+    "clueJa": "2022年に世界で一人当たり廃棄された食料の量",
+    "clueEs": "Alimentos desperdiciados por persona en el mundo en 2022"
   },
   {
     "dayOfYear": 159,
@@ -5200,9 +5200,9 @@
     "keyFigureEn": "9 times",
     "keyFigureEs": "9 veces",
     "keyFigureJa": "9倍",
-    "clueEn": "Oil palm's yield edge over other oil crops",
-    "clueJa": "他の油料作物と比べたアブラヤシの単位面積当たりの収量の倍率",
-    "clueEs": "Rendimiento de la palma frente a otros cultivos oleaginosos"
+    "clueEn": "Oil palm's top oil yield per area versus other crops",
+    "clueJa": "他の油料作物と比べたアブラヤシの単位面積当たりの収量の最大倍率",
+    "clueEs": "Rendimiento máximo de aceite por superficie de la palma frente a otros cultivos oleaginosos"
   },
   {
     "dayOfYear": 162,
@@ -5233,9 +5233,9 @@
     "keyFigureEn": "12%",
     "keyFigureEs": "12%",
     "keyFigureJa": "12%",
-    "clueEn": "Livestock's share of global greenhouse gas emissions",
-    "clueJa": "世界の温室効果ガス排出に占める畜産の割合",
-    "clueEs": "Proporción de las emisiones mundiales de gases de efecto invernadero del ganado"
+    "clueEn": "Livestock's share of global greenhouse gas emissions in 2015",
+    "clueJa": "2015年の世界の温室効果ガス排出に占める畜産の割合",
+    "clueEs": "Proporción de las emisiones mundiales de gases de efecto invernadero del ganado en 2015"
   },
   {
     "dayOfYear": 163,
@@ -5363,9 +5363,9 @@
     "keyFigureEn": "2 to 10 dollars",
     "keyFigureEs": "2 a 10 dólares",
     "keyFigureJa": "2〜10ドル",
-    "clueEn": "Return on each dollar spent on adaptation",
-    "clueJa": "適応策への投資1ドル当たりの見返り",
-    "clueEs": "Rendimiento de cada dólar invertido en adaptación",
+    "clueEn": "Return on each dollar spent adapting to climate change",
+    "clueJa": "気候変動への適応策に投じた1ドル当たりの見返り",
+    "clueEs": "Rendimiento de cada dólar invertido en adaptación al cambio climático",
     "sourceQuote": "This means that every $1 invested in adaptation could result ... in $2–$10 in net economic benefits (Figure 1.2).",
     "sourceAccessed": "2026-12-05"
   },
@@ -5425,9 +5425,9 @@
     "keyFigureEn": "100 million",
     "keyFigureEs": "100 millones",
     "keyFigureJa": "1億",
-    "clueEn": "Hectares of healthy, productive land lost each year",
-    "clueJa": "毎年失われた健全で生産的な土地（ヘクタール）",
-    "clueEs": "Hectáreas de tierra sana y productiva perdidas cada año"
+    "clueEn": "Hectares of healthy, productive land lost yearly in 2015-2019",
+    "clueJa": "2015〜2019年に毎年失われた健全で生産的な土地（ヘクタール）",
+    "clueEs": "Hectáreas de tierra sana y productiva perdidas cada año entre 2015 y 2019"
   },
   {
     "dayOfYear": 169,
@@ -5717,9 +5717,9 @@
     "keyFigureEn": "66%",
     "keyFigureEs": "66%",
     "keyFigureJa": "66%",
-    "clueEn": "Non-CO2 share of aviation's net warming effect",
-    "clueJa": "航空の正味の温暖化効果のうちCO2以外の割合",
-    "clueEs": "Parte no debida al CO2 del calentamiento neto de la aviación",
+    "clueEn": "Non-CO2 share of aviation's net warming effect in 2018",
+    "clueJa": "2018年の航空の正味の温暖化効果のうちCO2以外の割合",
+    "clueEs": "Parte no debida al CO2 del calentamiento neto de la aviación en 2018",
     "sourceQuote": "Contrail cirrus, consisting of linear contrails and the cirrus cloudiness arising from them, yields the largest positive net (warming) ERF term followed by CO 2 and NO x emissions. ... Non-CO 2 terms sum to yield a positive (warming) ERF that accounts for 66% of the aviation net ERF in 2018",
     "sourceAccessed": "2026-12-08",
     "relatedSdgs": [
@@ -6062,7 +6062,7 @@
     "keyFigureEn": "40%",
     "keyFigureEs": "40%",
     "keyFigureJa": "40%",
-    "clueEn": "Edible UK home food waste not used in time",
+    "clueEn": "Share of UK homes' edible food waste unused in time",
     "clueJa": "英国の家庭で使い切れずに捨てられた食べられる食品の割合",
     "clueEs": "Parte de los alimentos comestibles desperdiciados en hogares británicos por no usarse a tiempo",
     "sourceQuote": "The 2022 Household Food and Drink Waste in the UK* report brings together data and findings on how much food and drink is wasted in our homes, why, and what it's costing us ... Nearly 40% of wasted food in households (the edible parts) happens because food wasn't used in time ... A quarter of household food waste happens because people cooked, prepared or served too much",
@@ -6181,9 +6181,9 @@
     "keyFigureEn": "400 litres",
     "keyFigureEs": "400 litros",
     "keyFigureJa": "400リットル",
-    "clueEn": "Water a leaking toilet can waste daily",
-    "clueJa": "水漏れトイレが1日に無駄にする水の量",
-    "clueEs": "Agua que puede perder al día un inodoro con fugas"
+    "clueEn": "Most water a leaking toilet can waste daily",
+    "clueJa": "水漏れトイレが1日に無駄にしうる水の最大量",
+    "clueEs": "Cantidad máxima de agua que puede perder al día un inodoro con fugas"
   },
   {
     "dayOfYear": 194,
@@ -6487,9 +6487,9 @@
     "keyFigureEn": "16 times",
     "keyFigureEs": "16 veces",
     "keyFigureJa": "16倍",
-    "clueEn": "Extra packaging for pre-packed olive oil",
-    "clueJa": "包装済みオリーブオイルの包装の多さ",
-    "clueEs": "Cuántos más envases necesita el aceite de oliva preenvasado",
+    "clueEn": "Packaging for pre-packed olive oil versus loose oil",
+    "clueJa": "量り売りと比べた包装済みオリーブオイルの包装の倍率",
+    "clueEs": "Cuántos más envases necesita el aceite de oliva preenvasado que a granel",
     "sourceQuote": "La majorité des scénarios présentent des résultats en faveur du système vrac. En effet, pour sept des scénarios, la proportion de la masse des emballages et contenants est plus faible pour le système vrac que pour le système préemballé. ... La réduction de la quantité d’emballage utilisé en système vrac est la plus importante sur le scénario 6 (huile d’olive). En effet, le système vrac permet de réduire par 16 la quantité d’emballages nécessaire (toutes matières confondues). ... Cependant, les scénario 2 et 5 (riz en petit format et riz en drive) présentent à l’inverse des résultats en faveur des systèmes préemballés.",
     "sourceAccessed": "2026-12-06"
   },
@@ -6578,9 +6578,9 @@
     "keyFigureEn": "85%",
     "keyFigureEs": "85%",
     "keyFigureJa": "85%",
-    "clueEn": "EU bathing waters rated excellent in 2024",
+    "clueEn": "Share of EU bathing waters rated excellent in 2024",
     "clueJa": "2024年に「優良」とされたEUの水浴場の割合",
-    "clueEs": "Aguas de baño de la UE excelentes en 2024",
+    "clueEs": "Proporción de aguas de baño de la UE excelentes en 2024",
     "sourceQuote": "In 2024, over 85% of EU's bathing waters at almost 22,000 locations were rated excellent, while 96% of them met at least the minimum quality required by the BWD ... In 2024, around 89% of coastal bathing waters in the EU were classified as excellent, compared with 78% of inland bathing waters. ... The BWD focuses on monitoring E. coli and intestinal enterococci, important indicators of faecal contamination, which poses a risk to human health due to the potential presence of pathogens.",
     "sourceAccessed": "2026-12-08"
   },
@@ -6679,9 +6679,9 @@
     "keyFigureEn": "3%",
     "keyFigureEs": "3%",
     "keyFigureJa": "3%",
-    "clueEn": "Fuel efficiency gain from inflated tyres",
-    "clueJa": "タイヤの適正空気圧による燃費改善",
-    "clueEs": "Mejora del consumo con los neumáticos bien inflados"
+    "clueEn": "Top fuel economy gain from correctly inflated tyres",
+    "clueJa": "タイヤの適正空気圧による燃費改善の最大値",
+    "clueEs": "Mejora máxima del consumo con los neumáticos bien inflados"
   },
   {
     "dayOfYear": 210,
@@ -7251,9 +7251,9 @@
     "keyFigureEn": "80%",
     "keyFigureEs": "80%",
     "keyFigureJa": "80%",
-    "clueEn": "Share of the world under light-polluted skies",
-    "clueJa": "光害のある空の下で暮らす世界の人の割合",
-    "clueEs": "Parte del mundo bajo cielos con contaminación lumínica",
+    "clueEn": "Share of the world under light-polluted skies in 2016",
+    "clueJa": "2016年に光害のある空の下で暮らす世界の人の割合",
+    "clueEs": "Parte del mundo bajo cielos con contaminación lumínica en 2016",
     "sourceQuote": "This atlas shows that more than 80% of the world and more than 99% of the U.S. and European populations live under light-polluted skies. The Milky Way is hidden from more than one-third of humanity, including 60% of Europeans and nearly 80% of North Americans.",
     "sourceAccessed": "2026-12-08"
   },
@@ -7563,9 +7563,9 @@
     "keyFigureEn": "24%",
     "keyFigureEs": "24%",
     "keyFigureJa": "24%",
-    "clueEn": "China's forest cover today",
-    "clueJa": "現在の中国の森林被覆率",
-    "clueEs": "Cobertura forestal actual de China",
+    "clueEn": "China's forest cover in 2022",
+    "clueJa": "2022年の中国の森林被覆率",
+    "clueEs": "Cobertura forestal de China en 2022",
     "sourceQuote": "China has made new strides in advancing afforestation in 2022, with the area of newly planted forests totaling 3.83 million hectares, said a report released on Sunday. ... After decades of afforestation, China has created the world's largest planted forests, with its forest coverage rate more than doubling from 12 percent in the early 1980s to 24.02 percent last year.",
     "sourceAccessed": "2026-12-05",
     "additionalSources": [
@@ -7671,7 +7671,7 @@
     "keyFigureEn": "9,113",
     "keyFigureEs": "9.113",
     "keyFigureJa": "9,113",
-    "clueEn": "Cubic metres of water per tonne of cotton lint",
+    "clueEn": "Cubic metres of water per tonne of cotton fibre",
     "clueJa": "綿花の繊維1トン当たりの水の量（立方メートル）",
     "clueEs": "Metros cúbicos de agua por tonelada de fibra de algodón",
     "sourceQuote": "Table 4. Global average water footprint of primary crops and derived crop products. Period: 1996-2005. FAOSTAT Global average water footprint (m 3/ton) ... Cotton lint 5163 2955 996 9113 ... Hemp fibre and tow 1824 624 2447",
@@ -7705,9 +7705,9 @@
     "keyFigureEn": "430 million",
     "keyFigureEs": "430 millones",
     "keyFigureJa": "4億3,000万",
-    "clueEn": "Tonnes of krill whales ate yearly before whaling",
-    "clueJa": "捕鯨前にクジラが毎年食べたオキアミ（トン）",
-    "clueEs": "Toneladas de kril que comían al año las ballenas antes de su caza"
+    "clueEn": "Tonnes of krill Southern Ocean whales ate yearly before whaling",
+    "clueJa": "捕鯨前に南極海のクジラが毎年食べたオキアミ（トン）",
+    "clueEs": "Toneladas de kril que comían al año las ballenas del océano Austral antes de su caza"
   },
   {
     "dayOfYear": 242,
@@ -7810,7 +7810,7 @@
     "keyFigureJa": "20%",
     "clueEn": "Extra CO2 from an SUV vs an average medium-sized car",
     "clueJa": "平均的な中型車と比べたSUVのCO2排出量の増加分",
-    "clueEs": "CO2 extra de un SUV frente a un coche medio de tamaño mediano",
+    "clueEs": "CO2 extra de un SUV frente a un coche mediano normal",
     "sourceQuote": "SUVs weigh 200-300 kg more than an average medium-sized car, and typically take up nearly 0.3 m 2 more space – emitting roughly 20% more carbon dioxide (CO 2 ) emissions. ... Despite advances in fuel efficiency and electrification, the trend toward heavier and less efficient vehicles such as SUVs, which emit roughly 20% more emissions than an average medium-sized car, has largely nullified the improvements in energy consumption and emissions achieved elsewhere in the world’s passenger car fleet in recent decades.",
     "sourceAccessed": "2026-12-06"
   },
@@ -7907,9 +7907,9 @@
     "keyFigureEn": "35 million",
     "keyFigureEs": "35 millones",
     "keyFigureJa": "3,500万",
-    "clueEn": "EU waste from discarding usable goods early",
-    "clueJa": "まだ使える製品を早く捨てることによるEUの年間ごみ量",
-    "clueEs": "Residuos anuales en la UE por desechar bienes útiles antes de tiempo",
+    "clueEn": "Tonnes of yearly EU waste from discarding usable goods early",
+    "clueJa": "まだ使える製品を早く捨てることによるEUの年間ごみ量（トン）",
+    "clueEs": "Toneladas de residuos anuales en la UE por desechar bienes útiles antes de tiempo",
     "sourceQuote": "When extrapolated to the whole EU economy, these figures show that for all products premature disposal of viable consumer goods leads to the production of 261 million tons of unnecessary CO2-eq/product, the use of 30 million tons of unnecessary resources and the production of 35 million tons of unnecessary waste in the EU every year.",
     "sourceAccessed": "2026-12-08",
     "additionalSources": [
@@ -8290,9 +8290,9 @@
     "keyFigureEn": "2 million",
     "keyFigureEs": "2 millones",
     "keyFigureJa": "200万",
-    "clueEn": "Skin cancer cases prevented yearly by the Montreal Protocol",
-    "clueJa": "モントリオール議定書で皮膚がんから毎年救われる人の数",
-    "clueEs": "Casos de cáncer de piel evitados al año por el Protocolo de Montreal"
+    "clueEn": "Skin cancer cases the Montreal Protocol prevents yearly by 2030",
+    "clueJa": "モントリオール議定書で2030年までに皮膚がんから毎年救われる人の数",
+    "clueEs": "Casos de cáncer de piel evitados al año para 2030 por el Protocolo de Montreal"
   },
   {
     "dayOfYear": 260,
@@ -9101,7 +9101,7 @@
         "accessed": "2026-12-06"
       }
     ],
-    "clueEn": "Share of a notebook's emissions from manufacturing",
+    "clueEn": "Share of a laptop's emissions from manufacturing",
     "clueJa": "ノートパソコンの排出量のうち製造段階の割合",
     "clueEs": "Parte de las emisiones de un portátil que procede de su fabricación"
   },
@@ -9447,9 +9447,9 @@
     "keyFigureEn": "880.3 tonnes",
     "keyFigureEs": "880,3 toneladas",
     "keyFigureJa": "880.3トン",
-    "clueEn": "Whole-life CO2 of one km of new road",
-    "clueJa": "新設道路1 kmのライフサイクルCO2",
-    "clueEs": "CO2 del ciclo de vida de un kilómetro de carretera nueva",
+    "clueEn": "Whole-life CO2 of one km of new two-lane road",
+    "clueJa": "新設の2車線道路1 kmのライフサイクルCO2",
+    "clueEs": "CO2 del ciclo de vida de un kilómetro de carretera nueva de dos carriles",
     "sourceQuote": "This report should be cited as: Lokesh, K., Densley-Tingley, D. and Marsden, G. (2022) Measuring Road Infrastructure Carbon: A 'critical' in transport's journey to net-zero. Leeds: DecarboN8 Research Network. ... The whole life carbon (WLC) impacts of some of the key components of the road transport infrastructure (construction of a new road, lighting operation and maintenance of the built asset) were estimated employing life cycle assessment, over an assumed service life of 40 years. ... The whole life carbon of 1 km of road, modelled within the boundary constructs and the assumptions adopted in this study is determined to be 2,658.9 tCO2eq for dual-3 lane; 2,014.1 tCO2eq for dual-2 lane; and 880.3 tCO2eq for single-2 lane carriageway.",
     "sourceAccessed": "2026-12-06",
     "additionalSources": [
@@ -9603,9 +9603,9 @@
     "keyFigureEn": "14 times",
     "keyFigureEs": "14 veces",
     "keyFigureJa": "14倍",
-    "clueEn": "A median winning vote's cuts, in years of driving",
-    "clueJa": "当選者への1票（中央値）の削減量を車1年分の排出量と比べた倍率",
-    "clueEs": "Recortes de un voto ganador mediano, en años de conducción",
+    "clueEn": "Years of driving emissions a median winning Canadian vote cuts",
+    "clueJa": "カナダで当選者への1票（中央値）が減らす排出を車1年分と比べた倍率",
+    "clueEs": "Años de emisiones de conducir que recorta un voto ganador mediano en Canadá",
     "sourceQuote": "Elections represent infrequent, high-leverage opportunities for everyday individuals to contribute to climate change mitigation. ... the re-election of the Liberal Party in Canada in 2019 is expected to result in savings of 192 MtCO 2 e compared with the next most likely alternative. ... In this approach, the median winning voter is responsible for 34.2 tCO 2 e of reductions",
     "sourceAccessed": "2026-12-06",
     "additionalSources": [
@@ -9646,9 +9646,9 @@
     "keyFigureEn": "70%",
     "keyFigureEs": "70%",
     "keyFigureJa": "70%",
-    "clueEn": "Cut in shipping sulphur emissions under IMO rules",
-    "clueJa": "国際海事機関の規制による海運の硫黄酸化物排出の削減率",
-    "clueEs": "Reducción de las emisiones de azufre del transporte marítimo con las normas de la OMI"
+    "clueEn": "Cut in shipping sulphur emissions from 2020 fuel limits",
+    "clueJa": "2020年の燃料規制による海運の硫黄酸化物排出の削減率",
+    "clueEs": "Reducción de las emisiones de azufre del transporte marítimo con los límites de 2020"
   },
   {
     "dayOfYear": 301,
@@ -9745,9 +9745,9 @@
     "keyFigureEn": "55.2%",
     "keyFigureEs": "55,2%",
     "keyFigureJa": "55.2%",
-    "clueEn": "Improvement in refrigerator power use, FY 1998 to FY 2004",
-    "clueJa": "冷蔵庫の年間消費電力量の改善率（1998〜2004年度）",
-    "clueEs": "Mejora del consumo de los frigoríficos, años fiscales 1998 a 2004",
+    "clueEn": "Cut in Japanese fridges' yearly power use, 1998 to 2004",
+    "clueJa": "日本の冷蔵庫の年間消費電力量の改善率（1998〜2004年度）",
+    "clueEs": "Mejora del consumo anual de los frigoríficos japoneses, años fiscales 1998 a 2004",
     "sourceQuote": "This Top Runner Program uses, as a base value, the value of the product with the highest energy consumption efficiency on the market at the time of the standard establishment process ... For achievement evaluation, manufacturers can achieve target values by exceeding target values by weighted average values using shipment volume, the same as the average standard value system. ... Electric refrigerators with FY 2004 as the target fiscal year: Annual power consumption was improved by about 55.2% over the FY 1998 level (initially about 30.5% improvement had been expected).",
     "sourceAccessed": "2026-12-06"
   },
@@ -9814,9 +9814,9 @@
     "keyFigureEn": "31%",
     "keyFigureEs": "31%",
     "keyFigureJa": "31%",
-    "clueEn": "Possible cut in farm and land-use emissions by 2050",
-    "clueJa": "2050年までに見込まれる農業・土地利用排出量の削減幅",
-    "clueEs": "Posible reducción de las emisiones agrícolas y del uso del suelo en 2050",
+    "clueEn": "Farm and land-use emissions cut from plant-based swaps by 2050",
+    "clueJa": "肉と牛乳の半分を植物性に替えて2050年に減る農業・土地利用排出",
+    "clueEs": "Reducción de las emisiones agrícolas y del uso del suelo en 2050 con sustitutos vegetales",
     "sourceQuote": "Plant-based animal product alternatives are increasingly promoted to achieve more sustainable diets. ... We find a substantial reduction in the global environmental impacts by 2050 if globally 50% of the main animal products (pork, chicken, beef and milk) are substituted—net reduction of forest and natural land is almost fully halted and agriculture and land use GHG emissions decline by 31% in 2050 compared to 2020.",
     "sourceAccessed": "2026-12-08",
     "additionalSources": [
@@ -10053,9 +10053,9 @@
     "keyFigureEn": "$22.9 billion",
     "keyFigureEs": "22.900 millones",
     "keyFigureJa": "229億ドル",
-    "clueEn": "Value of US bats' pest suppression services",
-    "clueJa": "米国のコウモリによる害虫抑制サービスの価値",
-    "clueEs": "Valor del control de plagas de los murciélagos estadounidenses",
+    "clueEn": "Yearly value of US bats' pest control to farming",
+    "clueJa": "米国の農業にとってのコウモリの害虫駆除の年間価値",
+    "clueEs": "Valor anual del control de plagas de los murciélagos para la agricultura de EE. UU. (dólares)",
     "sourceQuote": "Bats in North America are under a two-pronged attack but they are not the only victim - so is the U.S. economy. ... This hurts the economy because bats' diet of pest insects reduces the damage the insects cause to crops and decreases the need for pesticides. In fact, the researchers estimate the value of bats to the agricultural industry is roughly $22.9 billion a year, with the extremes ranging as low as $3.7 and $53 billion a year.",
     "sourceAccessed": "2026-12-06",
     "additionalSources": [
@@ -10403,9 +10403,9 @@
     "keyFigureEn": "7-10 years",
     "keyFigureEs": "7-10 años",
     "keyFigureJa": "7〜10年",
-    "clueEn": "Years before a titan arum first flowers",
-    "clueJa": "ショクダイオオコンニャクが初めて咲くまでの年数",
-    "clueEs": "Años hasta la primera floración del aro gigante"
+    "clueEn": "Years a titan arum takes to reach maturity",
+    "clueJa": "ショクダイオオコンニャクが成熟するまでの年数",
+    "clueEs": "Años que tarda el aro gigante en madurar"
   },
   {
     "dayOfYear": 322,
@@ -10435,9 +10435,9 @@
     "keyFigureEn": "2.5 times",
     "keyFigureEs": "2,5 veces",
     "keyFigureJa": "2.5倍",
-    "clueEn": "Extra lawn flowers when mowing every three weeks",
-    "clueJa": "3週間ごとの芝刈りで増えた花の量",
-    "clueEs": "Flores de más al segar el césped cada tres semanas"
+    "clueEn": "Top gain in lawn flowers from mowing every three weeks",
+    "clueJa": "3週間ごとの芝刈りで増えた花の最大倍率",
+    "clueEs": "Aumento máximo de flores en el césped al segar cada tres semanas"
   },
   {
     "dayOfYear": 323,
@@ -10493,9 +10493,9 @@
     "keyFigureEn": "23.1%",
     "keyFigureEs": "23,1%",
     "keyFigureJa": "23.1%",
-    "clueEn": "Paper and cardboard share of US municipal waste",
-    "clueJa": "米国の都市ごみに占める紙と段ボールの割合",
-    "clueEs": "Peso del papel y el cartón en los residuos urbanos estadounidenses",
+    "clueEn": "Paper and cardboard share of US municipal waste in 2018",
+    "clueJa": "2018年の米国の都市ごみに占める紙と段ボールの割合",
+    "clueEs": "Peso del papel y el cartón en los residuos urbanos estadounidenses en 2018",
     "sourceQuote": "In 2018, paper and paperboard (cardboard) materials comprised the largest component of municipal solid waste (MSW). For this analysis, EPA classified products made of paper and paperboard materials as either nondurable goods or as containers and packaging. Nondurable goods include products such as office papers, newspapers, tissue paper, and paper plates and cups. ... EPA used statistics from the American Forest & Paper Association (AF&PA) to estimate post-consumer paper and paperboard generation in 2018. The total generation of paper and paperboard in MSW was 67.4 million tons in 2018, which was 23.1 percent of total MSW generation that year. Approximately 46 million tons of paper and paperboard were recycled in 2018 for a recycling rate of 68.2 percent, which was the highest compared to other materials in MSW. Nondurable goods made of paper, excluding newspapers, had a recycling rate of 43.1 percent, while newspapers had a recycling rate of 64.8 percent.",
     "sourceAccessed": "2026-12-08"
   },
@@ -10568,9 +10568,9 @@
     "keyFigureEn": "33%",
     "keyFigureEs": "33%",
     "keyFigureJa": "33%",
-    "clueEn": "SDG indicators citizen science can help monitor",
+    "clueEn": "Share of SDG indicators that citizen science could help track",
     "clueJa": "市民科学がモニタリングに役立つSDGs指標の割合",
-    "clueEs": "Indicadores de los ODS que la ciencia ciudadana puede ayudar a seguir",
+    "clueEs": "Proporción de indicadores de los ODS que la ciencia ciudadana puede ayudar a seguir",
     "sourceQuote": "we take an all-encompassing approach and define citizen science using three main characteristics: \"public participation\", \"voluntary contributions\", and \"knowledge production\" ... The results demonstrate that citizen science is “already contributing” to the monitoring of 5 SDG indicators, and that citizen science “could contribute” to 76 indicators, which, together, equates to around 33%. Our analysis also shows that the greatest inputs from citizen science to the SDG framework relate to SDG 15 Life on Land, SDG 11 Sustainable Cities and Communities, SDG 3 Good Health and Wellbeing, and SDG 6 Clean Water and Sanitation.",
     "sourceAccessed": "2026-12-08"
   },
@@ -10704,9 +10704,9 @@
     "keyFigureEn": "70%",
     "keyFigureEs": "70%",
     "keyFigureJa": "70%",
-    "clueEn": "Road vehicles' share of direct transport emissions",
-    "clueJa": "運輸部門の直接排出量に占める道路車両の割合",
-    "clueEs": "Parte de las emisiones directas del transporte debida a los vehículos de carretera",
+    "clueEn": "Road vehicles' share of direct transport emissions in 2019",
+    "clueJa": "2019年の運輸部門の直接排出量に占める道路車両の割合",
+    "clueEs": "Parte de las emisiones directas del transporte debida a los vehículos de carretera en 2019",
     "sourceQuote": "In 2019, direct GHG emissions ... 1990) and accounted for 23% of global energy-related CO2 emissions. ... Road vehicles accounted for 70% of direct transport emissions",
     "sourceAccessed": "2026-12-08"
   },
@@ -10738,9 +10738,9 @@
     "keyFigureEn": "2%",
     "keyFigureEs": "2%",
     "keyFigureJa": "2%",
-    "clueEn": "Yearly energy saved by closing the curtains",
-    "clueJa": "カーテンを閉めて減らせる年間エネルギー使用量の割合",
-    "clueEs": "Energía anual que se ahorra al cerrar las cortinas"
+    "clueEn": "Yearly energy a test house saved by closing its curtains",
+    "clueJa": "試験住宅でカーテンを閉めて減った年間エネルギー使用量の割合",
+    "clueEs": "Energía anual que ahorró una casa de prueba al cerrar las cortinas"
   },
   {
     "dayOfYear": 332,
@@ -10771,9 +10771,9 @@
     "keyFigureEn": "59%",
     "keyFigureEs": "59%",
     "keyFigureJa": "59%",
-    "clueEn": "Climate impact cut by reusing a takeaway lunch box",
-    "clueJa": "持ち帰り用の弁当箱を繰り返し使うと気候への影響が減る割合",
-    "clueEs": "Impacto climático que se reduce al reutilizar fiambreras"
+    "clueEn": "Climate impact cut from reusing a takeaway box 20 times",
+    "clueJa": "持ち帰り用の弁当箱を20回使うと気候への影響が減る割合",
+    "clueEs": "Impacto climático que se reduce al reutilizar 20 veces una fiambrera"
   },
   {
     "dayOfYear": 333,
@@ -10839,9 +10839,9 @@
     "keyFigureEn": "63%",
     "keyFigureEs": "63%",
     "keyFigureJa": "63%",
-    "clueEn": "Drop in the cost of offshore wind",
-    "clueJa": "洋上風力のコストの下落率",
-    "clueEs": "Caída del coste de la eólica marina"
+    "clueEn": "Drop in the cost of offshore wind, 2010 to 2023",
+    "clueJa": "洋上風力のコストの下落率（2010〜2023年）",
+    "clueEs": "Caída del coste de la eólica marina entre 2010 y 2023"
   },
   {
     "dayOfYear": 335,
@@ -10953,7 +10953,7 @@
     "keyFigureJa": "2,000億ドル",
     "clueEn": "Yearly investment in nature-based solutions",
     "clueJa": "自然に基づく解決策への年間投資",
-    "clueEs": "Inversión anual en soluciones basadas en la naturaleza"
+    "clueEs": "Inversión anual en soluciones basadas en la naturaleza (dólares)"
   },
   {
     "dayOfYear": 339,
@@ -11407,9 +11407,9 @@
     "keyFigureEn": "32%",
     "keyFigureEs": "32%",
     "keyFigureJa": "32%",
-    "clueEn": "Irish consumers who would regift without a receipt",
+    "clueEn": "Share of Irish consumers who would regift without a receipt",
     "clueJa": "レシートがなければ贈り物を回すアイルランドの消費者の割合",
-    "clueEs": "Consumidores irlandeses que regalarían de nuevo sin tique",
+    "clueEs": "Proporción de consumidores irlandeses que regalarían de nuevo sin tique",
     "sourceQuote": "New research from the Competition and Consumer Protection Commission shows that one third (32%) of consumers would regift an unwanted Christmas present if they didn’t have a receipt. ... 17% of consumers surveyed are likely to donate an unwanted gift to charity or fundraising events ... 10% of consumers will either leave an unwanted gift unopened in storage or dump it",
     "sourceAccessed": "2026-12-08"
   },
@@ -11788,15 +11788,15 @@
   {
     "dayOfYear": 365,
     "category": "positiveNews",
-    "teaserEn": "Which sectors must cut fast this decade to hit the strictest warming goal?",
-    "teaserJa": "最も厳しい温暖化目標には、この10年でどの部門の大幅削減が必要でしょうか？",
-    "teaserEs": "¿Qué sectores deben recortar rápido esta década para la meta climática más exigente?",
-    "headlineEn": "Every modelled path to 1.5 degrees C needs rapid, deep cuts in all sectors this decade.",
-    "headlineJa": "温暖化を1.5°Cに抑えるモデル経路はすべて、この10年間にあらゆる部門で急速かつ大幅な排出削減を必要とします。",
-    "headlineEs": "Toda trayectoria modelizada que limite el calentamiento a 1,5 °C exige recortes rápidos y profundos en todos los sectores en esta década.",
-    "factEn": "This applies to greenhouse gas cuts in pathways with a more than 50% chance and no or limited overshoot, the IPCC said in 2023. It also said with high confidence that feasible, effective and low-cost options for mitigation and adaptation are already available. Choices made this decade will have impacts now and for thousands of years, it added.",
-    "factEs": "Se aplica a los recortes de gases de efecto invernadero en trayectorias con una probabilidad superior al 50% y sin rebasamiento o con un rebasamiento limitado, según afirmó el IPCC en 2023. También señaló, con un grado de confianza alto, que ya existen opciones viables, eficaces y de bajo coste de mitigación y adaptación. Añadió que las decisiones de esta década tendrán efectos ahora y durante miles de años.",
-    "factJa": "IPCCは2023年、これは、その水準に抑えられる確率が50%を超え、オーバーシュートがないか限られた経路での温室効果ガス削減に当てはまると述べました。また、緩和と適応のための実行可能で効果的かつ低コストな選択肢はすでにあると、高い確信度で述べています。この10年間の選択は現在から数千年先まで影響を及ぼすとも付け加えました。",
+    "teaserEn": "Which sectors must cut emissions fast this decade to limit global warming?",
+    "teaserJa": "温暖化を抑えるには、この10年でどの部門の大幅削減が必要でしょうか？",
+    "teaserEs": "¿Qué sectores deben recortar rápido esta década para limitar el calentamiento?",
+    "headlineEn": "Every modelled path to 2 degrees C needs rapid, deep cuts in all sectors this decade.",
+    "headlineJa": "温暖化を2°Cに抑えるモデル経路はすべて、この10年間にあらゆる部門で急速かつ大幅な排出削減を必要とします。",
+    "headlineEs": "Toda trayectoria modelizada que limite el calentamiento a 2 °C exige recortes rápidos y profundos en todos los sectores en esta década.",
+    "factEn": "This applies to greenhouse gas cuts in pathways with a more than 67% chance, the IPCC said in 2023. It also said with high confidence that feasible, effective and low-cost options for mitigation and adaptation are already available. Choices made this decade will have impacts now and for thousands of years, it added.",
+    "factEs": "Se aplica a los recortes de gases de efecto invernadero en trayectorias con una probabilidad superior al 67%, según afirmó el IPCC en 2023. También señaló, con un grado de confianza alto, que ya existen opciones viables, eficaces y de bajo coste de mitigación y adaptación. Añadió que las decisiones de esta década tendrán efectos ahora y durante miles de años.",
+    "factJa": "IPCCは2023年、これは、その水準に抑えられる確率が67%を超える経路での温室効果ガス削減に当てはまると述べました。また、緩和と適応のための実行可能で効果的かつ低コストな選択肢はすでにあると、高い確信度で述べています。この10年間の選択は現在から数千年先まで影響を及ぼすとも付け加えました。",
     "sourceEn": "IPCC, AR6 Synthesis Report: Summary for Policymakers (2023)",
     "sourceEs": "IPCC, AR6 Synthesis Report: Summary for Policymakers (2023)",
     "sourceJa": "IPCC, AR6 Synthesis Report: Summary for Policymakers (2023)",
@@ -11808,12 +11808,12 @@
     "nameEn": "Decisive Decade",
     "nameEs": "Una década decisiva",
     "nameJa": "決定的な十年",
-    "keyFigureEn": "1.5 degrees C",
-    "keyFigureEs": "1,5 °C",
-    "keyFigureJa": "1.5°C",
-    "clueEn": "Warming level of the pathways the IPCC describes",
-    "clueJa": "IPCCが述べる経路の気温上昇水準",
-    "clueEs": "Nivel de calentamiento de las trayectorias que describe el IPCC",
+    "keyFigureEn": "2 degrees C",
+    "keyFigureEs": "2 °C",
+    "keyFigureJa": "2°C",
+    "clueEn": "The higher warming limit in the IPCC's modelled pathways",
+    "clueJa": "IPCCのモデル経路が示す、高いほうの温暖化上限",
+    "clueEs": "El límite de calentamiento más alto en las trayectorias modelizadas del IPCC",
     "sourceQuote": "B.6 All global modelled pathways that limit warming to 1.5°C (>50%) with no or limited overshoot, and those that limit warming to 2°C (>67%), involve rapid and deep and, in most cases, immediate greenhouse gas emissions reductions in all sectors this decade. ... The choices and actions implemented in this decade will have impacts now and for thousands of years (high confidence). ... Feasible, effective, and low-cost options for mitigation and adaptation are already available (high confidence).",
     "sourceAccessed": "2026-12-06"
   },
