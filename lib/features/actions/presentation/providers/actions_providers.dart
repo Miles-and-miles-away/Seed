@@ -446,11 +446,21 @@ class ActionLogNotifier extends _$ActionLogNotifier {
         uniqueKey: uniqueKey,
         customAction: customAction,
       );
-      Future<ActionLogResult> queue() => outbox.enqueue(
+      Future<ActionLogResult> queue({required bool offline}) => outbox.enqueue(
         entry,
         goalCountBefore: ref.read(todaySummaryProvider).value?.goalCount ?? 0,
+        offline: offline,
       );
-      if (await outbox.shouldQueue()) return queue();
+      final offline = await ref.read(isOfflineProvider)();
+      try {
+        return await queue(offline: offline);
+      } on Object catch (e) {
+        // Only an empty outbox may go live, so no log passes older ones.
+        if (offline || ref.read(actionOutboxProvider).pending.isNotEmpty) {
+          rethrow;
+        }
+        appLogger.warning('ActionLog: outbox failed, logging live: $e');
+      }
       // A write inside the rules' gap is rejected, so wait it out instead.
       final cooldown = actionLogCooldown();
       if (cooldown > Duration.zero) await Future<void>.delayed(cooldown);
@@ -467,7 +477,7 @@ class ActionLogNotifier extends _$ActionLogNotifier {
       } on Object catch (e) {
         if (!isOfflineError(e)) rethrow;
         appLogger.warning('ActionLog: offline, saved on this device');
-        return queue();
+        return queue(offline: true);
       }
     });
     written.complete();

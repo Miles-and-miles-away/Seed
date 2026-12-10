@@ -36,18 +36,19 @@ import '../../../eco_dex/eco_dex_fixtures.dart';
 
 /// Stands in for the real notifier: returns [result], or fails with
 /// [error], or parks in loading (the in-flight guard case). A [gate]
-/// holds the log open, as the wait for the rules' gap does.
+/// holds the log open; [earlierInFlight] stands for a log before it.
 class _FakeActionLog extends ActionLogNotifier {
   ActionLogResult? result;
   Object? error;
   bool stayLoading = false;
   Completer<void>? gate;
+  bool earlierInFlight = false;
   var _open = 0;
   final pendingIds = <String>{};
   final calls = <({ActionModel action, String? note, String lang})>[];
 
   @override
-  bool get isBusy => _open > 0;
+  bool get isBusy => earlierInFlight || _open > 0;
 
   @override
   bool isPending(String actionId) => pendingIds.contains(actionId);
@@ -68,6 +69,7 @@ class _FakeActionLog extends ActionLogNotifier {
       _open++;
       await gate.future;
       _open--;
+      earlierInFlight = false;
     }
     if (stayLoading) {
       state = const AsyncValue.loading();
@@ -314,7 +316,7 @@ void main() {
     await tester.tap(find.text('Confirm'));
     const message =
         'Action logged! 20 points earned\n'
-        'Saved on this device. It will sync when you are back online.';
+        'Saved on this device. It will sync automatically.';
     await pumpUntil(tester, find.text(message));
 
     expect(find.text(message), findsOneWidget);
@@ -561,7 +563,7 @@ void main() {
     });
   });
 
-  group('a log that waits out the rules gap', () {
+  group('a log that waits for the log before it', () {
     const logging = 'Logging your action...';
     const logged = 'Action logged! 20 points earned';
 
@@ -572,9 +574,27 @@ void main() {
       await tester.pump();
     }
 
-    testWidgets('says it is logging until the write lands', (tester) async {
+    testWidgets('a log right after the last one shows no wait message', (
+      tester,
+    ) async {
       markActionLogged();
       log
+        ..gate = Completer<void>()
+        ..result = _result();
+      await pumpHost(tester);
+
+      await tapAndConfirm(tester);
+      expect(find.text(logging), findsNothing);
+
+      log.gate!.complete();
+      await pumpUntil(tester, find.text(logged));
+      expect(find.text(logged), findsOneWidget);
+      await drain(tester);
+    });
+
+    testWidgets('says it is logging until the write lands', (tester) async {
+      log
+        ..earlierInFlight = true
         ..gate = Completer<void>()
         ..result = _result();
       await pumpHost(tester);
@@ -599,8 +619,9 @@ void main() {
       await tapAndConfirm(tester, until: find.text(logged));
       expect(find.text(logged), findsOneWidget);
 
-      markActionLogged();
-      log.gate = Completer<void>();
+      log
+        ..earlierInFlight = true
+        ..gate = Completer<void>();
       await tapAndConfirm(tester, until: find.text(logging));
 
       expect(find.text(logging), findsOneWidget);
@@ -629,8 +650,9 @@ void main() {
       }
 
       Future<void> logInsideTheGap(WidgetTester tester) async {
-        markActionLogged();
-        log.gate = Completer<void>();
+        log
+          ..earlierInFlight = true
+          ..gate = Completer<void>();
         await tapAndConfirm(tester, until: find.text(logging));
         expect(find.text(reset), findsNothing);
         log.gate!.complete();
@@ -667,8 +689,8 @@ void main() {
     testWidgets('a failed write swaps the message for the error', (
       tester,
     ) async {
-      markActionLogged();
       log
+        ..earlierInFlight = true
         ..gate = Completer<void>()
         ..error = Exception('boom');
       await pumpHost(tester);
@@ -687,7 +709,7 @@ void main() {
     });
 
     testWidgets('two waiting logs share one message', (tester) async {
-      markActionLogged();
+      log.earlierInFlight = true;
       final first = log.gate = Completer<void>();
       log.result = _result();
       await pumpHost(tester);
@@ -714,8 +736,8 @@ void main() {
     testWidgets('a repeat of a log still waiting changes nothing', (
       tester,
     ) async {
-      markActionLogged();
       log
+        ..earlierInFlight = true
         ..gate = Completer<void>()
         ..result = _result();
       await pumpHost(tester);

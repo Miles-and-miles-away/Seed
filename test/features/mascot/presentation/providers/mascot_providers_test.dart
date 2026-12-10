@@ -2,9 +2,12 @@ import 'dart:async';
 
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
+import 'package:seed_app/features/actions/data/models/action_model.dart';
+import 'package:seed_app/features/actions/presentation/providers/outbox_providers.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/mascot/data/models/egg_model.dart';
@@ -15,6 +18,40 @@ import 'package:seed_app/features/mascot/presentation/providers/mascot_providers
 import 'package:seed_app/shared/providers/clock_provider.dart';
 
 import '../../../../helpers/test_helpers.dart';
+
+/// An outbox whose hatching log for mascot m1 never syncs.
+class _StuckOutbox extends ActionOutbox {
+  @override
+  OutboxState build() => OutboxState(
+    contents: OutboxContents(
+      pending: [
+        OutboxEntry(
+          logId: 'm1',
+          action: const ActionModel(
+            id: 'walk',
+            nameEn: 'Walk',
+            nameJa: '歩く',
+            category: 'transport',
+            points: 20,
+            co2Grams: 500,
+          ),
+          languageCode: 'en',
+          loggedAtMs: 0,
+          utcOffsetMinutes: 0,
+        ),
+      ],
+    ),
+  );
+
+  @override
+  Future<void> flush() async {}
+}
+
+/// An outbox whose hatching log for m1 lands during the flush.
+class _GapOutbox extends _StuckOutbox {
+  @override
+  Future<void> flush() async => state = OutboxState();
+}
 
 Future<ProviderContainer> _container({
   AppUserModel? user,
@@ -320,8 +357,10 @@ void main() {
 
     Future<ProviderContainer> notifierContainer({
       AppUserModel? signedIn = user,
+      List<Override> overrides = const [],
     }) async {
       final c = await pumpedContainer([
+        ...overrides,
         userOverride(signedIn),
         firestoreProvider.overrideWithValue(firestore),
         mascotSpeciesDataProvider.overrideWith((_) async => species),
@@ -378,6 +417,31 @@ void main() {
 
       expect((await storedMascot('m1'))[AppConstants.fieldName], 'Sprout');
       expect((await userDoc())[AppConstants.fieldActiveMascotId], 'm1');
+    });
+
+    test('nameHatchedMascot fails while the hatching log waits', () async {
+      final c = await notifierContainer(
+        overrides: [actionOutboxProvider.overrideWith(_StuckOutbox.new)],
+      );
+
+      await c.read(mascotProvider.notifier).nameHatchedMascot('m1', 'Sprout');
+
+      expect(c.read(mascotProvider).error, isA<TimeoutException>());
+      expect(
+        (await storedMascot('m1'))[AppConstants.fieldName],
+        isNot('Sprout'),
+      );
+    });
+
+    test('nameHatchedMascot names once the waiting log lands', () async {
+      final c = await notifierContainer(
+        overrides: [actionOutboxProvider.overrideWith(_GapOutbox.new)],
+      );
+
+      await c.read(mascotProvider.notifier).nameHatchedMascot('m1', 'Sprout');
+
+      expect(c.read(mascotProvider).error, isNull);
+      expect((await storedMascot('m1'))[AppConstants.fieldName], 'Sprout');
     });
 
     test('markEvolutionSeen stores the current stage', () async {

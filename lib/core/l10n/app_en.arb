@@ -2176,8 +2176,8 @@
   "settingsReplayWalkthroughConfirm": "Replay the walkthrough? Everything will glow gold again until you find it.",
   "settingsReplayWalkthroughAction": "Replay",
   "routeNotFound": "This page could not be found.",
-  "actionSavedOffline": "Saved on this device. It will sync when you are back online.",
-  "offlineSyncRejected": "{count, plural, one{1 offline action could not be synced.} other{{count} offline actions could not be synced.}}",
+  "actionSavedOffline": "Saved on this device. It will sync automatically.",
+  "offlineSyncRejected": "{count, plural, one{1 action could not be synced.} other{{count} actions could not be synced.}}",
   "@offlineSyncRejected": {
     "placeholders": {
       "count": {"type": "int"}
@@ -2204,7 +2204,7 @@
   },
   "offlineSyncRetry": "Sync failed. Tap to retry.",
   "offlineSyncDone": "All actions synced.",
-  "offlineSyncWaiting": "{count, plural, one{1 action saved on this device. It syncs when you are back online.} other{{count} actions saved on this device. They sync when you are back online.}}",
+  "offlineSyncWaiting": "{count, plural, one{1 action saved on this device. It syncs automatically.} other{{count} actions saved on this device. They sync automatically.}}",
   "@offlineSyncWaiting": {
     "placeholders": {
       "count": {"type": "int"}

@@ -3261,16 +3261,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get actionSavedOffline =>
-      'Guardada en este dispositivo. Se sincronizará cuando vuelvas a tener conexión.';
+      'Guardada en este dispositivo. Se sincronizará automáticamente.';
 
   @override
   String offlineSyncRejected(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'No se han podido sincronizar $count acciones registradas sin conexión.',
-      one: 'No se ha podido sincronizar 1 acción registrada sin conexión.',
+      other: 'No se han podido sincronizar $count acciones.',
+      one: 'No se ha podido sincronizar 1 acción.',
     );
     return '$_temp0';
   }
@@ -3329,9 +3328,9 @@ class AppLocalizationsEs extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count acciones guardadas en este dispositivo. Se sincronizarán cuando vuelvas a tener conexión.',
+          '$count acciones guardadas en este dispositivo. Se sincronizarán automáticamente.',
       one:
-          '1 acción guardada en este dispositivo. Se sincronizará cuando vuelvas a tener conexión.',
+          '1 acción guardada en este dispositivo. Se sincronizará automáticamente.',
     );
     return '$_temp0';
   }
