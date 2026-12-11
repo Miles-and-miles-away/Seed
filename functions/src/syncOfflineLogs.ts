@@ -375,7 +375,9 @@ export async function handleSyncOfflineLogs(
     .filter((id) => ID_PATTERN.test(id));
   const days = [...new Set(entries.map((l) => l.day as string))];
 
+  let attempt = 0;
   await db.runTransaction(async (tx) => {
+    attempt++;
     const libraryRefs = actionIds.map((id) =>
       db.collection(ACTION_LIBRARY).doc(id));
     const customRefs = actionIds.map((id) =>
@@ -395,6 +397,8 @@ export async function handleSyncOfflineLogs(
     const summarySnaps = take(summaryRefs.length);
 
     const existing = logSnaps.filter((s) => s.exists).map((s) => s.id);
+    // The SDK reruns the callback when a commit's answer was lost.
+    if (attempt > 1 && existing.length === logRefs.length) return;
     if (existing.length > 0) {
       throw new HttpsError('failed-precondition', 'Logs already exist.', {
         reason: 'existing',

@@ -379,6 +379,18 @@ describe('handleSyncOfflineLogs', () => {
     expect(db.writes).toBe(writes);
   });
 
+  it('answers ok when the SDK reruns a committed transaction', async () => {
+    const db = seeded();
+    const once = db.runTransaction.bind(db);
+    db.runTransaction = async (fn) => {
+      await once(fn);
+      await once(fn);
+    };
+    const data = payload([log('l1', 2), log('l2', 1)]);
+    await expect(call(db, data)).resolves.toEqual({ ok: true });
+    expect(db.docs.get(`users/${UID}`)?.totalActionsCount).toBe(6);
+  });
+
   it('keeps a later lastActionDate', async () => {
     const db = seeded();
     const later = Timestamp.fromMillis(NOW - 1000);

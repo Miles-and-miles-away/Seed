@@ -19,6 +19,7 @@ import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/progress/data/repositories/progress_repository.dart'
     show SummaryOverlay;
+import 'package:seed_app/shared/providers/analytics_providers.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
 
 export 'package:seed_app/features/actions/data/services/action_outbox_store.dart';
@@ -148,6 +149,8 @@ class ActionOutbox extends _$ActionOutbox {
   int _serverCount = 0;
   Completer<void>? _landing;
   int _failures = 0;
+  int _throttled = 0;
+  DateTime? _settleSince;
   DateTime? _retryAfter;
   bool _loadFailed = false;
 
@@ -156,6 +159,8 @@ class ActionOutbox extends _$ActionOutbox {
     final userId = _userId = ref.watch(userIdProvider);
     _draining = null;
     _failures = 0;
+    _throttled = 0;
+    _settleSince = null;
     _retryAfter = null;
     _lastSyncAt = null;
     _loadFailed = false;
@@ -235,20 +240,8 @@ class ActionOutbox extends _$ActionOutbox {
     if (!state.landed) _set(state.copyWith(landed: true));
     _landing?.complete();
     _landing = null;
-  }
-
-  /// Whether a new log must wait here: earlier logs still wait, or there
-  /// is no connection. A log never goes live ahead of older ones.
-  /// With an unreadable outbox file, only the connection decides.
-  Future<bool> shouldQueue() async {
-    final isOffline = ref.read(isOfflineProvider);
-    try {
-      await _ready();
-    } on Object {
-      return isOffline();
-    }
-    if (!ref.mounted) return isOffline();
-    return state.pending.isNotEmpty || await isOffline();
+    // Settles a batch that landed after its wait timed out.
+    unawaited(drain());
   }
 
   /// Appends [entry] and returns what the log does to the projected
@@ -430,10 +423,19 @@ class ActionOutbox extends _$ActionOutbox {
             logs.doc(e.logId).get(const GetOptions(source: Source.server)),
       ]);
       if (!ref.mounted || _userId != userId) return false;
-      await _remove({
+      final found = {
         for (final s in snapshots)
           if (s.exists) s.id,
-      });
+      };
+      // The projection keeps them until the user snapshot counts them,
+      // or one more landing wait passes, in case the snapshot stalls.
+      if (found.isNotEmpty && _serverCount < state.inFlightTarget) {
+        final now = ref.read(clockProvider)();
+        final since = _settleSince ??= now;
+        if (now.difference(since) < _landingWait) return false;
+      }
+      _settleSince = null;
+      await _remove(found);
       return true;
     } on Object catch (e, stackTrace) {
       if (!ref.mounted || _userId != userId) return false;
@@ -464,6 +466,15 @@ class ActionOutbox extends _$ActionOutbox {
   }
 
   Future<void> _reject(Map<String, String> reasons) {
+    final analytics = ref.read(analyticsServiceProvider);
+    for (final reason in reasons.values.toSet()) {
+      unawaited(
+        analytics.logActionsRejected(
+          reason: reason,
+          count: reasons.values.where((r) => r == reason).length,
+        ),
+      );
+    }
     final contents = state.contents;
     return _save(
       contents.copyWith(
@@ -537,11 +548,19 @@ class ActionOutbox extends _$ActionOutbox {
         ),
       );
       _lastSyncAt = ref.read(clockProvider)();
+      var landed = true;
       if (_serverCount < baseCount + batch.length) {
         final landing = _landing = Completer<void>();
-        await landing.future.timeout(_landingWait, onTimeout: () {});
+        await landing.future.timeout(
+          _landingWait,
+          onTimeout: () => landed = false,
+        );
       }
       if (!ref.mounted || _userId != userId) return _Outcome.stop;
+      if (!landed) {
+        _clearFailure();
+        return _Outcome.stop;
+      }
       await _remove(ids);
       return _Outcome.sent;
     } on FirebaseFunctionsException catch (e, stackTrace) {
@@ -553,10 +572,21 @@ class ActionOutbox extends _$ActionOutbox {
         final Map<Object?, Object?> map => map,
         _ => const <Object?, Object?>{},
       };
+      if (e.code == 'resource-exhausted') {
+        final at = _lastSyncAt = ref.read(clockProvider)();
+        // One quick retry; a second refusal in a row shows the log as
+        // waiting and retries at most once per retry interval.
+        if (++_throttled < 2) {
+          _waitOutSyncGap();
+          return _Outcome.stop;
+        }
+        _retryAfter = at.add(_retryInterval);
+      }
       if (details case {
         'reason': 'existing',
         'ids': final List<Object?> existing,
       }) {
+        _lastSyncAt = ref.read(clockProvider)();
         await _remove({...existing.cast<String>()});
         return _Outcome.sent;
       }
@@ -625,6 +655,7 @@ class ActionOutbox extends _$ActionOutbox {
 
   void _clearFailure() {
     _failures = 0;
+    _throttled = 0;
     _retryAfter = null;
     if (ref.mounted && state.failed) _set(state.copyWith(failed: false));
   }

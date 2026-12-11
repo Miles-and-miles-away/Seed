@@ -297,7 +297,9 @@ class ActionScorer {
       final lastEggDay = lastActivity == null
           ? null
           : localDateAt(lastActivity, lastOffset);
-      if (lastEggDay == null || calendarDaysBetween(lastEggDay, local) >= 0) {
+      // A log made before the egg arrived does not count toward it.
+      if (!instant.isBefore(egg.receivedAt) &&
+          (lastEggDay == null || calendarDaysBetween(lastEggDay, local) >= 0)) {
         final eggResult = eggHatchingService.calculateEggStreakUpdate(
           egg.copyWith(lastHatchingActivityDate: lastEggDay),
           local,

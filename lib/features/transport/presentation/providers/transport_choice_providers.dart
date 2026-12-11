@@ -25,13 +25,11 @@ class TransportChoiceLogger extends _$TransportChoiceLogger {
     required Iterable<String> baselineIds,
   }) async {
     if (state.isLoading) return null;
-    final userId = ref.read(userIdProvider);
-    if (userId == null) return null;
+    if (ref.read(userIdProvider) == null) return null;
     state = const AsyncValue.loading();
 
     final result = await bankChoice(
       ref,
-      userId: userId,
       name: name,
       co2Grams: co2Grams,
       category: 'transport',

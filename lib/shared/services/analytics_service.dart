@@ -132,6 +132,12 @@ class AnalyticsService {
     });
   }
 
+  /// Log when the server refuses [count] saved logs for [reason].
+  Future<void> logActionsRejected({
+    required String reason,
+    required int count,
+  }) => _log('actions_rejected', {'reason': reason, 'count': count});
+
   // ============================================================
   // Mascot Events
   // ============================================================

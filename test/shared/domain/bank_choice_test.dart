@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:fake_async/fake_async.dart';
 import 'package:firebase_core/firebase_core.dart' show FirebaseException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -63,16 +62,15 @@ _MockCustomActionRepository _repo() {
 
 Future<ProviderContainer> _bankContainer(
   CustomActionRepository repo,
-  ActionLogNotifier log, {
-  bool offline = false,
-}) => pumpedContainer(
+  ActionLogNotifier log,
+) => pumpedContainer(
   [
     userIdProvider.overrideWith((_) => 'u'),
     customActionRepositoryProvider.overrideWithValue(repo),
     actionLogProvider.overrideWith(() => log),
   ],
   warm: userIdProvider,
-  outbox: outboxOverrides(offline: offline),
+  outbox: outboxOverrides(),
 );
 
 Future<AsyncValue<void>?> _bank(ProviderContainer container) => container
@@ -98,28 +96,10 @@ void main() {
     );
   });
 
-  test('a template write that never answers logs it offline', () async {
+  test('online, the template travels with the log, unwritten', () async {
     final repo = _repo();
-    when(
-      () => repo.create(any(), any()),
-    ).thenAnswer((_) => Completer<CustomAction>().future);
     final log = _FailingActionLog(Exception('rejected'));
     final container = await _bankContainer(repo, log);
-    container.listen(transportChoiceLoggerProvider, (_, _) {});
-
-    fakeAsync((async) {
-      unawaited(_bank(container));
-      async.elapse(const Duration(seconds: 6));
-
-      expect(log.calls.single.id, _template.id);
-      expect(log.customActions.single?.id, _template.id);
-    });
-  });
-
-  test('offline, the template travels with the log, unwritten', () async {
-    final repo = _repo();
-    final log = _FailingActionLog(Exception('rejected'));
-    final container = await _bankContainer(repo, log, offline: true);
 
     await _bank(container);
 
@@ -152,12 +132,8 @@ void main() {
   });
 
   test('a name above the rules cap is shortened, not denied', () async {
-    final repo = _repo();
-    when(() => repo.create(any(), any())).thenAnswer((_) async => _template);
-    final container = await _bankContainer(
-      repo,
-      _FailingActionLog(Exception('rejected')),
-    );
+    final log = _FailingActionLog(Exception('rejected'));
+    final container = await _bankContainer(_repo(), log);
     container.listen(transportChoiceLoggerProvider, (_, _) {});
 
     await container
@@ -169,32 +145,11 @@ void main() {
           baselineIds: const ['plane'],
         );
 
-    final saved =
-        verify(() => repo.create(any(), captureAny())).captured.single
-            as CustomAction;
-    expect(saved.name, '${'a' * 498}\u2026');
-  });
-
-  test('leaving during the template write still logs the action', () async {
-    final repo = _repo();
-    final create = Completer<CustomAction>();
-    when(() => repo.create(any(), any())).thenAnswer((_) => create.future);
-    final log = _FailingActionLog(Exception('rejected'));
-    final container = await _bankContainer(repo, log);
-    final screen = container.listen(transportChoiceLoggerProvider, (_, _) {});
-
-    final pending = _bank(container);
-    screen.close();
-    await container.pump();
-    create.complete(_template);
-    await pending;
-
-    expect(log.calls, hasLength(1));
+    expect(log.customActions.single!.name, '${'a' * 498}\u2026');
   });
 
   test('an offline log failure surfaces as an offline error', () async {
     final repo = _repo();
-    when(() => repo.create(any(), any())).thenAnswer((_) async => _template);
     final container = await _bankContainer(
       repo,
       _FailingActionLog(TimeoutException('offline')),
@@ -207,7 +162,6 @@ void main() {
 
   test('a rules rejection surfaces as permission-denied', () async {
     final repo = _repo();
-    when(() => repo.create(any(), any())).thenAnswer((_) async => _template);
     final container = await _bankContainer(
       repo,
       _FailingActionLog(
@@ -229,7 +183,6 @@ void main() {
 
   test('a banked action counts once per kind of choice', () async {
     final repo = _repo();
-    when(() => repo.create(any(), any())).thenAnswer((_) async => _template);
     final log = _FailingActionLog(Exception('rejected'));
     final container = await _bankContainer(repo, log);
 
