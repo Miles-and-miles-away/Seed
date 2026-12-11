@@ -47,7 +47,7 @@ void showEggResetMessage(
   );
 }
 
-/// Logs [action], with a message while the log waits out the rules' gap.
+/// Logs [action], with a message while it waits for the log before it.
 Future<ActionLogResult?> logActionWithWaitMessage(
   BuildContext context,
   WidgetRef ref,
@@ -60,8 +60,7 @@ Future<ActionLogResult?> logActionWithWaitMessage(
   final messenger = ScaffoldMessenger.of(context);
   final l10n = AppLocalizations.of(context);
   var eggResetCleared = false;
-  if (_waiting[messenger] == null &&
-      (notifier.isBusy || actionLogCooldown() > Duration.zero)) {
+  if (_waiting[messenger] == null && notifier.isBusy) {
     // Unlike the other messages, the egg reset is still news after the wait.
     eggResetCleared = _eggReset[messenger] != null;
     _eggReset[messenger] = null;
@@ -216,7 +215,9 @@ Future<void> _logAndReport(
         ref.read(mascotCelebrationPendingProvider)) {
       return;
     }
-    // The shell shows celebrations on this route, which go would drop.
+    // The shell queues this route's celebrations at a frame's end; go drops them.
+    await WidgetsBinding.instance.endOfFrame;
+    if (!context.mounted) return;
     await celebrationsDone(context);
     if (!context.mounted) return;
     // Pushing a Home-branch page from a root route duplicates the shell.

@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:cloud_firestore/cloud_firestore.dart' show SetOptions;
+import 'package:cloud_firestore/cloud_firestore.dart'
+    show SetOptions, Timestamp;
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -54,6 +56,7 @@ class _FakeSync {
   final payloads = <Map<String, dynamic>>[];
   final responses = <FirebaseFunctionsException?>[];
   Future<void> Function()? during;
+  bool raiseCount = true;
 
   List<String> ids(int call) => [
     for (final log in payloads[call]['logs'] as List)
@@ -65,6 +68,7 @@ class _FakeSync {
     await during?.call();
     final response = responses.isEmpty ? null : responses.removeAt(0);
     if (response != null) throw response;
+    if (!raiseCount) return;
     final logs = payload['logs'] as List;
     await firestore.collection(AppConstants.collectionUsers).doc(_uid).set({
       AppConstants.fieldTotalActionsCount:
@@ -178,7 +182,6 @@ void main() {
     test('offline: queues, scores at once and projects the user', () async {
       offline = true;
       final c = await container();
-      expect(await outbox(c).shouldQueue(), isTrue);
 
       final first = await outbox(c).enqueue(_entry('a'), goalCountBefore: 0);
       final second = await outbox(c).enqueue(_entry('b'), goalCountBefore: 1);
@@ -195,19 +198,6 @@ void main() {
       expect(user.points, 100 + 2 * _walk.points);
       expect(user.totalActionsCount, 2);
       expect(user.currentStreak, 1);
-    });
-
-    test('online with an empty outbox: logs go live', () async {
-      final c = await container();
-      expect(await outbox(c).shouldQueue(), isFalse);
-    });
-
-    test('online with waiting entries: new logs still queue', () async {
-      store.contents = OutboxContents(pending: [_entry('a')]);
-      offline = true;
-      final c = await container();
-      offline = false;
-      expect(await outbox(c).shouldQueue(), isTrue);
     });
 
     test('a failed save leaves no entry behind', () async {
@@ -303,7 +293,7 @@ void main() {
       offline = true;
       final c = await container();
 
-      await expectLater(outbox(c).shouldQueue(), completion(isTrue));
+      await outbox(c).drain();
 
       expect(pendingIds(c), ['a']);
       expect(flaky.saved, isEmpty);
@@ -313,7 +303,6 @@ void main() {
       store = _FlakyStore()..failedLoads = 1000;
       final c = await container();
 
-      expect(await outbox(c).shouldQueue(), isFalse);
       await expectLater(
         outbox(c).enqueue(_entry('a'), goalCountBefore: 0),
         throwsStateError,
@@ -417,7 +406,11 @@ void main() {
         }),
       );
       await outbox(c).drain();
+      expect(pendingIds(c), ['b']);
 
+      // The rest waits out the sync gap of the call that wrote 'a'.
+      now = now.add(const Duration(seconds: 11));
+      await outbox(c).drain();
       expect(sync.payloads, hasLength(2));
       expect(sync.ids(1), ['b']);
       expect(pendingIds(c), isEmpty);
@@ -469,7 +462,6 @@ void main() {
       expect(sync.payloads, hasLength(1));
       expect(pendingIds(c), ['a']);
       expect(c.read(actionOutboxProvider).failed, isTrue);
-      expect(await outbox(c).shouldQueue(), isTrue);
 
       await outbox(c).drain();
       expect(sync.payloads, hasLength(1));
@@ -509,7 +501,6 @@ void main() {
       await outbox(c).drain();
       expect(c.read(actionOutboxProvider).failed, isTrue);
 
-      expect(await outbox(c).shouldQueue(), isTrue);
       await outbox(c).enqueue(_entry('b'), goalCountBefore: 1);
       await outbox(c).drain();
 
@@ -575,10 +566,247 @@ void main() {
       await outbox(c).drain();
 
       expect(c.read(actionOutboxProvider).failed, isFalse);
-      expect(await outbox(c).shouldQueue(), isTrue);
+      expect(pendingIds(c), ['a']);
+      now = now.add(const Duration(seconds: 11));
       await outbox(c).drain();
       expect(pendingIds(c), isEmpty);
     });
+
+    test('a log made online stays out of sight while it waits', () async {
+      final c = await container();
+      sync.during = () async {
+        sync.during = null;
+        expect(c.read(actionOutboxProvider).showsWaiting, isFalse);
+      };
+
+      final logged = await outbox(
+        c,
+      ).enqueue(_entry('a'), goalCountBefore: 0, offline: false);
+      await pumpEventQueue();
+
+      expect(logged.queuedOffline, isFalse);
+      expect(sync.payloads, hasLength(1));
+    });
+
+    test('two quick logs: the second waits out the sync gap', () {
+      fakeAsync((async) {
+        final start = DateTime.now();
+        now = start;
+        late final ProviderContainer c;
+        unawaited(container().then((value) => c = value));
+        async.flushMicrotasks();
+        // The clock follows the fake timers.
+        Future<void> log(String id, int before) async {
+          now = start.add(async.elapsed);
+          await outbox(
+            c,
+          ).enqueue(_entry(id), goalCountBefore: before, offline: false);
+        }
+
+        unawaited(log('a', 0));
+        async.elapse(const Duration(seconds: 1));
+        unawaited(log('b', 1));
+        async.elapse(const Duration(seconds: 1));
+
+        expect(sync.payloads, hasLength(1));
+        expect(pendingIds(c), ['b']);
+        expect(c.read(actionOutboxProvider).showsWaiting, isFalse);
+
+        now = start.add(const Duration(seconds: 12));
+        async.elapse(const Duration(seconds: 10));
+
+        expect(
+          [sync.ids(0), sync.ids(1)],
+          [
+            ['a'],
+            ['b'],
+          ],
+        );
+        expect(sync.payloads, hasLength(2));
+        expect(pendingIds(c), isEmpty);
+        expect(c.read(currentUserProvider).value!.totalActionsCount, 2);
+        c.dispose();
+      });
+    });
+
+    test('a late user snapshot keeps the log projected until it counts', () {
+      fakeAsync((async) {
+        late final ProviderContainer c;
+        unawaited(container().then((value) => c = value));
+        async.flushMicrotasks();
+        sync.raiseCount = false;
+        unawaited(
+          outbox(c).enqueue(_entry('a'), goalCountBefore: 0, offline: false),
+        );
+        async.elapse(const Duration(seconds: 6));
+
+        expect(pendingIds(c), ['a']);
+        expect(c.read(currentUserProvider).value!.totalActionsCount, 1);
+
+        final user = firestore
+            .collection(AppConstants.collectionUsers)
+            .doc(_uid);
+        unawaited(
+          user.collection(AppConstants.collectionActionLog).doc('a').set({}),
+        );
+        unawaited(user.update({AppConstants.fieldTotalActionsCount: 1}));
+        async.elapse(Duration.zero);
+
+        expect(pendingIds(c), isEmpty);
+        expect(sync.payloads, hasLength(1));
+        expect(c.read(currentUserProvider).value!.totalActionsCount, 1);
+        c.dispose();
+      });
+    });
+
+    test('a stalled user snapshot settles on the log docs alone', () {
+      fakeAsync((async) {
+        final start = DateTime.now();
+        late final ProviderContainer c;
+        unawaited(container().then((value) => c = value));
+        async.flushMicrotasks();
+        void elapse(int seconds) {
+          for (var s = 0; s < seconds; s++) {
+            now = start.add(async.elapsed + const Duration(seconds: 1));
+            async.elapse(const Duration(seconds: 1));
+          }
+        }
+
+        now = start;
+        sync.raiseCount = false;
+        unawaited(
+          outbox(c).enqueue(_entry('a'), goalCountBefore: 0, offline: false),
+        );
+        unawaited(
+          firestore
+              .collection(AppConstants.collectionUsers)
+              .doc(_uid)
+              .collection(AppConstants.collectionActionLog)
+              .doc('a')
+              .set({}),
+        );
+        elapse(31);
+        expect(pendingIds(c), ['a']);
+        expect(c.read(currentUserProvider).value!.totalActionsCount, 1);
+
+        elapse(30);
+        expect(pendingIds(c), isEmpty);
+        expect(sync.payloads, hasLength(1));
+        c.dispose();
+      });
+    });
+
+    test('a throttled outbox retries no faster than every 30 s', () {
+      fakeAsync((async) {
+        final start = DateTime.now();
+        now = start;
+        late final ProviderContainer c;
+        unawaited(container().then((value) => c = value));
+        async.flushMicrotasks();
+        for (var i = 0; i < 100; i++) {
+          sync.responses.add(_error('resource-exhausted', {}));
+        }
+        unawaited(
+          outbox(c).enqueue(_entry('a'), goalCountBefore: 0, offline: false),
+        );
+        for (var s = 1; s <= 120; s++) {
+          now = start.add(Duration(seconds: s));
+          async.elapse(const Duration(seconds: 1));
+        }
+        expect(pendingIds(c), ['a']);
+        expect(c.read(actionOutboxProvider).showsWaiting, isTrue);
+        expect(sync.payloads.length, lessThanOrEqualTo(5));
+        c.dispose();
+      });
+    });
+
+    test('flush waits out the sync gap', () {
+      fakeAsync((async) {
+        final start = DateTime.now();
+        now = start;
+        late final ProviderContainer c;
+        unawaited(container().then((value) => c = value));
+        async.flushMicrotasks();
+        unawaited(outbox(c).enqueue(_entry('a'), goalCountBefore: 0));
+        async.elapse(const Duration(seconds: 1));
+        unawaited(outbox(c).enqueue(_entry('b'), goalCountBefore: 1));
+        async.elapse(const Duration(seconds: 1));
+        expect(pendingIds(c), ['b']);
+
+        var flushed = false;
+        unawaited(outbox(c).flush().then((_) => flushed = true));
+        now = start.add(const Duration(seconds: 12));
+        async.elapse(const Duration(seconds: 10));
+
+        expect(flushed, isTrue);
+        expect(pendingIds(c), isEmpty);
+        c.dispose();
+      });
+    });
+
+    test('an online log shows after a second throttle in a row', () async {
+      final c = await container();
+      sync.responses
+        ..add(_error('resource-exhausted', {}))
+        ..add(_error('resource-exhausted', {}));
+      await outbox(c).enqueue(_entry('a'), goalCountBefore: 0, offline: false);
+      await pumpEventQueue();
+
+      expect(sync.payloads, hasLength(1));
+      expect(c.read(actionOutboxProvider).showsWaiting, isFalse);
+      await outbox(c).drain();
+      expect(sync.payloads, hasLength(1));
+
+      now = now.add(const Duration(seconds: 11));
+      await outbox(c).drain();
+      expect(sync.payloads, hasLength(2));
+      expect(pendingIds(c), ['a']);
+      expect(c.read(actionOutboxProvider).failed, isFalse);
+      expect(c.read(actionOutboxProvider).showsWaiting, isTrue);
+    });
+
+    test('an online log behind a failed sync says it waits', () async {
+      final c = await container();
+      sync.responses.add(_error('internal', {}));
+      await outbox(c).enqueue(_entry('a'), goalCountBefore: 0, offline: false);
+      await pumpEventQueue();
+      expect(c.read(actionOutboxProvider).failed, isTrue);
+
+      sync.responses.add(_error('internal', {}));
+      final logged = await outbox(
+        c,
+      ).enqueue(_entry('b'), goalCountBefore: 1, offline: false);
+      await pumpEventQueue();
+
+      expect(logged.queuedOffline, isTrue);
+      expect(sync.ids(1), ['a', 'b']);
+      expect(pendingIds(c), ['a', 'b']);
+      expect(c.read(currentUserProvider).value!.totalActionsCount, 2);
+    });
+
+    test('a log made online shows once the device is offline', () async {
+      final c = await container();
+      offline = true;
+      await outbox(c).enqueue(_entry('a'), goalCountBefore: 0, offline: false);
+      await pumpEventQueue();
+
+      expect(pendingIds(c), ['a']);
+      expect(c.read(actionOutboxProvider).showsWaiting, isTrue);
+    });
+
+    for (final code in ['unavailable', 'internal']) {
+      test('a log made online shows after a $code error', () async {
+        final c = await container();
+        sync.responses.add(_error(code, {}));
+        await outbox(
+          c,
+        ).enqueue(_entry('a'), goalCountBefore: 0, offline: false);
+        await pumpEventQueue();
+
+        expect(pendingIds(c), ['a']);
+        expect(c.read(actionOutboxProvider).showsWaiting, isTrue);
+      });
+    }
 
     test('an entry added during a call goes in the next call', () async {
       offline = true;
@@ -590,6 +818,8 @@ void main() {
         await outbox(c).enqueue(_entry('b'), goalCountBefore: 1);
       };
       await outbox(c).drain();
+      expect(sync.payloads, hasLength(1));
+      now = now.add(const Duration(seconds: 11));
       await outbox(c).drain();
 
       expect(sync.ids(0), ['a']);
@@ -612,14 +842,28 @@ void main() {
       );
       final batch = [_entry('a', custom: custom)];
       final repo = c.read(actionLogRepositoryProvider).requireValue;
+      final created = Timestamp.fromMillisecondsSinceEpoch(1000);
+      final user = {
+        AppConstants.fieldPoints: 7,
+        AppConstants.fieldTotalActionsCount: 4,
+        AppConstants.fieldActiveMascotId: 'm1',
+        AppConstants.fieldMascots: [
+          {AppConstants.fieldId: 'm1', 'speciesId': 's', 'createdAt': created},
+        ],
+      };
       final fold = repo.scorer.fold(
         userId: _uid,
-        user: const {},
+        user: user,
         summaries: const {},
         inputs: [for (final e in batch) e.toInput()],
       );
 
-      final payload = buildSyncPayload(baseCount: 4, batch: batch, fold: fold);
+      final payload = buildSyncPayload(
+        baseCount: 4,
+        user: user,
+        batch: batch,
+        fold: fold,
+      );
 
       expect(payload['baseCount'], 4);
       final log = (payload['logs'] as List).single as Map<String, dynamic>;
@@ -627,9 +871,20 @@ void main() {
       expect(log['day'], isA<String>());
       expect(log['loggedAt'], {'__ts': batch.single.loggedAtMs});
       expect(payload['customActions'], [custom.toJson()]);
-      final user = payload['user'] as Map<String, dynamic>;
-      expect(user, isNot(contains(AppConstants.fieldLastActionDate)));
-      expect(user[AppConstants.fieldTotalActionsCount], isNotNull);
+      final sent = payload['user'] as Map<String, dynamic>;
+      expect(sent, isNot(contains(AppConstants.fieldLastActionDate)));
+      expect(sent[AppConstants.fieldTotalActionsCount], 5);
+      final base = payload['base'] as Map<String, dynamic>;
+      expect(base.keys, unorderedEquals(sent.keys));
+      expect(base[AppConstants.fieldPoints], 7);
+      expect(base[AppConstants.fieldTotalActionsCount], 4);
+      expect(base[AppConstants.fieldMascots], [
+        {
+          AppConstants.fieldId: 'm1',
+          'speciesId': 's',
+          'createdAt': {'__ts': 1000},
+        },
+      ]);
     });
   });
 }

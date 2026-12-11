@@ -239,6 +239,12 @@ class AuthNotifier extends _$AuthNotifier {
       // Expected on iOS when the APNS token isn't set yet (e.g. simulator).
       appLogger.info('FCM cleanup skipped during sign-out: $e');
     }
+    // Waiting logs stay in this user's file until they sign in again.
+    try {
+      await ref.read(actionOutboxProvider.notifier).flush();
+    } on Object catch (e) {
+      appLogger.info('Outbox flush skipped during sign-out: $e');
+    }
     await ref.read(authRepositoryProvider).signOut();
     await ref.read(analyticsServiceProvider).logLogout();
     await ref.read(analyticsServiceProvider).setUserId(null);

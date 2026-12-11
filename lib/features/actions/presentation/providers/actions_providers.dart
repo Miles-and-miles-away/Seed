@@ -25,6 +25,7 @@ import 'package:seed_app/features/settings/presentation/providers/settings_provi
 import 'package:seed_app/shared/models/custom_action_model.dart';
 import 'package:seed_app/shared/providers/analytics_providers.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
+import 'package:seed_app/shared/providers/custom_action_providers.dart';
 
 export 'package:seed_app/features/actions/data/repositories/action_log_repository.dart'
     show ActionLogResult;
@@ -146,6 +147,7 @@ class ActionSearchQuery extends _$ActionSearchQuery {
 }
 
 const _shuffleSeedRange = 1 << 32;
+const _templateTimeout = Duration(seconds: 5);
 
 /// One shuffle per Log Action visit, redrawn when Shuffle is picked.
 @riverpod
@@ -420,6 +422,8 @@ class ActionLogNotifier extends _$ActionLogNotifier {
     }
 
     state = const AsyncValue.loading();
+    // Started now so the DNS probe runs during the waits below.
+    final offlineProbe = ref.read(isOfflineProvider)();
 
     // One write at a time, so each can wait out the gap after the last.
     final previous = _lastWrite;
@@ -446,15 +450,32 @@ class ActionLogNotifier extends _$ActionLogNotifier {
         uniqueKey: uniqueKey,
         customAction: customAction,
       );
-      Future<ActionLogResult> queue() => outbox.enqueue(
+      Future<ActionLogResult> queue({required bool offline}) => outbox.enqueue(
         entry,
         goalCountBefore: ref.read(todaySummaryProvider).value?.goalCount ?? 0,
+        offline: offline,
       );
-      if (await outbox.shouldQueue()) return queue();
+      final offline = await offlineProbe;
+      try {
+        return await queue(offline: offline);
+      } on Object catch (e) {
+        // Only an empty outbox may go live, so no log passes older ones.
+        if (offline || ref.read(actionOutboxProvider).pending.isNotEmpty) {
+          rethrow;
+        }
+        appLogger.warning('ActionLog: outbox failed, logging live: $e');
+      }
       // A write inside the rules' gap is rejected, so wait it out instead.
       final cooldown = actionLogCooldown();
       if (cooldown > Duration.zero) await Future<void>.delayed(cooldown);
       try {
+        // The rules check a live custom log against its stored template.
+        if (customAction != null) {
+          await ref
+              .read(customActionRepositoryProvider)
+              .create(user.uid, customAction)
+              .timeout(_templateTimeout);
+        }
         return await actionLogRepo.logAction(
           userId: user.uid,
           action: action,
@@ -467,7 +488,7 @@ class ActionLogNotifier extends _$ActionLogNotifier {
       } on Object catch (e) {
         if (!isOfflineError(e)) rethrow;
         appLogger.warning('ActionLog: offline, saved on this device');
-        return queue();
+        return queue(offline: true);
       }
     });
     written.complete();

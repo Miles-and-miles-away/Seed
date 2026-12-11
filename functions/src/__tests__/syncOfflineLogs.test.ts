@@ -254,6 +254,44 @@ describe('handleSyncOfflineLogs', () => {
     expect(err.details).toEqual({ reason: 'stale-base' });
   });
 
+  describe('with the base the client folded from', () => {
+    const hatchedAt = NOW - DAY;
+    const mascot = (name: string, points: number) => ({
+      id: 'm1', name, points, hatchedAt: ts(hatchedAt),
+    });
+    const stored = (name: string) => ({
+      id: 'm1', name, points: 50,
+      // Stored times keep microseconds; the client sends milliseconds.
+      hatchedAt: new Timestamp(hatchedAt / 1000, 123456),
+    });
+    const synced = (db: FakeDb) => call(db, payload(
+      [log('l1', 1)],
+      { mascots: [mascot('Pip', 60)] },
+      { base: { mascots: [mascot('Pip', 50)], points: 100 } },
+    ));
+
+    it('writes when the user is unchanged', async () => {
+      const db = seeded();
+      db.docs.set(`users/${UID}`, {
+        ...db.docs.get(`users/${UID}`), mascots: [stored('Pip')],
+      });
+      await expect(synced(db)).resolves.toEqual({ ok: true });
+      expect(db.docs.get(`users/${UID}`)?.mascots).toEqual([
+        expect.objectContaining({ name: 'Pip', points: 60 }),
+      ]);
+    });
+
+    it('keeps a rename made after the client read', async () => {
+      const db = seeded();
+      db.docs.set(`users/${UID}`, {
+        ...db.docs.get(`users/${UID}`), mascots: [stored('Sprig')],
+      });
+      const err = await rejection(synced(db));
+      expect(err.details).toEqual({ reason: 'stale-base' });
+      expect(db.docs.get(`users/${UID}`)?.mascots).toEqual([stored('Sprig')]);
+    });
+  });
+
   it('rejects a log 31 days old and collects every failure', async () => {
     const db = seeded();
     const err = await rejection(call(db, payload([
@@ -339,6 +377,18 @@ describe('handleSyncOfflineLogs', () => {
     const err = await rejection(call(db, data));
     expect(err.details).toEqual({ reason: 'existing', ids: ['l1', 'l2'] });
     expect(db.writes).toBe(writes);
+  });
+
+  it('answers ok when the SDK reruns a committed transaction', async () => {
+    const db = seeded();
+    const once = db.runTransaction.bind(db);
+    db.runTransaction = async (fn) => {
+      await once(fn);
+      await once(fn);
+    };
+    const data = payload([log('l1', 2), log('l2', 1)]);
+    await expect(call(db, data)).resolves.toEqual({ ok: true });
+    expect(db.docs.get(`users/${UID}`)?.totalActionsCount).toBe(6);
   });
 
   it('keeps a later lastActionDate', async () => {

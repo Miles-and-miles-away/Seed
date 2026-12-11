@@ -19,6 +19,7 @@ import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/progress/data/repositories/progress_repository.dart'
     show SummaryOverlay;
+import 'package:seed_app/shared/providers/analytics_providers.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
 
 export 'package:seed_app/features/actions/data/services/action_outbox_store.dart';
@@ -26,6 +27,10 @@ export 'package:seed_app/features/actions/data/services/action_outbox_store.dart
 part 'outbox_providers.g.dart';
 
 const _retryInterval = Duration(seconds: 30);
+// The syncOfflineLogs function's MIN_SYNC_GAP_MS.
+const _syncGap = Duration(seconds: 10);
+const _syncGapMargin = Duration(seconds: 1);
+const _flushLimit = Duration(seconds: 15);
 const _landingWait = Duration(seconds: 5);
 const _maxStaleRetries = 3;
 const _maxRetryDelay = Duration(hours: 1);
@@ -70,6 +75,7 @@ class OutboxState {
     this.landed = false,
     this.syncing = false,
     this.failed = false,
+    this.loggedOnline = const {},
   });
 
   final OutboxContents contents;
@@ -79,6 +85,14 @@ class OutboxState {
   /// The last sync failed for a reason a retry may not fix; the banner
   /// says so until a sync succeeds.
   final bool failed;
+
+  /// Waiting entries logged with a connection that no sync problem has
+  /// met yet; they do not show as waiting.
+  final Set<String> loggedOnline;
+
+  /// Whether the user should see that actions wait on this device.
+  bool get showsWaiting =>
+      failed || pending.any((e) => !loggedOnline.contains(e.logId));
 
   /// The batch the function is writing or whose outcome was lost, and
   /// the server action count that shows it has landed.
@@ -110,11 +124,13 @@ class OutboxState {
     bool? landed,
     bool? syncing,
     bool? failed,
+    Set<String>? loggedOnline,
   }) => OutboxState(
     contents: contents ?? this.contents,
     landed: landed ?? this.landed,
     syncing: syncing ?? this.syncing,
     failed: failed ?? this.failed,
+    loggedOnline: loggedOnline ?? this.loggedOnline,
   );
 }
 
@@ -127,9 +143,14 @@ class ActionOutbox extends _$ActionOutbox {
   Future<void> _loaded = Future.value();
   Future<void>? _draining;
   Timer? _timer;
+  Timer? _gapTimer;
+  Completer<void>? _gapRetry;
+  DateTime? _lastSyncAt;
   int _serverCount = 0;
   Completer<void>? _landing;
   int _failures = 0;
+  int _throttled = 0;
+  DateTime? _settleSince;
   DateTime? _retryAfter;
   bool _loadFailed = false;
 
@@ -138,11 +159,17 @@ class ActionOutbox extends _$ActionOutbox {
     final userId = _userId = ref.watch(userIdProvider);
     _draining = null;
     _failures = 0;
+    _throttled = 0;
+    _settleSince = null;
     _retryAfter = null;
+    _lastSyncAt = null;
     _loadFailed = false;
     ref.onDispose(() {
       _timer?.cancel();
       _timer = null;
+      _gapTimer?.cancel();
+      _gapTimer = null;
+      _gapRetry = null;
     });
     if (userId == null) {
       _store = null;
@@ -190,8 +217,9 @@ class ActionOutbox extends _$ActionOutbox {
   }
 
   void _set(OutboxState next) {
-    state = next.pending.isEmpty && next.failed
-        ? next.copyWith(failed: false)
+    state =
+        next.pending.isEmpty && (next.failed || next.loggedOnline.isNotEmpty)
+        ? next.copyWith(failed: false, loggedOnline: const {})
         : next;
     if (next.pending.isEmpty) {
       _timer?.cancel();
@@ -212,27 +240,18 @@ class ActionOutbox extends _$ActionOutbox {
     if (!state.landed) _set(state.copyWith(landed: true));
     _landing?.complete();
     _landing = null;
-  }
-
-  /// Whether a new log must wait here: earlier logs still wait, or there
-  /// is no connection. A log never goes live ahead of older ones.
-  /// With an unreadable outbox file, only the connection decides.
-  Future<bool> shouldQueue() async {
-    final isOffline = ref.read(isOfflineProvider);
-    try {
-      await _ready();
-    } on Object {
-      return isOffline();
-    }
-    if (!ref.mounted) return isOffline();
-    return state.pending.isNotEmpty || await isOffline();
+    // Settles a batch that landed after its wait timed out.
+    unawaited(drain());
   }
 
   /// Appends [entry] and returns what the log does to the projected
   /// user, with [goalCountBefore] logs already on today's goal.
+  /// An entry logged with a connection is not [offline] and stays out of
+  /// sight until a sync problem meets it.
   Future<ActionLogResult> enqueue(
     OutboxEntry entry, {
     required int goalCountBefore,
+    bool offline = true,
   }) async {
     await _ready();
     final userId = _userId;
@@ -240,10 +259,17 @@ class ActionOutbox extends _$ActionOutbox {
     if (userId == null || store == null) {
       throw StateError('Outbox used while signed out');
     }
+    // Behind a failed sync the entry waits as if offline.
+    final queued = offline || state.failed;
     final contents = state.contents.copyWith(
       pending: [...state.pending, entry],
     );
-    _set(state.copyWith(contents: contents));
+    _set(
+      state.copyWith(
+        contents: contents,
+        loggedOnline: queued ? null : {...state.loggedOnline, entry.logId},
+      ),
+    );
     try {
       await store.save(contents);
     } on Object {
@@ -308,7 +334,7 @@ class ActionOutbox extends _$ActionOutbox {
       challengeCompleted: result.challengeCompleted,
       newTotalActionsCount: result.newTotalActionsCount,
       newGoalCount: goalCountBefore + 1,
-      queuedOffline: true,
+      queuedOffline: queued,
     );
   }
 
@@ -316,6 +342,17 @@ class ActionOutbox extends _$ActionOutbox {
   Future<void> acknowledgeRejected() => _save(
     state.contents.copyWith(rejectedSeen: state.contents.rejected.length),
   );
+
+  /// Sends the waiting entries now, or after the server's sync gap, for
+  /// at most [_flushLimit]; [state] then shows what still waits.
+  Future<void> flush() async {
+    Future<void> run() async {
+      await drain(retryNow: true);
+      await _gapRetry?.future;
+    }
+
+    await run().timeout(_flushLimit, onTimeout: () {});
+  }
 
   /// Sends the waiting entries, one batch at a time. One drain runs at
   /// a time; a second call joins it. [retryNow] skips the wait after a
@@ -341,7 +378,10 @@ class ActionOutbox extends _$ActionOutbox {
         when !retryNow && ref.read(clockProvider)().isBefore(at)) {
       return;
     }
-    if (await ref.read(isOfflineProvider)()) return;
+    if (await ref.read(isOfflineProvider)()) {
+      if (ref.mounted && _userId == userId) _showWaiting();
+      return;
+    }
     if (!ref.mounted || _userId != userId) return;
 
     _set(state.copyWith(syncing: true));
@@ -350,6 +390,7 @@ class ActionOutbox extends _$ActionOutbox {
       await _expire();
       var staleRetries = 0;
       while (ref.mounted && _userId == userId && state.pending.isNotEmpty) {
+        if (_waitOutSyncGap()) return;
         final outcome = await _sendBatch(userId);
         if (outcome == _Outcome.stop) return;
         if (outcome == _Outcome.sent) _clearFailure();
@@ -382,10 +423,19 @@ class ActionOutbox extends _$ActionOutbox {
             logs.doc(e.logId).get(const GetOptions(source: Source.server)),
       ]);
       if (!ref.mounted || _userId != userId) return false;
-      await _remove({
+      final found = {
         for (final s in snapshots)
           if (s.exists) s.id,
-      });
+      };
+      // The projection keeps them until the user snapshot counts them,
+      // or one more landing wait passes, in case the snapshot stalls.
+      if (found.isNotEmpty && _serverCount < state.inFlightTarget) {
+        final now = ref.read(clockProvider)();
+        final since = _settleSince ??= now;
+        if (now.difference(since) < _landingWait) return false;
+      }
+      _settleSince = null;
+      await _remove(found);
       return true;
     } on Object catch (e, stackTrace) {
       if (!ref.mounted || _userId != userId) return false;
@@ -416,6 +466,15 @@ class ActionOutbox extends _$ActionOutbox {
   }
 
   Future<void> _reject(Map<String, String> reasons) {
+    final analytics = ref.read(analyticsServiceProvider);
+    for (final reason in reasons.values.toSet()) {
+      unawaited(
+        analytics.logActionsRejected(
+          reason: reason,
+          count: reasons.values.where((r) => r == reason).length,
+        ),
+      );
+    }
     final contents = state.contents;
     return _save(
       contents.copyWith(
@@ -481,13 +540,27 @@ class ActionOutbox extends _$ActionOutbox {
       if (!ref.mounted || _userId != userId) return _Outcome.stop;
       called = true;
       await ref.read(syncOfflineLogsCallProvider)(
-        buildSyncPayload(baseCount: baseCount, batch: batch, fold: fold),
+        buildSyncPayload(
+          baseCount: baseCount,
+          user: user,
+          batch: batch,
+          fold: fold,
+        ),
       );
+      _lastSyncAt = ref.read(clockProvider)();
+      var landed = true;
       if (_serverCount < baseCount + batch.length) {
         final landing = _landing = Completer<void>();
-        await landing.future.timeout(_landingWait, onTimeout: () {});
+        await landing.future.timeout(
+          _landingWait,
+          onTimeout: () => landed = false,
+        );
       }
       if (!ref.mounted || _userId != userId) return _Outcome.stop;
+      if (!landed) {
+        _clearFailure();
+        return _Outcome.stop;
+      }
       await _remove(ids);
       return _Outcome.sent;
     } on FirebaseFunctionsException catch (e, stackTrace) {
@@ -499,10 +572,21 @@ class ActionOutbox extends _$ActionOutbox {
         final Map<Object?, Object?> map => map,
         _ => const <Object?, Object?>{},
       };
+      if (e.code == 'resource-exhausted') {
+        final at = _lastSyncAt = ref.read(clockProvider)();
+        // One quick retry; a second refusal in a row shows the log as
+        // waiting and retries at most once per retry interval.
+        if (++_throttled < 2) {
+          _waitOutSyncGap();
+          return _Outcome.stop;
+        }
+        _retryAfter = at.add(_retryInterval);
+      }
       if (details case {
         'reason': 'existing',
         'ids': final List<Object?> existing,
       }) {
+        _lastSyncAt = ref.read(clockProvider)();
         await _remove({...existing.cast<String>()});
         return _Outcome.sent;
       }
@@ -523,7 +607,26 @@ class ActionOutbox extends _$ActionOutbox {
     }
   }
 
+  /// Whether the last sync was too recent for the server, in which
+  /// case one drain is set for the end of the gap.
+  bool _waitOutSyncGap() {
+    final last = _lastSyncAt;
+    if (last == null) return false;
+    final wait = last.add(_syncGap).difference(ref.read(clockProvider)());
+    if (wait <= Duration.zero) return false;
+    if (_gapTimer == null) {
+      final retry = _gapRetry = Completer<void>();
+      _gapTimer = Timer(wait + _syncGapMargin, () {
+        _gapTimer = null;
+        _gapRetry = null;
+        retry.complete(drain());
+      });
+    }
+    return true;
+  }
+
   _Outcome _fail(Object error, StackTrace stackTrace) {
+    _showWaiting();
     if (isOfflineError(error) ||
         (error is FirebaseFunctionsException &&
             _transientCodes.contains(error.code))) {
@@ -544,8 +647,15 @@ class ActionOutbox extends _$ActionOutbox {
     return _Outcome.stop;
   }
 
+  void _showWaiting() {
+    if (ref.mounted && state.loggedOnline.isNotEmpty) {
+      _set(state.copyWith(loggedOnline: const {}));
+    }
+  }
+
   void _clearFailure() {
     _failures = 0;
+    _throttled = 0;
     _retryAfter = null;
     if (ref.mounted && state.failed) _set(state.copyWith(failed: false));
   }
@@ -554,12 +664,16 @@ class ActionOutbox extends _$ActionOutbox {
 enum _Outcome { sent, staleBase, stop }
 
 /// The syncOfflineLogs request for [batch], scored as [fold] over the
-/// server user with [baseCount] actions.
+/// server [user] with [baseCount] actions; the function refuses it if
+/// [user] changed since.
 Map<String, dynamic> buildSyncPayload({
   required int baseCount,
+  required Map<String, dynamic> user,
   required List<OutboxEntry> batch,
   required ScoredFold fold,
 }) {
+  final updates = Map<String, dynamic>.from(fold.userUpdates)
+    ..remove(AppConstants.fieldLastActionDate);
   final customActions = {
     for (final e in batch)
       if (e.customAction case final custom?) custom.id: custom.toJson(),
@@ -576,10 +690,8 @@ Map<String, dynamic> buildSyncPayload({
     ],
     if (customActions.isNotEmpty)
       'customActions': customActions.values.toList(),
-    'user': _encodeTimestamps(
-      Map<String, dynamic>.from(fold.userUpdates)
-        ..remove(AppConstants.fieldLastActionDate),
-    ),
+    'user': _encodeTimestamps(updates),
+    'base': _encodeTimestamps({for (final key in updates.keys) key: user[key]}),
   };
 }
 

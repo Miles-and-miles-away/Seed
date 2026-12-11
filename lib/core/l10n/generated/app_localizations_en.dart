@@ -3192,15 +3192,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionSavedOffline =>
-      'Saved on this device. It will sync when you are back online.';
+      'Saved on this device. It will sync automatically.';
 
   @override
   String offlineSyncRejected(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count offline actions could not be synced.',
-      one: '1 offline action could not be synced.',
+      other: '$count actions could not be synced.',
+      one: '1 action could not be synced.',
     );
     return '$_temp0';
   }
@@ -3255,9 +3255,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count actions saved on this device. They sync when you are back online.',
-      one: '1 action saved on this device. It syncs when you are back online.',
+      other: '$count actions saved on this device. They sync automatically.',
+      one: '1 action saved on this device. It syncs automatically.',
     );
     return '$_temp0';
   }

@@ -46,6 +46,14 @@ class _FailedOutbox extends ActionOutbox {
   );
 }
 
+class _LoggedOnlineOutbox extends ActionOutbox {
+  @override
+  OutboxState build() => OutboxState(
+    contents: OutboxContents(pending: [_entry('a')]),
+    loggedOnline: const {'a'},
+  );
+}
+
 class _SyncedOnTapOutbox extends _FailedOutbox {
   int drains = 0;
 
@@ -105,10 +113,19 @@ void main() {
     expect(find.byType(Badge), findsOneWidget);
     expect(
       find.byTooltip(
-        '2 actions saved on this device. They sync when you are back online.',
+        '2 actions saved on this device. They sync automatically.',
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('hides while only actions logged online wait', (tester) async {
+    await pumpButton(
+      tester,
+      const OutboxContents(),
+      overrides: [actionOutboxProvider.overrideWith(_LoggedOnlineOutbox.new)],
+    );
+    expect(find.byIcon(Icons.sync), findsNothing);
   });
 
   testWidgets('offers a retry after a failed sync', (tester) async {
@@ -161,9 +178,7 @@ void main() {
       OutboxContents(pending: [_entry('old', daysAgo: 26)]),
     );
     expect(
-      find.byTooltip(
-        '1 action saved on this device. It syncs when you are back online.',
-      ),
+      find.byTooltip('1 action saved on this device. It syncs automatically.'),
       findsOneWidget,
     );
   });
@@ -209,7 +224,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('All actions synced.'), findsNothing);
-    expect(find.text('1 offline action could not be synced.'), findsOneWidget);
+    expect(find.text('1 action could not be synced.'), findsOneWidget);
   });
 
   testWidgets('a tap while offline says the actions still wait', (
@@ -220,9 +235,7 @@ void main() {
     await tester.pump();
 
     expect(
-      find.text(
-        '1 action saved on this device. It syncs when you are back online.',
-      ),
+      find.text('1 action saved on this device. It syncs automatically.'),
       findsOneWidget,
     );
   });
@@ -232,12 +245,12 @@ void main() {
       tester,
       OutboxContents(rejected: [_entry('a').rejectedFor('expired')]),
     );
-    expect(find.text('1 offline action could not be synced.'), findsOneWidget);
+    expect(find.text('1 action could not be synced.'), findsOneWidget);
     expect(store.contents.rejectedSeen, 1);
 
     final seen = store.contents;
     await tester.pumpWidget(const SizedBox());
     await pumpButton(tester, seen);
-    expect(find.text('1 offline action could not be synced.'), findsNothing);
+    expect(find.text('1 action could not be synced.'), findsNothing);
   });
 }

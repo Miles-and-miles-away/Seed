@@ -14,6 +14,7 @@ import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/features/actions/actions.dart';
+import 'package:seed_app/features/actions/presentation/providers/outbox_providers.dart';
 import 'package:seed_app/features/actions/presentation/utils/handle_action_tap.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/challenge/data/challenge_templates_data.dart';
@@ -155,6 +156,15 @@ Future<void> _pumpApp(
       overrides: [
         languageStoreOverride(),
         ...outboxOverrides(),
+        syncOfflineLogsCallProvider.overrideWithValue(
+          (payload) => fs
+              .collection(AppConstants.collectionUsers)
+              .doc(_uid)
+              .set(
+                _decodeTimes(payload['user'])! as Map<String, dynamic>,
+                SetOptions(merge: true),
+              ),
+        ),
         crashlyticsProvider.overrideWithValue(_FakeCrashlytics()),
         firebaseAuthProvider.overrideWithValue(_auth(createMockUser())),
         firestoreProvider.overrideWithValue(fs),
@@ -183,6 +193,17 @@ Future<void> _pumpApp(
   if (app is _RouterApp) expect(find.byType(MainShell), findsOneWidget);
 }
 
+/// The syncOfflineLogs wire format back to Firestore times.
+Object? _decodeTimes(Object? value) => switch (value) {
+  {'__ts': final int ms} => Timestamp.fromMillisecondsSinceEpoch(ms),
+  Map<dynamic, dynamic>() => <String, dynamic>{
+    for (final MapEntry(:key, value: v) in value.entries)
+      '$key': _decodeTimes(v),
+  },
+  List<dynamic>() => [for (final v in value) _decodeTimes(v)],
+  _ => value,
+};
+
 /// Pumps fixed steps; the celebrations animate forever, so no settle.
 Future<void> _settle(WidgetTester tester, [int steps = 10]) async {
   for (var i = 0; i < steps; i++) {
@@ -195,7 +216,7 @@ ProviderContainer _container(WidgetTester tester) => ProviderScope.containerOf(
   listen: false,
 );
 
-/// Logs [_walk] through the real repository against the fake store.
+/// Logs [_walk] through the real outbox against the fake store.
 Future<void> _log(WidgetTester tester) async {
   // The notifier's futures live in the fake zone, so runAsync never resumes.
   var done = false;
