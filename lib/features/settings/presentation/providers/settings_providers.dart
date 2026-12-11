@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:seed_app/core/constants/app_constants.dart';
+import 'package:seed_app/core/utils/app_logger.dart';
 import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/settings/data/models/action_reminder_model.dart';
@@ -231,6 +232,23 @@ class SettingsNotifier extends _$SettingsNotifier {
       }),
     );
     return true;
+  }
+
+  /// Asks the OS for permission while the daily reminder is on, and
+  /// turns the reminder off when the OS refuses.
+  Future<void> confirmDailyReminder() async {
+    if (!ref.read(notificationsEnabledProvider)) return;
+    try {
+      if (await _permitted() || !ref.mounted) return;
+    } on Object catch (e, stack) {
+      appLogger.error(
+        'Reminder permission failed',
+        error: e,
+        stackTrace: stack,
+      );
+      return;
+    }
+    await toggleNotifications(enabled: false);
   }
 
   /// Toggles action reminders, like [toggleNotifications].

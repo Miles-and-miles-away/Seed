@@ -30,14 +30,14 @@ const db = getFirestore();
 // ===========================================================
 // Points formula
 //
-// CO2 actions:
-//   points = max(1, round(
-//     co2Grams^0.4 * effortMult * rarityMult * impactMult
+// Zero-CO2 actions (advocacy, community):
+//   zeroPoints = max(1, round(
+//     effort * 3 * rarityMult * impactMult
 //   ))
 //
-// Zero-CO2 actions (advocacy, community):
-//   points = max(1, round(
-//     effort * 3 * rarityMult * impactMult
+// CO2 actions never earn less than zeroPoints:
+//   points = max(zeroPoints, round(
+//     co2Grams^0.4 * effortMult * rarityMult * impactMult
 //   ))
 //
 // Effort (1-5): How hard/inconvenient is the action?
@@ -72,16 +72,17 @@ function computePoints(action) {
   const impactMult =
     IMPACT_BASE + (action.impact * IMPACT_SCALE);
 
+  const zeroCo2Points = Math.max(1, Math.round(
+    action.effort * ZERO_CO2_EFFORT_SCALE
+      * rarityMult * impactMult,
+  ));
   if (action.co2Grams > 0) {
-    return Math.max(1, Math.round(
+    return Math.max(zeroCo2Points, Math.round(
       Math.pow(action.co2Grams, CO2_EXPONENT)
         * effortMult * rarityMult * impactMult,
     ));
   }
-  return Math.max(1, Math.round(
-    action.effort * ZERO_CO2_EFFORT_SCALE
-      * rarityMult * impactMult,
-  ));
+  return zeroCo2Points;
 }
 
 // ===========================================================

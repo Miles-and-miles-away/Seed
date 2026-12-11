@@ -9,6 +9,9 @@ import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/challenge/challenge.dart';
+import 'package:seed_app/features/eco_fact/data/eco_facts_data.dart';
+import 'package:seed_app/features/eco_fact/data/models/eco_fact_model.dart';
+import 'package:seed_app/features/eco_fact/presentation/providers/eco_fact_providers.dart';
 import 'package:seed_app/features/settings/data/models/action_reminder_model.dart';
 import 'package:seed_app/features/settings/data/models/user_settings_model.dart';
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
@@ -178,6 +181,7 @@ void main() {
       bool doneToday = false,
       List<ActionLogModel> todayLogs = const [],
       List<ActionModel> library = const [_bag],
+      List<EcoFact> facts = const [],
       Object? loading,
       Object? failing,
     }) async {
@@ -206,6 +210,7 @@ void main() {
                 ),
                 isTodayChallengeCompletedProvider.overrideWithValue(doneToday),
                 clockProvider.overrideWithValue(() => now),
+                ecoFactsProvider.overrideWith((_) => facts),
                 notificationServiceProvider.overrideWithValue(notifications),
                 actionLibraryProvider.overrideWith(
                   (_) => loading == actionLibraryProvider
@@ -235,9 +240,29 @@ void main() {
       if (loading != todayActionsProvider) {
         await c.read(todayActionsProvider.future);
       }
+      await c.read(ecoFactsProvider.future);
       await c.read(reminderSchedulerProvider.future);
       return notifications;
     }
+
+    test('a day with a teaser shows it as the reminder body', () async {
+      final notifications = await run(
+        settings: const UserSettingsModel(),
+        facts: [
+          EcoFact(
+            dayOfYear: dayOfYear(DateTime(2026, 11, 8)),
+            category: 'energy',
+            factEn: 'Body.',
+            sourceEn: 'Source',
+            teaserEn: 'Which country did it?',
+          ),
+        ],
+      );
+
+      final bodies = {for (final r in notifications.calls.last) r.time: r.body};
+      expect(bodies[DateTime(2026, 11, 8, 18)], 'Which country did it?');
+      expect(bodies[DateTime(2026, 11, 7, 18)], isNot(contains('?')));
+    });
 
     test('waits for everything it reads to load', () async {
       for (final provider in [
@@ -250,7 +275,6 @@ void main() {
         final notifications = await run(
           loading: provider,
           settings: const UserSettingsModel(
-            notificationsEnabled: true,
             actionRemindersEnabled: true,
             actionReminders: {'bag': _daily},
           ),
@@ -275,9 +299,7 @@ void main() {
     }
 
     test('reschedules on resume, as the time zone may have changed', () async {
-      final notifications = await run(
-        settings: const UserSettingsModel(notificationsEnabled: true),
-      );
+      final notifications = await run(settings: const UserSettingsModel());
       now = DateTime(2026, 11, 7, 20);
 
       final binding = TestWidgetsFlutterBinding.instance;
@@ -300,7 +322,7 @@ void main() {
     test('skips today once the challenge is done', () async {
       final notifications = await run(
         doneToday: true,
-        settings: const UserSettingsModel(notificationsEnabled: true),
+        settings: const UserSettingsModel(),
       );
 
       expect(notifications.calls.single.first.time, DateTime(2026, 11, 8, 18));
@@ -308,10 +330,7 @@ void main() {
 
     test('schedules localized reminders when enabled', () async {
       final notifications = await run(
-        settings: const UserSettingsModel(
-          notificationsEnabled: true,
-          language: 'en',
-        ),
+        settings: const UserSettingsModel(language: 'en'),
       );
 
       final reminders = notifications.calls.single;
@@ -338,7 +357,9 @@ void main() {
     });
 
     test('clears reminders when disabled', () async {
-      final notifications = await run(settings: const UserSettingsModel());
+      final notifications = await run(
+        settings: const UserSettingsModel(notificationsEnabled: false),
+      );
 
       expect(notifications.calls.single, isEmpty);
     });
@@ -346,6 +367,7 @@ void main() {
     test('adds action reminders that open the log dialog', () async {
       final notifications = await run(
         settings: const UserSettingsModel(
+          notificationsEnabled: false,
           actionRemindersEnabled: true,
           actionReminders: {'bag': _daily},
           language: 'en',
@@ -367,6 +389,7 @@ void main() {
     test('skips today for an action already logged', () async {
       final notifications = await run(
         settings: const UserSettingsModel(
+          notificationsEnabled: false,
           actionRemindersEnabled: true,
           actionReminders: {'bag': _daily},
         ),
@@ -387,10 +410,14 @@ void main() {
 
     test('ignores action reminders while switched off or orphaned', () async {
       final off = await run(
-        settings: const UserSettingsModel(actionReminders: {'bag': _daily}),
+        settings: const UserSettingsModel(
+          notificationsEnabled: false,
+          actionReminders: {'bag': _daily},
+        ),
       );
       final orphaned = await run(
         settings: const UserSettingsModel(
+          notificationsEnabled: false,
           actionRemindersEnabled: true,
           actionReminders: {'gone': _daily},
         ),
@@ -403,7 +430,6 @@ void main() {
     test('keeps the challenge reminders and caps the total', () async {
       final notifications = await run(
         settings: const UserSettingsModel(
-          notificationsEnabled: true,
           actionRemindersEnabled: true,
           actionReminders: {'bag': _daily},
         ),
@@ -415,7 +441,6 @@ void main() {
       final full = await run(
         library: ten,
         settings: UserSettingsModel(
-          notificationsEnabled: true,
           actionRemindersEnabled: true,
           actionReminders: {
             for (final (i, action) in ten.indexed)

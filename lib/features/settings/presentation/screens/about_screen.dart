@@ -10,6 +10,9 @@ import 'package:seed_app/shared/providers/package_info_provider.dart';
 import '../widgets/settings_section.dart';
 import '../widgets/settings_tile.dart';
 
+// The site reads a language code in the fragment as the page language.
+const _factSourcesUrl = 'https://seedahabit.com/sources#';
+
 const _sdgIconGuidelines = {
   'en':
       'https://www.un.org/sustainabledevelopment/news/communications-material/',
@@ -73,6 +76,16 @@ class AboutScreen extends ConsumerWidget {
                   leading: const Icon(Icons.source_outlined),
                   title: l10n.aboutSettingsLicenses,
                   onTap: () => _showLicenses(context),
+                ),
+                SettingsTile(
+                  leading: const Icon(Icons.fact_check_outlined),
+                  title: '${l10n.aboutFactSources} $externalLinkChar',
+                  showChevron: false,
+                  onTap: () => openExternalUrl(
+                    context,
+                    _factSourcesUrl +
+                        Localizations.localeOf(context).languageCode,
+                  ),
                 ),
                 SettingsTile(
                   leading: const Icon(Icons.public),

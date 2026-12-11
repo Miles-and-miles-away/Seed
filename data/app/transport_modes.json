@@ -4,7 +4,7 @@
     "scope": "Fuel and energy emissions on a lifecycle basis: direct combustion (CO2, CH4, N2O) plus the well-to-tank term (extracting, refining and transporting the fuel) for engine modes. Electric cars, e-bikes, e-scooters, international rail, metro and tram use the house lifecycle grid factor for their electricity. National rail uses it for its electric share, and DESNZ 2026 gas oil with its well-to-tank term for its diesel share (ORR 2024-25 energy totals). Human-powered modes (walking, cycling) count as zero by convention: metabolic food energy is excluded for all of them. The often-quoted metabolic figures (walking ~56 g/km, cycling 16-50 g/km) are documented in the methodology sheet with OWID's caveat that those calories may not be additional to a normal diet. Vehicle manufacturing and infrastructure construction are excluded everywhere. Airline and private-jet factors include the radiative-forcing uplift (DESNZ methodology, 1.7x central estimate) on the direct part only; helicopter is combustion-only (low-altitude flight), per entry. Private jet, helicopter and Shinkansen are derived from sources with no well-to-tank term, so they stay direct-only. Primary vintage: UK DESNZ 2026 unless a mode notes otherwise.",
     "primary_source": "UK DESNZ/DEFRA 2026 GHG Conversion Factors",
     "grid_factor_g_per_kwh": 458,
-    "citation_note": "Table-row citations (DESNZ 2026 flat file, EV Database) are transcribed as pipe-delimited row cells with ASCII substitutions ('>' for '›', '-' for em dash); they are row transcriptions, not page sentences."
+    "citation_note": "Table-row citations (DESNZ 2026 flat file) are transcribed as pipe-delimited row cells with ASCII substitutions ('>' for '›', '-' for em dash); they are row transcriptions, not page sentences."
   },
   "modes": [
     {
@@ -277,19 +277,25 @@
       "name_en": "Electric car",
       "name_ja": "電気自動車",
       "name_es": "Coche eléctrico",
-      "g_co2e_per_km": 86,
+      "g_co2e_per_km": 93,
       "per_vehicle": true,
       "max_occupants": 4,
-      "calculation_notes": "Derived: real-world EV consumption 0.188 kWh/km x house global grid factor 458 g CO2e/kWh = 86.1, rounded to 86. Deliberately deviates from DEFRA's UK-grid BEV figure (40.47 g/km, 2025; ~30 g/km in the 2026 release) because the app's audience is global with Japan as the primary market, and Japan's grid is more carbon-intensive than the UK's. Methodology sheet documents both anchor points. The EV Database cheatsheet is live-updating; the 188 Wh/km average was read 2026-07-19 and can drift between data passes.",
-      "calculation_notes_ja": "算出値です：EVの実走消費量0.188 kWh/km × 本アプリの世界共通の電力係数458 g CO2e/kWh = 86.1で、86に丸めています。DEFRAが英国の電力網で算出したBEVの値（2025年は40.47 g/km、2026年版では約30 g/km）とは意図的に異なります。本アプリの利用者は世界中にいて、主な市場は日本であり、日本の電力網は英国より炭素集約度が高いためです。「算定方法と出典」に両方の基準値を記載しています。EV Databaseの早見表は随時更新されるもので、188 Wh/kmという平均値は2026-07-19に読み取ったものです。データ更新の合間に変動することがあります。",
-      "calculation_notes_es": "Calculado: consumo real de un VE de 0,188 kWh/km × el factor de red medio mundial de la app, 458 g CO2e/kWh = 86,1, redondeado a 86. Se aparta a propósito de la cifra de DEFRA para el VE de batería con la red británica (40,47 g/km, 2025; ~30 g/km en la edición de 2026), porque el público de la app es mundial, con Japón como mercado principal, y la red japonesa es más intensiva en carbono que la británica. «Metodología y fuentes» documenta ambos puntos de referencia. La tabla resumen de EV Database se actualiza continuamente; la media de 188 Wh/km se consultó el 2026-07-19 y puede variar de una revisión de datos a otra.",
-      "calculation_notes_src_sha": "210b995463a71beb9da21e0e479bbe18b21388cdd3f3c7eee002e4f49905be4c",
+      "calculation_notes": "Derived: DESNZ 2026 average battery electric car consumption 0.20358 kWh/km (UK electricity for EVs) x house global grid factor 458 g CO2e/kWh (Ember, 2025 world average) = 93.24, rounded to 93. Deliberately deviates from DEFRA's UK-grid BEV figure (40.47 g/km, 2025; ~30 g/km in the 2026 release) because the app's audience is global with Japan as the primary market, and Japan's grid is more carbon-intensive than the UK's. Methodology sheet documents both anchor points.",
+      "calculation_notes_ja": "算出値です：DESNZ 2026の平均的なバッテリー式電気自動車の消費電力0.20358 kWh/km（英国のEV用電力）× 本アプリの世界共通の電力係数458 g CO2e/kWh（Ember、2025年の世界平均）= 93.24で、93に丸めています。DEFRAが英国の電力網で算出したBEVの値（2025年は40.47 g/km、2026年版では約30 g/km）とは意図的に異なります。本アプリの利用者は世界中にいて、主な市場は日本であり、日本の電力網は英国より炭素集約度が高いためです。「算定方法と出典」に両方の基準値を記載しています。",
+      "calculation_notes_es": "Calculado: consumo medio de un coche eléctrico de batería según DESNZ 2026, 0,20358 kWh/km (electricidad británica para VE) × el factor de red medio mundial de la app, 458 g CO2e/kWh (Ember, media mundial de 2025) = 93,24, redondeado a 93. Se aparta a propósito de la cifra de DEFRA para el VE de batería con la red británica (40,47 g/km, 2025; ~30 g/km en la edición de 2026), porque el público de la app es mundial, con Japón como mercado principal, y la red japonesa es más intensiva en carbono que la británica. «Metodología y fuentes» documenta ambos puntos de referencia.",
+      "calculation_notes_src_sha": "5f05ce7c06c703a8d610aaa699aca0835f8fa7256ac7812cf7f5a70201a279fc",
       "sources": [
         {
-          "name": "EV Database",
-          "url": "https://ev-database.org/cheatsheet/energy-consumption-electric-car",
-          "quote": "Average 188 Wh/km",
-          "accessed": "2026-07-19"
+          "name": "DESNZ 2026 GHG Conversion Factors (flat file)",
+          "url": "https://assets.publishing.service.gov.uk/media/6a6c9748862aaf18d9c62ac9/ghg-conversion-factors-2026-flat-format-revised.xlsx",
+          "quote": "SECR kWh UK electricity for EVs | Cars (by size) | Average car | Battery Electric Vehicle | km | kWh (net) | 0.20358",
+          "accessed": "2026-11-23"
+        },
+        {
+          "name": "Ember, Global Electricity Review 2026 (2025 world average, CO2e)",
+          "url": "https://ember-energy.org/latest-insights/global-electricity-review-2026/electricity-demand-and-supply-trends/",
+          "quote": "from 533 grams of CO2 equivalent per kWh (gCO2e/kWh) in 2015 to 458 gCO2e/kWh in 2025.",
+          "accessed": "2026-11-23"
         }
       ]
     },

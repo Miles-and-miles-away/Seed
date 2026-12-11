@@ -55,7 +55,6 @@ void main() {
       await pumpScreen(
         tester,
         settings: const UserSettingsModel(
-          notificationsEnabled: true,
           actionRemindersEnabled: true,
           actionReminders: {
             'bag': ActionReminder(hour: 18, minute: 0, weekdays: [1, 3]),
@@ -80,7 +79,6 @@ void main() {
     ) async {
       await pumpScreen(
         tester,
-        settings: const UserSettingsModel(notificationsEnabled: true),
         overrides: [
           notificationPermissionStatusProvider.overrideWith((_) async => false),
         ],

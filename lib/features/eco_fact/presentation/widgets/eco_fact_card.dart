@@ -8,11 +8,13 @@ import 'package:seed_app/core/utils/external_link.dart';
 import 'package:seed_app/features/eco_fact/data/models/eco_fact_model.dart';
 import 'package:seed_app/features/sdg/data/sdg_data.dart';
 import 'package:seed_app/features/sdg/presentation/providers/sdg_providers.dart';
+import 'package:seed_app/shared/widgets/info_sheet.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
 
 /// Text width at 320pt in a 16pt-padded host, less card margin and padding.
 const _factMinLineWidth =
     phraseNarrowestScreenWidth - 2 * (spacingLg + cardMargin + spacingXl);
+const _sourceQuoteMaxLines = 3;
 const _lockedMinLineWidth =
     phraseNarrowestScreenWidth - 2 * (spacingLg + cardMargin + spacingXxl);
 
@@ -79,9 +81,18 @@ class EcoFactCard extends ConsumerWidget {
             ),
             const SizedBox(height: spacingSm),
 
-            // Fact text
+            if (fact.headline(locale).isNotEmpty) ...[
+              PhraseText(
+                fact.headline(locale),
+                minLineWidth: _factMinLineWidth,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: spacingSm),
+            ],
             PhraseText(
-              fact.fact(locale),
+              fact.body(locale),
               minLineWidth: _factMinLineWidth,
               style: theme.textTheme.bodyLarge,
             ),
@@ -92,6 +103,26 @@ class EcoFactCard extends ConsumerWidget {
               sourceName: fact.source(locale),
               sourceUrl: fact.sourceUrl,
             ),
+            if (fact.sourceQuote.isNotEmpty) ...[
+              const SizedBox(height: spacingSm),
+              InkWell(
+                onTap: () => InfoSheet.show(
+                  context,
+                  title: fact.source(locale),
+                  body: fact.sourceQuote,
+                ),
+                child: Text(
+                  '${l10n.labelPrefix(l10n.ecoFactSourceSays)}'
+                  '"${fact.sourceQuote}"',
+                  maxLines: _sourceQuoteMaxLines,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ),
+            ],
 
             // UN World Day badge
             if (fact.unWorldDay != null) ...[

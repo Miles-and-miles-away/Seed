@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart' show FirebaseException;
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
@@ -30,6 +32,8 @@ import 'package:seed_app/features/settings/data/models/user_settings_model.dart'
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/features/settings/presentation/widgets/streak_milestone_dialog.dart';
 import 'package:seed_app/shared/models/custom_action_model.dart';
+import 'package:seed_app/shared/providers/notification_providers.dart';
+import 'package:seed_app/shared/services/fcm_service.dart';
 
 import '../../../../helpers/test_helpers.dart';
 import '../../../eco_dex/eco_dex_fixtures.dart';
@@ -81,6 +85,8 @@ class _FakeActionLog extends ActionLogNotifier {
     return result;
   }
 }
+
+class _MockFcmService extends Mock implements FCMService {}
 
 class _FakeDiscovery extends EcoDexDiscoveryNotifier {
   List<String> newIds = const [];
@@ -148,6 +154,7 @@ void main() {
   late FakeFirebaseFirestore firestore;
   late _FakeActionLog log;
   late _FakeDiscovery discovery;
+  late _MockFcmService fcm;
 
   setUp(() async {
     firestore = FakeFirebaseFirestore();
@@ -157,6 +164,10 @@ void main() {
     });
     log = _FakeActionLog();
     discovery = _FakeDiscovery();
+    fcm = _MockFcmService();
+    when(
+      fcm.requestPermissions,
+    ).thenAnswer((_) async => AuthorizationStatus.authorized);
   });
 
   tearDown(resetActionLogClock);
@@ -199,6 +210,7 @@ void main() {
         overrides: [
           languageStoreOverride(),
           firestoreProvider.overrideWithValue(firestore),
+          fcmServiceProvider.overrideWithValue(fcm),
           userOverride(user),
           actionLogProvider.overrideWith(() => log),
           ecoDexDiscoveryProvider.overrideWith(() => discovery),
@@ -465,6 +477,26 @@ void main() {
 
       expect(find.byType(MascotCheer), findsNothing);
       expect(find.text(_inbox), findsOneWidget);
+      await drain(tester);
+    });
+
+    testWidgets('a completed challenge asks for reminder permission once', (
+      tester,
+    ) async {
+      await logWith(tester, _result(challengeCompleted: true));
+      await tester.pumpAndSettle();
+
+      verify(fcm.requestPermissions).called(1);
+      await drain(tester);
+    });
+
+    testWidgets('an uncompleted challenge does not ask for permission', (
+      tester,
+    ) async {
+      await logWith(tester, _result());
+      await tester.pumpAndSettle();
+
+      verifyNever(fcm.requestPermissions);
       await drain(tester);
     });
 

@@ -1083,6 +1083,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutSdgIconsCredit => 'SDG icons: United Nations';
 
   @override
+  String get aboutFactSources => 'Sources';
+
+  @override
   String get aboutSubtitleTracker => 'Seed - Sustainability Habit Tracker';
 
   @override
@@ -1412,6 +1415,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ecoFactSource => 'Source';
+
+  @override
+  String get ecoFactSourceSays => 'The source says';
 
   @override
   String labelPrefix(String label) {
