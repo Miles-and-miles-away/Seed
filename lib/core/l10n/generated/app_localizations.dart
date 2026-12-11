@@ -1789,7 +1789,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutFactSources.
   ///
   /// In en, this message translates to:
-  /// **'Eco-Fact Sources'**
+  /// **'Sources'**
   String get aboutFactSources;
 
   /// No description provided for @aboutSubtitleTracker.

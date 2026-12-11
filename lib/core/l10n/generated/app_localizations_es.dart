@@ -1119,7 +1119,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get aboutSdgIconsCredit => 'Iconos de los ODS: Naciones Unidas';
 
   @override
-  String get aboutFactSources => 'Fuentes de los eco-datos';
+  String get aboutFactSources => 'Fuentes';
 
   @override
   String get aboutSubtitleTracker =>

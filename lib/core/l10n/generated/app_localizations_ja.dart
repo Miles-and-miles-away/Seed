@@ -1040,7 +1040,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get aboutSdgIconsCredit => 'SDGアイコンは国際連合と国連広報センターの提供です';
 
   @override
-  String get aboutFactSources => 'エコファクトの出典';
+  String get aboutFactSources => '出典';
 
   @override
   String get aboutSubtitleTracker => 'Seed - サステナビリティ習慣トラッカー';

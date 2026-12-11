@@ -1083,7 +1083,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutSdgIconsCredit => 'SDG icons: United Nations';
 
   @override
-  String get aboutFactSources => 'Eco-Fact Sources';
+  String get aboutFactSources => 'Sources';
 
   @override
   String get aboutSubtitleTracker => 'Seed - Sustainability Habit Tracker';

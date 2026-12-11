@@ -945,10 +945,11 @@ Settings hub.
   - `/privacy` (canonical legal route)
   - `/terms` (canonical legal route)
   - External: licenses page (system)
-  - External: Eco-Fact sources page on the website, in the app language
+  - External: Sources page on the website (actions and Eco-Facts), in
+    the app language
   - External: UN SDG icon guidelines (UNIC Tokyo page in JA)
 - Functionality: app version, privacy/terms tiles, licenses button,
-  Eco-Fact sources tile, SDG acknowledgement, SDG icons credit tile.
+  Sources tile, SDG acknowledgement, SDG icons credit tile.
 
 ### Feedback (`.../settings/feedback`)
 - Functionality: structured form with category chips (Bug / Feature /

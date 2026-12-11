@@ -39,6 +39,7 @@ OUT = ROOT / 'public'
 HERE = Path(__file__).resolve().parent
 SPECIES = ROOT / 'data' / 'app' / 'mascot_species.json'
 FACTS = ROOT / 'data' / 'app' / 'eco_facts.json'
+ACTIONS = ROOT / 'data' / 'seed' / 'co2_actions_database.json'
 FONT_DIR = ROOT / 'assets' / 'fonts'
 FONT_WEIGHTS = {'Medium': 500, 'Bold': 700}
 FONT_BASE_RANGE = 'U+0020-007E,U+00A0-00FF'
@@ -357,20 +358,40 @@ def not_found_page(email: str) -> str:
 
 SOURCES_TITLE = {'en': 'Sources', 'ja': '出典', 'es': 'Fuentes'}
 SOURCES_INTRO = {
-    'en': 'Every daily Eco-Fact in Seed comes from a published source. Each '
-    'fact below shows its source and a short quote from it that confirms the '
-    'fact. Web pages change, so each quote shows the date we retrieved the '
-    'page. If you find an error, email {email}.',
-    'ja': 'Seedの毎日のエコファクトは、すべて公表された出典に基づいています。'
-    '以下の各エコファクトには、出典と、その内容を裏付ける出典からの短い引用を'
-    '載せています。ウェブページは変更されることがあるため、各引用には'
-    'ページを取得した日付を記載しています。誤りを見つけた場合は、'
-    '{email} までご連絡ください。',
-    'es': 'Cada eco-dato diario de Seed procede de una fuente publicada. '
-    'Cada dato de esta página muestra su fuente y una cita breve de ella que '
-    'lo confirma. Las páginas web cambian, por lo que cada cita indica la '
-    'fecha en que consultamos la página. Si encuentra un error, escriba a '
-    '{email}.',
+    'en': 'The CO2 savings of the actions in Seed and every daily Eco-Fact '
+    'are based on published sources. Each entry below shows its sources and a '
+    'short quote from each. For an Eco-Fact, the quote supports the fact. For '
+    'an action, the quotes give the inputs, and Seed calculates the saving '
+    'from them. Inputs that no source gives are stated as assumptions. Web '
+    'pages change, so each quote shows the date we retrieved the page. If you '
+    'find an error, email {email}.',
+    'ja': 'SeedのアクションのCO2削減量と毎日のエコファクトは、公表された'
+    '出典に基づいています。以下の各項目には、出典と、各出典からの短い引用を'
+    '載せています。エコファクトでは、引用がその内容を裏付けています。'
+    'アクションでは、引用が計算に使う値を示し、Seedがその値から削減量を計算'
+    'しています。出典にない値は、仮定として記載しています。ウェブページは'
+    '変更されることがあるため、各引用にはページを取得した日付を記載しています。'
+    '誤りを見つけた場合は、{email} までご連絡ください。',
+    'es': 'Los ahorros de CO2 de las acciones de Seed y cada eco-dato diario '
+    'se basan en fuentes publicadas. Cada entrada de esta página muestra sus '
+    'fuentes y una cita breve de cada una. En un eco-dato, la cita respalda el '
+    'dato. En una acción, las citas dan los valores de partida, y Seed calcula '
+    'el ahorro a partir de ellos. Los valores que no da ninguna fuente se '
+    'indican como suposiciones. Las páginas web cambian, por lo que cada cita '
+    'indica la fecha en que consultamos la página. Si encuentra un error, '
+    'escriba a {email}.',
+}
+SOURCES_ACTIONS = {'en': 'Actions', 'ja': 'アクション', 'es': 'Acciones'}
+SOURCES_FACTS = {'en': 'Eco-Facts', 'ja': 'エコファクト', 'es': 'Eco-datos'}
+SOURCES_SAVING = {
+    'en': 'CO2 saving: {value}',
+    'ja': 'CO2削減量：{value}',
+    'es': 'Ahorro de CO2: {value}',
+}
+SOURCES_NO_SAVING = {
+    'en': 'Seed claims no CO2 saving for this action.',
+    'ja': 'Seedは、このアクションによるCO2削減量を主張していません。',
+    'es': 'Seed no afirma ningún ahorro de CO2 con esta acción.',
 }
 SOURCES_DAY = {'en': 'Day {n}', 'ja': '{n}日目', 'es': 'Día {n}'}
 SOURCES_RETRIEVED = {
@@ -419,6 +440,50 @@ def fact_entry(fact: dict) -> str:
     )
 
 
+def co2_compact(grams: int, lang: str) -> str:
+    """Mirror of formatCO2Compact in lib/core/utils/helpers.dart."""
+    if int(grams / 100 + 0.5) >= 10000:
+        value, unit, digits = grams / 1_000_000, 't', 1
+    elif grams >= 1000:
+        value, unit, digits = grams / 1000, 'kg', 1
+    else:
+        value, unit, digits = grams, 'g', 0
+    number = f'{int(value * 10 ** digits + 0.5) / 10 ** digits:.{digits}f}'
+    return f'{number.replace(".", "," if lang == "es" else ".")}\u00a0{unit}'
+
+
+def action_entry(action: dict) -> str:
+    grams = action['co2_grams']
+    name = {lang: action['name_' + lang] for lang in LANGS}
+    text = {lang: action['description_' + lang] for lang in LANGS}
+    saving = (
+        {lang: SOURCES_SAVING[lang].format(value=co2_compact(grams, lang))
+         for lang in LANGS}
+        if grams else SOURCES_NO_SAVING
+    )
+    evidence = ''.join(
+        citation(s['name'], s['url'], s['quote'], s['accessed'])
+        for s in action['sources']
+    )
+    return (
+        f'<div class="fact" id="action-{action["action_id"]}">'
+        f'<h4>{tr(name)}</h4><p>{tr(text)}</p><p>{tr(saving)}</p>'
+        f'{evidence}</div>'
+    )
+
+
+def actions_section() -> str:
+    actions = json.loads(ACTIONS.read_text(encoding='utf-8'))['actions']
+    categories: dict[str, list[dict]] = {}
+    for action in actions:
+        categories.setdefault(action['category'], []).append(action)
+    return ''.join(
+        f'<h3>{tr(arb_text("category" + category.capitalize()))}</h3>'
+        + ''.join(action_entry(a) for a in group)
+        for category, group in categories.items()
+    )
+
+
 def sources_page(email: str) -> str:
     facts = json.loads(FACTS.read_text(encoding='utf-8'))
     by_lang = {
@@ -430,8 +495,16 @@ def sources_page(email: str) -> str:
         for lang in LANGS
     }
     entries = ''.join(fact_entry(f) for f in facts)
-    return page(SOURCES_TITLE, by_lang, email,
-                after=f'<div class="facts">{entries}</div>')
+    jump = (
+        f'<p><a href="#actions">{tr(SOURCES_ACTIONS)}</a> · '
+        f'<a href="#eco-facts">{tr(SOURCES_FACTS)}</a></p>'
+    )
+    return page(
+        SOURCES_TITLE, by_lang, email,
+        after=f'<div class="facts">{jump}<h2 id="actions">'
+        f'{tr(SOURCES_ACTIONS)}</h2>{actions_section()}'
+        f'<h2 id="eco-facts">{tr(SOURCES_FACTS)}</h2>{entries}</div>',
+    )
 
 
 HOME_BETA_BUTTON = {

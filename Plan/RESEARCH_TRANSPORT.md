@@ -301,9 +301,9 @@ primary). Per [AUDIT_ACTION_DATA.md](./AUDIT_ACTION_DATA.md),
 energy calculations use the house global-average grid factor
 **458 g CO2e/kWh** (raised from 386 by decision E1, 2026-08-02 --
 see [PDR_ENERGY_CALCULATOR.md](./PDR_ENERGY_CALCULATOR.md) sec 2).
-EV factor = verified real-world consumption 0.188 kWh/km
-(EV Database, "Average: 188 Wh/km") x 458 =
-**86.1 -> ship 86 g/km**. Anchor points to document in the
+EV factor = DESNZ 2026 average battery electric car consumption
+0.20358 kWh/km (UK electricity for EVs) x 458 =
+**93.24 -> ship 93 g/km**. Anchor points to document in the
 methodology sheet: UK 2025 40.5 / UK 2026 ~30 / house-global 73;
 Japan's more carbon-intensive grid sits above the house figure.
 Deviation from DEFRA documented here per the audit rule. Same
@@ -356,6 +356,8 @@ Key sources (accessed 2026-07-17):
   ("Petrol Car: 0.16272 kgCO2e/km", "Electric Car: 0.04047 kgCO2e/km")
 - EV consumption: https://ev-database.org/cheatsheet/energy-consumption-electric-car
   ("Average: 188 Wh/km", "Data is based on real-world values.")
+  The shipped car_bev factor now uses the DESNZ figure instead:
+  0.20358 kWh/km x 458 = 93 g/km.
 - Motorbike corroboration (BEIS-based):
   https://www.climatiq.io/data/emission-factor/4ae79b15-5033-4ab9-8c3b-3b293262d44f
   ("0.11367 kgCO2e/km")
@@ -719,7 +721,7 @@ the occupancy selector, 1-4). Full quotes/URLs live in sections
 | car_petrol_avg | Petrol car (average) | 207.51 | vkm | DESNZ 2026 + WTT | High |
 | car_diesel_avg | Diesel car (average) | 214.11 | vkm | DESNZ 2026 + WTT | High |
 | car_hybrid | Hybrid car | 162.76 | vkm | DESNZ 2026 + WTT | High |
-| car_bev | Electric car | 86 | vkm | derived: 0.188 kWh/km x 458 house grid | Medium-high |
+| car_bev | Electric car | 93 | vkm | derived: DESNZ 0.20358 kWh/km x 458 house grid | Medium-high |
 | motorbike | Motorbike (average) | 143.23 | vkm | DESNZ 2026 + WTT | High |
 | bus_city | City bus | 128.0 | pkm | DESNZ 2026 + WTT (avg local bus) | High |
 | coach | Coach (long distance) | 46.04 | pkm | DESNZ 2026 + WTT (direct 39.48) | High |
@@ -781,7 +783,7 @@ data pass rather than assume it survives.
 3. rail band < city bus < solo average petrol car
    (50.86-74.18 < 128.0 < 207.51)
 4. coach < solo average petrol car (46.04 < 207.51)
-5. electric car < every combustion car variant (86 < 162.76+)
+5. electric car < every combustion car variant (93 < 162.76+)
 6. long-haul < short-haul < domestic flight per km
    (141.65 < 148.25 < 262.78)
 7. full car (4 occupants) < any commercial flight per

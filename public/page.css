@@ -24,7 +24,9 @@ h1 :lang(ja) { font-size: .85em; line-height: 1.3; letter-spacing: 0; }
   margin: 2.25rem 0 .5rem; font-size: 1.4rem; line-height: 1.25;
   font-weight: 700; color: var(--green-deep);
 }
-.sheet h3 { margin: 1.5rem 0 .25rem; font-size: 1.1rem; font-weight: 700; }
+.sheet h3, .sheet h4 {
+  margin: 1.5rem 0 .25rem; font-size: 1.1rem; font-weight: 700;
+}
 .sheet p, .sheet ul { margin: .75rem 0; }
 .sheet ul { padding-left: 1.25rem; }
 .sheet li::marker { color: var(--grass); }
@@ -78,7 +80,7 @@ code {
   margin: 0; padding: 1.5rem 0; border-top: 3px dotted var(--leaf);
   scroll-margin-top: 5rem;
 }
-.fact h3 { margin-top: 0; }
+.fact h3, .fact h4 { margin-top: 0; }
 .fact p { margin: .5rem 0; }
 .fact blockquote {
   margin: .75rem 0; padding: .75rem 1rem; border-left: 4px solid var(--grass);
