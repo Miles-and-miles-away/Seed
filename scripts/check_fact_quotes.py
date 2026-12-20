@@ -99,7 +99,7 @@ def source_texts(path):
     if path.suffix == '.pdf':
         # Layout mode interleaves columns, reading order splits tables.
         return tuple(pdf_clean(pdf_raw(path, layout)) for layout in (True, False))
-    if path.suffix == '.xlsx':
+    if path.suffix in ('.xlsx', '.xlsm'):
         return xlsx_text(path)
     if path.suffix == '.ods':
         return ods_text(path)

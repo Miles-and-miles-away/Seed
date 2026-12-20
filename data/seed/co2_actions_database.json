@@ -2176,14 +2176,14 @@
     {
       "action_id": "donate_items",
       "category": "consumption",
-      "name_en": "Donate Unused Items",
-      "name_ja": "不要品を寄付",
-      "name_es": "Donar artículos sin uso",
-      "description_en": "Donate items you no longer need instead of throwing them away",
-      "description_ja": "不要な物を捨てずに寄付する",
-      "description_es": "Donar cosas que ya no necesitas en vez de tirarlas",
-      "co2_grams": 0,
-      "calculation_notes": "No CO2 claim: 0 g (owner round 3: do not keep an unsourced mix). Previous value 1,900 g was BHF 135,000 t CO2 / 71,000 t donations = 1.90 kg per kg, a mix whose items BHF does not name (if it includes clothes, it double counts with donate_clothes) with no year, method or displacement rate. Named-item search: WRAP Benefits of Reuse domestic furniture case study (sofa 1.45 t CO2e per t direct reuse, about 55 kg per sofa, per a secondary summary) and the WRAP electricals reuse report are on wrap.ngo, which returns HTTP 403 to automated access. No Wayback copy exists. Not bypassed, so no archivable verbatim quote. Proposal: if the owner saves the WRAP domestic furniture PDF by hand, a per-item chain (sofa or dining table) can replace this.",
+      "name_en": "Donate Furniture",
+      "name_ja": "家具を寄付",
+      "name_es": "Donar muebles",
+      "description_en": "Donate furniture you no longer need instead of throwing it away",
+      "description_ja": "不要な家具を捨てずに寄付する",
+      "description_es": "Donar muebles que ya no necesitas en vez de tirarlos",
+      "co2_grams": 14000,
+      "calculation_notes": "Per item: one average piece of household furniture given to a charity shop (assumption: one log = one item). Counterfactual: WRAP's business-as-usual scenario, the 'best estimate of actual discard routes in the UK' (WRAP 2024 Table 1). WRAP 2024 Table 6, furniture, kg CO2e per tonne: charity shop -740, business as usual -223. 740 - 223 = 517 kg CO2e avoided per tonne (derived here, not stated by WRAP). Item mass: BOR3 tool 'All furniture', the 'typical furniture item (weighted average)', 28.0431803163677 kg. 517 x 0.0280432 t = 14.50 kg, rounded down to 14 kg. Table 6 is the BOR3 'All furniture' group: Table 5 UK totals / Table 6 per-tonne values give about 2.05 Mt, the BOR3 Data sheet mass for All furniture (2,045,899 t). Recalculating the archived BOR3 tool (LibreOffice) reproduces Table 6 (-739.6 and -222.8), so the chain gives 14.49 kg. Table 6's caption ends 'for clothing in the UK', a WRAP copy error: the text and rows are furniture. Against WRAP's default disposal (-141) the saving is 599 kg/t = 16.8 kg, so business as usual is the lower figure. Derived here by recalculating the archived tool, not stated by WRAP: home furniture only (30.16 kg) gives 409.3 kg/t = 12.3 kg, a sofa (39.5 kg) 15.3 kg, a dining table (29 kg) 8.0 kg. The BOR3 'per item' outputs are not used: the tool divides kg CO2e per tonne by the item mass in kg ('Detailed Impacts' I40 = I25/item_mass), which does not give kg per item. BOR3 assumes that re-used furniture displaces a new purchase 25.8% of the time and another second-hand purchase 49.5% of the time (Data sheet rows 38 and 39, All furniture 0.2576 and 0.4954), so only about 26% displaces new furniture. WRAP says results are highly sensitive to displacement rates. WRAP states the impacts relate to the point of discard, which matches this action. Clothes are excluded: they are counted by donate_clothes. Confidence low: the item type and mass are an average across furniture, and the displacement rate is a model assumption. Mean chosen: All furniture, because it is the only furniture group with a quoted per-tonne figure. A home-furniture-only mean (12.3 kg, without desks and office chairs) exists only in the recalculation, so it is disclosed but not used. Previous value 0 g (no archivable named-item source). The BHF source (1.90 kg per kg, unnamed mix) is removed.",
       "effort": 2,
       "frequency": 2,
       "impact": 3,
@@ -2194,13 +2194,37 @@
       ],
       "is_active": true,
       "sort_order": 11,
-      "confidence": null,
+      "confidence": "low",
       "sources": [
         {
-          "name": "British Heart Foundation, Donating goods",
-          "url": "https://www.bhf.org.uk/shop/donating-goods",
-          "quote": "We reuse over 71,000 tonnes of donations a year and prevent 135,000 tonnes of CO2 being released into the atmosphere.",
-          "accessed": "2026-11-23"
+          "name": "WRAP 2024, Benefits of Re-use: Climate Impacts Summary, Table 6 (furniture, per tonne)",
+          "url": "https://www.wrap.ngo/sites/default/files/2024-07/WRAP-Benefits-of-Reuse-Climate-Impacts-Summary-v1.pdf",
+          "quote": "Total -141 716 -546 -204 -255 -679 -615 -740 -223 Table 6: GWP (kgCO2e/tonne) of furniture by disposal/re-use scenario ... Landfilling furniture has the highest GWP impact and re-use from a charity shop the lowest",
+          "accessed": "2026-12-20"
+        },
+        {
+          "name": "WRAP 2024, Benefits of Re-use: Climate Impacts Summary, Table 1 (scenarios)",
+          "url": "https://www.wrap.ngo/sites/default/files/2024-07/WRAP-Benefits-of-Reuse-Climate-Impacts-Summary-v1.pdf",
+          "quote": "Charity shop Donation of a used item to a charity shop. ... Scenario representing best estimate of actual discard routes in the UK.",
+          "accessed": "2026-12-20"
+        },
+        {
+          "name": "WRAP, Benefits of Re-use Three (BOR3) tool v1, Data and Interface data sheets",
+          "url": "https://www.wrap.ngo/sites/default/files/2026-07/BOR3_v1.xlsm",
+          "quote": "Mass of a single item (kg) ... All furniture | 28.0431803163677 ... All furniture | typical furniture item (weighted average)",
+          "accessed": "2026-12-20"
+        },
+        {
+          "name": "WRAP, Benefits of Re-use Three (BOR3) tool v1, Data sheet (displacement rates)",
+          "url": "https://www.wrap.ngo/sites/default/files/2026-07/BOR3_v1.xlsm",
+          "quote": "Product | T Shirt | Woollen Jumper | Carpet | Clothing | Sofa | Dining table | Home furniture | Desk | Office Chair | All furniture ... % New purchases displaced | 0.52 | 0.52 | 0.25762942255909405 | 0.52 | 0.24 | 0.27 | 0.25762942255909405 | 0.26 | 0.26 | 0.25762942255909405 ... % Old/second hand purchases displaced | 0 | 0 | 0.5 | 0 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.495441197229027",
+          "accessed": "2026-12-20"
+        },
+        {
+          "name": "WRAP 2024, Benefits of Re-use Three: User Guide",
+          "url": "https://www.wrap.ngo/sites/default/files/2024-07/WRAP-Benefits-of-Reuse-Three-User-Guide-v1.pdf",
+          "quote": "If the tool is used in communication with consumers, it is important to emphasise the impacts relate to the point of discard, rather than the point of purchase.",
+          "accessed": "2026-12-20"
         }
       ]
     },
