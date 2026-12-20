@@ -1728,7 +1728,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get equivalentToHeader => 'Equivale a';
 
   @override
-  String get equivTreesLabel => 'árboles · año';
+  String get equivTreesLabel => 'árboles durante 10 años';
 
   @override
   String get equivCarKmLabel => 'km no recorridos';
@@ -1747,7 +1747,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get impactInfoIntro =>
-      'Convertimos el CO2 que has ahorrado en comparaciones cotidianas. Las cifras son orientativas: usamos medias mundiales y mezclamos CO2 con CO2 equivalente (metano, electricidad, ciclo de vida alimentario), así que tu impacto real depende de la red eléctrica local y la cadena de suministro. Algunas acciones se solapan: por ejemplo, un «Día 100% vegano» y un «Evitar la carne de vacuno» el mismo día pueden contar dos veces el mismo ahorro. Lo aceptamos para que registrar sea sencillo, así que tu total puede ser mayor que tu ahorro real.';
+      'Convertimos el CO2 que has ahorrado en comparaciones cotidianas. Las cifras son orientativas: usamos medias mundiales, del Reino Unido y de EE. UU., y mezclamos CO2 con CO2 equivalente (metano, electricidad, ciclo de vida alimentario), así que tu impacto real depende de la red eléctrica local y la cadena de suministro. Algunas acciones se solapan: por ejemplo, un «Día 100% vegano» y un «Evitar la carne de vacuno» el mismo día pueden contar dos veces el mismo ahorro. Lo aceptamos para que registrar sea sencillo, así que tu total puede ser mayor que tu ahorro real.';
 
   @override
   String get impactInfoFormulaLabel => 'Fórmula';
@@ -1757,7 +1757,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get equivTreesExplainer =>
-      'CO2 que absorbe en un año un árbol urbano, como media de sus primeros 10 años de crecimiento (US EPA).';
+      'CO2 que absorbe un plantón de árbol urbano en sus primeros 10 años tras la plantación. Es una media de EE. UU. para árboles de crecimiento medio que tiene en cuenta los plantones que no sobreviven (según US EPA).';
 
   @override
   String get equivCarKmExplainer =>
@@ -1765,15 +1765,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get equivPhoneChargesExplainer =>
-      'Electricidad de red necesaria para cargar por completo un móvil medio, según el mix eléctrico medio mundial. Las redes más limpias (p. ej., Noruega) consumen menos; las más dependientes del carbón, más.';
+      'CO2e de la electricidad de red necesaria para cargar por completo un móvil corriente (0,019 kWh, US EPA), según el mix eléctrico medio mundial (458 g CO2e por kWh, Ember, 2025). La misma carga emite menos en una red más limpia y más en una red dependiente del carbón.';
 
   @override
   String get equivBurgersExplainer =>
-      'Emisiones del ciclo de vida completo de una hamburguesa de ternera (113 g de carne), desde la ganadería hasta el comercio. Una hamburguesa de pollo emite unas 7 veces menos; una de alubias, unas 40 veces menos.';
+      'Emisiones de los 113 g de carne de ternera de una hamburguesa, desde la ganadería hasta el comercio. El mismo peso de pollo emite unas 7 veces menos. El mismo peso de alubias o lentejas secas emite unas 40 veces menos.';
 
   @override
   String equivFormulaTemplate(String factor) {
-    return 'g de CO2 / $factor';
+    return 'g ahorrados / $factor';
   }
 
   @override
@@ -2137,7 +2137,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String transportComparisonTreesEquiv(String count) {
-    return 'Equivale a unos $count árboles absorbiendo CO2 durante un año';
+    return 'Equivale a lo que absorben unos $count plantones de árbol urbano en sus primeros 10 años';
   }
 
   @override

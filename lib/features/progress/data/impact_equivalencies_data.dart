@@ -4,7 +4,7 @@ import 'package:seed_app/core/utils/json_asset_loader.dart';
 import 'package:seed_app/features/progress/domain/entities/impact_equivalency.dart';
 
 /// Source metadata for a single equivalency: the conversion factor
-/// in grams of CO2 per natural unit (tree-year, km, charge, burger)
+/// in grams of CO2 per natural unit (tree over 10 years, km, charge, burger)
 /// plus the published reference backing it. Loaded from
 /// `data/app/impact_equivalencies.json` so factors and source URLs
 /// live alongside the rest of the app's content data

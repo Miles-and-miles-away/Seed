@@ -1611,7 +1611,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equivalentToHeader => 'つまり';
 
   @override
-  String get equivTreesLabel => '本・年（成木）';
+  String get equivTreesLabel => '本の木（10年分）';
 
   @override
   String get equivCarKmLabel => 'km の運転回避';
@@ -1630,7 +1630,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get impactInfoIntro =>
-      '削減した CO2 を身近な例に換算しています。世界平均を使い、CO2 と CO2 換算（メタン、電力、食料ライフサイクル）を併用しているため、あくまで目安です。実際の効果は地域の電源構成や供給網によって変わります。一部のアクションは重なります。たとえば、同じ日に「1日ヴィーガンで過ごす」と「牛肉料理をスキップ」を記録すると、同じ削減を2回数えることがあります。記録を簡単にするためにこれを受け入れているので、合計は実際の削減より大きくなることがあります。';
+      '削減した CO2 を身近な例に換算しています。世界・英国・米国の平均値を使い、CO2 と CO2 換算（メタン、電力、食料ライフサイクル）を併用しているため、あくまで目安です。実際の効果は地域の電源構成や供給網によって変わります。一部のアクションは重なります。たとえば、同じ日に「1日ヴィーガンで過ごす」と「牛肉料理をスキップ」を記録すると、同じ削減を2回数えることがあります。記録を簡単にするためにこれを受け入れているので、合計は実際の削減より大きくなることがあります。';
 
   @override
   String get impactInfoFormulaLabel => '計算式';
@@ -1640,7 +1640,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get equivTreesExplainer =>
-      '都市の木一本が一年間に吸収する CO2 量です。植えてから最初の10年間の成長の平均です（US EPA）。';
+      '都市に植えた苗木一本が、植えてから最初の10年間に吸収する CO2 量です。成長速度が中程度の木について、枯れる苗木も見込んだ米国の平均値です（US EPA に基づく）。';
 
   @override
   String get equivCarKmExplainer =>
@@ -1648,15 +1648,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get equivPhoneChargesExplainer =>
-      '平均的なスマートフォンを一度満充電するのに必要な電力量を、世界平均の電源構成で換算した値です。再エネ比率の高い地域（ノルウェーなど）ではより少なく、石炭依存の高い地域では多くなります。';
+      '一般的なスマートフォンを一度満充電するのに必要な電力（0.019 kWh、US EPA）を、世界平均の電源構成（458 g CO2e/kWh、Ember、2025年）で CO2e 排出量に換算した値です。同じ充電でも、よりクリーンな電力網では排出量が少なく、石炭依存の高い電力網では多くなります。';
 
   @override
   String get equivBurgersExplainer =>
-      '牛肉バーガー1個（パティ113g）の生産から小売までのライフサイクル排出量です。鶏肉バーガーは約7分の1、豆のバーガーは約40分の1です。';
+      'バーガー1個分の牛肉パティ（113g）の、牛の飼育から小売までの排出量です。同じ重さの鶏肉は約7分の1です。同じ重さの乾燥豆や乾燥レンズ豆は約40分の1です。';
 
   @override
   String equivFormulaTemplate(String factor) {
-    return 'CO2 のグラム数 ÷ $factor';
+    return '削減量（g）÷ $factor';
   }
 
   @override
@@ -2007,7 +2007,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String transportComparisonTreesEquiv(String count) {
-    return 'これは約$count本の木が1年間CO2を吸収する量に相当します';
+    return 'これは都市に植えた苗木約$count本が最初の10年間に吸収するCO2の量に相当します';
   }
 
   @override

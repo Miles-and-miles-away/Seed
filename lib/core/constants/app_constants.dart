@@ -48,6 +48,7 @@ abstract class AppConstants {
 
   // SDG URLs
   static const sdgGoalsUrl = 'https://sdgs.un.org/goals';
+  static const sourcesPageUrl = 'https://seedahabit.com/sources';
 
   // Egg & hatching system
   static const eggHatchingStreakRequired = 30;

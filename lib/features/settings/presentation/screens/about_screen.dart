@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:seed_app/app/router.dart';
+import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/utils/external_link.dart';
@@ -9,9 +10,6 @@ import 'package:seed_app/features/settings/presentation/feedback_mailto.dart';
 import 'package:seed_app/shared/providers/package_info_provider.dart';
 import '../widgets/settings_section.dart';
 import '../widgets/settings_tile.dart';
-
-// The site reads a language code in the fragment as the page language.
-const _factSourcesUrl = 'https://seedahabit.com/sources#';
 
 const _sdgIconGuidelines = {
   'en':
@@ -83,8 +81,9 @@ class AboutScreen extends ConsumerWidget {
                   showChevron: false,
                   onTap: () => openExternalUrl(
                     context,
-                    _factSourcesUrl +
-                        Localizations.localeOf(context).languageCode,
+                    // The site reads a language code in the fragment.
+                    '${AppConstants.sourcesPageUrl}#'
+                    '${Localizations.localeOf(context).languageCode}',
                   ),
                 ),
                 SettingsTile(

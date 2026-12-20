@@ -1673,7 +1673,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get equivalentToHeader => 'Equivalent to';
 
   @override
-  String get equivTreesLabel => 'tree-years';
+  String get equivTreesLabel => 'trees over 10 years';
 
   @override
   String get equivCarKmLabel => 'km not driven';
@@ -1692,7 +1692,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get impactInfoIntro =>
-      'We translate the CO2 you\'ve saved into everyday comparisons. The figures are illustrative -- we use global averages and mix CO2 with CO2-equivalent (methane, grid electricity, food lifecycle), so your real impact will vary with local grid mix and supply chain. Some actions overlap: for example, a Full Vegan Day and a Skip a Beef Meal on the same day can count the same saving twice. We accept this to keep logging simple, so your total can be higher than your real saving.';
+      'We translate the CO2 you\'ve saved into everyday comparisons. The figures are illustrative -- we use world, UK and US averages and mix CO2 with CO2-equivalent (methane, grid electricity, food lifecycle), so your real impact will vary with local grid mix and supply chain. Some actions overlap: for example, a Full Vegan Day and a Skip a Beef Meal on the same day can count the same saving twice. We accept this to keep logging simple, so your total can be higher than your real saving.';
 
   @override
   String get impactInfoFormulaLabel => 'Formula';
@@ -1702,7 +1702,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get equivTreesExplainer =>
-      'CO2 absorbed in one year by an urban tree, averaged over its first 10 years of growth (US EPA).';
+      'CO2 absorbed by one urban tree seedling over its first 10 years after planting. It is a US average for medium-growth trees that allows for seedlings that do not survive (based on US EPA).';
 
   @override
   String get equivCarKmExplainer =>
@@ -1710,15 +1710,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get equivPhoneChargesExplainer =>
-      'Grid electricity used to fully charge an average smartphone, based on the world average grid mix. Cleaner grids (e.g. Norway) use less; coal-heavy grids use more.';
+      'CO2e from the grid electricity needed to fully charge a common smartphone (0.019 kWh, US EPA), at the world average grid mix (458 g CO2e per kWh, Ember, 2025). The same charge emits less on a cleaner grid and more on a coal-heavy grid.';
 
   @override
   String get equivBurgersExplainer =>
-      'Full lifecycle emissions of one beef burger (113 g patty), from cattle farming to retail. A chicken burger emits roughly 7x less; a bean burger roughly 40x less.';
+      'Emissions of the 113 g beef patty in one burger, from cattle farming to retail. The same weight of chicken emits roughly 7x less. The same weight of dried beans or lentils emits roughly 40x less.';
 
   @override
   String equivFormulaTemplate(String factor) {
-    return 'g of CO2 / $factor';
+    return 'g saved / $factor';
   }
 
   @override
@@ -2077,7 +2077,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String transportComparisonTreesEquiv(String count) {
-    return 'That\'s about $count trees absorbing CO2 for a year';
+    return 'That\'s about what $count urban tree seedlings absorb in their first 10 years';
   }
 
   @override

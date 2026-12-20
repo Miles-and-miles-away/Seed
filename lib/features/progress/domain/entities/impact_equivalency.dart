@@ -5,10 +5,10 @@ import 'package:flutter/foundation.dart';
 /// (see `computeImpactEquivalencies`) and presentation rules (icon, label,
 /// number format) handled in the widget layer.
 enum EquivalencyType {
-  /// Mature trees absorbing a year's worth of CO2.
+  /// Urban tree seedlings absorbing CO2 over their first 10 years.
   trees,
 
-  /// Kilometers of average passenger-car driving avoided.
+  /// Kilometres of average UK petrol-car driving avoided.
   carKm,
 
   /// Smartphone charges' worth of grid electricity.

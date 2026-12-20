@@ -889,20 +889,20 @@
   "categoryChartTitle": "By category",
   "categoryOther": "Other",
   "equivalentToHeader": "Equivalent to",
-  "equivTreesLabel": "tree-years",
+  "equivTreesLabel": "trees over 10 years",
   "equivCarKmLabel": "km not driven",
   "equivPhoneChargesLabel": "phone charges",
   "equivBurgersLabel": "beef burgers",
   "impactInfoTooltip": "How we calculate this",
   "impactInfoTitle": "How we calculate this",
-  "impactInfoIntro": "We translate the CO2 you've saved into everyday comparisons. The figures are illustrative -- we use global averages and mix CO2 with CO2-equivalent (methane, grid electricity, food lifecycle), so your real impact will vary with local grid mix and supply chain. Some actions overlap: for example, a Full Vegan Day and a Skip a Beef Meal on the same day can count the same saving twice. We accept this to keep logging simple, so your total can be higher than your real saving.",
+  "impactInfoIntro": "We translate the CO2 you've saved into everyday comparisons. The figures are illustrative -- we use world, UK and US averages and mix CO2 with CO2-equivalent (methane, grid electricity, food lifecycle), so your real impact will vary with local grid mix and supply chain. Some actions overlap: for example, a Full Vegan Day and a Skip a Beef Meal on the same day can count the same saving twice. We accept this to keep logging simple, so your total can be higher than your real saving.",
   "impactInfoFormulaLabel": "Formula",
   "impactInfoSourceLabel": "Source",
-  "equivTreesExplainer": "CO2 absorbed in one year by an urban tree, averaged over its first 10 years of growth (US EPA).",
+  "equivTreesExplainer": "CO2 absorbed by one urban tree seedling over its first 10 years after planting. It is a US average for medium-growth trees that allows for seedlings that do not survive (based on US EPA).",
   "equivCarKmExplainer": "Emissions per kilometre of an average UK petrol car, including the emissions of producing and delivering its fuel (DESNZ 2026).",
-  "equivPhoneChargesExplainer": "Grid electricity used to fully charge an average smartphone, based on the world average grid mix. Cleaner grids (e.g. Norway) use less; coal-heavy grids use more.",
-  "equivBurgersExplainer": "Full lifecycle emissions of one beef burger (113 g patty), from cattle farming to retail. A chicken burger emits roughly 7x less; a bean burger roughly 40x less.",
-  "equivFormulaTemplate": "g of CO2 / {factor}",
+  "equivPhoneChargesExplainer": "CO2e from the grid electricity needed to fully charge a common smartphone (0.019 kWh, US EPA), at the world average grid mix (458 g CO2e per kWh, Ember, 2025). The same charge emits less on a cleaner grid and more on a coal-heavy grid.",
+  "equivBurgersExplainer": "Emissions of the 113 g beef patty in one burger, from cattle farming to retail. The same weight of chicken emits roughly 7x less. The same weight of dried beans or lentils emits roughly 40x less.",
+  "equivFormulaTemplate": "g saved / {factor}",
   "@equivFormulaTemplate": {
     "placeholders": {
       "factor": {
@@ -1187,7 +1187,7 @@
       }
     }
   },
-  "transportComparisonTreesEquiv": "That's about {count} trees absorbing CO2 for a year",
+  "transportComparisonTreesEquiv": "That's about what {count} urban tree seedlings absorb in their first 10 years",
   "@transportComparisonTreesEquiv": {
     "placeholders": {
       "count": {

@@ -130,9 +130,11 @@ has=l=>[...s.options].some(o=>o.value===l),
 pick=l=>{for(const x of secs)x.hidden=x.lang!==l;s.value=l;
 document.documentElement.lang=l;
 document.title=document.querySelector('h1').innerText+' - Seed'},
+q=new URLSearchParams(location.search).get('lang'),
 h=location.hash.slice(1),n=navigator.language.slice(0,2);
 let saved;try{saved=localStorage.getItem('lang')}catch(e){}
-pick(has(h)?h:has(saved)?saved:has(n)?n:s.options[0].value);s.hidden=false;
+pick(has(q)?q:has(h)?h:has(saved)?saved:has(n)?n:s.options[0].value);
+s.hidden=false;has(h)||document.getElementById(h)?.scrollIntoView({behavior:'instant'});
 s.onchange=()=>{pick(s.value);history.replaceState(null,'','#'+s.value);
 try{localStorage.setItem('lang',s.value)}catch(e){}}})();
 """
@@ -570,6 +572,22 @@ SOURCES_EQUIV_UNIT = {
     'ja': '1単位は {grams} g です。',
     'es': 'Una unidad equivale a {grams} g.',
 }
+SOURCES_EQUIV_NOTES = {
+    'trees': {
+        'en': 'Note: the US EPA text says "per year". Its two input '
+              'figures equal the 10-year sums of the US DOE 1998 table, '
+              'so Seed reads 60 kg as the total for 10 years, about 6 kg '
+              'per year.',
+        'ja': '注: US EPA の本文には「1年あたり」とあります。ただし、'
+              '元になる2つの数値は US DOE 1998 の表の10年間の合計と'
+              '一致するため、Seed では 60 kg を10年間の合計'
+              '（1年あたり約 6 kg）として扱っています。',
+        'es': 'Nota: el texto de la US EPA dice «por año». Sus dos cifras '
+              'de partida coinciden con las sumas de 10 años de la tabla '
+              'de US DOE 1998, por lo que Seed interpreta los 60 kg como '
+              'el total de 10 años, unos 6 kg al año.',
+    },
+}
 
 
 def equivalency_entry(item: dict) -> str:
@@ -583,10 +601,12 @@ def equivalency_entry(item: dict) -> str:
         citation(s['name'], s['url'], s['quote'], s['accessed'])
         for s in item['sources']
     )
+    note = SOURCES_EQUIV_NOTES.get(item['type'])
     return (
         f'<div class="fact" id="equiv-{item["type"]}">'
         f'<h3>{tr(arb_text(key + "Label"))}</h3>'
-        f'<p>{tr(arb_text(key + "Explainer"))} {tr(unit)}</p>{evidence}</div>'
+        f'<p>{tr(arb_text(key + "Explainer"))} {tr(unit)}</p>{evidence}'
+        + (f'<p>{tr(note)}</p>' if note else '') + '</div>'
     )
 
 
