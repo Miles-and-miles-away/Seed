@@ -542,7 +542,7 @@ final class AuthNotifierProvider
   }
 }
 
-String _$authNotifierHash() => r'6bc2e6e511e5f17e531c3c91a5774459f838b1e5';
+String _$authNotifierHash() => r'e40070ca904409310c63b9c8b9e323963d4eede5';
 
 /// Notifier that handles authentication actions.
 /// Uses AsyncValue to track loading and error states.
