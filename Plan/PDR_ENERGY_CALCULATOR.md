@@ -173,16 +173,42 @@ Derived rules, equally binding:
   ships. This
   decides both aircon entries (0.226607 / 0.211124, METI's
   average for a JIS C 9612 model house, NOT the Panasonic JIS
-  ratings 0.435 / 0.455) and the kotatsu (0.15
+  ratings 0.435 / 0.455) and the kotatsu (0.18
   on the makers' own thermostat-averaged Wh basis, NOT the
   300-600 W nameplate). A sanity pin guards each.
+- **Kotatsu stays at 0.15 until the owner moves it.** Owner
+  decision: a newly archived source that gives a different figure
+  does not change the value. It goes to the owner as a question.
+  If no source can be archived, 0.15 stays and its confidence
+  drops one step. See [RESEARCH_ENERGY.md](./RESEARCH_ENERGY.md)
+  section 3 for the current source status. SUPERSEDED by the next
+  rule.
+- **Kotatsu ships 0.18 kWh/h at `medium`.** Owner decision. The
+  source is the archived Sundrug listing of the Metro
+  MHU-601ET(DKB)L heater unit: about 180 Wh an hour on 強 (high),
+  about 70 Wh on 弱 (low). A retailer listing is an accepted
+  source here. The note states that the value is one model on its
+  high setting. `medium` is the same as `electric_blanket` and
+  `wash_hot`, also one model each. Not every one-model entry is
+  `medium`: `wash_cold` and `wash_warm` are one Bosch machine at
+  `high`.
+- **`dryer_vented` ships 4.63 kWh, the source figure.** Owner
+  decision. The cited Bosch model is a condenser dryer, and the
+  note says so. **Do NOT restore 4.5**: it rested on lower 7 kg
+  figures that no archived source states. `air_dry_clothes`
+  follows it (section 4).
+- **A retailer listing is an accepted source for bulb watts.**
+  Owner decision. The 1000Bulbs.com listing of the Philips A19
+  supports both lighting entries. Do not add a caveat that a
+  retailer listing is not a maker page.
 - **Nameplate is never the shipped value for a cycling
   appliance.** Kotatsu, electric blankets, ovens and inverter air
   conditioners all draw far less than their rating on average.
 - **Calorific-basis discipline.** The gas factor is Gross CV, so
   the hot-water efficiency must also be Gross CV (0.756353).
   Published boiler efficiencies are usually Net CV; pairing them
-  directly understated gas by 12.6% and was fixed 2026-08-02. If
+  directly made gas 11.0% too low (the corrected figures are 12.4%
+  higher) and was fixed 2026-08-02. If
   the factor ever moves to a net basis, the efficiency moves with
   it.
 - **"Space heater" is banned as a term.** It is US usage and reads
@@ -199,6 +225,24 @@ Derived rules, equally binding:
   action library is the only place energy behavior earns points.
 - **The dataset stores exact unrounded values; the UI rounds for
   display.**
+- **`microwave` keeps 0.019 kWh per minute.** Owner decision. The
+  exact derivation is 0.019444, so this entry is an exception to
+  the rule above. The owner named a "2 significant figures" rule
+  for it, but no file states that rule for dataset values. The
+  only written two-significant-figure rules are for action
+  savings (section 4) and fact-game decoys. Whether the dataset
+  follows the unrounded rule or a two-significant-figure rule is
+  an open owner question. No other value moves until it is
+  answered. SUPERSEDED by the next rule.
+- **Exact unrounded values, `microwave` included.** Owner
+  decision: store exact values, the UI rounds. A derived value
+  ships at 6 decimal places, the dataset's convention for exact
+  values. `microwave` 0.7 / 0.6 / 60 = 0.019444. `oven` midpoint of
+  0.802 and 0.844 = 0.823. `bath_gas` stays 7.526854, the exact
+  result of the whole chain 5.692960 / (0.838 x 0.18231 /
+  0.20199). Divide by the unrounded efficiency 0.7563532. The
+  6-decimal 0.756353 is a display rounding and gives 7.526856.
+  `phone_charge` 12.98 / 0.85 / 1000 = 0.015271 already complies.
 - **Never sum across the three calculators.** Part 2 counts a
   food's whole lifecycle, Part 3 counts the electricity to cook
   it, Part 1 counts tailpipe energy.
@@ -396,6 +440,7 @@ its points consequence.
 | `microwave_vs_oven` | 300 | **280** | 7 | `oven` 0.82 kWh per bake cycle - `microwave` 0.19 kWh (0.019 kWh/min x 10 min) = 0.63 x 458 = 289, down. The microwave figure is PER MINUTE in the dataset; 0.19 is its ten-minute preset |
 | `ev_charging_green` | 3500 | **4500** | 31 | grid rebase only |
 | `heat_person_not_room` | -- | **1900** | 18 | **NEW**; (`portable_electric_heater` 1.2 - `kotatsu` 0.15) x 4 h = 4.2 kWh x 458 = 1924, down |
+| `heat_person_not_room` | 1900 | **1800** | 18 | Kotatsu owner decision: (`portable_electric_heater` 1.2 - `kotatsu` 0.18) x 4 h = 4.08 kWh x 458 = 1868.64, down |
 | `use_fan_instead_of_ac` | 1200 | **840** | 13 | (`aircon_cooling` 0.226607 - fan 0.022) x 9 h = 1.841463 kWh x 458 = 843.4, down. Fan is the Panasonic F-CV339 DC living fan at its highest notch (22 W, https://panasonic.jp/fan/products/F-CV339/spec.html); 9 h/day is an app assumption: METI states no daily hours for air conditioners. Added 2026-08-09, replacing an unsourced 1200 |
 
 **Coverage.** The table derives 13 actions across three categories
@@ -452,14 +497,21 @@ Requirements, not suggestions.
 5. **Average-vs-rated disclosure on the aircon entries:** "an
    average hour of use in METI's JIS C 9612 model house; the
    catalogue rating is about 2x higher because it is measured at
-   full load."
+   the rated output under fixed test conditions."
 6. **Kotatsu vs portable electric heater ships as "roughly 8x", never
-   "10x"**, and kotatsu carries "least certain figure in this
-   dataset".
+   "10x"**, and kotatsu carries "one of the least certain figures
+   in this dataset". Owner decision: always "one of the least
+   certain", never "the least certain", in every place. SUPERSEDED
+   -- "least certain figure in this dataset".
+   - **Now "roughly 7x".** With the kotatsu at 0.18 the ratio is
+     1.2 / 0.18 = 6.7x. The kotatsu ships at `medium`, so it no
+     longer carries "one of the least certain figures" (rule 21
+     keeps that sublabel for `low` entries). SUPERSEDES the 8x
+     and the kotatsu wording above.
 7. **Washing machine "60 C" sublabel:** "a user-selected 60 C
-   programme; a label-optimised 'Eco 60' uses about half that and
-   does not actually reach 60 C."
-8. **Dryer type is a picker choice, not a footnote** (2.2x).
+   programme; on the same machine's table the Eco 40-60 programme
+   uses 1.120 kWh, about two thirds (66%) of the 1.700."
+8. **Dryer type is a picker choice, not a footnote** (2.3x).
 9. **Line drying is 0 with a winter caveat:** "outdoors or on a
    rack; running a dehumidifier to dry indoors is not free."
 10. **Shower entry states its assumptions inline:** "7.8 L/min
@@ -504,14 +556,16 @@ Requirements, not suggestions.
     DESNZ's well-to-tank term (about +17%), for parity with the
     lifecycle grid factor and transport.
 21. **Confidence sublabels are for `low` entries only**, which
-    today means `standby` alone. **The oven does not carry one**
-    (owner call, 2026-08-29). The earlier version of this rule
-    called it "the only shipped entry with no tier-1 primary
-    figure", and that premise was wrong: the oven ships at
-    `medium` on Commission Regulation (EU) No 66/2014 Annex II,
-    which is tier-1. Its EU-to-US proxy caveat lives in its
-    `calculation_notes` and its science sheet, not in a sublabel
-    the data does not support.
+    today means `standby` alone. The sublabel reads "One of the
+    least certain figures in this dataset" (owner decision, as in
+    rule 6). **The oven does not carry one** (owner call,
+    2026-08-29). The earlier version of this rule called it "the
+    only shipped entry with no tier-1 primary figure", and that
+    premise was wrong: the oven ships at `medium` on Commission
+    Regulation (EU) No 66/2014 Annex II, which is tier-1. Its
+    EU-to-US proxy caveat lives in its `calculation_notes` and its
+    science sheet, not in a sublabel the data does not support.
+    - **SUPERSEDED -- "Least certain figure in this dataset".**
 22. **Tie-cluster sort rule:** stable secondary sort
     (alphabetical) so tie-cluster items do not jitter.
 23. **Regionalisation disclosure -- full draft copy in section 6.**
@@ -601,8 +655,8 @@ first thing that must change.
 **Why one number for the whole world?**
 
 Electricity is not equally clean everywhere. The same tumble-dryer
-load costs about **0.6 kg** of CO2e on the UK grid, **1.9 kg** in
-Japan and **3.1 kg** in India -- a five-fold spread for an
+load costs about **0.6 kg** of CO2e on the UK grid, **2.0 kg** in
+Japan and **3.2 kg** in India -- a five-fold spread for an
 identical action. Charging an electric car for 100 km ranges from
 about **2.5 kg** to **13 kg** the same way. Where your electricity
 comes from -- solar, wind and nuclear, or coal -- can matter as
@@ -655,14 +709,14 @@ you.
 Supporting arithmetic (for the implementation PR; do not print all
 of this on the screen):
 
-| Grid | g CO2e/kWh | Dryer load (4.5 kWh) | EV 100 km (18.8 kWh) | Bath:shower ratio |
+| Grid | g CO2e/kWh | Dryer load (4.63 kWh) | EV 100 km (18.8 kWh) | Bath:shower ratio |
 |------|----------:|---------------------:|---------------------:|------------------:|
-| UK, DEFRA 2026 | 131 | 0.59 kg | 2.46 kg | 2.29x |
-| EU average, IEA 2025 | 170 | 0.77 kg | 3.20 kg | 2.29x |
-| Japan, METI | 429 | 1.93 kg | 8.07 kg | 2.29x |
-| **World, Ember 2025 (shipped)** | **458** | **2.06 kg** | **8.61 kg** | **2.29x** |
-| China, IEA 2025 | 530 | 2.38 kg | 9.96 kg | 2.29x |
-| India, IEA 2025 | 695 | 3.13 kg | 13.07 kg | 2.29x |
+| UK, DEFRA 2026 | 131 | 0.61 kg | 2.46 kg | 2.29x |
+| EU average, IEA 2025 | 170 | 0.79 kg | 3.20 kg | 2.29x |
+| Japan, METI | 429 | 1.99 kg | 8.07 kg | 2.29x |
+| **World, Ember 2025 (shipped)** | **458** | **2.12 kg** | **8.61 kg** | **2.29x** |
+| China, IEA 2025 | 530 | 2.45 kg | 9.96 kg | 2.29x |
+| India, IEA 2025 | 695 | 3.22 kg | 13.07 kg | 2.29x |
 
 The constant ratio column is the whole argument: a 5.3x spread in
 absolute terms, zero spread in the comparison the feature exists
@@ -971,7 +1025,7 @@ rule: closed items move to the archive); one remains:
 | 2026-09-02 | Rule 28 REVISED: the ranked list orders energy and includes gas; habits decide kWh, grids decide gram-per-kWh and are cleaning up fast, so the list ranks what the user controls | sec 5 rule 28 here |
 | 2026-09-02 | Gram figures removed from ranked rows entirely -- a grid-dependent number beside an energy-ranked row contradicts its own order; grams stay in the row's sheet on that row's carrier | sec 5 rule 28 here |
 | 2026-09-02 | `washup_electric` and `washup_gas` withdrawn: one figure cannot stand for technique that ranges from a cold bucket to a running hot tap (owner call). The dishwasher pair keeps its own eco-vs-normal comparison | sec 3 here |
-| 2026-09-02 | `rice_keepwarm` rebased as `rice_cook_keepwarm`, one cycle + 4 h holding = 0.226 kWh: holding never happens without a cycle, and alone it ranked below the cycle and read as the cheaper option | sec 3 here |
+| 2026-09-02 | `rice_keepwarm` rebased as `rice_cook_keepwarm`, one cycle + 4 h holding = 0.224 kWh: holding never happens without a cycle, and alone it ranked below the cycle and read as the cheaper option | sec 3 here |
 | 2026-09-02 | Dryer entries renamed to name the same axis (conventional vs heat pump); both are electric, so "(electric)" would have been the wrong contrast. Water entries read "(electric/gas/heat-pump hot water)" | sec 3 here |
 | 2026-09-02 | Quiz tokens stay upright and settle as a non-overlapping vertical stack: the wheel is an ellipse whose vertical radius is a measured token height, and a quarter turn is the whole travel | sec 8 here |
 

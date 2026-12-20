@@ -75,7 +75,7 @@ Owner-approved. The warnings exist because earlier decisions
 were superseded; do not "fix" data backwards from old text.
 
 - **Active modes ship electricity-only**: walk 0 / cycle 0 /
-  ebike 2 / escooter_private 7. Do NOT restore cycle 16 / ebike
+  ebike 3 (TD1) / escooter_private 7. Do NOT restore cycle 16 / ebike
   8 (a superseded Round 1 decision proposed them). Metabolic
   figures live in the methodology sheet with OWID's
   additionality caveat; never generate copy claiming walking
@@ -91,9 +91,33 @@ were superseded; do not "fix" data backwards from old text.
   or 6 from the R2-24 ledger line or from any pre-August prose;
   regionalisation was explicitly spun out and is NOT part of E1
   ([PDR_GRID_REGIONALISATION.md](./PDR_GRID_REGIONALISATION.md)).
-- **Private jet ships 1,700** (1,000 derived base x 1.7 RF,
-  DESNZ 2026 para 8.42); airline factors include RF; helicopter
-  is combustion-only. In-chart jet footnote is a UI requirement.
+- **SUPERSEDED -- "Private jet ships 1,700" (1,000 derived base
+  x 1.7 RF, DESNZ 2026 para 8.42) and "helicopter is
+  combustion-only" no longer hold.** TD5 and TD3 replace them.
+  Airline factors include RF. In-chart jet footnote is a UI
+  requirement.
+- **TD1: ebike ships 3.** Grid-side 5.9 Wh/km (BikeRadar, 90%
+  charging efficiency) x 458 = 2.70, rounded to 3. The Bosch
+  range figure behind it is a maker estimate, and the note says
+  so. Do NOT restore 2.
+- **TD3: helicopter ships 765.** 450 combustion base x 1.7 RF
+  (DESNZ 2026 para 8.42; para 8.44 applies it to all flights
+  irrespective of altitude). No well-to-tank term: the quoted
+  inputs to the 450 base give none. The travelandclimate.org
+  figure behind the 690 end includes a 24% fuel-supply uplift.
+  The 450 base inputs other than the 3AF 3.16 factor and the
+  travelandclimate.org 180 L/h are app assumptions, and the note
+  says so. Do NOT restore 450.
+- **TD4: car_bev ships 93.** DESNZ 2026 average battery electric
+  car 0.20358 kWh/km x 458 = 93.24, rounded to 93. The EV Database
+  average is live-updating (188, then 191 Wh/km) and is no longer
+  the source. Do NOT restore 86 or 87.
+- **TD5: private jet ships 1,456.** Phenom 300 183 gal/h x
+  3.78541 L/gal / 575 km/h / 4 passengers = 0.30119 L/pkm, times
+  the DESNZ 2026 aviation turbine fuel factors: CO2 x 1.7 RF, plus
+  CH4 and N2O, plus well-to-tank with no RF, the same treatment as
+  the airline factors. Derivation in RESEARCH_TRANSPORT.md sec
+  8.1. Do NOT restore 1,700.
 - **One grid basis for electric rail (REF-12).** Metro, tram and
   international rail use kWh per passenger-km x 458, where
   kWh = the DESNZ direct factor / the DESNZ UK grid factor of the
@@ -101,12 +125,35 @@ were superseded; do not "fix" data backwards from old text.
   electricity at 458, the diesel at DESNZ gas oil plus
   well-to-tank. Do NOT restore the UK-grid DESNZ rail factors.
   The Shinkansen keeps JR East's own figure (no kWh published).
+- **TD2: tram uses the DESNZ methodology kWh.** 0.147 kWh/pkm
+  (DESNZ 2026 Table 25, weighted by passenger km) x 458 = 67.33
+  replaces the REF-12 derivation (74.18) for tram only. Metro
+  and international rail keep REF-12: the DESNZ 2026 rail
+  paragraphs do not state that their factors include
+  transmission and distribution losses.
+- **Open point on TD2 (observation, not a decision).**
+  0.147 x (130.96 + 12.99 T&D) = 21.16 g CO2e/pkm, close to the
+  DESNZ 2026 flat-file light rail factor 21.21, while 0.147 x
+  130.96 = 19.25. This may mean that the DESNZ kWh already carry
+  T&D losses, but no DESNZ text states it. Tram now uses a
+  different kWh basis from metro and international rail.
+- **SUPERSEDES the TD2 "keep REF-12" clause for metro and
+  international rail. Owner decision: recompute on the T&D
+  basis.** kWh = the DESNZ direct factor / (130.96 + 12.99 T&D
+  = 143.95), x 458. Metro 15.49 / 143.95 x 458 = 49.28 (was
+  54.17). International rail 11.35 / 143.95 x 458 = 36.11 (was
+  39.69). This assumes the DESNZ rail factors include T&D
+  losses. DESNZ does not state it. The owner chose it after the
+  tram cross-check above. The notes say all three points. Metro
+  now sits 1.58 g below national rail (50.86), so that order is
+  a non-invariant.
 - **Lifecycle boundary (REF-02).** Every DESNZ fuel factor ships
   with its well-to-tank term, to match the lifecycle grid factor
   and gas. Radiative forcing applies to the fuel burned only,
-  never to well-to-tank. Private jet, helicopter and the
-  Shinkansen have no published supply-chain term, so they stay
-  direct-only and the methodology says so.
+  never to well-to-tank. Helicopter and the Shinkansen have no
+  published supply-chain term, so they stay direct-only and the
+  methodology says so. Private jet carries the DESNZ aviation
+  turbine fuel well-to-tank term (TD5).
 - **Taxi ships per-vehicle 259.82** (DESNZ, including
   well-to-tank), per_vehicle true,
   max_occupants 4. Do NOT ship the 148.61 per-passenger variant
@@ -244,6 +291,12 @@ they are product rules, not evidence.
   the EV row carries a global-average-grid sublabel (section 2
   there); active/micro rows carry their electricity-only /
   lifecycle-excluded basis labels (section 3.3 there).
+- Owner decision: the helicopter bar carries the same RF sublabel
+  as the private jet, because its 765 also includes the 1.7x
+  uplift. The sublabel says "non-CO2", not "high-altitude": DESNZ
+  applies the uplift "irrespective of distance or altitude" (para
+  8.44), and a helicopter does not fly high. This replaces the
+  "high-altitude" wording in the rule above.
 
 ### 2.3 Flight-band auto-pick (binding methodology, shipped)
 

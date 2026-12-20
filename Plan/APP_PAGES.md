@@ -217,10 +217,10 @@ Impact, and Eco-Dex.
 
 ### Impact (embedded in Progress)
 CO2 dashboard showing total saved across selectable time periods,
-real-world equivalencies (tree-years, car km, phone charges, beef
+real-world equivalencies (trees over 10 years, car km, phone charges, beef
 burgers), and trend / category charts of the same window.
 - Links: external source URLs from the equivalencies info sheet
-  (EPA, DEFRA, Our World in Data) opened via `url_launcher`.
+  (EPA, DESNZ, Our World in Data) opened via `url_launcher`.
 - Functionality: time-period selector (Today / Week / Month / All
   Time); headline kg total card with period-over-period comparison
   badge; four equivalency cards (a 2 x 2 grid below 600pt wide, one
@@ -438,7 +438,7 @@ are folded in under the columns.
   — never "saves" (data-review copy rule). The options are named by
   column, not by an item inside them, which read as an arbitrary pick
   from the list; the banked action still carries a full description
-  ("Train + Bus"). Plus the Phase 6 tree-year equivalency,
+  ("Train + Bus"). Plus the Phase 6 tree equivalency,
   the electric-car grid / private-jet radiative-forcing / active-mode
   basis notes, and a "Log {greener} as a choice I took today" button
   (reworded 2026-09-01 from "I chose {greener}") that banks the
@@ -698,12 +698,15 @@ drag up the one you think produces more carbon.
   front handed over most of the answer.
 - Deck rules: each deck drops the rows it cannot rank honestly -- gas
   behaviors, whose ordering against electricity flips with the user's
-  grid (rule 28); the food dataset's tier-2 rows, measured to a
-  narrower boundary than the rest; and per-vehicle transport modes,
+  grid (rule 28); the food dataset's tier-2 rows, measured on a
+  different boundary from the rest; and per-vehicle transport modes,
   whose figure is per vehicle-km rather than per passenger-km.
   Consecutive cards must differ by at least each calculator's own bar
   (20%), so a pair that displays identically is never asked; line
-  drying's zero is dealable because it holds on any grid. Cards deal
+  drying's zero is dealable because it holds on any grid. A food pair
+  must also pass `FoodCalculator.checkVerdict` on the two default
+  servings, so the quiz never ranks a pair the calculator refuses
+  (food PDR D16). Cards deal
   without replacement and reshuffle when the pile empties, and each
   pair goes on screen in a random order, since the second card is drawn
   against the first. The deck model (`lib/shared/domain/quiz_deck.dart`)

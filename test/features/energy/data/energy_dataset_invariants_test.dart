@@ -29,8 +29,8 @@ void main() {
   }
 
   test('pin 1: bath_electric is the electricity maximum per single use', () {
-    // Margin vs dryer_vented 4.5 is +26%. Re-derive before adding any
-    // entry above 4.5.
+    // Margin vs dryer_vented 4.63 is +23%. Re-derive before adding any
+    // entry above 4.63.
     //
     // Scoped to electricity on purpose. A gas kWh is fuel input and an
     // electric kWh is delivered energy, so ranking the two together is
@@ -62,7 +62,7 @@ void main() {
   });
 
   test('pin 4: vented dryer is over 2x the heat-pump dryer', () {
-    // THIN: +10%, source-backed. Flagged in the research as the pin
+    // THIN: +13%, source-backed. Flagged in the research as the pin
     // most likely to move.
     expect(kwh('dryer_vented'), greaterThan(2 * kwh('dryer_heatpump')));
   });
@@ -74,11 +74,11 @@ void main() {
   });
 
   test('pin 6: portable electric heater is over 5x the kotatsu', () {
-    // Actual ratio 8.0x. The plan's "~10x" did not survive the
-    // research, and copy must ship 8x, never 10x.
+    // Actual ratio 6.7x. The plan's "~10x" did not survive the
+    // research, and copy must ship 7x, never 10x.
     expect(kwh('portable_electric_heater'), greaterThan(5 * kwh('kotatsu')));
     final ratio = kwh('portable_electric_heater') / kwh('kotatsu');
-    expect(ratio, closeTo(8.0, 0.1));
+    expect(ratio, closeTo(6.67, 0.01));
     expect(ratio, lessThan(10), reason: 'copy must not claim 10x');
   });
 
@@ -103,8 +103,8 @@ void main() {
   });
 
   test('pin 10: heat beats light and computation by an order of magnitude', () {
-    // The research prefers dryer > 10 x tv (+469%) over the thin
-    // dryer > 50 x tv (+14%).
+    // The research prefers dryer > 10 x tv (+485%) over the thin
+    // dryer > 50 x tv (+17%).
     expect(kwh('dryer_vented'), greaterThan(10 * kwh('tv')));
   });
 

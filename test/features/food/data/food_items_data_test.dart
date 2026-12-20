@@ -246,6 +246,40 @@ void main() {
     });
   });
 
+  group('food_items.json source tiers', () {
+    // Ingredient-only floors of a processed product: the product's own
+    // processing and packaging are not counted, so the boundary is
+    // narrower than the parents' cradle to retail.
+    const ingredientFloors = {'sake', 'crisps', 'popcorn'};
+
+    test('a tier is 1 or 2 and a derived item shares its parent', () {
+      final tierOf = {
+        for (final item in items) item['id'] as String: item['source_tier'],
+      };
+      for (final item in items) {
+        final id = item['id'] as String;
+        expect({1, 2}, contains(item['source_tier']), reason: id);
+        if (ingredientFloors.contains(id)) continue;
+        final parent = item['parent'] as String?;
+        if (parent != null) {
+          expect(item['source_tier'], tierOf[parent], reason: id);
+        }
+      }
+    });
+
+    test('an ingredient-only floor is tier 2', () {
+      for (final id in ingredientFloors) {
+        final item = items.firstWhere((i) => i['id'] == id);
+        expect(item['source_tier'], 2, reason: id);
+      }
+    });
+
+    test('milk chocolate is tier 1, priced on tier-1 rows', () {
+      final milk = items.firstWhere((i) => i['id'] == 'milk_chocolate');
+      expect(milk['source_tier'], 1);
+    });
+  });
+
   group('food_items.json metadata', () {
     test('carries the scope contract for the methodology sheet', () {
       final metadata = root['metadata'] as Map<String, dynamic>;

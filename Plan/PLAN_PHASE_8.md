@@ -403,11 +403,12 @@ legs).
   superlatives (ordering flips in the 2026 DEFRA revision).
 - **UI requirements from the data review (2026-07-17):**
   - Electric car rows/bars carry the sublabel "global-average
-    grid; varies with your electricity" (the 73 g/km figure is
+    grid; varies with your electricity" (the 93 g/km figure is
     grid-dependent, ~6-150 worldwide).
   - The private-jet bar carries a footnote that it includes the
     same high-altitude (radiative forcing) uplift as the airline
-    bars (D2, resolved 2026-07-18 at 1,700 g/pkm).
+    bars (D2, resolved 2026-07-18 at 1,700 g/pkm; TD5 now ships
+    1,456 g/pkm).
   - Active modes show their basis ("0 direct emissions";
     e-bike/e-scooter "electricity only").
 - Optional educational presets (P2): 2-3 bundled example

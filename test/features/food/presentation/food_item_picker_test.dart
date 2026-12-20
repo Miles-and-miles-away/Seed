@@ -291,7 +291,7 @@ void main() {
       await tester.pumpWidget(buildPickerWith(const [squid], const []));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('shorter supply chain'), findsOneWidget);
+      expect(find.textContaining('different basis'), findsOneWidget);
       expect(find.textContaining('Edible weight'), findsOneWidget);
     });
   });

@@ -7,10 +7,13 @@ import 'package:seed_app/features/energy/data/models/energy_behavior_model.dart'
 import 'package:seed_app/features/energy/domain/services/energy_calculator.dart';
 import 'package:seed_app/features/energy/presentation/widgets/energy_display.dart';
 import 'package:seed_app/features/food/data/models/food_item_model.dart';
+import 'package:seed_app/features/food/data/models/meal_ingredient_model.dart';
+import 'package:seed_app/features/food/domain/services/food_calculator.dart';
 import 'package:seed_app/features/food/presentation/widgets/food_display.dart';
 import 'package:seed_app/features/transport/data/models/transport_mode_model.dart';
 import 'package:seed_app/features/transport/domain/services/flight_band.dart';
 import 'package:seed_app/features/transport/presentation/widgets/transport_display.dart';
+import 'package:seed_app/shared/domain/carbon_comparison.dart';
 import 'package:seed_app/shared/domain/quiz_deck.dart';
 
 /// A domain a round can be drawn from.
@@ -70,10 +73,32 @@ enum QuizDomain {
 bool isQuizEnergy(EnergyBehavior behavior) =>
     behavior.carrier != EnergyCarrier.gas;
 
-/// Food items a deck deals: tier 1 only, so every pair is within one
-/// source tier and the ordinary bar applies rather than the cross-tier one.
+/// Food items a deck deals: tier 1 with a default serving. The deck
+/// keeps a pair only when `FoodCalculator.checkVerdict` states a verdict.
 bool isQuizFood(FoodItem item) =>
     item.sourceTier == 1 && item.defaultServing != null;
+
+const _foodCardPrefix = 'food:';
+
+/// [QuizDeck.canPair] for the food deck: the two cards' default servings
+/// must get a verdict from the food calculator's own gate.
+bool Function(QuizCard, QuizCard) foodQuizCanPair(List<FoodItem> items) {
+  final itemsById = FoodCalculator.byId(items);
+  List<MealIngredient> serving(QuizCard card) {
+    final item = itemsById[card.id.substring(_foodCardPrefix.length)]!;
+    return [MealIngredient(itemId: item.id, grams: item.defaultServing!.grams)];
+  }
+
+  return (a, b) {
+    final options = [serving(a), serving(b)];
+    final summary = compareTotals([
+      for (final option in options)
+        FoodCalculator.mealCo2eGrams(itemsById, option),
+    ])!;
+    return FoodCalculator.checkVerdict(summary, itemsById, options).block ==
+        VerdictBlock.none;
+  };
+}
 
 /// Transport modes a deck deals. Per-vehicle modes state a vehicle-km, so
 /// they cannot be ranked against per-passenger rows without an occupancy
@@ -116,7 +141,7 @@ QuizCard foodQuizCard(AppLocalizations l10n, String locale, FoodItem item) {
   final serving = item.defaultServing!;
   final grams = item.kgCo2ePerKg * serving.grams;
   return QuizCard(
-    id: 'food:${item.id}',
+    id: '$_foodCardPrefix${item.id}',
     title: item.name(locale),
     subtitle: keepUnitsTogether(servingHeadline(serving.name(locale))),
     magnitude: grams,

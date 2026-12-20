@@ -1,7 +1,7 @@
 {
   "metadata": {
     "version": 1,
-    "scope": "Fuel and energy emissions on a lifecycle basis: direct combustion (CO2, CH4, N2O) plus the well-to-tank term (extracting, refining and transporting the fuel) for engine modes. Electric cars, e-bikes, e-scooters, international rail, metro and tram use the house lifecycle grid factor for their electricity. National rail uses it for its electric share, and DESNZ 2026 gas oil with its well-to-tank term for its diesel share (ORR 2024-25 energy totals). Human-powered modes (walking, cycling) count as zero by convention: metabolic food energy is excluded for all of them. The often-quoted metabolic figures (walking ~56 g/km, cycling 16-50 g/km) are documented in the methodology sheet with OWID's caveat that those calories may not be additional to a normal diet. Vehicle manufacturing and infrastructure construction are excluded everywhere. Airline and private-jet factors include the radiative-forcing uplift (DESNZ methodology, 1.7x central estimate) on the direct part only; helicopter is combustion-only (low-altitude flight), per entry. Private jet, helicopter and Shinkansen are derived from sources with no well-to-tank term, so they stay direct-only. Primary vintage: UK DESNZ 2026 unless a mode notes otherwise.",
+    "scope": "Fuel and energy emissions on a lifecycle basis: direct combustion (CO2, CH4, N2O) plus the well-to-tank term (extracting, refining and transporting the fuel) for engine modes. Electric cars, e-bikes, e-scooters, international rail, metro and tram use the house lifecycle grid factor for their electricity. National rail uses it for its electric share, and DESNZ 2026 gas oil with its well-to-tank term for its diesel share (ORR 2024-25 energy totals). Human-powered modes (walking, cycling) count as zero by convention: metabolic food energy is excluded for all of them. The often-quoted metabolic figures (walking ~56 g/km, cycling 16-50 g/km) are documented in the methodology sheet with OWID's caveat that those calories may not be additional to a normal diet. Vehicle manufacturing and infrastructure construction are excluded everywhere. Airline, private-jet and helicopter factors include the radiative-forcing uplift (DESNZ methodology, 1.7x central estimate) on the direct part only. Private jet adds the DESNZ well-to-tank term for aviation turbine fuel with no uplift, as the airline factors do. Helicopter and Shinkansen stay direct-only, because the quoted inputs to their shipped figures have no well-to-tank term. Primary vintage: UK DESNZ 2026 unless a mode notes otherwise.",
     "primary_source": "UK DESNZ/DEFRA 2026 GHG Conversion Factors",
     "grid_factor_g_per_kwh": 458,
     "citation_note": "Table-row citations (DESNZ 2026 flat file) are transcribed as pipe-delimited row cells with ASCII substitutions ('>' for '›', '-' for em dash); they are row transcriptions, not page sentences."
@@ -55,17 +55,17 @@
       "name_en": "E-bike",
       "name_ja": "電動アシスト自転車",
       "name_es": "Bicicleta eléctrica",
-      "g_co2e_per_km": 2,
+      "g_co2e_per_km": 3,
       "per_vehicle": false,
-      "calculation_notes": "Derived, electricity only: 5.3 Wh/km (BikeRadar real-world measurement) x house global grid factor 458 g CO2e/kWh = 2.43, rounded to 2. Excluded per the operational scope: metabolic food energy (~6.3 g/km) and manufacturing (~7 g/km); the widely cited ECF lifecycle total is 14.8 g/km.",
-      "calculation_notes_ja": "電力のみから算出しています：5.3 Wh/km（BikeRadarによる実走測定）× 本アプリの世界共通の電力係数458 g CO2e/kWh = 2.43で、2に丸めています。運用時のみという対象範囲に従い、食事由来の代謝エネルギー（約6.3 g/km）と製造（約7 g/km）は除外しています。よく引用されるECFのライフサイクル合計は14.8 g/kmです。",
-      "calculation_notes_es": "Calculado solo con la electricidad: 5,3 Wh/km (medición real de BikeRadar) × el factor de red medio mundial de la app, 458 g CO2e/kWh = 2,43, redondeado a 2. Por el alcance operativo se excluyen la energía metabólica de los alimentos (~6,3 g/km) y la fabricación (~7 g/km); el total de ciclo de vida de ECF, muy citado, es de 14,8 g/km.",
-      "calculation_notes_src_sha": "64dd6408d71addae1e53bb7ea8c1a32a54ab18bf3dbcb08efdf0c1508ddf20ea",
+      "calculation_notes": "Derived, electricity only: 5.9 Wh/km from the grid x house global grid factor 458 g CO2e/kWh = 2.70, rounded to 3. BikeRadar reports a Bosch range-calculator estimate of 94 km on a 500 Wh battery for a city e-bike in typical commuting. This is a maker estimate, not a measurement. It gives 5.3 Wh/km at the battery. BikeRadar assumes 90% charging efficiency, which gives 5.9 Wh/km from the grid. Excluded per the operational scope: metabolic food energy (~6.3 g/km) and manufacturing (~7 g/km). BikeRadar's lifecycle total is 14.8 g/km, and Cycling UK gives the same figure.",
+      "calculation_notes_ja": "電力のみから算出しています：電力網から5.9 Wh/km × 本アプリの世界共通の電力係数458 g CO2e/kWh = 2.70で、3に丸めています。BikeRadarは、500 Whのバッテリーを積んだシティ向け電動アシスト自転車が一般的な通勤条件で94 km走れるという、Boschの航続距離計算ツールの推定値を紹介しています。これはメーカーの推定値で、実測値ではありません。これでバッテリー側は5.3 Wh/kmとなります。BikeRadarは充電効率を90%と仮定しており、その場合は電力網から5.9 Wh/kmとなります。運用時のみという対象範囲に従い、食事由来の代謝エネルギー（約6.3 g/km）と製造（約7 g/km）は除外しています。BikeRadarのライフサイクル合計は14.8 g/kmで、Cycling UKも同じ値を示しています。",
+      "calculation_notes_es": "Calculado solo con la electricidad: 5,9 Wh/km de la red × el factor de red medio mundial de la app, 458 g CO2e/kWh = 2,70, redondeado a 3. BikeRadar recoge una estimación de la calculadora de autonomía de Bosch: 94 km con una batería de 500 Wh para una bicicleta eléctrica urbana en un trayecto habitual al trabajo. Es una estimación del fabricante, no una medición. Eso da 5,3 Wh/km del lado de la batería. BikeRadar supone una eficiencia de carga del 90%, lo que da 5,9 Wh/km de la red. Por el alcance operativo se excluyen la energía metabólica de los alimentos (~6,3 g/km) y la fabricación (~7 g/km). El total de ciclo de vida de BikeRadar es de 14,8 g/km, y Cycling UK da la misma cifra.",
+      "calculation_notes_src_sha": "1697bcdb9534b6dafb5cd00af21327c06734d9e618b0a8d79bc732090d97a911",
       "sources": [
         {
           "name": "BikeRadar",
           "url": "https://www.bikeradar.com/features/long-reads/cycling-environmental-impact",
-          "quote": "Travelling 94km on 500Wh works out to 5.3Wh per km.",
+          "quote": "According to Bosch's ebike range calculator, a city ebike with a 500Wh battery will provide a range of 94km under typical commuting conditions ... Travelling 94km on 500Wh works out to 5.3Wh per km. ... Assuming a charging efficiency of 90 per cent (not all the energy from the plug makes it into the battery), an ebike will require 5.9Wh of electricity from the grid to travel each kilometre. ... we get 6.3g CO2e per/km from food production ... this equates to 7g CO2e per km for the ebike ... Adding all this up, we arrive at 14.8g CO2e per kilometre travelled by ebike",
           "accessed": "2026-07-17"
         },
         {
@@ -84,22 +84,22 @@
       "name_es": "Patinete eléctrico (privado)",
       "g_co2e_per_km": 7,
       "per_vehicle": false,
-      "calculation_notes": "Derived: electricity-only. The Springer 2024 LCA measures 1.4 kWh/100 km (plastic frame) to 1.576 kWh/100 km (aluminium frame) = 14-15.8 Wh/km; at the house grid factor 458 g CO2e/kWh that is 6.4-7.2 g/km. Ships 7, the upper end of the band (honest direction). Excludes full lifecycle manufacturing (~32 g/km lifecycle figure for the same private-scooter case is noted in the methodology sheet).",
-      "calculation_notes_ja": "電力のみから算出しています。Springer 2024のLCAは、1.4 kWh/100 km（プラスチックフレーム）から1.576 kWh/100 km（アルミフレーム）、つまり14〜15.8 Wh/kmと測定しています。本アプリの電力係数458 g CO2e/kWhを掛けると6.4〜7.2 g/kmです。幅の上限にあたる7を採用しています（過小評価しない、正直な方向です）。ライフサイクル全体の製造分は含めていません（同じ個人所有スクーターのライフサイクル値、約32 g/kmは「算定方法と出典」に記載しています）。",
-      "calculation_notes_es": "Calculado solo con la electricidad. El ACV de Springer 2024 mide de 1,4 kWh/100 km (cuadro de plástico) a 1,576 kWh/100 km (cuadro de aluminio), es decir, 14-15,8 Wh/km; con el factor de red de la app, 458 g CO2e/kWh, eso da 6,4-7,2 g/km. Se usa 7, el extremo superior del rango (por prudencia, para no quedarse corto). Excluye la fabricación del ciclo de vida completo (la cifra de ciclo de vida de ~32 g/km para este mismo caso de patinete privado figura en «Metodología y fuentes»).",
-      "calculation_notes_src_sha": "60205fe95ec55be2cd303f201e0558cbc53c30d19090d9ca2acc10435a254ba7",
+      "calculation_notes": "Derived: electricity-only. The Springer 2024 LCA reports 1.4 kWh/100 km for the plastic-frame scooter (data from Floatility GmbH) and 1.576 kWh/100 km for the aluminium-frame scooter, which is 14-15.8 Wh/km. At the house grid factor 458 g CO2e/kWh that is 6.4-7.2 g/km. Ships 7, the upper end of the band (honest direction). Excludes manufacturing. The same study gives a lifecycle figure of 32 g CO2e/pkm, averaged for both frames, at a mileage of 5,400 km.",
+      "calculation_notes_ja": "電力のみから算出しています。Springer 2024のLCAは、プラスチックフレームのスクーターで1.4 kWh/100 km（Floatility GmbHのデータ）、アルミフレームのスクーターで1.576 kWh/100 km、つまり14〜15.8 Wh/kmと報告しています。本アプリの電力係数458 g CO2e/kWhを掛けると6.4〜7.2 g/kmです。幅の上限にあたる7を採用しています（過小評価しない、正直な方向です）。製造分は含めていません。同じ研究は、両方のフレームの平均で、走行距離5,400 kmの場合のライフサイクル値を32 g CO2e/pkmとしています。",
+      "calculation_notes_es": "Calculado solo con la electricidad. El ACV de Springer 2024 indica 1,4 kWh/100 km para el patinete con cuadro de plástico (datos de Floatility GmbH) y 1,576 kWh/100 km para el de cuadro de aluminio, es decir, 14-15,8 Wh/km. Con el factor de red de la app, 458 g CO2e/kWh, eso da 6,4-7,2 g/km. Se usa 7, el extremo superior del rango (por prudencia, para no quedarse corto). Excluye la fabricación. El mismo estudio da una cifra de ciclo de vida de 32 g CO2e/pkm, media de los dos cuadros, con un kilometraje de 5.400 km.",
+      "calculation_notes_src_sha": "641bff44f85d656c792ff9eb17bc7d52560f94e76cfa80abbc9fd4b100cd4b7d",
       "sources": [
         {
           "name": "Springer Environmental Sciences Europe 2024",
-          "url": "https://link.springer.com/article/10.1186/s12302-024-00920-x",
-          "quote": "1.4 kWh/100 km",
-          "accessed": "2026-07-17"
+          "url": "https://enveurope.springeropen.com/articles/10.1186/s12302-024-00920-x",
+          "quote": "The plastic e-scooter has a similar electricity consumption of 1.4 kWh/100 km (range: 20 km) (data source: Floatility GmbH",
+          "accessed": "2026-12-09"
         },
         {
           "name": "Springer Environmental Sciences Europe 2024",
-          "url": "https://link.springer.com/article/10.1186/s12302-024-00920-x",
+          "url": "https://enveurope.springeropen.com/articles/10.1186/s12302-024-00920-x",
           "quote": "The Al e-scooter has an electricity consumption of 1.576 kWh/100 km, based on its 20.1 km range and a Li-Ion battery capacity of 316.8 Wh",
-          "accessed": "2026-07-18"
+          "accessed": "2026-12-09"
         }
       ]
     },
@@ -362,10 +362,10 @@
       "name_es": "Autocar (larga distancia)",
       "g_co2e_per_km": 46.04,
       "per_vehicle": false,
-      "calculation_notes": "DESNZ 2026 average occupancy, per passenger-km, including fuel supply: direct factor 39.48 plus the well-to-tank (upstream fuel supply) factor 6.56 = 46.04. The 2026 release raised the direct figure from the 2025 value of 27.76 after correcting unrealistically high occupancy assumptions.",
-      "calculation_notes_ja": "DESNZ 2026の平均乗車率に基づく、旅客キロあたりの値で、燃料供給分を含みます。直接排出の係数39.48に、ウェル・トゥ・タンク（上流の燃料供給）の係数6.56を足して46.04です。2026年版では、非現実的に高かった乗車率の想定を修正した結果、直接排出の値が2025年版の27.76から引き上げられました。",
-      "calculation_notes_es": "Ocupación media de DESNZ 2026, por pasajero-km, con el suministro de combustible incluido: factor directo de 39,48 más el factor del pozo al depósito (suministro previo del combustible) de 6,56 = 46,04. La edición de 2026 subió la cifra directa desde el valor de 2025, 27,76, tras corregir unas hipótesis de ocupación irrealmente altas.",
-      "calculation_notes_src_sha": "877754507d0641c22c705173fdc677267b1ae139fb98ef0b57d6a41e9e3b54e1",
+      "calculation_notes": "DESNZ 2026 average occupancy, per passenger-km, including fuel supply: direct factor 39.48 plus the well-to-tank (upstream fuel supply) factor 6.56 = 46.04. DESNZ bases the coach factors on National Express data for 2024: total emissions divided by passenger-km.",
+      "calculation_notes_ja": "DESNZ 2026の平均乗車率に基づく、旅客キロあたりの値で、燃料供給分を含みます。直接排出の係数39.48に、ウェル・トゥ・タンク（上流の燃料供給）の係数6.56を足して46.04です。DESNZは長距離バスの係数を、National Expressの2024年のデータ（総排出量を旅客キロで割ったもの）に基づいて算出しています。",
+      "calculation_notes_es": "Ocupación media de DESNZ 2026, por pasajero-km, con el suministro de combustible incluido: factor directo de 39,48 más el factor del pozo al depósito (suministro previo del combustible) de 6,56 = 46,04. DESNZ basa los factores del autocar en datos de National Express de 2024: las emisiones totales divididas entre los pasajeros-km.",
+      "calculation_notes_src_sha": "b26af63ad1134abea76a765e082ec485a891aa23ee06c2f50ce0694cae609d9e",
       "sources": [
         {
           "name": "DESNZ 2026 GHG Conversion Factors (flat file)",
@@ -377,6 +377,12 @@
           "name": "DESNZ 2026 GHG Conversion Factors (flat file)",
           "url": "https://assets.publishing.service.gov.uk/media/6a6c9748862aaf18d9c62ac9/ghg-conversion-factors-2026-flat-format-revised.xlsx",
           "quote": "WTT- pass vehs & travel- land | WTT- bus | Coach | passenger.km | kg CO2e | 0.00656",
+          "accessed": "2026-11-21"
+        },
+        {
+          "name": "DESNZ 2026 GHG Conversion Factors methodology report (para 5.56)",
+          "url": "https://assets.publishing.service.gov.uk/media/6a2940543b15d05a7ce3202e/2026-GHG-conversion-factors-methodology-report.pdf",
+          "quote": "Conversion factors for coach services are based on information supplied by National Express ... the most recently available data from National Express were from 2024",
           "accessed": "2026-11-21"
         }
       ]
@@ -390,10 +396,10 @@
       "g_co2e_per_km": 259.82,
       "per_vehicle": true,
       "max_occupants": 4,
-      "calculation_notes": "DESNZ 2026 regular taxi, per VEHICLE-km, including fuel supply: direct factor 208.06 plus the well-to-tank (upstream fuel supply) factor 51.76 = 259.82. This is divided by the passenger count (stepper counts passengers, default 1). Basis per the DESNZ 2026 methodology para 5.38: average medium/large-car type-approval CO2 uplifted 40% for the real-world taxi duty cycle (TfL data) -- which is why a taxi km exceeds an average petrol-car km. DEFRA's per-passenger-km variant (148.61 = 208.06 / 1.4 assumed passengers, L.E.K. 2002) is NOT shipped: the dated occupancy assumption would be embedded invisibly. Deadheading (empty running between fares) is explicitly EXCLUDED by DEFRA (para 5.41), so the true door-to-door footprint is higher than shown: CARB's SB 1014 base-year inventory puts 2018 ride-hail deadhead miles at ~38.5%, and UCS 2020 finds a non-pooled ride-hail trip ~47% more polluting than the same private-car trip (~305 g/km applied to our car figure). The shipped 259.82 is therefore conservative.",
-      "calculation_notes_ja": "DESNZ 2026の一般タクシーの値で、旅客ではなく車両キロあたりです。燃料供給分を含みます。直接排出の係数208.06に、ウェル・トゥ・タンク（上流の燃料供給）の係数51.76を足して259.82です。これを乗客数で割ります（人数は「乗車人数」で選び、初期値は1人）。根拠はDESNZ 2026の算定方法の第5.38項です。中型・大型車の型式認証CO2の平均に、実際のタクシーの走行パターン（TfLのデータ）を反映して40%を上乗せしています。タクシーの1 kmがガソリン車平均の1 kmより多く排出するのはこのためです。DEFRAの旅客キロあたりの版（148.61 = 208.06 / 想定乗客数1.4人、L.E.K. 2002）は採用していません。古い乗車人数の想定が見えない形で組み込まれてしまうためです。回送（客を乗せずに次の客まで走ること）はDEFRAが明示的に除外しているため（第5.41項）、実際のドアツードアのフットプリントは表示より大きくなります。CARBのSB 1014基準年インベントリでは、2018年の配車サービスの走行距離のうち回送が約38.5%を占めます。またUCS 2020によると、相乗りしない配車サービスの移動は、同じ移動を自家用車でする場合より排出が約47%多くなります（本アプリの自動車の値に当てはめると約305 g/km）。したがって、採用している259.82は控えめな値です。",
-      "calculation_notes_es": "Taxi convencional de DESNZ 2026, por VEHÍCULO-km, con el suministro de combustible incluido: factor directo de 208,06 más el factor del pozo al depósito (suministro previo del combustible) de 51,76 = 259,82. Se divide entre el número de pasajeros (se elige en «Personas en el vehículo»; por defecto, 1). Base según el apartado 5.38 de la metodología de DESNZ 2026: el CO2 medio de homologación de los coches medianos y grandes, incrementado un 40% para reflejar el ciclo de uso real de un taxi (datos de TfL); por eso un km en taxi supera a un km en un coche de gasolina medio. La variante por pasajero-km de DEFRA (148,61 = 208,06 / 1,4 pasajeros supuestos, L.E.K. 2002) NO se usa: incorporaría de forma invisible una hipótesis de ocupación anticuada. DEFRA EXCLUYE explícitamente los recorridos en vacío, es decir, circular sin pasajero entre carreras (apartado 5.41), así que la huella real puerta a puerta es mayor que la mostrada: el inventario del año base de la ley SB 1014 de CARB cifra el recorrido en vacío de los VTC en 2018 en ~38,5%, y UCS 2020 concluye que un viaje en VTC no compartido contamina ~47% más que el mismo viaje en coche privado (~305 g/km aplicado a nuestra cifra de coche). Por tanto, los 259,82 que se usan son una cifra conservadora.",
-      "calculation_notes_src_sha": "25f675c7fa235c07bb2aff0c6a031c5ec3eca8d80ceab1c1f7e6189323df9966",
+      "calculation_notes": "DESNZ 2026 regular taxi, per VEHICLE-km, including fuel supply: direct factor 208.06 plus the well-to-tank (upstream fuel supply) factor 51.76 = 259.82. This is divided by the passenger count (stepper counts passengers, default 1). Basis per the DESNZ 2026 methodology para 5.38: average medium/large-car type-approval CO2 uplifted 40% for the real-world taxi duty cycle (TfL data) -- which is why a taxi km exceeds an average petrol-car km. DEFRA's per-passenger-km variant (148.61 = 208.06 / 1.4 assumed passengers, L.E.K. 2002) is NOT shipped: the dated occupancy assumption would be embedded invisibly. Deadheading (empty running between fares) is explicitly EXCLUDED by DEFRA (para 5.41), so the true door-to-door footprint is higher than shown: CARB's SB 1014 base-year inventory puts 2018 ride-hail deadhead miles at ~38.5%. The shipped 259.82 is therefore conservative.",
+      "calculation_notes_ja": "DESNZ 2026の一般タクシーの値で、旅客ではなく車両キロあたりです。燃料供給分を含みます。直接排出の係数208.06に、ウェル・トゥ・タンク（上流の燃料供給）の係数51.76を足して259.82です。これを乗客数で割ります（人数は「乗車人数」で選び、初期値は1人）。根拠はDESNZ 2026の算定方法の第5.38項です。中型・大型車の型式認証CO2の平均に、実際のタクシーの走行パターン（TfLのデータ）を反映して40%を上乗せしています。タクシーの1 kmがガソリン車平均の1 kmより多く排出するのはこのためです。DEFRAの旅客キロあたりの版（148.61 = 208.06 / 想定乗客数1.4人、L.E.K. 2002）は採用していません。古い乗車人数の想定が見えない形で組み込まれてしまうためです。回送（客を乗せずに次の客まで走ること）はDEFRAが明示的に除外しているため（第5.41項）、実際のドアツードアのフットプリントは表示より大きくなります。CARBのSB 1014基準年インベントリでは、2018年の配車サービスの走行距離のうち回送が約38.5%を占めます。したがって、採用している259.82は控えめな値です。",
+      "calculation_notes_es": "Taxi convencional de DESNZ 2026, por VEHÍCULO-km, con el suministro de combustible incluido: factor directo de 208,06 más el factor del pozo al depósito (suministro previo del combustible) de 51,76 = 259,82. Se divide entre el número de pasajeros (se elige en «Personas en el vehículo»; por defecto, 1). Base según el apartado 5.38 de la metodología de DESNZ 2026: el CO2 medio de homologación de los coches medianos y grandes, incrementado un 40% para reflejar el ciclo de uso real de un taxi (datos de TfL); por eso un km en taxi supera a un km en un coche de gasolina medio. La variante por pasajero-km de DEFRA (148,61 = 208,06 / 1,4 pasajeros supuestos, L.E.K. 2002) NO se usa: incorporaría de forma invisible una hipótesis de ocupación anticuada. DEFRA EXCLUYE explícitamente los recorridos en vacío, es decir, circular sin pasajero entre carreras (apartado 5.41), así que la huella real puerta a puerta es mayor que la mostrada: el inventario del año base de la ley SB 1014 de CARB cifra el recorrido en vacío de los VTC en 2018 en ~38,5%. Por tanto, los 259,82 que se usan son una cifra conservadora.",
+      "calculation_notes_src_sha": "01a7051daf46ac08a520bce5fe37ded2615ef23952f745bed72d90a531eafa35",
       "sources": [
         {
           "name": "DESNZ 2026 GHG Conversion Factors (flat file)",
@@ -437,7 +443,7 @@
         {
           "name": "ORR Rail environment, April 2024 to March 2025",
           "url": "https://dataportal.orr.gov.uk/media/xw4f0ohl/rail-environment-2024-25.pdf",
-          "quote": "total traction electricity consumption for passenger trains was 4,050 million kilowatt hours | Total traction diesel consumption for passenger trains was 423 million litres | Emissions from diesel consumption were 1,166",
+          "quote": "total traction electricity consumption for passenger trains was 4,050 million kilowatt hours ... Total traction diesel consumption for passenger trains was 423 million litres ... Emissions from diesel consumption were 1,166 kilotonnes",
           "accessed": "2026-11-22"
         },
         {
@@ -449,7 +455,7 @@
         {
           "name": "DESNZ 2026 GHG Conversion Factors (flat file)",
           "url": "https://assets.publishing.service.gov.uk/media/6a6c9748862aaf18d9c62ac9/ghg-conversion-factors-2026-flat-format-revised.xlsx",
-          "quote": "Fuels | Liquid fuels | Gas oil | litres | kg CO2e | 2.75541 | WTT- fuels | Liquid fuels | Gas oil | litres | kg CO2e | 0.62665",
+          "quote": "Fuels | Liquid fuels | Gas oil | litres | kg CO2e | 2.75541 ... WTT- fuels | Liquid fuels | Gas oil | litres | kg CO2e | 0.62665",
           "accessed": "2026-11-22"
         }
       ]
@@ -460,12 +466,12 @@
       "name_en": "International rail (Eurostar)",
       "name_ja": "国際鉄道（ユーロスター）",
       "name_es": "Tren internacional (Eurostar)",
-      "g_co2e_per_km": 39.69,
+      "g_co2e_per_km": 36.11,
       "per_vehicle": false,
-      "calculation_notes": "Derived on the house grid basis: the DESNZ 2026 international rail (Eurostar) direct factor 11.35 g CO2e/pkm, divided by the DESNZ 2026 UK grid factor 130.96 g CO2e/kWh, gives 0.087 kWh per passenger-km. That x the house grid factor 458 g CO2e/kWh = 39.69. The 458 factor is lifecycle, so no separate well-to-tank term is added. DESNZ uses Eurostar electricity on the UK side only (methodology para 5.66). On the UK grid, DESNZ gives 12.52 including fuel supply.",
-      "calculation_notes_ja": "共通の電力係数で算出：DESNZ 2026の国際鉄道（ユーロスター）の直接排出係数11.35 g CO2e/旅客キロを、DESNZ 2026の英国電力係数130.96 g CO2e/kWhで割ると、旅客キロあたり0.087 kWhです。これに共通の電力係数458 g CO2e/kWhを掛けて39.69です。458はライフサイクルの係数なので、ウェル・トゥ・タンクの係数は別に足しません。DESNZは英国側で使われたユーロスターの電力だけを使っています（方法論の5.66項）。英国の電力では、DESNZは燃料供給分を含めて12.52としています。",
-      "calculation_notes_es": "Calculado con el factor de red común: el factor directo del tren internacional (Eurostar) de DESNZ 2026, 11,35 g CO2e/pasajero-km, dividido entre el factor de la red del Reino Unido de DESNZ 2026, 130,96 g CO2e/kWh, da 0,087 kWh por pasajero-km. Eso por el factor de red común de 458 g CO2e/kWh = 39,69. El factor 458 es de ciclo de vida, así que no se suma un factor aparte del pozo al depósito. DESNZ usa solo la electricidad de Eurostar en el lado del Reino Unido (párrafo 5.66 de la metodología). Con la red del Reino Unido, DESNZ da 12,52 con el suministro de combustible incluido.",
-      "calculation_notes_src_sha": "a09cb39ebbb6d881325f148d259c2cbea5786ab83271288f73890a6e52ab908b",
+      "calculation_notes": "Derived on the house grid basis: the DESNZ 2026 international rail (Eurostar) direct factor 11.35 g CO2e/pkm, divided by the DESNZ 2026 UK grid factor 130.96 g CO2e/kWh plus its transmission and distribution (T&D) factor 12.99 g CO2e/kWh, 143.95 in all, gives 0.079 kWh per passenger-km. That x the house grid factor 458 g CO2e/kWh = 36.11. This assumes that the DESNZ rail factors include T&D losses. DESNZ does not state this. This tool chose the method after a cross-check on tram: the same basis turns the DESNZ tram figure of 0.147 kWh per passenger-km into 0.147 x 143.95 = 21.16 g CO2e/pkm, close to the DESNZ 2026 tram factor 21.21. The 458 factor is lifecycle, so no separate well-to-tank term is added. DESNZ uses Eurostar electricity on the UK side only (methodology para 5.66). On the UK grid, DESNZ gives 12.52 including fuel supply.",
+      "calculation_notes_ja": "共通の電力係数で算出：DESNZ 2026の国際鉄道（ユーロスター）の直接排出係数11.35 g CO2e/旅客キロを、DESNZ 2026の英国電力係数130.96 g CO2e/kWhと送配電ロス（T&D）の係数12.99 g CO2e/kWhの合計143.95で割ると、旅客キロあたり0.079 kWhです。これに共通の電力係数458 g CO2e/kWhを掛けて36.11です。この計算は、DESNZの鉄道の係数に送配電ロスが含まれていると仮定しています。DESNZはこれを明記していません。本ツールは路面電車での照合を受けてこの方法を選びました。同じ方法で、DESNZの路面電車の旅客キロあたり0.147 kWhは0.147 × 143.95 = 21.16 g CO2e/旅客キロとなり、DESNZ 2026の路面電車の係数21.21に近い値です。458はライフサイクルの係数なので、ウェル・トゥ・タンクの係数は別に足しません。DESNZは英国側で使われたユーロスターの電力だけを使っています（方法論の5.66項）。英国の電力では、DESNZは燃料供給分を含めて12.52としています。",
+      "calculation_notes_es": "Calculado con el factor de red común: el factor directo del tren internacional (Eurostar) de DESNZ 2026, 11,35 g CO2e/pasajero-km, dividido entre el factor de la red del Reino Unido de DESNZ 2026, 130,96 g CO2e/kWh, más su factor de pérdidas de transporte y distribución (T&D), 12,99 g CO2e/kWh, 143,95 en total, da 0,079 kWh por pasajero-km. Eso por el factor de red común de 458 g CO2e/kWh = 36,11. Esto supone que los factores ferroviarios de DESNZ incluyen las pérdidas de T&D. DESNZ no lo indica. Esta herramienta eligió el método tras una comprobación con el tranvía: con la misma base, la cifra de DESNZ para el tranvía de 0,147 kWh por pasajero-km da 0,147 × 143,95 = 21,16 g CO2e/pasajero-km, cerca del factor de tranvía de DESNZ 2026, 21,21. El factor 458 es de ciclo de vida, así que no se suma un factor aparte del pozo al depósito. DESNZ usa solo la electricidad de Eurostar en el lado del Reino Unido (párrafo 5.66 de la metodología). Con la red del Reino Unido, DESNZ da 12,52 con el suministro de combustible incluido.",
+      "calculation_notes_src_sha": "b2ec0dcefd9c72fe0ceb94c3696a3cbf6b2d829ec019100ca27c0656a32c9135",
       "sources": [
         {
           "name": "DESNZ 2026 GHG Conversion Factors (flat file)",
@@ -476,8 +482,32 @@
         {
           "name": "DESNZ 2026 GHG Conversion Factors (flat file)",
           "url": "https://assets.publishing.service.gov.uk/media/6a6c9748862aaf18d9c62ac9/ghg-conversion-factors-2026-flat-format-revised.xlsx",
-          "quote": "UK electricity | Electricity generated | Electricity: UK | kWh | kg CO2e | 0.13096",
+          "quote": "UK electricity | Electricity generated | Electricity: UK | kWh | kWh | kg CO2e | 0.13096",
           "accessed": "2026-11-22"
+        },
+        {
+          "name": "DESNZ 2026 GHG Conversion Factors (flat file)",
+          "url": "https://assets.publishing.service.gov.uk/media/6a6c9748862aaf18d9c62ac9/ghg-conversion-factors-2026-flat-format-revised.xlsx",
+          "quote": "Transmission and distribution | T&D- UK electricity | Electricity: UK | kWh | kWh | kg CO2e | 0.01299",
+          "accessed": "2026-12-11"
+        },
+        {
+          "name": "DESNZ 2026 GHG Conversion Factors (flat file)",
+          "url": "https://assets.publishing.service.gov.uk/media/6a6c9748862aaf18d9c62ac9/ghg-conversion-factors-2026-flat-format-revised.xlsx",
+          "quote": "WTT- pass vehs & travel- land | WTT- rail | International rail | passenger.km | kg CO2e | 0.00117",
+          "accessed": "2026-12-11"
+        },
+        {
+          "name": "DESNZ 2026 GHG Conversion Factors (flat file)",
+          "url": "https://assets.publishing.service.gov.uk/media/6a6c9748862aaf18d9c62ac9/ghg-conversion-factors-2026-flat-format-revised.xlsx",
+          "quote": "Business travel- land | Rail | Light rail and tram | passenger.km | kg CO2e | 0.02121",
+          "accessed": "2026-11-21"
+        },
+        {
+          "name": "DESNZ 2026 GHG Conversion Factors methodology report (Table 25)",
+          "url": "https://assets.publishing.service.gov.uk/media/6a2940543b15d05a7ce3202e/2026-GHG-conversion-factors-methodology-report.pdf",
+          "quote": "Average* - 0.147 24.02 0.16 0.26 24.44 2,626 ... Weighted by relative passenger km",
+          "accessed": "2026-11-21"
         }
       ]
     },
@@ -489,27 +519,27 @@
       "name_es": "Shinkansen (tren bala)",
       "g_co2e_per_km": 20,
       "per_vehicle": false,
-      "calculation_notes": "Non-DEFRA source. Basis: JR East's own Shinkansen-segment disclosure, CO2 (not CO2e), per passenger-km. Shinkansen-specific, not a national rail average: the same disclosure puts JR East as a whole at 12 g-CO2/person-km against 20 for Shinkansen segments. Vintage is Japanese fiscal 2023 (April 2023 to March 2024), which JR East labels 'fiscal 2024' under the year-ending convention its own reporting-period statement spells out. The Navitime corroboration page carries the same 20 g/km for rail, but as an all-rail figure from the MLIT-supervised 2018 edition of Transport and Environment, an older vintage. JR Central's own quotable comparison for the Tokyo-Osaka Shinkansen vs an equivalent flight is ~1/8 the energy and ~1/12 the CO2 of the aircraft. The JR East report is linked through its Internet Archive capture because jreast.co.jp blocks direct access.",
-      "calculation_notes_ja": "DEFRA以外の情報源です。根拠はJR東日本（JR East）自身による新幹線部門の開示で、旅客キロあたりのCO2（CO2eではありません）です。全国の鉄道平均ではなく新幹線に特有の値で、同じ開示ではJR東日本全体が12 g-CO2/人キロ、新幹線部門が20となっています。データは日本の2023年度（2023年4月から2024年3月）のもので、JR東日本は、自社の報告期間の説明にあるとおり年度末の年で呼ぶ慣例に従い、これを「fiscal 2024」と表記しています。裏付けに使ったNavitimeのページも鉄道について同じ20 g/kmを示していますが、これは国土交通省監修の『運輸・交通と環境』2018年版による鉄道全体の値で、より古いデータです。JR東海（JR Central）自身による引用可能な比較では、東京〜大阪間の新幹線は同区間の飛行機に比べて、エネルギーが約1/8、CO2が約1/12です。JR東日本のレポートは、jreast.co.jpが直接のアクセスを遮断しているため、Internet Archiveの保存版にリンクしています。",
-      "calculation_notes_es": "Fuente ajena a DEFRA. Base: la información que publica la propia JR East sobre su segmento Shinkansen, CO2 (no CO2e), por pasajero-km. Es específica del Shinkansen, no una media del tren nacional: esa misma información sitúa a JR East en su conjunto en 12 g-CO2/persona-km, frente a 20 en los segmentos Shinkansen. Los datos son del año fiscal japonés 2023 (de abril de 2023 a marzo de 2024), que JR East denomina «fiscal 2024» según la convención del año de cierre que detalla su propia declaración del periodo de referencia. La página de Navitime que lo corrobora da los mismos 20 g/km para el tren, pero como cifra de todo el ferrocarril tomada de la edición de 2018 de Transport and Environment, supervisada por el MLIT, que es más antigua. La comparación citable de la propia JR Central entre el Shinkansen Tokio-Osaka y un vuelo equivalente es de ~1/8 de la energía y ~1/12 del CO2 del avión. El informe de JR East se enlaza a través de su captura en Internet Archive porque jreast.co.jp bloquea el acceso directo.",
-      "calculation_notes_src_sha": "f07ee951692738df9926fb47828208b726442a88eb4b54dc841a808a7160e51d",
+      "calculation_notes": "Non-DEFRA source. Basis: JR East's own Shinkansen-segment disclosure, CO2 (not CO2e), per passenger-km. Shinkansen-specific, not a national rail average: the same disclosure puts JR East as a whole at 12 g-CO2/person-km against 20 for Shinkansen segments. Vintage is Japanese fiscal 2023 (April 2023 to March 2024), which JR East labels 'fiscal 2024' under the year-ending convention its own reporting-period statement spells out. The Navitime corroboration page carries the same 20 g/km for rail, but as an all-rail figure from the MLIT-supervised 2018 edition of Transport and Environment, an older vintage. JR Central's own quotable comparison for the Tokyo-Osaka Shinkansen vs an equivalent flight is ~1/8 the energy and ~1/12 the CO2 of the aircraft. The JR East report is linked through its Internet Archive capture because jreast.co.jp blocks direct access. JR East calculates the figure itself from its fiscal 2024 results. The app does not apply the house grid factor 458 g CO2e/kWh to it, so it is not directly comparable with the rail modes derived on that factor.",
+      "calculation_notes_ja": "DEFRA以外の情報源です。根拠はJR東日本（JR East）自身による新幹線部門の開示で、旅客キロあたりのCO2（CO2eではありません）です。全国の鉄道平均ではなく新幹線に特有の値で、同じ開示ではJR東日本全体が12 g-CO2/人キロ、新幹線部門が20となっています。データは日本の2023年度（2023年4月から2024年3月）のもので、JR東日本は、自社の報告期間の説明にあるとおり年度末の年で呼ぶ慣例に従い、これを「fiscal 2024」と表記しています。裏付けに使ったNavitimeのページも鉄道について同じ20 g/kmを示していますが、これは国土交通省監修の『運輸・交通と環境』2018年版による鉄道全体の値で、より古いデータです。JR東海（JR Central）自身による引用可能な比較では、東京〜大阪間の新幹線は同区間の飛行機に比べて、エネルギーが約1/8、CO2が約1/12です。JR東日本のレポートは、jreast.co.jpが直接のアクセスを遮断しているため、Internet Archiveの保存版にリンクしています。この値はJR東日本が「fiscal 2024」の実績から自ら算出したものです。本アプリは共通の電力係数458 g CO2e/kWhをこの値に適用していないため、この係数で算出した鉄道の項目とは直接比較できません。",
+      "calculation_notes_es": "Fuente ajena a DEFRA. Base: la información que publica la propia JR East sobre su segmento Shinkansen, CO2 (no CO2e), por pasajero-km. Es específica del Shinkansen, no una media del tren nacional: esa misma información sitúa a JR East en su conjunto en 12 g-CO2/persona-km, frente a 20 en los segmentos Shinkansen. Los datos son del año fiscal japonés 2023 (de abril de 2023 a marzo de 2024), que JR East denomina «fiscal 2024» según la convención del año de cierre que detalla su propia declaración del periodo de referencia. La página de Navitime que lo corrobora da los mismos 20 g/km para el tren, pero como cifra de todo el ferrocarril tomada de la edición de 2018 de Transport and Environment, supervisada por el MLIT, que es más antigua. La comparación citable de la propia JR Central entre el Shinkansen Tokio-Osaka y un vuelo equivalente es de ~1/8 de la energía y ~1/12 del CO2 del avión. El informe de JR East se enlaza a través de su captura en Internet Archive porque jreast.co.jp bloquea el acceso directo. JR East calcula la cifra por su cuenta a partir de sus resultados del «fiscal 2024». La app no le aplica el factor de red común de 458 g CO2e/kWh, así que no es directamente comparable con los modos ferroviarios calculados con ese factor.",
+      "calculation_notes_src_sha": "b5f3748212ec7054a688bf1324f604d9942cf8b29051286919e20342f47737ef",
       "sources": [
         {
-          "name": "JR East",
+          "name": "JR East Group INTEGRATED REPORT 2024 (printed pages 80 and 4, Internet Archive capture)",
           "url": "https://web.archive.org/web/20250803141325/https://www.jreast.co.jp/e/environment/pdf_2024/all.pdf",
-          "quote": "Based on fiscal 2024 results, we calculated segment-by-segment CO2 emissions per customer associated with travel on Shinkansen lines. In addition, CO2 emissions per transportation volume were 12g-CO2/person-km for JR East as a whole, and 20g-CO2/person-km for Shinkansen segments. | This report principally covers our activities for fiscal 2024, from April 1, 2023 to March 31, 2024 (JR East Group INTEGRATED REPORT 2024, printed pages 80 and 4; read from the Internet Archive capture of 2025-08-03, the live host being unreachable)",
+          "quote": "Based on fiscal 2024 results, we calculated segment-by-segment ... CO2 emissions per customer associated with travel on Shinkansen ... lines. In addition, CO2 emissions per transportation volume were ... 12g-CO2/person-km for JR East as a whole, and 20g-CO2/person-km ... for Shinkansen segments. ... This report principally covers our activities for fiscal 2024, from ... April 1, 2023 to March 31, 2024",
           "accessed": "2026-08-29"
         },
         {
           "name": "Navitime (MLIT-supervised reference page)",
           "url": "https://www.navitime.co.jp/pcstorage/html/co2info.html",
-          "quote": "自動車 145g/km | バス 66g/km | 航空 96g/km | 鉄道 20g/km | … | 出典元:｢運輸･交通と環境2018年版」 (our translation: car 145, bus 66, aeroplane 96, rail 20 g/km per passenger-km; skipped lines list walking and cycling at 0; source: Transport and Environment, 2018 edition)",
+          "quote": "自動車 145g/km ... バス 66g/km ... 航空 96g/km ... 鉄道 20g/km ... 出典元:｢運輸･交通と環境2018年版」",
           "accessed": "2026-08-29"
         },
         {
           "name": "JR Central",
           "url": "https://global.jr-central.co.jp/en/company/about_shinkansen/",
-          "quote": "The energy consumption amount per seat when traveling between Tokyo and Osaka is approximately 1/8th of that of an aircraft | The CO2 emission rate for the same is around 1/12th",
+          "quote": "The energy consumption amount per seat when traveling between Tokyo and Osaka is approximately 1/8th of that of an aircraft The CO2 emission rate for the same is around 1/12th",
           "accessed": "2026-08-29"
         }
       ]
@@ -520,12 +550,12 @@
       "name_en": "Metro / underground",
       "name_ja": "地下鉄",
       "name_es": "Metro",
-      "g_co2e_per_km": 54.17,
+      "g_co2e_per_km": 49.28,
       "per_vehicle": false,
-      "calculation_notes": "Derived on the house grid basis: the DESNZ 2026 London Underground direct factor 15.49 g CO2e/pkm, divided by the DESNZ 2026 UK grid factor 130.96 g CO2e/kWh, gives 0.118 kWh per passenger-km. That x the house grid factor 458 g CO2e/kWh = 54.17. The 458 factor is lifecycle, so no separate well-to-tank term is added. On the UK grid, DESNZ gives 22.77 including fuel supply.",
-      "calculation_notes_ja": "共通の電力係数で算出：DESNZ 2026のロンドン地下鉄の直接排出係数15.49 g CO2e/旅客キロを、DESNZ 2026の英国電力係数130.96 g CO2e/kWhで割ると、旅客キロあたり0.118 kWhです。これに共通の電力係数458 g CO2e/kWhを掛けて54.17です。458はライフサイクルの係数なので、ウェル・トゥ・タンクの係数は別に足しません。英国の電力では、DESNZは燃料供給分を含めて22.77としています。",
-      "calculation_notes_es": "Calculado con el factor de red común: el factor directo del metro de Londres de DESNZ 2026, 15,49 g CO2e/pasajero-km, dividido entre el factor de la red del Reino Unido de DESNZ 2026, 130,96 g CO2e/kWh, da 0,118 kWh por pasajero-km. Eso por el factor de red común de 458 g CO2e/kWh = 54,17. El factor 458 es de ciclo de vida, así que no se suma un factor aparte del pozo al depósito. Con la red del Reino Unido, DESNZ da 22,77 con el suministro de combustible incluido.",
-      "calculation_notes_src_sha": "00b9b25188c17b901354f07b637f146b59a2c84ce0fc2f3298a9bf685b8a736a",
+      "calculation_notes": "Derived on the house grid basis: the DESNZ 2026 London Underground direct factor 15.49 g CO2e/pkm, divided by the DESNZ 2026 UK grid factor 130.96 g CO2e/kWh plus its transmission and distribution (T&D) factor 12.99 g CO2e/kWh, 143.95 in all, gives 0.108 kWh per passenger-km. That x the house grid factor 458 g CO2e/kWh = 49.28. This assumes that the DESNZ rail factors include T&D losses. DESNZ does not state this. This tool chose the method after a cross-check on tram: the same basis turns the DESNZ tram figure of 0.147 kWh per passenger-km into 0.147 x 143.95 = 21.16 g CO2e/pkm, close to the DESNZ 2026 tram factor 21.21. The 458 factor is lifecycle, so no separate well-to-tank term is added. On the UK grid, DESNZ gives 22.77 including fuel supply.",
+      "calculation_notes_ja": "共通の電力係数で算出：DESNZ 2026のロンドン地下鉄の直接排出係数15.49 g CO2e/旅客キロを、DESNZ 2026の英国電力係数130.96 g CO2e/kWhと送配電ロス（T&D）の係数12.99 g CO2e/kWhの合計143.95で割ると、旅客キロあたり0.108 kWhです。これに共通の電力係数458 g CO2e/kWhを掛けて49.28です。この計算は、DESNZの鉄道の係数に送配電ロスが含まれていると仮定しています。DESNZはこれを明記していません。本ツールは路面電車での照合を受けてこの方法を選びました。同じ方法で、DESNZの路面電車の旅客キロあたり0.147 kWhは0.147 × 143.95 = 21.16 g CO2e/旅客キロとなり、DESNZ 2026の路面電車の係数21.21に近い値です。458はライフサイクルの係数なので、ウェル・トゥ・タンクの係数は別に足しません。英国の電力では、DESNZは燃料供給分を含めて22.77としています。",
+      "calculation_notes_es": "Calculado con el factor de red común: el factor directo del metro de Londres de DESNZ 2026, 15,49 g CO2e/pasajero-km, dividido entre el factor de la red del Reino Unido de DESNZ 2026, 130,96 g CO2e/kWh, más su factor de pérdidas de transporte y distribución (T&D), 12,99 g CO2e/kWh, 143,95 en total, da 0,108 kWh por pasajero-km. Eso por el factor de red común de 458 g CO2e/kWh = 49,28. Esto supone que los factores ferroviarios de DESNZ incluyen las pérdidas de T&D. DESNZ no lo indica. Esta herramienta eligió el método tras una comprobación con el tranvía: con la misma base, la cifra de DESNZ para el tranvía de 0,147 kWh por pasajero-km da 0,147 × 143,95 = 21,16 g CO2e/pasajero-km, cerca del factor de tranvía de DESNZ 2026, 21,21. El factor 458 es de ciclo de vida, así que no se suma un factor aparte del pozo al depósito. Con la red del Reino Unido, DESNZ da 22,77 con el suministro de combustible incluido.",
+      "calculation_notes_src_sha": "9db663fdbebc522e8516845734af9911eb3f7e965d9bec43551eef7e2c3a7548",
       "sources": [
         {
           "name": "DESNZ 2026 GHG Conversion Factors (flat file)",
@@ -536,8 +566,32 @@
         {
           "name": "DESNZ 2026 GHG Conversion Factors (flat file)",
           "url": "https://assets.publishing.service.gov.uk/media/6a6c9748862aaf18d9c62ac9/ghg-conversion-factors-2026-flat-format-revised.xlsx",
-          "quote": "UK electricity | Electricity generated | Electricity: UK | kWh | kg CO2e | 0.13096",
+          "quote": "UK electricity | Electricity generated | Electricity: UK | kWh | kWh | kg CO2e | 0.13096",
           "accessed": "2026-11-22"
+        },
+        {
+          "name": "DESNZ 2026 GHG Conversion Factors (flat file)",
+          "url": "https://assets.publishing.service.gov.uk/media/6a6c9748862aaf18d9c62ac9/ghg-conversion-factors-2026-flat-format-revised.xlsx",
+          "quote": "Transmission and distribution | T&D- UK electricity | Electricity: UK | kWh | kWh | kg CO2e | 0.01299",
+          "accessed": "2026-12-11"
+        },
+        {
+          "name": "DESNZ 2026 GHG Conversion Factors (flat file)",
+          "url": "https://assets.publishing.service.gov.uk/media/6a6c9748862aaf18d9c62ac9/ghg-conversion-factors-2026-flat-format-revised.xlsx",
+          "quote": "WTT- pass vehs & travel- land | WTT- rail | London Underground | passenger.km | kg CO2e | 0.00728",
+          "accessed": "2026-12-11"
+        },
+        {
+          "name": "DESNZ 2026 GHG Conversion Factors (flat file)",
+          "url": "https://assets.publishing.service.gov.uk/media/6a6c9748862aaf18d9c62ac9/ghg-conversion-factors-2026-flat-format-revised.xlsx",
+          "quote": "Business travel- land | Rail | Light rail and tram | passenger.km | kg CO2e | 0.02121",
+          "accessed": "2026-11-21"
+        },
+        {
+          "name": "DESNZ 2026 GHG Conversion Factors methodology report (Table 25)",
+          "url": "https://assets.publishing.service.gov.uk/media/6a2940543b15d05a7ce3202e/2026-GHG-conversion-factors-methodology-report.pdf",
+          "quote": "Average* - 0.147 24.02 0.16 0.26 24.44 2,626 ... Weighted by relative passenger km",
+          "accessed": "2026-11-21"
         }
       ]
     },
@@ -547,12 +601,12 @@
       "name_en": "Tram / light rail",
       "name_ja": "路面電車・LRT",
       "name_es": "Tranvía / tren ligero",
-      "g_co2e_per_km": 74.18,
+      "g_co2e_per_km": 67.33,
       "per_vehicle": false,
-      "calculation_notes": "Derived on the house grid basis: the DESNZ 2026 light rail and tram direct factor 21.21 g CO2e/pkm, divided by the DESNZ 2026 UK grid factor 130.96 g CO2e/kWh, gives 0.162 kWh per passenger-km. That x the house grid factor 458 g CO2e/kWh = 74.18. The 458 factor is lifecycle, so no separate well-to-tank term is added. On the UK grid, DESNZ gives 28.70 including fuel supply.",
-      "calculation_notes_ja": "共通の電力係数で算出：DESNZ 2026のライトレール・路面電車の直接排出係数21.21 g CO2e/旅客キロを、DESNZ 2026の英国電力係数130.96 g CO2e/kWhで割ると、旅客キロあたり0.162 kWhです。これに共通の電力係数458 g CO2e/kWhを掛けて74.18です。458はライフサイクルの係数なので、ウェル・トゥ・タンクの係数は別に足しません。英国の電力では、DESNZは燃料供給分を含めて28.70としています。",
-      "calculation_notes_es": "Calculado con el factor de red común: el factor directo del tren ligero y el tranvía de DESNZ 2026, 21,21 g CO2e/pasajero-km, dividido entre el factor de la red del Reino Unido de DESNZ 2026, 130,96 g CO2e/kWh, da 0,162 kWh por pasajero-km. Eso por el factor de red común de 458 g CO2e/kWh = 74,18. El factor 458 es de ciclo de vida, así que no se suma un factor aparte del pozo al depósito. Con la red del Reino Unido, DESNZ da 28,70 con el suministro de combustible incluido.",
-      "calculation_notes_src_sha": "e90006cc04047113e38788cb8e439c9b23a3362260039245134ce7d889216bf9",
+      "calculation_notes": "Derived on the house grid basis: the DESNZ 2026 methodology gives a weighted average for UK tram and light rail of 0.147 kWh per passenger-km. 0.147 x the house grid factor 458 g CO2e/kWh = 67.33 (67.326). The 458 factor is lifecycle, so no separate well-to-tank term is added. On the UK grid, DESNZ gives a direct factor of 21.21 g CO2e/pkm, and 28.70 including fuel supply.",
+      "calculation_notes_ja": "共通の電力係数で算出：DESNZ 2026の方法論文書は、英国の路面電車・ライトレールの加重平均として旅客キロあたり0.147 kWhを示しています。0.147 × 共通の電力係数458 g CO2e/kWh = 67.33（67.326）です。458はライフサイクルの係数なので、ウェル・トゥ・タンクの係数は別に足しません。英国の電力では、DESNZの直接排出係数は21.21 g CO2e/旅客キロで、燃料供給分を含めて28.70です。",
+      "calculation_notes_es": "Calculado con el factor de red común: la metodología de DESNZ 2026 da una media ponderada para el tranvía y el tren ligero del Reino Unido de 0,147 kWh por pasajero-km. 0,147 × el factor de red común de 458 g CO2e/kWh = 67,33 (67,326). El factor 458 es de ciclo de vida, así que no se suma un factor aparte del pozo al depósito. Con la red del Reino Unido, DESNZ da un factor directo de 21,21 g CO2e/pasajero-km, y 28,70 con el suministro de combustible incluido.",
+      "calculation_notes_src_sha": "333f87f63edc73499b75dac817cc2813e0d9731c7d8f97ceed3b6cfeceb2abc4",
       "sources": [
         {
           "name": "DESNZ 2026 GHG Conversion Factors (flat file)",
@@ -561,10 +615,16 @@
           "accessed": "2026-11-21"
         },
         {
+          "name": "DESNZ 2026 GHG Conversion Factors methodology report (Table 25)",
+          "url": "https://assets.publishing.service.gov.uk/media/6a2940543b15d05a7ce3202e/2026-GHG-conversion-factors-methodology-report.pdf",
+          "quote": "Average* - 0.147 24.02 0.16 0.26 24.44 2,626 ... Weighted by relative passenger km",
+          "accessed": "2026-11-21"
+        },
+        {
           "name": "DESNZ 2026 GHG Conversion Factors (flat file)",
           "url": "https://assets.publishing.service.gov.uk/media/6a6c9748862aaf18d9c62ac9/ghg-conversion-factors-2026-flat-format-revised.xlsx",
-          "quote": "UK electricity | Electricity generated | Electricity: UK | kWh | kg CO2e | 0.13096",
-          "accessed": "2026-11-22"
+          "quote": "WTT- pass vehs & travel- land | WTT- rail | Light rail and tram | passenger.km | kg CO2e | 0.00749",
+          "accessed": "2026-12-11"
         }
       ]
     },
@@ -630,10 +690,10 @@
       "name_es": "Vuelo nacional",
       "g_co2e_per_km": 262.78,
       "per_vehicle": false,
-      "calculation_notes": "DESNZ 2026 domestic average passenger, per passenger-km, includes the radiative-forcing uplift and fuel supply: direct factor 229.28 plus the well-to-tank (upstream fuel supply) factor 33.50 = 262.78. The radiative-forcing uplift applies to the direct part only. Do not mix with pre-2025-vintage domestic figures (e.g. OWID's commonly cited 246 g/km). DEFRA's definitions are UK ones: a domestic flight is one within the UK, short-haul covers flights from the UK to Europe or North Africa, and flights to other regions count as long-haul. DEFRA has a further category for international flights between countries outside the UK, which is not offered here. UK domestic routes average 434 km on planes of 157 seats that are 75% full, against 1,484 km, 193 seats and 83% full for short-haul (DEFRA Table 35), which helps explain the higher per-km figure. Both options are UK averages. In a small country the two labels can describe the same kind of flight, and on an island a domestic flight may be the only option. If your domestic route is as long as a typical short international flight, the short-haul option, which is an economy figure, may be the closer match. The figure is per km, so even at the higher per-km value a short domestic flight emits far less in total than a long international one.",
-      "calculation_notes_ja": "DESNZ 2026の国内線の平均的な乗客、旅客キロあたりの値で、放射強制力の上乗せと燃料供給分を含みます。直接排出の係数229.28に、ウェル・トゥ・タンク（上流の燃料供給）の係数33.50を足して262.78です。放射強制力の上乗せは直接排出の部分にだけ掛かります。2025年より前のデータによる国内線の値（例：よく引用されるOWIDの246 g/km）と混ぜないでください。DEFRAの定義は英国基準です。国内線は英国内の便、短距離国際線は英国からヨーロッパまたは北アフリカへの便を指し、それ以外の地域への便は長距離国際線に数えられます。英国以外の国どうしを結ぶ国際線にはDEFRAの別の区分がありますが、本アプリでは選択肢にしていません。英国の国内線は平均434 kmの路線を157席・搭乗率75%の機体で飛ぶのに対し、短距離国際線は平均1,484 km、193席・搭乗率83%です（DEFRA表35）。これが、国内線のkmあたりの値が高いことを説明する一助となります。どちらも英国の平均値です。小さな国では2つの区分が同じような便を指すことがあり、島では国内線が唯一の手段かもしれません。利用する国内線の路線が一般的な短距離の国際便と同じくらい長い場合は、エコノミークラスの値である「短距離国際線」を選んだ方が実態に近いかもしれません。値はkmあたりなので、kmあたりの値が高くても、短い国内線の合計排出量は長い国際線よりはるかに少なくなります。",
-      "calculation_notes_es": "Pasajero medio de vuelo nacional de DESNZ 2026, por pasajero-km, con el incremento por forzamiento radiativo y el suministro de combustible: factor directo de 229,28 más el factor del pozo al depósito (suministro previo del combustible) de 33,50 = 262,78. El incremento por forzamiento radiativo solo se aplica a la parte directa. No mezcles este valor con cifras nacionales anteriores a 2025 (p. ej., los 246 g/km de OWID, muy citados). Las definiciones de DEFRA son británicas: un vuelo nacional es el que se realiza dentro del Reino Unido, la categoría de corta distancia abarca los vuelos del Reino Unido a Europa o al norte de África, y los vuelos a otras regiones cuentan como de larga distancia. DEFRA tiene además una categoría para los vuelos internacionales entre países fuera del Reino Unido, que aquí no se ofrece. En el Reino Unido, las rutas nacionales miden 434 km de media y usan aviones de 157 plazas ocupados al 75%, frente a 1.484 km, 193 plazas y un 83% de ocupación en corta distancia (tabla 35 de DEFRA), lo que ayuda a explicar que la cifra por km del vuelo nacional sea más alta. Las dos opciones son medias británicas. En un país pequeño, las dos etiquetas pueden describir el mismo tipo de vuelo, y en una isla un vuelo nacional puede ser la única opción. Si tu ruta nacional es tan larga como un vuelo internacional corto típico, «Vuelo internacional de corta distancia», que es una cifra de clase turista, puede reflejarla mejor. La cifra es por km, así que, incluso con un valor por km más alto, un vuelo nacional corto emite mucho menos en total que un vuelo internacional largo.",
-      "calculation_notes_src_sha": "5be7742a9372715a382668ab584a4074057d1bea348e4c04528fe01033e6a918",
+      "calculation_notes": "DESNZ 2026 domestic average passenger, per passenger-km, includes the radiative-forcing uplift and fuel supply: direct factor 229.28 plus the well-to-tank (upstream fuel supply) factor 33.50 = 262.78. The radiative-forcing uplift applies to the direct part only. Do not mix with domestic figures from earlier DESNZ releases (e.g. OWID's commonly cited 246 g/km, which is based on an earlier DESNZ release). DEFRA's definitions are UK ones: a domestic flight is one within the UK, short-haul covers flights from the UK to Europe or North Africa, and flights to other regions count as long-haul. DEFRA has a further category for international flights between countries outside the UK, which is not offered here. UK domestic routes average 434 km on planes of 157 seats that are 75% full, against 1,484 km, 193 seats and 83% full for short-haul (DEFRA methodology Table 33), which helps explain the higher per-km figure. Both options are UK averages. In a small country the two labels can describe the same kind of flight, and on an island a domestic flight may be the only option. If your domestic route is as long as a typical short international flight, the short-haul option, which is an economy figure, may be the closer match. The figure is per km, so even at the higher per-km value a short domestic flight emits far less in total than a long international one.",
+      "calculation_notes_ja": "DESNZ 2026の国内線の平均的な乗客、旅客キロあたりの値で、放射強制力の上乗せと燃料供給分を含みます。直接排出の係数229.28に、ウェル・トゥ・タンク（上流の燃料供給）の係数33.50を足して262.78です。放射強制力の上乗せは直接排出の部分にだけ掛かります。DESNZの以前の版による国内線の値（例：よく引用されるOWIDの246 g/km。これはDESNZの以前の版に基づきます）と混ぜないでください。DEFRAの定義は英国基準です。国内線は英国内の便、短距離国際線は英国からヨーロッパまたは北アフリカへの便を指し、それ以外の地域への便は長距離国際線に数えられます。英国以外の国どうしを結ぶ国際線にはDEFRAの別の区分がありますが、本アプリでは選択肢にしていません。英国の国内線は平均434 kmの路線を157席・搭乗率75%の機体で飛ぶのに対し、短距離国際線は平均1,484 km、193席・搭乗率83%です（DEFRAの方法論文書の表33）。これが、国内線のkmあたりの値が高いことを説明する一助となります。どちらも英国の平均値です。小さな国では2つの区分が同じような便を指すことがあり、島では国内線が唯一の手段かもしれません。利用する国内線の路線が一般的な短距離の国際便と同じくらい長い場合は、エコノミークラスの値である「短距離国際線」を選んだ方が実態に近いかもしれません。値はkmあたりなので、kmあたりの値が高くても、短い国内線の合計排出量は長い国際線よりはるかに少なくなります。",
+      "calculation_notes_es": "Pasajero medio de vuelo nacional de DESNZ 2026, por pasajero-km, con el incremento por forzamiento radiativo y el suministro de combustible: factor directo de 229,28 más el factor del pozo al depósito (suministro previo del combustible) de 33,50 = 262,78. El incremento por forzamiento radiativo solo se aplica a la parte directa. No mezcles este valor con cifras nacionales de ediciones anteriores de DESNZ (p. ej., los 246 g/km de OWID, muy citados, que se basan en una edición anterior de DESNZ). Las definiciones de DEFRA son británicas: un vuelo nacional es el que se realiza dentro del Reino Unido, la categoría de corta distancia abarca los vuelos del Reino Unido a Europa o al norte de África, y los vuelos a otras regiones cuentan como de larga distancia. DEFRA tiene además una categoría para los vuelos internacionales entre países fuera del Reino Unido, que aquí no se ofrece. En el Reino Unido, las rutas nacionales miden 434 km de media y usan aviones de 157 plazas ocupados al 75%, frente a 1.484 km, 193 plazas y un 83% de ocupación en corta distancia (tabla 33 del documento metodológico de DEFRA), lo que ayuda a explicar que la cifra por km del vuelo nacional sea más alta. Las dos opciones son medias británicas. En un país pequeño, las dos etiquetas pueden describir el mismo tipo de vuelo, y en una isla un vuelo nacional puede ser la única opción. Si tu ruta nacional es tan larga como un vuelo internacional corto típico, «Vuelo internacional de corta distancia», que es una cifra de clase turista, puede reflejarla mejor. La cifra es por km, así que, incluso con un valor por km más alto, un vuelo nacional corto emite mucho menos en total que un vuelo internacional largo.",
+      "calculation_notes_src_sha": "2dd4480d94b87d4d800d738447f6c52a186cebe58b89a453589bcb0866867ab4",
       "sources": [
         {
           "name": "DESNZ 2026 GHG Conversion Factors (flat file)",
@@ -652,6 +712,18 @@
           "url": "https://www.openco2.net/en/emission-factor/2171/",
           "quote": "229,28 g/hkm",
           "accessed": "2026-07-17"
+        },
+        {
+          "name": "Our World in Data",
+          "url": "https://ourworldindata.org/travel-carbon-footprint",
+          "quote": "A domestic flight emits 246 grams. ... This data comes from the UK Government's Department for Energy Security and Net Zero.",
+          "accessed": "2026-11-23"
+        },
+        {
+          "name": "DESNZ 2026 GHG Conversion Factors methodology report (paras 8.8 and 8.9, Table 33)",
+          "url": "https://assets.publishing.service.gov.uk/media/6a2940543b15d05a7ce3202e/2026-GHG-conversion-factors-methodology-report.pdf",
+          "quote": "Domestic flights are those that start and end in the United Kingdom ... North Africa (Algeria, Egypt, Libya, Morocco and Tunisia) are also short-haul. ... Average 157 75% 12.2 434 ... Average 193 83% 11.0 1,484",
+          "accessed": "2026-11-21"
         }
       ]
     },
@@ -663,10 +735,10 @@
       "name_es": "Vuelo internacional de corta distancia (turista)",
       "g_co2e_per_km": 148.25,
       "per_vehicle": false,
-      "calculation_notes": "DESNZ 2026 short-haul international economy, per passenger-km, includes radiative forcing and fuel supply: direct factor 125.76 plus the well-to-tank (upstream fuel supply) factor 22.49 = 148.25. The radiative-forcing uplift applies to the direct part only. Notably lower per-km than a solo average petrol car (207.51) -- the car only wins once it carries 2+ occupants. This is an intentional, non-hidden result the comparison view surfaces. Short-haul here follows DEFRA's UK definition: flights from the UK to Europe or North Africa, averaging 1,484 km on planes of 193 seats that are 83% full (DEFRA Table 35). Flights within the UK are the separate domestic option, an average-passenger figure that is higher per km; UK domestic routes average 434 km on planes of 157 seats that are 75% full, which helps explain the gap. In a small country the two labels can describe the same kind of flight, so choose the option by your route's distance rather than its label.",
-      "calculation_notes_ja": "DESNZ 2026の短距離国際線エコノミー、旅客キロあたりの値で、放射強制力と燃料供給分を含みます。直接排出の係数125.76に、ウェル・トゥ・タンク（上流の燃料供給）の係数22.49を足して148.25です。放射強制力の上乗せは直接排出の部分にだけ掛かります。1人で乗る平均的なガソリン車（207.51）よりkmあたりで明らかに低くなります。車が勝つのは2人以上で乗ったときだけです。これは意図した結果で、比較画面で隠さずに示しています。ここでの短距離国際線はDEFRAの英国基準の定義に従い、英国からヨーロッパまたは北アフリカへの便を指します。路線は平均1,484 kmで、193席・搭乗率83%の機体が使われます（DEFRA表35）。英国内の便は別の選択肢「国内線」です。こちらは平均的な乗客の値で、kmあたりでは高くなります。英国の国内線は平均434 kmの路線を157席・搭乗率75%の機体で飛び、これがこの差を説明する一助となります。小さな国では2つの区分が同じような便を指すことがあるので、区分の名前ではなく路線の長さで選んでください。",
-      "calculation_notes_es": "Clase turista internacional de corta distancia de DESNZ 2026, por pasajero-km, con forzamiento radiativo y el suministro de combustible: factor directo de 125,76 más el factor del pozo al depósito (suministro previo del combustible) de 22,49 = 148,25. El incremento por forzamiento radiativo solo se aplica a la parte directa. Es notablemente más baja por km que un coche de gasolina medio con una sola persona (207,51); el coche solo gana cuando lleva 2 o más ocupantes. Es un resultado intencionado y no oculto que la vista de comparación pone de relieve. Aquí, «corta distancia» sigue la definición británica de DEFRA: vuelos del Reino Unido a Europa o al norte de África, de 1.484 km de media, en aviones de 193 plazas ocupados al 83% (tabla 35 de DEFRA). Los vuelos dentro del Reino Unido tienen su propia opción, «Vuelo nacional», con una cifra de pasajero medio que es más alta por km; en el Reino Unido, las rutas nacionales miden 434 km de media y usan aviones de 157 plazas ocupados al 75%, lo que ayuda a explicar la diferencia. En un país pequeño, las dos etiquetas pueden describir el mismo tipo de vuelo, así que elige la opción según la distancia de tu ruta y no según la etiqueta.",
-      "calculation_notes_src_sha": "7ff08b9d94a15224d984d511c07f85a364cda118687362298a7ab62ec38fe3fc",
+      "calculation_notes": "DESNZ 2026 short-haul international economy, per passenger-km, includes radiative forcing and fuel supply: direct factor 125.76 plus the well-to-tank (upstream fuel supply) factor 22.49 = 148.25. The radiative-forcing uplift applies to the direct part only. Notably lower per-km than a solo average petrol car (207.51) -- the car only wins once it carries 2+ occupants. This is an intentional, non-hidden result the comparison view surfaces. Short-haul here follows DEFRA's UK definition: flights from the UK to Europe or North Africa, averaging 1,484 km on planes of 193 seats that are 83% full (DEFRA methodology Table 33). Flights within the UK are the separate domestic option, an average-passenger figure that is higher per km; UK domestic routes average 434 km on planes of 157 seats that are 75% full, which helps explain the gap. In a small country the two labels can describe the same kind of flight, so choose the option by your route's distance rather than its label.",
+      "calculation_notes_ja": "DESNZ 2026の短距離国際線エコノミー、旅客キロあたりの値で、放射強制力と燃料供給分を含みます。直接排出の係数125.76に、ウェル・トゥ・タンク（上流の燃料供給）の係数22.49を足して148.25です。放射強制力の上乗せは直接排出の部分にだけ掛かります。1人で乗る平均的なガソリン車（207.51）よりkmあたりで明らかに低くなります。車が勝つのは2人以上で乗ったときだけです。これは意図した結果で、比較画面で隠さずに示しています。ここでの短距離国際線はDEFRAの英国基準の定義に従い、英国からヨーロッパまたは北アフリカへの便を指します。路線は平均1,484 kmで、193席・搭乗率83%の機体が使われます（DEFRAの方法論文書の表33）。英国内の便は別の選択肢「国内線」です。こちらは平均的な乗客の値で、kmあたりでは高くなります。英国の国内線は平均434 kmの路線を157席・搭乗率75%の機体で飛び、これがこの差を説明する一助となります。小さな国では2つの区分が同じような便を指すことがあるので、区分の名前ではなく路線の長さで選んでください。",
+      "calculation_notes_es": "Clase turista internacional de corta distancia de DESNZ 2026, por pasajero-km, con forzamiento radiativo y el suministro de combustible: factor directo de 125,76 más el factor del pozo al depósito (suministro previo del combustible) de 22,49 = 148,25. El incremento por forzamiento radiativo solo se aplica a la parte directa. Es notablemente más baja por km que un coche de gasolina medio con una sola persona (207,51); el coche solo gana cuando lleva 2 o más ocupantes. Es un resultado intencionado y no oculto que la vista de comparación pone de relieve. Aquí, «corta distancia» sigue la definición británica de DEFRA: vuelos del Reino Unido a Europa o al norte de África, de 1.484 km de media, en aviones de 193 plazas ocupados al 83% (tabla 33 del documento metodológico de DEFRA). Los vuelos dentro del Reino Unido tienen su propia opción, «Vuelo nacional», con una cifra de pasajero medio que es más alta por km; en el Reino Unido, las rutas nacionales miden 434 km de media y usan aviones de 157 plazas ocupados al 75%, lo que ayuda a explicar la diferencia. En un país pequeño, las dos etiquetas pueden describir el mismo tipo de vuelo, así que elige la opción según la distancia de tu ruta y no según la etiqueta.",
+      "calculation_notes_src_sha": "f32dfdbacd8d0299967abbca359e87771332609484d352b06f63065d0356aebf",
       "sources": [
         {
           "name": "DESNZ 2026 GHG Conversion Factors (flat file)",
@@ -683,8 +755,14 @@
         {
           "name": "CarbonPass",
           "url": "https://carbonpass.co/guides/defra-emission-factors-2025-uk",
-          "quote": "A short-haul economy flight produces 0.12576 kgCO2e per passenger-km (including radiative forcing)",
-          "accessed": "2026-07-19"
+          "quote": "Short-haul economy flight, per passenger-km With RF: 0.12576",
+          "accessed": "2026-11-23"
+        },
+        {
+          "name": "DESNZ 2026 GHG Conversion Factors methodology report (paras 8.8 and 8.9, Table 33)",
+          "url": "https://assets.publishing.service.gov.uk/media/6a2940543b15d05a7ce3202e/2026-GHG-conversion-factors-methodology-report.pdf",
+          "quote": "Domestic flights are those that start and end in the United Kingdom ... North Africa (Algeria, Egypt, Libya, Morocco and Tunisia) are also short-haul. ... Average 157 75% 12.2 434 ... Average 193 83% 11.0 1,484",
+          "accessed": "2026-11-21"
         }
       ]
     },
@@ -696,10 +774,10 @@
       "name_es": "Vuelo internacional de larga distancia (turista)",
       "g_co2e_per_km": 141.65,
       "per_vehicle": false,
-      "calculation_notes": "DESNZ 2026 long-haul international economy, per passenger-km, includes radiative forcing and fuel supply: direct factor 117.04 plus the well-to-tank (upstream fuel supply) factor 24.61 = 141.65. The radiative-forcing uplift applies to the direct part only. Lower per-km than short-haul economy only because of seat-class allocation: the whole-plane long-haul average (82.5 gCO2/pkm before uplifts, methodology paper Table 39) is above short-haul (69.1), but premium cabins take 1.6-4x the space of an economy seat, so economy is allocated 76.6% of the average (63.2 vs 68.0 for short-haul economy). Total trip impact is still far larger than rail because of distance, which is exactly the counterintuitive fact the comparison view is meant to surface.",
-      "calculation_notes_ja": "DESNZ 2026の長距離国際線エコノミー、旅客キロあたりの値で、放射強制力と燃料供給分を含みます。直接排出の係数117.04に、ウェル・トゥ・タンク（上流の燃料供給）の係数24.61を足して141.65です。放射強制力の上乗せは直接排出の部分にだけ掛かります。kmあたりで短距離エコノミーより低いのは、座席クラスへの配分のためだけです。機体全体での長距離の平均（上乗せ前で82.5 gCO2/pkm、方法論文書の表39）は短距離（69.1）より高いものの、上位クラスの座席はエコノミー席の1.6〜4倍の空間を使うため、エコノミーには平均の76.6%が配分されます（短距離エコノミーの68.0に対し63.2）。それでも距離が長いため、移動全体の影響は鉄道よりはるかに大きくなります。これこそ、比較画面で伝えたい直感に反する事実です。",
-      "calculation_notes_es": "Clase turista internacional de larga distancia de DESNZ 2026, por pasajero-km, con forzamiento radiativo y el suministro de combustible: factor directo de 117,04 más el factor del pozo al depósito (suministro previo del combustible) de 24,61 = 141,65. El incremento por forzamiento radiativo solo se aplica a la parte directa. Es más baja por km que la turista de corta distancia solo por el reparto entre clases de asiento: la media del avión completo en larga distancia (82,5 gCO2/pkm antes de incrementos, tabla 39 del documento metodológico) supera a la de corta distancia (69,1), pero las cabinas premium ocupan 1,6-4 veces el espacio de un asiento turista, así que a la turista se le asigna el 76,6% de la media (63,2 frente a 68,0 en la turista de corta distancia). Aun así, el impacto total del viaje sigue siendo mucho mayor que en tren por la distancia, que es justo el dato contraintuitivo que la vista de comparación quiere mostrar.",
-      "calculation_notes_src_sha": "41220b4cffca144fd3ae0eea5c97ba145582367fad3306338958c9dc08589769",
+      "calculation_notes": "DESNZ 2026 long-haul international economy, per passenger-km, includes radiative forcing and fuel supply: direct factor 117.04 plus the well-to-tank (upstream fuel supply) factor 24.61 = 141.65. The radiative-forcing uplift applies to the direct part only. Lower per-km than short-haul economy only because of seat-class allocation: the whole-plane long-haul average (82.5 gCO2/pkm before uplifts, methodology paper Tables 36 and 37) is above short-haul (69.1), but premium cabins take 1.6-4x the space of an economy seat, so economy is allocated 76.6% of the average (63.2 vs 68.0 for short-haul economy). Total trip impact is still far larger than rail because of distance, which is exactly the counterintuitive fact the comparison view is meant to surface.",
+      "calculation_notes_ja": "DESNZ 2026の長距離国際線エコノミー、旅客キロあたりの値で、放射強制力と燃料供給分を含みます。直接排出の係数117.04に、ウェル・トゥ・タンク（上流の燃料供給）の係数24.61を足して141.65です。放射強制力の上乗せは直接排出の部分にだけ掛かります。kmあたりで短距離エコノミーより低いのは、座席クラスへの配分のためだけです。機体全体での長距離の平均（上乗せ前で82.5 gCO2/pkm、方法論文書の表36と表37）は短距離（69.1）より高いものの、上位クラスの座席はエコノミー席の1.6〜4倍の空間を使うため、エコノミーには平均の76.6%が配分されます（短距離エコノミーの68.0に対し63.2）。それでも距離が長いため、移動全体の影響は鉄道よりはるかに大きくなります。これこそ、比較画面で伝えたい直感に反する事実です。",
+      "calculation_notes_es": "Clase turista internacional de larga distancia de DESNZ 2026, por pasajero-km, con forzamiento radiativo y el suministro de combustible: factor directo de 117,04 más el factor del pozo al depósito (suministro previo del combustible) de 24,61 = 141,65. El incremento por forzamiento radiativo solo se aplica a la parte directa. Es más baja por km que la turista de corta distancia solo por el reparto entre clases de asiento: la media del avión completo en larga distancia (82,5 gCO2/pkm antes de incrementos, tablas 36 y 37 del documento metodológico) supera a la de corta distancia (69,1), pero las cabinas premium ocupan 1,6-4 veces el espacio de un asiento turista, así que a la turista se le asigna el 76,6% de la media (63,2 frente a 68,0 en la turista de corta distancia). Aun así, el impacto total del viaje sigue siendo mucho mayor que en tren por la distancia, que es justo el dato contraintuitivo que la vista de comparación quiere mostrar.",
+      "calculation_notes_src_sha": "e8126ad9924b1bf088ee4c39da8dd1260a470092f2ecaed0622126f68d09a844",
       "sources": [
         {
           "name": "DESNZ 2026 GHG Conversion Factors (flat file)",
@@ -722,8 +800,8 @@
         {
           "name": "CarbonPass",
           "url": "https://carbonpass.co/guides/defra-emission-factors-2025-uk",
-          "quote": "A short-haul economy flight produces 0.12576 kgCO2e per passenger-km (including radiative forcing), compared with 0.11704 for long-haul economy",
-          "accessed": "2026-07-18"
+          "quote": "Short-haul economy flight, per passenger-km With RF: 0.12576 ... Long-haul economy flight, per passenger-km With RF: 0.11704",
+          "accessed": "2026-11-23"
         },
         {
           "name": "DESNZ 2026 GHG Conversion Factors methodology report (para 8.44)",
@@ -739,12 +817,12 @@
       "name_en": "Private jet",
       "name_ja": "プライベートジェット",
       "name_es": "Jet privado",
-      "g_co2e_per_km": 1700,
+      "g_co2e_per_km": 1456,
       "per_vehicle": false,
-      "calculation_notes": "Derived (no government per-passenger-km factor exists): light/midsize business jet cruise fuel burn implies 0.53-0.74 kg CO2e/pkm combustion-only at ~4 passengers; CE Delft's independently cited 5-14x commercial-flight multiplier implies a 0.6-3.2 kg/pkm real-world band. Combustion base 1,000 g/km chosen from the conservative lower band of that range, then the DESNZ radiative-forcing multiplier of 1.7 (2026 methodology paper, sec 8.42, verified 2026-11-23) is applied for consistency with the airline rows: 1,000 x 1.7 = 1,700 g/km. Still conservative for typical 2-3-passenger hops.",
-      "calculation_notes_ja": "算出値です（政府による旅客キロあたりの係数は存在しません）。小型・中型ビジネスジェットの巡航時の燃料消費からは、約4人乗りで燃焼分のみ0.53〜0.74 kg CO2e/pkmとなります。独立した情報源でも引用されている、CE Delftによる商用便の5〜14倍という倍率からは、実態として0.6〜3.2 kg/pkmの幅が導かれます。燃焼分の基準値には、この幅の控えめな下側から1,000 g/kmを選び、旅客便の項目と整合させるため、DESNZの放射強制力の倍率1.7（2026年の方法論文書、第8.42項、2026-11-23に確認）を掛けています：1,000 × 1.7 = 1,700 g/km。よくある2〜3人での短距離移動に対しても、まだ控えめな値です。",
-      "calculation_notes_es": "Calculado (no existe un factor oficial por pasajero-km): el consumo de combustible en crucero de un jet privado ligero o mediano supone 0,53-0,74 kg CO2e/pkm, solo combustión, con ~4 pasajeros; el multiplicador de 5-14 veces respecto a un vuelo comercial de CE Delft, citado de forma independiente, da una horquilla real de 0,6-3,2 kg/pkm. La base de combustión de 1.000 g/km se toma de la parte baja y conservadora de ese rango, y después se aplica el multiplicador de forzamiento radiativo de DESNZ, 1,7 (documento metodológico de 2026, apartado 8.42, verificado el 2026-11-23), por coherencia con las filas de las aerolíneas: 1.000 × 1,7 = 1.700 g/km. Sigue siendo conservador para los trayectos habituales de 2-3 pasajeros.",
-      "calculation_notes_src_sha": "6d4c3566c8c7312ce3369f73f41c70c235a5aff0e3fabe9a829ed1f1f2457288",
+      "calculation_notes": "Derived (no government per-passenger-km factor exists). Fuel burn: the Embraer Phenom 300 light jet burns 183 gallons per hour (PrivateJetCardComparisons). One gallon is 3.78541 litres (Gössling, Humpe and Leitão, 2024), so 692.73 litres per hour. Speed: the same study found an average speed of 575 km/h for the private flights it tracked. The two inputs have different bases. The fuel burn is for one light jet type at its recommended cruise speed and includes start, taxi and take-off fuel. The speed covers all the private aircraft that the study tracked, turboprops included, and is close to the average great-circle distance of 865.7 km over the average flight time of 90 minutes, which excludes taxiing. For this reason, the per-km value may be too high. 692.73 / 575 = 1.2047 litres per km. PrivateJetCardComparisons assumes 4 passengers, so 0.30119 litres per passenger-km. DESNZ 2026 factors for aviation turbine fuel, per litre: CO2 2.51973 kg, CH4 0.00176 kg CO2e, N2O 0.0212 kg CO2e, and well-to-tank 0.52817 kg CO2e. As with the airline factors, DESNZ applies the 1.7 radiative-forcing multiplier to the CO2 only. CO2: 0.30119 x 2.51973 = 758.9 g, x 1.7 = 1,290.1 g. CH4 and N2O: 0.30119 x 0.02296 = 6.9 g. Well-to-tank, with no multiplier: 0.30119 x 0.52817 = 159.1 g. Total 1,456.1 g, rounded to 1,456 g CO2e/pkm. That is 5.5 times the app's domestic flight factor and 10.3 times its long-haul factor, inside the 5 to 14 times that Transport & Environment finds per passenger, a figure CE Delft cites. With 2 or 3 passengers the figure per passenger is higher. The figure is for a light jet and may be too low for larger jets.",
+      "calculation_notes_ja": "算出値です（政府による旅客キロあたりの係数は存在しません）。燃料消費：Embraer Phenom 300（小型ジェット）は1時間に183ガロンの燃料を使います（PrivateJetCardComparisons）。1ガロンは3.78541リットルなので（Gössling, Humpe and Leitão, 2024）、1時間に692.73リットルです。速度：同じ研究は、追跡したプライベート便の平均速度を575 km/hとしています。二つの入力値は前提が異なります。燃料消費は小型ジェット1機種の推奨巡航速度での値で、始動・地上走行・離陸の燃料を含みます。速度は研究が追跡したすべてのプライベート機（ターボプロップ機を含む）の値で、平均大圏距離865.7 kmを平均飛行時間90分（地上走行を除く）で割った値に近いものです。このため、1 kmあたりの値は高すぎる可能性があります。692.73 / 575 = 1 kmあたり1.2047リットルです。PrivateJetCardComparisonsは乗客4人を想定しているため、旅客キロあたり0.30119リットルです。DESNZ 2026の航空タービン燃料の係数（1リットルあたり）：CO2 2.51973 kg、CH4 0.00176 kg CO2e、N2O 0.0212 kg CO2e、ウェル・トゥ・タンク0.52817 kg CO2e。旅客便の係数と同じく、DESNZは放射強制力の倍率1.7をCO2にのみ掛けます。CO2：0.30119 × 2.51973 = 758.9 g、× 1.7 = 1,290.1 g。CH4とN2O：0.30119 × 0.02296 = 6.9 g。ウェル・トゥ・タンク（倍率なし）：0.30119 × 0.52817 = 159.1 g。合計1,456.1 gで、1,456 g CO2e/pkmに丸めています。これは本アプリの国内線の係数の5.5倍、長距離国際線の係数の10.3倍で、Transport & Environmentが旅客あたりで示す5〜14倍の範囲に入ります。CE Delftもこの値を引用しています。乗客が2人または3人なら、1人あたりの値は高くなります。この値は小型ジェットのもので、より大型のジェットでは低すぎる可能性があります。",
+      "calculation_notes_es": "Calculado (no existe un factor oficial por pasajero-km). Consumo: el jet ligero Embraer Phenom 300 consume 183 galones por hora (PrivateJetCardComparisons). Un galón son 3,78541 litros (Gössling, Humpe and Leitão, 2024), así que 692,73 litros por hora. Velocidad: el mismo estudio halló una velocidad media de 575 km/h en los vuelos privados que siguió. Las dos cifras tienen bases distintas. El consumo corresponde a un solo modelo de jet ligero a su velocidad de crucero recomendada e incluye el combustible de arranque, rodaje y despegue. La velocidad abarca todas las aeronaves privadas que siguió el estudio, turbohélices incluidos, y se acerca a la distancia ortodrómica media de 865,7 km dividida por el tiempo de vuelo medio de 90 minutos, que excluye el rodaje. Por eso, el valor por km puede ser demasiado alto. 692,73 / 575 = 1,2047 litros por km. PrivateJetCardComparisons supone 4 pasajeros, así que 0,30119 litros por pasajero-km. Factores de DESNZ 2026 para el combustible de turbina de aviación, por litro: CO2 2,51973 kg, CH4 0,00176 kg CO2e, N2O 0,0212 kg CO2e y del pozo al depósito 0,52817 kg CO2e. Como en los factores de las aerolíneas, DESNZ aplica el multiplicador de forzamiento radiativo de 1,7 solo al CO2. CO2: 0,30119 × 2,51973 = 758,9 g, × 1,7 = 1.290,1 g. CH4 y N2O: 0,30119 × 0,02296 = 6,9 g. Del pozo al depósito, sin multiplicador: 0,30119 × 0,52817 = 159,1 g. Total 1.456,1 g, redondeado a 1.456 g CO2e/pkm. Son 5,5 veces el factor de vuelo nacional de la app y 10,3 veces su factor de largo recorrido, dentro de las 5 a 14 veces que Transport & Environment halla por pasajero, una cifra que cita CE Delft. Con 2 o 3 pasajeros, la cifra por pasajero es más alta. La cifra corresponde a un jet ligero y puede ser demasiado baja para jets más grandes.",
+      "calculation_notes_src_sha": "343f807587591f18d1c1cb7e3cb3b968ff71e954c523d9d371a062835981005e",
       "sources": [
         {
           "name": "DESNZ 2026 GHG Conversion Factors methodology report (para 8.42)",
@@ -753,10 +831,16 @@
           "accessed": "2026-11-21"
         },
         {
+          "name": "DESNZ 2026 GHG Conversion Factors methodology report (para 8.43)",
+          "url": "https://assets.publishing.service.gov.uk/media/6a2940543b15d05a7ce3202e/2026-GHG-conversion-factors-methodology-report.pdf",
+          "quote": "should only be applied to the CO2 component of direct emissions (i.e. not also to the CH4 and N2O emissions components) ... The 1.7 multiplier is equally applicable to the CO2 component of the Scope 1 litres based emission factors for aviation turbine fuel.",
+          "accessed": "2026-12-11"
+        },
+        {
           "name": "PrivateJetCardComparisons",
           "url": "https://privatejetcardcomparisons.com/the-basics/private-jet-fuel-cost-per-hour-in-gallons/",
-          "quote": "The Embraer Phenom 300 light jet gulps 183 gallons per hour.",
-          "accessed": "2026-07-18"
+          "quote": "The Embraer Phenom 300 light jet gulps 183 gallons per hour. ... Calculations assume two pilots and four passengers. ... Conklin & de Decker uses fight manuals with recommended cruise speed to calculate fuel burn per hour, including start, taxi, and take-off fuel.",
+          "accessed": "2026-11-23"
         },
         {
           "name": "Transport & Environment",
@@ -769,6 +853,18 @@
           "url": "https://cedelft.eu/publications/co2-emissions-of-private-aviation-in-europe/",
           "quote": "Private flights produce much higher CO2 emissions per passenger kilometre than commercial flights: they are five to 14 times more polluting, according to Transport & Environment.",
           "accessed": "2026-07-18"
+        },
+        {
+          "name": "Gössling, Humpe and Leitão (2024), Communications Earth & Environment",
+          "url": "https://www.nature.com/articles/s43247-024-01775-z",
+          "quote": "The average great circle distance flown was 865.7 km, with an average speed of 575 km/h, and an average flight time of 90 min. ... Liters per gallon = 3.78541 [L/gallon] ... with a total flight time-not including taxiing-of 6,474,710 hours ... as well as 3115 turboprops",
+          "accessed": "2026-12-11"
+        },
+        {
+          "name": "DESNZ 2026 GHG Conversion Factors (flat file)",
+          "url": "https://assets.publishing.service.gov.uk/media/6a6c9748862aaf18d9c62ac9/ghg-conversion-factors-2026-flat-format-revised.xlsx",
+          "quote": "Fuels | Liquid fuels | Aviation turbine fuel | litres | kg CO2e of CO2 per unit | 2.51973 ... Fuels | Liquid fuels | Aviation turbine fuel | litres | kg CO2e of CH4 per unit | 0.00176 ... Fuels | Liquid fuels | Aviation turbine fuel | litres | kg CO2e of N2O per unit | 0.0212 ... WTT- fuels | Liquid fuels | Aviation turbine fuel | litres | kg CO2e | 0.52817",
+          "accessed": "2026-12-11"
         }
       ]
     },
@@ -778,12 +874,12 @@
       "name_en": "Helicopter",
       "name_ja": "ヘリコプター",
       "name_es": "Helicóptero",
-      "g_co2e_per_km": 450,
+      "g_co2e_per_km": 765,
       "per_vehicle": false,
-      "calculation_notes": "Derived (no government per-passenger-km factor exists): turbine helicopter (Airbus H125 / Bell 407 class) at typical 4-5 passengers; per-type derivations range 210-690 g/pkm depending on aircraft and load factor. No radiative-forcing uplift applied (low-altitude flight, not applicable).",
-      "calculation_notes_ja": "算出値です（政府による旅客キロあたりの係数は存在しません）。タービンヘリコプター（Airbus H125 / Bell 407クラス）に、一般的な4〜5人が乗る想定です。機種ごとの算出値は、機体と搭乗率により210〜690 g/pkmの幅があります。放射強制力の上乗せは適用していません（低高度の飛行のため対象外です）。",
-      "calculation_notes_es": "Calculado (no existe un factor oficial por pasajero-km): helicóptero de turbina (clase Airbus H125 / Bell 407) con los 4-5 pasajeros habituales; los cálculos por modelo van de 210 a 690 g/pkm según la aeronave y el factor de ocupación. No se aplica incremento por forzamiento radiativo (vuelo a baja altitud, no procede).",
-      "calculation_notes_src_sha": "bab49a55d3a93b6ed6852342e66088d70ba7f0a57bb9e0eec8b080c923bf7712",
+      "calculation_notes": "Derived (no government per-passenger-km factor exists): turbine helicopter (Airbus H125 / Bell 407 class) at an assumed 4-5 passengers. Combustion base 450 g/pkm x the DESNZ radiative-forcing multiplier 1.7 = 765 g CO2e/pkm. Quoted inputs to the base: 3AF gives 3.16 kg of CO2 per kg of jet fuel burned, and travelandclimate.org gives 180 litres of fuel per hour for an AS350B3. The other inputs to the 450 base (fuel burn by type, cruise speed, fuel density, the avgas factor for the piston type and passenger count) and the choice of 450 within the per-type range are app assumptions. Per-type derivations range 210-690 g/pkm before the multiplier, depending on aircraft and load factor. The app derives both ends. The 690 upper end comes from travelandclimate.org's AS350B3 figure of about 700 kg of CO2 per flight hour for 4 guests, which adds 24% for fuel supply, over an app-assumed cruise speed. DESNZ recommends a multiplier of 1.7 as a central estimate, applied equally to all flights irrespective of distance or altitude, so the app applies it here as for the other flights. No well-to-tank term is added to the 450 base, because its quoted inputs give none. Only the travelandclimate.org figure behind the 690 upper end includes fuel supply.",
+      "calculation_notes_ja": "算出値です（政府による旅客キロあたりの係数は存在しません）。タービンヘリコプター（Airbus H125 / Bell 407クラス）に4〜5人が乗ると想定しています。燃焼分の基準値450 g/pkm × DESNZの放射強制力の倍率1.7 = 765 g CO2e/pkmです。基準値の引用した入力値：3AFはジェット燃料1 kgの燃焼で3.16 kgのCO2が出るとしており、travelandclimate.orgはAS350B3の燃料消費を1時間に180リットルとしています。基準値450のその他の入力値（機種ごとの燃料消費、巡航速度、燃料の密度、ピストン機の航空ガソリンの係数、乗客数）と、機種ごとの幅の中から450を選んだことは本アプリの想定です。機種ごとの算出値は、倍率を掛ける前で、機体と搭乗率により210〜690 g/pkmの幅があります。上限と下限はどちらも本アプリの算出値です。上限の690は、travelandclimate.orgが示すAS350B3の飛行1時間あたり約700 kgのCO2（乗客4人、燃料供給分として24%を加算）を、本アプリが想定した巡航速度で割ったものです。DESNZは中央値として1.7の倍率を推奨し、距離や高度にかかわらず、すべての便に同じように適用するとしているため、本アプリは他の飛行機と同じくここでも適用しています。基準値450の引用した入力値に燃料供給分の数値がないため、ウェル・トゥ・タンクの係数は足していません。燃料供給分を含むのは、上限690の基になったtravelandclimate.orgの値だけです。",
+      "calculation_notes_es": "Calculado (no existe un factor oficial por pasajero-km): helicóptero de turbina (clase Airbus H125 / Bell 407) con 4-5 pasajeros supuestos. Base de combustión de 450 g/pkm × el multiplicador de forzamiento radiativo de DESNZ, 1,7 = 765 g CO2e/pkm. Datos citados para la base: 3AF indica 3,16 kg de CO2 por kg de combustible de aviación quemado, y travelandclimate.org indica 180 litros de combustible por hora para un AS350B3. Los demás datos de la base de 450 (consumo por modelo, velocidad de crucero, densidad del combustible, factor de la gasolina de aviación para el modelo de pistón y número de pasajeros) y la elección de 450 dentro del rango por modelo son supuestos de la app. Los cálculos por modelo van de 210 a 690 g/pkm antes del multiplicador, según la aeronave y el factor de ocupación. La app calcula ambos extremos. El extremo superior de 690 sale de la cifra de travelandclimate.org para el AS350B3, unos 700 kg de CO2 por hora de vuelo con 4 pasajeros, que añade un 24% por el suministro del combustible, dividida por una velocidad de crucero que supone la app. DESNZ recomienda un multiplicador de 1,7 como estimación central, aplicado por igual a todos los vuelos sin importar la distancia ni la altitud, así que la app lo aplica aquí como en los demás vuelos. No se suma un factor del pozo al depósito a la base de 450, porque sus datos citados no dan ninguno. Solo la cifra de travelandclimate.org en la que se basa el extremo superior de 690 incluye el suministro del combustible.",
+      "calculation_notes_src_sha": "bd4d98357647541faf2d6da8ac5134b4eb929ad38dc8d9144edddea2ef4001dd",
       "sources": [
         {
           "name": "3AF",
@@ -794,8 +890,20 @@
         {
           "name": "travelandclimate.org",
           "url": "https://travelandclimate.org/climate-footprint-of-activities",
-          "quote": "180 litres of aviation fuel per hour",
+          "quote": "180 litres of aviation fuel per hour ... which emit approximately 700 kg of CO2 ... we added 24% to cover emissions from the extraction, refinement and transportation of the fuel ... If this is distributed among 4 paying guests",
           "accessed": "2026-07-18"
+        },
+        {
+          "name": "DESNZ 2026 GHG Conversion Factors methodology report (para 8.44)",
+          "url": "https://assets.publishing.service.gov.uk/media/6a2940543b15d05a7ce3202e/2026-GHG-conversion-factors-methodology-report.pdf",
+          "quote": "The multiplier is therefore recommended to be applied equally to all flights irrespective of distance or altitude and equally to all phases of the flight, albeit accepting the approximations involved in this approach.",
+          "accessed": "2026-11-21"
+        },
+        {
+          "name": "DESNZ 2026 GHG Conversion Factors methodology report (para 8.42)",
+          "url": "https://assets.publishing.service.gov.uk/media/6a2940543b15d05a7ce3202e/2026-GHG-conversion-factors-methodology-report.pdf",
+          "quote": "A multiplier of 1.7 is recommended as a central estimate, based on the best available scientific evidence",
+          "accessed": "2026-11-21"
         }
       ]
     }
