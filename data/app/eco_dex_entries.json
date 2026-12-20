@@ -756,6 +756,9 @@
       "clueJa": "肉用牛の牛肉1 kg当たりの淡水取水量",
       "clueEs": "Agua dulce extraída por kg de vacuno de rebaño de carne",
       "sourceUrl": "https://ourworldindata.org/grapher/water-withdrawals-per-kg-poore",
+      "sourceQuote": "Beef (beef herd) ... 1451.2 ... Potatoes ... 59.1 ... Wheat & Rye ... 647.5",
+      "sourceQuoteUrl": "https://ourworldindata.org/grapher/water-withdrawals-per-kg-poore.csv",
+      "sourceAccessed": "2026-12-20",
       "iconName": "food_04",
       "artPrompt": "Large blue water drop over a brown beef steak, tiny blue drop over an edamame pod, clean background",
       "condition": {
