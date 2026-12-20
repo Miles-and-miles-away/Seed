@@ -3,8 +3,9 @@
 Reads lib/features/settings/data/legal_content.dart (the single source
 of truth shown inside the app) and writes public/privacy.html,
 public/terms.html and public/delete-account.html, plus the tester page
-public/beta.html. Renders the eco fact sources page public/sources.html
-from data/app/eco_facts.json.
+public/beta.html. Renders the sources page public/sources.html from
+data/app/eco_facts.json, data/app/eco_dex_entries.json and
+data/app/impact_equivalencies.json.
 
 Also renders the home page public/index.html from home.html and
 home_text.json beside this script and cuts the app font down to the
@@ -23,6 +24,7 @@ import html
 import json
 import re
 from pathlib import Path
+from urllib.parse import urlparse
 
 BETA_GROUP_URL = 'https://groups.google.com/g/seed-android-testers'
 BETA_OPT_IN_URL = 'https://play.google.com/apps/testing/com.seedahabit.app'
@@ -40,6 +42,8 @@ HERE = Path(__file__).resolve().parent
 SPECIES = ROOT / 'data' / 'app' / 'mascot_species.json'
 FACTS = ROOT / 'data' / 'app' / 'eco_facts.json'
 ACTIONS = ROOT / 'data' / 'seed' / 'co2_actions_database.json'
+DEX = ROOT / 'data' / 'app' / 'eco_dex_entries.json'
+EQUIVALENCIES = ROOT / 'data' / 'app' / 'impact_equivalencies.json'
 FONT_DIR = ROOT / 'assets' / 'fonts'
 FONT_WEIGHTS = {'Medium': 500, 'Bold': 700}
 FONT_BASE_RANGE = 'U+0020-007E,U+00A0-00FF'
@@ -506,6 +510,94 @@ def actions_section() -> str:
     )
 
 
+SOURCES_DEX_INTRO = {
+    'en': 'The Eco-Dex entries follow. Where a quote comes from another '
+    'page, such as an open copy or a summary of the source, the link goes '
+    'to that page.',
+    'ja': '続いて、エコ図鑑の各項目を掲載します。引用が出典の公開コピーや'
+    '要約など別のページからのものである場合、リンクはそのページを指します。',
+    'es': 'A continuación figuran las entradas del Eco-Dex. Cuando una cita '
+    'procede de otra página, como una copia abierta o un resumen de la '
+    'fuente, el enlace lleva a esa página.',
+}
+SOURCES_DEX_CITED = {
+    'en': 'Source cited in the app:',
+    'ja': 'アプリで示す出典：',
+    'es': 'Fuente citada en la aplicación:',
+}
+
+
+def host_link(url: str) -> str:
+    host = html.escape(urlparse(url).hostname.removeprefix('www.'))
+    return f'<a href="{html.escape(url)}" rel="noopener">{host}</a>'
+
+
+def dex_entry(entry: dict) -> str:
+    name = {lang: entry['name' + lang.capitalize()] for lang in LANGS}
+    text = {lang: entry['fact' + lang.capitalize()] for lang in LANGS}
+    url = entry.get('sourceQuoteUrl', entry['sourceUrl'])
+    evidence = citation(
+        urlparse(url).hostname.removeprefix('www.'), url,
+        entry.get('sourceQuote'), entry.get('sourceAccessed'),
+    )
+    if url != entry['sourceUrl']:
+        evidence += (
+            f'<p class="cite">{tr(SOURCES_DEX_CITED)} '
+            f'{host_link(entry["sourceUrl"])}</p>'
+        )
+    return (
+        f'<div class="fact" id="{entry["id"]}"><h3>{tr(name)}</h3>'
+        f'<p>{tr(text)}</p>{evidence}</div>'
+    )
+
+
+def dex_section() -> str:
+    entries = json.loads(DEX.read_text(encoding='utf-8'))['entries']
+    return (
+        f'<div class="facts"><h2>{tr(arb_text("ecoDexTitle"))}</h2>'
+        f'<p>{tr(SOURCES_DEX_INTRO)}</p>'
+        + ''.join(dex_entry(e) for e in entries) + '</div>'
+    )
+
+
+SOURCES_EQUIV_TITLE = {
+    'en': 'Impact equivalencies',
+    'ja': 'インパクトの換算',
+    'es': 'Equivalencias de impacto',
+}
+SOURCES_EQUIV_UNIT = {
+    'en': 'One unit is {grams} g.',
+    'ja': '1単位は {grams} g です。',
+    'es': 'Una unidad equivale a {grams} g.',
+}
+
+
+def equivalency_entry(item: dict) -> str:
+    key = 'equiv' + item['type'][0].upper() + item['type'][1:]
+    grams = f'{item["gramsPerUnit"]:,}'
+    unit = {lang: SOURCES_EQUIV_UNIT[lang].format(grams=grams) for lang in LANGS}
+    unit['es'] = SOURCES_EQUIV_UNIT['es'].format(
+        grams=grams.translate(str.maketrans(',.', '.,'))
+    )
+    evidence = ''.join(
+        citation(s['name'], s['url'], s['quote'], s['accessed'])
+        for s in item['sources']
+    )
+    return (
+        f'<div class="fact" id="equiv-{item["type"]}">'
+        f'<h3>{tr(arb_text(key + "Label"))}</h3>'
+        f'<p>{tr(arb_text(key + "Explainer"))} {tr(unit)}</p>{evidence}</div>'
+    )
+
+
+def equivalency_section() -> str:
+    items = json.loads(EQUIVALENCIES.read_text(encoding='utf-8'))
+    return (
+        f'<div class="facts"><h2>{tr(SOURCES_EQUIV_TITLE)}</h2>'
+        + ''.join(equivalency_entry(i) for i in items) + '</div>'
+    )
+
+
 def sources_page(email: str) -> str:
     facts = json.loads(FACTS.read_text(encoding='utf-8'))
     by_lang = {
@@ -525,7 +617,8 @@ def sources_page(email: str) -> str:
         SOURCES_TITLE, by_lang, email,
         after=f'<div class="facts">{jump}<h2 id="actions">'
         f'{tr(SOURCES_ACTIONS)}</h2>{actions_section()}'
-        f'<h2 id="eco-facts">{tr(SOURCES_FACTS)}</h2>{entries}</div>',
+        f'<h2 id="eco-facts">{tr(SOURCES_FACTS)}</h2>{entries}</div>'
+        + dex_section() + equivalency_section(),
     )
 
 
