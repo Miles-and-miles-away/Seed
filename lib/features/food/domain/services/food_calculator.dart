@@ -102,7 +102,8 @@ class FoodCalculator {
     final tiers = <int>{
       for (final option in options)
         for (final ingredient in option)
-          _require(itemsById, ingredient.itemId).sourceTier,
+          if (ingredient.grams > 0)
+            _require(itemsById, ingredient.itemId).sourceTier,
     };
     if (_splitsPair(options, _chocolatePair)) {
       return const VerdictCheck(VerdictBlock.chocolatePair, 100);

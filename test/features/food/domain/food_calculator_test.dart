@@ -435,6 +435,29 @@ void main() {
     });
   });
 
+  test('a 0 g line from another source tier does not raise the bar', () {
+    final byId = FoodCalculator.byId([
+      item('a', 10),
+      item('b', 7),
+      item('other', 5, sourceTier: 2),
+    ]);
+    final options = [
+      const [MealIngredient(itemId: 'a', grams: 100)],
+      const [
+        MealIngredient(itemId: 'b', grams: 100),
+        MealIngredient(itemId: 'other', grams: 0),
+      ],
+    ];
+    final result = FoodCalculator.checkVerdict(
+      compareTotals([
+        for (final o in options) FoodCalculator.mealCo2eGrams(byId, o),
+      ])!,
+      byId,
+      options,
+    );
+    expect(result.block, VerdictBlock.none);
+  });
+
   group('tie groups', () {
     // Shipped values. Tree nuts sit at 0.43 only because of an orchard
     // land-use credit; without it they are ~3.69, just above peanuts.
