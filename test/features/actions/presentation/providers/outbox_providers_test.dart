@@ -117,8 +117,10 @@ void main() {
   late _FakeSync sync;
   late bool offline;
   late DateTime now;
+  var libraryReads = 0;
 
   setUp(() async {
+    libraryReads = 0;
     firestore = FakeFirebaseFirestore();
     await firestore.collection(AppConstants.collectionUsers).doc(_uid).set({
       'email': 'e',
@@ -134,6 +136,10 @@ void main() {
   Future<ProviderContainer> container() async {
     final c = ProviderContainer(
       overrides: [
+        actionLibraryProvider.overrideWith((_) async {
+          libraryReads++;
+          return const [_walk];
+        }),
         languageStoreOverride(),
         firestoreProvider.overrideWithValue(firestore),
         userIdProvider.overrideWithValue(_uid),
@@ -586,6 +592,110 @@ void main() {
 
       expect(logged.queuedOffline, isFalse);
       expect(sync.payloads, hasLength(1));
+    });
+
+    test('a mismatch reads the action library again', () async {
+      offline = true;
+      store.contents = OutboxContents(pending: [_entry('a')]);
+      final c = await container();
+      await c.read(actionLibraryProvider.future);
+      offline = false;
+      sync.responses.add(
+        _error('invalid-argument', {
+          'rejected': [
+            {'id': 'a', 'reason': 'mismatch'},
+          ],
+        }),
+      );
+      await outbox(c).drain();
+      await c.read(actionLibraryProvider.future);
+
+      expect(libraryReads, 2);
+    });
+
+    test('a stale base that stays shows an online log as waiting', () async {
+      final c = await container();
+      final stale = _error('aborted', {'reason': 'stale-base'});
+      sync.responses.addAll([stale, stale, stale, stale]);
+      await outbox(c).enqueue(_entry('a'), goalCountBefore: 0, offline: false);
+      await outbox(c).drain();
+
+      expect(pendingIds(c), ['a']);
+      expect(c.read(actionOutboxProvider).showsWaiting, isTrue);
+    });
+
+    test('a device clock moved back holds the next sync for one gap only', () {
+      fakeAsync((async) {
+        final start = DateTime.now();
+        now = start;
+        late final ProviderContainer c;
+        unawaited(container().then((value) => c = value));
+        async.flushMicrotasks();
+        unawaited(
+          outbox(c).enqueue(_entry('a'), goalCountBefore: 0, offline: false),
+        );
+        async.elapse(const Duration(seconds: 2));
+        expect(sync.payloads, hasLength(1));
+
+        now = start.subtract(const Duration(days: 1));
+        unawaited(
+          outbox(c).enqueue(_entry('b'), goalCountBefore: 1, offline: false),
+        );
+        async.elapse(const Duration(seconds: 2));
+        expect(sync.payloads, hasLength(1));
+
+        now = now.add(const Duration(seconds: 12));
+        async.elapse(const Duration(seconds: 12));
+
+        expect(sync.payloads, hasLength(2));
+        expect(pendingIds(c), isEmpty);
+        c.dispose();
+      });
+    });
+
+    test('a failure after a throttle lets a new log retry at once', () async {
+      final c = await container();
+      sync.responses
+        ..add(_error('resource-exhausted', {}))
+        ..add(_error('resource-exhausted', {}))
+        ..add(_error('internal', {}));
+      await outbox(c).enqueue(_entry('a'), goalCountBefore: 0, offline: false);
+      await pumpEventQueue();
+      now = now.add(const Duration(seconds: 11));
+      await outbox(c).drain();
+      now = now.add(const Duration(seconds: 31));
+      await outbox(c).drain();
+      expect(sync.payloads, hasLength(3));
+      expect(c.read(actionOutboxProvider).failed, isTrue);
+
+      now = now.add(const Duration(seconds: 11));
+      await outbox(c).enqueue(_entry('b'), goalCountBefore: 1);
+      await pumpEventQueue();
+      expect(sync.payloads, hasLength(4));
+      expect(pendingIds(c), isEmpty);
+    });
+
+    test('a new log does not break a server throttle', () async {
+      final c = await container();
+      sync.responses
+        ..add(_error('resource-exhausted', {}))
+        ..add(_error('resource-exhausted', {}));
+      await outbox(c).enqueue(_entry('a'), goalCountBefore: 0, offline: false);
+      await pumpEventQueue();
+      now = now.add(const Duration(seconds: 11));
+      await outbox(c).drain();
+      expect(sync.payloads, hasLength(2));
+
+      now = now.add(const Duration(seconds: 11));
+      await outbox(c).enqueue(_entry('b'), goalCountBefore: 1, offline: false);
+      await pumpEventQueue();
+      expect(sync.payloads, hasLength(2));
+      expect(c.read(actionOutboxProvider).showsWaiting, isTrue);
+
+      now = now.add(const Duration(seconds: 31));
+      await outbox(c).drain();
+      expect(sync.payloads, hasLength(3));
+      expect(pendingIds(c), isEmpty);
     });
 
     test('two quick logs: the second waits out the sync gap', () {

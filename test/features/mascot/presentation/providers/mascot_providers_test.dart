@@ -419,6 +419,18 @@ void main() {
       expect((await userDoc())[AppConstants.fieldActiveMascotId], 'm1');
     });
 
+    test('nameHatchedMascot fails for a mascot the server lacks', () async {
+      final c = await notifierContainer();
+
+      await c.read(mascotProvider.notifier).nameHatchedMascot('gone', 'Bud');
+
+      expect(c.read(mascotProvider).error, isA<StateError>());
+      expect(
+        (await userDoc())[AppConstants.fieldActiveMascotId],
+        isNot('gone'),
+      );
+    });
+
     test('nameHatchedMascot fails while the hatching log waits', () async {
       final c = await notifierContainer(
         overrides: [actionOutboxProvider.overrideWith(_StuckOutbox.new)],

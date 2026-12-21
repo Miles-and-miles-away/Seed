@@ -374,9 +374,14 @@ class ActionOutbox extends _$ActionOutbox {
     }
     final userId = _userId;
     if (userId == null || state.pending.isEmpty) return;
-    if (_retryAfter case final at?
-        when !retryNow && ref.read(clockProvider)().isBefore(at)) {
-      return;
+    // A server throttle holds even for a drain the user started.
+    if (_retryAfter case final at? when !retryNow || _throttled >= 2) {
+      final wait = at.difference(ref.read(clockProvider)());
+      // A wait past the longest delay means the device clock moved back.
+      if (wait > Duration.zero && wait <= _maxRetryDelay) {
+        _showWaiting();
+        return;
+      }
     }
     if (await ref.read(isOfflineProvider)()) {
       if (ref.mounted && _userId == userId) _showWaiting();
@@ -396,6 +401,7 @@ class ActionOutbox extends _$ActionOutbox {
         if (outcome == _Outcome.sent) _clearFailure();
         if (outcome == _Outcome.staleBase &&
             ++staleRetries > _maxStaleRetries) {
+          _showWaiting();
           return;
         }
       }
@@ -432,7 +438,8 @@ class ActionOutbox extends _$ActionOutbox {
       if (found.isNotEmpty && _serverCount < state.inFlightTarget) {
         final now = ref.read(clockProvider)();
         final since = _settleSince ??= now;
-        if (now.difference(since) < _landingWait) return false;
+        final waited = now.difference(since);
+        if (!waited.isNegative && waited < _landingWait) return false;
       }
       _settleSince = null;
       await _remove(found);
@@ -593,10 +600,15 @@ class ActionOutbox extends _$ActionOutbox {
       if (details['reason'] == 'stale-base') return _Outcome.staleBase;
       if (details['rejected'] case final List<Object?> rejected
           when rejected.isNotEmpty) {
-        await _reject({
+        final reasons = {
           for (final r in rejected.whereType<Map<Object?, Object?>>())
             r['id']! as String: r['reason']! as String,
-        });
+        };
+        // A mismatch can mean a stale action library; read it again.
+        if (reasons.containsValue('mismatch')) {
+          ref.invalidate(actionLibraryProvider);
+        }
+        await _reject(reasons);
         return _Outcome.sent;
       }
       return _fail(e, stackTrace);
@@ -612,8 +624,14 @@ class ActionOutbox extends _$ActionOutbox {
   bool _waitOutSyncGap() {
     final last = _lastSyncAt;
     if (last == null) return false;
-    final wait = last.add(_syncGap).difference(ref.read(clockProvider)());
+    final now = ref.read(clockProvider)();
+    var wait = last.add(_syncGap).difference(now);
     if (wait <= Duration.zero) return false;
+    // A wait past the gap means the device clock moved back.
+    if (wait > _syncGap) {
+      _lastSyncAt = now;
+      wait = _syncGap;
+    }
     if (_gapTimer == null) {
       final retry = _gapRetry = Completer<void>();
       _gapTimer = Timer(wait + _syncGapMargin, () {
@@ -638,6 +656,7 @@ class ActionOutbox extends _$ActionOutbox {
       error: error,
       stackTrace: stackTrace,
     );
+    _throttled = 0;
     final delay = _retryInterval * (1 << _failures.clamp(0, 10));
     _failures++;
     _retryAfter = ref

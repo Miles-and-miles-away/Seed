@@ -29,12 +29,13 @@ class MascotRepository {
   }
 
   /// Applies [apply] to [mascotId]'s entry in the mascots array inside a
-  /// transaction; a no-op when the mascot is missing.
+  /// transaction; a no-op when the mascot is missing, unless [mustExist].
   Future<void> _mutateMascot(
     String userId,
     String mascotId,
-    void Function(Map<String, dynamic> mascot) apply,
-  ) async {
+    void Function(Map<String, dynamic> mascot) apply, {
+    bool mustExist = false,
+  }) async {
     final ref = _userDoc(userId);
     await _firestore.runTransaction((tx) async {
       final doc = await tx.get(ref);
@@ -44,7 +45,10 @@ class MascotRepository {
           .toList();
 
       final idx = list.indexWhere((m) => m[AppConstants.fieldId] == mascotId);
-      if (idx == -1) return;
+      if (idx == -1) {
+        if (mustExist) throw StateError('Mascot $mascotId not found');
+        return;
+      }
       apply(list[idx]);
       tx.update(ref, {AppConstants.fieldMascots: list});
     });
@@ -58,9 +62,14 @@ class MascotRepository {
         (m) => m[AppConstants.fieldLastSeenStage] = stage,
       );
 
-  /// Renames a mascot in the array.
+  /// Renames a mascot in the array; throws when the mascot is missing.
   Future<void> updateMascotName(String userId, String mascotId, String name) =>
-      _mutateMascot(userId, mascotId, (m) => m[AppConstants.fieldName] = name);
+      _mutateMascot(
+        userId,
+        mascotId,
+        (m) => m[AppConstants.fieldName] = name,
+        mustExist: true,
+      );
 
   /// Creates an egg for the user.
   Future<void> createEgg(String userId, EggModel egg) async {
