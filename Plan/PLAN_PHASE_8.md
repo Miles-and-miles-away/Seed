@@ -40,7 +40,7 @@ three" of personal footprints: move, eat, power.
 
 ---
 
-## Layout Revision (2026-07-31)
+## Layout Revision
 
 The builder-then-stage flow described below shipped, then was
 replaced after use. Both calculators are now a **side-by-side
@@ -55,7 +55,7 @@ comparison of exactly two options**, A and B, built at once:
   tap is the primary, accessible path, drag is the shortcut.
 - The separate comparison screens are **deleted**. The delta, its
   equivalency, the data-honesty basis notes and the banking action
-  ("Log X as a choice I took today", relabelled 2026-09-01 from
+  ("Log X as a choice I took today", relabelled from
   "I chose X") are folded in under the columns.
 - Transport legs carry their own optional From/To city pair,
   defaulting to the previous leg's destination, so a staged journey
@@ -134,24 +134,24 @@ and has no dependency on Phase 7 (mascot art/shop) or Phase 9
 
 | Feature | Priority | Complexity | Status |
 |---------|----------|------------|--------|
-| 8.1 Transport mode dataset | P0 | Medium (research-heavy) | Done (2026-07-22) |
-| 8.2 Journey builder + engine | P0 | Medium | Done (2026-07-22) |
-| 8.3 Journey comparison | P0 | Medium | Done (2026-07-22) |
-| 8.4 Methodology & sources UI | P0 | Low | Done (2026-07-22) |
-| 8.5 Entry points & analytics | P1 | Low | Done (2026-07-22) |
-| 8.6 Logging bridge | P2 | Medium | Done, in v1 (2026-07-22) |
-| 8.7 Food item dataset (Part 2) | P0 | Medium (research-heavy) | Done (2026-07-23) |
-| 8.8 Meal builder + engine (Part 2) | P0 | Medium | Done (2026-07-23) |
-| 8.9 Meal comparison (Part 2) | P0 | Medium | Done (2026-07-23) |
-| 8.10 Food methodology & sources UI (Part 2) | P0 | Low | Done (2026-07-23) |
-| 8.11 Food entry points & analytics (Part 2) | P1 | Low | Done (2026-07-23) |
-| 8.12 Food logging bridge (Part 2) | P2 | Medium | Done, in v1 (2026-07-23) |
-| 8.13 Energy behavior dataset (Part 3) | P0 | Medium (research-heavy) | Done (2026-08-29; `fan` added 2026-08-30) |
-| 8.14 Routine builder + engine (Part 3) | P0 | Low-Medium | Done (2026-08-29) |
-| 8.15 Routine comparison (Part 3) | P0 | Low | Done (2026-08-30, ratio-led per E7) |
-| 8.16 Energy methodology & sources UI (Part 3) | P0 | Low | Done (2026-08-30, incl. the ranked table) |
-| 8.17 Energy entry points & analytics (Part 3) | P1 | Low | Done (2026-08-30) |
-| 8.18 Energy logging bridge (Part 3) | P2 | Medium | Cancelled (2026-08-02), not deferred |
+| 8.1 Transport mode dataset | P0 | Medium (research-heavy) | Done |
+| 8.2 Journey builder + engine | P0 | Medium | Done |
+| 8.3 Journey comparison | P0 | Medium | Done |
+| 8.4 Methodology & sources UI | P0 | Low | Done |
+| 8.5 Entry points & analytics | P1 | Low | Done |
+| 8.6 Logging bridge | P2 | Medium | Done, in v1 |
+| 8.7 Food item dataset (Part 2) | P0 | Medium (research-heavy) | Done |
+| 8.8 Meal builder + engine (Part 2) | P0 | Medium | Done |
+| 8.9 Meal comparison (Part 2) | P0 | Medium | Done |
+| 8.10 Food methodology & sources UI (Part 2) | P0 | Low | Done |
+| 8.11 Food entry points & analytics (Part 2) | P1 | Low | Done |
+| 8.12 Food logging bridge (Part 2) | P2 | Medium | Done, in v1 |
+| 8.13 Energy behavior dataset (Part 3) | P0 | Medium (research-heavy) | Done (`fan` added later) |
+| 8.14 Routine builder + engine (Part 3) | P0 | Low-Medium | Done |
+| 8.15 Routine comparison (Part 3) | P0 | Low | Done (ratio-led per E7) |
+| 8.16 Energy methodology & sources UI (Part 3) | P0 | Low | Done (incl. the ranked table) |
+| 8.17 Energy entry points & analytics (Part 3) | P1 | Low | Done |
+| 8.18 Energy logging bridge (Part 3) | P2 | Medium | Cancelled, not deferred |
 
 ---
 
@@ -221,8 +221,8 @@ Notes locked in now (they shape the schema):
   per-km is *lower* than domestic (cruise efficiency), which is
   exactly the counterintuitive fact the comparison view surfaces --
   total flight impact still dwarfs rail because of distance.
-- **Active modes ship electricity-only (owner decision
-  2026-07-18):** walking and cycling are 0; metabolic food energy
+- **Active modes ship electricity-only (owner decision):**
+  walking and cycling are 0; metabolic food energy
   is excluded by convention for all human-powered modes and
   documented in the methodology sheet with OWID's additionality
   caveat. The 16 g/km figure stays inside `bike_instead_of_car`'s
@@ -284,7 +284,7 @@ conservative rounding, every factor's arithmetic reproducible from
 its `calculation_notes`. Add a `TRANSPORT_LOGIC_CHECK` section to
 the research notes mirroring the action audit.
 
-**Research complete (2026-07-17):** verified factors, sources,
+**Research complete:** verified factors, sources,
 quotes, chosen dataset values, and sanity invariants live in
 [RESEARCH_TRANSPORT.md](./RESEARCH_TRANSPORT.md). That document
 is the source of truth for the JSON build step; the table above
@@ -396,18 +396,18 @@ legs).
 - Delta line compares best vs worst; equivalencies reuse the Phase
   6 impact-equivalency helpers (trees, phone charges, car-km) --
   no new equivalency code.
-- **Copy rule (data review 2026-07-17):** deltas are hypothetical
+- **Copy rule (data review):** deltas are hypothetical
   comparisons, so say "emits X kg less CO2e", never "saves" --
   nothing was saved. Never generate copy claiming walking beats
   cycling (scope-convention artifact) or coach-beats-rail
   superlatives (ordering flips in the 2026 DEFRA revision).
-- **UI requirements from the data review (2026-07-17):**
+- **UI requirements from the data review:**
   - Electric car rows/bars carry the sublabel "global-average
     grid; varies with your electricity" (the 93 g/km figure is
     grid-dependent, ~6-150 worldwide).
   - The private-jet bar carries a footnote that it includes the
     same high-altitude (radiative forcing) uplift as the airline
-    bars (D2, resolved 2026-07-18 at 1,700 g/pkm; TD5 now ships
+    bars (D2, resolved at 1,700 g/pkm; TD5 now ships
     1,456 g/pkm).
   - Active modes show their basis ("0 direct emissions";
     e-bike/e-scooter "electricity only").
@@ -450,7 +450,7 @@ quotes.
 - New route (proposal): `/transport-calculator`, pushed full-screen
   like `/log-action`. Comparison and methodology are internal
   navigation within the feature.
-- Entry points (revised 2026-07-23):
+- Entry points (revised):
   1. AppBar calculator-chooser icon on the Action Log screen -> a
      bottom sheet with transport / food / home-energy tiles (food
      and home energy disabled until they ship). This is the shared
@@ -470,9 +470,9 @@ quotes.
 
 ## Logging Bridge (Deferred)
 
-### 8.6 "I took the greener option" (BUILT in v1, 2026-07-22)
+### 8.6 "I took the greener option" (BUILT in v1)
 
-**Owner reversed the deferral (2026-07-22).** The headline risk
+**Owner reversed the deferral.** The headline risk
 (fabricated large savings gaming a leaderboard) is moot: users are
 isolated, no leaderboards planned (scoring design decision), so
 self-reported inflation only affects the user's own stats. Decisions:
@@ -480,7 +480,7 @@ bank the **difference** (avoided emissions); **no caps** (rely on
 isolation; the existing per-write totalCo2Grams bound still applies);
 **transport-comparison only** (not general custom actions).
 
-**Counterfactual = user-designated (Option C, 2026-07-23).** The bank
+**Counterfactual = user-designated (Option C).** The bank
 credits `baseline - chosen`, where the user picks which option they
 took ("I took", default greenest) and which they avoided ("instead
 of", default worst). For two options the pair is unambiguous so the
@@ -670,7 +670,7 @@ its dataset; it can start once 8.2-8.4 have landed.
   (see 8.10) rather than a feel-good discount.
 - **No Fake Points.** The calculator itself credits nothing. The
   logging bridge was deferred with 8.6 and built with it
-  (8.12, 2026-07-23): banking is an explicit separate action on a
+  (8.12): banking is an explicit separate action on a
   verdict the app was willing to state.
 - **Lookup, not barcode-scanning.** No product databases, no APIs,
   no photos. ~42 generic food categories with cited factors. Same
@@ -703,11 +703,11 @@ values) -- the research task fixes exact values, quotes, and access
 dates before anything ships, exactly as RESEARCH_TRANSPORT.md did
 for Part 1. Output goes to `Plan/RESEARCH_FOOD.md`.
 
-**Research complete (2026-07-18):** verified factors, sources,
+**Research complete:** verified factors, sources,
 quotes, chosen dataset values (P&N means per decision D1),
 serving presets, sanity invariants, and UI/copy requirements live
 in [RESEARCH_FOOD.md](./RESEARCH_FOOD.md) (adversarially
-reviewed 2026-07-18/19). That document
+reviewed). That document
 is the source of truth for the JSON build step; the table above
 remains illustrative (and is the retired median set -- shipped
 means are higher).
@@ -780,7 +780,7 @@ Notes locked in now (they shape the schema):
   ("1 cup, ~10 g grounds", SCA-based) is the only sane entry
   path. Same pattern for any item where per-kg invites a 100x
   user error.
-- **Beef ships as one item** (owner call 2026-08-01, D5 in
+- **Beef ships as one item** (owner call, D5 in
   RESEARCH_FOOD.md): the beef-herd/dairy-herd split asked users
   which herd their mince came from -- unanswerable at the fridge,
   and a 3x fork on the dataset maximum. The comparison lives in
@@ -828,7 +828,7 @@ Notes locked in now (they shape the schema):
 
 `servings` may be empty; the grams field always works.
 
-`search_terms_*` (added 2026-08-02) list the concrete foods an
+`search_terms_*` list the concrete foods an
 item covers, so the picker finds an umbrella category from its
 members -- "carrots" finds Root vegetables, "bacon" finds Pork.
 All three locales are searched regardless of the active one, and
@@ -851,7 +851,7 @@ Include a `FOOD_LOGIC_CHECK` section. One extra rule: record per
 item which *statistic* (mean vs median) and whether supply-chain
 losses are included, plus the OWID vintage used and why -- the
 mean/median distinction, not the vintage, turned out to be the
-real fork (food data-review finding, 2026-07-19).
+real fork (food data-review finding).
 
 **Consistency check with existing data:** the food actions in
 `co2_actions_database.json` encode per-meal deltas derived from
@@ -861,14 +861,14 @@ shows two numbers for one swap. That rule is still live. The ids
 it was written against are not: the four per-item swap actions
 (`meatless_meal_beef`, `meatless_meal_chicken`,
 `meatless_meal_pork`, `plant_milk_vs_dairy`) were retired in the
-2026-08-08 restructure into tier actions, and
+restructure into tier actions, and
 `food_action_consistency_test.dart` now asserts they stay
 unshipped. **[PDR_FOOD_CALCULATOR.md](./PDR_FOOD_CALCULATOR.md) section 4 is
 the authority on the current action ids, values and binding
 derivations**; they are not restated here, because they have
 already moved twice.
 
-**Resolved gotchas (research + owner decisions, 2026-07-18):**
+**Resolved gotchas (research + owner decisions):**
 
 - Poore & Nemecek publish both MEANS and MEDIANS per food. The
   famous "beef = 60" chart -- and this section's illustrative
@@ -880,7 +880,7 @@ already moved twice.
 - The action data's chicken (6.9 kg/kg) and pork (7.6 kg/kg) came
   from a PMC study range and match neither statistic. They were
   corrected under means with a standardized 200 g beans/lentils
-  baseline (2026-07-20) and shipped in the same PR as the dataset
+  baseline and shipped in the same PR as the dataset
   -- "never two numbers for one swap", a rule that still binds
   every future change. The per-item ids that correction landed on
   have since been retired and their values re-derived twice, so
@@ -1011,7 +1011,7 @@ Same two layers as 8.4:
   (params: item ids, ingredient counts, winning meal) in
   `AnalyticsService`, same shape as the 8.5 events.
 
-### 8.12 Food Logging Bridge (BUILT in v1, 2026-07-23)
+### 8.12 Food Logging Bridge (BUILT in v1)
 
 "I ate the greener meal" -- built, on the reasoning that reversed
 8.6 rather than on any new argument: users are isolated and no
@@ -1136,7 +1136,7 @@ abstract class MealIngredient with _$MealIngredient {
 
 Accepted against the v1 dataset. It has grown since: 42 items at
 acceptance, 43 with the tree-nut/peanut split, and 166 after the
-v2 expansion (2026-08-08). The item counts and the illustrative
+v2 expansion. The item counts and the illustrative
 factor table above are the plan as written, not the shipped
 dataset -- `data/app/food_items.json` and RESEARCH_FOOD.md are.
 
@@ -1144,7 +1144,7 @@ dataset -- `data/app/food_items.json` and RESEARCH_FOOD.md are.
 
 | Question | Current lean |
 |----------|--------------|
-| Merge transport + food into one "Calculators" hub screen? | Resolved (2026-07-23): a shared AppBar chooser sheet on the Action screen lists transport / food / home energy; each opens its own full-screen route |
+| Merge transport + food into one "Calculators" hub screen? | Resolved: a shared AppBar chooser sheet on the Action screen lists transport / food / home energy; each opens its own full-screen route |
 | Recipe presets ("cheeseburger", "curry rice")? | P2; presets are just saved ingredient lists, easy later |
 | Per-serving vs per-100g display toggle? | Total per meal only in v1; per-item view shows per kg |
 | Protein-normalized comparison (gCO2e per 100 g protein)? | P2 educational view; the OWID chart exists, powerful but adds a data column |
@@ -1155,15 +1155,15 @@ dataset -- `data/app/food_items.json` and RESEARCH_FOOD.md are.
 
 ## Part 3: Home Energy Calculator
 
-> **Built, not routed (updated 2026-08-29).** The evidence base is
+> **Built, not routed.** The evidence base is
 > done ([RESEARCH_ENERGY.md](./RESEARCH_ENERGY.md) v2.0, 33
 > behaviors, every open item closed) and the decisions are settled
 > ([PDR_ENERGY_CALCULATOR.md](./PDR_ENERGY_CALCULATOR.md)). The E1
 > grid rebase and the action-library reconciliation are committed.
 > `data/app/energy_behaviors.json` (33 behaviors then; 34 since
-> the 2026-08-30 `fan` addition),
+> the `fan` addition),
 > `lib/features/energy/` and `test/features/energy/` shipped in
-> commit 823f984, and the 2026-08-30 pass finished the rest:
+> commit 823f984, and a later pass finished the rest:
 > the E7 ratio-led result rework, the methodology screen with the
 > ranked "Where your energy goes" table (8.16), the `fan` entry,
 > and 8.17's route and entry points (chooser tile enabled, energy
@@ -1187,7 +1187,7 @@ Part 3 adds a **home energy calculator**: users build a routine
 from energy behaviors (behavior + quantity), see its CO2e, and
 compare alternatives side by side (bath vs 10-min shower, tumble
 dry vs line dry, an hour of aircon at 26 vs 28 -- the original
-"22 vs 26" example was corrected 2026-08-30: 22 C is a heating
+"22 vs 26" example was corrected: 22 C is a heating
 preset and 26 C a cooling one, a cross-group pair the gate blocks
 by design).
 
@@ -1233,7 +1233,7 @@ not a feature.
 
 | Deliverable | Description |
 |-------------|-------------|
-| Energy behavior dataset | `data/app/energy_behaviors.json`: the researched behaviors ([RESEARCH_ENERGY.md](./RESEARCH_ENERGY.md) section 4 is the authoritative list; 34 since 2026-08-30), kWh-per-unit + carrier, usage presets, EN/JA/ES, full source citations |
+| Energy behavior dataset | `data/app/energy_behaviors.json`: the researched behaviors ([RESEARCH_ENERGY.md](./RESEARCH_ENERGY.md) section 4 is the authoritative list; 34 since the `fan` addition), kWh-per-unit + carrier, usage presets, EN/JA/ES, full source citations |
 | Calculator engine | Pure Dart: usages -> per-usage and total CO2e via carrier factors |
 | Routine builder UI | Add/edit/remove usages (behavior, quantity via presets or number) |
 | Comparison UI | 2-3 routines side by side with delta and equivalencies |
@@ -1408,8 +1408,8 @@ Same two layers as 8.4/8.10. Methodology page covers:
 
 **Priority:** P1 | **Complexity:** Low
 
-Rewritten 2026-08-30 against as-built reality: the original text
-named the Progress Impact-segment card, which the 2026-07-23
+Rewritten against as-built reality: the original text
+named the Progress Impact-segment card, which the entry-point
 revision of 8.5 withdrew and which shipped for no calculator, and
 omitted the calculator chooser, the one entry point that exists.
 E8 (PDR section 8) routes the primary surface to the comparator.
@@ -1429,7 +1429,7 @@ E8 (PDR section 8) routes the primary surface to the comparator.
 
 ### 8.18 Energy Logging Bridge (Deferred)
 
-**SUPERSEDED (owner decision, 2026-08-02): energy ships NO
+**SUPERSEDED (owner decision): energy ships NO
 logging bridge, permanently -- not deferred.** The earlier lean
 ("if the bridge design lands anywhere first, it lands here") is
 withdrawn. Two reasons, both found during the Part 3 research:

@@ -4,10 +4,10 @@
 July 2026 without a PDR; food was the only calculator workstream
 without one, which is why its decisions and product rules had
 accumulated inside the evidence base.
-**Status:** Feature shipped (Phase 8.7-8.12; 166 items since the 2026-09-01 dedup of two duplicate rows). Decisions
-D1-D21 settled. The comparison gate enforces the never-rank rules
-as of 2026-08-29. `cream` shipped 2026-08-29 and nothing in
-section 6 now blocks the feature.
+**Status:** Feature shipped (Phase 8.7-8.12; 166 items since the
+dedup of two duplicate rows). Decisions D1-D21 settled. The
+comparison gate enforces the never-rank rules. `cream` shipped and
+nothing in section 6 now blocks the feature.
 **Purpose:** The working record for the food calculator -- standing
 decisions and why, the comparison gating, the action-library
 additions, the binding copy and UI rules, and the live open list.
@@ -15,12 +15,12 @@ The evidence base (source landscape, scope, verified factors,
 chosen values, serving presets, sanity invariants) lives in
 [RESEARCH_FOOD.md](./RESEARCH_FOOD.md).
 
-**Authority split** (audited 2026-08-30; the rule-3 dedup pass
-ran 2026-09-01). **RESEARCH_FOOD.md is the authority for any item
+**Authority split** (from an audit and the rule-3 dedup pass that
+followed it). **RESEARCH_FOOD.md is the authority for any item
 factor** and this document is the authority for any bar, copy
 rule or action value; where the two disagree, fix the copy here
-rather than editing the evidence to match. The 2026-09-01 pass
-removed the duplicated figures the 2026-08-30 audit found: the
+rather than editing the evidence to match. The dedup pass
+removed the duplicated figures the audit found: the
 section 4 action-derivation table and copy rules 18-20 now point
 at the RESEARCH sections instead of restating item factors, and
 RESEARCH_FOOD's R6 and its tier-2 boundary note point here
@@ -47,7 +47,7 @@ object with no empty field), `lib/features/food/` and
 two meals side by side, states a verdict only when the gate allows
 it, and banks the avoided difference as a `customActions` entry.
 
-**Verified 2026-08-29:** `flutter analyze` clean, food suite 94
+**Verified:** `flutter analyze` clean, food suite 94
 passing (was 91 before the `cream` row and its pin).
 
 **Known not done**, all tracked in section 6: a verification pass
@@ -68,35 +68,35 @@ Owner-approved. Each is evidenced in RESEARCH_FOOD.md at the
 section named; the reasoning summary is here so the decisions can
 be read without the evidence.
 
-| Id | Date | Decision | Evidence |
-|---|---|---|---|
-| D1 | 2026-07-18 | Ship Poore & Nemecek **means**, not the famous median set. The medians were retired by OWID in 2022; the means are live-quotable digit for digit. The median set stays an approved fallback, disclosed whenever used | RESEARCH sec 1 |
-| D20 | - | Amends D1: the median fallback is Poore & Nemecek's own Data S2 medians with supply-chain losses (the archived copy D12 uses), not the archived OWID medians without losses. Data S2 medians sit on the boundary of the shipped means, so a fallback item would change the statistic only, not the boundary too. The OWID set stays as provenance for the beef 60 and chocolate 19 figures that users meet elsewhere. The two median sets differ widely (dark chocolate 4.95 against 18.7), so a fallback names its set. No item ships a fallback | RESEARCH sec 1, sec 2 |
-| D2 | 2026-07-18 | Beer ships 1.2 kg/L. The 0.51-0.84 packaged-LCA range is science-sheet spread context only | RESEARCH sec 3.7 |
-| D3 | 2026-07-20 | Oats 1.84 = (2.48 + 1.20)/2, both inputs access-dated; the current read gives 1.90 = (2.48 + 1.32)/2. The live CarbonCloud input drifts; re-read it at every data pass | RESEARCH sec 3.4 |
-| D4 | 2026-07-20 | One documented plant-alternative baseline for every meatless action: 200 g CO2e per 100 g serving, rounded **up** so the saving rounds down | sec 4 here |
-| D5 | 2026-08-01 | Drop the dairy-herd beef item. A single `Beef` ships, because no label, menu or receipt tells a shopper which herd their beef came from | RESEARCH sec 3.1 |
-| D6 | 2026-08-01 | Beef ships 70.3608, the production-weighted mean of the two P&N rows, using OWID's own published weights | RESEARCH sec 4 |
-| D7 | 2026-08-01 | Oils were shipped as per-litre values in a per-kg field. Corrected: olive 5.42 -> 5.941953, palm 7.32 -> 7.955247 | RESEARCH sec 3.9 |
-| D8 | 2026-08-02 | `cane_sugar` 3.20 -> `sugar` 2.922. Same defect class as D5: a split nobody can answer at the point of eating | RESEARCH sec 4 |
-| D9 | 2026-08-02 | Pasta 1.57 -> 2.290444. P&N's "Wheat & Rye" unit is 1 kg of **bread**, not grain | RESEARCH sec 4 |
-| D10 | 2026-08-02 | Peas 0.98 -> 0.53 and the item moved to `vegetables`. P&N's "Peas" row is dry peas without pod | RESEARCH sec 4 |
-| D11 | 2026-08-08 | The seafood source decision: P&N-anchored with Gephart filling species gaps, mixed sources allowed but **ranking across them is not** | RESEARCH sec 2, archive sec 7 |
-| D12 | - | `statistic_ratio` = shipped mean / Poore & Nemecek's own Data S2 median, both with supply-chain losses. Replaces the archived OWID median without losses for this ratio only; D1's fallback is unchanged. Three items carry a ratio: dark chocolate 9.4242, coffee 3.5006, tomatoes 3.2154. Farmed fish, farmed prawns and tree nuts no longer do. Without a ratio, a 20% gap is safe only per kg at equal mass. With free amounts, two items whose mean/median ratios differ by more than 1.25x can reverse above a 20% gap | RESEARCH sec 1, sec 6 |
-| D19 | - | Amends D12: items derived from a ratio-bearing product carry a ratio. A child that only scales its parent by a fixed mass ratio carries the parent ratio exactly, because one factor on the mean and the median leaves their ratio unchanged: `coffee_instant` 3.5006, `tomato_paste`, `ketchup` and `pasta_sauce_tomato` 3.2154. A recipe child carries its shipped value over the same recipe priced on Data S2 medians, only at 2x or above: `salsa` 2.8659, `milk_chocolate` 2.4310. `baked_beans` (1.47x) and `frozen_pizza` (1.28x) carry none. D21 supersedes this: they now carry 1.4672 and 1.2811. A sum of medians is not the median of a sum, so the two recipe ratios are approximations. The D12 limit applies below 2x: a 20% gap is safe only per kg at equal mass | RESEARCH sec 6 |
-| D21 | - | Supersedes the 2x cut-off in D12 and D19, and the widest-ratio bar. The gate totals each meal twice, on the shipped means and on medians (mean / `statistic_ratio`, or `median_kg_co2e_per_kg` where set), and refuses a verdict whose winner loses or ties on medians. The bar is exact per pair: with R = mean total / median total, the order holds once the gap exceeds 1 - R(best) / R(worst). One ratio item against ratio-free items gives the old 1 - 1/r, so D12 is a special case. Where the ratio item is on the winning side no reversal is possible, and the old bar refused too much. Every item with a positive Data S2 median carries a ratio: 127 items, 124 of them tier 1. A row item takes its row ratio, a scaled child the parent ratio, and a recipe or blend its value over the recipe priced on medians. Tinned beans and chickpeas carry 1.0596: only their dry-pulse leg has a median, and the CarbonCloud half and the canning term count as fixed. Tree nuts have a negative Data S2 median (Nuts, mean 0.43, median -1.33), which no positive ratio can express, so they carry `median_kg_co2e_per_kg` = -1.33. When the meal that emits more on means has a median total of zero or below, the gate refuses at any gap. 38 items have no published median and count as 1, so the 20% and 50% bars alone guard them. Before, on the D12/D19 data and gate with D16: 6,872 dealable food-deck pairs, 18 of them reverse or tie on medians. After: 7,060 pairs, none | RESEARCH sec 6 |
-| D13 | - | `source_tier` records the system boundary of the shipped value, not who published it. Tier 1: cradle to retail with land-use change and supply-chain losses, as Poore & Nemecek publish it, including values derived from P&N rows by mass, water or recipe and values from another model that also ends at the store. Tier 2: any other boundary (farm gate, landing, factory or distillery gate, or Agribalyse's direct-only land-use change). A derived item carries its parent's tier. Tier 3 is retired: its eight P&N-derived rows and `butter` moved to tier 1. Replaces the earlier reading of tier as "second source" | RESEARCH sec 1 |
-| D18 | - | Amends D13: a derived item carries its parent's tier, except an ingredient-only floor of a processed product, which is tier 2. Such an item counts its ingredients only, and its notes state that the product's own processing and packaging are not counted, so its boundary is narrower than cradle to retail. `sake`, `crisps` and `popcorn` move to tier 2. The borderline items stay tier 1 and are listed in RESEARCH sec 1 | RESEARCH sec 1 |
-| D14 | - | The confidence of an item is that of its weakest input. An unsourced app assumption that moves the value caps the item at medium. A derived item is never graded above its parent. A disclosed omission (a floor) or an assumption that only sets a preset does not lower the grade | RESEARCH sec 3 |
-| D15 | - | A derived input uses the archived primary figure, and an unsourced intermediate is recomputed from its inputs. Tortilla water is the USDA SR28 value (flour 31.98%, corn 45.89%), replacing a mirror page. `breakfast_cereal` ships the AGRIBALYSE 3.2 row 32014 total, 3.4, whose home stage is 0, replacing the AGRIBALYSE 4 figure 3.33. The `sweets` low end is the half-and-half sugar and corn syrup recipe. Oil densities are the midpoints of the Codex ranges (sunflower 0.9205, rapeseed 0.917), which moves `seed_oil` and its children | RESEARCH sec 3.4, 3.9 |
-| D16 | - | The Higher or Lower food deck deals a pair only when `FoodCalculator.checkVerdict` states a verdict on the two default servings, so the quiz never ranks a pair the calculator refuses. The 20% card gap still applies on top | sec 3 here |
-| D17 | - | `FoodCalculator.checkVerdict` refuses milk chocolate against dark chocolate at any amounts, with its own block (`VerdictBlock.chocolatePair`), so copy rule 18 is enforced in code. `milk_chocolate` moves to tier 1: its value is a recipe priced on Poore & Nemecek rows, which D13 puts in tier 1, and its cocoa leg (60% of the value) is the dark-chocolate row, which carries manufacture and packaging to retail. With D18 the food deck goes from 131 to 129 cards | RESEARCH sec 3.8 |
+| Id | Decision | Evidence |
+|---|---|---|
+| D1 | Ship Poore & Nemecek **means**, not the famous median set. The medians were retired by OWID in 2022; the means are live-quotable digit for digit. The median set stays an approved fallback, disclosed whenever used | RESEARCH sec 1 |
+| D20 | Amends D1: the median fallback is Poore & Nemecek's own Data S2 medians with supply-chain losses (the archived copy D12 uses), not the archived OWID medians without losses. Data S2 medians sit on the boundary of the shipped means, so a fallback item would change the statistic only, not the boundary too. The OWID set stays as provenance for the beef 60 and chocolate 19 figures that users meet elsewhere. The two median sets differ widely (dark chocolate 4.95 against 18.7), so a fallback names its set. No item ships a fallback | RESEARCH sec 1, sec 2 |
+| D2 | Beer ships 1.2 kg/L. The 0.51-0.84 packaged-LCA range is science-sheet spread context only | RESEARCH sec 3.7 |
+| D3 | Oats 1.84 = (2.48 + 1.20)/2, both inputs access-dated; the current read gives 1.90 = (2.48 + 1.32)/2. The live CarbonCloud input drifts; re-read it at every data pass | RESEARCH sec 3.4 |
+| D4 | One documented plant-alternative baseline for every meatless action: 200 g CO2e per 100 g serving, rounded **up** so the saving rounds down | sec 4 here |
+| D5 | Drop the dairy-herd beef item. A single `Beef` ships, because no label, menu or receipt tells a shopper which herd their beef came from | RESEARCH sec 3.1 |
+| D6 | Beef ships 70.3608, the production-weighted mean of the two P&N rows, using OWID's own published weights | RESEARCH sec 4 |
+| D7 | Oils were shipped as per-litre values in a per-kg field. Corrected: olive 5.42 -> 5.941953, palm 7.32 -> 7.955247 | RESEARCH sec 3.9 |
+| D8 | `cane_sugar` 3.20 -> `sugar` 2.922. Same defect class as D5: a split nobody can answer at the point of eating | RESEARCH sec 4 |
+| D9 | Pasta 1.57 -> 2.290444. P&N's "Wheat & Rye" unit is 1 kg of **bread**, not grain | RESEARCH sec 4 |
+| D10 | Peas 0.98 -> 0.53 and the item moved to `vegetables`. P&N's "Peas" row is dry peas without pod | RESEARCH sec 4 |
+| D11 | The seafood source decision: P&N-anchored with Gephart filling species gaps, mixed sources allowed but **ranking across them is not** | RESEARCH sec 2, archive sec 7 |
+| D12 | `statistic_ratio` = shipped mean / Poore & Nemecek's own Data S2 median, both with supply-chain losses. Replaces the archived OWID median without losses for this ratio only; D1's fallback is unchanged. Three items carry a ratio: dark chocolate 9.4242, coffee 3.5006, tomatoes 3.2154. Farmed fish, farmed prawns and tree nuts no longer do. Without a ratio, a 20% gap is safe only per kg at equal mass. With free amounts, two items whose mean/median ratios differ by more than 1.25x can reverse above a 20% gap | RESEARCH sec 1, sec 6 |
+| D19 | Amends D12: items derived from a ratio-bearing product carry a ratio. A child that only scales its parent by a fixed mass ratio carries the parent ratio exactly, because one factor on the mean and the median leaves their ratio unchanged: `coffee_instant` 3.5006, `tomato_paste`, `ketchup` and `pasta_sauce_tomato` 3.2154. A recipe child carries its shipped value over the same recipe priced on Data S2 medians, only at 2x or above: `salsa` 2.8659, `milk_chocolate` 2.4310. `baked_beans` (1.47x) and `frozen_pizza` (1.28x) carry none. D21 supersedes this: they now carry 1.4672 and 1.2811. A sum of medians is not the median of a sum, so the two recipe ratios are approximations. The D12 limit applies below 2x: a 20% gap is safe only per kg at equal mass | RESEARCH sec 6 |
+| D21 | Supersedes the 2x cut-off in D12 and D19, and the widest-ratio bar. The gate totals each meal twice, on the shipped means and on medians (mean / `statistic_ratio`, or `median_kg_co2e_per_kg` where set), and refuses a verdict whose winner loses or ties on medians. The bar is exact per pair: with R = mean total / median total, the order holds once the gap exceeds 1 - R(best) / R(worst). One ratio item against ratio-free items gives the old 1 - 1/r, so D12 is a special case. Where the ratio item is on the winning side no reversal is possible, and the old bar refused too much. Every item with a positive Data S2 median carries a ratio: 127 items, 124 of them tier 1. A row item takes its row ratio, a scaled child the parent ratio, and a recipe or blend its value over the recipe priced on medians. Tinned beans and chickpeas carry 1.0596: only their dry-pulse leg has a median, and the CarbonCloud half and the canning term count as fixed. Tree nuts have a negative Data S2 median (Nuts, mean 0.43, median -1.33), which no positive ratio can express, so they carry `median_kg_co2e_per_kg` = -1.33. When the meal that emits more on means has a median total of zero or below, the gate refuses at any gap. 38 items have no published median and count as 1, so the 20% and 50% bars alone guard them. Before, on the D12/D19 data and gate with D16: 6,872 dealable food-deck pairs, 18 of them reverse or tie on medians. After: 7,060 pairs, none | RESEARCH sec 6 |
+| D13 | `source_tier` records the system boundary of the shipped value, not who published it. Tier 1: cradle to retail with land-use change and supply-chain losses, as Poore & Nemecek publish it, including values derived from P&N rows by mass, water or recipe and values from another model that also ends at the store. Tier 2: any other boundary (farm gate, landing, factory or distillery gate, or Agribalyse's direct-only land-use change). A derived item carries its parent's tier. Tier 3 is retired: its eight P&N-derived rows and `butter` moved to tier 1. Replaces the earlier reading of tier as "second source" | RESEARCH sec 1 |
+| D18 | Amends D13: a derived item carries its parent's tier, except an ingredient-only floor of a processed product, which is tier 2. Such an item counts its ingredients only, and its notes state that the product's own processing and packaging are not counted, so its boundary is narrower than cradle to retail. `sake`, `crisps` and `popcorn` move to tier 2. Owner call on the ten borderline items: tier 2 where the value leaves out an energy-heavy process or a large known ingredient (`instant_noodles`, `coffee_instant`, `tomato_paste`, `ketchup`, `frozen_pizza`), tier 1 where the recipe is nearly complete and the process is simple (`jam`, `sweets`, `margarine`, `mayonnaise`, `salsa`). The split is a judgment, with no measured threshold. Reasons per item in RESEARCH sec 1 | RESEARCH sec 1 |
+| D14 | The confidence of an item is that of its weakest input. An unsourced app assumption that moves the value caps the item at medium. A derived item is never graded above its parent. A disclosed omission (a floor) or an assumption that only sets a preset does not lower the grade | RESEARCH sec 3 |
+| D15 | A derived input uses the archived primary figure, and an unsourced intermediate is recomputed from its inputs. Tortilla water is the USDA SR28 value (flour 31.98%, corn 45.89%), replacing a mirror page. `breakfast_cereal` ships the AGRIBALYSE 3.2 row 32014 total, 3.4, whose home stage is 0, replacing the AGRIBALYSE 4 figure 3.33. The `sweets` low end is the half-and-half sugar and corn syrup recipe. Oil densities are the midpoints of the Codex ranges (sunflower 0.9205, rapeseed 0.917), which moves `seed_oil` and its children | RESEARCH sec 3.4, 3.9 |
+| D16 | The Higher or Lower food deck deals a pair only when `FoodCalculator.checkVerdict` states a verdict on the two default servings, so the quiz never ranks a pair the calculator refuses. The 20% card gap still applies on top | sec 3 here |
+| D17 | `FoodCalculator.checkVerdict` refuses milk chocolate against dark chocolate at any amounts, with its own block (`VerdictBlock.chocolatePair`), so copy rule 18 is enforced in code. `milk_chocolate` moves to tier 1: its value is a recipe priced on Poore & Nemecek rows, which D13 puts in tier 1, and its cocoa leg (60% of the value) is the dark-chocolate row, which carries manufacture and packaging to retail. With D18 the food deck goes from 131 to 129 cards | RESEARCH sec 3.8 |
 
 **D11 was numbered D8 when it was taken**, colliding with the sugar
-decision. It was renumbered on 2026-08-29: the sugar decision is
-the rightful member of the dated D1-D10 run, and the seafood
-decision postdates all of them. Anything written before that date
-calling the seafood decision D8 means D11. A decision id is a
+decision. It was renumbered later: the sugar decision is
+the rightful member of the original D1-D10 run, and the seafood
+decision postdates all of them. Anything written before the
+renumbering calling the seafood decision D8 means D11. A decision id is a
 permanent handle, so neither number will be reused.
 
 ---
@@ -187,7 +187,7 @@ Consequences of decision D1 (means) for the existing actions --
 corrections land in the SAME PR as the dataset (never two numbers
 for one swap in the app):
 
-**Restructured 2026-08-08.** The four per-item swap actions are
+**Restructured.** The four per-item swap actions are
 retired. `meatless_meal_beef` and `meatless_meal_chicken` merged
 into two tier actions, `plant_milk_vs_dairy` was renamed, and
 `meatless_meal_pork` moved to `research_only_records` (which the
@@ -214,7 +214,7 @@ decision): it covers beef only, so lamb is no longer credited
 and the action ships the full beef swap, 6800 g. **Both are
 points-economy changes.**
 
-Standing rules the table encodes (D4, 2026-07-20):
+Standing rules the table encodes (D4):
 
 - **A multi-item action binds to the SMALLEST implied saving
   among the items it names**, never the largest and never a mean
@@ -230,7 +230,7 @@ Standing rules the table encodes (D4, 2026-07-20):
   notes ("global MEAN with supply-chain losses, cradle-to-retail")
   and cites the mean, never the legacy median.
 
-`skip_fish` was also re-derived 2026-08-08 with D11, **a -53% cut**
+`skip_fish` was also re-derived with D11, **a -53% cut**
 (1200 -> 560 g): it previously read the assembled `fish_wild` 9.5
 that D11 retired. The test asserts `fish_wild` is gone so the old
 value cannot silently return.
@@ -350,7 +350,7 @@ the calculator UI and the science sheets, not a suggestion:
     quantity editor says "drained weight" on the canned item and
     "dry weight" on the dry item, and no per-kg comparison copy
     is generated between them.
-18. **No chocolate-vs-chocolate verdict** (added 2026-08-29). The
+18. **No chocolate-vs-chocolate verdict**. The
     app must never name a winner between `milk_chocolate` and
     `dark_chocolate`, and must never quote the percentage gap
     between them, whatever the arithmetic happens to allow on the
@@ -358,14 +358,14 @@ the calculator UI and the science sheets, not a suggestion:
     may be stated in prose; the SIZE of the gap may not, because it
     is set by a 2-3x disagreement between the two sources about
     cocoa rather than by anything measured about the two bars. The
-    2026-08-29 re-derivation (RESEARCH sec 3.8 carries the values)
+    retrospective re-derivation (RESEARCH sec 3.8 carries the values)
     put the pair below dark chocolate's statistic bar (58.52%
     against 89.39% since D12). Since D17 the gate refuses the pair
     at any amounts with its own block, so the refusal no longer
     rests on either number. Same shape as rule 13 (palm vs olive):
     direction sayable, magnitude not.
-19. **`peanut_butter` and `peanuts` are one number** (added
-    2026-08-29). Both ship the identical groundnut value (RESEARCH
+19. **`peanut_butter` and `peanuts` are one number**. Both ship
+    the identical groundnut value (RESEARCH
     sec 3.3) -- peanut butter is ground peanuts
     and the dataset now says so. An exact tie is the honest answer:
     no verdict, no "best" marker, no banking action between them.
@@ -373,9 +373,9 @@ the calculator UI and the science sheets, not a suggestion:
     packaging, not a re-imported roast-yield uplift, which is a
     double count against the P&N groundnut basis (section 2.1).
 20. **No cream-vs-butter verdict, and no lighter cream aliased
-    onto the `cream` row** (added 2026-08-29 with the row;
-    rationale updated 2026-09-01 when butter was re-derived from
-    milk). Butter and cream are now both total-solids derivations
+    onto the `cream` row** (added with the row; rationale
+    updated when butter was re-derived from milk). Butter and cream
+    are now both total-solids derivations
     from the one P&N milk row (RESEARCH sec 3.2), so their roughly
     2x gap is the shared derivation, not a measurement; they share
     `derived_strained_dairy` and the gate refuses the pair. This
@@ -395,12 +395,12 @@ and the beans/lentils item must never carry the OWID peas quote.
 
 ## 6. Open Items
 
-Closures from the 2026-07-18/19/20 research passes are logged in
+Closures from the initial research passes are logged in
 [RESEARCH_FOOD_ARCHIVE.md](./RESEARCH_FOOD_ARCHIVE.md) section 2.
 
 Standing rules -- permanent by design, never "done", re-checked
 or enforced at every data pass (moved out of the open list
-2026-07-20 so they stop reading as pending tasks):
+so they stop reading as pending tasks):
 
 - **Oats live input re-read** (recurring): D3's CarbonCloud input
   drifts (1.25 -> 1.20); re-read at each data pass and recompute
@@ -426,7 +426,7 @@ entries marked "moved here" were previously kept in
 or section 12.4, both of which are closed and carry no live
 instructions.
 
-Closed on the 2026-08-29 pass, one line each. The full closure
+Closed on the retrospective review pass, one line each. The full closure
 records are in
 [RESEARCH_FOOD_ARCHIVE.md](./RESEARCH_FOOD_ARCHIVE.md) section 13,
 with the longer write-ups in its sections 10 to 12.
@@ -445,18 +445,18 @@ with the longer write-ups in its sections 10 to 12.
 | Cream has no row | Ships at 11.222704, total-solids allocation from milk |
 | Two verification reports were lost | Not recoverable; see below |
 
-**On the two lost reports** (closed 2026-08-29, owner decision). The
+**On the two lost reports** (closed, owner decision). The
 gap-fill and notes agents died on a session limit after writing their
 patches but before writing their reports, so their
 flagged-contradiction lists never existed and cannot be reconstructed.
 Closing it as unrecoverable rather than carrying a task nobody can do.
 The ground they would have covered has since been swept twice: the v2
 verification pass produced the concrete defect list that is still open
-below, and the 2026-08-29 retrospective re-swept the dataset and found
+below, and the retrospective review re-swept the dataset and found
 the derived-row class. What remains owed is that open defect list, not
 a report.
 
-Closed on the 2026-09-01 pass, one line each. The full closure
+Closed on the later dedup pass, one line each. The full closure
 records are in
 [RESEARCH_FOOD_ARCHIVE.md](./RESEARCH_FOOD_ARCHIVE.md) section 14.
 
@@ -472,8 +472,7 @@ records are in
 
 Live:
 
-- [x] ~~**Shared dataset-assertion helper**~~ -- rejected
-      2026-08-30 in
+- [x] ~~**Shared dataset-assertion helper**~~ -- rejected in
       [PDR_ENERGY_CALCULATOR.md](./PDR_ENERGY_CALCULATOR.md)
       section 9: only food and transport are near-verbatim twins,
       energy's source rule is the inverse of theirs, and the
@@ -499,7 +498,7 @@ this document to keep it readable.
 
 ---
 
-## 8. Retrospective review (2026-08-29)
+## 8. Retrospective review
 
 The feature shipped without a review pass; transport had seven.
 This is the first, run while the corpus was being restructured. It
@@ -530,13 +529,13 @@ list-valued rows and silently fail to resolve `baked_beans`.
 **`peanut_butter`'s stated derivation no longer reproduces.** It
 ships 3.23, while its own `parent` (`peanuts` 3.23) times its own
 `mass_ratio` (1.050161) gives 3.39202. The roast-uplift withdrawal
-on 2026-08-29 was applied to the value and not to the ratio, so the
+was applied to the value and not to the ratio, so the
 row now documents a derivation it does not follow. It is the only
 mismatch of the 15 derived rows; every other one reproduces exactly.
 
 **`salsa.composite_of` points at a retired row.** It names
 `onions_leeks`, one of the five umbrella rows the v2 work retired
-into species rows. The reference has dangled since 2026-08-08.
+into species rows. The reference has dangled since that retirement.
 
 **The test the v2 spec promised was never written.** That spec
 listed a "concentration check (`child ~= parent x mass_ratio x
@@ -588,7 +587,7 @@ figure matches its cited source.
 
 ## Appendix A: Where this document came from
 
-Assembled 2026-08-29 out of RESEARCH_FOOD.md, which had carried
+Assembled out of RESEARCH_FOOD.md, which had carried
 both an evidence base and a set of product rules since July. The
 split follows the energy pattern: the evidence doc keeps the
 factor tables, chosen values and sanity invariants, and the PDR

@@ -2,14 +2,14 @@
 
 **Created:** 2026-08-02
 **Status:** Built and routed. The dataset, `lib/features/energy/`
-and `test/features/energy/` shipped in commit 823f984
-(2026-08-29); the 2026-08-30 pass finished the rest: the E7
+and `test/features/energy/` shipped in commit 823f984;
+the later build pass finished the rest: the E7
 ratio-led result rework, the methodology screen with the ranked
 "Where your energy goes" table (8.16), the `fan` entry (section
 3), and 8.17's route and entry points (chooser tile enabled,
 energy category card, `energy_calculator_opened`), so
-**deliverables 8.13-8.17 are done**. **E8 is RESOLVED
-2026-09-01** (section 8): the ranked view was promoted out of the
+**deliverables 8.13-8.17 are done**. **E8 is RESOLVED**
+(section 8): the ranked view was promoted out of the
 methodology screen to its own route `/energy-explore`, with
 baseline switching and a per-row what-if sheet; a higher-or-lower
 quiz was added at `/quiz` as a second teaching surface;
@@ -54,14 +54,14 @@ points rules).
 - `Plan/AUDIT_ACTION_DATA.md` section 8 -- grid factor and the
   retired derivation.
 
-**Re-seed: done** (`npm run seed`). Verified 2026-08-29 against
+**Re-seed: done** (`npm run seed`). Verified against
 the live `actionLibrary`: 92 docs matching the 92 local actions,
 nothing to prune or add. `heat_person_not_room` is live,
 `use_natural_light` and `full_laundry_load` are gone, and
 `turn_off_lights` reads 15 g / 2 points. The food FR-22 values
 went in on the same run.
 
-**Built in commit 823f984 (2026-08-29):**
+**Built in commit 823f984:**
 
 - `data/app/energy_behaviors.json` -- 33 behaviors, cited factors,
   `comparable_group` field, EN/JA/ES
@@ -72,7 +72,7 @@ went in on the same run.
 - `scripts/generators/build_energy_behaviors.py` -- the dataset
   generator
 
-**Built in the 2026-08-30 pass (working tree):**
+**Built in the later build pass (working tree):**
 
 - **The `fan` entry** (owner call, section 3): dataset regenerated
   to 34 behaviors, count moved in its four homes, tests extended
@@ -112,7 +112,7 @@ decision.** Its unit is the behavior, never the product.
 Entry-point weighting follows, within the entry points that
 actually exist: the calculator chooser sheet and the Action Log
 category card. (8.17's original "Impact-segment card" was
-withdrawn from 8.5 on 2026-07-23 and shipped for no calculator;
+withdrawn from 8.5 and shipped for no calculator;
 the weighting sentence that leaned on it is retired.)
 
 ---
@@ -122,7 +122,7 @@ the weighting sentence that leaned on it is retired.)
 Owner-approved. The warnings exist because earlier drafts said
 otherwise; do not "fix" values backwards from superseded text.
 
-- **E1 (grid factor) -- RESOLVED 2026-08-02: ship Ember 458 g
+- **E1 (grid factor) -- RESOLVED: ship Ember 458 g
   CO2e/kWh.** The app is denominated in CO2e throughout, so a
   CO2-only anchor is a scope mismatch: IEA's 435 and Ember's 458
   are the same vintage, the 5.3% gap between them is purely
@@ -151,7 +151,7 @@ otherwise; do not "fix" values backwards from superseded text.
 - **E6 (wash temperatures) -- APPLIED.** Three verbatim Bosch
   entries (20 / 40 / 60 C) instead of a 30 C entry or a
   "20-30 C" range label.
-- **E7 (headline unit) -- DECIDED 2026-08-30: the ratio leads,
+- **E7 (headline unit) -- DECIDED: the ratio leads,
   grams are subordinate.** A ratio between two entries on the same
   carrier is identical on every grid on Earth; a gram figure is
   only true for a user on a 458 g/kWh grid and is 3.5x wrong for
@@ -161,8 +161,8 @@ otherwise; do not "fix" values backwards from superseded text.
   original intent, not a new idea: PLAN_PHASE_8 8.15's own mockup
   reads "= 190 phone charges". The 823f984 screen dropped it --
   energy was the only one of the three calculators that passed no
-  `equivalencyText` to `ComparisonDeltaCard`. **Implemented
-  2026-08-30** in the result card, with the two honest fallbacks
+  `equivalencyText` to `ComparisonDeltaCard`. **Implemented**
+  in the result card, with the two honest fallbacks
   rule 26 records.
 
 ---
@@ -208,7 +208,7 @@ Derived rules, equally binding:
   the hot-water efficiency must also be Gross CV (0.756353).
   Published boiler efficiencies are usually Net CV; pairing them
   directly made gas 11.0% too low (the corrected figures are 12.4%
-  higher) and was fixed 2026-08-02. If
+  higher) and was fixed. If
   the factor ever moves to a net basis, the efficiency moves with
   it.
 - **"Space heater" is banned as a term.** It is US usage and reads
@@ -315,7 +315,7 @@ time an entry is added.
 
 Groups (32 entries): `hot_water` (5) · `dishes` (2) ·
 `laundry_wash` (3) · `laundry_dry` (3) · `space_heat` (4) ·
-`space_cool` (2, `fan` added 2026-08-30) · `boil` (3) ·
+`space_cool` (2, `fan` added later) · `boil` (3) ·
 `cook` (4) · `lighting` (2) · `device` (4).
 
 Checked against the never-pin list in section 6: kettle vs gas
@@ -330,7 +330,7 @@ from generating copy, so the rebase changed no user-facing claim.
 Figures in [archive](./RESEARCH_ENERGY_ARCHIVE.md) 9.
 
 **Cross-unit comparisons inside one group are allowed** (owner
-call, 2026-08-29). `cook` spans a bake cycle, a minute and an
+call). `cook` spans a bake cycle, a minute and an
 hour, and `device` spans an hour, a use and a day, so the gate
 permits "ten hours of keep-warm against one bake". Both sides are
 quantities the user chose deliberately and the arithmetic is
@@ -343,8 +343,8 @@ Users may still build and compare any two routines they like --
 the gating governs what the **app asserts**, not what the user
 may look at.
 
-**What the gate actually passes, measured 2026-08-30** (re-run
-after the `fan` addition the same day). Of the 561 two-entry pairs
+**What the gate actually passes** (re-run after the `fan`
+addition). Of the 561 two-entry pairs
 the 34-entry dataset admits, 45 share a `comparable_group` (8.0%),
 34 of those also pass the carrier condition (6.1%, counting the
 `none`-carrier exemption the engine applies to `line_dry`), and 32
@@ -355,10 +355,10 @@ assemble any pair
 will refuse roughly nineteen times in twenty, and the first
 question a curious user asks ("what costs more, my shower or my
 TV?") is one of them. That measurement is the evidence behind decision
-**E8** (section 8, provisionally resolved 2026-08-30): the gate
+**E8** (section 8, provisionally resolved): the gate
 is not the problem, the free-form builder in front of it is.
 
-**Two former holes, both closed 2026-08-30 (owner calls):**
+**Two former holes, both closed (owner calls):**
 
 - **Self-comparison is intended, not a hole.** The same behaviour
   in both columns at different quantities passes all three
@@ -385,7 +385,7 @@ is not the problem, the free-form builder in front of it is.
 
 ## 4. Action Library (single source of truth)
 
-**Restructured 2026-08-02** to end a silent divergence between two
+**Restructured** to end a silent divergence between two
 action stores that shared only 9 ids (detail in
 [archive](./RESEARCH_ENERGY_ARCHIVE.md) 9; the standing rule is in
 section 2).
@@ -399,7 +399,7 @@ section 2).
   data; the file went from 2,471 lines to 252.
 - 13 records with no shipping action -- 6 transport-mode swaps now
   handled by the transport calculator, 5 never shipped, and the 2
-  archived on 2026-08-29 -- are preserved under
+  archived -- are preserved under
   `research_only_records` and are explicitly **not seeded**.
 - A `provenance_research_id` field links a shipping action back to
   its research record where the ids differ (`cold_water_laundry`
@@ -415,7 +415,7 @@ quote different numbers for the same behaviour. All at 458 / 212
 g CO2e/kWh, both lifecycle.
 
 **This table is the only home for these derivations** (moved here
-from RESEARCH_ENERGY.md section 7 on 2026-08-30, which had carried
+from RESEARCH_ENERGY.md section 7, which had carried
 a second copy). Each `backtick`ed term is a behaviour id in
 `energy_behaviors.json`, whose kWh value and sourcing are in
 [RESEARCH_ENERGY.md](./RESEARCH_ENERGY.md) section 3. Every value
@@ -434,19 +434,19 @@ its points consequence.
 | `install_led_bulb` | 28000 | **16000** | 53 | (43 W halogen - 11 W LED, ACEEE) x 3 h/day x 365 = 35.04 kWh x 458 = 16048, down; the halogen baseline and the 3 h/day are assumptions |
 | `lower_thermostat` | 450 | **42** | 4 | METI 15.80 kWh/yr (JIS C 9612 model house, 2.5 kW) / 169 d = 0.0935 kWh/day x 458 = 42.8, down |
 | `raise_ac_thermostat` | 350 | **35** | 4 | METI 8.80 kWh/yr (JIS C 9612 model house, 2.5 kW) / 112 d = 0.0786 kWh/day x 458 = 35.98, down |
-| `turn_off_lights` | 60 | **15** | 2 | 4 h x 8.5 W LED = 0.034 kWh x 458 = 15.6, down; re-based 2026-08-29 off an unsourced 40 W bulb |
-| `use_natural_light` | 90 | -- | -- | **DEMOTED 2026-08-29** to `research_only_records` |
+| `turn_off_lights` | 60 | **15** | 2 | 4 h x 8.5 W LED = 0.034 kWh x 458 = 15.6, down; re-based off an unsourced 40 W bulb |
+| `use_natural_light` | 90 | -- | -- | **DEMOTED** to `research_only_records` |
 | `eco_mode_appliance` | 200 | **120** | 6 | Which? test of main and eco programmes: (71.01 - 52.13) GBP / 0.2769 GBP/kWh = 68.18 kWh a year / 260 washes = 0.2622 kWh x 458 = 120.1, down |
 | `microwave_vs_oven` | 300 | **280** | 7 | `oven` 0.82 kWh per bake cycle - `microwave` 0.19 kWh (0.019 kWh/min x 10 min) = 0.63 x 458 = 289, down. The microwave figure is PER MINUTE in the dataset; 0.19 is its ten-minute preset |
 | `ev_charging_green` | 3500 | **4500** | 31 | grid rebase only |
 | `heat_person_not_room` | -- | **1900** | 18 | **NEW**; (`portable_electric_heater` 1.2 - `kotatsu` 0.15) x 4 h = 4.2 kWh x 458 = 1924, down |
 | `heat_person_not_room` | 1900 | **1800** | 18 | Kotatsu owner decision: (`portable_electric_heater` 1.2 - `kotatsu` 0.18) x 4 h = 4.08 kWh x 458 = 1868.64, down |
-| `use_fan_instead_of_ac` | 1200 | **840** | 13 | (`aircon_cooling` 0.226607 - fan 0.022) x 9 h = 1.841463 kWh x 458 = 843.4, down. Fan is the Panasonic F-CV339 DC living fan at its highest notch (22 W, https://panasonic.jp/fan/products/F-CV339/spec.html); 9 h/day is an app assumption: METI states no daily hours for air conditioners. Added 2026-08-09, replacing an unsourced 1200 |
+| `use_fan_instead_of_ac` | 1200 | **840** | 13 | (`aircon_cooling` 0.226607 - fan 0.022) x 9 h = 1.841463 kWh x 458 = 843.4, down. Fan is the Panasonic F-CV339 DC living fan at its highest notch (22 W, https://panasonic.jp/fan/products/F-CV339/spec.html); 9 h/day is an app assumption: METI states no daily hours for air conditioners. Added later, replacing an unsourced 1200 |
 
 **Coverage.** The table derives 13 actions across three categories
 (`energy`, `water`, `transport`). `turn_off_lights` also carries its
 derivation in its own `calculation_notes`. `full_laundry_load` was
-**archived 2026-08-29** for having no derivation anywhere: no
+**archived** for having no derivation anywhere: no
 partial-load washing measurement exists in the evidence base, and
 the Bosch WNA14400GR table that supplies all three wash
 temperatures is a max-load (9.0 kg) table only. Both archivings are
@@ -473,7 +473,7 @@ window remain the right copy treatment for the two thermostat
 actions and should be applied to their descriptions.
 
 **Seeded.** The live library matches this file exactly as of
-2026-08-29; section 1 records the verification.
+the last re-seed; section 1 records the verification.
 
 ---
 
@@ -525,7 +525,7 @@ Requirements, not suggestions.
 12. **The four-way heating hierarchy ships in the methodology**
     (aircon 110 / gas 181 / kerosene 245 / resistance 550 g per
     hour), because showing kerosene alone would read as an
-    endorsement. Figures corrected 2026-08-29: the previous
+    endorsement. Figures corrected: the previous
     93 / 463 pair for the two electric rows was on the retired
     386 g/kWh basis, and mixing it with METI's own gas and
     kerosene CO2 made the table internally inconsistent. The
@@ -538,7 +538,7 @@ Requirements, not suggestions.
     standby energy but now dispersed over many more products".
     Not "standby is trivial", not "standby is 10% of your bill".
 15. **Small loads are never rounded up.** A phone charge is
-    **7.0 g** (0.015271 kWh x 458). Corrected 2026-08-29 from
+    **7.0 g** (0.015271 kWh x 458). Corrected from
     5.9 g, which was the retired 386 basis.
 16. **The fridge is a context line, never an item.**
 17. **Setpoint presets state the linearity caveat** and are
@@ -558,8 +558,8 @@ Requirements, not suggestions.
 21. **Confidence sublabels are for `low` entries only**, which
     today means `standby` alone. The sublabel reads "One of the
     least certain figures in this dataset" (owner decision, as in
-    rule 6). **The oven does not carry one** (owner call,
-    2026-08-29). The earlier version of this rule called it "the
+    rule 6). **The oven does not carry one** (owner call).
+    The earlier version of this rule called it "the
     only shipped entry with no tier-1 primary figure", and that
     premise was wrong: the oven ships at `medium` on Commission
     Regulation (EU) No 66/2014 Annex II, which is tier-1. Its
@@ -595,7 +595,7 @@ Requirements, not suggestions.
     first. The gram figure sits smaller on the row, with its basis
     stated once at the foot of the screen: "world-average grid,
     458 g CO2e/kWh, Ember 2025 data". Two honest fallbacks keep
-    the gram-delta sentence instead (2026-08-30): a zero-kWh
+    the gram-delta sentence instead: a zero-kWh
     winner (line drying has no multiple), and a mixed-carrier
     routine pair (gas and electricity present on both sides) --
     its kWh multiple is invariant but is not a CO2e multiple, and
@@ -612,7 +612,7 @@ Requirements, not suggestions.
     fuel input (RESEARCH sec 6 pin 1), so a gas delta is never
     converted to phone charges.
 28. **A ranked view ranks ENERGY, and every carrier is in it**
-    (revised 2026-09-02; was "single-carrier, gas never ranked").
+    (revised; was "single-carrier, gas never ranked").
     What a ranked list orders is the kWh one typical use costs,
     because that is the part a habit decides and the part that
     barely moves over a decade; how clean a kWh is belongs to the
@@ -765,7 +765,7 @@ Two copy cautions:
 
 ---
 
-## 8. Review Record -- 2026-08-08 to 2026-08-30
+## 8. Review Record
 
 Documentation, data-consistency and product passes; shipped values
 changed only where recorded below.
@@ -774,7 +774,7 @@ Three passes, all executed. Detail for the first two in
 [RESEARCH_ENERGY_ARCHIVE.md](./RESEARCH_ENERGY_ARCHIVE.md)
 section 9; only the outcomes are recorded here.
 
-**2026-08-08/09 -- documentation and data consistency.** Closed
+**Documentation and data consistency.** Closed
 電気カーペット as a deliberate non-entry; split 525 lines of executed
 detail out of RESEARCH_ENERGY.md into the archive; fixed both test
 failures from the E1 grid rebase; corrected the food tier actions
@@ -788,7 +788,7 @@ eight notes that described a different action and re-deriving
 seven values from live-fetched primaries. Nothing in the split
 changed a shipped number.
 
-**2026-08-29 -- sourcing and archivings.** Backfilled `sources[]`
+**Sourcing and archivings.** Backfilled `sources[]`
 and `confidence` for seven rebased actions, transcribed from
 primaries already live-verified in
 [RESEARCH_ENERGY.md](./RESEARCH_ENERGY.md) sections 1 and 3; no
@@ -800,13 +800,12 @@ points 3 -> 2. Archived `full_laundry_load` for having no
 definitive answer. **Every energy action now carries sources and a
 confidence.**
 
-Two food-side items surfaced by that sweep were **moved
-2026-08-30** to
+Two food-side items surfaced by that sweep were **moved** to
 [PDR_FOOD_CALCULATOR.md](./PDR_FOOD_CALCULATOR.md) section 6, the
 single live open list for the food dataset: `skip_fish` shipping
 without sources, and `skip_food_delivery` shipping at 0 g.
 
-**2026-08-30 -- product review of the built feature.** First
+**Product review of the built feature.** First
 review since the code landed; **no shipped value moved**.
 
 - **Maintenance cost was overstated and is withdrawn.** The
@@ -832,9 +831,9 @@ review since the code landed; **no shipped value moved**.
   `gas_factor`, `energy_appliance_averages`, `energy_meti_measured`
   and `energy_standby` all still annotated
   `data/app/energy_behaviors.json` as `(pending build)` after it
-  shipped in 823f984. All five annotations cleared 2026-08-30.
+  shipped in 823f984. All five annotations cleared.
 
-**2026-08-30 -- build pass.** Executed the decisions above in one
+**Build pass.** Executed the decisions above in one
 working-tree pass: the `fan` entry (dataset regenerated to 34),
 the E7 ratio-led result rework (with rule 26's two fallbacks and
 rule 27's electricity-only anchor), the 8.16 methodology screen
@@ -842,7 +841,7 @@ with the reusable ranked table, 8.17's route and entry points,
 and the section 9 closures recorded there. Section 1 carries the
 item-by-item record; `flutter analyze` clean and the full suite
 green at the end of the pass. Manually verified on the iOS
-simulator 2026-08-31 (both screens driven against the shipped
+simulator (both screens driven against the shipped
 dataset via a throwaway entrypoint, no Firebase): the E7 ratio
 card, the fan-vs-aircon verdict (7.6x, 10 phone charges), the
 category-error and crossover refusal dialogs, the ranked table's
@@ -854,10 +853,10 @@ locales, pinned by a test.
 
 ### Open decisions
 
-**E8 (primary surface) -- RESOLVED 2026-09-01. History first,
+**E8 (primary surface) -- RESOLVED. History first,
 then the call.**
 
-**Provisionally resolved 2026-08-30: ship both surfaces, then
+**Provisionally resolved: ship both surfaces, then
 compare them in the app.** The comparator
 is built and its gating is correct, and it refuses 94% of the
 pairs a user can assemble in it (section 3). The question was
@@ -884,7 +883,7 @@ the dataset, the engine, the carrier gate and the 20% bar all
 survive both outcomes. **8.17 is unblocked and routes to the
 comparator.**
 
-**RESOLVED 2026-09-01: promote the ranked view to its own
+**RESOLVED: promote the ranked view to its own
 surface, and add a quiz beside it.** The in-app comparison was
 run. The ranked table won on first contact and lost badly on
 discoverability: two taps deep behind the methodology screen's
@@ -909,17 +908,17 @@ answers the what-if question in place. Both surfaces are entered from
 AppBar icons on the Log Action screen beside the calculator chooser,
 visible in every category rather than as energy-category tiles: neither
 is an action to log, and burying them was the problem being fixed
-(owner call 2026-09-02, after a first pass shipped them as three
+(owner call, after a first pass shipped them as three
 category tiles). The same reasoning then took the comparator's own
 "Compare home energy use" card out of that grid: the Action Log grid is
 for actions that can be logged, and nothing in this feature can be
 (8.18), so all three energy surfaces are now AppBar-only -- the
 calculator inside the chooser sheet, the two teaching surfaces beside
-it (owner call 2026-09-02). The what-if wall draws one icon per baseline and the
+it (owner call). The what-if wall draws one icon per baseline and the
 whole count, letting the sheet scroll, with the icons shrinking by
 order of magnitude; a first pass scaled icons-per-glyph to the current
 slider value, which held the icon count near constant so the wall never
-appeared to move (owner call 2026-09-02). Bars use a square-root
+appeared to move (owner call). Bars use a square-root
 scale, which is a deliberate distortion and so carries a
 mandatory footnote. Both new surfaces award nothing, log nothing
 and persist nothing beyond the session best streak (decision
@@ -962,10 +961,10 @@ comparison after it lands.
 ## 9. Open Items -- test debt
 
 **This is the live open list for the energy workstream**, opened
-2026-08-30 after a coverage pass over the suite that shipped in
+after a coverage pass over the suite that shipped in
 823f984. Nothing below changes a value. Section 8 carries the open
 *decisions* (E8); this carries the open *work*. Eleven items were
-closed in the 2026-08-30/31 build pass and moved to
+closed in the build pass and moved to
 [archive](./RESEARCH_ENERGY_ARCHIVE.md) section 10 (standing
 rule: closed items move to the archive); one remains:
 
@@ -982,57 +981,57 @@ rule: closed items move to the archive); one remains:
 
 ## Appendix A: Decision History
 
-| Date | Decision | Detail |
-|------|----------|--------|
-| 2026-08-02 | E1 grid factor 386 -> 458 g CO2e/kWh (Ember GER 2026, CO2e) after a three-way adversarial review; regionalisation spun out | RESEARCH sec 1; [PDR_GRID_REGIONALISATION.md](./PDR_GRID_REGIONALISATION.md) |
-| 2026-08-02 | E2 gas combustion-only Gross CV 182 g/kWh; comparison gating adopted | sec 3 here |
-| 2026-08-02 | E3 electric water heating ships resistance AND heat pump, not an average | RESEARCH sec 3.1 |
-| 2026-08-02 | E4 shower flow 7.844784 L/min, mean of current products only | RESEARCH sec 3.1 |
-| 2026-08-02 | E5 kerosene researched, not shipped; appears as one row of the methodology heating hierarchy | RESEARCH sec 3.3 |
-| 2026-08-02 | E6 three verbatim Bosch wash temperatures (20/40/60 C) instead of a 30 C entry | RESEARCH sec 3.2 |
-| 2026-08-02 | No energy logging bridge, permanently -- not deferred | sec 4 here; [PLAN_PHASE_8.md](./PLAN_PHASE_8.md) 8.18 |
-| 2026-08-02 | Setpoint actions are state-based (クールビズ / ウォームビズ) and split summer/winter | sec 4 here |
-| 2026-08-02 | Hot-water delta-T 30 -> 27.2 K; gas efficiency restated on a Gross-CV basis | RESEARCH sec 3.1; the calorific-basis rule is sec 2 here |
-| 2026-08-02 | Action stores merged into one source of truth; seeder reads the JSON | sec 4 here |
-| 2026-08-02 | Energy actions rebased to research values rather than rescaled (owner call) | sec 4 here |
-| 2026-08-02 | 'US DOE 3% per degree' citation corrected -- DOE does not state it | sec 4 here |
-| 2026-08-02 | UK gas central heating researched; ships as methodology context, not an entry | RESEARCH sec 3.3 |
-| 2026-08-02 | `phoneCharges` 8 g stands (EPA basis, not drift) | ledger `known_drift` |
-| 2026-08-29 | `sources[]` and `confidence` backfilled for seven rebased actions, transcribed from primaries already live-verified in RESEARCH sec 1 and 3; no value moved | sec 8 here |
-| 2026-08-29 | `use_natural_light` demoted to `research_only_records` -- overlapped `turn_off_lights` and its daylight basis is unknowable to the app (owner call) | sec 8 here |
-| 2026-08-29 | `turn_off_lights` re-based off the unsourced 40 W bulb onto the researched 8.5 W LED: 70 -> 15 g, points 3 -> 2 | sec 8 here |
-| 2026-08-29 | `full_laundry_load` archived to `research_only_records` -- no current definitive answer, and the evidence base cannot supply one (owner call) | archive sec 1 |
-| 2026-08-30 | E7 headline unit: the grid-invariant ratio leads, grams are subordinate and vintage-labelled | sec 2 here; sec 5 rules 26-28 |
-| 2026-08-30 | Ranked views are single-carrier -- a gas row's position moves with the grid, an electric row's does not | sec 2 here |
-| 2026-08-30 | Ratios computed in kWh against a dataset entry, never from `impact_equivalencies.json` | sec 2 here |
-| 2026-08-30 | Maintenance-cost critique withdrawn: the fan-out is fully enumerated in the ledger and the dataset stores no precomputed CO2 | sec 8 here |
-| 2026-08-30 | E8 OPENED: comparator vs ranked view as the primary surface; 8.17 blocked on it | sec 8 here |
-| 2026-08-30 | E8 PROVISIONALLY RESOLVED: ship both surfaces -- comparator primary, ranked table in the methodology screen as a reusable widget; final surface decided by an in-app comparison once both land | sec 8 here |
-| 2026-08-30 | `fan` added to `space_cool` (0.022 kWh/h, Panasonic F-CV339, the `use_fan_instead_of_ac` source); pairs the singleton | sec 3 here |
-| 2026-08-30 | Self-comparison documented as intended -- preset-driven same-entry comparison carries the setpoint and shower-length lessons | sec 3 here |
-| 2026-08-30 | Shared dataset-assertion helper rejected -- only food and transport are twins; energy's source rule is the inverse of theirs | sec 9 here |
-| 2026-09-01 | E8 RESOLVED: ranked view promoted to `/energy-explore` (baseline switching, sqrt bars, per-row what-if sheet), higher-or-lower quiz added at `/quiz`, comparator stays the routed primary | sec 8 here |
-| 2026-09-01 | Cross-domain multiples and mixed quiz decks ruled out permanently -- lifecycle-vs-operational scope bias plus linear grid dependence; cross-domain contact stays at the grams level | sec 8 here |
-| 2026-09-02 | E8 entry points: AppBar icons beside the calculator chooser, visible in every category, not energy-category tiles -- neither surface is an action to log | sec 8 here |
-| 2026-09-02 | What-if wall draws one icon per baseline and the full count (sheet scrolls, icons shrink by order of magnitude); per-value step scaling rejected -- it held the icon count constant so the wall never moved | sec 8 here |
-| 2026-09-02 | "Compare home energy use" card removed from the Action Log grid -- that grid is for loggable actions and this calculator banks nothing (8.18); reached from the AppBar chooser only | sec 8 here |
-| 2026-09-02 | Quiz rounds rotate between energy, food and transport; a PAIR is still never cross-domain, so the E8 rule stands unchanged. Each deck drops what it cannot rank: gas rows, food tier-2 rows, per-vehicle transport modes | sec 8 here |
-| 2026-09-02 | Quiz shows no figures until the answer is in, and is answered by dragging one of two tokens on a shared wheel rather than Higher/Lower buttons | sec 8 here |
-| 2026-09-02 | Verdict refusal states its reason inline under a heading-sized title; the "Why not?" dialog is gone | sec 5 rule 26 here |
-| 2026-09-02 | Category colours carry through the calculator chooser tiles, the comparison bars and the quiz tokens | sec 5 here |
-| 2026-09-02 | Quiz moved out of the energy feature to `lib/features/quiz/` and routed at `/quiz` -- it draws on all three datasets, not just energy | sec 8 here |
-| 2026-09-02 | Every calculator accent is its own category colour, not the mascot-seeded primary; fills use it raw, body text a 4.5:1 tone of the same hue, and large text plus graphics a more vivid 3:1 tone (all pinned by tests) | sec 5 here |
-| 2026-09-02 | Rule 28 REVISED: the ranked list orders energy and includes gas; habits decide kWh, grids decide gram-per-kWh and are cleaning up fast, so the list ranks what the user controls | sec 5 rule 28 here |
-| 2026-09-02 | Gram figures removed from ranked rows entirely -- a grid-dependent number beside an energy-ranked row contradicts its own order; grams stay in the row's sheet on that row's carrier | sec 5 rule 28 here |
-| 2026-09-02 | `washup_electric` and `washup_gas` withdrawn: one figure cannot stand for technique that ranges from a cold bucket to a running hot tap (owner call). The dishwasher pair keeps its own eco-vs-normal comparison | sec 3 here |
-| 2026-09-02 | `rice_keepwarm` rebased as `rice_cook_keepwarm`, one cycle + 4 h holding = 0.224 kWh: holding never happens without a cycle, and alone it ranked below the cycle and read as the cheaper option | sec 3 here |
-| 2026-09-02 | Dryer entries renamed to name the same axis (conventional vs heat pump); both are electric, so "(electric)" would have been the wrong contrast. Water entries read "(electric/gas/heat-pump hot water)" | sec 3 here |
-| 2026-09-02 | Quiz tokens stay upright and settle as a non-overlapping vertical stack: the wheel is an ellipse whose vertical radius is a measured token height, and a quarter turn is the whole travel | sec 8 here |
+| Decision | Detail |
+|----------|--------|
+| E1 grid factor 386 -> 458 g CO2e/kWh (Ember GER 2026, CO2e) after a three-way adversarial review; regionalisation spun out | RESEARCH sec 1; [PDR_GRID_REGIONALISATION.md](./PDR_GRID_REGIONALISATION.md) |
+| E2 gas combustion-only Gross CV 182 g/kWh; comparison gating adopted | sec 3 here |
+| E3 electric water heating ships resistance AND heat pump, not an average | RESEARCH sec 3.1 |
+| E4 shower flow 7.844784 L/min, mean of current products only | RESEARCH sec 3.1 |
+| E5 kerosene researched, not shipped; appears as one row of the methodology heating hierarchy | RESEARCH sec 3.3 |
+| E6 three verbatim Bosch wash temperatures (20/40/60 C) instead of a 30 C entry | RESEARCH sec 3.2 |
+| No energy logging bridge, permanently -- not deferred | sec 4 here; [PLAN_PHASE_8.md](./PLAN_PHASE_8.md) 8.18 |
+| Setpoint actions are state-based (クールビズ / ウォームビズ) and split summer/winter | sec 4 here |
+| Hot-water delta-T 30 -> 27.2 K; gas efficiency restated on a Gross-CV basis | RESEARCH sec 3.1; the calorific-basis rule is sec 2 here |
+| Action stores merged into one source of truth; seeder reads the JSON | sec 4 here |
+| Energy actions rebased to research values rather than rescaled (owner call) | sec 4 here |
+| 'US DOE 3% per degree' citation corrected -- DOE does not state it | sec 4 here |
+| UK gas central heating researched; ships as methodology context, not an entry | RESEARCH sec 3.3 |
+| `phoneCharges` 8 g stands (EPA basis, not drift) | ledger `known_drift` |
+| `sources[]` and `confidence` backfilled for seven rebased actions, transcribed from primaries already live-verified in RESEARCH sec 1 and 3; no value moved | sec 8 here |
+| `use_natural_light` demoted to `research_only_records` -- overlapped `turn_off_lights` and its daylight basis is unknowable to the app (owner call) | sec 8 here |
+| `turn_off_lights` re-based off the unsourced 40 W bulb onto the researched 8.5 W LED: 70 -> 15 g, points 3 -> 2 | sec 8 here |
+| `full_laundry_load` archived to `research_only_records` -- no current definitive answer, and the evidence base cannot supply one (owner call) | archive sec 1 |
+| E7 headline unit: the grid-invariant ratio leads, grams are subordinate and vintage-labelled | sec 2 here; sec 5 rules 26-28 |
+| Ranked views are single-carrier -- a gas row's position moves with the grid, an electric row's does not | sec 2 here |
+| Ratios computed in kWh against a dataset entry, never from `impact_equivalencies.json` | sec 2 here |
+| Maintenance-cost critique withdrawn: the fan-out is fully enumerated in the ledger and the dataset stores no precomputed CO2 | sec 8 here |
+| E8 OPENED: comparator vs ranked view as the primary surface; 8.17 blocked on it | sec 8 here |
+| E8 PROVISIONALLY RESOLVED: ship both surfaces -- comparator primary, ranked table in the methodology screen as a reusable widget; final surface decided by an in-app comparison once both land | sec 8 here |
+| `fan` added to `space_cool` (0.022 kWh/h, Panasonic F-CV339, the `use_fan_instead_of_ac` source); pairs the singleton | sec 3 here |
+| Self-comparison documented as intended -- preset-driven same-entry comparison carries the setpoint and shower-length lessons | sec 3 here |
+| Shared dataset-assertion helper rejected -- only food and transport are twins; energy's source rule is the inverse of theirs | sec 9 here |
+| E8 RESOLVED: ranked view promoted to `/energy-explore` (baseline switching, sqrt bars, per-row what-if sheet), higher-or-lower quiz added at `/quiz`, comparator stays the routed primary | sec 8 here |
+| Cross-domain multiples and mixed quiz decks ruled out permanently -- lifecycle-vs-operational scope bias plus linear grid dependence; cross-domain contact stays at the grams level | sec 8 here |
+| E8 entry points: AppBar icons beside the calculator chooser, visible in every category, not energy-category tiles -- neither surface is an action to log | sec 8 here |
+| What-if wall draws one icon per baseline and the full count (sheet scrolls, icons shrink by order of magnitude); per-value step scaling rejected -- it held the icon count constant so the wall never moved | sec 8 here |
+| "Compare home energy use" card removed from the Action Log grid -- that grid is for loggable actions and this calculator banks nothing (8.18); reached from the AppBar chooser only | sec 8 here |
+| Quiz rounds rotate between energy, food and transport; a PAIR is still never cross-domain, so the E8 rule stands unchanged. Each deck drops what it cannot rank: gas rows, food tier-2 rows, per-vehicle transport modes | sec 8 here |
+| Quiz shows no figures until the answer is in, and is answered by dragging one of two tokens on a shared wheel rather than Higher/Lower buttons | sec 8 here |
+| Verdict refusal states its reason inline under a heading-sized title; the "Why not?" dialog is gone | sec 5 rule 26 here |
+| Category colours carry through the calculator chooser tiles, the comparison bars and the quiz tokens | sec 5 here |
+| Quiz moved out of the energy feature to `lib/features/quiz/` and routed at `/quiz` -- it draws on all three datasets, not just energy | sec 8 here |
+| Every calculator accent is its own category colour, not the mascot-seeded primary; fills use it raw, body text a 4.5:1 tone of the same hue, and large text plus graphics a more vivid 3:1 tone (all pinned by tests) | sec 5 here |
+| Rule 28 REVISED: the ranked list orders energy and includes gas; habits decide kWh, grids decide gram-per-kWh and are cleaning up fast, so the list ranks what the user controls | sec 5 rule 28 here |
+| Gram figures removed from ranked rows entirely -- a grid-dependent number beside an energy-ranked row contradicts its own order; grams stay in the row's sheet on that row's carrier | sec 5 rule 28 here |
+| `washup_electric` and `washup_gas` withdrawn: one figure cannot stand for technique that ranges from a cold bucket to a running hot tap (owner call). The dishwasher pair keeps its own eco-vs-normal comparison | sec 3 here |
+| `rice_keepwarm` rebased as `rice_cook_keepwarm`, one cycle + 4 h holding = 0.224 kWh: holding never happens without a cycle, and alone it ranked below the cycle and read as the cheaper option | sec 3 here |
+| Dryer entries renamed to name the same axis (conventional vs heat pump); both are electric, so "(electric)" would have been the wrong contrast. Water entries read "(electric/gas/heat-pump hot water)" | sec 3 here |
+| Quiz tokens stay upright and settle as a non-overlapping vertical stack: the wheel is an ellipse whose vertical radius is a measured token height, and a quarter turn is the whole travel | sec 8 here |
 
 ## Appendix B: Where the Detail Went
 
-Split out of [RESEARCH_ENERGY.md](./RESEARCH_ENERGY.md) on
-2026-08-02: the research doc is the evidence base, this PDR carries
+Split out of [RESEARCH_ENERGY.md](./RESEARCH_ENERGY.md):
+the research doc is the evidence base, this PDR carries
 the decisions and product rules, and
 [RESEARCH_ENERGY_ARCHIVE.md](./RESEARCH_ENERGY_ARCHIVE.md) holds
 everything executed. Nothing was discarded.

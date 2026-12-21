@@ -1,12 +1,11 @@
 # PDR: Phase 8 Transport Calculator -- Post-Design Review
 
-**Created:** 2026-07-17 | **Restructured:** 2026-07-19
+**Created:** 2026-07-17
 **Status:** Feature shipped. Review rounds 1-7 complete and Fix
 Backlogs 1-7 executed; every finding through Round 3 is fixed and
 re-verified (or explicitly accepted, see R3-D1), and the Round 4-7
 work landed as the water-crossing blocklist, the political
-overlays and the political screen. Sweep gate PASS re-run
-2026-08-29.
+overlays and the political screen. Sweep gate PASS re-run.
 **Purpose:** Record of the adversarial review of the
 transport-calculator work, the design decisions, and a brief
 record of the completed work. Companion docs: [PLAN_PHASE_8.md](./PLAN_PHASE_8.md)
@@ -21,14 +20,14 @@ RESEARCH_TRANSPORT.md section 9 and its Appendix A.1, A.2 and A.5,
 plus the constants in
 `scripts/generators/build_water_blocklist.py`. Section 2 has been
 brought forward from those sources; treat them, not this document,
-as the regeneration authority. Appendix A.3 and A.4 moved here on
-2026-08-30 as sections 2.2 and 2.3.
+as the regeneration authority. Appendix A.3 and A.4 moved here
+as sections 2.2 and 2.3.
 
 ---
 
 ## 1. Scope & Current State
 
-Shipped. Measured 2026-08-29:
+Shipped. Measured:
 
 - `data/app/transport_modes.json` -- 27 modes, live-verified
   cited factors
@@ -51,12 +50,12 @@ Shipped. Measured 2026-08-29:
   data/app/impact_equivalencies.json
 
 Verification baseline: the full suite was green and the sweep
-gate PASSed on 2026-08-29. Do not read counts out of this
+gate PASSed. Do not read counts out of this
 document -- running `scripts/generators/sweep_suggestions.py`
 prints the current ones (pairs swept, suggestion kinds, blocked
 pairs honored, reviewed cross-country pairs, smallest air
 fallback, and ferry pairs per link, which is also how a dead
-link shows up). The 2026-08-29 figures are recorded in
+link shows up). The figures from that run are recorded in
 [PDR_TRANSPORT_ARCHIVE.md](./PDR_TRANSPORT_ARCHIVE.md).
 
 Review method (rounds 1-3, the rounds with a written record):
@@ -81,7 +80,7 @@ were superseded; do not "fix" data backwards from old text.
   additionality caveat; never generate copy claiming walking
   beats cycling.
 - **SUPERSEDED -- R2-24 (grid factor 386) no longer holds.**
-  Decision **E1 (2026-08-02)** raised the house grid factor
+  Decision **E1** raised the house grid factor
   386 -> 458 g CO2e/kWh (Ember GER 2026) and rebased every
   electricity-derived mode: **car_bev 73 -> 86**,
   **escooter_private 6 -> 7**, ebike holds at 2. The three
@@ -243,7 +242,7 @@ left no findings register, so those two are the record.
   stay that way: an allow entry overrides the honesty test, so
   reach for a FIXED_CROSSING or a threshold argument first.
 - **Gaza cities are removed from the dataset outright (R6-1,
-  owner ruling 2026-07-21).** All crossings are sealed, so no
+  owner ruling).** All crossings are sealed, so no
   honest suggestion of any kind exists. It is a predicate in
   `build_cities.py` (`excluded()`, PS west of lon 34.9), not a
   name list; do not reintroduce the cities by widening the
@@ -276,7 +275,7 @@ left no findings register, so those two are the record.
 
 ### 2.2 Copy rules (binding on the comparison view and science sheets)
 
-Moved here 2026-08-30 from RESEARCH_TRANSPORT.md Appendix A.3;
+Moved here from RESEARCH_TRANSPORT.md Appendix A.3;
 they are product rules, not evidence.
 
 - "emits X kg less", **never "saves"** -- the delta is
@@ -300,7 +299,7 @@ they are product rules, not evidence.
 
 ### 2.3 Flight-band auto-pick (binding methodology, shipped)
 
-Moved here 2026-08-30 from RESEARCH_TRANSPORT.md Appendix A.4.
+Moved here from RESEARCH_TRANSPORT.md Appendix A.4.
 
 The comparison view picks the honest flight band from leg distance
 rather than letting a short leg be overstated at the long-haul
@@ -311,12 +310,12 @@ section 4). DESNZ defines domestic as a UK flight with no distance
 limit (methodology paper para 8.8), so a same-country flight elsewhere
 gets the short-haul factor, not the UK domestic one. No
 invented medium-haul cutoff -- DEFRA publishes no medium-haul
-factor, so the three bands stand (owner Q&A, 2026-07-22). The
+factor, so the three bands stand (owner Q&A). The
 picker offers only the band a city pair resolves to.
 
 ### 2.4 Border-status watchlist (enforced by the build guard)
 
-Moved here 2026-09-01 from RESEARCH_TRANSPORT.md Appendix A.5;
+Moved here from RESEARCH_TRANSPORT.md Appendix A.5;
 `build_water_blocklist.py` points here (its guard's abort message
 and the comment on `BORDER_VERDICTS_VERIFIED`).
 
@@ -325,8 +324,8 @@ walls) carry expiry risk: a closed border reopens, and a stale
 verdict then blocks honest corridors silently. The reminder is no
 longer a matter of memory: `build_water_blocklist.py` calls
 `check_border_verdicts()` as the first statement of `main()`,
-and the build aborts when `BORDER_VERDICTS_VERIFIED` (currently
-2026-07-21) is older than `BORDER_VERDICT_MAX_AGE_DAYS` (180).
+and the build aborts when `BORDER_VERDICTS_VERIFIED` is older than
+`BORDER_VERDICT_MAX_AGE_DAYS` (180).
 A run inside the window prints the age and continues. The
 guard's abort message points at this section instead of
 restating the entries, so the list below stays the single
@@ -356,7 +355,7 @@ rationale and the watch reason for each:
   via `--update-reviewed`.
 - **Cities can leave the GeoNames input** -- a shipping city can
   disappear from cities15000 upstream: Seria BN was in the export
-  at the 2026-07-18 build and gone by 2026-08-29. build_cities.py
+  at an earlier build and gone by a later one. build_cities.py
   re-selects from that export, so a full regeneration drops the
   vanished city silently and a backfill city takes its top-N
   slot, compounding the note above. enrich_city_names.py joins
@@ -370,7 +369,7 @@ rationale and the watch reason for each:
 
 ## 3. Fix Backlog 3 -- Structural Robustness (COMPLETE)
 
-Owner-approved 2026-07-19 and fully executed; nothing remains
+Owner-approved and fully executed; nothing remains
 open. It delivered port-anchored ferry links (R3-D4), the
 water-crossing blocklist (R3-D5), and
 `scripts/generators/sweep_suggestions.py` as a committed
@@ -416,8 +415,8 @@ R5/R6/R7 entries). Appendix A says why no register exists.
 ## 6. Open Items
 
 **This is the single live open list for the transport
-workstream.** Moved here 2026-08-30 from RESEARCH_TRANSPORT.md
-section 7. Closures from the 2026-07-17/18 research passes are
+workstream.** Moved here from RESEARCH_TRANSPORT.md
+section 7. Closures from the initial research passes are
 logged in
 [PDR_TRANSPORT_ARCHIVE.md](./PDR_TRANSPORT_ARCHIVE.md) section 9.
 
@@ -430,7 +429,7 @@ logged in
       Cadence is tracked in
       [ANNUAL_RESEARCH_UPDATE.json](./ANNUAL_RESEARCH_UPDATE.json).
 - [x] ~~**`enrich_city_names.py` pass 1 is untested, and no Python
-      runs in CI**~~ -- closed 2026-09-01: `check_pick()` added to
+      runs in CI**~~ -- closed: `check_pick()` added to
       `scripts/generators/test_enrich_city_names.py` covering the
       colloquial/historic exclusions, empty and whitespace names,
       the preferred-over-full-over-short ordering, the oldest-id
@@ -438,14 +437,13 @@ logged in
       it outranks a preferred flag, and that ES keeps Latin-script
       names). CI gained a `generators` job running the file on the
       runner's system python3 (the checks are pure stdlib).
-- [x] ~~**Shared dataset-assertion helper**~~ -- rejected
-      2026-08-30 in
+- [x] ~~**Shared dataset-assertion helper**~~ -- rejected in
       [PDR_ENERGY_CALCULATOR.md](./PDR_ENERGY_CALCULATOR.md)
       section 9: only food and transport are near-verbatim twins,
       energy's source rule is the inverse of theirs, and the
       abstraction degrades failure output.
 - [x] ~~**Finish the RESEARCH/PDR split for transport.**~~ --
-      closed 2026-09-01: A.5 moved here as section 2.4 with a
+      closed: A.5 moved here as section 2.4 with a
       redirect stub left at its letter, and both
       `build_water_blocklist.py` pointers (the
       `BORDER_VERDICTS_VERIFIED` comment and the guard's abort
