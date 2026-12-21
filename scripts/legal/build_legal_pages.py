@@ -44,6 +44,11 @@ FACTS = ROOT / 'data' / 'app' / 'eco_facts.json'
 ACTIONS = ROOT / 'data' / 'seed' / 'co2_actions_database.json'
 DEX = ROOT / 'data' / 'app' / 'eco_dex_entries.json'
 EQUIVALENCIES = ROOT / 'data' / 'app' / 'impact_equivalencies.json'
+CALCULATORS = {
+    'food': ('food_items.json', 'items', 'foodCalculatorTitle'),
+    'transport': ('transport_modes.json', 'modes', 'transportCalculatorTitle'),
+    'energy': ('energy_behaviors.json', 'behaviors', 'energyCalculatorTitle'),
+}
 FONT_DIR = ROOT / 'assets' / 'fonts'
 FONT_WEIGHTS = {'Medium': 500, 'Bold': 700}
 FONT_BASE_RANGE = 'U+0020-007E,U+00A0-00FF'
@@ -193,6 +198,7 @@ def footer(email: str) -> str:
 <a href="/terms">{tr(arb_text('termsOfServiceTitle'))}</a>
 <a href="/delete-account">{tr(arb_text('accountSettingsDeleteAccount'))}</a>
 <a href="/sources">{tr(SOURCES_TITLE)}</a>
+<a href="/calculator-sources">{tr(SOURCES_CALC_TITLE)}</a>
 </nav>
 </div>
 </footer>"""
@@ -640,16 +646,110 @@ def equivalency_section() -> str:
     )
 
 
-def sources_page(email: str) -> str:
-    facts = json.loads(FACTS.read_text(encoding='utf-8'))
-    by_lang = {
+SOURCES_CALC_TITLE = {
+    'en': 'Calculator sources',
+    'ja': '計算ツールの出典',
+    'es': 'Fuentes de las calculadoras',
+}
+SOURCES_CALC_INTRO = {
+    'en': 'The figures in the Seed calculators come from published sources. '
+    'Each entry below shows the figure, how Seed calculates it, and a short '
+    'quote from each source. Some quotes are rows of a data table. Each '
+    'quote shows the date we retrieved the page. If you find an error, '
+    'email {email}.',
+    'ja': 'Seedの計算ツールの数値は、公表された出典に基づいています。'
+    '以下の各項目には、数値、計算方法、各出典からの短い引用を載せています。'
+    '引用の一部はデータ表の行です。各引用にはページを取得した日付を'
+    '記載しています。誤りを見つけた場合は、{email} までご連絡ください。',
+    'es': 'Las cifras de las calculadoras de Seed proceden de fuentes '
+    'publicadas. Cada entrada de esta página muestra la cifra, cómo la '
+    'calcula Seed y una cita breve de cada fuente. Algunas citas son filas '
+    'de una tabla de datos. Cada cita indica la fecha en que consultamos '
+    'la página. Si encuentra un error, escriba a {email}.',
+}
+
+
+def decimal(value: float, lang: str, digits: int, fixed: bool = False) -> str:
+    text = f'{value:,.{digits}f}'
+    if not fixed and '.' in text:
+        text = text.rstrip('0').rstrip('.')
+    if lang != 'es':
+        return text
+    # Spanish groups thousands only from 10,000.
+    return (text if value >= 10000 else text.replace(',', '')).translate(
+        str.maketrans(',.', '.,')
+    )
+
+
+def calculator_factor(kind: str, item: dict) -> dict[str, str]:
+    if kind == 'food':
+        value = item['kg_co2e_per_kg']
+        digits = 0 if value >= 10 else 1
+        key, name, fixed = 'foodItemFactorPerKg', 'value', True
+    elif kind == 'transport':
+        value, digits = int(item['g_co2e_per_km'] + 0.5), 0
+        name, fixed = 'grams', True
+        key = 'transportModeFactorPer' + (
+            'Vehicle' if item['per_vehicle'] else 'Passenger'
+        )
+    else:
+        value, name, fixed = item['kwh_per_unit'], 'kwh', False
+        digits = 4 if value < 0.01 else 3 if value < 1 else 2
+        key = 'energyFactorPer' + item['unit'].capitalize()
+    return {
+        lang: arb(lang)[key].replace(
+            '{' + name + '}', decimal(value, lang, digits, fixed)
+        )
+        for lang in LANGS
+    }
+
+
+def calculator_entry(kind: str, item: dict) -> str:
+    name = {lang: item[f'name_{lang}'] for lang in LANGS}
+    notes = {
+        lang: item['calculation_notes' + ('' if lang == 'en' else f'_{lang}')]
+        for lang in LANGS
+    }
+    evidence = ''.join(
+        citation(s['name'], s['url'], s['quote'], s['accessed'])
+        for s in item['sources']
+    ) or f'<p class="cite">{tr(arb_text("energyScienceNoSources"))}</p>'
+    return (
+        f'<div class="fact" id="{kind}-{item["id"]}"><h3>{tr(name)}</h3>'
+        f'<p><strong>{tr(calculator_factor(kind, item))}</strong></p>'
+        f'<p>{tr(arb_text("scienceNotesHeading"))}: {tr(notes)}</p>'
+        f'{evidence}</div>'
+    )
+
+
+def calculator_sources_page(email: str) -> str:
+    sections = ''
+    for kind, (file, key, title) in CALCULATORS.items():
+        items = json.loads(FACTS.with_name(file).read_text(encoding='utf-8'))
+        sections += (
+            f'<div class="facts"><h2>{tr(arb_text(title))}</h2>'
+            + ''.join(calculator_entry(kind, i) for i in items[key]) + '</div>'
+        )
+    return page(SOURCES_CALC_TITLE, intro_by_lang(SOURCES_CALC_INTRO, email),
+                email,
+                after=f'<label class="filter">{tr(SOURCES_FILTER)}'
+                '<input type="search"></label>' + sections)
+
+
+def intro_by_lang(intro: dict[str, str], email: str) -> dict[str, str]:
+    return {
         lang: '<p>{}</p>'.format(
-            html.escape(SOURCES_INTRO[lang]).replace(
+            html.escape(intro[lang]).replace(
                 '{email}', f'<a href="mailto:{email}">{email}</a>'
             )
         )
         for lang in LANGS
     }
+
+
+def sources_page(email: str) -> str:
+    facts = json.loads(FACTS.read_text(encoding='utf-8'))
+    by_lang = intro_by_lang(SOURCES_INTRO, email)
     entries = ''.join(fact_entry(f) for f in facts)
     jump = (
         f'<p><a href="#actions">{tr(SOURCES_ACTIONS)}</a> · '
@@ -1203,6 +1303,7 @@ def main() -> None:
         str(v) for k, v in globals().items() if k.startswith('SOURCES_')
     )
     pages['sources'] = sources_page(email)
+    pages['calculator-sources'] = calculator_sources_page(email)
     for name, text in pages.items():
         (OUT / f'{name}.html').write_text(text, encoding='utf-8')
     if FONT_DIR.exists():

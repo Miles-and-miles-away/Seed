@@ -52,8 +52,12 @@ LinkConfig externalLinkConfig(
 }
 
 /// The entry [anchor] of the public sources page, in the app language.
-String sourcesEntryUrl(BuildContext context, String anchor) =>
-    '${AppConstants.sourcesPageUrl}'
+String sourcesEntryUrl(
+  BuildContext context,
+  String anchor, {
+  String page = AppConstants.sourcesPageUrl,
+}) =>
+    '$page'
     '?lang=${Localizations.localeOf(context).languageCode}#$anchor';
 
 /// Opens [url] outside the app (browser, mail client, ...).
