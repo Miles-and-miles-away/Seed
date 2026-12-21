@@ -75,9 +75,9 @@ def load_index(archive):
         return {r['url']: r for r in csv.DictReader(f) if r['file']}
 
 
-def pdf_raw(path, layout=True):
-    args = ['pdftotext', *(['-layout'] if layout else []), str(path), '-']
-    return subprocess.run(args, capture_output=True, text=True, check=True).stdout
+def pdf_raw(path, *flags):
+    return subprocess.run(['pdftotext', *(flags or ['-layout']), str(path), '-'],
+                          capture_output=True, text=True, check=True).stdout
 
 
 def pdf_clean(raw):
@@ -108,7 +108,8 @@ def source_texts(path):
     """Return separate extractions. An excerpt must match inside one."""
     if path.suffix == '.pdf':
         # Layout mode interleaves columns, reading order splits tables.
-        return tuple(pdf_clean(pdf_raw(path, layout)) for layout in (True, False))
+        return tuple(pdf_clean(pdf_raw(path, *flags))
+                     for flags in ((), ('-nopgbrk',)))
     if path.suffix in ('.xlsx', '.xlsm'):
         return xlsx_text(path)
     if path.suffix == '.ods':
@@ -122,7 +123,8 @@ def source_texts(path):
 
 def source_text(path):
     if path.suffix == '.pdf':
-        return pdf_clean(pdf_raw(path))
+        # Reading order rejoins a sentence the layout mode splits across columns.
+        return pdf_clean(pdf_raw(path)) + ' ' + pdf_clean(pdf_raw(path, '-nopgbrk'))
     if path.suffix in ('.xlsx', '.xls', '.csv', '.zip'):
         # NUL survives squash, so a text match stays inside one cell.
         return '\0'.join(norm(v) for row in table_rows(path) for v in row)

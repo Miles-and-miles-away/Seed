@@ -57,12 +57,6 @@
           "accessed": "2026-07-18"
         },
         {
-          "name": "MyCarbon Food Emissions Database",
-          "url": "https://www.mycarbon.co.uk/knowledge-hub/food-emissions-database/food-emissions-database-beef-beef-herd-global-average-2018-reducing-foods-environmental-impacts-through-producers-and-consumers-poore-nemecek-science-2018/",
-          "quote": "The greenhouse gas emissions of Beef (beef herd) (Global Average) are 99.477404614 kg CO2e per kilogram of food product.",
-          "accessed": "2026-07-18"
-        },
-        {
           "name": "Our World in Data, Less meat is nearly always better than sustainable meat (production split)",
           "url": "https://ourworldindata.org/less-meat-or-sustainable-meat",
           "quote": "Around 56% of global beef production comes from dedicated beef herds; and 44% from dairy herds.",
@@ -1481,10 +1475,10 @@
           "grams": 5
         }
       ],
-      "calculation_notes": "Derived from milk on the total-solids rule the cream and milk powder entries use: USDA Agricultural Handbook 697 Table 16 puts commercial butter at 80.30% milkfat plus 1.00% milk solids not fat, 81.30% milk solids in all (salt excluded, which is why the composition-table by-difference figure of about 83.8% is not used), against whole milk's 11.87%. A kilogram of butter therefore carries the solids of about 6.85 kg of milk, and against Poore & Nemecek 2018's global mean for milk that gives 21.57. Three published figures (10.18 to 12.2, mean 12.0) all sit on a lower-emission European milk supply, roughly a third of the P&N global mean with land-use change, and no allocation rule reconciles them with this dataset's own milk anchor. Those three figures are kept below as the honest lower end of the spread, and they remain the better guide for butter from a European supply chain. A milkfat-only allocation would give about 78 (some 25 kg of milk's fat per kg of butter); it is not used, because the total-solids split is the rule this dataset's dairy derivations share and the one the Canadian national-sector study applied, and because a fat-only split charges butter for skim solids that are sold in their own right. On this shared arithmetic butter sits at roughly twice cream, as this rule implies. Weigh the butter itself: 14.2 g is a tablespoon and 5 g is a pat. Cream has its own entry and belongs there rather than here.",
-      "calculation_notes_ja": "「生クリーム（ホイップ用）」と「粉乳」の項目と同じ、固形分全体を使う決まりで、牛乳から計算しています。USDA Agricultural Handbook 697の表16では、お店のバターは乳脂肪が80.30%、脂肪以外の乳の固形分（無脂乳固形分）が1.00%です。乳の固形分は合わせて81.30%です（食塩はふくめていません。成分表で引き算で出した約83.8%を使わないのは、このためです）。これに対して、牛乳（全乳）は11.87%です。そのため、バター1 kgには、牛乳約6.85 kg分の固形分が入っています。これをPoore & Nemecek 2018の牛乳の世界平均に当てはめると、21.57になります。公表された3つの値（10.18〜12.2、平均12.0）は、どれも排出の少ないヨーロッパの牛乳にもとづいていて、土地利用変化（森などを畑や牧場に変えること）をふくむP&Nの世界平均の約3分の1です。どんな分け方の決まりを使っても、このデータ自身の牛乳の基準の値とは合わせられません。この3つの値は、ばらつきのいちばん下として、かくさずに下の出典に残しています。ヨーロッパの店でのバターなら、こちらのほうがよい目安です。乳脂肪だけで分けると、約78になります（バター1 kgあたり、牛乳の脂肪約25 kg分）。これを使わない理由は次のとおりです。固形分全体で分けるのが、このデータの乳製品で共通に使う決まりです。カナダの国全体の酪農の研究でも使われた決まりです。また、脂肪だけで分けると、それだけで売られる脂肪以外の固形分の分まで、バターに負わせてしまいます。この共通の計算では、バターは生クリームの約2倍になります。これは、この決まりから出る結果です。バターそのものを量ってください。14.2 gは大さじ1杯、5 gはひとかけです。生クリームには自分の項目があるので、ここではなくそちらで記録してください。",
-      "calculation_notes_es": "Calculado a partir de la leche con la regla de sólidos totales que usan las entradas «Nata para montar» y «Leche en polvo»: la tabla 16 del USDA Agricultural Handbook 697 sitúa la mantequilla comercial en un 80,30% de grasa láctea más un 1,00% de sólidos lácteos sin grasa, un 81,30% de sólidos lácteos en total (sin contar la sal, y por eso no se usa la cifra de aproximadamente un 83,8% que da la tabla de composición por diferencia), frente al 11,87% de la leche entera. Por tanto, un kilo de mantequilla lleva los sólidos de unos 6,85 kg de leche, y con la media mundial de la leche de Poore & Nemecek 2018 eso da 21,57. Tres cifras publicadas (de 10,18 a 12,2, media 12,0) se basan todas en un suministro de leche europeo con menos emisiones, aproximadamente un tercio de la media mundial de P&N con cambio de uso del suelo; ninguna regla de asignación puede conciliarlas con la propia referencia de la leche de este conjunto de datos. Esas tres cifras se conservan abajo, por transparencia, como el extremo inferior del intervalo, y siguen siendo la mejor guía para la mantequilla de una cadena de suministro europea. Una asignación solo por grasa láctea daría unos 78 (la grasa de unos 25 kg de leche por kg de mantequilla); no se usa porque el reparto por sólidos totales es la regla que comparten los cálculos de lácteos de este conjunto de datos y la que aplicó el estudio del sector nacional canadiense, y porque un reparto solo por grasa le carga a la mantequilla los sólidos de la leche desnatada, que se venden por sí mismos. Con este cálculo compartido, la mantequilla queda en aproximadamente el doble que la nata, como implica esta regla. Pesa la propia mantequilla: 14,2 g es una cucharada y 5 g es una porción individual. La nata tiene su propia entrada y va allí, no aquí.",
-      "calculation_notes_src_sha": "bed1433ad109668fe47151c8196e4a74fa918d4a280b8c03735bc4f676054a95",
+      "calculation_notes": "Derived from milk on the total-solids rule the cream and milk powder entries use: USDA Agricultural Handbook 697 Table 16 puts commercial butter at 80.30% milkfat plus 1.00% milk solids not fat, 81.30% milk solids in all (salt excluded, which is why the composition-table by-difference figure of about 83.8% is not used), against whole milk's 11.87%. A kilogram of butter therefore carries the solids of about 6.85 kg of milk, and against Poore & Nemecek 2018's global mean for milk that gives 21.57. Three published figures (10.01 to 12.2, mean 11.4) all sit on a lower-emission European milk supply, roughly a third of the P&N global mean with land-use change, and no allocation rule reconciles them with this dataset's own milk anchor. Those three figures are kept below as the honest lower end of the spread, and they remain the better guide for butter from a European supply chain. A milkfat-only allocation would give about 78 (some 25 kg of milk's fat per kg of butter); it is not used, because the total-solids split is the rule this dataset's dairy derivations share and the one the Canadian national-sector study applied, and because a fat-only split charges butter for skim solids that are sold in their own right. On this shared arithmetic butter sits at roughly twice cream, as this rule implies. Weigh the butter itself: 14.2 g is a tablespoon and 5 g is a pat. Cream has its own entry and belongs there rather than here.",
+      "calculation_notes_ja": "「生クリーム（ホイップ用）」と「粉乳」の項目と同じ、固形分全体を使う決まりで、牛乳から計算しています。USDA Agricultural Handbook 697の表16では、お店のバターは乳脂肪が80.30%、脂肪以外の乳の固形分（無脂乳固形分）が1.00%です。乳の固形分は合わせて81.30%です（食塩はふくめていません。成分表で引き算で出した約83.8%を使わないのは、このためです）。これに対して、牛乳（全乳）は11.87%です。そのため、バター1 kgには、牛乳約6.85 kg分の固形分が入っています。これをPoore & Nemecek 2018の牛乳の世界平均に当てはめると、21.57になります。公表された3つの値（10.01〜12.2、平均11.4）は、どれも排出の少ないヨーロッパの牛乳にもとづいていて、土地利用変化（森などを畑や牧場に変えること）をふくむP&Nの世界平均の約3分の1です。どんな分け方の決まりを使っても、このデータ自身の牛乳の基準の値とは合わせられません。この3つの値は、ばらつきのいちばん下として、かくさずに下の出典に残しています。ヨーロッパの店でのバターなら、こちらのほうがよい目安です。乳脂肪だけで分けると、約78になります（バター1 kgあたり、牛乳の脂肪約25 kg分）。これを使わない理由は次のとおりです。固形分全体で分けるのが、このデータの乳製品で共通に使う決まりです。カナダの国全体の酪農の研究でも使われた決まりです。また、脂肪だけで分けると、それだけで売られる脂肪以外の固形分の分まで、バターに負わせてしまいます。この共通の計算では、バターは生クリームの約2倍になります。これは、この決まりから出る結果です。バターそのものを量ってください。14.2 gは大さじ1杯、5 gはひとかけです。生クリームには自分の項目があるので、ここではなくそちらで記録してください。",
+      "calculation_notes_es": "Calculado a partir de la leche con la regla de sólidos totales que usan las entradas «Nata para montar» y «Leche en polvo»: la tabla 16 del USDA Agricultural Handbook 697 sitúa la mantequilla comercial en un 80,30% de grasa láctea más un 1,00% de sólidos lácteos sin grasa, un 81,30% de sólidos lácteos en total (sin contar la sal, y por eso no se usa la cifra de aproximadamente un 83,8% que da la tabla de composición por diferencia), frente al 11,87% de la leche entera. Por tanto, un kilo de mantequilla lleva los sólidos de unos 6,85 kg de leche, y con la media mundial de la leche de Poore & Nemecek 2018 eso da 21,57. Tres cifras publicadas (de 10,01 a 12,2, media 11,4) se basan todas en un suministro de leche europeo con menos emisiones, aproximadamente un tercio de la media mundial de P&N con cambio de uso del suelo; ninguna regla de asignación puede conciliarlas con la propia referencia de la leche de este conjunto de datos. Esas tres cifras se conservan abajo, por transparencia, como el extremo inferior del intervalo, y siguen siendo la mejor guía para la mantequilla de una cadena de suministro europea. Una asignación solo por grasa láctea daría unos 78 (la grasa de unos 25 kg de leche por kg de mantequilla); no se usa porque el reparto por sólidos totales es la regla que comparten los cálculos de lácteos de este conjunto de datos y la que aplicó el estudio del sector nacional canadiense, y porque un reparto solo por grasa le carga a la mantequilla los sólidos de la leche desnatada, que se venden por sí mismos. Con este cálculo compartido, la mantequilla queda en aproximadamente el doble que la nata, como implica esta regla. Pesa la propia mantequilla: 14,2 g es una cucharada y 5 g es una porción individual. La nata tiene su propia entrada y va allí, no aquí.",
+      "calculation_notes_src_sha": "1d59c31c31741c3583bf515d76aaa27cf98b1e327493b75188e56cf255a347e8",
       "sources": [
         {
           "name": "Our World in Data, ghg-per-kg-poore grapher (Poore & Nemecek 2018) -- parent",
@@ -1517,10 +1511,10 @@
           "accessed": "2026-07-18"
         },
         {
-          "name": "LiveLCA (analysis of 12 studies) -- European-supply spread context",
+          "name": "LiveLCA (analysis of 13 studies) -- European-supply spread context",
           "url": "https://livelca.com/products/butter_273d0577-1c3b-4e5e-94fb-4084b0eebe78",
-          "quote": "Butter 10.179 12",
-          "accessed": "2026-07-18"
+          "quote": "10.009 CO2e / kg",
+          "accessed": "2026-12-22"
         },
         {
           "name": "CarbonCloud ClimateHub -- European-supply spread context",
@@ -1548,7 +1542,7 @@
       "default_serving_id": "tablespoon_14",
       "tie_group": "derived_strained_dairy",
       "confidence": "medium",
-      "spread_low": 10.179,
+      "spread_low": 10.009,
       "spread_high": 21.57498,
       "parent": "milk_dairy",
       "mass_ratio": 6.8492,
@@ -11033,7 +11027,7 @@
         {
           "name": "Nab & Maslin 2020, Geo: Geography and Environment",
           "url": "https://rgs-ibg.onlinelibrary.wiley.com/doi/full/10.1002/geo2.96",
-          "quote": "The average carbon footprint of Arabica coffee from both countries was calculated as 15.33 (+/-0.72) kg of carbon dioxide equivalent per 1 kg of green coffee (kg CO2e kg-1) for conventional coffee production and 3.51 (+/-0.13) kg CO2e kg-1 for sustainable coffee production.",
+          "quote": "The average carbon footprint of Arabica coffee from both countries was calculated as 15.33 (±0.72) kg of carbon dioxide equivalent per 1 kg of green coffee (kg CO2e kg−1) for conventional coffee production and 3.51 (±0.13) kg CO2e kg−1 for sustainable coffee production.",
           "accessed": "2026-07-18"
         },
         {
@@ -17088,10 +17082,10 @@
           "accessed": "2026-12-10"
         },
         {
-          "name": "Detzel et al. 2021, J. Sci. Food Agric. (ifeu institute, EU Horizon 2020 Protein2Food -- independent; open PDF via IITA repository)",
-          "url": "https://biblio.iita.org/documents/S21ArtDetzelLifeInthomNodev.pdf-8c60b1ab6f64641c2b6e66577fb8da59.pdf",
-          "quote": "Comparisons that were conducted on a mass basis show values of 235 g CO2 equivalents and 240 g CO2 equivalents for VMA extrudates from lupin protein combined with amaranth or buckwheat flour, respectively.",
-          "accessed": "2026-07-20"
+          "name": "Detzel et al. 2021, J. Sci. Food Agric. (ifeu institute, EU Horizon 2020 Protein2Food -- independent; accepted manuscript via the University College Cork repository)",
+          "url": "https://hdl.handle.net/10468/11696",
+          "quote": "Comparisons that were conducted on a mass basis show values of 235 g of CO2-equivalents and 240 g of CO2-equivalents for VMA extrudates from lupin protein combined with amaranth or buckwheat flour, respectively.",
+          "accessed": "2026-12-22"
         }
       ],
       "search_terms_en": [

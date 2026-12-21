@@ -242,8 +242,6 @@ widely (dark chocolate 4.95 against 18.7, lamb 40.61 against
 
 ### Independent corroboration sources
 
-- **MyCarbon Food Emissions Database** -- second live page carrying
-  the P&N mean digit-for-digit (beef entry quoted in 3.1).
 - **P&N accepted manuscript** (josephpoore.com PDF) -- functional
   -unit figure used for the beer/wine/coffee/soy-milk derivations
   (quoted in 3.7); all panel rows verified verbatim in the PDF
@@ -617,12 +615,6 @@ citation is reproducible.
 
 Key sources (accessed 2026-07-18):
 
-- MyCarbon Food Emissions Database (independent live page with the
-  mean digit-for-digit):
-  https://www.mycarbon.co.uk/knowledge-hub/food-emissions-database/food-emissions-database-beef-beef-herd-global-average-2018-reducing-foods-environmental-impacts-through-producers-and-consumers-poore-nemecek-science-2018/
-  > "The greenhouse gas emissions of Beef (beef herd) (Global
-  > Average) are 99.477404614 kg CO2e per kilogram of food
-  > product."
 - OWID article (the median 60 in still-live prose; the same page's
   embedded chart serves the 99.48 mean):
   https://ourworldindata.org/environmental-impacts-of-food
@@ -880,7 +872,7 @@ Candidate table after the QA-3 correction (the un-URLed
 | Source | kg CO2e/kg | Quote / basis | URL |
 |--------|-----------:|---------------|-----|
 | foodfootprint.nl (RIVM, avg Dutch market) | 12.2 | "61 g CO2eq" per 5 g portion -> 12.2/kg; "RIVM (average Dutch market)" | https://foodfootprint.nl/en/foodprintfinder/butter/ |
-| LiveLCA (analysis of 12 studies) | 10.18 | table row "Butter 10.179 12" (rendered page; plain requests intermittently 422) | https://livelca.com/products/butter_273d0577-1c3b-4e5e-94fb-4084b0eebe78 |
+| LiveLCA (analysis of 13 studies) | 10.01 | "10.009 CO2e / kg" on the product page (it showed 10.179 from 12 studies when first read; plain requests intermittently 422) | https://livelca.com/products/butter_273d0577-1c3b-4e5e-94fb-4084b0eebe78 |
 | CarbonCloud "Butter, 80% fat, unsalted" | 11.89 | live value as of 2026-07-18 (research fetch and audit fetch agree) | https://apps.carboncloud.com/climatehub/product-reports/id/116838100638 |
 
 Chosen at the time: **12.0** = mean(12.2, 10.18, 11.89) rounded
@@ -896,7 +888,7 @@ computed when the cream work exposed the irreconcilability. The
 three aggregator figures above stay in `sources[]` as the honest
 lower end of the spread (they measure a European milk supply at
 roughly a third of the P&N global mean with land-use change) and
-`spread_low` is 10.179. A milkfat-only allocation (~78) is
+`spread_low` is 10.009. A milkfat-only allocation (~78) is
 rejected for charging butter with skim solids sold in their own
 right. Confidence Medium. Science sheet must carry the "not in
 Poore & Nemecek" note (PDR section 5).
@@ -1206,13 +1198,12 @@ animal-based foods and plant-based protein-rich alternatives", J.
 Sci. Food Agric., DOI 10.1002/jsfa.11417 -- authored at ifeu
 (Institut fuer Energie- und Umweltforschung, an independent
 non-profit), funded by EU Horizon 2020 Protein2Food, commissioned
-by no plant-meat brand or advocacy body. Open full text fetched
-via the IITA repository
-(https://biblio.iita.org/documents/S21ArtDetzelLifeInthomNodev.pdf-8c60b1ab6f64641c2b6e66577fb8da59.pdf,
-accessed 2026-07-20), verbatim:
+by no plant-meat brand or advocacy body. Quoted from the accepted
+manuscript in the University College Cork repository
+(https://hdl.handle.net/10468/11696), verbatim:
 
 > "Comparisons that were conducted on a mass basis show values of
-> 235 g CO2 equivalents and 240 g CO2 equivalents for VMA
+> 235 g of CO2-equivalents and 240 g of CO2-equivalents for VMA
 > extrudates from lupin protein combined with amaranth or
 > buckwheat flour, respectively."
 > "The LCA was designed as a 'cradle-to-gate' LCA comprising all
@@ -2794,11 +2785,6 @@ an item with a known ratio of 1.25x or more, applies to none of them,
 because none has a known ratio.
 
 Effect on the Higher or Lower food deck (PDR D16), at the default
-After the five borderline items moved to tier 2 (PDR D18): 124 cards
-and 7,626 pairs, 6,582 of them dealable. `tree_nuts` keeps 116.
-Fewest partners: `coffee` 80, `pasta_sauce_tomato` 81, `salsa` and
-`tomatoes` 82. No card is left without a partner.
-
 servings, 129 cards and 8,256 pairs either way. Before D21, on the
 D12/D19 data and gate: 6,872 dealable pairs, 18 of them reverse or
 tie on medians (for example
@@ -2807,6 +2793,11 @@ tie on medians (for example
 pairs, none reverse or tie on medians. `tree_nuts` keeps 121. Fewest
 partners: `coffee_instant` 80, `coffee` 84, `pasta_sauce_tomato` 85,
 `salsa` and `tomatoes` 86. No card is left without a partner.
+
+After the five borderline items moved to tier 2 (PDR D18): 124 cards
+and 7,626 pairs, 6,582 of them dealable. `tree_nuts` keeps 116.
+Fewest partners: `coffee` 80, `pasta_sauce_tomato` 81, `salsa` and
+`tomatoes` 82. No card is left without a partner.
 
 **All shipped ratios (PDR D21).** Data S2, sheet "Results - Retail
 Weight", Mean (J) over Median (K), both with supply-chain losses.

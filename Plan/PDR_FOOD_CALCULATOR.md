@@ -304,7 +304,7 @@ the calculator UI and the science sheets, not a suggestion:
    farmed-prawn category, large spread"); never pin or copy the
    prawns-vs-cheese ordering.
 9. **Butter non-P&N note**: "not in Poore & Nemecek; mean of three
-   independent published figures (10.18-12.2)". Not "dairy LCAs"
+   independent published figures (10.01-12.2)". Not "dairy LCAs"
    -- the v2 verification pass established that none of the three
    is a primary dairy study (a national-database portion figure, a
    meta-aggregator, a modelled benchmark, all live pages that
