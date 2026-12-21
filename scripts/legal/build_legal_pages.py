@@ -397,6 +397,14 @@ SOURCES_DAY = {'en': 'Day {n}', 'ja': '{n}日目', 'es': 'Día {n}'}
 SOURCES_RETRIEVED = {
     'en': 'Retrieved {date}', 'ja': '取得日：{date}', 'es': 'Consultado el {date}',
 }
+SOURCES_ARCHIVED = {
+    'en': 'Archived copy', 'ja': 'アーカイブ版', 'es': 'Copia archivada',
+}
+SOURCES_CALCULATION = {
+    'en': 'How Seed calculates it (in English):',
+    'ja': 'Seedの計算方法（英語）：',
+    'es': 'Cómo lo calcula Seed (en inglés):',
+}
 SOURCES_NO_QUOTE = {
     'en': 'Quote not yet recorded.',
     'ja': '引用はまだ記録されていません。',
@@ -404,8 +412,16 @@ SOURCES_NO_QUOTE = {
 }
 
 
-def citation(name: str, url: str, quote: str | None, accessed: str | None) -> str:
+def citation(
+    name: str, url: str, quote: str | None, accessed: str | None,
+    archive: str | None = None,
+) -> str:
     link = f'<a href="{html.escape(url)}" rel="noopener">{html.escape(name)}</a>'
+    if archive:
+        link += (
+            f' · <a href="{html.escape(archive)}" rel="noopener">'
+            f'{tr(SOURCES_ARCHIVED)}</a>'
+        )
     if not quote:
         return f'<p class="cite">{link} · {tr(SOURCES_NO_QUOTE)}</p>'
     retrieved = {
@@ -462,13 +478,19 @@ def action_entry(action: dict) -> str:
         if grams else SOURCES_NO_SAVING
     )
     evidence = ''.join(
-        citation(s['name'], s['url'], s['quote'], s['accessed'])
+        citation(
+            s['name'], s['url'], s['quote'], s['accessed'], s.get('archiveUrl')
+        )
         for s in action['sources']
+    )
+    notes = action.get('calculation_notes')
+    calculation = (
+        f'<p>{tr(SOURCES_CALCULATION)} {html.escape(notes)}</p>' if notes else ''
     )
     return (
         f'<div class="fact" id="action-{action["action_id"]}">'
         f'<h4>{tr(name)}</h4><p>{tr(text)}</p><p>{tr(saving)}</p>'
-        f'{evidence}</div>'
+        f'{calculation}{evidence}</div>'
     )
 
 
