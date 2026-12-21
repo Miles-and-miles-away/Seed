@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:seed_app/features/eco_fact/data/models/eco_fact_model.dart';
@@ -97,6 +98,30 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byIcon(Icons.lock_outline), findsNothing);
+    });
+
+    testWidgets('links to its own entry on the sources page', (tester) async {
+      final urls = <Object?>[];
+      const channel = MethodChannel('plugins.flutter.io/url_launcher');
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+        call,
+      ) async {
+        urls.add((call.arguments as Map<Object?, Object?>)['url']);
+        return true;
+      });
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          channel,
+          null,
+        ),
+      );
+      await tester.pumpWidget(wrap(const EcoFactCard(fact: _testFact)));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.textContaining('See on the sources page'));
+      await tester.pumpAndSettle();
+
+      expect(urls, ['https://seedahabit.com/sources?lang=en#day-1']);
     });
   });
 }

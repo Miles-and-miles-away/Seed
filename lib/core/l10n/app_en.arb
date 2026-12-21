@@ -733,6 +733,7 @@
   "ecoFactTitle": "Today's Eco-Fact",
   "ecoFactDidYouKnow": "Did you know?",
   "ecoFactSource": "Source",
+  "sourcesPageLink": "See on the sources page",
   "ecoFactSourceSays": "The source says",
   "labelPrefix": "{label}: ",
   "@labelPrefix": {

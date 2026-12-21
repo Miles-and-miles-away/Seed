@@ -1417,6 +1417,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ecoFactSource => 'Source';
 
   @override
+  String get sourcesPageLink => 'See on the sources page';
+
+  @override
   String get ecoFactSourceSays => 'The source says';
 
   @override

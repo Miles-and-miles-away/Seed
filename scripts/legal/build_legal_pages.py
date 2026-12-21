@@ -125,18 +125,26 @@ def body_html(body: str) -> str:
 
 
 LANG_JS = """(()=>{const s=document.querySelector('select.lang'),
-secs=document.querySelectorAll('body [lang]:not(option)'),
+secs=document.querySelectorAll('body [lang]:not(option,blockquote)'),
 has=l=>[...s.options].some(o=>o.value===l),
+save=l=>{try{localStorage.setItem('lang',l)}catch(e){}},
 pick=l=>{for(const x of secs)x.hidden=x.lang!==l;s.value=l;
 document.documentElement.lang=l;
 document.title=document.querySelector('h1').innerText+' - Seed'},
 q=new URLSearchParams(location.search).get('lang'),
-h=location.hash.slice(1),n=navigator.language.slice(0,2);
+h=location.hash.slice(1),n=navigator.language.slice(0,2),
+asked=has(q)?q:has(h)?h:'';
 let saved;try{saved=localStorage.getItem('lang')}catch(e){}
-pick(has(q)?q:has(h)?h:has(saved)?saved:has(n)?n:s.options[0].value);
+if(asked)save(asked);
+pick(asked||(has(saved)?saved:has(n)?n:s.options[0].value));
 s.hidden=false;has(h)||document.getElementById(h)?.scrollIntoView({behavior:'instant'});
-s.onchange=()=>{pick(s.value);history.replaceState(null,'','#'+s.value);
-try{localStorage.setItem('lang',s.value)}catch(e){}}})();
+s.onchange=()=>{pick(s.value);save(s.value);const u=new URL(location);
+u.searchParams.set('lang',s.value);if(has(u.hash.slice(1)))u.hash='';
+history.replaceState(null,'',u)};
+const f=document.querySelector('.filter input');
+if(f)f.oninput=()=>{const t=f.value.toLowerCase();
+for(const e of document.querySelectorAll('.fact'))
+e.hidden=!e.innerText.toLowerCase().includes(t)}})();
 """
 
 
@@ -217,7 +225,7 @@ def page(
     )
     script = '<script src="/lang.js"></script>\n' if multi else ''
     blocks = ''.join(
-        f'<section lang="{lang}" id="{lang}">{sections_by_lang[lang]}</section>'
+        f'<section lang="{lang}">{sections_by_lang[lang]}</section>'
         for lang in langs
     )
     desc = (
@@ -403,6 +411,11 @@ SOURCES_DAY = {'en': 'Day {n}', 'ja': '{n}日目', 'es': 'Día {n}'}
 SOURCES_RETRIEVED = {
     'en': 'Retrieved {date}', 'ja': '取得日：{date}', 'es': 'Consultado el {date}',
 }
+SOURCES_FILTER = {
+    'en': 'Search the entries',
+    'ja': '項目を検索',
+    'es': 'Buscar en las entradas',
+}
 SOURCES_ARCHIVED = {
     'en': 'Archived copy', 'ja': 'アーカイブ版', 'es': 'Copia archivada',
 }
@@ -416,6 +429,10 @@ SOURCES_NO_QUOTE = {
     'ja': '引用はまだ記録されていません。',
     'es': 'Cita aún no registrada.',
 }
+
+
+JAPANESE = re.compile('[\u3040-\u30ff\u4e00-\u9fff]')
+SPANISH = re.compile(r'\b(el|los|las|del)\b')
 
 
 def citation(
@@ -433,9 +450,11 @@ def citation(
     retrieved = {
         lang: SOURCES_RETRIEVED[lang].format(date=accessed) for lang in LANGS
     }
-    # No lang attribute: lang.js hides every [lang] that is not the reader's.
+    quote_lang = (
+        'ja' if JAPANESE.search(quote) else 'es' if SPANISH.search(quote) else 'en'
+    )
     return (
-        f'<blockquote>{html.escape(quote)}</blockquote>'
+        f'<blockquote lang="{quote_lang}">{html.escape(quote)}</blockquote>'
         f'<p class="cite">{link} · {tr(retrieved)}</p>'
     )
 
@@ -448,8 +467,11 @@ def fact_entry(fact: dict) -> str:
     evidence = citation(
         fact['sourceEn'], fact['sourceUrl'],
         fact.get('sourceQuote'), fact.get('sourceAccessed'),
+        fact.get('sourceArchiveUrl'),
     ) + ''.join(
-        citation(s['name'], s['url'], s['quote'], s['accessed'])
+        citation(
+            s['name'], s['url'], s['quote'], s['accessed'], s.get('archiveUrl')
+        )
         for s in fact.get('additionalSources', [])
     )
     headline = {
@@ -635,8 +657,9 @@ def sources_page(email: str) -> str:
     )
     return page(
         SOURCES_TITLE, by_lang, email,
-        after=f'<div class="facts">{jump}<h2 id="actions">'
-        f'{tr(SOURCES_ACTIONS)}</h2>{actions_section()}'
+        after=f'<label class="filter">{tr(SOURCES_FILTER)}'
+        f'<input type="search"></label><div class="facts">{jump}'
+        f'<h2 id="actions">{tr(SOURCES_ACTIONS)}</h2>{actions_section()}'
         f'<h2 id="eco-facts">{tr(SOURCES_FACTS)}</h2>{entries}</div>'
         + dex_section() + equivalency_section(),
     )
@@ -1176,7 +1199,9 @@ def main() -> None:
         '404': not_found_page(email),
     }
     # Fact text would pull thousands of kanji into every page's font.
-    subset_source = ''.join(pages.values())
+    subset_source = ''.join(pages.values()) + '‘’“”–—…' + ''.join(
+        str(v) for k, v in globals().items() if k.startswith('SOURCES_')
+    )
     pages['sources'] = sources_page(email)
     for name, text in pages.items():
         (OUT / f'{name}.html').write_text(text, encoding='utf-8')

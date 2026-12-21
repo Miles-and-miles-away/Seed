@@ -1458,6 +1458,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ecoFactSource => 'Fuente';
 
   @override
+  String get sourcesPageLink => 'Ver en la página de fuentes';
+
+  @override
   String get ecoFactSourceSays => 'La fuente dice';
 
   @override

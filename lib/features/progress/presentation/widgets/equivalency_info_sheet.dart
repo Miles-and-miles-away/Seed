@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/utils/external_link.dart';
@@ -176,9 +175,7 @@ class _EquivalencyExplainer extends StatelessWidget {
               sourceName: metadata.sourceName,
               onTap: () => openExternalUrl(
                 context,
-                '${AppConstants.sourcesPageUrl}'
-                '?lang=${Localizations.localeOf(context).languageCode}'
-                '#equiv-${metadata.type.name}',
+                sourcesEntryUrl(context, 'equiv-${metadata.type.name}'),
               ),
             ),
             const SizedBox(height: spacingSm),

@@ -76,6 +76,11 @@ code {
 
 /* Sources page */
 .facts { margin-top: 2.5rem; }
+.filter { display: block; margin-top: 2.5rem; font-weight: 700; }
+.filter input {
+  display: block; width: 100%; margin-top: .5rem; padding: .6rem 1rem;
+  border: 2px solid var(--leaf); border-radius: 1rem; font: inherit;
+}
 .fact {
   margin: 0; padding: 1.5rem 0; border-top: 3px dotted var(--leaf);
   scroll-margin-top: 5rem;

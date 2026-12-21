@@ -2314,6 +2314,12 @@ abstract class AppLocalizations {
   /// **'Source'**
   String get ecoFactSource;
 
+  /// No description provided for @sourcesPageLink.
+  ///
+  /// In en, this message translates to:
+  /// **'See on the sources page'**
+  String get sourcesPageLink;
+
   /// No description provided for @ecoFactSourceSays.
   ///
   /// In en, this message translates to:

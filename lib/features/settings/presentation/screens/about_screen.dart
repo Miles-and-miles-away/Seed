@@ -81,8 +81,7 @@ class AboutScreen extends ConsumerWidget {
                   showChevron: false,
                   onTap: () => openExternalUrl(
                     context,
-                    // The site reads a language code in the fragment.
-                    '${AppConstants.sourcesPageUrl}#'
+                    '${AppConstants.sourcesPageUrl}?lang='
                     '${Localizations.localeOf(context).languageCode}',
                   ),
                 ),

@@ -302,6 +302,7 @@
     "sourceEs": "US Department of Energy",
     "sourceJa": "US Department of Energy",
     "sourceUrl": "https://www.fueleconomy.gov/feg/driveHabits.jsp",
+    "sourceArchiveUrl": "https://web.archive.org/web/20261202111514/https://www.fueleconomy.gov/feg/driveHabits.jsp",
     "sourceQuote": "Idling can use a quarter to a half gallon of fuel per hour, depending on engine size and air conditioner (AC) use. Turn off your engine when your vehicle is parked. It only takes about 10 seconds worth of fuel to restart your vehicle. ... Assuming 10 starts a day aren't exceeded, any shutdown longer than 1 minute will save money.",
     "sourceAccessed": "2026-11-23",
     "relatedSdgs": [
@@ -2707,6 +2708,7 @@
     "sourceEs": "US Department of Energy, FuelEconomy.gov",
     "sourceJa": "US Department of Energy, FuelEconomy.gov",
     "sourceUrl": "https://www.fueleconomy.gov/feg/driveHabits.jsp",
+    "sourceArchiveUrl": "https://web.archive.org/web/20261202111514/https://www.fueleconomy.gov/feg/driveHabits.jsp",
     "sourceQuote": "Aggressive driving (speeding, rapid acceleration and braking) wastes gas. It can lower your gas mileage by roughly 15% to 30% at highway speeds and 10% to 40% in stop-and-go traffic.",
     "sourceAccessed": "2026-12-08",
     "relatedSdgs": [
@@ -3196,6 +3198,7 @@
     "sourceEs": "FuelEconomy.gov (US DOE and EPA)",
     "sourceJa": "FuelEconomy.gov (US DOE and EPA)",
     "sourceUrl": "https://www.fueleconomy.gov/feg/planning.shtml",
+    "sourceArchiveUrl": "https://web.archive.org/web/20261207082802/https://fueleconomy.gov/feg/planning.shtml",
     "relatedSdgs": [
       11,
       13
@@ -3326,6 +3329,7 @@
     "sourceEs": "Chesapeake Bay Program",
     "sourceJa": "Chesapeake Bay Program",
     "sourceUrl": "https://www.chesapeakebay.net/issues/oysters",
+    "sourceArchiveUrl": "https://web.archive.org/web/20261012205147/https://www.chesapeakebay.net/issues/whats-at-risk/oysters",
     "sourceQuote": "Under certain conditions, one oyster can filter more than 50 gallons of water in a single day. ... The severity of this decline is often illustrated in terms of its impact on water quality: in the late nineteenth century, the Bay's oysters could filter a volume of water equal to that of the entire Bay in three or four days; today's population takes nearly a year to filter this same amount.",
     "sourceAccessed": "2026-11-23",
     "relatedSdgs": [
@@ -3358,7 +3362,7 @@
     "sourceEn": "Science (Papp and Oremus, 2025), Plastic bag bans and fees reduce harmful bag litter on shorelines",
     "sourceEs": "Science (Papp and Oremus, 2025), Plastic bag bans and fees reduce harmful bag litter on shorelines",
     "sourceJa": "Science (Papp and Oremus, 2025), Plastic bag bans and fees reduce harmful bag litter on shorelines",
-    "sourceUrl": "https://web.archive.org/web/20260512044141id_/https://www.science.org/doi/10.1126/science.adp9274",
+    "sourceUrl": "https://web.archive.org/web/20260512044141/https://www.science.org/doi/10.1126/science.adp9274",
     "relatedSdgs": [
       12,
       14
@@ -3391,7 +3395,7 @@
     "sourceEn": "International Energy Agency, Global EV Outlook 2026",
     "sourceEs": "International Energy Agency, Global EV Outlook 2026",
     "sourceJa": "International Energy Agency, Global EV Outlook 2026",
-    "sourceUrl": "https://web.archive.org/web/20261127192800id_/https://www.iea.org/reports/global-ev-outlook-2026/executive-summary",
+    "sourceUrl": "https://web.archive.org/web/20261127192800/https://www.iea.org/reports/global-ev-outlook-2026/executive-summary",
     "relatedSdgs": [
       9,
       11,
@@ -3696,7 +3700,7 @@
     "additionalSources": [
       {
         "name": "UN Environment Programme, Annual Report 2025",
-        "url": "https://web.archive.org/web/20260629212051id_/https://www.unep.org/annualreport/2025/stories/minimizing-fashions-environmental-footprint",
+        "url": "https://web.archive.org/web/20260629212051/https://www.unep.org/annualreport/2025/stories/minimizing-fashions-environmental-footprint",
         "quote": "The textile industry produces 2 to 8 per cent of global greenhouse gas emissions, uses 86 million Olympic-sized swimming pools worth of water a year and has a sizeable chemical footprint.",
         "accessed": "2026-12-06"
       }
@@ -4840,6 +4844,7 @@
     "sourceEs": "REN21, Renewables in Cities 2021 Global Status Report",
     "sourceJa": "REN21, Renewables in Cities 2021 Global Status Report",
     "sourceUrl": "https://www.ren21.net/report-renewables-in-cities-2021/",
+    "sourceArchiveUrl": "https://web.archive.org/web/20260611170044/https://www.ren21.net/report-renewables-in-cities-2021/",
     "relatedSdgs": [
       7,
       11
@@ -6666,6 +6671,7 @@
     "sourceEs": "US Department of Energy",
     "sourceJa": "US Department of Energy",
     "sourceUrl": "https://www.fueleconomy.gov/feg/maintain.jsp",
+    "sourceArchiveUrl": "https://web.archive.org/web/20261210223333/https://www.fueleconomy.gov/feg/maintain.jsp",
     "sourceQuote": "Keep Tires Properly Inflated You can improve your gas mileage by 0.6% on average-up to 3% in some cases-by keeping your tires inflated to the proper pressure. ... Under-inflated tires can lower gas mileage by about 0.2% for every 1 psi drop in the average pressure of all tires.",
     "sourceAccessed": "2026-11-23",
     "relatedSdgs": [

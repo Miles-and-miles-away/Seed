@@ -659,6 +659,7 @@
   "ecoFactTitle": "Eco-dato del día",
   "ecoFactDidYouKnow": "¿Sabías que...?",
   "ecoFactSource": "Fuente",
+  "sourcesPageLink": "Ver en la página de fuentes",
   "ecoFactSourceSays": "La fuente dice",
   "labelPrefix": "{label}: ",
   "@labelPrefix": {

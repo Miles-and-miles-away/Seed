@@ -72,7 +72,11 @@ def squash(text):
 
 def load_index(archive):
     with open(archive / 'index.csv', encoding='utf-8') as f:
-        return {r['url']: r for r in csv.DictReader(f) if r['file']}
+        rows = [r for r in csv.DictReader(f) if r['file']]
+    # A raw Wayback copy (id_) also stands for the page that readers open.
+    return {
+        u: r for r in rows for u in (r['url'].replace('id_/', '/', 1), r['url'])
+    }
 
 
 def pdf_raw(path, *flags):

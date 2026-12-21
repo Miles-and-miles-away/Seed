@@ -1366,6 +1366,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ecoFactSource => '出典';
 
   @override
+  String get sourcesPageLink => '出典ページで見る';
+
+  @override
   String get ecoFactSourceSays => '出典の記述';
 
   @override
