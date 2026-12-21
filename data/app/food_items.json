@@ -6,7 +6,7 @@
     "basis": "kg CO2e per kg of food as-purchased (raw/dry weight); serving presets are raw/dry grams; liquids per litre = per kg at density 1.0",
     "citation_note": "CSV-row citations (OWID grapher downloads) and Poore & Nemecek accepted-manuscript figure rows are verbatim data-row transcriptions (manuscript rows with single spaces), not page sentences. CarbonCloud citations are 'product | value | value-as-of date' transcriptions: CarbonCloud live values drift over time and are corroboration-with-access-date only. The LiveLCA butter citation is a products-table row transcription (product, CO2e per kg, number of studies, single spaces), not a page sentence.",
     "statistic_note": "Every item with a positive Poore & Nemecek Data S2 median carries statistic_ratio: the mean with supply-chain losses (the shipped value) divided by the same study's median with supply-chain losses, both from Data S2, sheet \"Results - Retail Weight\". An item on one Data S2 row, or on that row times a mass ratio or a density, carries the row's ratio, because scaling the mean and the median by one factor leaves their ratio unchanged. A recipe or blend item (beef, sugar, sweets, seed oil, margarine, mayonnaise, crisps, popcorn, instant noodles, jam, onigiri, ice cream, baked beans, tinned beans, tinned chickpeas, salsa, milk chocolate) takes its shipped value divided by the same recipe priced on Data S2 medians. A leg with no median (canning, salt, the CarbonCloud half of the tinned pulses) counts the same on both sides. A sum of medians is not the median of a sum, so these are approximations. The calculator totals each meal twice, on the shipped means and on medians (mean / ratio), and names no winner that loses or ties on medians. With one item of ratio r against items without one, the better meal must emit less than 1/r of the other. The widest ratios are dark chocolate 46.65/4.95 = 9.42x, coffee 28.53/8.15 = 3.50x and tomatoes 2.09/0.65 = 3.22x, because a minority of very high-impact producers dominates their average. Some ratios are below 1 (lamb, potatoes, peanuts, crisps): there the median is above the mean. Tree nuts have a negative median (Data S2 Nuts, mean 0.43, median -1.33), which no positive ratio can express, so they carry median_kg_co2e_per_kg = -1.33 instead. When the meal that emits more on means has a median total of zero or below, the calculator refuses the comparison and states no required gap. Their comparison with peanuts is also handled by a tie group. 38 items have no published median (other sources, plant milks, beer). They count as ratio 1, so only the 20% and cross-tier 50% bars guard them. Of the 36 products compared per kg, every pair keeps its ordering under either statistic once the gap reaches 20%, or ties (barley and maize on medians), except the three widest and oatmeal and tofu (21.5% apart on means, reversed on medians). No item ships the oatmeal mean alone: oats averages it with a second source, and the oats item and tofu sit in different source tiers, so a 50% gap is required between them.",
-    "source_tier_note": "source_tier records the system boundary of the shipped value, not who published it. 1: the primary boundary, cradle to retail with land-use change and supply-chain losses, as Poore & Nemecek publish it. This includes values derived from Poore & Nemecek rows by mass, water or recipe, and values from another model that also ends at the store. 2: any other boundary: narrower (farm gate, landing, factory or distillery gate, no packaging or retail), or a different accounting (Agribalyse counts direct land-use change only). A derived item carries the tier of its parent, with one exception: an ingredient-only floor of a processed product (the product's own processing and packaging are not counted) is tier 2, as for sake, crisps and popcorn. Tier-2 rows show a boundary caveat, and a comparison across tiers needs the cross-tier bar."
+    "source_tier_note": "source_tier records the system boundary of the shipped value, not who published it. 1: the primary boundary, cradle to retail with land-use change and supply-chain losses, as Poore & Nemecek publish it. This includes values derived from Poore & Nemecek rows by mass, water or recipe, and values from another model that also ends at the store. 2: any other boundary: narrower (farm gate, landing, factory or distillery gate, no packaging or retail), or a different accounting (Agribalyse counts direct land-use change only). A derived item carries the tier of its parent, with one exception: an ingredient-only floor of a processed product (the product's own processing and packaging are not counted) is tier 2, as for sake, crisps and popcorn. The same holds where the value leaves out an energy-heavy process or a large known ingredient: instant_noodles, coffee_instant, tomato_paste, ketchup and frozen_pizza. Tier-2 rows show a boundary caveat, and a comparison across tiers needs the cross-tier bar."
   },
   "items": [
     {
@@ -3975,7 +3975,7 @@
         "fideos de vaso"
       ],
       "category_anchor": null,
-      "source_tier": 1,
+      "source_tier": 2,
       "statistic": "derived_from_mean_with_losses",
       "weight_basis": "as_purchased",
       "entry_mode": "preset_only",
@@ -4594,7 +4594,7 @@
         "doble concentrado de tomate"
       ],
       "category_anchor": null,
-      "source_tier": 1,
+      "source_tier": 2,
       "statistic": "mean_with_losses",
       "weight_basis": "concentrate",
       "entry_mode": "grams",
@@ -11186,7 +11186,7 @@
         "nescafé"
       ],
       "category_anchor": null,
-      "source_tier": 1,
+      "source_tier": 2,
       "statistic": "mean_with_losses (inherited from the parent row)",
       "weight_basis": "dry",
       "entry_mode": "preset_only",
@@ -14584,7 +14584,7 @@
         "salsa de tomate (sentido kétchup)"
       ],
       "category_anchor": null,
-      "source_tier": 1,
+      "source_tier": 2,
       "statistic": "derived",
       "weight_basis": "concentrate",
       "entry_mode": "preset_only",
@@ -14971,7 +14971,7 @@
         "pizza margarita"
       ],
       "category_anchor": null,
-      "source_tier": 1,
+      "source_tier": 2,
       "statistic": "derived",
       "weight_basis": "as_purchased",
       "entry_mode": "preset_only",

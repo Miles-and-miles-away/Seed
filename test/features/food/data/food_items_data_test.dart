@@ -250,7 +250,16 @@ void main() {
     // Ingredient-only floors of a processed product: the product's own
     // processing and packaging are not counted, so the boundary is
     // narrower than the parents' cradle to retail.
-    const ingredientFloors = {'sake', 'crisps', 'popcorn'};
+    const ingredientFloors = {
+      'sake',
+      'crisps',
+      'popcorn',
+      'instant_noodles',
+      'coffee_instant',
+      'tomato_paste',
+      'ketchup',
+      'frozen_pizza',
+    };
 
     test('a tier is 1 or 2 and a derived item shares its parent', () {
       final tierOf = {

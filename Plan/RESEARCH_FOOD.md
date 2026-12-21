@@ -395,18 +395,27 @@ Conventions:
   moved to tier 2: `sake` (rice only; brewing, koji, added alcohol,
   bottles and distribution excluded), `crisps` (the factory's
   frying energy and the bag excluded) and `popcorn` (popping at a
-  factory and the packaging excluded). Borderline, left at tier 1
-  for the owner: `jam` (jar and boiling not counted, but the fruit
-  is a strawberry-style archetype that reads high for other jams),
+  factory and the packaging excluded). Ten more items count
+  ingredients only but name a smaller gap. Owner call: tier 2 where
+  the value leaves out an energy-heavy process or a large known
+  ingredient, tier 1 where the recipe is nearly complete and the
+  process is simple. The split is a judgment: no figure for the
+  missing process energy exists. Moved to tier 2:
+  `instant_noodles` (factory frying energy and the seasoning sachet
+  not counted), `coffee_instant` (roasted-coffee row already carries
+  roasting; extraction and drying energy not added), `tomato_paste`
+  (evaporator energy for about 4.3 kg of water per kg not added),
+  `ketchup` (tomatoes only; the added sugar would add 0.34 to 0.61)
+  and `frozen_pizza` (cheese only; flour, tomato, oil and freezing
+  not counted). Kept at tier 1: `jam` (fruit and sugar, the full
+  recipe; jar and boiling not counted, and the fruit is a
+  strawberry-style archetype that reads high for other jams),
   `sweets` (boiling, moulding and the wrapper not counted, but
   counting all dry matter as sugar overstates the other side, so it
   is not a floor), `margarine` (a floor, but its notes name the
-  missing non-fat ingredients and packaging, not processing), `instant_noodles` (bread-row proxy that already
-  carries a bakery stage; factory energy not added),
-  `coffee_instant` (roasted-coffee row already carries roasting;
-  drying energy not added), `tomato_paste` (evaporator energy not
-  added), and `ketchup`, `mayonnaise`, `salsa` and `frozen_pizza`
-  (ingredient floors that name no processing or packaging gap).
+  missing non-fat ingredients and packaging, not processing),
+  `mayonnaise` (oil and egg, about 86% of the jar) and `salsa`
+  (tomatoes, onions and peppers on declared percentages).
   Not matching: the water corrections (`flour_wheat`, `pasta`,
   `wrap_wheat`, `tortilla_corn`, `noodles_fresh`), `cured_meat`,
   `peanut_butter` (omissions pull both ways), `ice_cream` (a
@@ -2785,6 +2794,11 @@ an item with a known ratio of 1.25x or more, applies to none of them,
 because none has a known ratio.
 
 Effect on the Higher or Lower food deck (PDR D16), at the default
+After the five borderline items moved to tier 2 (PDR D18): 124 cards
+and 7,626 pairs, 6,582 of them dealable. `tree_nuts` keeps 116.
+Fewest partners: `coffee` 80, `pasta_sauce_tomato` 81, `salsa` and
+`tomatoes` 82. No card is left without a partner.
+
 servings, 129 cards and 8,256 pairs either way. Before D21, on the
 D12/D19 data and gate: 6,872 dealable pairs, 18 of them reverse or
 tie on medians (for example
