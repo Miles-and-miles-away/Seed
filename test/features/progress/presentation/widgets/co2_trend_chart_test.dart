@@ -75,7 +75,7 @@ void main() {
       await tester.pumpWidget(
         createTestWidget(
           scaffold: true,
-          // A steep drop: the fit extrapolates well below zero at the
+          // A steep drop: the fit extrapolates far above the axis at the
           // window start, so it has to be trimmed to the drawn range.
           child: Co2TrendChart(
             data: _fixture(days: 30, points: const [(25, 4000), (29, 100)]),
@@ -84,13 +84,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final bars = tester
-          .widget<LineChart>(find.byType(LineChart))
-          .data
-          .lineBarsData;
+      final chart = tester.widget<LineChart>(find.byType(LineChart)).data;
+      final bars = chart.lineBarsData;
       expect(bars, hasLength(3));
       for (final spot in bars.last.spots) {
-        expect(spot.y, greaterThanOrEqualTo(0));
+        expect(spot.y, inInclusiveRange(chart.minY, chart.maxY));
         expect(spot.x, inInclusiveRange(0, 29));
       }
     });
@@ -111,6 +109,28 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a large peak leaves small days readable on a log axis', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        createTestWidget(
+          scaffold: true,
+          child: Co2TrendChart(
+            data: _fixture(points: const [(0, 400), (3, 330000), (6, 900)]),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      for (final label in ['0.1', '1', '10', '100', '1,000']) {
+        expect(find.text(label), findsOneWidget);
+      }
+      final chart = tester.widget<LineChart>(find.byType(LineChart)).data;
+      final dots = chart.lineBarsData.first.spots;
+      // 400 g and 330 kg sit almost three decades apart, not on one line.
+      expect(dots[1].y - dots[0].y, closeTo(2.92, 0.01));
     });
 
     testWidgets('a rebuild with equal data does not replay the tween', (

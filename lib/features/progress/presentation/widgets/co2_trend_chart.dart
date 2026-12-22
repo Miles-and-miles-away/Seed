@@ -13,7 +13,8 @@ import 'package:seed_app/features/progress/domain/entities/co2_chart_data.dart';
 /// rolling window. Each day with logged activity contributes one dot
 /// at its actual calendar offset (so gaps in activity show as
 /// horizontal gaps, not collapsed adjacent dots). A dashed horizontal
-/// line marks the mean across days with data.
+/// line marks the mean across days with data. The y-axis is
+/// logarithmic, so one very large day does not flatten the others.
 ///
 /// The widget takes [Co2TrendData] directly rather than reading the
 /// provider itself so the dashboard can decide whether to render
@@ -23,6 +24,9 @@ class Co2TrendChart extends StatefulWidget {
   const Co2TrendChart({required this.data, super.key});
 
   static const double height = 220;
+
+  /// The axis floor: smaller days are drawn on it.
+  static const int minPlotGrams = 10;
 
   final Co2TrendData data;
 
@@ -60,14 +64,14 @@ class _Co2TrendChartState extends State<Co2TrendChart> {
     final maxX = math.max<double>(daysInWindow - 1, 1);
 
     final dotSpots = data.points
-        .map((p) => FlSpot(data.dayIndex(p.date).toDouble(), p.grams / 1000.0))
+        .map((p) => FlSpot(data.dayIndex(p.date).toDouble(), _logKg(p.grams)))
         .toList(growable: false);
 
-    final peakKg = dotSpots.fold<double>(0, (a, s) => math.max(a, s.y));
-    // Pad headroom so dots don't sit on the top axis; floor at 0.5 kg
-    // so a single tiny day doesn't render as a flat axis at y=0.
-    final maxY = math.max(peakKg * 1.15, 0.5);
-    final avgKg = data.averageGrams / 1000.0;
+    // Whole decades around the data, and at least one of them.
+    final ys = dotSpots.map((s) => s.y);
+    final minY = ys.reduce(math.min).floorToDouble();
+    final maxY = math.max(ys.reduce(math.max).ceilToDouble(), minY + 1);
+    final avgY = _logKg(data.averageGrams);
 
     final dotsSeries = LineChartBarData(
       spots: dotSpots,
@@ -83,7 +87,7 @@ class _Co2TrendChartState extends State<Co2TrendChart> {
       alpha: opacityModerate,
     );
     final avgSeries = LineChartBarData(
-      spots: [FlSpot(0, avgKg), FlSpot(maxX, avgKg)],
+      spots: [FlSpot(0, avgY), FlSpot(maxX, avgY)],
       color: avgColor,
       barWidth: 1.5,
       dashArray: const [4, 4],
@@ -95,9 +99,10 @@ class _Co2TrendChartState extends State<Co2TrendChart> {
     final trendSpots = fit == null
         ? null
         : _clipToPlot(
-            y0: fit.intercept / 1000.0,
-            y1: (fit.intercept + fit.slope * maxX) / 1000.0,
+            y0: fit.intercept - _log10GramsPerKg,
+            y1: fit.intercept + fit.slope * maxX - _log10GramsPerKg,
             maxX: maxX,
+            minY: minY,
             maxY: maxY,
           );
     final trendSeries = trendSpots == null
@@ -174,11 +179,12 @@ class _Co2TrendChartState extends State<Co2TrendChart> {
                     () => LineChartData(
                       minX: 0,
                       maxX: maxX,
-                      minY: 0,
+                      minY: minY,
                       maxY: maxY,
                       lineBarsData: [dotsSeries, avgSeries, ?trendSeries],
                       gridData: FlGridData(
                         drawVerticalLine: false,
+                        horizontalInterval: 1,
                         getDrawingHorizontalLine: (_) => FlLine(
                           color: theme.dividerColor.withValues(
                             alpha: opacityMedium,
@@ -193,15 +199,15 @@ class _Co2TrendChartState extends State<Co2TrendChart> {
                         leftTitles: AxisTitles(
                           sideTitles: SideTitles(
                             showTitles: true,
-                            reservedSize: 32,
-                            interval: _yAxisInterval(maxY),
+                            reservedSize: 40,
+                            interval: 1,
                             getTitlesWidget: (value, meta) => Text(
                               formatDecimal(
-                                value,
+                                math.pow(10, value),
                                 l10n.localeName,
-                                minDigits: 1,
-                                maxDigits: 1,
+                                maxDigits: math.max(0, -value.round()),
                               ),
+                              softWrap: false,
                               style: theme.textTheme.labelSmall?.copyWith(
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),
@@ -247,7 +253,7 @@ class _Co2TrendChartState extends State<Co2TrendChart> {
                             if (spot.barIndex != 0) return null;
                             final date = data.dayAt(spot.x.round());
                             final kg = formatDecimal(
-                              spot.y,
+                              math.pow(10, spot.y),
                               l10n.localeName,
                               minDigits: 1,
                               maxDigits: 1,
@@ -279,33 +285,28 @@ class _Co2TrendChartState extends State<Co2TrendChart> {
     required double y0,
     required double y1,
     required double maxX,
+    required double minY,
     required double maxY,
   }) {
     final dy = y1 - y0;
     if (dy == 0) {
-      if (y0 < 0 || y0 > maxY) return null;
+      if (y0 < minY || y0 > maxY) return null;
       return [FlSpot(0, y0), FlSpot(maxX, y0)];
     }
 
-    final tAtZero = -y0 / dy;
+    final tAtMin = (minY - y0) / dy;
     final tAtMax = (maxY - y0) / dy;
-    final lo = math.max(math.min(tAtZero, tAtMax), 0);
-    final hi = math.min(math.max(tAtZero, tAtMax), 1);
+    final lo = math.max(math.min(tAtMin, tAtMax), 0);
+    final hi = math.min(math.max(tAtMin, tAtMax), 1);
     if (hi <= lo) return null;
 
     return [FlSpot(lo * maxX, y0 + dy * lo), FlSpot(hi * maxX, y0 + dy * hi)];
   }
 
-  /// Pick a y-axis label interval that yields roughly 3-4 grid lines
-  /// for a given max value. Avoids label crowding without going
-  /// fully bespoke per scale.
-  double _yAxisInterval(double maxY) {
-    if (maxY <= 1) return 0.25;
-    if (maxY <= 5) return 1;
-    if (maxY <= 20) return 5;
-    if (maxY <= 50) return 10;
-    return 25;
-  }
+  static const _log10GramsPerKg = 3;
+
+  double _logKg(num grams) =>
+      math.log(math.max(grams, Co2TrendChart.minPlotGrams) / 1000) / math.ln10;
 }
 
 class _LegendItem extends StatelessWidget {

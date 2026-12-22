@@ -23,15 +23,21 @@ void main() {
 
   group('Co2TrendData.trendFit', () {
     test('fits the slope and intercept of a rising line', () {
-      // Days 1, 3, 5 (x = 0, 2, 4) at 100, 300, 500 g.
+      // Days 1, 3, 5 (x = 0, 2, 4) at 10^2, 10^3, 10^4 g.
       final fit = _trend([
         _point(1, 100),
-        _point(3, 300),
-        _point(5, 500),
+        _point(3, 1000),
+        _point(5, 10000),
       ]).trendFit!;
 
-      expect(fit.slope, closeTo(100, 0.001));
-      expect(fit.intercept, closeTo(100, 0.001));
+      expect(fit.slope, closeTo(0.5, 0.001));
+      expect(fit.intercept, closeTo(2, 0.001));
+    });
+
+    test('a zero-gram day does not break the fit', () {
+      final fit = _trend([_point(1, 0), _point(3, 100)]).trendFit!;
+
+      expect(fit.slope, closeTo(1, 0.001));
     });
 
     test('fits a falling line through scattered days', () {
@@ -57,18 +63,18 @@ void main() {
           Co2TrendPoint(date: DateTime(2027, 3, day), grams: grams);
       final fit = Co2TrendData(
         points: [
-          point(14, 100),
-          point(15, 200),
-          point(28, 1500),
-          point(29, 1600),
+          point(14, 10),
+          point(16, 100),
+          point(28, 100000000),
+          point(30, 1000000000),
         ],
         averageGrams: 0,
         windowStart: DateTime(2027, 3, 8),
         windowEnd: DateTime(2027, 4, 7),
       ).trendFit!;
 
-      expect(fit.slope, closeTo(100, 0.001));
-      expect(fit.intercept, closeTo(-500, 0.001));
+      expect(fit.slope, closeTo(0.5, 0.001));
+      expect(fit.intercept, closeTo(-2, 0.001));
     });
   });
 

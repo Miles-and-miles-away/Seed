@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'package:seed_app/core/utils/date_helpers.dart';
@@ -40,9 +42,10 @@ abstract class Co2TrendData with _$Co2TrendData {
   /// has activity on at least two distinct days in the window.
   bool get isPlottable => points.length >= 2;
 
-  /// Least-squares fit through the plotted days: grams per day
-  /// ([slope]) and grams at [windowStart] ([intercept]). Null when
-  /// the points share a single calendar day, which has no slope.
+  /// Least-squares fit through log10 of each plotted day's grams, so
+  /// it is a straight line on the chart's log axis: decades per day
+  /// ([slope]) and log10 grams at [windowStart] ([intercept]). Null
+  /// when the points share a single calendar day, which has no slope.
   ({double slope, double intercept})? get trendFit {
     if (points.length < 2) return null;
 
@@ -50,14 +53,16 @@ abstract class Co2TrendData with _$Co2TrendData {
         .map((p) => dayIndex(p.date).toDouble())
         .toList(growable: false);
     final meanX = xs.reduce((a, b) => a + b) / xs.length;
-    final meanY =
-        points.fold<int>(0, (sum, p) => sum + p.grams) / points.length;
+    final ys = points
+        .map((p) => log(max(p.grams, 1)) / ln10)
+        .toList(growable: false);
+    final meanY = ys.reduce((a, b) => a + b) / ys.length;
 
     var sxy = 0.0;
     var sxx = 0.0;
     for (var i = 0; i < xs.length; i++) {
       final dx = xs[i] - meanX;
-      sxy += dx * (points[i].grams - meanY);
+      sxy += dx * (ys[i] - meanY);
       sxx += dx * dx;
     }
     if (sxx == 0) return null;
