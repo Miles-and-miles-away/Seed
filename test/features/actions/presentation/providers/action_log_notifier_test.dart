@@ -21,12 +21,17 @@ import 'package:seed_app/features/progress/domain/entities/time_period.dart';
 import 'package:seed_app/features/progress/presentation/providers/co2_chart_data_provider.dart';
 import 'package:seed_app/features/progress/presentation/providers/co2_stats_provider.dart';
 import 'package:seed_app/features/progress/presentation/providers/progress_providers.dart';
+import 'package:seed_app/shared/data/custom_action_repository.dart';
+import 'package:seed_app/shared/models/custom_action_model.dart';
 import 'package:seed_app/shared/providers/analytics_providers.dart';
+import 'package:seed_app/shared/providers/custom_action_providers.dart';
 import 'package:seed_app/shared/services/analytics_service.dart';
 
 import '../../../../helpers/test_helpers.dart';
 
 class _MockRepository extends Mock implements ActionLogRepository {}
+
+class _MockTemplates extends Mock implements CustomActionRepository {}
 
 class _RecordingAnalytics extends Fake implements AnalyticsService {
   final loggedActionIds = <String>[];
@@ -67,6 +72,15 @@ const _cycle = ActionModel(
 );
 
 const _user = AppUserModel(uid: 'u1', email: 'e');
+
+const _template = CustomAction(
+  id: 'tpl-1',
+  name: 'Train over plane',
+  co2Grams: 500,
+  points: 12,
+  category: 'transport',
+  relatedSdgs: ['13'],
+);
 
 ActionLogResult _result({int? milestoneWeek, bool eggStreakReset = false}) =>
     ActionLogResult(
@@ -147,6 +161,24 @@ void main() {
           logId: 'log-1',
         ),
       ).called(1);
+    });
+
+    test('a live custom log writes its template first', () async {
+      whenLog().thenAnswer((_) async => _result());
+      final templates = _MockTemplates();
+      when(
+        () => templates.create('u1', _template),
+      ).thenAnswer((_) async => _template);
+      final c = await container(
+        extra: [customActionRepositoryProvider.overrideWithValue(templates)],
+      );
+
+      await c
+          .read(actionLogProvider.notifier)
+          .logAction(_template.toActionModel(), customAction: _template);
+
+      verify(() => templates.create('u1', _template)).called(1);
+      verify(() => logged(_template.toActionModel())).called(1);
     });
 
     test('refreshes every chart and stats provider after a log', () async {

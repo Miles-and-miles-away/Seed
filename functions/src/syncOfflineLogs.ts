@@ -127,6 +127,22 @@ const isSdgList = (v: unknown): boolean =>
 const onlyKeys = (m: Data, allowed: string[]): boolean =>
   Object.keys(m).every((k) => allowed.includes(k));
 
+/** Deep equality of stored values, with times compared to the millisecond. */
+function sameValue(a: unknown, b: unknown): boolean {
+  if (a instanceof Timestamp) {
+    return b instanceof Timestamp && a.toMillis() === b.toMillis();
+  }
+  if (Array.isArray(a)) {
+    return Array.isArray(b) && a.length === b.length &&
+      a.every((v, i) => sameValue(v, b[i]));
+  }
+  if (isMap(a)) {
+    return isMap(b) && Object.keys(a).length === Object.keys(b).length &&
+      Object.keys(a).every((k) => k in b && sameValue(a[k], b[k]));
+  }
+  return (a ?? null) === (b ?? null);
+}
+
 /** UTC start of a `yyyy-MM-dd` day; null when it is no calendar day. */
 function dayStartMs(day: unknown): number | null {
   if (typeof day !== 'string' || !DAY_PATTERN.test(day)) return null;
@@ -298,9 +314,11 @@ export async function handleSyncOfflineLogs(
     invalid('Bad logs.');
   }
   const data = decodeTimestamps({ ...rawData, logs: [] }) as Data;
-  const { baseCount, user, customActions } = data;
+  const { baseCount, user, customActions, base } = data;
   if (!isInt(baseCount, 0, 10000000)) invalid('Bad baseCount.');
   if (!isMap(user)) invalid('Bad user.');
+  // The user fields the client folded from; older clients send none.
+  if (base !== undefined && !isMap(base)) invalid('Bad base.');
   if (customActions !== undefined && !isList(customActions, MAX_LOGS_PER_CALL)) {
     invalid('Bad customActions.');
   }
@@ -357,7 +375,9 @@ export async function handleSyncOfflineLogs(
     .filter((id) => ID_PATTERN.test(id));
   const days = [...new Set(entries.map((l) => l.day as string))];
 
+  let attempt = 0;
   await db.runTransaction(async (tx) => {
+    attempt++;
     const libraryRefs = actionIds.map((id) =>
       db.collection(ACTION_LIBRARY).doc(id));
     const customRefs = actionIds.map((id) =>
@@ -377,6 +397,8 @@ export async function handleSyncOfflineLogs(
     const summarySnaps = take(summaryRefs.length);
 
     const existing = logSnaps.filter((s) => s.exists).map((s) => s.id);
+    // The SDK reruns the callback when a commit's answer was lost.
+    if (attempt > 1 && existing.length === logRefs.length) return;
     if (existing.length > 0) {
       throw new HttpsError('failed-precondition', 'Logs already exist.', {
         reason: 'existing',
@@ -388,7 +410,9 @@ export async function handleSyncOfflineLogs(
     }
     const old = userSnap.data() ?? {};
     const oldCount = (old.totalActionsCount as number | undefined) ?? 0;
-    if (oldCount !== baseCount) {
+    if (oldCount !== baseCount ||
+        (base !== undefined &&
+          Object.entries(base).some(([k, v]) => !sameValue(old[k], v)))) {
       throw new HttpsError('failed-precondition', 'Stale base.', {
         reason: 'stale-base',
       });

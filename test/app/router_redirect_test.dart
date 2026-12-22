@@ -267,6 +267,7 @@ void main() {
             analyticsServiceProvider.overrideWithValue(_FakeAnalyticsService()),
             crashlyticsProvider.overrideWithValue(_FakeCrashlytics()),
             fcmServiceProvider.overrideWithValue(_FakeFcmService()),
+            ...outboxOverrides(),
           ],
           child: const _RouterApp(),
         ),

@@ -3084,11 +3084,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get routeNotFound => 'このページは見つかりませんでした。';
 
   @override
-  String get actionSavedOffline => 'この端末に保存しました。オンラインに戻ると同期されます。';
+  String get actionSavedOffline => 'この端末に保存しました。自動で同期されます。';
 
   @override
   String offlineSyncRejected(int count) {
-    return 'オフラインで記録したアクション$count件を同期できませんでした。';
+    return 'アクション$count件を同期できませんでした。';
   }
 
   @override
@@ -3114,6 +3114,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String offlineSyncWaiting(int count) {
-    return '$count件のアクションをこの端末に保存しています。オンラインに戻ると同期されます。';
+    return '$count件のアクションをこの端末に保存しています。自動で同期されます。';
   }
 }

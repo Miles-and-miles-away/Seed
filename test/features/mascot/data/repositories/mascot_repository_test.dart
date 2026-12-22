@@ -79,6 +79,15 @@ void main() {
         // Other mascot unchanged
         expect((mascots[1] as Map)['name'], 'Other');
       });
+
+      test('throws when the mascot is missing', () async {
+        await createUserWithMascots('user1', [mascotJson(id: 'm1')]);
+
+        await expectLater(
+          repository.updateMascotName('user1', 'gone', 'Name'),
+          throwsStateError,
+        );
+      });
     });
 
     group('updateLastSeenStage', () {

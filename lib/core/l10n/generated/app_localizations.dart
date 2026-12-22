@@ -4784,13 +4784,13 @@ abstract class AppLocalizations {
   /// No description provided for @actionSavedOffline.
   ///
   /// In en, this message translates to:
-  /// **'Saved on this device. It will sync when you are back online.'**
+  /// **'Saved on this device. It will sync automatically.'**
   String get actionSavedOffline;
 
   /// No description provided for @offlineSyncRejected.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{1 offline action could not be synced.} other{{count} offline actions could not be synced.}}'**
+  /// **'{count, plural, one{1 action could not be synced.} other{{count} actions could not be synced.}}'**
   String offlineSyncRejected(int count);
 
   /// No description provided for @offlineSyncExpiry.
@@ -4826,7 +4826,7 @@ abstract class AppLocalizations {
   /// No description provided for @offlineSyncWaiting.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{1 action saved on this device. It syncs when you are back online.} other{{count} actions saved on this device. They sync when you are back online.}}'**
+  /// **'{count, plural, one{1 action saved on this device. It syncs automatically.} other{{count} actions saved on this device. They sync automatically.}}'**
   String offlineSyncWaiting(int count);
 }
 

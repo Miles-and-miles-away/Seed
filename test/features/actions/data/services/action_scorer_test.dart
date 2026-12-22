@@ -210,6 +210,24 @@ void main() {
     }
   });
 
+  test('a log made before the egg arrived leaves the egg alone', () {
+    final scored = _scorer.score(
+      userId: _uid,
+      user: {
+        AppConstants.fieldEgg: {
+          'receivedAt': Timestamp.fromDate(
+            _noonJst(10).add(const Duration(minutes: 1)),
+          ),
+          'hatchingStreakDays': 0,
+        },
+        AppConstants.fieldLastActionUtcOffsetMinutes: _jst,
+      },
+      summary: null,
+      input: _input(_noonJst(10)),
+    );
+    expect(scored.userUpdates.containsKey(AppConstants.fieldEgg), isFalse);
+  });
+
   test('scoring writes change only rules scoring keys', () {
     final rules = File('firestore.rules').readAsStringSync();
     final start = rules.indexOf('function scoringKeys()');

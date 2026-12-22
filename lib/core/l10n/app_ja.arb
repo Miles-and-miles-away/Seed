@@ -1329,8 +1329,8 @@
   "settingsReplayWalkthroughConfirm": "アプリ案内をもう一度見ますか？見つけるまで、すべてがまた金色に光ります。",
   "settingsReplayWalkthroughAction": "もう一度見る",
   "routeNotFound": "このページは見つかりませんでした。",
-  "actionSavedOffline": "この端末に保存しました。オンラインに戻ると同期されます。",
-  "offlineSyncRejected": "オフラインで記録したアクション{count}件を同期できませんでした。",
+  "actionSavedOffline": "この端末に保存しました。自動で同期されます。",
+  "offlineSyncRejected": "アクション{count}件を同期できませんでした。",
   "@offlineSyncRejected": {
     "placeholders": {
       "count": {"type": "int"}
@@ -1357,7 +1357,7 @@
   },
   "offlineSyncRetry": "同期に失敗しました。タップして再試行してください。",
   "offlineSyncDone": "すべてのアクションを同期しました。",
-  "offlineSyncWaiting": "{count}件のアクションをこの端末に保存しています。オンラインに戻ると同期されます。",
+  "offlineSyncWaiting": "{count}件のアクションをこの端末に保存しています。自動で同期されます。",
   "@offlineSyncWaiting": {
     "placeholders": {
       "count": {"type": "int"}

@@ -47,7 +47,7 @@ final class ActionOutboxProvider
   }
 }
 
-String _$actionOutboxHash() => r'7c5b3c79d92d1014d7568a354de6e883d9ee188f';
+String _$actionOutboxHash() => r'1ce89973030a8dd7ab47da26ae9808ffc14023e1';
 
 /// Actions logged without a connection, kept on this device and sent to
 /// the server in one function call per batch.

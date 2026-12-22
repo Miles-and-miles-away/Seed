@@ -1015,7 +1015,7 @@ final class MascotNotifierProvider
   }
 }
 
-String _$mascotNotifierHash() => r'636193891d29b0a58d52f7bed20bd6e02dbb5697';
+String _$mascotNotifierHash() => r'60658db09c20ad1edd90d0a44fec343d37837961';
 
 abstract class _$MascotNotifier extends $Notifier<AsyncValue<void>> {
   AsyncValue<void> build();

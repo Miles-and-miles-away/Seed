@@ -11,7 +11,8 @@ const _expiryWarningDays = 3;
 const _badgeSize = 10.0;
 
 /// App bar button for the actions saved on this device. It shows while
-/// entries wait or the last sync failed, and a tap retries the sync.
+/// entries logged offline wait or the last sync failed, and a tap
+/// retries the sync.
 /// Refused or expired entries are reported once in a snackbar.
 class SyncIconButton extends ConsumerStatefulWidget {
   const SyncIconButton({super.key});
@@ -70,7 +71,7 @@ class _SyncIconButtonState extends ConsumerState<SyncIconButton> {
     final outbox = ref.watch(actionOutboxProvider);
     ref.watch(dayChangeProvider);
     final pending = outbox.pending;
-    if (pending.isEmpty && !outbox.failed) return const SizedBox.shrink();
+    if (!outbox.showsWaiting) return const SizedBox.shrink();
     final expiry = _expiry(pending, ref.read(clockProvider)());
 
     final tooltip = switch (()) {

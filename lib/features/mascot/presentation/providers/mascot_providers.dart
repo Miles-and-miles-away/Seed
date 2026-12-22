@@ -11,6 +11,7 @@ import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/theme/app_colors.dart';
 import 'package:seed_app/core/utils/app_logger.dart';
 import 'package:seed_app/core/utils/date_helpers.dart';
+import 'package:seed_app/features/actions/presentation/providers/outbox_providers.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/mascot/data/mascot_species_loader.dart';
@@ -262,6 +263,12 @@ class MascotNotifier extends _$MascotNotifier {
   /// Names a newly hatched mascot and makes it active.
   Future<void> nameHatchedMascot(String mascotId, String name) =>
       _run((repo, user) async {
+        // A mascot hatched by a waiting log reaches the server with its sync.
+        await ref.read(actionOutboxProvider.notifier).flush();
+        final pending = ref.read(actionOutboxProvider).pending;
+        if (pending.any((e) => e.logId == mascotId)) {
+          throw TimeoutException('The hatching log has not synced yet');
+        }
         await repo.updateMascotName(user.uid, mascotId, name);
         // A plain update only completes on server ack, so offline it hangs.
         unawaited(

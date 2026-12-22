@@ -1329,8 +1329,8 @@
   "settingsReplayWalkthroughConfirm": "¿Repetir el recorrido? Todo volverá a brillar en dorado hasta que lo encuentres.",
   "settingsReplayWalkthroughAction": "Repetir",
   "routeNotFound": "No se ha encontrado esta página.",
-  "actionSavedOffline": "Guardada en este dispositivo. Se sincronizará cuando vuelvas a tener conexión.",
-  "offlineSyncRejected": "{count, plural, one{No se ha podido sincronizar 1 acción registrada sin conexión.} other{No se han podido sincronizar {count} acciones registradas sin conexión.}}",
+  "actionSavedOffline": "Guardada en este dispositivo. Se sincronizará automáticamente.",
+  "offlineSyncRejected": "{count, plural, one{No se ha podido sincronizar 1 acción.} other{No se han podido sincronizar {count} acciones.}}",
   "@offlineSyncRejected": {
     "placeholders": {
       "count": {"type": "int"}
@@ -1357,7 +1357,7 @@
   },
   "offlineSyncRetry": "No se ha podido sincronizar. Toca para reintentar.",
   "offlineSyncDone": "Se han sincronizado todas las acciones.",
-  "offlineSyncWaiting": "{count, plural, one{1 acción guardada en este dispositivo. Se sincronizará cuando vuelvas a tener conexión.} other{{count} acciones guardadas en este dispositivo. Se sincronizarán cuando vuelvas a tener conexión.}}",
+  "offlineSyncWaiting": "{count, plural, one{1 acción guardada en este dispositivo. Se sincronizará automáticamente.} other{{count} acciones guardadas en este dispositivo. Se sincronizarán automáticamente.}}",
   "@offlineSyncWaiting": {
     "placeholders": {
       "count": {"type": "int"}
