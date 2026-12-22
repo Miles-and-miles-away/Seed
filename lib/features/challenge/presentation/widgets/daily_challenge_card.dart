@@ -16,6 +16,7 @@ import 'package:seed_app/features/challenge/presentation/providers/challenge_pro
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/features/settings/presentation/widgets/daily_reminder_tiles.dart';
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
+import 'package:seed_app/shared/providers/notification_providers.dart';
 import 'package:seed_app/shared/widgets/no_word_break.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
 
@@ -307,7 +308,8 @@ class _CardWithBell extends StatelessWidget {
   );
 }
 
-/// Opens the daily reminder sheet; filled in [color] while it is on.
+/// Opens the daily reminder sheet; filled in [color] while it is on
+/// and the OS does not block it.
 class _ReminderBell extends ConsumerWidget {
   const _ReminderBell({required this.color});
 
@@ -316,7 +318,11 @@ class _ReminderBell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final on = ref.watch(notificationsEnabledProvider);
+    final enabled = ref.watch(notificationsEnabledProvider);
+    final blocked =
+        enabled &&
+        ref.watch(notificationPermissionStatusProvider).value == false;
+    final on = enabled && !blocked;
     return IconButton(
       iconSize: _bellSize,
       // A full tap target with the icon tucked towards the corner.
@@ -331,7 +337,11 @@ class _ReminderBell extends ConsumerWidget {
       style: IconButton.styleFrom(
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
-      tooltip: on ? l10n.reminderEditTooltip : l10n.reminderSetTooltip,
+      tooltip: blocked
+          ? l10n.notifBlockedTitle
+          : on
+          ? l10n.reminderEditTooltip
+          : l10n.reminderSetTooltip,
       icon: Icon(
         on ? Icons.notifications_active : Icons.notifications_none,
         color: on ? color : Theme.of(context).colorScheme.outline,

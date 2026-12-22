@@ -152,6 +152,17 @@ void main() {
         expect(settings.notificationsEnabled, isTrue);
       });
 
+      test('a malformed reminder choice keeps the legacy opt-out', () async {
+        await seedUserWithSettings(testUid, {
+          AppConstants.fieldNotificationsEnabled: false,
+          AppConstants.fieldDailyReminderOn: 'bad',
+        });
+
+        final settings = await repository.watchSettings(testUid).first;
+
+        expect(settings.notificationsEnabled, isFalse);
+      });
+
       test('the sign-up default is not a reminder choice', () async {
         await userDoc(testUid).set({
           AppConstants.fieldNotificationsEnabled: false,

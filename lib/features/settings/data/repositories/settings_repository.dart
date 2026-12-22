@@ -35,9 +35,10 @@ class SettingsRepository {
         ? language
         : null;
     // The old key holds only choices the user made, so an old "off" counts.
-    final reminderOn =
-        settingsData[AppConstants.fieldDailyReminderOn] ??
-        settingsData[AppConstants.fieldNotificationsEnabled] != false;
+    final choice = settingsData[AppConstants.fieldDailyReminderOn];
+    final reminderOn = choice is bool
+        ? choice
+        : settingsData[AppConstants.fieldNotificationsEnabled] != false;
     try {
       return UserSettingsModel.fromJson({
         ...settingsData,
@@ -51,7 +52,7 @@ class SettingsRepository {
       final found = settingsData[AppConstants.fieldWalkthroughFound];
       return fallback.copyWith(
         language: supported,
-        notificationsEnabled: reminderOn != false,
+        notificationsEnabled: reminderOn,
         analyticsEnabled:
             settingsData[AppConstants.fieldAnalyticsEnabled] != false,
         walkthroughFound: found is List

@@ -194,4 +194,16 @@ void main() {
 
     expect(find.text('Notifications are blocked'), findsOneWidget);
   });
+
+  testWidgets('no blocked flag before the OS has asked', (tester) async {
+    await pump(
+      tester,
+      overrides: [
+        notificationPermissionStatusProvider.overrideWith((_) async => null),
+      ],
+    );
+
+    expect(switchOn(tester, 'Daily challenge reminder'), isTrue);
+    expect(find.text('Notifications are blocked'), findsNothing);
+  });
 }
