@@ -1,4 +1,4 @@
-"""Render the in-app legal documents as static HTML for Firebase Hosting.
+"""Render the static site for Firebase Hosting.
 
 Reads lib/features/settings/data/legal_content.dart (the single source
 of truth shown inside the app) and writes public/privacy.html,
@@ -15,7 +15,7 @@ public/home.js and public/mascots.js are edited in place.
 Run from the repo root, in the seed conda env (the font step needs
 fonttools and brotli):
 
-    python3 scripts/legal/build_legal_pages.py
+    python3 scripts/site/build_site.py
 """
 
 from __future__ import annotations

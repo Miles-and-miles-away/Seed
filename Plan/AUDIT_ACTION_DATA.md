@@ -136,7 +136,7 @@ action uses, not only relate to it.
 - A zero-gram action makes no CO2 claim. The page says so. Its
   `sources[]` stays empty unless the long description makes an
   empirical claim, and then that claim needs a quoted source.
-- Rebuild the page with `python3 scripts/legal/build_legal_pages.py`.
+- Rebuild the page with `python3 scripts/site/build_site.py`.
 
 ---
 

@@ -201,7 +201,7 @@ No code and no data change before these decisions.
 
 A fix follows the bar of the matching `AUDIT_` document. After a
 data change: run the quote checker, rebuild `public/sources.html`
-with `scripts/legal/build_legal_pages.py`, run the tests of each
+with `scripts/site/build_site.py`, run the tests of each
 consumer, and compare the three languages again. When a review is
 closed, its repeatable lessons move to the matching `AUDIT_`
 document and this document keeps one line.
