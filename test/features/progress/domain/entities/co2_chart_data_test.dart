@@ -34,10 +34,19 @@ void main() {
       expect(fit.intercept, closeTo(2, 0.001));
     });
 
-    test('a zero-gram day does not break the fit', () {
-      final fit = _trend([_point(1, 0), _point(3, 100)]).trendFit!;
+    test('a zero-gram day does not change the fit', () {
+      final fit = _trend([
+        _point(1, 100),
+        _point(3, 1000),
+        _point(5, 0),
+      ]).trendFit!;
 
-      expect(fit.slope, closeTo(1, 0.001));
+      expect(fit.slope, closeTo(0.5, 0.001));
+      expect(fit.intercept, closeTo(2, 0.001));
+    });
+
+    test('is null when fewer than two days saved CO2', () {
+      expect(_trend([_point(1, 0), _point(3, 100)]).trendFit, isNull);
     });
 
     test('fits a falling line through scattered days', () {

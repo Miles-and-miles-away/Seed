@@ -44,18 +44,18 @@ abstract class Co2TrendData with _$Co2TrendData {
 
   /// Least-squares fit through log10 of each plotted day's grams, so
   /// it is a straight line on the chart's log axis: decades per day
-  /// ([slope]) and log10 grams at [windowStart] ([intercept]). Null
-  /// when the points share a single calendar day, which has no slope.
+  /// ([slope]) and log10 grams at [windowStart] ([intercept]). Days
+  /// with 0 g have no logarithm and are left out. Null when fewer
+  /// than two distinct days remain, which has no slope.
   ({double slope, double intercept})? get trendFit {
-    if (points.length < 2) return null;
+    final fitted = points.where((p) => p.grams > 0).toList(growable: false);
+    if (fitted.length < 2) return null;
 
-    final xs = points
+    final xs = fitted
         .map((p) => dayIndex(p.date).toDouble())
         .toList(growable: false);
     final meanX = xs.reduce((a, b) => a + b) / xs.length;
-    final ys = points
-        .map((p) => log(max(p.grams, 1)) / ln10)
-        .toList(growable: false);
+    final ys = fitted.map((p) => log(p.grams) / ln10).toList(growable: false);
     final meanY = ys.reduce((a, b) => a + b) / ys.length;
 
     var sxy = 0.0;

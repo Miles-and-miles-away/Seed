@@ -36,11 +36,11 @@ class Co2TrendChart extends StatefulWidget {
 
 class _Co2TrendChartState extends State<Co2TrendChart> {
   // Fresh closures never compare equal, so fl_chart would replay its tween.
-  (Co2TrendData, ThemeData, String)? _chartInputs;
+  (Co2TrendData, ThemeData, String, double)? _chartInputs;
   late LineChartData _chartData;
 
   LineChartData _cachedChart(
-    (Co2TrendData, ThemeData, String) inputs,
+    (Co2TrendData, ThemeData, String, double) inputs,
     LineChartData Function() build,
   ) {
     if (inputs != _chartInputs) {
@@ -72,6 +72,22 @@ class _Co2TrendChartState extends State<Co2TrendChart> {
     final minY = ys.reduce(math.min).floorToDouble();
     final maxY = math.max(ys.reduce(math.max).ceilToDouble(), minY + 1);
     final avgY = _logKg(data.averageGrams);
+    final yInterval = maxY - minY == 1 ? 0.1 : 1.0;
+
+    String yLabel(double kg) => formatDecimal(
+      kg,
+      l10n.localeName,
+      maxDigits: math.max(0, -minY.toInt()),
+    );
+    final yLabelStyle = theme.textTheme.labelSmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    // The top and bottom labels are the longest ones.
+    final yLabelWidth =
+        spacingSm +
+        [minY, maxY]
+            .map((y) => _textWidth(context, yLabel(_tickKg(y)!), yLabelStyle))
+            .reduce(math.max);
 
     final dotsSeries = LineChartBarData(
       spots: dotSpots,
@@ -175,7 +191,7 @@ class _Co2TrendChartState extends State<Co2TrendChart> {
                 height: Co2TrendChart.height,
                 child: LineChart(
                   _cachedChart(
-                    (data, theme, locale),
+                    (data, theme, locale, yLabelWidth),
                     () => LineChartData(
                       minX: 0,
                       maxX: maxX,
@@ -184,7 +200,8 @@ class _Co2TrendChartState extends State<Co2TrendChart> {
                       lineBarsData: [dotsSeries, avgSeries, ?trendSeries],
                       gridData: FlGridData(
                         drawVerticalLine: false,
-                        horizontalInterval: 1,
+                        horizontalInterval: yInterval,
+                        checkToShowHorizontalLine: (y) => _tickKg(y) != null,
                         getDrawingHorizontalLine: (_) => FlLine(
                           color: theme.dividerColor.withValues(
                             alpha: opacityMedium,
@@ -199,19 +216,17 @@ class _Co2TrendChartState extends State<Co2TrendChart> {
                         leftTitles: AxisTitles(
                           sideTitles: SideTitles(
                             showTitles: true,
-                            reservedSize: 40,
-                            interval: 1,
-                            getTitlesWidget: (value, meta) => Text(
-                              formatDecimal(
-                                math.pow(10, value),
-                                l10n.localeName,
-                                maxDigits: math.max(0, -value.round()),
-                              ),
-                              softWrap: false,
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
+                            reservedSize: yLabelWidth,
+                            interval: yInterval,
+                            getTitlesWidget: (value, meta) {
+                              final kg = _tickKg(value);
+                              if (kg == null) return const SizedBox.shrink();
+                              return Text(
+                                yLabel(kg),
+                                softWrap: false,
+                                style: yLabelStyle,
+                              );
+                            },
                           ),
                         ),
                         bottomTitles: AxisTitles(
@@ -304,6 +319,29 @@ class _Co2TrendChartState extends State<Co2TrendChart> {
   }
 
   static const _log10GramsPerKg = 3;
+
+  /// The kg value of a 1, 2 or 5 tick at log10 height [y], or null for
+  /// a height between ticks. log10 of 2 and 5 are 0.3 and 0.7.
+  double? _tickKg(double y) {
+    final tenths = (y * 10).round();
+    final mantissa = const {0: 1, 3: 2, 7: 5}[tenths % 10];
+    if (mantissa == null) return null;
+    return mantissa * math.pow(10, (tenths / 10).floor()).toDouble();
+  }
+
+  double _textWidth(BuildContext context, String text, TextStyle? style) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: DefaultTextStyle.of(context).style.merge(style),
+      ),
+      textScaler: MediaQuery.textScalerOf(context),
+      textDirection: Directionality.of(context),
+    )..layout();
+    final width = painter.width.ceilToDouble();
+    painter.dispose();
+    return width;
+  }
 
   double _logKg(num grams) =>
       math.log(math.max(grams, Co2TrendChart.minPlotGrams) / 1000) / math.ln10;
