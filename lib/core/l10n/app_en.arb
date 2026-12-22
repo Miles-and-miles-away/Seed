@@ -735,6 +735,14 @@
   "ecoFactSource": "Source",
   "sourcesPageLink": "See on the sources page",
   "ecoFactSourceSays": "The source says",
+  "quoted": "“{text}”",
+  "@quoted": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
   "labelPrefix": "{label}: ",
   "@labelPrefix": {
     "placeholders": {

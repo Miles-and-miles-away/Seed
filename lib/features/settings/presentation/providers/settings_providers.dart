@@ -234,21 +234,21 @@ class SettingsNotifier extends _$SettingsNotifier {
     return true;
   }
 
-  /// Asks the OS for permission while the daily reminder is on, and
-  /// turns the reminder off when the OS refuses.
+  /// Asks the OS for permission while the daily reminder is on, once
+  /// per device. The setting is account-wide, so a refusal keeps it.
   Future<void> confirmDailyReminder() async {
     if (!ref.read(notificationsEnabledProvider)) return;
     try {
-      if (await _permitted() || !ref.mounted) return;
+      final status = await ref.read(fcmServiceProvider).permissionStatus();
+      if (!ref.mounted || status != AuthorizationStatus.notDetermined) return;
+      await _permitted();
     } on Object catch (e, stack) {
       appLogger.error(
         'Reminder permission failed',
         error: e,
         stackTrace: stack,
       );
-      return;
     }
-    await toggleNotifications(enabled: false);
   }
 
   /// Toggles action reminders, like [toggleNotifications].

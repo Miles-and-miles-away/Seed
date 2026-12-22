@@ -34,18 +34,24 @@ class SettingsRepository {
     final supported = language is String && isSupportedLanguage(language)
         ? language
         : null;
+    // The old key holds only choices the user made, so an old "off" counts.
+    final reminderOn =
+        settingsData[AppConstants.fieldDailyReminderOn] ??
+        settingsData[AppConstants.fieldNotificationsEnabled] != false;
     try {
       return UserSettingsModel.fromJson({
         ...settingsData,
+        AppConstants.fieldDailyReminderOn: reminderOn,
         AppConstants.fieldActionReminders: _parsableReminders(
           settingsData[AppConstants.fieldActionReminders],
         ),
       }).copyWith(language: supported);
     } on Object {
-      // Keep the language, found list, and analytics opt-out.
+      // Keep the language, found list, and both opt-outs.
       final found = settingsData[AppConstants.fieldWalkthroughFound];
       return fallback.copyWith(
         language: supported,
+        notificationsEnabled: reminderOn != false,
         analyticsEnabled:
             settingsData[AppConstants.fieldAnalyticsEnabled] != false,
         walkthroughFound: found is List

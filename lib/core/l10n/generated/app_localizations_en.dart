@@ -1423,6 +1423,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ecoFactSourceSays => 'The source says';
 
   @override
+  String quoted(String text) {
+    return '“$text”';
+  }
+
+  @override
   String labelPrefix(String label) {
     return '$label: ';
   }

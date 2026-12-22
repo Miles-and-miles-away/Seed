@@ -507,6 +507,18 @@ void main() {
       expect(result.block, VerdictBlock.none);
     });
 
+    test('a 0 g tie mate does not change the verdict', () {
+      // The 0 g nuts would flatten the peanuts to 0.43 and flip the winner.
+      final result = check(
+        const [
+          MealIngredient(itemId: 'olive_oil', grams: 15),
+          MealIngredient(itemId: 'tree_nuts', grams: 0),
+        ],
+        const [MealIngredient(itemId: 'peanuts', grams: 100)],
+      );
+      expect(result.block, VerdictBlock.none);
+    });
+
     test('tie mates on one shared value do not block anything', () {
       // carrots and beetroot are the same number, so flattening is a
       // no-op and the beef-vs-tofu answer stands.

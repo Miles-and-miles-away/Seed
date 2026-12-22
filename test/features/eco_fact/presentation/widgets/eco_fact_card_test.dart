@@ -26,6 +26,14 @@ const _minimalFact = EcoFact(
   sourceEn: 'Minimal source',
 );
 
+const _quotedFact = EcoFact(
+  dayOfYear: 3,
+  category: 'positiveNews',
+  factEn: 'Quoted fact',
+  sourceEn: 'Quoted source',
+  sourceQuote: 'Quote',
+);
+
 void main() {
   late SdgGoalsData sdgData;
 
@@ -52,6 +60,32 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.textContaining('Test source'), findsOneWidget);
+    });
+
+    testWidgets('the source quote is a button in local quote marks', (
+      tester,
+    ) async {
+      for (final (locale, text) in [
+        ('en', 'The source says: “Quote”'),
+        ('ja', '出典の記述：「Quote」'),
+        ('es', 'La fuente dice: «Quote»'),
+      ]) {
+        await tester.pumpWidget(
+          createTestWidget(
+            locale: Locale(locale),
+            overrides: [
+              sdgGoalsDataProvider.overrideWith((ref) async => sdgData),
+            ],
+            child: const EcoFactCard(fact: _quotedFact),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          tester.getSemantics(find.text(text)),
+          isSemantics(isButton: true, hasTapAction: true),
+        );
+      }
     });
 
     testWidgets('shows category chip', (tester) async {

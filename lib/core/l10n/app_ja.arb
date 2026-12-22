@@ -661,6 +661,7 @@
   "ecoFactSource": "出典",
   "sourcesPageLink": "出典ページで見る",
   "ecoFactSourceSays": "出典の記述",
+  "quoted": "「{text}」",
   "labelPrefix": "{label}：",
   "@labelPrefix": {
     "placeholders": {

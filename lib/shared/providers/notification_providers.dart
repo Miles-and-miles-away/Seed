@@ -129,7 +129,9 @@ Future<void> reminderScheduler(Ref ref) async {
   }
   final now = ref.read(clockProvider)();
   final l10n = lookupAppLocalizations(ref.watch(appLocaleProvider));
-  final challengeOn = ref.watch(notificationsEnabledProvider);
+  final challengeOn =
+      ref.watch(userIdProvider) != null &&
+      ref.watch(notificationsEnabledProvider);
   // Until the user loads, today's challenge reads as not done.
   if (challengeOn &&
       ref.watch(currentUserProvider.select((user) => user.isLoading))) {
@@ -216,13 +218,19 @@ Future<void> reminderScheduler(Ref ref) async {
   }
 }
 
-/// Whether the OS lets this app post notifications, rechecked on
-/// resume since the user changes it in the OS settings.
+/// Whether the OS lets this app post notifications, or null until it
+/// has asked the user. Rechecked on resume since the user changes it in
+/// the OS settings.
 @riverpod
-Future<bool> notificationPermissionStatus(Ref ref) {
+Future<bool?> notificationPermissionStatus(Ref ref) async {
   final listener = AppLifecycleListener(onResume: ref.invalidateSelf);
   ref.onDispose(listener.dispose);
-  return ref.read(notificationServiceProvider).checkPermissions();
+  final fcm = ref.read(fcmServiceProvider);
+  if (await ref.read(notificationServiceProvider).checkPermissions()) {
+    return true;
+  }
+  final status = await fcm.permissionStatus();
+  return status == AuthorizationStatus.notDetermined ? null : false;
 }
 
 /// Provider for FCM authorization status.

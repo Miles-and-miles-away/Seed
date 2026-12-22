@@ -1372,6 +1372,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ecoFactSourceSays => '出典の記述';
 
   @override
+  String quoted(String text) {
+    return '「$text」';
+  }
+
+  @override
   String labelPrefix(String label) {
     return '$label：';
   }

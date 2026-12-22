@@ -1464,6 +1464,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ecoFactSourceSays => 'La fuente dice';
 
   @override
+  String quoted(String text) {
+    return '«$text»';
+  }
+
+  @override
   String labelPrefix(String label) {
     return '$label: ';
   }

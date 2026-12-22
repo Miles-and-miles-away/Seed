@@ -2326,6 +2326,12 @@ abstract class AppLocalizations {
   /// **'The source says'**
   String get ecoFactSourceSays;
 
+  /// No description provided for @quoted.
+  ///
+  /// In en, this message translates to:
+  /// **'“{text}”'**
+  String quoted(String text);
+
   /// No description provided for @labelPrefix.
   ///
   /// In en, this message translates to:

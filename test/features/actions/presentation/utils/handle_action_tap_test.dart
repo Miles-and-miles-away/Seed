@@ -166,6 +166,9 @@ void main() {
     discovery = _FakeDiscovery();
     fcm = _MockFcmService();
     when(
+      fcm.permissionStatus,
+    ).thenAnswer((_) async => AuthorizationStatus.notDetermined);
+    when(
       fcm.requestPermissions,
     ).thenAnswer((_) async => AuthorizationStatus.authorized);
   });

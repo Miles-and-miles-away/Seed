@@ -661,6 +661,7 @@
   "ecoFactSource": "Fuente",
   "sourcesPageLink": "Ver en la página de fuentes",
   "ecoFactSourceSays": "La fuente dice",
+  "quoted": "«{text}»",
   "labelPrefix": "{label}: ",
   "@labelPrefix": {
     "placeholders": {

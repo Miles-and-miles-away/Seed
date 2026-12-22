@@ -161,23 +161,26 @@ final class ReminderSchedulerProvider
   }
 }
 
-String _$reminderSchedulerHash() => r'23c7c69024f2dfa9ca490d282ac622a360e0b335';
+String _$reminderSchedulerHash() => r'9efe6031a9476c761a2c076680f10e308c5afd88';
 
-/// Whether the OS lets this app post notifications, rechecked on
-/// resume since the user changes it in the OS settings.
+/// Whether the OS lets this app post notifications, or null until it
+/// has asked the user. Rechecked on resume since the user changes it in
+/// the OS settings.
 
 @ProviderFor(notificationPermissionStatus)
 final notificationPermissionStatusProvider =
     NotificationPermissionStatusProvider._();
 
-/// Whether the OS lets this app post notifications, rechecked on
-/// resume since the user changes it in the OS settings.
+/// Whether the OS lets this app post notifications, or null until it
+/// has asked the user. Rechecked on resume since the user changes it in
+/// the OS settings.
 
 final class NotificationPermissionStatusProvider
-    extends $FunctionalProvider<AsyncValue<bool>, bool, FutureOr<bool>>
-    with $FutureModifier<bool>, $FutureProvider<bool> {
-  /// Whether the OS lets this app post notifications, rechecked on
-  /// resume since the user changes it in the OS settings.
+    extends $FunctionalProvider<AsyncValue<bool?>, bool?, FutureOr<bool?>>
+    with $FutureModifier<bool?>, $FutureProvider<bool?> {
+  /// Whether the OS lets this app post notifications, or null until it
+  /// has asked the user. Rechecked on resume since the user changes it in
+  /// the OS settings.
   NotificationPermissionStatusProvider._()
     : super(
         from: null,
@@ -194,17 +197,17 @@ final class NotificationPermissionStatusProvider
 
   @$internal
   @override
-  $FutureProviderElement<bool> $createElement($ProviderPointer pointer) =>
+  $FutureProviderElement<bool?> $createElement($ProviderPointer pointer) =>
       $FutureProviderElement(pointer);
 
   @override
-  FutureOr<bool> create(Ref ref) {
+  FutureOr<bool?> create(Ref ref) {
     return notificationPermissionStatus(ref);
   }
 }
 
 String _$notificationPermissionStatusHash() =>
-    r'5767746028b3be5b2525cf3801efe6ae69c94371';
+    r'97297fb9be9f8883deab6daddf197302593fb8b9';
 
 /// Provider for FCM authorization status.
 

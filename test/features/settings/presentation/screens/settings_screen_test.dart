@@ -88,6 +88,17 @@ void main() {
       expect(find.text('Daily challenge and action reminders'), findsNothing);
     });
 
+    testWidgets('no blocked flag before the OS has asked', (tester) async {
+      await pumpScreen(
+        tester,
+        overrides: [
+          notificationPermissionStatusProvider.overrideWith((_) async => null),
+        ],
+      );
+
+      expect(find.text('Notifications are blocked'), findsNothing);
+    });
+
     testWidgets('renders preferences section', (tester) async {
       await pumpScreen(tester);
 

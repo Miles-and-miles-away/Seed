@@ -246,7 +246,9 @@ class FoodCalculator {
     for (var i = 0; i < options.length; i++) {
       for (final ingredient in options[i]) {
         final group = _require(itemsById, ingredient.itemId).tieGroup;
-        if (group != null) (sides[group] ??= <int>{}).add(i);
+        if (group != null && ingredient.grams > 0) {
+          (sides[group] ??= <int>{}).add(i);
+        }
       }
     }
     final floors = <String, double>{};
@@ -254,7 +256,7 @@ class FoodCalculator {
       for (final ingredient in option) {
         final item = _require(itemsById, ingredient.itemId);
         final group = item.tieGroup;
-        if (group == null) continue;
+        if (group == null || ingredient.grams <= 0) continue;
         if ((sides[group]?.length ?? 0) < 2) continue;
         final current = floors[group];
         if (current == null || item.kgCo2ePerKg < current) {
