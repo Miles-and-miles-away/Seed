@@ -49,6 +49,8 @@ CALCULATORS = {
     'transport': ('transport_modes.json', 'modes', 'transportCalculatorTitle'),
     'energy': ('energy_behaviors.json', 'behaviors', 'energyCalculatorTitle'),
 }
+SDG_GOALS = ROOT / 'data' / 'app' / 'sdg_goals.json'
+SDG_FIGURES = ROOT / 'data' / 'reference' / 'sdg_goal_description_sources.json'
 FONT_DIR = ROOT / 'assets' / 'fonts'
 FONT_WEIGHTS = {'Medium': 500, 'Bold': 700}
 FONT_BASE_RANGE = 'U+0020-007E,U+00A0-00FF'
@@ -646,6 +648,47 @@ def equivalency_section() -> str:
     )
 
 
+def sdg_entry(goal: dict, figures: list[dict]) -> str:
+    number = goal['number']
+    for figure in figures:
+        assert figure['figureEn'] in goal['description'], figure['figureEn']
+    title = {
+        lang: arb(lang)['sdgGoalNumberTitle']
+        .replace('{number}', str(number))
+        .replace('{title}', goal['title' + SDG_SUFFIX[lang]])
+        for lang in LANGS
+    }
+    text = {lang: goal['description' + SDG_SUFFIX[lang]] for lang in LANGS}
+    evidence = ''.join(
+        citation(f['source'], f['url'], f['quote'], f['accessed'],
+                 f.get('archiveUrl'))
+        for f in figures
+    )
+    return (
+        f'<div class="fact" id="sdg-{number}"><h3>{tr(title)}</h3>'
+        f'<p>{tr(text)}</p>{evidence}</div>'
+    )
+
+
+def sdg_section() -> str:
+    figures = json.loads(SDG_FIGURES.read_text(encoding='utf-8'))['figures']
+    goals = json.loads(SDG_GOALS.read_text(encoding='utf-8'))
+    entries = ''.join(
+        sdg_entry(g, [f for f in figures if f['goal'] == g['number']])
+        for g in goals if g.get('keyFigureEn')
+    )
+    return (
+        f'<div class="facts"><h2 id="sdgs">{tr(SOURCES_SDG_TITLE)}</h2>'
+        f'{entries}</div>'
+    )
+
+
+SDG_SUFFIX = {'en': '', 'ja': 'Ja', 'es': 'Es'}
+SOURCES_SDG_TITLE = {
+    'en': 'Sustainable Development Goals',
+    'ja': '持続可能な開発目標',
+    'es': 'Objetivos de Desarrollo Sostenible',
+}
 SOURCES_CALC_TITLE = {
     'en': 'Calculator sources',
     'ja': '計算ツールの出典',
@@ -728,12 +771,27 @@ def jump_links(links: dict[str, dict[str, str]]) -> str:
     ) + '</p>'
 
 
+def methodology_entry(kind: str, grid: int | None) -> str:
+    blocks = ''
+    for lang in LANGS:
+        body = arb(lang)[f'{kind}MethodologyBody'].replace('{grid}', str(grid))
+        body = bold(body_html(re.sub(r'(?m)^### (.+)$', r'**\1**', body)))
+        hidden = '' if lang == 'en' else ' hidden'
+        blocks += f'<div lang="{lang}"{hidden}>{body}</div>'
+    return (
+        f'<div class="fact" id="{kind}-methodology">'
+        f'<h3>{tr(arb_text(f"{kind}MethodologyTitle"))}</h3>{blocks}</div>'
+    )
+
+
 def calculator_sources_page(email: str) -> str:
     sections = ''
     for kind, (file, key, title) in CALCULATORS.items():
         items = json.loads(FACTS.with_name(file).read_text(encoding='utf-8'))
+        grid = items['metadata'].get('grid_factor_g_per_kwh')
         sections += (
             f'<div class="facts"><h2 id="{kind}">{tr(arb_text(title))}</h2>'
+            + methodology_entry(kind, grid)
             + ''.join(calculator_entry(kind, i) for i in items[key]) + '</div>'
         )
     jump = jump_links({
@@ -768,6 +826,7 @@ def sources_page(email: str) -> str:
         '#eco-facts': SOURCES_FACTS,
         '#eco-dex': arb_text('ecoDexTitle'),
         '#equivalencies': SOURCES_EQUIV_TITLE,
+        '#sdgs': SOURCES_SDG_TITLE,
         '/calculator-sources': SOURCES_CALC_TITLE,
     })
     return page(
@@ -776,7 +835,7 @@ def sources_page(email: str) -> str:
         f'<input type="search"></label><div class="facts">{jump}'
         f'<h2 id="actions">{tr(SOURCES_ACTIONS)}</h2>{actions_section()}'
         f'<h2 id="eco-facts">{tr(SOURCES_FACTS)}</h2>{entries}</div>'
-        + dex_section() + equivalency_section(),
+        + dex_section() + equivalency_section() + sdg_section(),
     )
 
 

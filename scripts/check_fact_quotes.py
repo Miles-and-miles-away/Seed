@@ -42,6 +42,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FACTS = ROOT / 'data/app/eco_facts.json'
 ACTIONS = ROOT / 'data/seed/co2_actions_database.json'
 DEX = FACTS.with_name('eco_dex_entries.json')
+SDG_FIGURES = FACTS.parents[1] / 'reference/sdg_goal_description_sources.json'
 CALC_FILES = {'transport_modes': 'modes', 'energy_behaviors': 'behaviors',
               'food_items': 'items'}
 TABLE_SEPARATORS = '|^,'
@@ -321,6 +322,29 @@ def check_calc(name, index, archive):
     return failures == 0 and missing_copy == 0
 
 
+def check_sdg(index, archive):
+    figures = json.loads(SDG_FIGURES.read_text(encoding='utf-8'))['figures']
+    failures = 0
+    for figure in figures:
+        label = f'goal {figure["goal"]} {figure["figureEn"]!r}'
+        urls = [figure.get(k) for k in ('quoteUrl', 'archiveUrl', 'url')]
+        row = next((index[u] for u in urls if u in index), None)
+        if not row or not figure.get('accessed'):
+            failures += 1
+            print(f'{label}: no local copy or no accessed date')
+            continue
+        path = archive / row['file']
+        text = squash(source_text(path))
+        rows = [{squash(v) for v in r} for r in table_rows(path)]
+        for excerpt in figure['quote'].split(EXCERPT_JOIN):
+            if squash(excerpt) not in text and not row_match(excerpt, rows):
+                failures += 1
+                print(f'{label}: not in {row["url"]}: {excerpt[:80]!r}')
+    print(f'{len(figures)} SDG figures, {failures} excerpts not found, '
+          'without a local copy or undated')
+    return failures == 0
+
+
 def memo(facts, index, archive):
     """Write the internal record of where each excerpt is on disk."""
     rows = []
@@ -413,6 +437,7 @@ def main():
         ok = check(facts, index, args.archive)
         ok = check_actions(actions, index, args.archive) and ok
         ok = check_dex(entries, index, args.archive) and ok
+        ok = check_sdg(index, args.archive) and ok
         sys.exit(0 if ok else 1)
 
 
