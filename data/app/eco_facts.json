@@ -15,7 +15,7 @@
     "sourceEs": "Scarborough et al., Nature Food 2023",
     "sourceJa": "Scarborough et al., Nature Food 2023",
     "sourceUrl": "https://www.nature.com/articles/s43016-023-00795-w",
-    "sourceQuote": "Dietary impacts of vegans were 25.1% (95% uncertainty interval, 15.1-37.0%) of high meat-eaters (≥100 g total meat consumed per day) for greenhouse gas emissions, 25.1% (7.1-44.5%) for land use, 46.4% (21.0-81.0%) for water use, 27.0% (19.4-40.4%) for eutrophication and 34.3% (12.0-65.3%) for biodiversity. ... Here we link dietary data from a sample of 55,504 vegans, vegetarians, fish-eaters and meat-eaters ... Vegans, vegetarians, fish-eaters and meat-eaters in the UK show discrepant environmental impacts ... Point estimates for vegan diets were associated with less than half of the impact of high-meat-eater",
+    "sourceQuote": "Dietary impacts of vegans were 25.1% (95% uncertainty interval, 15.1-37.0%) of high meat-eaters (≥100 g total meat consumed per day) for greenhouse gas emissions, 25.1% (7.1-44.5%) for land use, 46.4% (21.0-81.0%) for water use, 27.0% (19.4-40.4%) for eutrophication and 34.3% (12.0-65.3%) for biodiversity. ... Here we link dietary data from a sample of 55,504 vegans, vegetarians, fish-eaters and meat-eaters ... Vegans, vegetarians, fish-eaters and meat-eaters in the UK show discrepant environmental impacts",
     "sourceAccessed": "2026-11-23",
     "relatedSdgs": [
       2,
@@ -411,7 +411,7 @@
     "sourceEs": "European Environmental Bureau, Coolproducts don't cost the earth (2019)",
     "sourceJa": "European Environmental Bureau, Coolproducts don't cost the earth (2019)",
     "sourceUrl": "https://eeb.org/wp-content/uploads/2019/09/Coolproducts-report.pdf",
-    "sourceQuote": "Extending the lifetime of all washing machines ... notebooks, vacuum cleaners and smartphones in ... the EU by just one year would save around 4 MtCO2 ... annually by 2030, the equivalent of taking over 2 million",
+    "sourceQuote": "Extending the lifetime of all washing machines, notebooks, vacuum cleaners and smartphones in the EU by just one year would save around 4 MtCO2 annually by 2030, the equivalent of taking over 2 million cars off the roads for a year.",
     "sourceAccessed": "2026-11-23",
     "relatedSdgs": [
       12
@@ -816,12 +816,12 @@
   {
     "dayOfYear": 26,
     "category": "positiveNews",
-    "teaserEn": "How cheap had solar modules become by 2020 compared with 1976?",
-    "teaserJa": "太陽光モジュールは1976年から2020年でどれだけ安くなったでしょうか？",
-    "teaserEs": "¿Cuánto se abarataron los módulos solares entre 1976 y 2020?",
-    "headlineEn": "By 2020, the price of solar modules had fallen by 99.6% since 1976.",
-    "headlineJa": "2020年までに、太陽光モジュールの価格は1976年から99.6%下落していました。",
-    "headlineEs": "En 2020, el precio de los módulos solares había caído un 99,6% desde 1976.",
+    "teaserEn": "How far has the price of solar modules fallen since 1976?",
+    "teaserJa": "太陽光モジュールの価格は、1976年からどれだけ下がったでしょうか？",
+    "teaserEs": "¿Cuánto ha caído el precio de los módulos solares desde 1976?",
+    "headlineEn": "The price of solar modules has fallen by 99.6% since 1976.",
+    "headlineJa": "太陽光モジュールの価格は1976年以降、99.6%下落しました。",
+    "headlineEs": "El precio de los módulos solares ha caído un 99,6% desde 1976.",
     "factEn": "In 1976, a module cost US$106 per watt, adjusted for inflation. Solar had become the world's cheapest source of electricity, Our World in Data's Max Roser wrote in 2020.",
     "factEs": "En 1976, un módulo costaba 106 dólares estadounidenses por vatio, ajustados a la inflación. La energía solar se había convertido en la fuente de electricidad más barata del mundo, escribió Max Roser en Our World in Data en 2020.",
     "factJa": "1976年のモジュール価格は、インフレ調整後で1ワット当たり106米ドルでした。Our World in DataのMax Roserは2020年、太陽光発電が世界で最も安価な電力源になったと書いています。",
@@ -840,9 +840,9 @@
     "keyFigureEn": "99.6%",
     "keyFigureEs": "99,6%",
     "keyFigureJa": "99.6%",
-    "clueEn": "Drop in solar module prices from 1976 to 2020",
-    "clueJa": "1976〜2020年の太陽光モジュールの価格の下落率",
-    "clueEs": "Caída del precio de los módulos solares entre 1976 y 2020",
+    "clueEn": "Drop in solar module prices since 1976",
+    "clueJa": "1976年以降の太陽光モジュールの価格の下落率",
+    "clueEs": "Caída del precio de los módulos solares desde 1976",
     "sourceQuote": "There are two reasons why, instead of dying, solar has developed to become the world's cheapest source of electricity today. ... The data point for 1976 in the top left corner of the chart shows the state of solar technology at the time. Back then, the price of a solar module, adjusted for inflation, was US-$106 per watt. ... The price of solar modules declined from $106 to $0.38 per watt. A decline of 99.6%.",
     "sourceAccessed": "2026-12-06"
   },
@@ -1136,7 +1136,7 @@
     "sourceEs": "UNEP Life Cycle Initiative, 2021",
     "sourceJa": "UNEP Life Cycle Initiative, 2021",
     "sourceUrl": "https://www.lifecycleinitiative.org/wp-content/uploads/2021/02/UNEP_-LCA-Beverage-Cups-Report_Web.pdf",
-    "sourceQuote": "dishwasher to equal the climate impact of a paper cup ... is 11 uses for a cup without a lid ... requires 89 uses to breakeven in terms of climate ... handwashing and dishwashing results varied ... with no clear preference between the two",
+    "sourceQuote": "The breakeven point for a ceramic cup washed in a dishwasher to equal the climate impact of a paper cup is 11 uses for a cup without a lid ... The handwashed ceramic cup, which has a greater contribution to climate change from washing, requires 89 uses to breakeven in terms of climate impact. ... handwashing and dishwashing results varied with no clear preference between the two.",
     "sourceAccessed": "2026-11-23",
     "relatedSdgs": [
       12
@@ -1149,7 +1149,7 @@
       {
         "name": "openLCA Case Study: Ceramic cup vs. Paper cup (2018)",
         "url": "https://www.openlca.org/wp-content/uploads/2021/10/Report_Ceramic_cup_vs_Paper_cup.pdf",
-        "quote": "energy and water consumption were taken from an A++++ certified machine. ... it was assumed that 20 ceramic cups could be washed during a single cycle ... Sponge, sink and dishwasher production or disposal were not considered. ... Water is electrically heated in the washing process. ... whereas without, it requires 89 uses.",
+        "quote": "energy and water consumption were taken from an A++++ certified machine. ... it was assumed that 20 ceramic cups could be washed during a single cycle ... Sponge, sink and dishwasher production or disposal were not considered.",
         "accessed": "2026-12-08"
       }
     ]
@@ -1251,7 +1251,15 @@
     "clueEn": "Usual efficiency of a gas hob",
     "clueJa": "ガスコンロの一般的なエネルギー効率",
     "clueEs": "Eficiencia habitual de un fogón de gas",
-    "sourceQuote": "Gas or LPG burners usually have an efficiency of around 30% ... electric induction cooktops have an impressive efficiency of around 80%-90%. ... as it only uses electricity to heat the cookware directly, rather than via an element or open flame. ... Consumer Reports (external link) testing found that induction cookers could boil water 20-40% faster than gas or electric resistance cooktops.",
+    "sourceQuote": "Gas or LPG burners usually have an efficiency of around 30% ... electric induction cooktops have an impressive efficiency of around 80%-90%. ... as it only uses electricity to heat the cookware directly, rather than via an element or open flame.",
+    "additionalSources": [
+      {
+        "name": "EECA, Induction cooktops",
+        "url": "https://www.eeca.govt.nz/for-homes/energy-saving-technology/induction-cooktops/",
+        "quote": "Consumer Reports (external link) testing found that induction cookers could boil water 20-40% faster than gas or electric resistance cooktops.",
+        "accessed": "2026-12-08"
+      }
+    ],
     "sourceAccessed": "2026-12-08"
   },
   {
@@ -1386,9 +1394,9 @@
     "headlineEn": "South Korea recycled 96.2% of its food waste in 2019.",
     "headlineJa": "韓国は2019年、食品廃棄物の96.2%をリサイクルしました。",
     "headlineEs": "Corea del Sur recicló el 96,2% de su desperdicio de alimentos en 2019.",
-    "factEn": "In 2019, about 75% was recycled into feed or compost and 14.6% into biogas, a 2023 study in Applied Biological Chemistry notes. Direct landfilling of food waste has been banned there since 2005. Feed use is falling, partly because epidemics such as African swine fever cut demand. Compost use is also falling, the study says.",
-    "factEs": "En 2019, aproximadamente el 75% se recicló como pienso o compost y el 14,6% como biogás, señala un estudio de 2023 publicado en Applied Biological Chemistry. Allí está prohibido llevar los desperdicios de alimentos directamente a vertederos desde 2005. El uso como pienso está disminuyendo, en parte porque epidemias como la peste porcina africana redujeron la demanda. El uso como compost también está disminuyendo, según el estudio.",
-    "factJa": "Applied Biological Chemistryに掲載された2023年の研究によると、2019年には約75%が飼料や堆肥に、14.6%がバイオガスにリサイクルされました。韓国では2005年から食品廃棄物の直接埋め立てが禁止されています。飼料としての利用は、アフリカ豚熱などの伝染病で需要が減ったこともあって減少しています。同研究によると、堆肥としての利用も減っています。",
+    "factEn": "Most went to feed or compost (about 75%) and another 14.6% became biogas, a 2023 study in Applied Biological Chemistry notes. Direct landfilling of food waste has been banned there since 2005. Feed use is falling, partly because epidemics such as African swine fever cut demand. Compost use is also falling, the study says.",
+    "factEs": "La mayor parte se destinó a pienso o compost (aproximadamente el 75%) y otro 14,6% se convirtió en biogás, señala un estudio de 2023 publicado en Applied Biological Chemistry. Allí está prohibido llevar los desperdicios de alimentos directamente a vertederos desde 2005. El uso como pienso está disminuyendo, en parte porque epidemias como la peste porcina africana redujeron la demanda. El uso como compost también está disminuyendo, según el estudio.",
+    "factJa": "Applied Biological Chemistryに掲載された2023年の研究によると、大半（約75%）が飼料や堆肥に、さらに14.6%がバイオガスになりました。韓国では2005年から食品廃棄物の直接埋め立てが禁止されています。飼料としての利用は、アフリカ豚熱などの伝染病で需要が減ったこともあって減少しています。同研究によると、堆肥としての利用も減っています。",
     "sourceEn": "Moon et al., Applied Biological Chemistry 2023",
     "sourceEs": "Moon et al., Applied Biological Chemistry 2023",
     "sourceJa": "Moon et al., Applied Biological Chemistry 2023",
@@ -1488,12 +1496,12 @@
     "teaserEn": "What emits about as much as a return flight from Lisbon to New York?",
     "teaserJa": "リスボンとニューヨークの往復飛行1回と、排出量がほぼ同じなのは何でしょうか？",
     "teaserEs": "¿Qué emite aproximadamente lo mismo que un vuelo de ida y vuelta Lisboa-Nueva York?",
-    "headlineEn": "One return flight from Lisbon to New York emits about as much as a year of home heating.",
-    "headlineJa": "リスボンとニューヨークの往復飛行1回の排出量は、自宅の暖房1年分とほぼ同じです。",
-    "headlineEs": "Un vuelo de ida y vuelta de Lisboa a Nueva York emite aproximadamente lo mismo que un año de calefacción doméstica.",
-    "factEn": "The European Commission compares one person's flight with an average EU citizen's home heating. It calls aviation a highly energy-intensive sector.",
-    "factEs": "La Comisión Europea compara el vuelo de una persona con la calefacción de un ciudadano medio de la UE. Califica la aviación de sector de gran consumo energético.",
-    "factJa": "欧州委員会は、1人分の飛行と、EU市民が平均して自宅の暖房で出す量を比べています。同委員会は、航空はエネルギーを非常に多く使う部門だとしています。",
+    "headlineEn": "One person's Lisbon-New York return flight emits about as much as a year of home heating.",
+    "headlineJa": "リスボンとニューヨークを往復する1人分の飛行の排出量は、自宅の暖房1年分とほぼ同じです。",
+    "headlineEs": "El vuelo de ida y vuelta Lisboa-Nueva York de una persona emite aproximadamente lo mismo que un año de calefacción doméstica.",
+    "factEn": "The European Commission's comparison is with the home heating of an average EU citizen. It calls aviation a highly energy-intensive sector.",
+    "factEs": "La comparación de la Comisión Europea es con la calefacción de un ciudadano medio de la UE. Califica la aviación de sector de gran consumo energético.",
+    "factJa": "欧州委員会が比べているのは、平均的なEU市民が自宅の暖房で出す量です。同委員会は、航空はエネルギーを非常に多く使う部門だとしています。",
     "sourceEn": "European Commission, Reducing emissions from aviation",
     "sourceEs": "European Commission, Reducing emissions from aviation",
     "sourceJa": "European Commission, Reducing emissions from aviation",
@@ -1629,7 +1637,15 @@
     "sourceEs": "World Bank",
     "sourceJa": "World Bank",
     "sourceUrl": "https://web.archive.org/web/20260811202938/https://www.worldbank.org/en/news/feature/2007/03/15/restoring-chinas-loess-plateau",
-    "sourceQuote": "World Bank Contribution First Loess Plateau project: out of US$252 million (actual project costs), IDA contributed US$149 million; government/counterpart funding US$103 million. Second Loess Plateau project ... More than 2.5 million people in four of China's poorest provinces - Shanxi, Shaanxi and Gansu, as well as the Inner Mongolia Autonomous Region - were lifted out of poverty. ... Replanting and bans on grazing allowed the perennial vegetation cover to increase from 17 to 34 percent. ... The flow of sediment from the Plateau into the Yellow River has been reduced by more than 100 million tons each year.",
+    "sourceQuote": "More than 2.5 million people in four of China's poorest provinces - Shanxi, Shaanxi and Gansu, as well as the Inner Mongolia Autonomous Region - were lifted out of poverty. ... Replanting and bans on grazing allowed the perennial vegetation cover to increase from 17 to 34 percent. ... The flow of sediment from the Plateau into the Yellow River has been reduced by more than 100 million tons each year.",
+    "additionalSources": [
+      {
+        "name": "World Bank",
+        "url": "https://web.archive.org/web/20260811202938/https://www.worldbank.org/en/news/feature/2007/03/15/restoring-chinas-loess-plateau",
+        "quote": "World Bank Contribution First Loess Plateau project: out of US$252 million (actual project costs), IDA contributed US$149 million; government/counterpart funding US$103 million. Second Loess Plateau project",
+        "accessed": "2026-11-23"
+      }
+    ],
     "sourceAccessed": "2026-11-23",
     "relatedSdgs": [
       1,
@@ -1711,6 +1727,14 @@
     "sourceJa": "UNCCD Great Green Wall",
     "sourceUrl": "https://www.unccd.int/resources/unccd-library/africas-great-green-wall-officially-4-and-unofficially-18-complete",
     "sourceQuote": "Africa's Great Green Wall is officially 4% - and unofficially 18% - complete ... Approximately 4 million hectares of degraded land have been rehabilitated within the initiative's \"strict intervention zones\" - 4 percent of the Wall's ultimate target of restoring 100 million hectares. ... the Sahel, a region running the continent's width from the Atlantic Coast to the Red Sea on the southern edge of the Sahara Desert.",
+    "additionalSources": [
+      {
+        "name": "UNCCD Great Green Wall",
+        "url": "https://www.unccd.int/resources/unccd-library/africas-great-green-wall-officially-4-and-unofficially-18-complete",
+        "quote": "according to a status report unveiled by the UN Convention to Combat Desertification (UNCCD) at a virtual meeting on Monday, 7 September. ... In contrast, when considering all lands restored in the wider Great Green Wall region the total area restored reaches nearly 17.8 million hectares ... Publication year 2020",
+        "accessed": "2026-11-23"
+      }
+    ],
     "sourceAccessed": "2026-11-23",
     "relatedSdgs": [
       1,
@@ -2410,7 +2434,7 @@
     "dayOfYear": 75,
     "category": "positiveNews",
     "teaserEn": "How much went to clean energy per dollar spent on fossil fuels in 2023?",
-    "teaserJa": "化石燃料への1ドルに対し、クリーンエネルギーにはいくら向かったでしょうか？",
+    "teaserJa": "2023年、化石燃料1ドルに対しクリーンエネルギー投資はいくらでしょうか？",
     "teaserEs": "¿Cuánto se invirtió en energía limpia por cada dólar en combustibles fósiles en 2023?",
     "headlineEn": "In 2023, an estimated $1.7 went to clean energy for every $1 spent on fossil fuels.",
     "headlineJa": "2023年には、化石燃料に1ドル使われるごとに、推計で1.7ドルがクリーンエネルギーに向かいました。",
@@ -2802,7 +2826,7 @@
     "nameEn": "Earth Hour Grows",
     "nameEs": "La Hora del Planeta",
     "nameJa": "アースアワーの広がり",
-    "sourceQuote": "The world's first Earth Hour in Sydney, Australia, saw more than 2.2 million people turn off their lights for one hour to show a climate-sceptic government that people were concerned about climate change. ... 2021 Amid the challenges happening around the world this year - from the ongoing pandemic to wars, floods and social unrest, Earth Hour was an opportunity for people to unite and show solidarity for people and the planet. Over 190 countries and territories took part, culminating in a record-breaking 10.1+ billion social media impressions and over 26,000 media headlines for Earth Hour globally. ... Earth Hour drives legislative change for locally-relevant issues ... 2013 Following a successful Earth Hour campaign, the Galápagos Islands - a UNESCO World Heritage site - became the first province in Ecuador to ban plastic bags and other disposable packaging.",
+    "sourceQuote": "The world's first Earth Hour in Sydney, Australia, saw more than 2.2 million people turn off their lights for one hour to show a climate-sceptic government that people were concerned about climate change. ... 2021 Amid the challenges happening around the world this year - from the ongoing pandemic to wars, floods and social unrest, Earth Hour was an opportunity for people to unite and show solidarity for people and the planet. Over 190 countries and territories took part, culminating in a record-breaking 10.1+ billion social media impressions and over 26,000 media headlines for Earth Hour globally. ... 2013 Following a successful Earth Hour campaign, the Galápagos Islands - a UNESCO World Heritage site - became the first province in Ecuador to ban plastic bags and other disposable packaging.",
     "sourceAccessed": "2026-12-05",
     "additionalSources": [
       {
@@ -3418,7 +3442,7 @@
     "dayOfYear": 106,
     "category": "positiveNews",
     "teaserEn": "How far did CO2 per dollar of the world economy fall from 1990 to 2023?",
-    "teaserJa": "世界経済1ドル当たりのCO2は、1990年以降どれだけ減ったでしょうか？",
+    "teaserJa": "世界経済1ドル当たりCO2は1990〜2023年にどれだけ減ったでしょうか？",
     "teaserEs": "¿Cuánto cayó el CO2 por cada dólar de la economía mundial entre 1990 y 2023?",
     "headlineEn": "The CO2 emitted for each dollar of world economic output fell by 62% from 1990 to 2023.",
     "headlineJa": "世界経済の生産1ドル当たりのCO2排出量は、1990年から2023年までに62%減りました。",
@@ -3476,7 +3500,7 @@
     "clueEn": "Share of clothing material recycled into new clothes in 2015",
     "clueJa": "2015年に新しい服にリサイクルされた衣類素材の割合",
     "clueEs": "Proporción del material de la ropa reciclado en ropa nueva en 2015",
-    "sourceQuote": "Less than 1% of material used to produce ... clothing is recycled into new clothing. ... Material blends make it more difficult to capture material value through recycling. ... FIGURE 3: GLOBAL MATERIAL FLOWS FOR CLOTHING IN 2015",
+    "sourceQuote": "Less than 1% of material used to produce clothing is recycled into new clothing. ... Material blends make it more difficult to capture material value through recycling. ... FIGURE 3: GLOBAL MATERIAL FLOWS FOR CLOTHING IN 2015",
     "sourceAccessed": "2026-12-06"
   },
   {
@@ -3580,7 +3604,7 @@
     "clueEn": "Share of its waste Ljubljana recycled in 2019",
     "clueJa": "2019年にリュブリャナがリサイクルした廃棄物の割合",
     "clueEs": "Porcentaje de residuos que Liubliana reciclaba en 2019",
-    "sourceQuote": "With its 70-percent recycling rate, Ljubljana has been the leading EU capital city in this area for many years, and is the number one European capital on the path to a Zero Waste society.",
+    "sourceQuote": "Ljubljana the leading European capital on path to Zero Waste society 10. 12. 2019 Government Communication Office ... With its 70-percent recycling rate, Ljubljana has been the leading EU capital city in this area for many years, and is the number one European capital on the path to a Zero Waste society.",
     "sourceAccessed": "2026-12-06"
   },
   {
@@ -3796,7 +3820,7 @@
     "sourceEs": "Our World in Data (Hannah Ritchie, 2020)",
     "sourceJa": "Our World in Data (Hannah Ritchie, 2020)",
     "sourceUrl": "https://ourworldindata.org/safest-sources-of-energy",
-    "sourceQuote": "Let's consider how many deaths each source would cause for an average town of 150,000 people in the European Union, which ... consumes one terawatt-hour of electricity per year. ... If Euroville were completely powered by coal, we'd expect at least 25 people to die prematurely every year from it. Most of these people would die from air pollution. ... Wind: In an average year, nobody would die.",
+    "sourceQuote": "Let's consider how many deaths each source would cause for an average town of 150,000 people in the European Union ... If Euroville were completely powered by coal, we'd expect at least 25 people to die prematurely every year from it. Most of these people would die from air pollution. ... Wind: In an average year, nobody would die.",
     "sourceAccessed": "2026-12-08",
     "relatedSdgs": [
       3,
@@ -3957,7 +3981,7 @@
     "category": "mythBuster",
     "teaserEn": "What started most wildfires in the lower 48 US states from 1992 to 2012?",
     "teaserJa": "1992〜2012年、米国本土48州の山火事の大半は何が起こしたでしょうか？",
-    "teaserEs": "¿Qué causó la mayoría de los incendios en los 48 estados contiguos de EE. UU.?",
+    "teaserEs": "¿Qué causó la mayoría de los incendios en 48 estados de EE. UU. entre 1992 y 2012?",
     "headlineEn": "Humans started 84% of the managed wildfires in the lower 48 US states from 1992 to 2012.",
     "headlineJa": "1992年から2012年に米国本土48州の機関が対応した山火事のうち、84%は人間が起こしたものでした。",
     "headlineEs": "Las personas causaron el 84% de los incendios forestales gestionados por agencias en los 48 estados contiguos de EE. UU. entre 1992 y 2012.",
@@ -4318,12 +4342,12 @@
   {
     "dayOfYear": 134,
     "category": "comparison",
-    "teaserEn": "What could taking the train instead of a domestic flight save in emissions?",
-    "teaserJa": "国内線の代わりに列車を使うと、排出量はどれだけ減らせるでしょうか？",
-    "teaserEs": "¿Cuánto reducirías tus emisiones yendo en tren en vez de en un vuelo nacional?",
-    "headlineEn": "Taking a train instead of a domestic flight would cut your emissions by around 86%.",
-    "headlineJa": "国内線の飛行機の代わりに列車を使えば、排出量を約86%減らせます。",
-    "headlineEs": "Viajar en tren en lugar de en un vuelo nacional reduciría tus emisiones en aproximadamente un 86%.",
+    "teaserEn": "How much could a train instead of a UK domestic flight cut emissions?",
+    "teaserJa": "英国の国内線の代わりに列車を使うと、排出量はどれだけ減るでしょうか？",
+    "teaserEs": "¿Cuánto emitirías de menos en tren que en un vuelo nacional en el Reino Unido?",
+    "headlineEn": "In the UK, taking a train instead of a domestic flight would cut emissions by around 86%.",
+    "headlineJa": "英国では、国内線の飛行機の代わりに列車を使えば、排出量を約86%減らせます。",
+    "headlineEs": "En el Reino Unido, viajar en tren en lugar de en un vuelo nacional reduciría las emisiones en aproximadamente un 86%.",
     "factEn": "The figures come from the UK government, says Our World in Data. Taking the Eurostar in France instead of a short-haul flight would cut a journey's footprint by around 97%.",
     "factEs": "Las cifras proceden del Gobierno del Reino Unido, según Our World in Data. Tomar el Eurostar en Francia en lugar de un vuelo de corta distancia reduciría la huella del viaje en aproximadamente un 97%.",
     "factJa": "Our World in Dataによると、この数値は英国政府のデータに基づいています。フランスで短距離便の代わりにユーロスターを使えば、移動のフットプリントを約97%減らせます。",
@@ -4418,9 +4442,9 @@
     "factEn": "He wrote it in 1881 about these 'lowly organised creatures'. Earthworms decompose organic matter, release nutrients for plants and create biopores that improve soil structure and water infiltration, says a 2025 review in PLOS Biology.",
     "factEs": "Lo escribió en 1881 sobre estas «criaturas de organización humilde». Las lombrices descomponen la materia orgánica, liberan nutrientes para las plantas y crean bioporos que mejoran la estructura del suelo y la infiltración del agua, según una revisión de 2025 en PLOS Biology.",
     "factJa": "ダーウィンは1881年、この「下等な体制の生き物」についてそう記しました。PLOS Biologyの2025年のレビューによると、ミミズは有機物を分解して植物に必要な養分を放出し、土壌構造と水の浸透を良くする生物孔を作ります。",
-    "sourceEn": "Darwin, The Formation of Vegetable Mould (1881)",
-    "sourceEs": "Darwin, The Formation of Vegetable Mould (1881)",
-    "sourceJa": "Darwin, The Formation of Vegetable Mould (1881)",
+    "sourceEn": "Darwin, The Formation of Vegetable Mould (1881), quoted in Gordon Chancellor, Darwin Online: Introduction to Earthworms",
+    "sourceEs": "Darwin, The Formation of Vegetable Mould (1881), quoted in Gordon Chancellor, Darwin Online: Introduction to Earthworms",
+    "sourceJa": "Darwin, The Formation of Vegetable Mould (1881), quoted in Gordon Chancellor, Darwin Online: Introduction to Earthworms",
     "sourceUrl": "https://darwin-online.org.uk/EditorialIntroductions/Chancellor_Earthworms.html",
     "relatedSdgs": [
       2,
@@ -4495,7 +4519,7 @@
     "nameEn": "Cats and Birds",
     "nameEs": "Gatos y aves",
     "nameJa": "ネコと鳥",
-    "sourceQuote": "We estimate that free-ranging domestic cats kill 1.3-4.0 billion birds and 6.3-22.3 billion mammals annually. Un-owned cats, as opposed to owned pets, cause the majority of this mortality.",
+    "sourceQuote": "The impact of free-ranging domestic cats on wildlife of the United States ... We estimate that free-ranging domestic cats kill 1.3-4.0 billion birds and 6.3-22.3 billion mammals annually. Un-owned cats, as opposed to owned pets, cause the majority of this mortality.",
     "sourceAccessed": "2026-12-08"
   },
   {
@@ -4769,11 +4793,11 @@
     "teaserJa": "10か国で、返品による排出の大半を生んだのは利用者の何%でしょうか？",
     "teaserEs": "¿Qué parte de los compradores causó la mayoría de las emisiones por devoluciones?",
     "headlineEn": "In a 10-country study, 15% of online shoppers caused almost 60% of return emissions.",
-    "headlineJa": "欧州10か国の研究で、ネット通販利用者の15%が返品に伴う排出量の60%近くを生んでいました。",
-    "headlineEs": "En un estudio en 10 países europeos, el 15% de los compradores en línea causó casi el 60% de las emisiones de las devoluciones.",
+    "headlineJa": "10か国の研究で、ネット通販利用者の15%が返品に伴う排出量の60%近くを生んでいました。",
+    "headlineEs": "En un estudio en 10 países, el 15% de los compradores en línea causó casi el 60% de las emisiones de las devoluciones.",
     "factEn": "These shoppers return more than half of what they order online, found the 2026 Free University of Brussels study of nearly 10,000 European consumers. The researchers call for better product information and more use of tools such as virtual fitting rooms.",
-    "factEs": "Estos compradores devuelven más de la mitad de lo que piden en línea, según el estudio de 2026 de la Universidad Libre de Bruselas con casi 10.000 consumidores. Los investigadores piden mejor información de producto y más uso de herramientas como los probadores virtuales.",
-    "factJa": "ブリュッセル自由大学が2026年に約1万人の消費者を対象に行ったこの研究によると、こうした人たちはネットで注文した商品の半分以上を返品しています。研究者たちは、商品情報の充実や、バーチャル試着室などのツールの活用を求めています。",
+    "factEs": "Estos compradores devuelven más de la mitad de lo que piden en línea, según el estudio de 2026 de la Universidad Libre de Bruselas con casi 10.000 consumidores europeos. Los investigadores piden mejor información de producto y más uso de herramientas como los probadores virtuales.",
+    "factJa": "ブリュッセル自由大学が2026年に約1万人の欧州の消費者を対象に行ったこの研究によると、こうした人たちはネットで注文した商品の半分以上を返品しています。研究者たちは、商品情報の充実や、バーチャル試着室などのツールの活用を求めています。",
     "sourceEn": "VUB, A small group of online shoppers accounts for the majority of returns (2026)",
     "sourceEs": "VUB, A small group of online shoppers accounts for the majority of returns (2026)",
     "sourceJa": "VUB, A small group of online shoppers accounts for the majority of returns (2026)",
@@ -4801,9 +4825,9 @@
     "teaserEn": "What has research linked to many of the world's internal conflicts?",
     "teaserJa": "世界の多くの国内紛争と結びつけられてきたものは何でしょうか？",
     "teaserEs": "¿Con qué ha vinculado la investigación muchos conflictos internos del mundo?",
-    "headlineEn": "Research cited by UNEP in 2009 linked at least 40% of internal conflicts to resources.",
-    "headlineJa": "2009年に国連環境計画（UNEP）が引用した研究は、国内紛争の少なくとも40%を資源と結びつけました。",
-    "headlineEs": "Una investigación citada por el PNUMA en 2009 vinculó al menos el 40% de los conflictos internos con los recursos.",
+    "headlineEn": "Research UNEP cited in 2009 tied at least 40% of internal conflicts to natural resources.",
+    "headlineJa": "2009年に国連環境計画（UNEP）が引用した研究は、国内紛争の少なくとも40%を天然資源と結びつけました。",
+    "headlineEs": "Una investigación citada por el PNUMA en 2009 vinculó al menos el 40% de los conflictos internos con los recursos naturales.",
     "factEn": "UNEP said this research suggested the link for the previous 60 years. Civil wars in Liberia, Angola and the Democratic Republic of Congo centred on high-value resources such as timber, diamonds, gold, minerals and oil.",
     "factEs": "Según el PNUMA, esa investigación sugería el vínculo para los 60 años anteriores. Las guerras civiles de Liberia, Angola y la República Democrática del Congo giraron en torno a recursos de alto valor como la madera, los diamantes, el oro, los minerales y el petróleo.",
     "factJa": "UNEPによると、この研究はそれまでの60年間についてこの結びつきを示唆していました。リベリア、アンゴラ、コンゴ民主共和国の内戦は、木材、ダイヤモンド、金、鉱物、石油といった価値の高い資源をめぐるものでした。",
@@ -4926,6 +4950,12 @@
         "url": "https://web.archive.org/web/20261120162558/https://pmc.ncbi.nlm.nih.gov/articles/PMC9826479/",
         "quote": "Hummingbird pollination has evolved many times in the Americas ... with thousands of plant species from 68 families and 404 genera relying on hummingbirds for pollination",
         "accessed": "2026-12-06"
+      },
+      {
+        "name": "Current Biology (Henderson et al., 2006), Timing in Free-Living Rufous Hummingbirds",
+        "url": "https://web.archive.org/web/20230331151917id_/https://www.cell.com/current-biology/pdf/S0960-9822(06)01093-1.pdf",
+        "quote": "It took 1-2 hr to train each bird to feed from artificial flowers",
+        "accessed": "2026-12-06"
       }
     ]
   },
@@ -5011,7 +5041,7 @@
     "sourceEs": "Proceedings of the Royal Society B",
     "sourceJa": "Proceedings of the Royal Society B",
     "sourceUrl": "https://royalsocietypublishing.org/doi/10.1098/rspb.2017.0095",
-    "sourceQuote": "The evolution of ant agriculture, as practised by the fungus-farming 'attine' ants, is thought to have arisen in the wet rainforests of South America about 55-65 Ma. ... Ant agriculture is hypothesized to have arisen in the wet ... forests of tropical South America approximately 55-65 million ... lower to higher agriculture is very likely to have occurred in a seasonally dry habitat",
+    "sourceQuote": "The evolution of ant agriculture, as practised by the fungus-farming 'attine' ants, is thought to have arisen in the wet rainforests of South America about 55-65 Ma. ... the transition from lower to higher agriculture is very likely to have occurred in a seasonally dry habitat",
     "sourceAccessed": "2026-11-23",
     "relatedSdgs": [
       15
@@ -5213,8 +5243,8 @@
     "dayOfYear": 162,
     "category": "comparison",
     "teaserEn": "How much of human greenhouse gas in 2015 came from livestock supply chains?",
-    "teaserJa": "家畜とそのサプライチェーンは、人間が出す温室効果ガスの何%でしょうか？",
-    "teaserEs": "¿Qué parte de las emisiones de 2015 vino del ganado y su cadena de suministro?",
+    "teaserJa": "2015年、家畜とその供給網は人間が出す温室効果ガスの何%だったでしょうか？",
+    "teaserEs": "¿Qué parte de los gases de efecto invernadero humanos de 2015 vino de la ganadería?",
     "headlineEn": "Livestock and its supply chains caused around 12% of all human greenhouse gas in 2015.",
     "headlineJa": "2015年、家畜とそのサプライチェーンは、人間が出す温室効果ガス全体の約12%を占めました。",
     "headlineEs": "En 2015, el ganado y sus cadenas de suministro causaron aproximadamente el 12% de las emisiones humanas de gases de efecto invernadero.",
@@ -5590,7 +5620,7 @@
     "category": "comparison",
     "teaserEn": "Where does an uninsulated home lose about a quarter of its heat?",
     "teaserJa": "断熱されていない家は、熱の約4分の1をどこから逃がしているでしょうか？",
-    "teaserEs": "¿Por dónde pierde una casa sin aislar cerca de una cuarta parte de su calor?",
+    "teaserEs": "¿Por dónde pierde una casa sin aislar aproximadamente una cuarta parte de su calor?",
     "headlineEn": "An uninsulated home loses around 25% of its heat through the roof.",
     "headlineJa": "断熱されていない住宅では、熱の約25%が屋根から逃げていきます。",
     "headlineEs": "Una casa sin aislamiento pierde aproximadamente el 25% de su calor por el tejado.",
@@ -5622,7 +5652,7 @@
     "headlineJa": "ケンブリッジ大学の2025年の推計によると、ビットコインの採掘は世界の電力消費の約0.54%を使っています。",
     "headlineEs": "La minería de bitcoin consume aproximadamente el 0,54% de la electricidad mundial, según una estimación de Cambridge de 2025.",
     "factEn": "That is about 138 TWh a year, says the Cambridge Centre for Alternative Finance. It surveyed mining firms with nearly 48% of the network's computing power. It puts the related emissions at around 39.8 MtCO2e.",
-    "factEs": "Son unos 138 TWh al año, según el Cambridge Centre for Alternative Finance. Encuestó a empresas mineras con casi el 48% de la potencia de cálculo de la red. Sitúa las emisiones asociadas aproximadamente 39,8 MtCO2e.",
+    "factEs": "Son unos 138 TWh al año, según el Cambridge Centre for Alternative Finance. Encuestó a empresas mineras con casi el 48% de la potencia de cálculo de la red. Sitúa las emisiones asociadas en aproximadamente 39,8 MtCO2e.",
     "factJa": "Cambridge Centre for Alternative Financeによると、これは年間約138 TWhです。同センターは、ネットワークの計算能力の48%近くを占める採掘企業を調査しました。関連する排出量は、CO2換算で約39.8メガトン（MtCO2e）としています。",
     "sourceEn": "Cambridge Centre for Alternative Finance, Cambridge Digital Mining Industry Report (2025)",
     "sourceEs": "Cambridge Centre for Alternative Finance, Cambridge Digital Mining Industry Report (2025)",
@@ -5813,7 +5843,7 @@
     "nameEn": "Ask the Brand",
     "nameEs": "Pregunta a la marca",
     "nameJa": "企業に質問する",
-    "sourceQuote": "The report is based on a survey of 2,016 C-level executives. ... Companies are feeling a moderate-to ... large degree of pressure to act on climate change from many different ... stakeholder groups-from the board/management to customers to employees.",
+    "sourceQuote": "The report is based on a survey of 2,016 C-level executives. ... Companies are feeling a moderate-to ... large degree of pressure to act on climate change from many different stakeholder groups-from the board/management to customers to employees.",
     "sourceAccessed": "2026-12-06"
   },
   {
@@ -6268,7 +6298,15 @@
     "nameEn": "Drop One Degree",
     "nameEs": "Baja un grado",
     "nameJa": "1度下げてみる",
-    "sourceQuote": "Turn thermostat down by 1ºC from 19 to 18ºC Our original estimate of the energy saving from this behaviour, based on modelling using the CHM, was a ‘most likely’ value of 1,530 kWh per household per year, or 13% of space heating energy. ... Household figures are for Great Britain, from DCLG's Table 401. ... The top six energy-saving behaviours (over a year) to emerge from this work were: ... 4. Wear a thick jumper at home in the heating season (6 TWh)",
+    "sourceQuote": "Turn thermostat down by 1ºC from 19 to 18ºC Our original estimate of the energy saving from this behaviour, based on modelling using the CHM, was a ‘most likely’ value of 1,530 kWh per household per year, or 13% of space heating energy. ... The top six energy-saving behaviours (over a year) to emerge from this work were: ... 4. Wear a thick jumper at home in the heating season (6 TWh)",
+    "additionalSources": [
+      {
+        "name": "Palmer, Terry and Pope, How much energy could be saved by making small changes to everyday household behaviours? (Cambridge Architectural Research for DECC, 2012)",
+        "url": "https://assets.publishing.service.gov.uk/media/5a7a4493e5274a34770e5727/6923-how-much-energy-could-be-saved-by-making-small-cha.pdf",
+        "quote": "Household figures are for Great Britain, from DCLG's Table 401.",
+        "accessed": "2026-12-06"
+      }
+    ],
     "sourceAccessed": "2026-12-06"
   },
   {
@@ -6442,14 +6480,14 @@
     "headlineEn": "Avocados average about 2.5 kg CO2e per kg, while lamb and cheese each emit over 20 kg.",
     "headlineJa": "アボカドの排出量は平均で1 kg当たり約2.5 kg CO2eですが、ラム肉とチーズはどちらも20 kgを超えます。",
     "headlineEs": "Los aguacates emiten de media unos 2,5 kg CO2e por kg, mientras que el cordero y el queso superan los 20 kg.",
-    "factEn": "Shipping a kilogram of avocados from Mexico to the UK adds about 0.21 kg in transport emissions, says Our World in Data.",
-    "factEs": "Enviar un kilo de aguacates de México al Reino Unido añade unos 0,21 kg en emisiones de transporte, según Our World in Data.",
-    "factJa": "Our World in Dataによると、メキシコから英国へアボカド1 kgを船で運ぶと、輸送による排出が約0.21 kg加わります。",
+    "factEn": "Shipping a kilogram of avocados from Mexico to the UK adds about 0.21 kg in transport emissions, only around 8% of the total, says Our World in Data.",
+    "factEs": "Enviar un kilo de aguacates de México al Reino Unido añade unos 0,21 kg en emisiones de transporte, solo aproximadamente el 8% del total, según Our World in Data.",
+    "factJa": "Our World in Dataによると、メキシコから英国へアボカド1 kgを船で運ぶ際の排出は約0.21 kgで、全体の約8%にすぎません。",
     "sourceEn": "Our World in Data",
     "sourceEs": "Our World in Data",
     "sourceJa": "Our World in Data",
     "sourceUrl": "https://ourworldindata.org/food-choice-vs-eating-local",
-    "sourceQuote": "The average footprint of avocados is around 2.5kg CO 2 eq per kg. ... Shipping one kilogram of avocados from Mexico to the United Kingdom would generate 0.21kg CO 2 eq in transport emissions. ... Lamb and cheese both emit more than 20 kilograms of CO 2 -equivalents per kilogram.",
+    "sourceQuote": "The average footprint of avocados is around 2.5kg CO 2 eq per kg. ... Shipping one kilogram of avocados from Mexico to the United Kingdom would generate 0.21kg CO 2 eq in transport emissions. 11 This is only around 8% of avocados' total footprint. ... Lamb and cheese both emit more than 20 kilograms of CO 2 -equivalents per kilogram.",
     "sourceAccessed": "2026-11-23",
     "relatedSdgs": [
       2,
@@ -6475,9 +6513,9 @@
     "headlineEn": "A French study found pre-packed olive oil needed 16 times the packaging of loose oil.",
     "headlineJa": "フランスの研究によると、包装済みのオリーブオイルは、量り売りの16倍の包装を必要としました。",
     "headlineEs": "Un estudio francés halló que el aceite de oliva preenvasado necesitó 16 veces más envases que el vendido a granel.",
-    "factEn": "The 2021 study for ADEME, the French environment agency, found that selling loose used less packaging in most scenarios it compared, seven in all. Pre-packed rice came out ahead in small packs and in click-and-collect.",
-    "factEs": "El estudio de 2021 para ADEME, la agencia francesa de medio ambiente, concluyó que la venta a granel usaba menos envases en la mayoría de los escenarios que comparó, siete en total. El arroz preenvasado salió ganando en formato pequeño y con recogida en tienda.",
-    "factJa": "2021年にフランスの環境機関ADEME向けに行われたこの研究によると、比較した計7つのシナリオの大半で、量り売りの方が包装が少なくなりました。小袋入りの米とネット注文・店舗受け取りの米では、包装済み商品の方が有利でした。",
+    "factEn": "The 2021 study for ADEME, the French environment agency, found that selling loose used less packaging in seven of the ten scenarios it compared. Pre-packed rice came out ahead in small packs and in click-and-collect.",
+    "factEs": "El estudio de 2021 para ADEME, la agencia francesa de medio ambiente, concluyó que la venta a granel usaba menos envases en siete de los diez escenarios que comparó. El arroz preenvasado salió ganando en formato pequeño y con recogida en tienda.",
+    "factJa": "2021年にフランスの環境機関ADEME向けに行われたこの研究によると、比較した10のシナリオのうち7つで、量り売りの方が包装が少なくなりました。小袋入りの米とネット注文・店舗受け取りの米では、包装済み商品の方が有利でした。",
     "sourceEn": "ADEME, Panorama et évaluation environnementale du vrac en France (2021)",
     "sourceEs": "ADEME, Panorama et évaluation environnementale du vrac en France (2021)",
     "sourceJa": "ADEME, Panorama et évaluation environnementale du vrac en France (2021)",
@@ -6496,6 +6534,14 @@
     "clueJa": "量り売りと比べた包装済みオリーブオイルの包装の倍率",
     "clueEs": "Cuántos más envases necesita el aceite de oliva preenvasado que a granel",
     "sourceQuote": "La majorité des scénarios présentent des résultats en faveur du système vrac. En effet, pour sept des scénarios, la proportion de la masse des emballages et contenants est plus faible pour le système vrac que pour le système préemballé. ... La réduction de la quantité d’emballage utilisé en système vrac est la plus importante sur le scénario 6 (huile d’olive). En effet, le système vrac permet de réduire par 16 la quantité d’emballages nécessaire (toutes matières confondues). ... Cependant, les scénario 2 et 5 (riz en petit format et riz en drive) présentent à l’inverse des résultats en faveur des systèmes préemballés.",
+    "additionalSources": [
+      {
+        "name": "ADEME, Panorama et évaluation environnementale du vrac en France (2021)",
+        "url": "https://librairie.ademe.fr/index.php?controller=attachment&id_attachment=5699",
+        "quote": "L'étude d'impact environnemental porte sur 10 scénarios",
+        "accessed": "2026-12-06"
+      }
+    ],
     "sourceAccessed": "2026-12-06"
   },
   {
@@ -6847,9 +6893,9 @@
   {
     "dayOfYear": 215,
     "category": "mythBuster",
-    "teaserEn": "Which two standards do Smithsonian Bird Friendly coffee farms meet?",
-    "teaserJa": "スミソニアンのバードフレンドリー農園が満たす2つの条件は何でしょうか？",
-    "teaserEs": "¿Qué dos requisitos cumplen las fincas de café Bird Friendly del Smithsonian?",
+    "teaserEn": "What must farms be to earn Smithsonian Bird Friendly coffee certification?",
+    "teaserJa": "スミソニアンのバードフレンドリー認証農園は、どんな条件を満たすでしょうか？",
+    "teaserEs": "¿Qué requisitos cumplen las fincas de café Bird Friendly del Smithsonian?",
     "headlineEn": "Farms certified for Smithsonian Bird Friendly coffee are organic and deforestation-free.",
     "headlineJa": "スミソニアンのバードフレンドリー認証を受けたコーヒー農園は、有機栽培で森林減少を伴いません。",
     "headlineEs": "Las fincas certificadas para el café Bird Friendly del Smithsonian son ecológicas y libres de deforestación.",
@@ -6880,9 +6926,9 @@
     "headlineEn": "Solar panels covered 17% of Germany's electricity use in 2025.",
     "headlineJa": "太陽光発電は2025年、ドイツの電力消費量の17%をまかないました。",
     "headlineEs": "La energía solar cubrió el 17% del consumo eléctrico de Alemania en 2025.",
-    "factEn": "Photovoltaics generated 92 TWh that year, says Fraunhofer ISE. Its 2024 release says solar output peaked for 2023 on 7 July, at 68% of electricity generation.",
-    "factEs": "La fotovoltaica generó 92 TWh ese año, según Fraunhofer ISE. Su comunicado de 2024 indica que la producción solar de 2023 alcanzó su máximo el 7 de julio, con el 68% de la generación eléctrica.",
-    "factJa": "フラウンホーファーISEによると、太陽光発電はその年に92 TWhを発電しました。同研究所の2024年の発表によると、2023年の太陽光の出力は7月7日に最大となり、発電量の68%に相当しました。",
+    "factEn": "Photovoltaics generated 92 TWh that year, says Fraunhofer ISE. Its 2024 release says solar output peaked for 2023 on 7 July at 13:15, at 68% of electricity generation.",
+    "factEs": "La fotovoltaica generó 92 TWh ese año, según Fraunhofer ISE. Su comunicado de 2024 indica que la producción solar de 2023 alcanzó su máximo el 7 de julio a las 13:15, con el 68% de la generación eléctrica.",
+    "factJa": "フラウンホーファーISEによると、太陽光発電はその年に92 TWhを発電しました。同研究所の2024年の発表によると、2023年の太陽光の出力は7月7日13時15分に最大となり、その時点の発電量の68%に相当しました。",
     "sourceEn": "Fraunhofer ISE, Recent Facts about Photovoltaics in Germany (2026)",
     "sourceEs": "Fraunhofer ISE, Recent Facts about Photovoltaics in Germany (2026)",
     "sourceJa": "Fraunhofer ISE, Recent Facts about Photovoltaics in Germany (2026)",
@@ -7212,9 +7258,9 @@
     "headlineEn": "Rwanda's capital, Kigali, is hailed as the cleanest city in Africa.",
     "headlineJa": "ルワンダの首都キガリは、アフリカで最も清潔な都市と称されています。",
     "headlineEs": "La capital de Ruanda, Kigali, está considerada la ciudad más limpia de África.",
-    "factEn": "Rwanda became one of the first countries to ban single-use plastic bags and bottles in 2008, says a 2023 UNDP blog. People aged 16 to 65 must take part in Umuganda community service on the last Saturday of every month.",
-    "factEs": "Ruanda fue uno de los primeros países en prohibir las bolsas y botellas de plástico de un solo uso en 2008, según un blog del PNUD de 2023. Las personas de 16 a 65 años deben participar en el servicio comunitario Umuganda el último sábado de cada mes.",
-    "factJa": "ルワンダは2008年、使い捨てのレジ袋とボトルを禁止した最初の国の一つとなったと、2023年の国連開発計画（UNDP）のブログは伝えています。16〜65歳の人々は、毎月最終土曜日の地域奉仕活動「ウムガンダ」への参加が義務づけられています。",
+    "factEn": "Rwanda was one of the first countries to ban single-use plastic bags, in 2008, and later widened the ban to other single-use plastics, says a 2023 UNDP blog. People aged 16 to 65 must take part in Umuganda community service on the last Saturday of every month.",
+    "factEs": "Ruanda fue uno de los primeros países en prohibir las bolsas de plástico de un solo uso, en 2008, y después amplió la prohibición a otros plásticos de un solo uso, según un blog del PNUD de 2023. Las personas de 16 a 65 años deben participar en el servicio comunitario Umuganda el último sábado de cada mes.",
+    "factJa": "2023年の国連開発計画（UNDP）のブログによると、ルワンダは2008年、使い捨てのレジ袋を禁止した最初の国の一つとなり、その後、禁止の対象をほかの使い捨てプラスチックにも広げました。16〜65歳の人々は、毎月最終土曜日の地域奉仕活動「ウムガンダ」への参加が義務づけられています。",
     "sourceEn": "UNDP blog (2023), Umuganda: Rwanda’s audacity of hope to end plastic pollution",
     "sourceEs": "UNDP blog (2023), Umuganda: Rwanda’s audacity of hope to end plastic pollution",
     "sourceJa": "UNDP blog (2023), Umuganda: Rwanda’s audacity of hope to end plastic pollution",
@@ -7229,6 +7275,14 @@
     "nameEs": "Ruanda limpia",
     "nameJa": "ルワンダの清掃日",
     "sourceQuote": "is renowned for its clean streets, with its capital city, Kigali, hailed as the cleanest city in Africa. ... In 2008, Rwanda became one of the first countries in the world to ban single-use plastic bags and bottles. ... to mandate people aged 16 to 65 to participate in community service on the last Saturday of every month, nationwide.",
+    "additionalSources": [
+      {
+        "name": "UNDP blog (2023), Umuganda: Rwanda’s audacity of hope to end plastic pollution",
+        "url": "https://web.archive.org/web/20261124191003/https://www.undp.org/blog/umuganda-rwandas-audacity-hope-end-plastic-pollution",
+        "quote": "As early as 2008, Rwanda introduced the ban of single-use plastic bags, which then expanded to include other singe-use plastic products.",
+        "accessed": "2026-12-06"
+      }
+    ],
     "sourceAccessed": "2026-12-06"
   },
   {
@@ -7359,12 +7413,12 @@
   {
     "dayOfYear": 231,
     "category": "individual",
-    "teaserEn": "How many people a year have weather emergencies forced to move since 2010?",
-    "teaserJa": "2010年以降、気象災害で移動を強いられた人は年に何人でしょうか？",
-    "teaserEs": "¿Cuántas personas al año han desplazado las emergencias meteorológicas desde 2010?",
-    "headlineEn": "Weather emergencies have forced around 21.5 million people a year to move since 2010.",
-    "headlineJa": "気象災害により、2010年以降、毎年約2,150万人が移動を余儀なくされています。",
-    "headlineEs": "Las emergencias meteorológicas han obligado a desplazarse a unos 21,5 millones de personas al año desde 2010.",
+    "teaserEn": "How many people a year did weather emergencies force to move in 2010-2021?",
+    "teaserJa": "2010〜2021年、気象災害で移動を強いられた人は年に何人でしょうか？",
+    "teaserEs": "¿A cuántas personas al año desplazaron las emergencias meteorológicas en 2010-2021?",
+    "headlineEn": "From 2010 to 2021, weather emergencies forced around 21.5 million people a year to move.",
+    "headlineJa": "2010年から2021年にかけて、気象災害により毎年約2,150万人が移動を余儀なくされました。",
+    "headlineEs": "Entre 2010 y 2021, las emergencias meteorológicas obligaron a desplazarse a unos 21,5 millones de personas al año.",
     "factEn": "The UN refugee agency, UNHCR, gives this as an average. The World Bank's 2021 Groundswell report finds that climate change could force 216 million people across six world regions to move within their own countries by 2050.",
     "factEs": "La agencia de la ONU para los refugiados, ACNUR, da esta cifra como media. El informe Groundswell del Banco Mundial de 2021 concluye que el cambio climático podría obligar a 216 millones de personas de seis regiones del mundo a desplazarse dentro de sus propios países para 2050.",
     "factJa": "国連難民高等弁務官事務所（UNHCR）は、この数字を平均値として示しています。世界銀行の2021年の報告書「Groundswell」によると、気候変動によって世界の6地域で2億1,600万人が2050年までに自国内での移住を迫られる可能性があります。",
@@ -7383,9 +7437,9 @@
     "keyFigureEn": "21.5 million",
     "keyFigureEs": "21,5 millones",
     "keyFigureJa": "2,150万",
-    "clueEn": "People displaced yearly by climate disasters",
-    "clueJa": "気候災害で毎年避難を強いられる人の数",
-    "clueEs": "Personas desplazadas al año por desastres climáticos",
+    "clueEn": "People displaced yearly by weather emergencies",
+    "clueJa": "気象災害で毎年移動を強いられた人の数",
+    "clueEs": "Personas desplazadas al año por emergencias meteorológicas",
     "sourceQuote": "Since 2010, weather emergencies have forced around 21.5 million people a year to move, on average.",
     "sourceAccessed": "2026-12-05",
     "additionalSources": [
@@ -7658,9 +7712,9 @@
     "headlineEn": "A tonne of cotton fibre took 9,113 cubic metres of water on average, hemp fibre 2,447.",
     "headlineJa": "綿の繊維1トンには平均9,113立方メートルの水が使われ、ヘンプの繊維は2,447立方メートルでした。",
     "headlineEs": "Una tonelada de fibra de algodón requirió de media 9.113 metros cúbicos de agua, y la de cáñamo 2.447.",
-    "factEn": "Those are global averages for 1996 to 2005, from a 2010 Water Footprint Network report by Mekonnen and Hoekstra. The cotton figure is for cotton lint, and the hemp figure covers hemp fibre and tow. The same numbers give the litres for each kilogram of fibre.",
-    "factEs": "Son medias mundiales de 1996 a 2005, de un informe de 2010 de Water Footprint Network firmado por Mekonnen y Hoekstra. La cifra del algodón corresponde a la fibra de algodón desmotada, y la del cáñamo, a su fibra y su estopa. Las mismas cifras dan los litros por cada kilogramo de fibra.",
-    "factJa": "これはMekonnenとHoekstraによる2010年のWater Footprint Networkの報告書による、1996〜2005年の世界平均です。綿の数字は綿花の繊維（リント）、ヘンプの数字は繊維とトウ（短繊維）のものです。同じ数字は、繊維1キログラム当たりのリットル数にもなります。",
+    "factEn": "Those are global averages for 1996 to 2005, from a 2010 Water Footprint Network report by Mekonnen and Hoekstra. The cotton figure is for cotton lint, and the hemp figure covers hemp fibre and tow. Both count rainwater, surface water and groundwater, and the water needed to dilute pollution.",
+    "factEs": "Son medias mundiales de 1996 a 2005, de un informe de 2010 de Water Footprint Network firmado por Mekonnen y Hoekstra. La cifra del algodón corresponde a la fibra de algodón desmotada, y la del cáñamo, a su fibra y su estopa. Ambas cuentan el agua de lluvia, la superficial y la subterránea, y la necesaria para diluir la contaminación.",
+    "factJa": "これはMekonnenとHoekstraによる2010年のWater Footprint Networkの報告書による、1996〜2005年の世界平均です。綿の数字は綿花の繊維（リント）、ヘンプの数字は繊維とトウ（短繊維）のものです。どちらも雨水、地表水と地下水、汚染を薄めるのに必要な水を数えています。",
     "sourceEn": "Water Footprint Network report (Mekonnen and Hoekstra, 2010), The green, blue and grey water footprint of crops and derived crop products, Volume 1",
     "sourceEs": "Water Footprint Network report (Mekonnen and Hoekstra, 2010), The green, blue and grey water footprint of crops and derived crop products, Volume 1",
     "sourceJa": "Water Footprint Network report (Mekonnen and Hoekstra, 2010), The green, blue and grey water footprint of crops and derived crop products, Volume 1",
@@ -7681,6 +7735,14 @@
     "clueJa": "綿花の繊維1トン当たりの水の量（立方メートル）",
     "clueEs": "Metros cúbicos de agua por tonelada de fibra de algodón",
     "sourceQuote": "Table 4. Global average water footprint of primary crops and derived crop products. Period: 1996-2005. FAOSTAT Global average water footprint (m 3/ton) ... Cotton lint 5163 2955 996 9113 ... Hemp fibre and tow 1824 624 2447",
+    "additionalSources": [
+      {
+        "name": "Water Footprint Network report (Mekonnen and Hoekstra, 2010), The green, blue and grey water footprint of crops and derived crop products, Volume 1",
+        "url": "https://www.waterfootprint.org/resources/Report47-WaterFootprintCrops-Vol1.pdf",
+        "quote": "The blue water footprint refers to the volume of surface and groundwater consumed (evaporated) as a result of the production of a good; the green water footprint refers to the rainwater consumed. The grey water footprint of a product refers to the volume of freshwater that is required to assimilate the load of pollutants based on existing ambient water quality standards.",
+        "accessed": "2026-12-06"
+      }
+    ],
     "sourceAccessed": "2026-12-06"
   },
   {
@@ -7689,9 +7751,9 @@
     "teaserEn": "Any idea how much krill Southern Ocean whales once ate each year?",
     "teaserJa": "南極海のクジラは、かつて年に何トンのオキアミを食べていたと思いますか？",
     "teaserEs": "¿Te imaginas cuánto kril comían antes al año las ballenas del océano Austral?",
-    "headlineEn": "Southern Ocean whales once ate 430 million tonnes of krill a year.",
-    "headlineJa": "南極海のクジラはかつて年間4億3,000万トンのオキアミを食べていました。",
-    "headlineEs": "Las ballenas del océano Austral comían antes 430 millones de toneladas de kril al año.",
+    "headlineEn": "Southern Ocean whales once ate an estimated 430 million tonnes of krill a year.",
+    "headlineJa": "南極海のクジラはかつて年間推定4億3,000万トンのオキアミを食べていました。",
+    "headlineEs": "Se estima que las ballenas del océano Austral comían antes 430 millones de toneladas de kril al año.",
     "factEn": "The figure is for baleen whales before whaling. It is twice today's estimated total biomass of Antarctic krill, a 2021 study in Nature calculated. Recovering whales and their nutrient recycling could boost ocean productivity and restore ecosystem functions lost to 20th-century whaling.",
     "factEs": "La cifra corresponde a las ballenas barbadas antes de la caza ballenera. Es el doble de la biomasa total estimada actual de kril antártico, según calculó un estudio de 2021 en Nature. La recuperación de las ballenas y su reciclaje de nutrientes podrían aumentar la productividad del océano y restaurar funciones del ecosistema perdidas por la caza ballenera del siglo XX.",
     "factJa": "これは捕鯨前のヒゲクジラの数字です。Natureに掲載された2021年の研究によると、現在のナンキョクオキアミの推定総生物量の2倍に当たります。クジラの回復とその栄養循環によって、海の生産力が高まり、20世紀の捕鯨で失われた生態系の機能を取り戻せる可能性があります。",
@@ -7744,7 +7806,7 @@
     "clueEn": "Value of materials from old solar panels by 2050 (USD)",
     "clueJa": "2050年までに古い太陽光パネルから回収できる素材の価値（ドル）",
     "clueEs": "Valor de los materiales de paneles solares viejos en 2050 (dólares)",
-    "sourceQuote": "Preliminary estimates ... suggest that the raw materials technically recoverable ... from PV panels could cumulatively yield a value of ... up to USD 450 million (in 2016 terms) by 2030. ... 2050, the recoverable value could cumulatively exceed ... USD 15 billion, equivalent to 2 billion panels, or 630 GW.",
+    "sourceQuote": "Preliminary estimates suggest that the raw materials technically recoverable from PV panels could cumulatively yield a value of up to USD 450 million (in 2016 terms) by 2030. ... 2050, the recoverable value could cumulatively exceed USD 15 billion, equivalent to 2 billion panels, or 630 GW.",
     "sourceAccessed": "2026-12-08"
   },
   {
@@ -7999,7 +8061,7 @@
     "category": "comparison",
     "teaserEn": "How far did China's war on pollution cut particle pollution by 2023?",
     "teaserJa": "汚染に宣戦した中国、2023年までに粒子状物質の汚染は何%減ったでしょうか？",
-    "teaserEs": "¿Cuánto redujo China la contaminación por partículas tras declararle la guerra?",
+    "teaserEs": "¿Cuánto había reducido China la contaminación por partículas en 2023?",
     "headlineEn": "China cut particulate pollution by 40.8% from 2014 to 2023 after declaring war on it.",
     "headlineJa": "中国の粒子状物質による大気汚染は、「汚染との戦い」の宣言後、2014年から2023年にかけて40.8%減りました。",
     "headlineEs": "China redujo la contaminación por partículas un 40,8% entre 2014 y 2023, tras declararle la guerra.",
@@ -8130,9 +8192,9 @@
     "headlineEn": "In one study, a dishwasher beat typical hand-washing, but careful hand-washing beat both.",
     "headlineJa": "ある研究では、食洗機は一般的な手洗いより排出量が少なく、丁寧な手洗いはそのどちらよりも少なくなりました。",
     "headlineEs": "En un estudio, el lavavajillas superó al fregado a mano habitual, pero fregar a mano con cuidado superó a ambos.",
-    "factEn": "Over their life cycle, dishwashers produced 63% less greenhouse gas than typical hand-washing. Hand-washing by recommended best practice (a water bath with a cold rinse) produced 18% less than the machine. Only three participants washed this way. The small 2020 lab study, by University of Michigan researchers, was funded in part by Whirlpool.",
-    "factEs": "A lo largo de su ciclo de vida, los lavavajillas generaron un 63% menos de gases de efecto invernadero que el fregado a mano habitual. Fregar a mano con las prácticas recomendadas (un baño de agua y un aclarado con agua fría) generó un 18% menos que la máquina. Solo tres participantes fregaron así. El estudio de laboratorio a pequeña escala, de investigadores de la Universidad de Míchigan, se publicó en 2020 y fue financiado en parte por Whirlpool.",
-    "factJa": "ライフサイクル全体で、食洗機の温室効果ガス排出量は一般的な手洗いより63%少なくなりました。推奨される方法（ため洗いと冷水でのすすぎ）での手洗いは、食洗機より18%少なくなりました。この方法で洗った参加者は3人だけでした。これはミシガン大学の研究者が2020年に発表した小規模な実験室研究で、資金の一部はWhirlpoolが提供しました。",
+    "factEn": "Over their life cycle, dishwashers produced 63% less greenhouse gas than typical hand-washing. When both followed recommended best practice, hand-washing (a water bath with a cold rinse) produced 18% less than the machine. Only three participants hand-washed this way. The small 2020 lab study, by University of Michigan researchers, was funded in part by Whirlpool.",
+    "factEs": "A lo largo de su ciclo de vida, los lavavajillas generaron un 63% menos de gases de efecto invernadero que el fregado a mano habitual. Con las prácticas recomendadas en ambos casos, fregar a mano (un baño de agua y un aclarado con agua fría) generó un 18% menos que la máquina. Solo tres participantes fregaron así. El estudio de laboratorio a pequeña escala, de investigadores de la Universidad de Míchigan, se publicó en 2020 y fue financiado en parte por Whirlpool.",
+    "factJa": "ライフサイクル全体で、食洗機の温室効果ガス排出量は一般的な手洗いより63%少なくなりました。どちらも推奨される方法で洗った場合、手洗い（ため洗いと冷水でのすすぎ）は食洗機より18%少なくなりました。この方法で手洗いした参加者は3人だけでした。これはミシガン大学の研究者が2020年に発表した小規模な実験室研究で、資金の一部はWhirlpoolが提供しました。",
     "sourceEn": "Porras et al., A guide to household manual and machine dishwashing through a life cycle perspective, Environmental Research Communications (2020)",
     "sourceEs": "Porras et al., A guide to household manual and machine dishwashing through a life cycle perspective, Environmental Research Communications (2020)",
     "sourceJa": "Porras et al., A guide to household manual and machine dishwashing through a life cycle perspective, Environmental Research Communications (2020)",
@@ -8145,7 +8207,15 @@
     "nameEn": "How You Wash Matters",
     "nameEs": "Importa cómo lavas",
     "nameJa": "洗い方で変わる",
-    "sourceQuote": "Although machine dishwashers have a marginal impact on household energy and water use, their greatest benefit is demonstrated when they displace typical manual dishwashing behaviors, which can use several times more energy and water. ... Figure 4 demonstrates under typical behaviors in a small-scale lab study, machine dishwashers produce 63% less GHG emissions over their life cycle than manual dishwashing. ... This research was supported by funding from Whirlpool Corporation, and the Rackham Graduate School, the School for Environment and Sustainability, and the Center for Sustainable Systems at the University of Michigan (UM). The UM authors are responsible for modeling and analysis, as well as the writing of this journal article. ... Under recommended best practices, manual dishwashing produces less (18%) life cycle GHG emissions than machine dishwashing. ... Manual dishwashing has the potential to have the lowest GHG emmisions (1,610 kg) when recommended behaviors are followed ... Three other participants manually washed following best practices (water bath with cold water rinse).",
+    "sourceQuote": "Figure 4 demonstrates under typical behaviors in a small-scale lab study, machine dishwashers produce 63% less GHG emissions over their life cycle than manual dishwashing. ... Under recommended best practices, manual dishwashing produces less (18%) life cycle GHG emissions than machine dishwashing. ... Three other participants manually washed following best practices (water bath with cold water rinse).",
+    "additionalSources": [
+      {
+        "name": "Porras et al., A guide to household manual and machine dishwashing through a life cycle perspective, Environmental Research Communications (2020)",
+        "url": "https://iopscience.iop.org/article/10.1088/2515-7620/ab716b",
+        "quote": "This research was supported by funding from Whirlpool Corporation, and the Rackham Graduate School, the School for Environment and Sustainability, and the Center for Sustainable Systems at the University of Michigan (UM). ... Manual dishwashing has the potential to have the lowest GHG emmisions (1,610 kg) when recommended behaviors are followed, less than the 1,960 kg CO 2 e for recommended machine dishwasher use.",
+        "accessed": "2026-12-06"
+      }
+    ],
     "sourceAccessed": "2026-12-06"
   },
   {
@@ -8306,12 +8376,12 @@
     "teaserEn": "What could a million recycled phones yield in gold?",
     "teaserJa": "携帯電話100万台をリサイクルすると、金はどれだけ取れるでしょうか？",
     "teaserEs": "¿Cuánto oro podría salir de un millón de móviles reciclados?",
-    "headlineEn": "In 2006 the USGS estimated that a million recycled phones can yield 75 pounds of gold.",
-    "headlineJa": "米国地質調査所（USGS）は2006年、携帯電話100万台のリサイクルで重さ75ポンドの金を回収できると推計しました。",
-    "headlineEs": "En 2006, el Servicio Geológico de EE. UU. estimó que un millón de móviles reciclados aportan 75 libras de oro.",
-    "factEn": "The same phones can also yield 35,000 pounds of copper, 772 pounds of silver and 33 pounds of palladium. The US EPA says donating or recycling electronics conserves natural resources and avoids air and water pollution.",
-    "factEs": "Esos móviles también aportan 35.000 libras de cobre, 772 libras de plata y 33 libras de paladio. La EPA de EE. UU. afirma que donar o reciclar aparatos electrónicos conserva los recursos naturales y evita la contaminación del aire y del agua.",
-    "factJa": "さらに重さで銅3万5,000ポンド、銀772ポンド、パラジウム33ポンドも回収できます。米国環境保護庁（EPA）によると、電子機器を寄付したりリサイクルしたりすると、天然資源を節約でき、大気や水の汚染も防げます。",
+    "headlineEn": "In 2006 the USGS estimated that a million recycled phones can yield about 34 kg of gold.",
+    "headlineJa": "米国地質調査所（USGS）は2006年、携帯電話100万台のリサイクルで約34 kgの金を回収できると推計しました。",
+    "headlineEs": "En 2006, el Servicio Geológico de EE. UU. estimó que un millón de móviles reciclados aportan unos 34 kg de oro.",
+    "factEn": "That is 75 pounds. The same phones can also yield about 15,900 kg of copper (35,000 pounds), 350 kg of silver (772 pounds) and 15 kg of palladium (33 pounds). The US EPA says donating or recycling electronics conserves natural resources and avoids air and water pollution.",
+    "factEs": "Son 75 libras. Esos móviles también aportan unos 15.900 kg de cobre (35.000 libras), 350 kg de plata (772 libras) y 15 kg de paladio (33 libras). La EPA de EE. UU. afirma que donar o reciclar aparatos electrónicos conserva los recursos naturales y evita la contaminación del aire y del agua.",
+    "factJa": "これは重さ75ポンドに当たります。さらに銅約15,900 kg（3万5,000ポンド）、銀約350 kg（772ポンド）、パラジウム約15 kg（33ポンド）も回収できます。米国環境保護庁（EPA）によると、電子機器を寄付したりリサイクルしたりすると、天然資源を節約でき、大気や水の汚染も防げます。",
     "sourceEn": "US EPA, Electronics Donation and Recycling",
     "sourceEs": "US EPA, Electronics Donation and Recycling",
     "sourceJa": "US EPA, Electronics Donation and Recycling",
@@ -8335,7 +8405,7 @@
     "headlineEn": "Small-scale fisheries provide 90% of the world's jobs in capture fisheries.",
     "headlineJa": "小規模漁業は、世界の漁獲漁業の雇用の90%を占めています。",
     "headlineEs": "La pesca a pequeña escala da el 90% del empleo de la pesca de captura en el mundo.",
-    "factEn": "They also land around 40 percent of global capture fisheries production, and 4 out of 10 people working in them are women, says the 2023 Illuminating Hidden Harvests report by FAO, Duke University and WorldFish.",
+    "factEn": "They also land around 40% of global capture fisheries production, and 4 out of 10 people working in them are women, says the 2023 Illuminating Hidden Harvests report by FAO, Duke University and WorldFish.",
     "factEs": "También aporta aproximadamente el 40% de la producción mundial de la pesca de captura, y 4 de cada 10 personas que trabajan en ella son mujeres, según el informe Illuminating Hidden Harvests de 2023 de la FAO, la Universidad Duke y WorldFish.",
     "factJa": "国連食糧農業機関（FAO）、Duke University、WorldFishによる2023年の報告書「Illuminating Hidden Harvests」によると、小規模漁業は世界の漁獲漁業による生産のおよそ40%を担い、そこで働く人の10人に4人は女性です。",
     "sourceEn": "FAO, Duke University and WorldFish (2023), Illuminating Hidden Harvests: The contributions of small-scale fisheries to sustainable development, Executive Summary",
@@ -8576,9 +8646,9 @@
     "headlineEn": "Big, old trees and mature forests are key carbon sinks, and they are declining worldwide.",
     "headlineJa": "大きく古い木や成熟した森は重要な炭素吸収源ですが、世界中で減少しています。",
     "headlineEs": "Los árboles grandes y viejos y los bosques maduros son importantes sumideros de carbono, y están disminuyendo en todo el mundo.",
-    "factEn": "Larger trees in mature stands held 41-84% of the carbon in live biomass in 11 US national forests, a 2023 study by Birdsey and colleagues found. A grant from the Natural Resources Defense Council funded the work. Two of the authors were employed by the group.",
-    "factEs": "Los árboles de mayor tamaño de rodales maduros tenían el 41-84% del carbono de la biomasa viva en 11 bosques nacionales de EE. UU., según un estudio de 2023 de Birdsey y sus colegas. Una subvención del Natural Resources Defense Council financió el trabajo. Dos de los autores eran empleados de esa organización.",
-    "factJa": "Birdseyらの2023年の研究によると、米国の11の国有林では、成熟した林分の大木が生きた植物体に蓄えられた炭素の41〜84%を占めていました。この研究はNatural Resources Defense Councilの助成金を受けていました。著者のうち2人は同団体に雇用されていました。",
+    "factEn": "Larger trees in mature stands held 41-84% of the carbon in live biomass in 11 US national forests or small groups of them, a 2023 study by Birdsey and colleagues found. A grant from the Natural Resources Defense Council funded the work. Two of the authors were employed by the group.",
+    "factEs": "Los árboles de mayor tamaño de rodales maduros tenían el 41-84% del carbono de la biomasa viva en 11 bosques nacionales de EE. UU. o pequeños grupos de ellos, según un estudio de 2023 de Birdsey y sus colegas. Una subvención del Natural Resources Defense Council financió el trabajo. Dos de los autores eran empleados de esa organización.",
+    "factJa": "Birdseyらの2023年の研究によると、米国の11の国有林または国有林の小グループでは、成熟した林分の大木が生きた植物体に蓄えられた炭素の41〜84%を占めていました。この研究はNatural Resources Defense Councilの助成金を受けていました。著者のうち2人は同団体に雇用されていました。",
     "sourceEn": "Birdsey et al., Frontiers in Forests and Global Change 2023",
     "sourceEs": "Birdsey et al., Frontiers in Forests and Global Change 2023",
     "sourceJa": "Birdsey et al., Frontiers in Forests and Global Change 2023",
@@ -8743,7 +8813,7 @@
     "dayOfYear": 274,
     "category": "positiveNews",
     "teaserEn": "What were US clean air rules expected to return per dollar in 2020?",
-    "teaserJa": "米国の大気浄化ルールで、1ドル当たりいくらの便益が見込まれたでしょうか？",
+    "teaserJa": "米大気浄化ルールは2020年、1ドル当たりいくらの便益を見込んだでしょうか？",
     "teaserEs": "¿Qué beneficio por dólar preveían para 2020 las normas de aire limpio de EE. UU.?",
     "headlineEn": "US clean air rules were projected to bring over $30 of benefits per $1 of cost in 2020.",
     "headlineJa": "米国の大気浄化のルールは、2020年に費用1ドル当たり30ドルを超える便益をもたらすと予測されました。",
@@ -8755,7 +8825,7 @@
     "sourceEs": "US Environmental Protection Agency",
     "sourceJa": "US Environmental Protection Agency",
     "sourceUrl": "https://www.epa.gov/clean-air-act-overview/clean-air-act-and-economy",
-    "sourceQuote": "Most recently, EPA's peer-reviewed 2011 study found that clean air programs established by the 1990 CAA amendments are expected to yield direct benefits to the American people which vastly exceed compliance costs. ... The study's central benefits estimate in 2020 exceeds costs by a factor of more than 30-to-1 ... in 2020 alone, reductions in fine particle pollution and ozone pollution achieved by the Clean Air Act Amendments of 1990: 1 Avoided more than 2300,000 premature deaths, 200,000 heart attacks (acute myocardial infarction), millions of cases of respiratory problems such as acute bronchitis and asthma attacks, and 135,000 hospital admissions.",
+    "sourceQuote": "That peer-reviewed 2011 EPA study found that, in 2020 alone, reductions in fine particle pollution and ozone pollution achieved by the Clean Air Act Amendments of 1990 ... The study's central benefits estimate in 2020 exceeds costs by a factor of more than 30-to-1 ... 200,000 heart attacks (acute myocardial infarction), millions of cases of respiratory problems such as acute bronchitis and asthma attacks, and 135,000 hospital admissions.",
     "sourceAccessed": "2026-11-23",
     "relatedSdgs": [
       3,
@@ -8815,9 +8885,9 @@
     "headlineEn": "Seagrass meadows cover only 0.1% of the ocean floor but store up to 18% of oceanic carbon.",
     "headlineJa": "海草藻場は海底のわずか0.1%を覆うだけですが、海洋炭素の最大18%を蓄えています。",
     "headlineEs": "Las praderas marinas cubren solo el 0,1% del fondo oceánico, pero almacenan hasta el 18% del carbono oceánico.",
-    "factEn": "That makes them highly efficient carbon sinks, says a 2020 report by UNEP and its partners. Yet the most recent census estimates that 7% of seagrass is being lost worldwide each year.",
-    "factEs": "Eso las convierte en sumideros de carbono muy eficientes, según un informe de 2020 del PNUMA y sus socios. Sin embargo, el censo más reciente estima que cada año se pierde el 7% de las praderas marinas en todo el mundo.",
-    "factJa": "海草藻場はそのため、非常に効率の良い炭素吸収源だと、国連環境計画（UNEP）などによる2020年の報告書は述べています。しかし最新の調査では、海草藻場の7%が世界で毎年失われていると推定されています。",
+    "factEn": "That makes them highly efficient carbon sinks, says a 2020 report by UNEP and its partners. Yet a 2009 census cited in the report estimated that 7% of seagrass was being lost worldwide each year.",
+    "factEs": "Eso las convierte en sumideros de carbono muy eficientes, según un informe de 2020 del PNUMA y sus socios. Sin embargo, un censo de 2009 citado en el informe estimó que cada año se perdía el 7% de las praderas marinas en todo el mundo.",
+    "factJa": "海草藻場はそのため、非常に効率の良い炭素吸収源だと、国連環境計画（UNEP）などによる2020年の報告書は述べています。しかし、報告書が引用した2009年の調査では、海草藻場の7%が世界で毎年失われていると推定されました。",
     "sourceEn": "UNEP, GRID-Arendal and UNEP-WCMC (2020), Out of the Blue: The Value of Seagrasses to the Environment and to People",
     "sourceEs": "UNEP, GRID-Arendal and UNEP-WCMC (2020), Out of the Blue: The Value of Seagrasses to the Environment and to People",
     "sourceJa": "UNEP, GRID-Arendal and UNEP-WCMC (2020), Out of the Blue: The Value of Seagrasses to the Environment and to People",
@@ -8842,7 +8912,7 @@
       {
         "name": "UNEP, GRID-Arendal and UNEP-WCMC (2020), Out of the Blue: The Value of Seagrasses to the Environment and to People",
         "url": "https://research.csiro.au/iora-blue-carbon-hub/wp-content/uploads/sites/321/2022/02/seagrass_out-of-the-blue-compressed.pdf",
-        "quote": "with the most recent census estimating that 7 per cent of this key marine habitat is being lost worldwide per year",
+        "quote": "with the most recent census estimating that 7 per cent of seagrass is being lost worldwide per year, which is equivalent to a football field of seagrass every 30 minutes (Waycott et al. 2009)",
         "accessed": "2026-12-09"
       }
     ]
@@ -9006,7 +9076,7 @@
     "clueEn": "Upper share of produce lost on farms over looks",
     "clueJa": "見た目を理由に農場で失われうる青果の割合の上限",
     "clueEs": "Proporción máxima de fruta y verdura perdida en el campo por su aspecto",
-    "sourceQuote": "Produce that doesn't meet these standards may be lost from the food supply chain, never seeing a supermarket shelf – it may not get past the supplier, or even leave the farm. ... The limited evidence of on-farm food losses due to aesthetics suggests upwards of 40% of harvested FFV produce can be lost from the food supply chain at this stage alone ... confirmed anecdotal evidence that wastage varies greatly by product, with 'typical' levels of about 20%",
+    "sourceQuote": "Produce that doesn't meet these standards may be lost from the food supply chain, never seeing a supermarket shelf – it may not get past the supplier, or even leave the farm. ... The limited evidence of on-farm food losses due to aesthetics suggests upwards of 40% of harvested FFV produce can be lost from the food supply chain at this stage alone ... Recently, a more focused investigation in Germany and the Netherlands, utilising farmer self-assessed losses due to cosmetics, confirmed anecdotal evidence that wastage varies greatly by product, with 'typical' levels of about 20%",
     "sourceAccessed": "2026-12-06"
   },
   {
@@ -9079,9 +9149,9 @@
     "headlineEn": "Over four years of use, 79.8% of a notebook computer's emissions come from manufacturing.",
     "headlineJa": "4年間使う場合、ノートパソコンの排出量の79.8%は製造段階で生じます。",
     "headlineEs": "Con cuatro años de uso, el 79,8% de las emisiones de un ordenador portátil procede de su fabricación.",
-    "factEn": "Its total life cycle carbon footprint is 299 kg, TCO Certified found in 2022. The EU's 2024 right to repair directive requires manufacturers to repair some household products, such as washing machines and smartphones, even after the legal guarantee expires.",
-    "factEs": "Su huella de carbono total en el ciclo de vida es de 299 kg, según TCO Certified en 2022. La directiva de la UE de 2024 sobre el derecho a reparar obliga a los fabricantes a reparar algunos productos domésticos, como lavadoras y móviles, incluso una vez vencida la garantía legal.",
-    "factJa": "TCO Certifiedの2022年の分析によると、ライフサイクル全体のカーボンフットプリントは299 kgです。2024年のEUの「修理する権利」指令は、洗濯機やスマートフォンなど一部の家庭用製品について、法定保証の期間が過ぎた後もメーカーに修理を義務づけています。",
+    "factEn": "Its total life cycle carbon footprint is 299 kg CO2e, TCO Certified found in 2022. The EU's 2024 right to repair directive requires manufacturers to repair some household products, such as washing machines and smartphones, even after the legal guarantee expires.",
+    "factEs": "Su huella de carbono total en el ciclo de vida es de 299 kg CO2e, según TCO Certified en 2022. La directiva de la UE de 2024 sobre el derecho a reparar obliga a los fabricantes a reparar algunos productos domésticos, como lavadoras y móviles, incluso una vez vencida la garantía legal.",
+    "factJa": "TCO Certifiedの2022年の分析によると、ライフサイクル全体のカーボンフットプリントは299 kg CO2eです。2024年のEUの「修理する権利」指令は、洗濯機やスマートフォンなど一部の家庭用製品について、法定保証の期間が過ぎた後もメーカーに修理を義務づけています。",
     "sourceEn": "TCO Certified, Circularity in practice: How to manage notebook computers responsibly (2022)",
     "sourceEs": "TCO Certified, Circularity in practice: How to manage notebook computers responsibly (2022)",
     "sourceJa": "TCO Certified, Circularity in practice: How to manage notebook computers responsibly (2022)",
@@ -9097,7 +9167,7 @@
     "keyFigureEn": "79.8%",
     "keyFigureEs": "79,8%",
     "keyFigureJa": "79.8%",
-    "sourceQuote": "Looking at a scenario where a notebook is used for four years, the total carbon footprint is 299 kg during its life cycle. Of this, 79.8 percent of the greenhouse gases are emitted in the manufacturing phase ... As almost 80 percent of emissions occur in the manufacturing phase, extending product life will clearly lead to lower average annual emissions.",
+    "sourceQuote": "Looking at a scenario where a notebook is used for four years, the total carbon footprint is 299 kg during its life cycle. Of this, 79.8 percent of the greenhouse gases are emitted in the manufacturing phase ... As almost 80 percent of emissions occur in the manufacturing phase, extending product life will clearly lead to lower average annual emissions. ... you end up with a total of 53.1 kg of carbon dioxide equivalents per year, instead of 74.7 kg.",
     "sourceAccessed": "2026-12-06",
     "additionalSources": [
       {
@@ -9407,9 +9477,9 @@
     "headlineEn": "Methane leaks can make gas as bad for the climate as coal, some studies conclude.",
     "headlineJa": "メタンの漏洩によって、ガスは気候にとって石炭と同じくらい有害になりうるとする研究もあります。",
     "headlineEs": "Las fugas de metano pueden hacer que el gas sea tan perjudicial para el clima como el carbón, según algunos estudios.",
-    "factEn": "Methane is a powerful greenhouse gas, Carbon Brief notes. Leaks and the energy used to liquefy, ship and regasify traded gas can add up, dampening or even outweighing the emissions savings of switching from coal. A US government-commissioned study found US LNG would not raise lifecycle emissions when it replaces coal, though outcomes vary widely.",
-    "factEs": "El metano es un potente gas de efecto invernadero, señala Carbon Brief. Las fugas y la energía para licuar, transportar y regasificar el gas comercializado pueden sumar tanto que reduzcan o incluso superen el ahorro de emisiones de dejar el carbón. Un estudio encargado por el Gobierno de EE. UU. halló que el GNL estadounidense no aumentaría las emisiones de ciclo de vida al sustituir al carbón, aunque los resultados varían mucho.",
-    "factJa": "Carbon Briefによると、メタンは強力な温室効果ガスです。取引されるガスの漏洩や、液化・輸送・再ガス化に使うエネルギーが積み重なると、石炭からの切り替えによる削減効果は薄れ、逆転することさえあります。米国政府が委託した研究では、米国のLNGが石炭に代わる場合、ライフサイクル排出量は増えないとされましたが、結果には大きな幅があります。",
+    "factEn": "Methane is a powerful greenhouse gas, Carbon Brief notes. Leaks and the energy used to liquefy, ship and regasify traded gas can add up, dampening or even outweighing the emissions savings of switching from coal. A US government-commissioned study found US LNG would not raise lifecycle emissions when it replaces coal in Asian and European power systems, though outcomes vary widely.",
+    "factEs": "El metano es un potente gas de efecto invernadero, señala Carbon Brief. Las fugas y la energía para licuar, transportar y regasificar el gas comercializado pueden sumar tanto que reduzcan o incluso superen el ahorro de emisiones de dejar el carbón. Un estudio encargado por el Gobierno de EE. UU. halló que el GNL estadounidense no aumentaría las emisiones de ciclo de vida al sustituir al carbón en los sistemas eléctricos de Asia y Europa, aunque los resultados varían mucho.",
+    "factJa": "Carbon Briefによると、メタンは強力な温室効果ガスです。取引されるガスの漏洩や、液化・輸送・再ガス化に使うエネルギーが積み重なると、石炭からの切り替えによる削減効果は薄れ、逆転することさえあります。米国政府が委託した研究では、アジアと欧州の電力システムで米国のLNGが石炭に代わる場合、ライフサイクル排出量は増えないとされましたが、結果には大きな幅があります。",
     "sourceEn": "Carbon Brief",
     "sourceEs": "Carbon Brief",
     "sourceJa": "Carbon Brief",
@@ -9434,9 +9504,9 @@
     "headlineEn": "One study puts the lifetime carbon of 1 km of new two-lane road at 880.3 tonnes of CO2e.",
     "headlineJa": "ある研究は、新設の2車線道路1 kmのライフサイクル全体の炭素排出量を880.3トンCO2eとしています。",
     "headlineEs": "Un estudio calcula que la huella de carbono total de 1 km de carretera nueva de dos carriles es de 880,3 toneladas de CO2e.",
-    "factEn": "That covers building it, plus lighting and maintenance over 40 years, in a 2022 model by the DecarboN8 research network. A separate 2014 case study, which assumed a 20-year life cycle, found that one Irish greenway cycle route embodied 67.6 tonnes of CO2e per km.",
-    "factEs": "Incluye la construcción, más el alumbrado y el mantenimiento durante 40 años, en un modelo de 2022 de la red de investigación DecarboN8. Otro estudio de caso de 2014, que supuso un ciclo de vida de 20 años, halló que una vía verde ciclista de Irlanda incorporaba 67,6 toneladas de CO2e por km.",
-    "factJa": "研究ネットワークDecarboN8の2022年のモデルで、建設に加えて40年間の照明と維持管理を含めた値です。20年のライフサイクルを想定した別の2014年の事例研究では、アイルランドの自転車用グリーンウェイ1本の内包排出量は1 km当たり67.6トンCO2eでした。",
+    "factEn": "That covers building it, plus lighting and maintenance over 40 years, in a 2022 model by the DecarboN8 research network. A separate 2014 case study found that one Irish greenway cycle route embodied 67.6 tonnes of CO2e per km.",
+    "factEs": "Incluye la construcción, más el alumbrado y el mantenimiento durante 40 años, en un modelo de 2022 de la red de investigación DecarboN8. Otro estudio de caso de 2014 halló que una vía verde ciclista de Irlanda incorporaba 67,6 toneladas de CO2e por km.",
+    "factJa": "研究ネットワークDecarboN8の2022年のモデルで、建設に加えて40年間の照明と維持管理を含めた値です。別の2014年の事例研究では、アイルランドの自転車用グリーンウェイ1本の内包排出量は1 km当たり67.6トンCO2eでした。",
     "sourceEn": "Lokesh, Densley-Tingley and Marsden, Measuring Road Infrastructure Carbon (DecarboN8, 2022)",
     "sourceEs": "Lokesh, Densley-Tingley and Marsden, Measuring Road Infrastructure Carbon (DecarboN8, 2022)",
     "sourceJa": "Lokesh, Densley-Tingley and Marsden, Measuring Road Infrastructure Carbon (DecarboN8, 2022)",
@@ -9476,8 +9546,8 @@
     "headlineEn": "More than 1,000 rivers carry 80% of the plastic that rivers bring to the ocean.",
     "headlineJa": "川から海に運ばれるプラスチックの80%は、1,000本を超える川から流れ込んでいます。",
     "headlineEs": "Más de 1.000 ríos transportan el 80% del plástico que los ríos llevan al océano.",
-    "factEn": "A 2021 Science Advances study estimates that rivers carry 0.8 million to 2.7 million metric tons of plastic into the ocean each year. Small urban rivers are among the most polluting, while earlier estimates put most of it on just 47 or 5 rivers. Its lead author worked at The Ocean Cleanup. Supporters of the group funded the study.",
-    "factEs": "Un estudio de 2021 en Science Advances estima que los ríos vierten al océano entre 0,8 y 2,7 millones de toneladas métricas de plástico al año. Los pequeños ríos urbanos están entre los más contaminantes, mientras que estimaciones anteriores atribuían la mayor parte a solo 47 o 5 ríos. Su autor principal trabajaba en The Ocean Cleanup. Los patrocinadores de esta organización financiaron el estudio.",
+    "factEn": "A 2021 Science Advances study estimates that rivers carry 0.8 million to 2.7 million tonnes of plastic into the ocean each year. Small urban rivers are among the most polluting, while earlier estimates put most of it on just 47 or 5 rivers. Its lead author worked at The Ocean Cleanup. Supporters of the group funded the study.",
+    "factEs": "Un estudio de 2021 en Science Advances estima que los ríos vierten al océano entre 0,8 y 2,7 millones de toneladas de plástico al año. Los pequeños ríos urbanos están entre los más contaminantes, mientras que estimaciones anteriores atribuían la mayor parte a solo 47 o 5 ríos. Su autor principal trabajaba en The Ocean Cleanup. Los patrocinadores de esta organización financiaron el estudio.",
     "factJa": "Science Advancesに掲載された2021年の研究は、川から海に流れ込むプラスチックを年間80万〜270万トンと推定しています。小さな都市河川も特に汚染の多い川に含まれています。以前の推定では、川から流れ込むプラスチックの大半がわずか47本または5本の川から来るとされていました。筆頭著者はThe Ocean Cleanupに所属していました。研究資金は同団体の支援者が提供しました。",
     "sourceEn": "Meijer et al. (2021), Science Advances: More than 1000 rivers account for 80% of global riverine plastic emissions into the ocean",
     "sourceEs": "Meijer et al. (2021), Science Advances: More than 1000 rivers account for 80% of global riverine plastic emissions into the ocean",
@@ -10000,9 +10070,9 @@
     "headlineEn": "Large herbivores in Mozambique's Gorongosa park fell by more than 90% in the civil war.",
     "headlineJa": "モザンビークのゴロンゴサ国立公園では、内戦中に大型草食動物が90%を超えて減りました。",
     "headlineEs": "En el Parque Nacional de Gorongosa, en Mozambique, los grandes herbívoros cayeron más de un 90% durante la guerra civil.",
-    "factEn": "Since 1994, total biomass has substantially recovered, mostly through natural growth after protection resumed, a 2019 PLOS ONE study found. But by 2018 waterbuck made up over 74% of large-herbivore biomass, while elephant, hippo and buffalo went from 89% of pre-war biomass to just 23%. The Gorongosa Project funded the aerial surveys and paid two authors' salaries.",
-    "factEs": "Desde 1994, la biomasa total se ha recuperado en buena parte, sobre todo por crecimiento natural tras volver la protección, según un estudio de 2019 en PLOS ONE. Pero en 2018 los antílopes acuáticos sumaban más del 74% de la biomasa de grandes herbívoros, mientras que elefantes, hipopótamos y búfalos pasaron del 89% de la biomasa de antes de la guerra a solo el 23%. El Gorongosa Project financió los censos aéreos y pagó el sueldo de dos autores.",
-    "factJa": "PLOS ONEに掲載された2019年の研究によると、1994年以降、総生物量は、主に保護の再開後の自然な増加によってかなり回復しました。しかし2018年には、ウォーターバックが大型草食動物の生物量の74%超を占める一方、戦前の生物量の89%を占めたゾウ、カバ、バッファローはわずか23%でした。航空調査の費用と著者2人の給与はGorongosa Projectが負担しました。",
+    "factEn": "Since 1994, total biomass has substantially recovered, mostly through natural growth after protection resumed, a 2019 PLOS ONE study found. But by 2018 waterbuck made up over 74% of large-herbivore biomass, while elephant, hippo and buffalo went from 89% of pre-war biomass to just 23%. The Gorongosa Project funded the post-2002 aerial surveys and paid two authors' salaries.",
+    "factEs": "Desde 1994, la biomasa total se ha recuperado en buena parte, sobre todo por crecimiento natural tras volver la protección, según un estudio de 2019 en PLOS ONE. Pero en 2018 los antílopes acuáticos sumaban más del 74% de la biomasa de grandes herbívoros, mientras que elefantes, hipopótamos y búfalos pasaron del 89% de la biomasa de antes de la guerra a solo el 23%. El Gorongosa Project financió los censos aéreos posteriores a 2002 y pagó el sueldo de dos autores.",
+    "factJa": "PLOS ONEに掲載された2019年の研究によると、1994年以降、総生物量は、主に保護の再開後の自然な増加によってかなり回復しました。しかし2018年には、ウォーターバックが大型草食動物の生物量の74%超を占める一方、戦前の生物量の89%を占めたゾウ、カバ、バッファローはわずか23%でした。2002年より後の航空調査の費用と著者2人の給与はGorongosa Projectが負担しました。",
     "sourceEn": "Stalmans et al. (2019), PLOS ONE: War-induced collapse and asymmetric recovery of large-mammal populations in Gorongosa National Park, Mozambique",
     "sourceEs": "Stalmans et al. (2019), PLOS ONE: War-induced collapse and asymmetric recovery of large-mammal populations in Gorongosa National Park, Mozambique",
     "sourceJa": "Stalmans et al. (2019), PLOS ONE: War-induced collapse and asymmetric recovery of large-mammal populations in Gorongosa National Park, Mozambique",
@@ -10167,9 +10237,9 @@
     "sourceAccessed": "2026-12-05",
     "additionalSources": [
       {
-        "name": "US Department of Energy",
+        "name": "US Department of Energy, Energy Saver guide (2022)",
         "url": "https://www.energy.gov/sites/default/files/2022-08/energy-saver-guide-2022.pdf",
-        "quote": "Use power management settings ... on computers and monitors, which ... low-power \"sleep modes\" after",
+        "quote": "Use power management settings on computers and monitors, which will send your equipment into low-power \"sleep modes\" after periods of inactivity.",
         "accessed": "2026-11-23"
       }
     ]
@@ -10210,7 +10280,7 @@
       {
         "name": "NOAA Fisheries (2018), Rising Temperatures Turning Major Sea Turtle Population Female",
         "url": "https://www.fisheries.noaa.gov/news/rising-temperatures-turning-major-sea-turtle-population-female",
-        "quote": "Sea turtles from warmer northern beaches leaned even more heavily female, with 86.8 percent of adult turtles, 99.8 percent of sub-adult turtles, and 99.1 percent of juvenile turtles turning out to be female.",
+        "quote": "The analysis revealed different sex ratios and trends in two nesting populations in the Great Barrier Reef. Green sea turtles from cooler southern nesting beaches were about 65 to 69 percent female, testing showed. Sea turtles from warmer northern beaches leaned even more heavily female, with 86.8 percent of adult turtles, 99.8 percent of sub-adult turtles, and 99.1 percent of juvenile turtles turning out to be female.",
         "accessed": "2026-12-08"
       }
     ]
@@ -10218,15 +10288,15 @@
   {
     "dayOfYear": 316,
     "category": "natureWonder",
-    "teaserEn": "How many of the sea animals filmed off California could glow?",
-    "teaserJa": "カリフォルニア沖で撮影された海の動物のうち、自ら光れたのは何割でしょうか？",
-    "teaserEs": "¿Cuántos de los animales marinos filmados frente a California tenían luz propia?",
-    "headlineEn": "76% of individual ocean animals filmed off California could produce their own light.",
-    "headlineJa": "カリフォルニア沖で撮影された海の動物の個体の76%が、自ら光を生み出すことができました。",
-    "headlineEs": "El 76% de los ejemplares de animales marinos filmados frente a California podía producir su propia luz.",
-    "factEn": "A 2017 study in Scientific Reports analysed 17 years of video from the surface down to 3,900 m. Bioluminescence is typically used to warn or evade predators, to lure or detect prey, and to communicate, says NOAA.",
-    "factEs": "Un estudio de 2017 en Scientific Reports analizó 17 años de vídeos desde la superficie hasta 3.900 m de profundidad. La bioluminiscencia suele usarse para advertir a los depredadores o esquivarlos, para atraer o detectar presas y para comunicarse, según la NOAA.",
-    "factJa": "Scientific Reportsに掲載された2017年の研究は、海面から水深3,900 mまでの17年間の映像を分析しました。NOAAによると、生物発光は一般に、捕食者への警告や回避、獲物の誘引や探知、仲間とのコミュニケーションに使われます。",
+    "teaserEn": "How many of the open-water animals filmed off California could glow?",
+    "teaserJa": "カリフォルニア沖の水中で撮影された動物のうち、光れたのは何割でしょうか？",
+    "teaserEs": "¿Cuántos animales de aguas abiertas filmados frente a California tenían luz propia?",
+    "headlineEn": "76% of individual open-water animals filmed off California could produce their own light.",
+    "headlineJa": "カリフォルニア沖の水中で撮影された動物の個体の76%が、自ら光を生み出すことができました。",
+    "headlineEs": "El 76% de los ejemplares de animales de aguas abiertas filmados frente a California podía producir su propia luz.",
+    "factEn": "A 2017 study in Scientific Reports analysed 17 years of video from the surface down to 3,900 m. The count left out seabed animals. Bioluminescence is typically used to warn or evade predators, to lure or detect prey, and to communicate, says NOAA.",
+    "factEs": "Un estudio de 2017 en Scientific Reports analizó 17 años de vídeos desde la superficie hasta 3.900 m de profundidad. El recuento excluyó a los animales del fondo marino. La bioluminiscencia suele usarse para advertir a los depredadores o esquivarlos, para atraer o detectar presas y para comunicarse, según la NOAA.",
+    "factJa": "Scientific Reportsに掲載された2017年の研究は、海面から水深3,900 mまでの17年間の映像を分析しました。海底の動物は集計から除かれています。NOAAによると、生物発光は一般に、捕食者への警告や回避、獲物の誘引や探知、仲間とのコミュニケーションに使われます。",
     "sourceEn": "Martini and Haddock (2017), Scientific Reports: Quantification of bioluminescence from the surface to the deep sea demonstrates its predominance as an ecological trait",
     "sourceEs": "Martini and Haddock (2017), Scientific Reports: Quantification of bioluminescence from the surface to the deep sea demonstrates its predominance as an ecological trait",
     "sourceJa": "Martini and Haddock (2017), Scientific Reports: Quantification of bioluminescence from the surface to the deep sea demonstrates its predominance as an ecological trait",
@@ -10241,10 +10311,10 @@
     "keyFigureEn": "76%",
     "keyFigureEs": "76%",
     "keyFigureJa": "76%",
-    "clueEn": "Share of observed ocean animals that make light",
-    "clueJa": "自ら発光できた観察対象の海洋動物の割合",
-    "clueEs": "Proporción de animales marinos observados que producen luz",
-    "sourceQuote": "In this study, 17 years of video observations were recorded by remotely operated vehicles during surveys off the California Coast, from the surface down to 3,900 m depth. ... The importance of bioluminescent marine taxa is highlighted in the water column, as we showed that 76% of the observed individuals have bioluminescence capability. ... However, given that the deep ocean being the largest habitat on earth by volume, bioluminescence can certainly be said to be a major ecological trait on earth.",
+    "clueEn": "Share of observed open-water animals that make light",
+    "clueJa": "自ら発光できた観察対象の水中の動物の割合",
+    "clueEs": "Proporción de animales de aguas abiertas observados que producen luz",
+    "sourceQuote": "In this study, 17 years of video observations were recorded by remotely operated vehicles during surveys off the California Coast, from the surface down to 3,900 m depth. ... The importance of bioluminescent marine taxa is highlighted in the water column, as we showed that 76% of the observed individuals have bioluminescence capability. ... This study focuses on the water column, so benthic taxa were removed from the observations.",
     "sourceAccessed": "2026-12-06",
     "additionalSources": [
       {
@@ -10259,8 +10329,8 @@
     "dayOfYear": 317,
     "category": "positiveNews",
     "teaserEn": "How far did the rate of years lost to household air pollution fall by 2021?",
-    "teaserJa": "家庭内の大気汚染で失われる健康な年数の割合は、どれだけ減ったでしょうか？",
-    "teaserEs": "¿Cuánto cayó de 1990 a 2021 la tasa de años sanos perdidos por aire sucio en casa?",
+    "teaserJa": "家庭の空気汚染で失う健康年数、2021年までにどれだけ減ったでしょうか？",
+    "teaserEs": "¿Cuánto había caído en 2021 la tasa de años sanos perdidos por aire sucio en casa?",
     "headlineEn": "The rate of healthy years lost to household air pollution fell 63.8% in 1990-2021.",
     "headlineJa": "家庭内大気汚染によって失われた健康な年数の割合は、1990年から2021年までに63.8%減少しました。",
     "headlineEs": "La tasa de años de vida sana perdidos por la contaminación del aire en los hogares cayó un 63,8% entre 1990 y 2021.",
@@ -10918,7 +10988,15 @@
     "sourceEs": "US National Park Service",
     "sourceJa": "US National Park Service",
     "sourceUrl": "https://www.nps.gov/places/000/lamar-valley-trophic-cascades.htm",
-    "sourceQuote": "Most researchers agree that reintroduced wolves have caused elk to change their behavior and many studies have shown a correlation between the presence of wolves and increased growth in willows. ... However, not all scientists agree that this relationship is causal. ... Ongoing, long-term scientific research will continue to examine the complex fabric of the Greater Yellowstone Ecosystem. ... Other scientists argue that fluctuations in the availability of groundwater explain the growth patterns in woody vegetation. ... Changes in precipitation and effects of global climate change are also affecting vegetation growth.",
+    "sourceQuote": "Most researchers agree that reintroduced wolves have caused elk to change their behavior and many studies have shown a correlation between the presence of wolves and increased growth in willows. ... However, not all scientists agree that this relationship is causal. ... Ongoing, long-term scientific research will continue to examine the complex fabric of the Greater Yellowstone Ecosystem.",
+    "additionalSources": [
+      {
+        "name": "US National Park Service",
+        "url": "https://www.nps.gov/places/000/lamar-valley-trophic-cascades.htm",
+        "quote": "Other scientists argue that fluctuations in the availability of groundwater explain the growth patterns in woody vegetation. ... Changes in precipitation and effects of global climate change are also affecting vegetation growth.",
+        "accessed": "2026-11-23"
+      }
+    ],
     "sourceAccessed": "2026-11-23",
     "relatedSdgs": [
       15
@@ -11490,15 +11568,15 @@
   {
     "dayOfYear": 355,
     "category": "individual",
-    "teaserEn": "How heavy is the trash Ocean Conservancy's cleanup has removed so far?",
+    "teaserEn": "How heavy is the rubbish Ocean Conservancy's cleanup has removed so far?",
     "teaserJa": "Ocean Conservancyの清掃はどれだけのごみを集めたでしょうか？",
     "teaserEs": "¿Cuánto pesa la basura retirada por la limpieza de Ocean Conservancy desde su inicio?",
-    "headlineEn": "Ocean Conservancy's cleanup has removed over 400 million pounds of trash since it began.",
-    "headlineJa": "Ocean Conservancyのクリーンアップでは、開始以来重さ4億ポンドを超えるごみが回収されました。",
-    "headlineEs": "La limpieza de Ocean Conservancy ha retirado más de 400 millones de libras de basura desde que empezó.",
-    "factEn": "Over 19 million volunteers have taken part in its International Coastal Cleanup.",
-    "factEs": "Más de 19 millones de voluntarios han participado en su Limpieza Internacional de Costas.",
-    "factJa": "同団体の国際海岸クリーンアップには、1,900万人を超えるボランティアが参加してきました。",
+    "headlineEn": "Ocean Conservancy's cleanup has removed over 180 million kg of rubbish since it began.",
+    "headlineJa": "Ocean Conservancyのクリーンアップでは、開始以来1億8,000万kgを超えるごみが回収されました。",
+    "headlineEs": "La limpieza de Ocean Conservancy ha retirado más de 180 millones de kg de basura desde que empezó.",
+    "factEn": "That is more than 400 million pounds. Over 19 million volunteers have taken part in its International Coastal Cleanup.",
+    "factEs": "Son más de 400 millones de libras. Más de 19 millones de voluntarios han participado en su Limpieza Internacional de Costas.",
+    "factJa": "これは4億ポンド以上に当たります。同団体の国際海岸クリーンアップには、1,900万人を超えるボランティアが参加してきました。",
     "sourceEn": "Ocean Conservancy",
     "sourceEs": "Ocean Conservancy",
     "sourceJa": "Ocean Conservancy",
@@ -11739,9 +11817,9 @@
     "headlineEn": "In one study, 55% of responders felt they had kept New Year's resolutions a year later.",
     "headlineJa": "ある研究では、1年後に新年の抱負を続けられていると感じた回答者は55%でした。",
     "headlineEs": "En un estudio, el 55% de quienes respondieron sentía haber mantenido sus propósitos de Año Nuevo un año después.",
-    "factEn": "Resolutions to do something did significantly better than resolutions to avoid something, 58.9% against 47.1%, says the 2020 study in PLOS ONE. So frame a green resolution as something to do, such as cycling to work.",
-    "factEs": "Los propósitos de hacer algo funcionaron significativamente mejor que los de evitar algo, un 58,9% frente a un 47,1%, según el estudio de 2020 en PLOS ONE. Así que plantea tu propósito ecológico como algo que hacer, como ir en bici al trabajo.",
-    "factJa": "PLOS ONEに掲載された2020年の研究によると、「何かをする」抱負は「何かを避ける」抱負より有意にうまくいき、成功したと感じた人は58.9%対47.1%でした。環境のための抱負は、自転車で通勤するなど「何かをする」形で立てましょう。",
+    "factEn": "Resolutions to do something did significantly better than resolutions to avoid something, 58.9% against 47.1%, says the 2020 study in PLOS ONE.",
+    "factEs": "Los propósitos de hacer algo funcionaron significativamente mejor que los de evitar algo, un 58,9% frente a un 47,1%, según el estudio de 2020 en PLOS ONE.",
+    "factJa": "PLOS ONEに掲載された2020年の研究によると、「何かをする」抱負は「何かを避ける」抱負より有意にうまくいき、成功したと感じた人は58.9%対47.1%でした。",
     "sourceEn": "Oscarsson et al., PLOS ONE 2020",
     "sourceEs": "Oscarsson et al., PLOS ONE 2020",
     "sourceJa": "Oscarsson et al., PLOS ONE 2020",
@@ -11848,6 +11926,14 @@
     "nameEs": "El sol gana al diésel",
     "nameJa": "ディーゼルに勝つ太陽",
     "sourceQuote": "In Nigeria, a 420 Watt solar panel retails for around $60 USD ($0.14 USD/watt), and would produce 550 KWh in a year . At the current diesel price of $0.66 USD per litre, $60 USD of diesel would make only 275 KWh of electricity, implying a payback time of just six months. ... These calculations reflect only the solar panel cost, excluding additional costs for fixtures, inverters and installation. ... Imports from China rose 60% in the last 12 months to 15,032 MW.",
+    "additionalSources": [
+      {
+        "name": "Ember (2025), The first evidence of a take-off in solar in Africa",
+        "url": "https://ember-energy.org/latest-insights/the-first-evidence-of-a-take-off-in-solar-in-africa/",
+        "quote": "Africa's solar panel imports set a new record in the 12 months to June 2025, reaching 15,032 MW - a 60% increase on the 9,379 MW imported in the preceding 12 months.",
+        "accessed": "2026-12-08"
+      }
+    ],
     "sourceAccessed": "2026-12-08"
   }
 ]
