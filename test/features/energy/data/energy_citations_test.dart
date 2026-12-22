@@ -270,7 +270,7 @@ void main() {
         'gas_hob',
         'Frontier Energy, Residential Cooktop Performance and Energy Comparison Study, Report #501318071-R0 (July 2019)',
         'https://cao-94612.s3.amazonaws.com/documents/Induction-Range-Final-Report-July-2019.pdf',
-        'The efficiency of the gas burner for the 12 pounds of water heat-up test was just 32%',
+        'The efficiency of the gas burner for the 12 pounds of water heat-up test was just 32% ... Efficiency 85.20% 86.10% 83.00% 75.50% 79.30% 31.90%',
       ),
       (
         'oven',

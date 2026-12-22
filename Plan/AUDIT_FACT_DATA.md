@@ -26,6 +26,9 @@ and targets remain accurate, well-sourced, and consistent.
 {
   "dayOfYear": 1,
   "category": "comparison",
+  "teaserEn": "A question that the fact answers",
+  "teaserJa": "Japanese teaser",
+  "teaserEs": "Spanish teaser",
   "headlineEn": "One bold sentence with the strongest claim",
   "headlineJa": "Japanese headline",
   "headlineEs": "Spanish headline",
@@ -36,6 +39,8 @@ and targets remain accurate, well-sourced, and consistent.
   "sourceJa": "Source name / organization",
   "sourceEs": "Source name / organization",
   "sourceUrl": "https://...",
+  "sourceQuote": "Verbatim text from the source",
+  "sourceAccessed": "YYYY-MM-DD",
   "relatedSdgs": [2, 12, 13],
   "unWorldDay": "Veganuary",
   "nameEn": "Short title",
@@ -43,11 +48,15 @@ and targets remain accurate, well-sourced, and consistent.
   "nameEs": "Short title",
   "keyFigureEn": "124 kg",
   "keyFigureEs": "124 kg",
-  "keyFigureJa": "124 kg"
+  "keyFigureJa": "124 kg",
+  "clueEn": "What the key figure measures",
+  "clueJa": "Japanese clue",
+  "clueEs": "Spanish clue"
 }
 ```
 
-The three `keyFigure*` fields are optional (see Key Figures below).
+The `keyFigure*` and `clue*` fields are optional and come together
+(see Key Figures below).
 
 ### Field Rules
 
@@ -55,6 +64,7 @@ The three `keyFigure*` fields are optional (see Key Figures below).
 |-------|------|----------|-------------|
 | `dayOfYear` | int | yes | 1-366, unique, no gaps (leap-safe) |
 | `category` | string | yes | One of 5 categories (see below) |
+| `teaserEn` / `teaserJa` / `teaserEs` | string | yes | One question per language; see Teaser |
 | `headlineEn` | string | yes | One sentence, at most 90 characters; see Headlines |
 | `headlineJa` / `headlineEs` | string | yes | Translations of `headlineEn` |
 | `factEn` | string | yes | The body: 1-3 sentences of context; see Headlines |
@@ -63,11 +73,12 @@ The three `keyFigure*` fields are optional (see Key Figures below).
 | `sourceJa` / `sourceEs` | string | yes | Same name, never translated |
 | `sourceUrl` | string | yes | Valid URL to the source |
 | `relatedSdgs` | int[] | yes | 1-4 SDG numbers (1-17) |
-| `unWorldDay` | string/null | yes | UN observance name or null |
+| `unWorldDay` | string/null | no | UN observance name; null or absent when there is none |
 | `nameEn` / `nameJa` / `nameEs` | string | yes | Short display title |
 | `keyFigureEn` / `keyFigureJa` / `keyFigureEs` | string | no | All three or none; see Key Figures |
-| `sourceQuote` | string | no | Verbatim text from the source that confirms the fact; see Source Quotes |
-| `sourceAccessed` | string | with `sourceQuote` | `YYYY-MM-DD` date the quoted copy was retrieved |
+| `clueEn` / `clueJa` / `clueEs` | string | with `keyFigure*` | What the key figure measures, without the figure |
+| `sourceQuote` | string | yes | Verbatim text from the source that confirms the fact; see Source Quotes |
+| `sourceAccessed` | string | yes | `YYYY-MM-DD` date the quoted copy was retrieved |
 | `additionalSources` | object[] | no | `{name, url, quote, accessed}` per extra source; website only, the app shows `sourceEn` |
 
 ### Headlines
@@ -148,8 +159,8 @@ answers, written to make a person on a lock screen open the app.
 
 ### Source Quotes
 
-`public/sources.html` shows every fact with its source and, when
-present, `sourceQuote`. The quote is the public evidence for the
+`public/sources.html` shows every fact with its source and its
+`sourceQuote`. The quote is the public evidence for the
 fact, so it must confirm the fact, not only relate to it.
 
 - Copy the quote verbatim from the source, in the source's own
@@ -162,6 +173,8 @@ fact, so it must confirm the fact, not only relate to it.
 - When one source covers only part of the fact, add a second
   source to `additionalSources` before you narrow the fact. Each
   entry follows the same quote rules.
+- A second `additionalSources` entry with a URL that the fact
+  already cites is allowed only for a separate claim.
 - Archive a new source with
   `python scripts/check_fact_quotes.py --save URL`, then confirm
   the saved file is the real document, not a bot check.
@@ -170,10 +183,11 @@ fact, so it must confirm the fact, not only relate to it.
 - Run `python scripts/check_fact_quotes.py` (seed conda env). It
   fails when an excerpt is not in the archived copy.
 - Run `python scripts/check_fact_quotes.py --calc` for the source
-  quotes of the transport, energy and food calculator files. A
-  table-row excerpt passes when each cell equals a cell of one
-  row of the archived copy. `scripts/test_check_fact_quotes.py`
-  is the self-check of this row matcher.
+  quotes of the transport, energy and food calculator files and
+  the impact equivalencies. A table-row excerpt passes when its
+  cells equal cells of one row of the archived copy, in the same
+  order. `scripts/test_check_fact_quotes.py` is the self-check of
+  the matching rules.
 - Run `python scripts/check_fact_quotes.py --memo` after a quote
   changes. It writes `quote_memo.csv` in the archive: the saved
   file path and PDF page of each excerpt. The memo is internal.
@@ -430,8 +444,8 @@ Total: 169 targets across 17 goals.
 - [ ] Exactly 366 entries (`ECO_FACT_COUNT`)
 - [ ] `dayOfYear` values are 1-366 with no duplicates
       or gaps
-- [ ] Every entry has all 17 required fields (the schema block
-      in section 2; `unWorldDay` is required but nullable)
+- [ ] Every entry has all 21 required fields (the rows marked
+      "yes" in the field rules of section 2)
 - [ ] `category` is one of the 5 valid values
 - [ ] `relatedSdgs` contains only integers 1-17
 - [ ] `relatedSdgs` has 1-4 entries per fact
@@ -509,6 +523,8 @@ Total: 169 targets across 17 goals.
 ### UN World Day checks
 
 - [ ] World days are assigned to the correct `dayOfYear`
+- [ ] The observance has a fixed date. A movable observance (for
+      example "the last Saturday of March") gets null
 - [ ] The fact content is thematically related to the
       world day
 - [ ] Official UN observance names are used (not

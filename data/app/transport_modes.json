@@ -15,10 +15,10 @@
       "name_es": "Caminar",
       "g_co2e_per_km": 0,
       "per_vehicle": false,
-      "calculation_notes": "0 g/km by scope convention: only direct/electricity emissions are counted, metabolic calories are excluded. A widely cited food-metabolic estimate (~56 g/km) exists but is not used as the value; see 'Methodology and sources'.",
+      "calculation_notes": "0 g/km by scope convention: only direct/electricity emissions are counted, metabolic calories are excluded. A widely cited food-metabolic estimate (~56 g/km) exists but is not used as the value; see 'Methodology & sources'.",
       "calculation_notes_ja": "対象範囲の慣例により0 g/kmとしています。数えるのは直接の排出と電力由来の排出だけで、体が消費するカロリーは含めません。食事から得る代謝エネルギーを見積もった、よく引用される推計値（約56 g/km）もありますが、本アプリの値には採用していません。詳しくは「算定方法と出典」をご覧ください。",
       "calculation_notes_es": "0 g/km por convención de alcance: solo se cuentan las emisiones directas y las de la electricidad, y quedan fuera las calorías que gasta el cuerpo. Existe una estimación muy citada basada en la energía metabólica de los alimentos (~56 g/km), pero no se usa como valor; consulta «Metodología y fuentes».",
-      "calculation_notes_src_sha": "f93e3d50374a68d5767151895ae6118c70b62165a926f2461cda6c98b16a187c",
+      "calculation_notes_src_sha": "46ddfb9a292543dfb93e92c8c48e9eb655ff14b2d8c977eda63b44c2e2b4fca7",
       "sources": [
         {
           "name": "Cycling UK",

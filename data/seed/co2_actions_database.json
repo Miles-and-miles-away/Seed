@@ -1052,7 +1052,7 @@
         {
           "name": "Our World in Data / Poore & Nemecek grapher CSV (pork row)",
           "url": "https://ourworldindata.org/grapher/ghg-per-kg-poore.csv",
-          "quote": "Peas,2010,0.98 Pig Meat,2010,12.31",
+          "quote": "Peas,2010,0.98 ... Pig Meat,2010,12.31",
           "accessed": "2026-11-23"
         },
         {

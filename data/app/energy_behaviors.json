@@ -518,10 +518,10 @@
         }
       ],
       "default_preset_id": "one_load",
-      "calculation_notes": "Uses the verified figure exactly. Dryer type is a picker choice, not a footnote: the two differ by 2.3x.",
-      "calculation_notes_ja": "確認済みの値をそのまま採用しています。乾燥機の方式は脚注ではなく、選択肢として選べるようにしています。2つの差は2.3倍あるからです。",
-      "calculation_notes_es": "Se usa exactamente la cifra verificada. El tipo de secadora es una opción del selector, no una nota al pie: una gasta 2,3 veces lo que la otra.",
-      "calculation_notes_src_sha": "99254380079a83db5657b90ebcb9658a17359b5d6603ffe2ffdb79c4b91887f6",
+      "calculation_notes": "Uses the verified figure exactly. Dryer type is a separate choice, because the two types differ by 2.3x.",
+      "calculation_notes_ja": "確認済みの値をそのまま採用しています。乾燥機の方式は別々の選択肢にしています。2つの方式の差が2.3倍あるためです。",
+      "calculation_notes_es": "Se usa exactamente la cifra verificada. El tipo de secadora es una opción aparte, porque una gasta 2,3 veces lo que la otra.",
+      "calculation_notes_src_sha": "91c99abf04d4293fe04a5e2cb5b7b1e92410115d22b206c27eaab4b92aae0402",
       "sources": [
         {
           "name": "Bosch WQG24509GB heat-pump dryer, 9 kg",
@@ -921,7 +921,7 @@
         {
           "name": "Frontier Energy, Residential Cooktop Performance and Energy Comparison Study, Report #501318071-R0 (July 2019)",
           "url": "https://cao-94612.s3.amazonaws.com/documents/Induction-Range-Final-Report-July-2019.pdf",
-          "quote": "The efficiency of the gas burner for the 12 pounds of water heat-up test was just 32%",
+          "quote": "The efficiency of the gas burner for the 12 pounds of water heat-up test was just 32% ... Efficiency 85.20% 86.10% 83.00% 75.50% 79.30% 31.90%",
           "accessed": "2026-08-02"
         }
       ]
@@ -1277,10 +1277,10 @@
         }
       ],
       "default_preset_id": "one_day",
-      "calculation_notes": "0.8 kWh/day, about 33 W over 24 hours, is an app estimate, not a measured figure. It was set as 25-40 always-on devices at about 1 W each. LBNL states that most products draw less than 0.5 W in standby, so 1 W per device is high: at 0.5 W each, 0.8 kWh/day would need about 67 devices. Against an assumed US home use of about 29 kWh/day, 0.8 is about 2.8%, below the 5-10% of residential electricity use that LBNL gives for standby. Per-device standby fell from 1-3 W to about 0.5 W while device counts rose faster, leaving roughly the same household total spread over many more products. So standby is not trivial, and it is not 10% of your bill either. The estimate does not include always-on load installed by the builder (smoke alarms, thermostats, security), which a user cannot unplug.",
-      "calculation_notes_ja": "0.8 kWh/日（24時間で約33 W）はアプリの推定値で、測定値ではありません。常時通電の機器25〜40台、各約1 Wとして設定しました。LBNLは、ほとんどの製品の待機電力は0.5 W未満だとしているため、1台あたり1 Wは高めです：各0.5 Wなら、0.8 kWh/日には約67台が必要です。1日約29 kWhを使うと仮定した米国の家庭に対しては、0.8は約2.8%で、LBNLが示す待機電力の割合（家庭の電力使用の5〜10%）を下回ります。機器1台あたりの待機電力は1〜3 Wから約0.5 Wまで下がりましたが、機器の数がそれ以上の速さで増えたため、家庭全体ではほぼ同じ量が、はるかに多くの製品に分散しています。つまり、待機電力は取るに足らないものではなく、電気代の10%でもありません。利用者がプラグを抜けない、建築時に設置された常時通電の負荷（火災報知器、サーモスタット、防犯設備）は、この推定に含みません。",
-      "calculation_notes_es": "0,8 kWh/día, unos 33 W durante las 24 horas, es una estimación de la app, no una cifra medida. Se fijó como entre 25 y 40 aparatos siempre encendidos a aproximadamente 1 W cada uno. LBNL indica que la mayoría de los productos consumen menos de 0,5 W en espera, así que 1 W por aparato es alto: a 0,5 W cada uno, 0,8 kWh/día necesitarían unos 67 aparatos. Frente a un consumo supuesto de un hogar de EE. UU. de ~29 kWh/día, 0,8 es ~2,8%, por debajo del 5-10% del consumo eléctrico residencial que LBNL atribuye al consumo en espera. El consumo en espera por aparato bajó de 1-3 W a unos 0,5 W mientras el número de aparatos crecía más deprisa, de modo que el total del hogar es más o menos el mismo, repartido entre muchos más productos. Así que el consumo en espera no es insignificante, pero tampoco es el 10% de tu factura. La estimación no incluye la carga permanente instalada por el constructor (detectores de humo, termostatos, seguridad), que el usuario no puede desenchufar.",
-      "calculation_notes_src_sha": "9403be4b8df3c4ec8112873cab114962f78dab0ecfd6f86f8b134c1386209dc9",
+      "calculation_notes": "0.8 kWh/day, about 33 W over 24 hours, is an app estimate, not a measured figure. It was set as 25-40 always-on devices at about 1 W each. LBNL states that most products draw less than 0.5 W in standby, so 1 W per device is high: at 0.5 W each, 0.8 kWh/day would need about 67 devices. Against an assumed US home use of about 29 kWh/day, 0.8 is about 2.8%, below the 5-10% of residential electricity use that LBNL gives for standby. Per-device standby fell from 1-3 W to about 0.5 W while device counts rose faster, leaving roughly the same household total spread over many more products. The estimate does not include always-on load installed by the builder (smoke alarms, thermostats, security), which a user cannot unplug.",
+      "calculation_notes_ja": "0.8 kWh/日（24時間で約33 W）はアプリの推定値で、測定値ではありません。常時通電の機器25〜40台、各約1 Wとして設定しました。LBNLは、ほとんどの製品の待機電力は0.5 W未満だとしているため、1台あたり1 Wは高めです：各0.5 Wなら、0.8 kWh/日には約67台が必要です。1日約29 kWhを使うと仮定した米国の家庭に対しては、0.8は約2.8%で、LBNLが示す待機電力の割合（家庭の電力使用の5〜10%）を下回ります。機器1台あたりの待機電力は1〜3 Wから約0.5 Wまで下がりましたが、機器の数がそれ以上の速さで増えたため、家庭全体ではほぼ同じ量が、はるかに多くの製品に分散しています。利用者がプラグを抜けない、建築時に設置された常時通電の負荷（火災報知器、サーモスタット、防犯設備）は、この推定に含みません。",
+      "calculation_notes_es": "0,8 kWh/día, unos 33 W durante las 24 horas, es una estimación de la app, no una cifra medida. Se fijó como entre 25 y 40 aparatos siempre encendidos a aproximadamente 1 W cada uno. LBNL indica que la mayoría de los productos consumen menos de 0,5 W en espera, así que 1 W por aparato es alto: a 0,5 W cada uno, 0,8 kWh/día necesitarían unos 67 aparatos. Frente a un consumo supuesto de un hogar de EE. UU. de ~29 kWh/día, 0,8 es ~2,8%, por debajo del 5-10% del consumo eléctrico residencial que LBNL atribuye al consumo en espera. El consumo en espera por aparato bajó de 1-3 W a unos 0,5 W mientras el número de aparatos crecía más deprisa, de modo que el total del hogar es más o menos el mismo, repartido entre muchos más productos. La estimación no incluye la carga permanente instalada por el constructor (detectores de humo, termostatos, seguridad), que el usuario no puede desenchufar.",
+      "calculation_notes_src_sha": "9f6b184da15f2e7525085b899c63b375659cf4099b383da3d5a36ef8b4b3073b",
       "sources": [
         {
           "name": "Lawrence Berkeley National Laboratory, Standby Power",

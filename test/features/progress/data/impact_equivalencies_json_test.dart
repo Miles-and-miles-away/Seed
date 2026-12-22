@@ -45,10 +45,16 @@ void main() {
   });
 
   test('trees equals the EPA arithmetic of its calculation note', () {
-    const poundsCarbon = 0.11 * 23.2 + 0.89 * 38.0;
-    const tonnesCo2 = poundsCarbon * 44 / 12 / 2204.6;
-    expect(tonnesCo2.toStringAsFixed(3), '0.060');
-    expect(items['trees']!['gramsPerUnit'], 60000);
+    final inputs = RegExp(
+      r'\(([\d.]+) x ([\d.]+) \+ ([\d.]+) x ([\d.]+)\) lb C',
+    ).firstMatch(items['trees']!['calculationNote'] as String)!;
+    final [a, b, c, d] = [
+      for (var i = 1; i <= 4; i++) double.parse(inputs[i]!),
+    ];
+    final tonnesCo2 = (a * b + c * d) * 44 / 12 / 2204.6;
+    final gramsAsPrinted = (double.parse(tonnesCo2.toStringAsFixed(3)) * 1e6)
+        .round();
+    expect(items['trees']!['gramsPerUnit'], gramsAsPrinted);
   });
 
   test('every equivalency has a calculation note and quoted sources', () {

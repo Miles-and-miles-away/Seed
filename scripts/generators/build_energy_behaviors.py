@@ -172,7 +172,8 @@ FRONTIER_IH = S(
 FRONTIER_GAS = S(
     _FRONTIER_N, _FRONTIER_U,
     'The efficiency of the gas burner for the 12 pounds of water '
-    'heat-up test was just 32%')
+    'heat-up test was just 32% ... '
+    'Efficiency 85.20% 86.10% 83.00% 75.50% 79.30% 31.90%')
 # Re-fetched and read 2026-08-29 to settle the regulation number, so it
 # carries that date rather than the research pass's.
 EU_OVEN = S(
@@ -483,16 +484,15 @@ BEHAVIORS = [
       es='Secadora (bomba de calor)', conf='high', presets=ONE_LOAD,
       sources=[BOSCH_DRY_HP],
       notes=(
-          'Uses the verified figure exactly. Dryer type is a picker choice, not '
-          'a footnote: the two differ by 2.3x.'),
+          'Uses the verified figure exactly. Dryer type is a separate choice, '
+          'because the two types differ by 2.3x.'),
       notes_ja=(
-          '確認済みの値をそのまま採用しています。乾燥機の方式は脚注ではなく、選'
-          '択肢として選べるようにしています。2つの差は2.3倍あるからです。'),
+          '確認済みの値をそのまま採用しています。乾燥機の方式は別々の選択肢にし'
+          'ています。2つの方式の差が2.3倍あるためです。'),
       notes_es=(
           'Se usa exactamente la cifra verificada. El tipo de secadora es una '
-          'opción del selector, no una nota al pie: una gasta 2,3 veces lo que '
-          'la otra.'),
-      notes_sha='99254380079a83db5657b90ebcb9658a17359b5d6603ffe2ffdb79c4b91887f6'),
+          'opción aparte, porque una gasta 2,3 veces lo que la otra.'),
+      notes_sha='91c99abf04d4293fe04a5e2cb5b7b1e92410115d22b206c27eaab4b92aae0402'),
  dict(id='line_dry', group='laundry_dry', carrier='none', unit='use',
       kwh=0, en='Line drying', ja='自然乾燥', es='Secado al aire',
       conf='high', presets=ONE_LOAD, sources=[],
@@ -1005,8 +1005,7 @@ BEHAVIORS = [
           '0.8 is about 2.8%, below the 5-10% of residential electricity use '
           'that LBNL gives for standby. Per-device standby fell from 1-3 W to '
           'about 0.5 W while device counts rose faster, leaving roughly the same '
-          'household total spread over many more products. So standby is not '
-          'trivial, and it is not 10% of your bill either. The estimate does not '
+          'household total spread over many more products. The estimate does not '
           'include always-on load installed by the builder (smoke alarms, '
           'thermostats, security), which a user cannot unplug.'),
       notes_ja=(
@@ -1018,8 +1017,7 @@ BEHAVIORS = [
           'ては、0.8は約2.8%で、LBNLが示す待機電力の割合（家庭の電力使'
           '用の5〜10%）を下回ります。機器1台あたりの待機電力は1〜3 Wから'
           '約0.5 Wまで下がりましたが、機器の数がそれ以上の速さで増えたため、'
-          '家庭全体ではほぼ同じ量が、はるかに多くの製品に分散しています。つまり、'
-          '待機電力は取るに足らないものではなく、電気代の10%でもありません。利'
+          '家庭全体ではほぼ同じ量が、はるかに多くの製品に分散しています。利'
           '用者がプラグを抜けない、建築時に設置された常時通電の負荷（火災報知器、'
           'サーモスタット、防犯設備）は、この推定に含みません。'),
       notes_es=(
@@ -1033,12 +1031,11 @@ BEHAVIORS = [
           'residencial que LBNL atribuye al consumo en espera. El consumo en '
           'espera por aparato bajó de 1-3 W a unos 0,5 W mientras el número de '
           'aparatos crecía más deprisa, de modo que el total del hogar es más o '
-          'menos el mismo, repartido entre muchos más productos. Así que el '
-          'consumo en espera no es insignificante, pero tampoco es el 10% de tu '
-          'factura. La estimación no incluye la carga permanente instalada por '
+          'menos el mismo, repartido entre muchos más productos. '
+          'La estimación no incluye la carga permanente instalada por '
           'el constructor (detectores de humo, termostatos, seguridad), que el '
           'usuario no puede desenchufar.'),
-      notes_sha='9403be4b8df3c4ec8112873cab114962f78dab0ecfd6f86f8b134c1386209dc9'),
+      notes_sha='9f6b184da15f2e7525085b899c63b375659cf4099b383da3d5a36ef8b4b3073b'),
 ]
 
 

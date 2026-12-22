@@ -29,7 +29,7 @@ document scopes the other three areas.
 |---|---|---|---|
 | R1 | Eco-Dex | `data/app/eco_dex_entries.json` | Each entry has a fact, a key figure and a clue in three languages, a `sourceUrl` and a `sourceQuote`. `scripts/check_fact_quotes.py` compares the quotes with the archived copies. |
 | R2 | Calculators | `data/app/food_items.json`, `data/app/transport_modes.json`, `data/app/energy_behaviors.json` | Each cited value has sources with quotes. `scripts/check_fact_quotes.py --calc` compares the quotes with the archived copies. |
-| R3 | Equivalencies | `data/app/impact_equivalencies.json` | Each value has a calculation note and sources with quotes. No script compares the quotes with the archived copies. |
+| R3 | Equivalencies | `data/app/impact_equivalencies.json` | Each value has a calculation note and sources with quotes. `scripts/check_fact_quotes.py --calc` compares the quotes with the archived copies. |
 
 Out of scope: the SDG goal and target text (official UN text, a
 translation risk only), `sdg_resources.json` (links only), and the

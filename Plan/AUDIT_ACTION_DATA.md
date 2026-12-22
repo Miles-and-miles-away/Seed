@@ -320,7 +320,7 @@ fall in a believable range relative to existing actions.
 | Shorter shower | 130 | 2 | 5 | 2 | ~6 | daily |
 | Reusable bottle | 36 | 1 | 5 | 3 | ~3 | daily |
 | Plant milk | 490 | 2 | 5 | 3 | ~10 | instance |
-| Compost scraps | 110 | 2 | 5 | 3 | ~6 | daily |
+| Compost scraps | 14 | 2 | 5 | 3 | ~5 | daily |
 | Bike medium trip | 1200 | 3 | 3 | 2 | ~20 | instance |
 | Skip a beef meal | 6800 | 2 | 3 | 4 | ~39 | instance |
 | Air dry laundry | 1500 | 2 | 3 | 2 | ~19 | instance |
