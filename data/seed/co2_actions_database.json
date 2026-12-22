@@ -3728,7 +3728,7 @@
       "description_ja": "電気ストーブをつけず、こたつや電気毛布で夜に4時間過ごす",
       "description_es": "Usar una manta eléctrica o un kotatsu durante 4 horas por la noche en lugar de encender un calefactor portátil",
       "co2_grams": 1500,
-      "calculation_notes": "Room heater: OCWR 400-1,500 W, midpoint 950 W. Personal heater: Virginia Cooperative Extension (university extension) nameplate 'Electric blanket- Single/Double = 60/100', mean 80 W. (950 - 80) W x 4 h (assumption, from the action description) = 3.48 kWh x 458 g/kWh = 1,593.84 g, rounded down to 1,500 g. Both wattages are nameplate ratings, not measured use. No archivable kotatsu wattage was found, so the electric blanket stands in for the kotatsu (assumption). Previous value 1,900 g used an unsourced 1.2 kW heater and 150 W kotatsu. A 0 g interim value was replaced once the extension wattage was archived.",
+      "calculation_notes": "Room heater: OCWR 400-1,500 W, midpoint 950 W. Personal heater: the mean of an electric blanket and a kotatsu, 130 W (equal weights, assumption). Electric blanket: Virginia Cooperative Extension (university extension) nameplate 'Electric blanket- Single/Double = 60/100', mean 80 W. Kotatsu: a retailer listing of one Metro heater unit (MHU-601ET) gives about 180 Wh an hour on high and about 70 Wh on low, and the app counts the high setting, 180 W. (950 - 130) W x 4 h (assumption, from the action description) = 3.28 kWh x 458 g/kWh = 1,502.24 g, rounded down to 1,500 g. The heater and blanket wattages are nameplate ratings, not measured use. The kotatsu figure is the maker's standard hourly average for one model, so the bases are mixed. An earlier chain used the blanket alone: (950 - 80) W x 4 h x 458 = 1,593.84 g, also shipped as 1,500 g. Previous value 1,900 g used an unsourced 1.2 kW heater and 150 W kotatsu. A 0 g interim value was replaced once the extension wattage was archived.",
       "effort": 2,
       "frequency": 4,
       "impact": 2,
@@ -3753,6 +3753,12 @@
           "url": "https://spes.vt.edu/content/dam/pubs_ext_vt_edu/2901/2901-9014/BSE-301.pdf",
           "quote": "Here are some examples of the range of nameplate wattages for various household appliances ... Electric blanket- Single/Double = 60/100",
           "accessed": "2026-12-10"
+        },
+        {
+          "name": "サンドラッグ (メトロ電気工業 MHU-601ET(DKB)L kotatsu heater listing)",
+          "url": "https://sundrug-online.com/en/products/4948309102581",
+          "quote": "１時間あたりの標準消費電力量：（強）約180Wh／（弱）約70Wh",
+          "accessed": "2026-12-11"
         },
         {
           "name": "Ember, Global Electricity Review 2026 (2025 world average, CO2e)",

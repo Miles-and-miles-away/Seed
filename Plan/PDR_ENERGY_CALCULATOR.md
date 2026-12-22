@@ -434,13 +434,12 @@ its points consequence.
 | `install_led_bulb` | 28000 | **16000** | 53 | (43 W halogen - 11 W LED, ACEEE) x 3 h/day x 365 = 35.04 kWh x 458 = 16048, down; the halogen baseline and the 3 h/day are assumptions |
 | `lower_thermostat` | 450 | **42** | 4 | METI 15.80 kWh/yr (JIS C 9612 model house, 2.5 kW) / 169 d = 0.0935 kWh/day x 458 = 42.8, down |
 | `raise_ac_thermostat` | 350 | **35** | 4 | METI 8.80 kWh/yr (JIS C 9612 model house, 2.5 kW) / 112 d = 0.0786 kWh/day x 458 = 35.98, down |
-| `turn_off_lights` | 60 | **15** | 2 | 4 h x 8.5 W LED = 0.034 kWh x 458 = 15.6, down; re-based off an unsourced 40 W bulb |
+| `turn_off_lights` | 60 | **20** | 2 | 4 h x 11 W LED = 0.044 kWh x 458 = 20.15, down; the 11 W is the 800 lm LED that `install_led_bulb` uses (ACEEE 9-11 W) |
 | `use_natural_light` | 90 | -- | -- | **DEMOTED** to `research_only_records` |
-| `eco_mode_appliance` | 200 | **120** | 6 | Which? test of main and eco programmes: (71.01 - 52.13) GBP / 0.2769 GBP/kWh = 68.18 kWh a year / 260 washes = 0.2622 kWh x 458 = 120.1, down |
-| `microwave_vs_oven` | 300 | **280** | 7 | `oven` 0.82 kWh per bake cycle - `microwave` 0.19 kWh (0.019 kWh/min x 10 min) = 0.63 x 458 = 289, down. The microwave figure is PER MINUTE in the dataset; 0.19 is its ten-minute preset |
-| `ev_charging_green` | 3500 | **4500** | 31 | grid rebase only |
-| `heat_person_not_room` | -- | **1900** | 18 | **NEW**; (`portable_electric_heater` 1.2 - `kotatsu` 0.15) x 4 h = 4.2 kWh x 458 = 1924, down |
-| `heat_person_not_room` | 1900 | **1800** | 18 | Kotatsu owner decision: (`portable_electric_heater` 1.2 - `kotatsu` 0.18) x 4 h = 4.08 kWh x 458 = 1868.64, down |
+| `eco_mode_appliance` | 200 | **130** | 6 | Which? test of main and eco programmes: (71.01 - 52.13) / 71.01 = 26.59% of the main programme x 1.12 kWh a wash = 0.2978 kWh x 458 = 136.4, down |
+| `microwave_vs_oven` | 300 | **190** | 6 | EPRI 2010 lab test of five foods in a microwave and a conventional oven: mean gap 421 Wh = 0.421 kWh x 458 = 192.8, down. The action no longer uses the `oven` and `microwave` dataset entries |
+| `ev_charging_green` | 3500 | **4100** | 30 | one charge of 9.1 kWh (DfT/OLEV mean domestic charge, 2017 data) x 458 = 4167.8, down |
+| `heat_person_not_room` | -- | **1500** | 17 | **NEW**; (950 W heater, the OCWR midpoint - 130 W, the mean of an 80 W blanket nameplate and a 180 Wh/h kotatsu) x 4 h = 3.28 kWh x 458 = 1502.24, down. The action does not use the `portable_electric_heater` 1.2 dataset value |
 | `use_fan_instead_of_ac` | 1200 | **840** | 13 | (`aircon_cooling` 0.226607 - fan 0.022) x 9 h = 1.841463 kWh x 458 = 843.4, down. Fan is the Panasonic F-CV339 DC living fan at its highest notch (22 W, https://panasonic.jp/fan/products/F-CV339/spec.html); 9 h/day is an app assumption: METI states no daily hours for air conditioners. Added later, replacing an unsourced 1200 |
 
 **Coverage.** The table derives 13 actions across three categories

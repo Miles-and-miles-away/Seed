@@ -299,14 +299,14 @@ points = round(2 * 3 * 1.1 * 1.15)
        = round(7.59) = 8 pts
 ```
 
-**Purchase EV** (co2:1300000, eff:5, freq:1, imp:4)
+**Purchase EV** (co2:24000000, eff:5, freq:1, imp:4)
 ```
 effortMult = 0.7 + (5 * 0.15) = 1.45
 rarityMult = 1.3 - (1 * 0.1) = 1.20
 impactMult = 0.85 + (4 * 0.075) = 1.15
-points = round(1300000^0.4 * 1.45 * 1.2 * 1.15)
-       = round(278.98 * 2.001)
-       = round(558.2) = 558 pts
+points = round(24000000^0.4 * 1.45 * 1.2 * 1.15)
+       = round(895.44 * 2.001)
+       = round(1791.8) = 1792 pts
 ```
 
 ### Point Sanity Check Table
@@ -330,7 +330,7 @@ fall in a believable range relative to existing actions.
 | Train instead of flight | 100000 | 3 | 1 | 4 | ~159 | instance |
 | Fix water leak | 4100 | 3 | 1 | 4 | ~44 | one-time |
 | Recycle textiles | 120 | 2 | 2 | 3 | ~8 | instance |
-| Purchase EV | 1300000 | 5 | 1 | 4 | ~558 | one-time |
+| Purchase EV | 24000000 | 5 | 1 | 4 | ~1792 | one-time |
 | Eco meeting (0 CO2) | 0 | 2 | 2 | 4 | ~8 | instance |
 | Household task (0 CO2) | 0 | 3 | 5 | 4 | ~8 | instance |
 
@@ -436,6 +436,11 @@ the first year only**, not a single
 day's savings. Conversely, do not give a daily action
 a lifetime CO2 value.
 
+Exception: a purchase that emits more in manufacture than
+it saves in its first year ships the **lifetime net
+saving**, manufacture included. A first-year value would
+be negative and would misstate the action.
+
 Examples:
 - Install LED: 16,000g = first-year savings (32W saved
   x 1095 h x 458g/kWh = 16,048, rounded down; the halogen
@@ -443,9 +448,11 @@ Examples:
 - Fix leak: 4,100g = first-year savings (EPA: a tap that
   drips once a second wastes more than 3,000 US gallons a year,
   11.356 m3 x DESNZ water supply plus treatment 0.36218 kg/m3)
-- EV purchase: 1,300,000g = first-year savings (DfT NTS0901
-  7,100 miles = 11,426 km x (DESNZ petrol 207.51 - BEV 93.24 g/km)
-  = 1,305,649, rounded down)
+- EV purchase: 24,000,000g = lifetime net saving (ICCT
+  240,000 km x (DESNZ petrol 207.51 - BEV 93.24 g/km)
+  = 27,424,800, minus the 3,200,000 manufacture gap
+  = 24,224,800, rounded down). The first year is 11,426 km,
+  below the 28,000 km that repays the manufacture gap
 
 Always state the projection window in the comment. Carbon
 stored by a living thing (a planted tree) is not claimed: the
