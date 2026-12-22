@@ -31,8 +31,8 @@ grows as you keep it up.
 
 ## How it is built
 
-Flutter 3.44 on Dart 3.8. Riverpod 3 with code generation for state,
-go_router 17 for navigation, Freezed 3 for immutable models, fl_chart for
+Flutter 3.49 (pre-release) on Dart 3.14. Riverpod 3 with code generation for state,
+go_router 17 for navigation, Freezed 4 for immutable models, fl_chart for
 charts, CustomPainter for the mascot. Firebase for Auth, Firestore, Storage,
 Messaging, Analytics, Crashlytics, Performance and App Check. Cloud
 Functions in TypeScript.

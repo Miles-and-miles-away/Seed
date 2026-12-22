@@ -1,13 +1,12 @@
 # PDR: Mascot Redesign -- Code-Drawn Characters
 
 **Created:** 2026-11-21
-**Status:** APPROVED for rollout step R1. Owner answered the
-section 9 questions on 2026-11-21. The R1 prototype is in code. The
-owner chose the outlined variant (Q4). The code-drawn generation is
-named **v3**. It follows the Rive files `sprout_v2` and `coral_v2`,
-which are its design baseline. The rest look of all 12 v3 characters
-(4 stages each of Sprout, Coral and Fungi) is in code for owner
-review.
+**Status:** Approved and shipped. Rollout steps R1 to R4 are done: all
+12 characters (4 stages each of Sprout, Coral and Fungi) are drawn in
+code, and the app no longer uses Rive. The owner answered the section
+9 questions and chose the outlined variant (Q4). The code-drawn
+generation is named **v3**. It follows the Rive files `sprout_v2` and
+`coral_v2`, which were its design baseline.
 **Purpose:** Research brief (DOCUMENT_TYPES 4b). Decide whether
 Seed replaces its image-based Rive mascots with characters drawn
 and animated from Dart code, and define the style, rig, gestures,

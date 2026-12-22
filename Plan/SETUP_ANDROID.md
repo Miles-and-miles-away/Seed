@@ -6,19 +6,19 @@ This guide walks you through setting up and running the Seed app on Android.
 
 ### 1. Install Flutter
 
-Download and install Flutter SDK (version 3.44.1 or later):
+Install the Flutter version that CI pins (`flutter-version` in
+`.github/workflows/ci.yml`). It is a pre-release, so Homebrew does not
+give it:
 
 ```bash
-# macOS (Homebrew)
-brew install flutter
-
-# Or download from https://docs.flutter.dev/get-started/install
+git clone -b 3.49.0-0.1.pre https://github.com/flutter/flutter.git
+export PATH="$PWD/flutter/bin:$PATH"
 ```
 
 Verify installation:
 ```bash
 flutter --version
-# Expected: Flutter 3.44.1 or later
+# Expected: Flutter 3.49.0-0.1.pre
 ```
 
 ### 2. Install Android Studio

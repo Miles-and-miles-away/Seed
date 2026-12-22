@@ -2,15 +2,10 @@
 
 **Version:** 1.2
 **Created:** July 2026
-**Status:** Part 1 (transport, 8.1-8.6) and Part 2 (food,
-8.7-8.12) shipped. Part 3 (home energy) is **built but not
-routed**: the dataset, `lib/features/energy/` and
-`test/features/energy/` landed in commit 823f984, but there is no
-`/energy-calculator` route, nothing imports
-`lib/features/energy/energy.dart`, and the calculator chooser
-still renders the home-energy tile disabled. 8.17 (entry points
-and routing) is the remaining work. See the deliverable table
-below for the per-item state.
+**Status:** Done. Part 1 (transport, 8.1-8.6), Part 2 (food,
+8.7-8.12) and Part 3 (home energy, 8.13-8.17) shipped. The energy
+logging bridge (8.18) is cancelled. See the deliverable table below
+for the per-item state.
 
 Part 1 (8.1-8.6) is the transport calculator; Part 2 (8.7-8.12) is
 its food sibling; Part 3 (8.13-8.18) covers home energy behaviors.
@@ -1525,20 +1520,21 @@ the preset UX already proven there.
 
 ### Part 3 Acceptance Criteria
 
-- [ ] All 32 behaviors from
+- [x] All 32 behaviors from
       [RESEARCH_ENERGY.md](./RESEARCH_ENERGY.md) section 4 shipped
       with fully cited factors/assumptions, passing dataset
       validation tests
-- [ ] User can build a routine and see total CO2e
-- [ ] Quantities enterable via presets or raw units
-- [ ] User can compare 2-3 routines with delta and equivalency
-- [ ] Grid factor is a single source of truth across datasets,
+- [x] User can build a routine and see total CO2e
+- [x] Quantities enterable via presets or raw units
+- [x] User can compare two options with delta and equivalency
+- [x] Grid factor is a single source of truth across datasets,
       pinned by a test
-- [ ] Methodology covers scope, carrier factors, physics
+- [x] Methodology covers scope, carrier factors, physics
       assumptions, and the heat-vs-light hierarchy, EN/JA/ES
-- [ ] Dataset deltas consistent with existing energy actions
-- [ ] No points or CO2 credited anywhere in the feature (v1)
-- [ ] APP_PAGES.md updated; `flutter analyze` clean; new logic
+- [ ] Dataset deltas consistent with existing energy actions (no
+      test in `test/features/energy/` pins this)
+- [x] No points or CO2 credited anywhere in the feature (v1)
+- [x] APP_PAGES.md updated; `flutter analyze` clean; new logic
       unit-tested
 
 ### Part 3 Open Questions

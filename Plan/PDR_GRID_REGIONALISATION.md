@@ -317,19 +317,15 @@ but was surfaced in the same review and should be settled once.
 
 ## 5.1 What the app is set to tell users
 
-Nothing is live yet: `lib/features/energy/` shipped in commit
-823f984 but is not routed, and the home-energy methodology screen
-that would carry this copy is not built (it is in the PDR's
-section 1 build list). What
-exists is the approved draft copy for it, in
+This copy is live. The home-energy methodology screen
+(`energyMethodologyBody` in the ARB files) tells users that the app
+uses one world-average grid figure. It shows the regional spread in
+real numbers, and it names the countries for which the figure is too
+high or too low. The approved text came from
 [PDR_ENERGY_CALCULATOR.md](./PDR_ENERGY_CALCULATOR.md) section 6.
-That draft carries a full disclosure that regionalisation was
-considered and not shipped, with the regional spread in real
-numbers and the three mitigations named, and it ships with the
-screen when the screen is built.
 
-**If this work recommends shipping regional factors, that draft
-copy is the first thing that must change** -- it makes a positive
+**If this work recommends shipping regional factors, that copy is
+the first thing that must change** -- it makes a positive
 claim ("we use one global figure, here is why") that would become
 false. Treat rewriting it as part of the deliverable, in all
 three locales.
