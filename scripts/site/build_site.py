@@ -152,7 +152,7 @@ return fold(c.textContent)};
 let texts;
 const filter=()=>{const t=fold(i.value.trim());texts??=facts.map(shown);
 facts.forEach((e,n)=>{e.hidden=!texts[n].includes(t)});
-for(const g of document.querySelectorAll('.facts'))
+for(const g of document.querySelectorAll('.facts,.group'))
 g.hidden=!!t&&!g.querySelector('.fact:not([hidden])');
 document.querySelector('.no-match').hidden=facts.some(e=>!e.hidden)};
 pick(asked||(has(saved)?saved:has(n)?n:s.options[0].value));
@@ -458,7 +458,7 @@ JAPANESE = re.compile('[\u3040-\u30ff\u4e00-\u9fff]')
 QUOTE_LANGS = {
     'ja': JAPANESE,
     'es': re.compile(r'\b(el|los|las|del)\b'),
-    'fr': re.compile(r'\b(les|une|du)\b'),
+    'fr': re.compile(r"\b(les|une|du)\b|\b[LlDd]['’](?:[ée]|im|em)"),
     'de': re.compile(r'\b(der|und|eine)\b'),
 }
 
@@ -566,8 +566,9 @@ def actions_section() -> str:
     for action in actions:
         categories.setdefault(action['category'], []).append(action)
     return ''.join(
+        '<div class="group">'
         f'<h3>{tr(arb_text("category" + category.capitalize()))}</h3>'
-        + ''.join(action_entry(a) for a in group)
+        + ''.join(action_entry(a) for a in group) + '</div>'
         for category, group in categories.items()
     )
 
@@ -875,8 +876,8 @@ def sources_page(email: str) -> str:
     return page(
         SOURCES_TITLE, by_lang, email,
         after=f'{filter_box()}<div class="facts">{jump}</div><div class="facts">'
-        f'<h2 id="actions">{tr(SOURCES_ACTIONS)}</h2>{actions_section()}'
-        f'<h2 id="eco-facts">{tr(SOURCES_FACTS)}</h2>{entries}</div>'
+        f'<h2 id="actions">{tr(SOURCES_ACTIONS)}</h2>{actions_section()}</div>'
+        f'<div class="facts"><h2 id="eco-facts">{tr(SOURCES_FACTS)}</h2>{entries}</div>'
         + dex_section() + equivalency_section() + sdg_section(),
     )
 

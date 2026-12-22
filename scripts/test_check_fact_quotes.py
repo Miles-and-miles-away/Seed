@@ -3,9 +3,11 @@
 
     python scripts/test_check_fact_quotes.py
 """
+import io
 import json
 import sys
 import tempfile
+from contextlib import redirect_stdout
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -53,26 +55,39 @@ assert c.row_match('Lamb | 24', nested_rows)
 assert not c.row_match('Lamb | 99', nested_rows)
 
 PAGE = ('Transport can cut 25 % in 2030, at a cost of 2.5 % and 12,500 jobs. '
-        'It emits 10⁶ tonnes. Ages 25 10 people. The PDF text has 12 9.92 GW.')
+        'It emits 10⁶ tonnes. Ages 25 10 people. The PDF text has 12 9.92 GW. '
+        'It made 12 500 posts by 2030. 40 cities joined.')
 
 
 def verify(quote, min_chars=1):
     return c.verify([('x', 'u', quote)], INDEX, ARCHIVE, min_chars)[2] == 0
 
 
+def printed(function, *args):
+    with redirect_stdout(io.StringIO()) as out:
+        function(*args)
+    return out.getvalue()
+
+
 with tempfile.TemporaryDirectory() as tmp:
     ARCHIVE = Path(tmp)
-    INDEX = {'u': {'file': 'page.html'}, 'csv': {'file': 'rows.csv'}}
+    INDEX = {'u': {'url': 'u', 'file': 'page.html'}, 'csv': {'file': 'rows.csv'}}
     (ARCHIVE / 'page.html').write_text(f'<p>{PAGE}</p>', encoding='utf-8')
-    (ARCHIVE / 'rows.csv').write_text('Food,Water\nBeef,99.48\nLamb,24\n',
+    (ARCHIVE / 'rows.csv').write_text('Food,Water\nBeef,99.48\nLamb,24\nkm\n',
                                       encoding='utf-8')
     assert verify('Transport can cut 25 % ... It emits 10⁶ tonnes')
     assert verify('129.92 GW')
+    # A person must see each match that joins a split number.
+    assert 'splits a number' in printed(verify, '129.92 GW')
+    assert not printed(verify, '12,500 jobs')
     # A changed word, a cut number, joined numbers and a lost exponent.
     assert not verify('Transport cannot cut 25 %')
     assert not verify('5 % in 2030')
     assert not verify('5 % and 12,500 jobs')
     assert not verify('500 jobs')
+    assert not verify('500 posts')
+    assert not verify('at a cost of 2.5 % and 12')
+    assert not verify('by 2030.40 cities')
     assert not verify('at a cost of 2')
     assert not verify('Ages 2510 people')
     assert not verify('It emits 106 tonnes')
@@ -87,6 +102,8 @@ with tempfile.TemporaryDirectory() as tmp:
     # A whole row has a meaning of its own, however short it is.
     assert verify_csv('Beef,99.48', min_chars=20)
     assert not verify_csv('Lamb', min_chars=20)
+    assert not verify_csv('km', min_chars=20)
+    assert not verify_csv('eef,99.48', min_chars=20)
     assert not verify_csv('Beef,99.4')
     assert not verify_csv('Beef,99.48 Lamb,24')
 
@@ -95,9 +112,33 @@ with tempfile.TemporaryDirectory() as tmp:
     assert c.check_dex([dex], INDEX, ARCHIVE)
     assert not c.check_dex([{**dex, 'sourceQuote': ' ... '}], INDEX, ARCHIVE)
     assert not c.check_dex([{**dex, 'sourceQuote': ''}], INDEX, ARCHIVE)
+    assert not c.check_dex([{**dex, 'sourceAccessed': ''}], INDEX, ARCHIVE)
     fact = {'dayOfYear': 1, 'sourceEn': 'x', 'sourceUrl': 'u'}
     assert c.check([{**fact, 'sourceQuote': '25 % in 2030'}], INDEX, ARCHIVE)
     assert not c.check([fact], INDEX, ARCHIVE)
+    assert not c.check([{**fact, 'sourceUrl': 'absent', 'sourceQuote': 'q'}],
+                       INDEX, ARCHIVE)
+
+    def check_action(quote):
+        return c.check_actions(
+            [{'action_id': 'x', 'sources': [{'url': 'u', 'quote': quote}]}],
+            INDEX, ARCHIVE)
+
+    assert check_action('Transport can cut 25 %')
+    assert not check_action('at a cost')
+    assert not c.check_actions([{'action_id': 'x', 'sources': []}],
+                               INDEX, ARCHIVE)
+
+    c.SDG_FIGURES = ARCHIVE / 'figures.json'
+
+    def check_figure(quote):
+        c.SDG_FIGURES.write_text(json.dumps({'figures': [
+            {'goal': 1, 'figureEn': 'x', 'url': 'u', 'quote': quote,
+             'accessed': '2026-01-01'}]}), encoding='utf-8')
+        return c.check_sdg(INDEX, ARCHIVE)
+
+    assert check_figure('25 % in 2030')
+    assert not check_figure('5 % in 2030')
 
     c.FACTS = ARCHIVE / 'eco_facts.json'
     CALC = ARCHIVE / 'impact_equivalencies.json'
@@ -111,11 +152,23 @@ with tempfile.TemporaryDirectory() as tmp:
     assert check_equivalency('csv', 'Beef | 99.48')
     assert not check_equivalency('csv', '99.48 | Beef')
     assert not check_equivalency('absent', 'Beef | 99.48')
+    CALC.write_text('[{"type": "x"}]', encoding='utf-8')
+    assert 'x: no sources' in printed(
+        c.check_calc, 'impact_equivalencies', INDEX, ARCHIVE)
 
     (ARCHIVE / 'index.csv').write_text(
-        'url,status,file\nu,manual,real.pdf\nu,stub,stub.html\n',
+        'url,status,file\nu,manual,real.pdf\nu,stub,stub.html\n'
+        'w/1id_/p,ok,raw.html\n',
         encoding='utf-8')
     assert c.load_index(ARCHIVE)['u']['file'] == 'real.pdf'
+    assert c.load_index(ARCHIVE)['w/1/p']['file'] == 'raw.html'
 
 assert c.pdf_clean('sustain-\nable 10-\n15 %') == 'sustainable 10- 15 %'
+PAGES = [c.squash(p) for p in ('A wind', 'farm. It has 12 9.92 GW.')]
+assert c.pdf_page(PAGES, '129.92 GW') == '2'
+assert c.pdf_page(PAGES, 'wind farm') == '1-2'
+assert c.pdf_page(PAGES, 'solar') == '?'
+c.source_text = lambda path: ''
+assert 'almost no text' in c.no_text_note(Path('scan.pdf'))
+assert not c.no_text_note(Path('page.html'))
 print('ok')

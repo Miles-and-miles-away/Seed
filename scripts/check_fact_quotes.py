@@ -10,7 +10,11 @@ one, because the open copy of a source can have another URL.
 The --calc mode checks the sources of the calculator files the same way.
 An excerpt may also be one table row with its cells joined by ' | ', '^'
 or ','. It passes when its cells equal cells of one row, in the same order.
-A match never starts or ends inside a number.
+A match does not start or end inside a number like 12,500 or 2.5.
+Known limits: a cut can still pass at a decimal comma, a minus sign, a
+fraction, the end of "12" in "12 500" or inside a word. Only actions have a
+minimum excerpt length. Digits that the copy splits beside a lone digit
+("12 9") match as one number, and a note names the excerpt.
 
 Usage:
   python scripts/check_fact_quotes.py [--archive DIR]
@@ -83,10 +87,10 @@ def excerpt_pattern(excerpt):
     if part[:1].isdigit():
         before = r'(?<!\d)(?<!\d\.)'
         if re.match(r'\d{3}(?!\d)', part):
-            before += r'(?<!\d,)'
+            before += r'(?<!\d[,\x01])'
     if part[-1:].isdigit():
         after = r'(?!\.?\d)(?!,\d{3}(?!\d))'
-    # A PDF can print 129 as "12 9", so a gap beside a lone digit is allowed.
+    # A copy can print 129 as "12 9", so a gap beside a lone digit is allowed.
     gap = r'(?:(?<!\d\d)\x01|\x01(?!\d\d))?'
     body = re.sub(r'(?<=\d)(?=\d)', lambda _: gap, re.escape(part))
     return re.compile(before + body + after)
@@ -95,7 +99,12 @@ def excerpt_pattern(excerpt):
 def contains(text, excerpt):
     """True when squashed text holds the excerpt and no number is cut."""
     pattern = excerpt_pattern(excerpt)
-    return bool(pattern.pattern) and pattern.search(text) is not None
+    match = pattern.pattern and pattern.search(text)
+    if not match:
+        return False
+    if match[0] != squash(excerpt):
+        print(f'note: the copy splits a number, check by eye: {excerpt[:80]!r}')
+    return True
 
 
 def load_index(archive):
@@ -229,10 +238,10 @@ def row_match(excerpt, rows):
 
 def pdf_page(pages, excerpt):
     for number, page in enumerate(pages, 1):
-        if excerpt in page:
+        if contains(page, excerpt):
             return str(number)
     for number, pair in enumerate(zip(pages, pages[1:]), 1):
-        if excerpt in ''.join(pair):
+        if contains(''.join(pair), excerpt):
             return f'{number}-{number + 1}'
     return '?'
 
@@ -263,7 +272,7 @@ def verify(cited, index, archive, min_chars=1):
         path = archive / row['file']
         texts = [squash(t) for t in source_texts(path)]
         for excerpt in quote.split(EXCERPT_JOIN):
-            whole_row = squash(excerpt) in texts
+            whole_row = ',' in excerpt and squash(excerpt) in texts
             if len(norm(excerpt)) < min_chars and not whole_row:
                 failures += 1
                 print(f'{label}: excerpt under {min_chars} characters: {excerpt!r}')
@@ -401,7 +410,7 @@ def memo(facts, index, archive):
                 rows.append({
                     'day': fact['dayOfYear'], 'source': name, 'url': url,
                     'file': str(path),
-                    'page': pdf_page(pages, squash(excerpt)) if is_pdf else '',
+                    'page': pdf_page(pages, excerpt) if is_pdf else '',
                     'excerpt': excerpt,
                 })
     with open(archive / MEMO_FILE, 'w', encoding='utf-8', newline='') as f:

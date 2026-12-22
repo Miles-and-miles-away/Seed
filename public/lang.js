@@ -19,7 +19,7 @@ return fold(c.textContent)};
 let texts;
 const filter=()=>{const t=fold(i.value.trim());texts??=facts.map(shown);
 facts.forEach((e,n)=>{e.hidden=!texts[n].includes(t)});
-for(const g of document.querySelectorAll('.facts'))
+for(const g of document.querySelectorAll('.facts,.group'))
 g.hidden=!!t&&!g.querySelector('.fact:not([hidden])');
 document.querySelector('.no-match').hidden=facts.some(e=>!e.hidden)};
 pick(asked||(has(saved)?saved:has(n)?n:s.options[0].value));
