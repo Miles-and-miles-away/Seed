@@ -584,7 +584,7 @@ def dex_entry(entry: dict) -> str:
 def dex_section() -> str:
     entries = json.loads(DEX.read_text(encoding='utf-8'))['entries']
     return (
-        f'<div class="facts"><h2>{tr(arb_text("ecoDexTitle"))}</h2>'
+        f'<div class="facts"><h2 id="eco-dex">{tr(arb_text("ecoDexTitle"))}</h2>'
         f'<p>{tr(SOURCES_DEX_INTRO)}</p>'
         + ''.join(dex_entry(e) for e in entries) + '</div>'
     )
@@ -641,7 +641,7 @@ def equivalency_entry(item: dict) -> str:
 def equivalency_section() -> str:
     items = json.loads(EQUIVALENCIES.read_text(encoding='utf-8'))
     return (
-        f'<div class="facts"><h2>{tr(SOURCES_EQUIV_TITLE)}</h2>'
+        f'<div class="facts"><h2 id="equivalencies">{tr(SOURCES_EQUIV_TITLE)}</h2>'
         + ''.join(equivalency_entry(i) for i in items) + '</div>'
     )
 
@@ -722,18 +722,30 @@ def calculator_entry(kind: str, item: dict) -> str:
     )
 
 
+def jump_links(links: dict[str, dict[str, str]]) -> str:
+    return '<p>' + ' · '.join(
+        f'<a href="{href}">{tr(label)}</a>' for href, label in links.items()
+    ) + '</p>'
+
+
 def calculator_sources_page(email: str) -> str:
     sections = ''
     for kind, (file, key, title) in CALCULATORS.items():
         items = json.loads(FACTS.with_name(file).read_text(encoding='utf-8'))
         sections += (
-            f'<div class="facts"><h2>{tr(arb_text(title))}</h2>'
+            f'<div class="facts"><h2 id="{kind}">{tr(arb_text(title))}</h2>'
             + ''.join(calculator_entry(kind, i) for i in items[key]) + '</div>'
         )
+    jump = jump_links({
+        **{f'#{kind}': arb_text(title)
+           for kind, (_, _, title) in CALCULATORS.items()},
+        '/sources': SOURCES_TITLE,
+    })
     return page(SOURCES_CALC_TITLE, intro_by_lang(SOURCES_CALC_INTRO, email),
                 email,
                 after=f'<label class="filter">{tr(SOURCES_FILTER)}'
-                '<input type="search"></label>' + sections)
+                '<input type="search"></label><div class="facts">'
+                f'{jump}</div>{sections}')
 
 
 def intro_by_lang(intro: dict[str, str], email: str) -> dict[str, str]:
@@ -751,10 +763,13 @@ def sources_page(email: str) -> str:
     facts = json.loads(FACTS.read_text(encoding='utf-8'))
     by_lang = intro_by_lang(SOURCES_INTRO, email)
     entries = ''.join(fact_entry(f) for f in facts)
-    jump = (
-        f'<p><a href="#actions">{tr(SOURCES_ACTIONS)}</a> · '
-        f'<a href="#eco-facts">{tr(SOURCES_FACTS)}</a></p>'
-    )
+    jump = jump_links({
+        '#actions': SOURCES_ACTIONS,
+        '#eco-facts': SOURCES_FACTS,
+        '#eco-dex': arb_text('ecoDexTitle'),
+        '#equivalencies': SOURCES_EQUIV_TITLE,
+        '/calculator-sources': SOURCES_CALC_TITLE,
+    })
     return page(
         SOURCES_TITLE, by_lang, email,
         after=f'<label class="filter">{tr(SOURCES_FILTER)}'
