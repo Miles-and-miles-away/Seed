@@ -66,7 +66,7 @@ void main() {
         'shower_electric',
         'UK SAP 10.1 Appendix J and Table J1',
         'https://www.cibse.org/media/jmomfdzb/sap-10-1-specification.pdf',
-        'Table J1: Cold water temperatures (°C)',
+        'Table J1: Cold water temperatures (°C) ... From 7.1 8.2 9.4 13.4 15.3 17.6 18.2 17.3 16.1 13.5 10.3 6.8 mains',
       ),
       (
         'shower_heatpump',
@@ -84,13 +84,13 @@ void main() {
         'shower_heatpump',
         'UK SAP 10.1 Appendix J and Table J1',
         'https://www.cibse.org/media/jmomfdzb/sap-10-1-specification.pdf',
-        'Table J1: Cold water temperatures (°C)',
+        'Table J1: Cold water temperatures (°C) ... From 7.1 8.2 9.4 13.4 15.3 17.6 18.2 17.3 16.1 13.5 10.3 6.8 mains',
       ),
       (
         'shower_heatpump',
         'Heat Pump & Thermal Storage Technology Center of Japan',
         'https://www.hptcj.or.jp/e/learning/tabid/370/Default.aspx',
-        'Eco Cute has improved its efficiency to COP = 5.1 in the recent model',
+        'Eco Cute has improved its efficiency to COP = 5.1 in the recent model from COP = 3.5 of the initial model',
       ),
       (
         'shower_gas',
@@ -108,7 +108,7 @@ void main() {
         'shower_gas',
         'UK SAP 10.1 Appendix J and Table J1',
         'https://www.cibse.org/media/jmomfdzb/sap-10-1-specification.pdf',
-        'Table J1: Cold water temperatures (°C)',
+        'Table J1: Cold water temperatures (°C) ... From 7.1 8.2 9.4 13.4 15.3 17.6 18.2 17.3 16.1 13.5 10.3 6.8 mains',
       ),
       (
         'shower_gas',
@@ -126,7 +126,7 @@ void main() {
         'bath_electric',
         'UK SAP 10.1 Appendix J and Table J1',
         'https://www.cibse.org/media/jmomfdzb/sap-10-1-specification.pdf',
-        'Table J1: Cold water temperatures (°C)',
+        'Table J1: Cold water temperatures (°C) ... From 7.1 8.2 9.4 13.4 15.3 17.6 18.2 17.3 16.1 13.5 10.3 6.8 mains',
       ),
       (
         'bath_gas',
@@ -138,7 +138,7 @@ void main() {
         'bath_gas',
         'UK SAP 10.1 Appendix J and Table J1',
         'https://www.cibse.org/media/jmomfdzb/sap-10-1-specification.pdf',
-        'Table J1: Cold water temperatures (°C)',
+        'Table J1: Cold water temperatures (°C) ... From 7.1 8.2 9.4 13.4 15.3 17.6 18.2 17.3 16.1 13.5 10.3 6.8 mains',
       ),
       (
         'bath_gas',

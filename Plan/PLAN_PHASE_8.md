@@ -1160,8 +1160,7 @@ dataset -- `data/app/food_items.json` and RESEARCH_FOOD.md are.
 > behaviors, every open item closed) and the decisions are settled
 > ([PDR_ENERGY_CALCULATOR.md](./PDR_ENERGY_CALCULATOR.md)). The E1
 > grid rebase and the action-library reconciliation are committed.
-> `data/app/energy_behaviors.json` (33 behaviors then; 34 since
-> the `fan` addition),
+> `data/app/energy_behaviors.json` (33 behaviors then; 32 now),
 > `lib/features/energy/` and `test/features/energy/` shipped in
 > commit 823f984, and a later pass finished the rest:
 > the E7 ratio-led result rework, the methodology screen with the

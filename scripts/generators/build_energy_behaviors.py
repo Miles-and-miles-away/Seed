@@ -53,7 +53,8 @@ TOTO = S(
 SAP = S(
     'UK SAP 10.1 Appendix J and Table J1',
     'https://www.cibse.org/media/jmomfdzb/sap-10-1-specification.pdf',
-    'Table J1: Cold water temperatures (°C)')
+    'Table J1: Cold water temperatures (°C) ... From 7.1 8.2 9.4 13.4 15.3 17.6 '
+    '18.2 17.3 16.1 13.5 10.3 6.8 mains')
 BRE = S(
     'BRE Technical Paper STP09/B07 (GASTEC-at-CRE tests for DECC)',
     'https://bregroup.com/documents/d/bre-group/stp09-b07_dhw_boiler_tests_2009',
@@ -62,7 +63,8 @@ BRE = S(
 HPTCJ = S(
     'Heat Pump & Thermal Storage Technology Center of Japan',
     'https://www.hptcj.or.jp/e/learning/tabid/370/Default.aspx',
-    'Eco Cute has improved its efficiency to COP = 5.1 in the recent model')
+    'Eco Cute has improved its efficiency to COP = 5.1 in the recent model '
+    'from COP = 3.5 of the initial model')
 SUIDO = S(
     '東京都水道局',
     'https://www.waterworks.metro.tokyo.lg.jp/kurashi/shiyou/jouzu',
@@ -233,6 +235,7 @@ BATH_PRESETS = [
       'Baño poco profundo (~150 L)', 0.83),
 ]
 ONE_LOAD = [P('one_load', '1 load', '1回', '1 carga', 1)]
+ONE_CYCLE = [P('one_cycle', '1 cycle', '1回', '1 ciclo', 1)]
 ONE_CYCLE_DW = [P('one_cycle', '1 cycle (14 place settings)', '1回（食器14人分）',
                   '1 ciclo (14 servicios)', 1)]
 BOIL_PRESETS = [
@@ -255,8 +258,8 @@ BEHAVIORS = [
           'shower, the 2.0 gpm WaterSense maximum (7.570824 L/min) and the 2.5 '
           'gpm US standard showerhead (9.463529 L/min). Heating 1 L by 27.2 K '
           '(delivered at 40 C from a 12.8 C annual-mean mains inlet, SAP 10.1) '
-          'takes 0.03162756 kWh, so the thermal load is 0.248111 kWh/min. It '
-          'ships directly because resistance electric water heating is ~100% '
+          'takes 0.03162756 kWh, so the thermal load is 0.248111 kWh/min. It is '
+          'used directly because resistance electric water heating is ~100% '
           'efficient.'),
       notes_ja=(
           '7.844784 L/分は3つの流量の平均です：TOTOが現在販売し'
@@ -276,15 +279,15 @@ BEHAVIORS = [
           'que la carga térmica es de 0,248111 kWh/min. Se usa tal cual porque '
           'calentar agua con una resistencia eléctrica tiene una eficiencia de '
           '~100%.'),
-      notes_sha='30548696591344aea1e8d668ed44ee296d9f26e2872f1aafd09ce1c16056bab8'),
+      notes_sha='81aa55cdd3d87ce3111d9f0f7687d10ae343fff78375e8ff70cec049637eabfe'),
  dict(id='shower_heatpump', group='hot_water', carrier='electricity', unit='minute',
       kwh=0.057700, en='Shower (heat-pump hot water)', ja='シャワー（ヒートポンプ給湯）',
       es='Ducha (agua caliente con bomba de calor)', conf='medium', presets=SHOWER_PRESETS,
       sources=[EPA, TOTO, SAP, HPTCJ],
       notes=(
           'The 0.248111 kWh/min thermal load divided by a heat-pump COP of 4.3, '
-          'the mean of the 3.5 initial and 5.1 recent Eco Cute models. Ships as '
-          'its own entry rather than averaged with resistance: they are two '
+          'the mean of the 3.5 initial and 5.1 recent Eco Cute models. It is its '
+          'own entry rather than averaged with resistance: they are two '
           'appliances, and an Eco Cute owner knows they own one.'),
       notes_ja=(
           '0.248111 kWh/分の熱負荷を、ヒートポンプのCOP 4.3'
@@ -298,7 +301,7 @@ BEHAVIORS = [
           'los recientes (5,1). Va como entrada propia en lugar de promediarse '
           'con la resistencia: son dos aparatos distintos, y quien tiene un Eco '
           'Cute sabe que lo tiene.'),
-      notes_sha='34d06b5fff086765e5dbfbfd3f49969b62835031e613e4d917df95b58ed490f1'),
+      notes_sha='5ab939abff6b98ad53641ad176c153c215aa722d9d5382006070ca97a62ac25d'),
  dict(id='shower_gas', group='hot_water', carrier='gas', unit='minute',
       kwh=0.328036, en='Shower (gas hot water)', ja='シャワー（ガス給湯）',
       es='Ducha (agua caliente de gas)', conf='medium_high', presets=SHOWER_PRESETS,
@@ -333,7 +336,8 @@ BEHAVIORS = [
       sources=[SUIDO, SAP],
       notes=(
           '180 L x 0.03162756 kWh/L = 5.692960 kWh. The largest electric '
-          'single-use figure in the dataset; bath_gas is larger still.'),
+          "single-use figure in the dataset; 'Bath (gas hot water)' is larger "
+          'still.'),
       notes_ja=(
           '180 L × 0.03162756 kWh/L = 5.69296'
           '0 kWhです。このデータセットで1回あたりの電気の値としては最大で'
@@ -342,7 +346,7 @@ BEHAVIORS = [
           '180 L × 0,03162756 kWh/L = 5,692960 kWh. Es la mayor cifra eléctrica '
           'por uso del conjunto de datos; «Baño (agua caliente de gas)» es mayor '
           'aún.'),
-      notes_sha='3a46fdfd7528568f4b743300b1f52ae6556282e3f6b53d538c44063b671bf177'),
+      notes_sha='c53659f6c4459de32522300596428231ef7e884f3d2c6130b8d7a5418084a0cd'),
  dict(id='bath_gas', group='hot_water', carrier='gas', unit='use',
       kwh=7.526854, en='Bath (gas hot water)', ja='入浴（ガス給湯）',
       es='Baño (agua caliente de gas)', conf='medium_high', presets=BATH_PRESETS,
@@ -370,7 +374,7 @@ BEHAVIORS = [
       notes=(
           '85 kWh per 100 eco cycles = 0.85 kWh/cycle, 14 place settings. Eco is '
           '~24% below the Which? average of 1.12 kWh per wash and takes 3h15, so '
-          'both ship as a real behaviour choice.'),
+          'both are listed as a real behaviour choice.'),
       notes_ja=(
           'エコ運転100回あたり85 kWh = 1回あたり0.85 kWh、'
           '食器14人分です。エコはWhich?の1回あたり平均1.12 kWh'
@@ -381,10 +385,10 @@ BEHAVIORS = [
           'programa eco gasta ~24% menos que la media de Which? de 1,12 kWh por '
           'lavado y dura 3 h 15 min, así que ambos se incluyen como una elección '
           'real de hábito.'),
-      notes_sha='974cfc3fc06dd84a679665785f2c882f8a1838f7db5843e01a04834268799f7e'),
+      notes_sha='a833e49124a00656194af4c477a90d78e68531762991d9606e41f929d2814e0b'),
  dict(id='dishwasher_normal', group='dishes', carrier='electricity', unit='use',
       kwh=1.12, en='Dishwasher, normal programme', ja='食洗機（標準）',
-      es='Lavavajillas, programa normal', conf='high', presets=ONE_CYCLE_DW,
+      es='Lavavajillas, programa normal', conf='high', presets=ONE_CYCLE,
       sources=[WHICH_DW],
       notes=(
           'Which? states that dishwashers use around 1.12 kWh per wash on '
@@ -460,26 +464,26 @@ BEHAVIORS = [
       sources=[BOSCH_DRY_C],
       notes=(
           'The cited Bosch model is a condenser dryer (8 kg), not a vented one: '
-          'no vented-dryer source is archived. The app ships the 4.63 kWh of '
-          'its standard cotton programme at full load as the figure for a '
+          'no vented-dryer source is cited. The app uses the 4.63 kWh of its '
+          'standard cotton programme at full load as the figure for a '
           'conventional dryer.'),
       notes_ja=(
-          '引用しているBoschの機種は排気式ではなく、コンデンサー式の乾燥機'
-          '（8 kg）です。排気式乾燥機の出典は保存されていません。アプリは、'
-          'この機種の標準綿コースの満載時の値4.63 kWhを、ヒーター式乾燥機'
-          'の値として採用しています。'),
+          '引用しているBoschの機種は排気式ではなく、コンデンサー式の乾燥機（'
+          '8 kg）です。排気式乾燥機の出典は引用していません。アプリは、この機'
+          '種の標準綿コースの満載時の値4.63 kWhを、ヒーター式乾燥機の値と'
+          'して採用しています。'),
       notes_es=(
           'El modelo de Bosch citado es una secadora de condensación (8 kg), no '
-          'de evacuación: no hay ninguna fuente archivada de una secadora de '
+          'de evacuación: no hay ninguna fuente citada de una secadora de '
           'evacuación. La app usa los 4,63 kWh de su programa estándar de '
           'algodón a plena carga como la cifra de una secadora por resistencia.'),
-      notes_sha='9b3d447e2f0683cb47395b5c16a0a8fe94815e628f3a5847f0b6934a3cc072c6'),
+      notes_sha='51765a00244fbf745c20a0f7a1d459edf37a98e57fed366a3fdbd0859c22680a'),
  dict(id='dryer_heatpump', group='laundry_dry', carrier='electricity', unit='use',
       kwh=2.05, en='Tumble dryer (heat pump)', ja='乾燥機（ヒートポンプ式）',
       es='Secadora (bomba de calor)', conf='high', presets=ONE_LOAD,
       sources=[BOSCH_DRY_HP],
       notes=(
-          'Ships the verified figure exactly. Dryer type is a picker choice, not '
+          'Uses the verified figure exactly. Dryer type is a picker choice, not '
           'a footnote: the two differ by 2.3x.'),
       notes_ja=(
           '確認済みの値をそのまま採用しています。乾燥機の方式は脚注ではなく、選'
@@ -488,7 +492,7 @@ BEHAVIORS = [
           'Se usa exactamente la cifra verificada. El tipo de secadora es una '
           'opción del selector, no una nota al pie: una gasta 2,3 veces lo que '
           'la otra.'),
-      notes_sha='bb3e350bcd655a911cc19da119ce7cfe366ff7c68babff9946c6985f059db025'),
+      notes_sha='99254380079a83db5657b90ebcb9658a17359b5d6603ffe2ffdb79c4b91887f6'),
  dict(id='line_dry', group='laundry_dry', carrier='none', unit='use',
       kwh=0, en='Line drying', ja='自然乾燥', es='Secado al aire',
       conf='high', presets=ONE_LOAD, sources=[],
@@ -507,6 +511,7 @@ BEHAVIORS = [
           'electricidad, que esta entrada no cuenta.'),
       notes_sha='f18a4e693f24fb28a841d7c804388348a922cb8dd0faff07f5afe8f9e42092f0'),
  # ---- space_heat / space_cool ----
+ # An average over real use: never replace it with the catalogue rating.
  dict(id='aircon_heating', group='space_heat', carrier='electricity', unit='hour',
       kwh=0.211124, en='Air conditioner, heating', ja='エアコン暖房',
       es='Aire acondicionado, calefacción', conf='high',
@@ -520,23 +525,21 @@ BEHAVIORS = [
           'kWh/h. An average hour of use, not the rating: the Panasonic CS-227VB '
           'JIS rating is 455 W, about 2.2x higher, because it is measured at the '
           'rated output under fixed test conditions, not averaged over real use. '
-          'Do not "correct" this to the catalogue figure. The current METI page '
-          'states no setpoint for this figure and no hours per day for its '
-          'setpoint savings, so a per-hour setpoint step cannot be derived and '
-          'no setpoint presets ship.'),
+          'The current METI page states no setpoint for this figure and no hours '
+          'per day for its setpoint savings, so a per-hour setpoint step cannot '
+          'be derived and the app has no setpoint presets.'),
       notes_ja=(
-          '資源エネルギー庁は、2.5kWのエアコンの暖房を1日1時間短縮すると'
-          '年間35.68 kWhの省エネになると公表しています。東京をモデルと'
-          'した木造南向き住宅を想定した値です（JIS C9612:2013）。'
-          '資源エネルギー庁の算出根拠では暖房期間を169日としているので、35'
-          '.68 / 169 = 0.211124 kWh/hになります。定格'
-          '値ではなく、平均的な1時間の使用の値です：Panasonic CS-'
-          '227VBのJIS定格は455 Wで約2.2倍高いですが、これは実際'
-          'の使用の平均ではなく、決まった試験条件で定格能力を出したときの値だか'
-          'らです。この値をカタログ値に「修正」しないでください。現在の資源エネ'
-          'ルギー庁のページは、この値の設定温度も、設定温度による省エネの1日あ'
-          'たりの使用時間も示していません。そのため1時間あたりの設定温度の差分'
-          'は導けず、設定温度のプリセットは用意していません。'),
+          '資源エネルギー庁は、2.5kWのエアコンの暖房を1日1時間短縮すると年'
+          '間35.68 kWhの省エネになると公表しています。東京をモデルとした'
+          '木造南向き住宅を想定した値です（JIS C9612:2013）。資源エ'
+          'ネルギー庁の算出根拠では暖房期間を169日としているので、35.68 '
+          '/ 169 = 0.211124 kWh/hになります。定格値ではなく'
+          '、平均的な1時間の使用の値です：Panasonic CS-227VBの'
+          'JIS定格は455 Wで約2.2倍高いですが、これは実際の使用の平均で'
+          'はなく、決まった試験条件で定格能力を出したときの値だからです。現在の資'
+          '源エネルギー庁のページは、この値の設定温度も、設定温度による省エネの1'
+          '日あたりの使用時間も示していません。そのため1時間あたりの設定温度の差'
+          '分は導けず、設定温度のプリセットは用意していません。'),
       notes_es=(
           'METI publica que acortar una hora al día la calefacción de un aparato '
           'de 2,5 kW ahorra 35,68 kWh/año, con un modelo de casa de madera '
@@ -545,12 +548,11 @@ BEHAVIORS = [
           '35,68 / 169 = 0,211124 kWh/h. Es una hora de uso media, no la '
           'potencia nominal: la potencia nominal JIS del Panasonic CS-227VB es '
           'de 455 W, unas 2,2 veces más, porque se mide a la potencia nominal en '
-          'condiciones de ensayo fijas, no como media del uso real. No '
-          '«corrijas» esta cifra con la del catálogo. La página actual de METI '
-          'no indica la consigna de esta cifra ni las horas al día de su ahorro '
-          'por grado, así que no se puede derivar el incremento por hora y no '
-          'hay ajustes de temperatura.'),
-      notes_sha='df71cc848442738d4d1ef9d1b7f0c1cead610de85e9771826af36fbdd9e64f0a'),
+          'condiciones de ensayo fijas, no como media del uso real. La página '
+          'actual de METI no indica la consigna de esta cifra ni las horas al '
+          'día de su ahorro por grado, así que no se puede derivar el incremento '
+          'por hora y no hay ajustes de temperatura.'),
+      notes_sha='af528fc7a0a95ff0b191f81cc486b231a7195bd6e36abed65b4f3fa09f596404'),
  dict(id='portable_electric_heater', group='space_heat',
       carrier='electricity', unit='hour',
       kwh=1.2, en='Portable electric heater', ja='電気ストーブ／セラミックファンヒーター',
@@ -594,42 +596,36 @@ BEHAVIORS = [
           'Metro MHU-601ET(DKB)L heater unit gives about 180 Wh per hour on 強 '
           '(high) and about 70 Wh on 弱 (low). A lower setting uses less. Never '
           'the 300-600 W nameplate (this unit is 600 W at most). Heated carpets '
-          "(電気カーペット) are NOT this entry: the app's research put a carpet on 中 at "
-          'about 0.33 kWh/h, nearly twice this figure, so logging one here would '
-          'understate it by about 1.8x.'),
+          '(電気カーペット) are NOT this entry.'),
       notes_ja=(
-          'メーカーはWh単位の標準（平均）消費電力量を公表しています。引用して'
-          'いるメトロのページが示すとおり、5時間運転したときの1時間あたりの平'
-          '均値です。これはサーモスタットによる入り切りをすでに平均した値で、銘'
-          '板の消費電力とはまったく別物です。0.18は1つの機種の「強」の設定の'
-          '値です：サンドラッグに掲載されたメトロのMHU-601ET(DKB)Lヒー'
-          'ターユニットは、1時間あたり「強」で約180 Wh、「弱」で約70 Wh'
-          'です。弱い設定ではこれより少なくなります。300〜600 Wの銘板値は決'
-          'して使いません（このユニットは最大600 W）。電気カーペットはこの項'
-          '目に含みません：アプリの調査では、カーペットは「中」で約0.33 kW'
-          'h/hと、この値の2倍近くでした。ここに記録すると約1.8倍の過小評価'
-          'になります。'),
+          'メーカーはWh単位の標準（平均）消費電力量を公表しています。引用してい'
+          'るメトロのページが示すとおり、5時間運転したときの1時間あたりの平均値'
+          'です。これはサーモスタットによる入り切りをすでに平均した値で、銘板の消'
+          '費電力とはまったく別物です。0.18は1つの機種の「強」の設定の値です'
+          '：サンドラッグに掲載されたメトロのMHU-601ET(DKB)Lヒータ'
+          'ーユニットは、1時間あたり「強」で約180 Wh、「弱」で約70 Wh'
+          'です。弱い設定ではこれより少なくなります。300〜600 Wの銘板値は'
+          '決して使いません（このユニットは最大600 W）。電気カーペットはこの'
+          '項目に含みません。'),
       notes_es=(
           'Los fabricantes publican el 標準（平均）消費電力量 en Wh: una media por hora '
           'durante 5 horas de funcionamiento, como indica la página de Metro '
           'citada. Ya está promediada por el termostato y es totalmente distinta '
-          'de la potencia nominal (消費電力). 0,18 es un solo modelo en su ajuste '
-          '強 (alto): la ficha de Sundrug de la unidad calefactora Metro '
-          'MHU-601ET(DKB)L da unos 180 Wh por hora en 強 (alto) y unos 70 Wh en '
-          '弱 (bajo). Un ajuste más bajo consume menos. Nunca los 300-600 W '
+          'de la potencia nominal (消費電力). 0,18 es un solo modelo en su ajuste 強 '
+          '(alto): la ficha de Sundrug de la unidad calefactora Metro '
+          'MHU-601ET(DKB)L da unos 180 Wh por hora en 強 (alto) y unos 70 Wh en 弱 '
+          '(bajo). Un ajuste más bajo consume menos. Nunca los 300-600 W '
           'nominales (esta unidad tiene 600 W como máximo). Las alfombras '
-          'eléctricas (電気カーペット) NO son esta entrada: la investigación de la app '
-          'situó una alfombra en 中 (medio) en unos 0,33 kWh/h, casi el doble de '
-          'esta cifra, así que registrarla aquí la subestimaría unas 1,8 veces.'),
-      notes_sha='fc0483eff47e768a8ac8904421919637297a1f1320272d31d748382cb85873eb'),
+          'eléctricas (電気カーペット) NO son esta entrada.'),
+      notes_sha='be696c5f366e6d257153402e1143c189e776c1bdedbc7e9987b6b6c649d71bb1'),
  dict(id='electric_blanket', group='space_heat', carrier='electricity', unit='hour',
       kwh=0.022, en='Electric blanket', ja='電気毛布', es='Manta eléctrica',
       conf='medium', presets=EVENING_4H, sources=[ENECHANGE],
       notes=(
           "Yamazen's per-setting figures for a single-size blanket (model "
           'YMS-F36P), as listed by enechange. Another cycling appliance whose '
-          'nameplate is never the shipped value. Ships the 適温 setting at exactly '
-          '22 Wh/h, not the 弱 13 Wh/h the quote also lists.'),
+          'nameplate is never the value used. The app uses the 適温 setting at '
+          'exactly 22 Wh/h, not the 弱 13 Wh/h the quote also lists.'),
       notes_ja=(
           'enechangeが掲載している、山善（Yamazen）のシングルサ'
           'イズ電気毛布（YMS-F36P）の設定ごとの値です。これも入り切りす'
@@ -642,7 +638,7 @@ BEHAVIORS = [
           'cuya potencia nominal nunca es el valor que se usa. Se usa '
           'exactamente el ajuste 適温 (temperatura adecuada), 22 Wh/h, no el 弱 '
           '(bajo), 13 Wh/h, que la cita también recoge.'),
-      notes_sha='3caeaaa734ca1294461b5688f5157c0e1a039d06162b239dc5c33ffdcc242b4f'),
+      notes_sha='187055d12e6bc13dfb7fbb5449726a8d756dd45ee2c8d832da89dbc5e9ca9d7b'),
  dict(id='aircon_cooling', group='space_cool', carrier='electricity', unit='hour',
       kwh=0.226607, en='Air conditioner, cooling', ja='エアコン冷房',
       es='Aire acondicionado, refrigeración', conf='high',
@@ -656,8 +652,8 @@ BEHAVIORS = [
           'kWh/h. An average hour of use, not the rating: the Panasonic CS-227VB '
           'JIS rating is 435 W, about 1.9x higher. The current METI page states '
           'no setpoint for this figure and no hours per day for its setpoint '
-          'savings, so a per-hour setpoint step cannot be derived and no '
-          'setpoint presets ship.'),
+          'savings, so a per-hour setpoint step cannot be derived and the app '
+          'has no setpoint presets.'),
       notes_ja=(
           '資源エネルギー庁は、2.5kWのエアコンの冷房を1日1時間短縮すると'
           '年間25.38 kWhの省エネになると公表しています。東京をモデルと'
@@ -680,7 +676,7 @@ BEHAVIORS = [
           'consigna de esta cifra ni las horas al día de su ahorro por grado, '
           'así que no se puede derivar el incremento por hora y no hay ajustes '
           'de temperatura.'),
-      notes_sha='6a81e6e430fea5e19d1bd913e780d751d6a1e6d7778766fc31f4d7121dcd1b44'),
+      notes_sha='2fba4fb580946978014b680022315875a318b22afc68f6422893bd74a04a6179'),
  dict(id='fan', group='space_cool', carrier='electricity', unit='hour',
       kwh=0.022, en='Electric fan', ja='扇風機',
       es='Ventilador', conf='medium',
@@ -690,29 +686,25 @@ BEHAVIORS = [
       sources=[PANA_FAN],
       notes=(
           'Panasonic F-CV339 DC living fan at notch 8 (強), the top of its 8 '
-          'speed settings: 22 W. That is the same basis as the '
-          'use_fan_instead_of_ac action, so the calculator and the action '
-          'library cannot disagree. A fan at a fixed notch draws constant power, '
-          'so the nameplate-vs-cycling rule does not bind. The top notch is the '
-          'conservative direction for the fan-vs-aircon lesson.'),
+          "speed settings: 22 W. The action 'Use Fan Instead of AC' uses the "
+          'same basis. A fan at a fixed notch draws constant power, so its rated '
+          'power is also its average use. The top notch is the conservative '
+          'direction for the fan-vs-aircon lesson.'),
       notes_ja=(
-          'Panasonic F-CV339（DCリビング扇）のノッチ8（強）'
-          'の値で、8段階の風量の最大です：22 W。use_fan_inste'
-          'ad_of_acアクションと同じ基準にしているため、計算機とアクショ'
-          'ンライブラリの値が食い違うことはありません。扇風機は風量を固定すれば'
-          '消費電力が一定なので、「銘板値か入り切りか」のルールは当てはまりませ'
-          'ん。最大の風量は、扇風機とエアコンを比べる学びにとって控えめな方向の'
-          '値です。'),
+          'Panasonic F-CV339（DCリビング扇）のノッチ8（強）の'
+          '値で、8段階の風量の最大です：22 W。アクション「エアコンの代わりに'
+          '扇風機を使用」も同じ基準です。扇風機は風量を固定すれば消費電力が一定な'
+          'ので、定格の消費電力がそのまま使用時の平均になります。最大の風量は、扇'
+          '風機とエアコンを比べる学びにとって控えめな方向の値です。'),
       notes_es=(
           'Ventilador de salón DC Panasonic F-CV339 en la velocidad 8 (強), la '
-          'más alta de sus 8 velocidades: 22 W. Es la misma base que la acción '
-          'use_fan_instead_of_ac, para que la calculadora y la biblioteca de '
-          'acciones no puedan contradecirse. Un ventilador a velocidad fija '
-          'consume una potencia constante, así que la regla de potencia nominal '
-          'frente a ciclos no se aplica. La velocidad más alta es la elección '
-          'prudente al comparar ventilador y aire acondicionado, porque no '
-          'exagera la ventaja del ventilador.'),
-      notes_sha='f006f120d756109a78d381ba253ee5e26c6d932054880335bb3922f6f3f8e01e'),
+          'más alta de sus 8 velocidades: 22 W. La acción «Usar ventilador en '
+          'vez de aire acondicionado» usa la misma base. Un ventilador a '
+          'velocidad fija consume una potencia constante, así que su potencia '
+          'nominal es también su consumo medio. La velocidad más alta es la '
+          'elección prudente al comparar ventilador y aire acondicionado, porque '
+          'no exagera la ventaja del ventilador.'),
+      notes_sha='ad7e36bf9cb3cb8c4897086fdd8df6e0011bfa3a556009975b4560a5d0b1aa9a'),
  # ---- boil ----
  dict(id='kettle', group='boil', carrier='electricity', unit='use',
       kwh=0.116278, en='Electric kettle, 1 L', ja='電気ケトル（1L）',
@@ -759,24 +751,24 @@ BEHAVIORS = [
       es='Placa de gas, hervir 1 L', conf='medium', presets=BOIL_PRESETS,
       sources=[FRONTIER_GAS],
       notes=(
-          'The same 0.09883611 kWh floor divided by 0.35. That efficiency is a '
-          'physical spread, not measurement noise: 31.9% for an oversized US '
-          'burner in an ASTM lab test, 38-42% for right-sized home measurements '
-          'with a lid. 0.35 is the chosen midpoint.'),
+          'The same 0.09883611 kWh floor divided by 0.35. The cited ASTM lab '
+          'test measured an efficiency of 31.9% with an oversized US burner. '
+          '0.35 is an app assumption: it is set a little higher, for a burner '
+          'that fits the pan.'),
       notes_ja=(
-          '同じ0.09883611 kWhの下限を0.35で割った値です。この'
-          '効率の幅は測定誤差ではなく、物理的なばらつきです：ASTMの実験室試'
-          '験で大きすぎる米国のバーナーを使うと31.9%、家庭で鍋に合った火口'
-          'とふたを使った測定では38〜42%です。0.35はその中間として選ん'
-          'だ値です。'),
+          '同じ0.09883611 kWhの下限を0.35で割った値です。引用し'
+          'ているASTMの実験室試験では、大きすぎる米国のバーナーの効率は31.'
+          '9%でした。0.35はアプリの仮定で、鍋に合った火口を想定して、それよ'
+          'り少し高くしています。'),
       notes_es=(
-          'El mismo mínimo de 0,09883611 kWh dividido entre 0,35. Esa eficiencia '
-          'es una dispersión física, no ruido de medición: 31,9% con un quemador '
-          'estadounidense sobredimensionado en una prueba de laboratorio ASTM, '
-          '38-42% en mediciones domésticas con un quemador del tamaño adecuado y '
-          'tapa. 0,35 es el punto medio elegido.'),
-      notes_sha='849ab501d4d9eb95b88b17027f7bb62cde64fdce641073b05637a92e79b0cffe'),
+          'El mismo mínimo de 0,09883611 kWh dividido entre 0,35. La prueba de '
+          'laboratorio ASTM citada midió una eficiencia del 31,9% con un '
+          'quemador estadounidense sobredimensionado. 0,35 es una suposición de '
+          'la app: es un poco más alta, para un quemador del tamaño adecuado '
+          'para la olla.'),
+      notes_sha='7cec8e553c488553ab3f1ec6f07e16bfa6c00d02a658a1408e2c8f59988ec6f2'),
  # ---- cook ----
+ # Per bake on purpose: no source gives an hourly figure.
  dict(id='oven', group='cook', carrier='electricity', unit='use',
       kwh=0.823, en='Electric oven, 1 bake', ja='電気オーブン（1回）',
       es='Horno eléctrico, 1 horneado', conf='medium',
@@ -787,29 +779,27 @@ BEHAVIORS = [
           'PER BAKE CYCLE, not per hour, and that is structural rather than a '
           'gap: DOE never adopted an active-mode oven standard and ENERGY STAR '
           'does not certify ovens, both citing use-pattern variability, so no '
-          'per-hour figure exists anywhere. Do not "fix" it to an hourly unit. '
-          'From the EU formula at 60-70 L cavities (0.802-0.844), shipping the '
-          '0.823 midpoint. Lowest confidence of the cooking entries: it is an '
-          'EU-to-US proxy.'),
+          'per-hour figure exists anywhere. From the EU formula at 60-70 L '
+          'cavities (0.802-0.844), using the 0.823 midpoint. Lowest confidence '
+          'of the cooking entries: it is an EU-to-US proxy.'),
       notes_ja=(
-          '1時間あたりではなく「焼き1回あたり」の値で、これはデータの欠落では'
-          'なく構造上の理由によるものです。米国エネルギー省（DOE）はオーブン'
-          'の稼働時の基準を採用したことがなく、ENERGY STARもオーブン'
-          'を認証していません。どちらも使い方のばらつきを理由に挙げており、1時'
-          '間あたりの値はどこにも存在しません。時間単位の値に「修正」しないでく'
-          'ださい。EUの算定式で庫内容量60〜70 Lとすると0.802〜0.'
-          '844となり、その中間の0.823を採用しています。調理の項目の中では'
-          '最も信頼度が低い値です：EUの値を米国の代わりに使っています。'),
+          '1時間あたりではなく「焼き1回あたり」の値で、これはデータの欠落ではな'
+          'く構造上の理由によるものです。米国エネルギー省（DOE）はオーブンの稼'
+          '働時の基準を採用したことがなく、ENERGY STARもオーブンを認証'
+          'していません。どちらも使い方のばらつきを理由に挙げており、1時間あたり'
+          'の値はどこにも存在しません。EUの算定式で庫内容量60〜70 Lとする'
+          'と0.802〜0.844となり、その中間の0.823を採用しています。'
+          '調理の項目の中では最も信頼度が低い値です：EUの値を米国の代わりに使っ'
+          'ています。'),
       notes_es=(
           'POR CICLO DE HORNEADO, no por hora, y eso es estructural, no una '
           'laguna: el DOE nunca adoptó una norma para hornos en modo activo y '
           'ENERGY STAR no certifica hornos, ambos por la variabilidad de los '
           'patrones de uso, así que no existe una cifra por hora en ninguna '
-          'parte. No lo «arregles» pasándolo a una unidad por hora. Con la '
-          'fórmula de la UE para cavidades de 60-70 L (0,802-0,844), se usa el '
-          'punto medio, 0,823. Es la entrada de cocina con menor confianza: es '
-          'una aproximación de la UE aplicada a EE. UU.'),
-      notes_sha='9bf4876ff113e4624f6a2f50a0bc4eec964e2387425a520481f6624a15226062'),
+          'parte. Con la fórmula de la UE para cavidades de 60-70 L '
+          '(0,802-0,844), se usa el punto medio, 0,823. Es la entrada de cocina '
+          'con menor confianza: es una aproximación de la UE aplicada a EE. UU.'),
+      notes_sha='5c06d0ef4265423a85aa9129eca9ed2d44123ff678cfb41f05f63e2bdbd1a5de'),
  dict(id='microwave', group='cook', carrier='electricity', unit='minute',
       kwh=0.019444, en='Microwave', ja='電子レンジ', es='Microondas', conf='medium',
       presets=[P('two_min', '2 minutes', '2分', '2 minutos', 2),
@@ -819,26 +809,25 @@ BEHAVIORS = [
           'The advertised wattage of a microwave is its OUTPUT, not its draw. '
           'The app assumes a 700 W-output unit at 60% conversion efficiency, '
           'which draws 1167 W: 10 minutes is 0.194444 kWh and one minute is '
-          '0.019444. '
-          'The 700 W and the 60% are both app assumptions with no archived '
-          'source, so this entry carries no citation. It is the weakest term in '
-          'any oven-vs-microwave comparison.'),
+          '0.019444. The 700 W and the 60% are both app assumptions with no '
+          'cited source, so this entry carries no citation. It is the weakest '
+          'term in any oven-vs-microwave comparison.'),
       notes_ja=(
-          '電子レンジの表示ワット数は消費電力ではなく出力です。アプリは出力70'
-          '0 Wの機種が変換効率60%で動くと仮定しており、その消費電力は11'
-          '67 Wです：10分で0.194444 kWh、1分あたり0.019444にな'
-          'ります。700 Wと60%はどちらもアプリの仮定で、保存された出典が'
-          'ないため、この項目には出典を付けていません。オーブンと電子レンジの比'
-          '較では最も弱い項です。'),
+          '電子レンジの表示ワット数は消費電力ではなく出力です。アプリは出力700'
+          ' Wの機種が変換効率60%で動くと仮定しており、その消費電力は1167'
+          ' Wです：10分で0.194444 kWh、1分あたり0.019444'
+          'になります。700 Wと60%はどちらもアプリの仮定で、出典がないため'
+          '、この項目には出典を付けていません。オーブンと電子レンジの比較では最も'
+          '弱い項です。'),
       notes_es=(
           'La potencia anunciada de un microondas es la de SALIDA, no la que '
           'consume. La app supone un aparato de 700 W de salida con un 60% de '
-          'eficiencia de conversión, que consume 1.167 W: 10 minutos son 0,194444 '
-          'kWh y un minuto, 0,019444. Los 700 W y el 60% son suposiciones de la app '
-          'sin ninguna fuente archivada, así que esta entrada no lleva cita. Es '
-          'el término más débil de cualquier comparación entre horno y '
-          'microondas.'),
-      notes_sha='d355dcedca3a78f038bc234af16d3396bc31c61d2a33e9a822a345de6b946a82'),
+          'eficiencia de conversión, que consume 1.167 W: 10 minutos son '
+          '0,194444 kWh y un minuto, 0,019444. Los 700 W y el 60% son '
+          'suposiciones de la app sin ninguna fuente citada, así que esta '
+          'entrada no lleva cita. Es el término más débil de cualquier '
+          'comparación entre horno y microondas.'),
+      notes_sha='f6be426bd183ccd0d9076009252c73ad41008fbd490f596e9ec8202f9e869712'),
  dict(id='rice_cooker', group='cook', carrier='electricity', unit='use',
       kwh=0.158, en='Rice cooker, one cycle', ja='炊飯器（1回炊飯）',
       es='Arrocera, un ciclo', conf='high',
@@ -846,14 +835,14 @@ BEHAVIORS = [
       sources=[RICE],
       notes=(
           '158 Wh per cook cycle for an IH 5.5-8合 machine, sourced to '
-          '省エネルギーセンター実測値 and shipped exactly.'),
+          '省エネルギーセンター実測値 and used exactly.'),
       notes_ja=(
           'IH式5.5〜8合炊きの炊飯器で、1回の炊飯あたり158 Whです。'
           '出典は省エネルギーセンター実測値で、値をそのまま採用しています。'),
       notes_es=(
           '158 Wh por ciclo de cocción en una arrocera IH de 5,5-8 go (合), según '
           '省エネルギーセンター実測値, sin redondear.'),
-      notes_sha='286eb4eda88f768bf64d5420e4168817d5611a73dddff1f3816ed1a7d7e54e5e'),
+      notes_sha='aec83eaced54f2f1b17097cf463b8d61974719ed9919e3f4459a07336c365b43'),
  dict(id='rice_cook_keepwarm', group='cook', carrier='electricity', unit='use',
       kwh=0.224, en='Rice cooker, cycle + 4 h keeping warm',
       ja='炊飯器（1回炊飯＋4時間保温）',
@@ -862,14 +851,14 @@ BEHAVIORS = [
                  '1回炊飯＋4時間保温', '1 ciclo + 4 h manteniendo caliente', 1)],
       sources=[RICE],
       notes=(
-          '0.158 kWh for the cycle (the rice_cooker entry) plus 4 x 16.5 Wh/h '
-          'keeping warm = 0.224 kWh, all on the same measured basis. Ships as '
-          'one figure because keeping warm never happens without a cycle first: '
-          'held alone it ranked below the cycle and read as though holding rice '
-          'were the cheaper option, which is not a choice anyone has. The 4 '
-          'hours is the guideline the source states: past about 4 hours, '
-          'reheating in a microwave uses less than holding, and past 7-8 hours, '
-          'cooking twice does.'),
+          "0.158 kWh for the cycle (the 'Rice cooker, one cycle' entry) plus 4 x "
+          '16.5 Wh/h keeping warm = 0.224 kWh, all on the same measured basis. '
+          'It is one figure because keeping warm never happens without a cycle '
+          'first: held alone it ranked below the cycle and read as though '
+          'holding rice were the cheaper option, which is not a choice anyone '
+          'has. The 4 hours is the guideline the source states: past about 4 '
+          'hours, reheating in a microwave uses less than holding, and past 7-8 '
+          'hours, cooking twice does.'),
       notes_ja=(
           '炊飯1回分の0.158 kWh（「炊飯器（1回炊飯）」の値）に保温4'
           ' × 16.5 Wh/hを加えて0.224 kWhで、すべて同じ実測'
@@ -889,7 +878,7 @@ BEHAVIORS = [
           'fuente: pasadas unas 4 horas, recalentar en el microondas gasta menos '
           'que mantenerlo caliente, y pasadas 7-8 horas, también gasta menos '
           'cocinar dos veces.'),
-      notes_sha='caf4b9589ec10930d1c38a3f64085924fd2d884285b9369002bf9440a05254e1'),
+      notes_sha='0a89c8456d0a8b8a46e38aee846b535d00808266288a4c99bb52c5a65d538f19'),
  # ---- lighting ----
  dict(id='led_bulb', group='lighting', carrier='electricity', unit='hour',
       kwh=0.0085, en='LED bulb (800 lm)', ja='LED電球（800lm）',
@@ -956,26 +945,26 @@ BEHAVIORS = [
           '12.98 Wh is the capacity iFixit lists for its aftermarket iPhone 15 '
           'replacement battery, not an Apple figure. It is divided by an assumed '
           '85% charging efficiency: 12.98 / 0.85 = 15.271 Wh. The 85% is an app '
-          'assumption with no archived source. About 7 g CO2e per charge: small '
+          'assumption with no cited source. About 7 g CO2e per charge: small '
           'loads are never rounded up, because their honest smallness is why '
-          'this entry ships.'),
+          'this entry exists.'),
       notes_ja=(
-          '12.98 Whは、iFixitが販売するiPhone 15用の互換'
-          '交換バッテリー（純正品ではない）について掲載している容量で、Appl'
-          'eの値ではありません。これを充電効率85%と仮定して割っています：1'
-          '2.98 / 0.85 = 15.271 Wh。85%はアプリの仮定'
-          'で、保存された出典はありません。1回の充電あたり約7 g CO2eで'
-          'す。小さな負荷を切り上げることはしません。小さいことを正直に示すこと'
-          'こそ、この項目を載せている理由だからです。'),
+          '12.98 Whは、iFixitが販売するiPhone 15用の互換交'
+          '換バッテリー（純正品ではない）について掲載している容量で、Appleの'
+          '値ではありません。これを充電効率85%と仮定して割っています：12.9'
+          '8 / 0.85 = 15.271 Wh。85%はアプリの仮定で、出典'
+          'はありません。1回の充電あたり約7 g CO2eです。小さな負荷を切り'
+          '上げることはしません。小さいことを正直に示すことこそ、この項目を載せて'
+          'いる理由だからです。'),
       notes_es=(
           '12,98 Wh es la capacidad que iFixit indica para su batería de '
           'repuesto no original del iPhone 15, no una cifra de Apple. Se divide '
           'entre una eficiencia de carga supuesta del 85%: 12,98 / 0,85 = 15,271 '
-          'Wh. El 85% es una suposición de la app sin ninguna fuente archivada. '
+          'Wh. El 85% es una suposición de la app sin ninguna fuente citada. '
           'Unos 7 g CO2e por carga: las cargas pequeñas nunca se redondean al '
           'alza, porque su pequeñez, contada con honestidad, es la razón de que '
           'esta entrada exista.'),
-      notes_sha='5cffe7bd8a1beef204665364a90e1ffea72c10f16323ac6810b31fd7cd978c5a'),
+      notes_sha='55cb641bb49cedcbfc34119ade085530fcd6c89a5d2c5acbd067726cd79ac913'),
  dict(id='laptop_charge', group='device', carrier='electricity', unit='use',
       kwh=0.063294, en='Laptop charge', ja='ノートパソコンの充電',
       es='Carga del portátil', conf='medium',
@@ -984,24 +973,24 @@ BEHAVIORS = [
       notes=(
           'A 53.8 Wh battery (13-inch MacBook Air) divided by an assumed 85% '
           'charging efficiency: 53.8 / 0.85 = 63.294 Wh. The 85% is an app '
-          'assumption with no archived source. This is the energy to charge the '
+          'assumption with no cited source. This is the energy to charge the '
           "battery once. It is distinct from a laptop RUNNING: METI's figure of "
           '5.48 kWh a year for one hour a day works out at about 15 W.'),
       notes_ja=(
-          '53.8 Whのバッテリー（13インチMacBook Air）を、充'
-          '電効率85%と仮定して割った値です：53.8 / 0.85 = 63'
-          '.294 Wh。85%はアプリの仮定で、保存された出典はありません。'
-          'これはバッテリーを1回充電するエネルギーです。ノートパソコンを使って'
-          'いる間の消費とは別物で、資源エネルギー庁の値（1日1時間で年間5.4'
-          '8 kWh）からは約15 Wになります。'),
+          '53.8 Whのバッテリー（13インチMacBook Air）を、充電'
+          '効率85%と仮定して割った値です：53.8 / 0.85 = 63.2'
+          '94 Wh。85%はアプリの仮定で、出典はありません。これはバッテリー'
+          'を1回充電するエネルギーです。ノートパソコンを使っている間の消費とは別'
+          '物で、資源エネルギー庁の値（1日1時間で年間5.48 kWh）からは約'
+          '15 Wになります。'),
       notes_es=(
           'Una batería de 53,8 Wh (MacBook Air de 13 pulgadas) dividida entre '
           'una eficiencia de carga supuesta del 85%: 53,8 / 0,85 = 63,294 Wh. El '
-          '85% es una suposición de la app sin ninguna fuente archivada. Es la '
+          '85% es una suposición de la app sin ninguna fuente citada. Es la '
           'energía para cargar la batería una vez. Es distinta de un portátil EN '
           'USO: la cifra de METI de 5,48 kWh al año por una hora al día equivale '
           'a unos 15 W.'),
-      notes_sha='9821d8cae13d2c9fc2d7499c3164196d56cc88111309fda9b2d6b9eb31f8eaa5'),
+      notes_sha='b1f8648f1373e2348929ac905dd8115f5fd29e2574ba990c9855e9cef0344e25'),
  dict(id='standby', group='device', carrier='electricity', unit='day',
       kwh=0.8, en='Household standby', ja='待機電力（家全体）',
       es='Consumo en espera del hogar', conf='low',
@@ -1014,27 +1003,25 @@ BEHAVIORS = [
           'so 1 W per device is high: at 0.5 W each, 0.8 kWh/day would need '
           'about 67 devices. Against an assumed US home use of about 29 kWh/day, '
           '0.8 is about 2.8%, below the 5-10% of residential electricity use '
-          'that LBNL gives for standby. The honest framing, which the copy must '
-          'keep: per-device standby fell from 1-3 W to about 0.5 W while device '
-          'counts rose faster, leaving roughly the same household total spread '
-          'over many more products. Not "standby is trivial" and not "standby is '
-          '10% of your bill". The estimate does not include always-on load '
-          'installed by the builder (smoke alarms, thermostats, security), which '
-          'a user cannot unplug.'),
+          'that LBNL gives for standby. Per-device standby fell from 1-3 W to '
+          'about 0.5 W while device counts rose faster, leaving roughly the same '
+          'household total spread over many more products. So standby is not '
+          'trivial, and it is not 10% of your bill either. The estimate does not '
+          'include always-on load installed by the builder (smoke alarms, '
+          'thermostats, security), which a user cannot unplug.'),
       notes_ja=(
-          '0.8 kWh/日（24時間で約33 W）はアプリの推定値で、測定値'
-          'ではありません。常時通電の機器25〜40台、各約1 Wとして設定しま'
-          'した。LBNLは、ほとんどの製品の待機電力は0.5 W未満だとしてい'
-          'るため、1台あたり1 Wは高めです：各0.5 Wなら、0.8 kWh'
-          '/日には約67台が必要です。1日約29 kWhを使うと仮定した米国の'
-          '家庭に対しては、0.8は約2.8%で、LBNLが示す待機電力の割合（'
-          '家庭の電力使用の5〜10%）を下回ります。表示する文言で守るべき正直'
-          'な伝え方：機器1台あたりの待機電力は1〜3 Wから約0.5 Wまで下'
-          'がりましたが、機器の数がそれ以上の速さで増えたため、家庭全体ではほぼ'
-          '同じ量が、はるかに多くの製品に分散しています。「待機電力は取るに足ら'
-          'ない」でも「待機電力は電気代の10%」でもありません。利用者がプラグ'
-          'を抜けない、建築時に設置された常時通電の負荷（火災報知器、サーモスタ'
-          'ット、防犯設備）は、この推定に含みません。'),
+          '0.8 kWh/日（24時間で約33 W）はアプリの推定値で、測定値で'
+          'はありません。常時通電の機器25〜40台、各約1 Wとして設定しました'
+          '。LBNLは、ほとんどの製品の待機電力は0.5 W未満だとしているため'
+          '、1台あたり1 Wは高めです：各0.5 Wなら、0.8 kWh/日には'
+          '約67台が必要です。1日約29 kWhを使うと仮定した米国の家庭に対し'
+          'ては、0.8は約2.8%で、LBNLが示す待機電力の割合（家庭の電力使'
+          '用の5〜10%）を下回ります。機器1台あたりの待機電力は1〜3 Wから'
+          '約0.5 Wまで下がりましたが、機器の数がそれ以上の速さで増えたため、'
+          '家庭全体ではほぼ同じ量が、はるかに多くの製品に分散しています。つまり、'
+          '待機電力は取るに足らないものではなく、電気代の10%でもありません。利'
+          '用者がプラグを抜けない、建築時に設置された常時通電の負荷（火災報知器、'
+          'サーモスタット、防犯設備）は、この推定に含みません。'),
       notes_es=(
           '0,8 kWh/día, unos 33 W durante las 24 horas, es una estimación de la '
           'app, no una cifra medida. Se fijó como entre 25 y 40 aparatos siempre '
@@ -1043,16 +1030,15 @@ BEHAVIORS = [
           'aparato es alto: a 0,5 W cada uno, 0,8 kWh/día necesitarían unos 67 '
           'aparatos. Frente a un consumo supuesto de un hogar de EE. UU. de ~29 '
           'kWh/día, 0,8 es ~2,8%, por debajo del 5-10% del consumo eléctrico '
-          'residencial que LBNL atribuye al consumo en espera. El enfoque '
-          'honesto, que los textos deben mantener: el consumo en espera por '
-          'aparato bajó de 1-3 W a unos 0,5 W mientras el número de aparatos '
-          'crecía más deprisa, de modo que el total del hogar es más o menos el '
-          'mismo, repartido entre muchos más productos. Ni «el consumo en espera '
-          'es insignificante» ni «el consumo en espera es el 10% de tu factura». '
-          'La estimación no incluye la carga permanente instalada por el '
-          'constructor (detectores de humo, termostatos, seguridad), que el '
+          'residencial que LBNL atribuye al consumo en espera. El consumo en '
+          'espera por aparato bajó de 1-3 W a unos 0,5 W mientras el número de '
+          'aparatos crecía más deprisa, de modo que el total del hogar es más o '
+          'menos el mismo, repartido entre muchos más productos. Así que el '
+          'consumo en espera no es insignificante, pero tampoco es el 10% de tu '
+          'factura. La estimación no incluye la carga permanente instalada por '
+          'el constructor (detectores de humo, termostatos, seguridad), que el '
           'usuario no puede desenchufar.'),
-      notes_sha='930d822016b5570da93992bf456856d9d28399e938e140201e9052055b71289f'),
+      notes_sha='9403be4b8df3c4ec8112873cab114962f78dab0ecfd6f86f8b134c1386209dc9'),
 ]
 
 

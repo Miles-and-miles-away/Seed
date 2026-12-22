@@ -15,10 +15,10 @@
       "name_es": "Caminar",
       "g_co2e_per_km": 0,
       "per_vehicle": false,
-      "calculation_notes": "0 g/km by scope convention: only direct/electricity emissions are counted, metabolic calories are excluded. A widely cited food-metabolic estimate (~56 g/km) exists but is not shipped as the value; see methodology sheet.",
+      "calculation_notes": "0 g/km by scope convention: only direct/electricity emissions are counted, metabolic calories are excluded. A widely cited food-metabolic estimate (~56 g/km) exists but is not used as the value; see 'Methodology and sources'.",
       "calculation_notes_ja": "対象範囲の慣例により0 g/kmとしています。数えるのは直接の排出と電力由来の排出だけで、体が消費するカロリーは含めません。食事から得る代謝エネルギーを見積もった、よく引用される推計値（約56 g/km）もありますが、本アプリの値には採用していません。詳しくは「算定方法と出典」をご覧ください。",
       "calculation_notes_es": "0 g/km por convención de alcance: solo se cuentan las emisiones directas y las de la electricidad, y quedan fuera las calorías que gasta el cuerpo. Existe una estimación muy citada basada en la energía metabólica de los alimentos (~56 g/km), pero no se usa como valor; consulta «Metodología y fuentes».",
-      "calculation_notes_src_sha": "d8aa97864117117def3f72c6c68d5dec17dc5b270c681aaba916374b1d3696d3",
+      "calculation_notes_src_sha": "f93e3d50374a68d5767151895ae6118c70b62165a926f2461cda6c98b16a187c",
       "sources": [
         {
           "name": "Cycling UK",
@@ -36,10 +36,10 @@
       "name_es": "Bicicleta",
       "g_co2e_per_km": 0,
       "per_vehicle": false,
-      "calculation_notes": "Zero operational emissions (no fuel, no electricity), consistent with the dataset scope. Metabolic food energy is excluded for all human-powered modes: OWID estimates cycling at 16-50 g/km depending on diet, but questions whether those calories are additional to a normal diet. The savings action bike_instead_of_car in co2_actions_database.json deliberately keeps the 16 g rider footprint inside its delta -- different role, do not sync these numbers.",
-      "calculation_notes_ja": "燃料も電力も使わないため運用時の排出はゼロで、データセットの対象範囲と一致します。人力の移動手段ではすべて、食事から得る代謝エネルギーを除外しています。OWIDは自転車の排出を食事内容に応じて16〜50 g/kmと見積もっていますが、そのカロリーが通常の食事に上乗せされるものかどうかには疑問を呈しています。co2_actions_database.jsonの削減アクションbike_instead_of_carは、乗る人の16 gのフットプリントを意図的に差分に含めています。役割が違うため、これらの数値を揃えないでください。",
-      "calculation_notes_es": "Cero emisiones operativas (ni combustible ni electricidad), en línea con el alcance del conjunto de datos. La energía metabólica de los alimentos se excluye en todos los modos de tracción humana: OWID estima la bicicleta en 16-50 g/km según la dieta, pero duda de que esas calorías se sumen a una dieta normal. La acción de ahorro bike_instead_of_car de co2_actions_database.json mantiene a propósito dentro de su diferencia los 16 g de huella del ciclista: cumple otra función, así que no sincronices estas cifras.",
-      "calculation_notes_src_sha": "3f2e95ec674cbdc79b15b4b78a024a34b6a3bf7fcf0a3e0cb5eaf49474f00f5c",
+      "calculation_notes": "Zero operational emissions (no fuel, no electricity), consistent with the dataset scope. Metabolic food energy is excluded for all human-powered modes: OWID estimates cycling at 16-50 g/km depending on diet, but questions whether those calories are additional to a normal diet.",
+      "calculation_notes_ja": "燃料も電力も使わないため運用時の排出はゼロで、データセットの対象範囲と一致します。人力の移動手段ではすべて、食事から得る代謝エネルギーを除外しています。OWIDは自転車の排出を食事内容に応じて16〜50 g/kmと見積もっていますが、そのカロリーが通常の食事に上乗せされるものかどうかには疑問を呈しています。",
+      "calculation_notes_es": "Cero emisiones operativas (ni combustible ni electricidad), en línea con el alcance del conjunto de datos. La energía metabólica de los alimentos se excluye en todos los modos de tracción humana: OWID estima la bicicleta en 16-50 g/km según la dieta, pero duda de que esas calorías se sumen a una dieta normal.",
+      "calculation_notes_src_sha": "5fe6697a229ec5bb6a4e4ba03abdd4b64dc2d0fb793ff4d8d8d1a562317d4f9d",
       "sources": [
         {
           "name": "Our World in Data",
@@ -84,10 +84,10 @@
       "name_es": "Patinete eléctrico (privado)",
       "g_co2e_per_km": 7,
       "per_vehicle": false,
-      "calculation_notes": "Derived: electricity-only. The Springer 2024 LCA reports 1.4 kWh/100 km for the plastic-frame scooter (data from Floatility GmbH) and 1.576 kWh/100 km for the aluminium-frame scooter, which is 14-15.8 Wh/km. At the house grid factor 458 g CO2e/kWh that is 6.4-7.2 g/km. Ships 7, the upper end of the band (honest direction). Excludes manufacturing. The same study gives a lifecycle figure of 32 g CO2e/pkm, averaged for both frames, at a mileage of 5,400 km.",
+      "calculation_notes": "Derived: electricity-only. The Springer 2024 LCA reports 1.4 kWh/100 km for the plastic-frame scooter (data from Floatility GmbH) and 1.576 kWh/100 km for the aluminium-frame scooter, which is 14-15.8 Wh/km. At the house grid factor 458 g CO2e/kWh that is 6.4-7.2 g/km. The app uses 7, the upper end of the band, so as not to understate it. Excludes manufacturing. The same study gives a lifecycle figure of 32 g CO2e/pkm, averaged for both frames, at a mileage of 5,400 km.",
       "calculation_notes_ja": "電力のみから算出しています。Springer 2024のLCAは、プラスチックフレームのスクーターで1.4 kWh/100 km（Floatility GmbHのデータ）、アルミフレームのスクーターで1.576 kWh/100 km、つまり14〜15.8 Wh/kmと報告しています。本アプリの電力係数458 g CO2e/kWhを掛けると6.4〜7.2 g/kmです。幅の上限にあたる7を採用しています（過小評価しない、正直な方向です）。製造分は含めていません。同じ研究は、両方のフレームの平均で、走行距離5,400 kmの場合のライフサイクル値を32 g CO2e/pkmとしています。",
       "calculation_notes_es": "Calculado solo con la electricidad. El ACV de Springer 2024 indica 1,4 kWh/100 km para el patinete con cuadro de plástico (datos de Floatility GmbH) y 1,576 kWh/100 km para el de cuadro de aluminio, es decir, 14-15,8 Wh/km. Con el factor de red de la app, 458 g CO2e/kWh, eso da 6,4-7,2 g/km. Se usa 7, el extremo superior del rango (por prudencia, para no quedarse corto). Excluye la fabricación. El mismo estudio da una cifra de ciclo de vida de 32 g CO2e/pkm, media de los dos cuadros, con un kilometraje de 5.400 km.",
-      "calculation_notes_src_sha": "641bff44f85d656c792ff9eb17bc7d52560f94e76cfa80abbc9fd4b100cd4b7d",
+      "calculation_notes_src_sha": "612dce91ef7565afb6da6e57e91cbe56799e8bf39dafb1676b235129c16b53d1",
       "sources": [
         {
           "name": "Springer Environmental Sciences Europe 2024",
@@ -252,10 +252,10 @@
       "g_co2e_per_km": 162.76,
       "per_vehicle": true,
       "max_occupants": 4,
-      "calculation_notes": "DESNZ 2026 full (non-plug-in) hybrid car average, vehicle-km, including fuel supply: direct factor 129.61 plus the well-to-tank (upstream fuel supply) factor 33.15 = 162.76. Plug-in hybrid was researched and deliberately dropped from v1: DEFRA's official 2026 direct figure (89.59) assumes charging discipline, while T&E/EEA real-world testing finds ~135 g/km -- neither number satisfies the 'honest, not generous' rule cleanly.",
-      "calculation_notes_ja": "DESNZ 2026のフルハイブリッド車（プラグインではないもの）の平均、車両キロあたりの値で、燃料供給分を含みます。直接排出の係数129.61に、ウェル・トゥ・タンク（上流の燃料供給）の係数33.15を足して162.76です。プラグインハイブリッドも調査しましたが、v1では意図的に見送りました。DEFRAの2026年の公式値（直接排出、89.59）はこまめな充電を前提としている一方、T&E/EEAの実走試験では約135 g/kmとなっています。どちらの数値も「甘くせず、正直に」というルールをすっきりとは満たしません。",
-      "calculation_notes_es": "Media de los coches híbridos convencionales (no enchufables) de DESNZ 2026, por vehículo-km, con el suministro de combustible incluido: factor directo de 129,61 más el factor del pozo al depósito (suministro previo del combustible) de 33,15 = 162,76. El híbrido enchufable se estudió y se descartó a propósito en la v1: la cifra oficial de DEFRA de 2026 (emisiones directas, 89,59) da por hecho que se carga con disciplina, mientras que las pruebas en condiciones reales de T&E/EEA dan ~135 g/km; ninguna de las dos cumple limpiamente la regla de «honesto, no generoso».",
-      "calculation_notes_src_sha": "aa3c83734054119757d7d3b16d7dec83fc56f578ff22049148cc5e86a54dea0e",
+      "calculation_notes": "DESNZ 2026 full (non-plug-in) hybrid car average, vehicle-km, including fuel supply: direct factor 129.61 plus the well-to-tank (upstream fuel supply) factor 33.15 = 162.76. Plug-in hybrid is not included: DEFRA's official 2026 direct figure (89.59) assumes charging discipline, while T&E/EEA real-world testing finds ~135 g/km -- neither number satisfies the 'honest, not generous' rule cleanly.",
+      "calculation_notes_ja": "DESNZ 2026のフルハイブリッド車（プラグインではないもの）の平均、車両キロあたりの値で、燃料供給分を含みます。直接排出の係数129.61に、ウェル・トゥ・タンク（上流の燃料供給）の係数33.15を足して162.76です。プラグインハイブリッドは収録していません。DEFRAの2026年の公式値（直接排出、89.59）はこまめな充電を前提としている一方、T&E/EEAの実走試験では約135 g/kmとなっています。どちらの数値も「甘くせず、正直に」というルールをすっきりとは満たしません。",
+      "calculation_notes_es": "Media de los coches híbridos convencionales (no enchufables) de DESNZ 2026, por vehículo-km, con el suministro de combustible incluido: factor directo de 129,61 más el factor del pozo al depósito (suministro previo del combustible) de 33,15 = 162,76. El híbrido enchufable no se incluye: la cifra oficial de DEFRA de 2026 (emisiones directas, 89,59) da por hecho que se carga con disciplina, mientras que las pruebas en condiciones reales de T&E/EEA dan ~135 g/km; ninguna de las dos cumple limpiamente la regla de «honesto, no generoso».",
+      "calculation_notes_src_sha": "0c95e805ca12e5929ff023889e8128dd259a6a0eafa0afa242a4a933d78e4356",
       "sources": [
         {
           "name": "DESNZ 2026 GHG Conversion Factors (flat file)",
@@ -308,10 +308,10 @@
       "g_co2e_per_km": 143.23,
       "per_vehicle": true,
       "max_occupants": 2,
-      "calculation_notes": "DESNZ 2026 average motorbike, vehicle-km, including fuel supply: direct factor 113.67 plus the well-to-tank (upstream fuel supply) factor 29.56 = 143.23. max_occupants is 2 (rider + pillion), not the standard 4 used for cars, since a motorbike cannot realistically carry more.",
-      "calculation_notes_ja": "DESNZ 2026のオートバイ平均、車両キロあたりの値で、燃料供給分を含みます。直接排出の係数113.67に、ウェル・トゥ・タンク（上流の燃料供給）の係数29.56を足して143.23です。max_occupantsは2（運転者＋同乗者）で、自動車に使う標準の4ではありません。オートバイでは現実的にそれ以上乗せられないためです。",
-      "calculation_notes_es": "Media de las motocicletas de DESNZ 2026, por vehículo-km, con el suministro de combustible incluido: factor directo de 113,67 más el factor del pozo al depósito (suministro previo del combustible) de 29,56 = 143,23. max_occupants es 2 (conductor + pasajero), no el 4 estándar de los coches, porque en una moto no cabe nadie más de forma realista.",
-      "calculation_notes_src_sha": "5ebcd92ff8175e9f4044e7fc6923e520a0fb03377d76d4a6f6587066c3c1bec5",
+      "calculation_notes": "DESNZ 2026 average motorbike, vehicle-km, including fuel supply: direct factor 113.67 plus the well-to-tank (upstream fuel supply) factor 29.56 = 143.23. At most 2 people (rider + pillion) can be entered, not the standard 4 used for cars, since a motorbike cannot realistically carry more.",
+      "calculation_notes_ja": "DESNZ 2026のオートバイ平均、車両キロあたりの値で、燃料供給分を含みます。直接排出の係数113.67に、ウェル・トゥ・タンク（上流の燃料供給）の係数29.56を足して143.23です。入力できるのは最大2人（運転者＋同乗者）で、自動車に使う標準の4ではありません。オートバイでは現実的にそれ以上乗せられないためです。",
+      "calculation_notes_es": "Media de las motocicletas de DESNZ 2026, por vehículo-km, con el suministro de combustible incluido: factor directo de 113,67 más el factor del pozo al depósito (suministro previo del combustible) de 29,56 = 143,23. Se pueden indicar 2 personas como máximo (conductor + pasajero), no las 4 estándar de los coches, porque en una moto no cabe nadie más de forma realista.",
+      "calculation_notes_src_sha": "7ce9aceb01feeff65e524b35caeaeee26c4fc8c7df1d2a045bdb52d87e30daae",
       "sources": [
         {
           "name": "DESNZ 2026 GHG Conversion Factors (flat file)",
@@ -396,10 +396,10 @@
       "g_co2e_per_km": 259.82,
       "per_vehicle": true,
       "max_occupants": 4,
-      "calculation_notes": "DESNZ 2026 regular taxi, per VEHICLE-km, including fuel supply: direct factor 208.06 plus the well-to-tank (upstream fuel supply) factor 51.76 = 259.82. This is divided by the passenger count (stepper counts passengers, default 1). Basis per the DESNZ 2026 methodology para 5.38: average medium/large-car type-approval CO2 uplifted 40% for the real-world taxi duty cycle (TfL data) -- which is why a taxi km exceeds an average petrol-car km. DEFRA's per-passenger-km variant (148.61 = 208.06 / 1.4 assumed passengers, L.E.K. 2002) is NOT shipped: the dated occupancy assumption would be embedded invisibly. Deadheading (empty running between fares) is explicitly EXCLUDED by DEFRA (para 5.41), so the true door-to-door footprint is higher than shown: CARB's SB 1014 base-year inventory puts 2018 ride-hail deadhead miles at ~38.5%. The shipped 259.82 is therefore conservative.",
+      "calculation_notes": "DESNZ 2026 regular taxi, per VEHICLE-km, including fuel supply: direct factor 208.06 plus the well-to-tank (upstream fuel supply) factor 51.76 = 259.82. This is divided by the passenger count (stepper counts passengers, default 1). Basis per the DESNZ 2026 methodology para 5.38: average medium/large-car type-approval CO2 uplifted 40% for the real-world taxi duty cycle (TfL data) -- which is why a taxi km exceeds an average petrol-car km. DEFRA's per-passenger-km variant (148.61 = 208.06 / 1.4 assumed passengers, L.E.K. 2002) is NOT used: the dated occupancy assumption would be embedded invisibly. Deadheading (empty running between fares) is explicitly EXCLUDED by DEFRA (para 5.41), so the true door-to-door footprint is higher than shown: CARB's SB 1014 base-year inventory puts 2018 ride-hail deadhead miles at ~38.5%. The 259.82 used here is therefore conservative.",
       "calculation_notes_ja": "DESNZ 2026の一般タクシーの値で、旅客ではなく車両キロあたりです。燃料供給分を含みます。直接排出の係数208.06に、ウェル・トゥ・タンク（上流の燃料供給）の係数51.76を足して259.82です。これを乗客数で割ります（人数は「乗車人数」で選び、初期値は1人）。根拠はDESNZ 2026の算定方法の第5.38項です。中型・大型車の型式認証CO2の平均に、実際のタクシーの走行パターン（TfLのデータ）を反映して40%を上乗せしています。タクシーの1 kmがガソリン車平均の1 kmより多く排出するのはこのためです。DEFRAの旅客キロあたりの版（148.61 = 208.06 / 想定乗客数1.4人、L.E.K. 2002）は採用していません。古い乗車人数の想定が見えない形で組み込まれてしまうためです。回送（客を乗せずに次の客まで走ること）はDEFRAが明示的に除外しているため（第5.41項）、実際のドアツードアのフットプリントは表示より大きくなります。CARBのSB 1014基準年インベントリでは、2018年の配車サービスの走行距離のうち回送が約38.5%を占めます。したがって、採用している259.82は控えめな値です。",
       "calculation_notes_es": "Taxi convencional de DESNZ 2026, por VEHÍCULO-km, con el suministro de combustible incluido: factor directo de 208,06 más el factor del pozo al depósito (suministro previo del combustible) de 51,76 = 259,82. Se divide entre el número de pasajeros (se elige en «Personas en el vehículo»; por defecto, 1). Base según el apartado 5.38 de la metodología de DESNZ 2026: el CO2 medio de homologación de los coches medianos y grandes, incrementado un 40% para reflejar el ciclo de uso real de un taxi (datos de TfL); por eso un km en taxi supera a un km en un coche de gasolina medio. La variante por pasajero-km de DEFRA (148,61 = 208,06 / 1,4 pasajeros supuestos, L.E.K. 2002) NO se usa: incorporaría de forma invisible una hipótesis de ocupación anticuada. DEFRA EXCLUYE explícitamente los recorridos en vacío, es decir, circular sin pasajero entre carreras (apartado 5.41), así que la huella real puerta a puerta es mayor que la mostrada: el inventario del año base de la ley SB 1014 de CARB cifra el recorrido en vacío de los VTC en 2018 en ~38,5%. Por tanto, los 259,82 que se usan son una cifra conservadora.",
-      "calculation_notes_src_sha": "01a7051daf46ac08a520bce5fe37ded2615ef23952f745bed72d90a531eafa35",
+      "calculation_notes_src_sha": "3f9d48d4efa968a29884d338c7d7de7a2a703a1420b4f85107f181442acc563d",
       "sources": [
         {
           "name": "DESNZ 2026 GHG Conversion Factors (flat file)",
@@ -435,10 +435,10 @@
       "name_es": "Tren nacional / de cercanías",
       "g_co2e_per_km": 50.86,
       "per_vehicle": false,
-      "calculation_notes": "Derived on the house grid basis from ORR passenger-train totals for April 2024 to March 2025: traction electricity 4,050 million kWh x the house grid factor 458 g CO2e/kWh = 1,854.9 kt, plus traction diesel 423 million litres x DESNZ 2026 gas oil 2.75541 kg CO2e/litre with its well-to-tank factor 0.62665 = 1,430.6 kt. Total 3,285.5 kt / 64.6 billion passenger-km = 50.86. Gas oil matches ORR's own diesel figure (1,166 kt for 423 million litres). ORR's energy totals include Eurostar's UK side, but the passenger-km total does not, so the figure may be slightly high. On the UK grid, DESNZ gives 39.89 including fuel supply.",
+      "calculation_notes": "Derived on the house grid basis from ORR passenger-train totals for April 2024 to March 2025: traction electricity 4,050 million kWh x the house grid factor 458 g CO2e/kWh = 1,854.9 kt, plus traction diesel 423 million litres x DESNZ 2026 gas oil 2.75541 kg CO2e/litre with its well-to-tank factor 0.62665 = 1,430.6 kt. Total 3,285.5 kt / 64,600 million passenger-km = 50.86. Gas oil matches ORR's own diesel figure (1,166 kt for 423 million litres). ORR's energy totals include Eurostar's UK side, but the passenger-km total does not, so the figure may be slightly high. On the UK grid, DESNZ gives 39.89 including fuel supply.",
       "calculation_notes_ja": "共通の電力係数で、ORRの2024年4月から2025年3月の旅客列車の合計から算出：牽引用電力40億5,000万kWhに共通の電力係数458 g CO2e/kWhを掛けて1,854.9 kt。これに牽引用軽油4億2,300万リットルにDESNZ 2026のガスオイルの係数2.75541 kg CO2e/リットルとウェル・トゥ・タンクの係数0.62665を掛けた1,430.6 ktを足します。合計3,285.5 ktを646億旅客キロで割って50.86です。ガスオイルはORR自身の軽油の値（4億2,300万リットルで1,166 kt）と一致します。ORRのエネルギーの合計には英国側のユーロスターが含まれますが、旅客キロの合計には含まれないため、この値はやや高めかもしれません。英国の電力では、DESNZは燃料供給分を含めて39.89としています。",
-      "calculation_notes_es": "Calculado con el factor de red común a partir de los totales de trenes de pasajeros de ORR de abril de 2024 a marzo de 2025: electricidad de tracción de 4.050 millones de kWh por el factor de red común de 458 g CO2e/kWh = 1.854,9 kt, más gasóleo de tracción de 423 millones de litros por el factor del gasóleo industrial (gas oil) de DESNZ 2026 de 2,75541 kg CO2e/litro con su factor del pozo al depósito de 0,62665 = 1.430,6 kt. Total de 3.285,5 kt / 64,6 mil millones de pasajeros-km = 50,86. El gas oil coincide con la cifra de gasóleo de la propia ORR (1.166 kt para 423 millones de litros). Los totales de energía de ORR incluyen el lado del Reino Unido de Eurostar, pero el total de pasajeros-km no, así que la cifra puede ser algo alta. Con la red del Reino Unido, DESNZ da 39,89 con el suministro de combustible incluido.",
-      "calculation_notes_src_sha": "5f330aa31ea3d7a81f79eaafe00b250b142ed05801aed19e239e7648cc6fd14e",
+      "calculation_notes_es": "Calculado con el factor de red común a partir de los totales de trenes de pasajeros de ORR de abril de 2024 a marzo de 2025: electricidad de tracción de 4.050 millones de kWh por el factor de red común de 458 g CO2e/kWh = 1.854,9 kt, más gasóleo de tracción de 423 millones de litros por el factor del gasóleo industrial (gas oil) de DESNZ 2026 de 2,75541 kg CO2e/litro con su factor del pozo al depósito de 0,62665 = 1.430,6 kt. Total de 3.285,5 kt / 64.600 millones de pasajeros-km = 50,86. El gas oil coincide con la cifra de gasóleo de la propia ORR (1.166 kt para 423 millones de litros). Los totales de energía de ORR incluyen el lado del Reino Unido de Eurostar, pero el total de pasajeros-km no, así que la cifra puede ser algo alta. Con la red del Reino Unido, DESNZ da 39,89 con el suministro de combustible incluido.",
+      "calculation_notes_src_sha": "48628b68df35864571488772ff2fd2da0ca8649a2c3419b8dde2986860cabaf4",
       "sources": [
         {
           "name": "ORR Rail environment, April 2024 to March 2025",
@@ -636,10 +636,10 @@
       "name_es": "Ferri (pasajero a pie)",
       "g_co2e_per_km": 22.95,
       "per_vehicle": false,
-      "calculation_notes": "DESNZ 2026 ferry foot-passenger average, per passenger-km, including fuel supply: direct factor 18.71 plus the well-to-tank (upstream fuel supply) factor 4.24 = 22.95. Boarding with a car is a different factor -- see ferry_car (158.65 g/pkm), roughly 7x this figure.",
+      "calculation_notes": "DESNZ 2026 ferry foot-passenger average, per passenger-km, including fuel supply: direct factor 18.71 plus the well-to-tank (upstream fuel supply) factor 4.24 = 22.95. Boarding with a car is a different factor -- see 'Ferry (car passenger)' (158.65 g/pkm), roughly 7x this figure.",
       "calculation_notes_ja": "DESNZ 2026のフェリー徒歩乗船客の平均、旅客キロあたりの値で、燃料供給分を含みます。直接排出の係数18.71に、ウェル・トゥ・タンク（上流の燃料供給）の係数4.24を足して22.95です。車で乗船する場合は別の係数です。「フェリー（自動車同乗）」（158.65 g/pkm）を参照してください。この値のおよそ7倍です。",
       "calculation_notes_es": "Media de los pasajeros a pie en ferri de DESNZ 2026, por pasajero-km, con el suministro de combustible incluido: factor directo de 18,71 más el factor del pozo al depósito (suministro previo del combustible) de 4,24 = 22,95. Embarcar con coche usa otro factor: consulta «Ferri (pasajero con coche)» (158,65 g/pkm), unas 7 veces esta cifra.",
-      "calculation_notes_src_sha": "4d5479f5222c7d4e7593fe0a786818c25875720f0ee63cf155b07a35ff9dc508",
+      "calculation_notes_src_sha": "4ba017b9ca4c610f8f941ea17a39dedb721f994df64101df09da7411756b3d86",
       "sources": [
         {
           "name": "DESNZ 2026 GHG Conversion Factors (flat file)",

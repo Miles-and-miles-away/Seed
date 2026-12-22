@@ -2,7 +2,7 @@
   "metadata": {
     "version": "2.0",
     "created": "2026-01-31",
-    "last_verified": "2026-12-10",
+    "last_verified": "2026-12-20",
     "description": "SINGLE SOURCE OF TRUTH for the Seed action library. scripts/seed/seed_action_library.js reads this file and computes points from effort/frequency/impact at seed time -- it no longer carries an inline action array. Every shipping action lives here.",
     "methodology": "Each action cites at least one source with a verbatim quote and a local copy. The app calculates the saving from the quoted inputs, and labels every other input as an assumption. Savings round down to 2 significant figures. Actions with no sourced saving claim 0 g.",
     "grid_factors": {
@@ -13,13 +13,13 @@
       "note": "Superseded the retired 386 g CO2/kWh on 2026-08-02 (decision E1). Regional factors are a separate open question -- see Plan/PDR_GRID_REGIONALISATION.md."
     },
     "primary_sources": [
-      "UK DEFRA Greenhouse Gas Conversion Factors 2024/2025",
+      "UK DESNZ Greenhouse Gas Conversion Factors 2026",
       "US EPA Greenhouse Gas Equivalencies Calculator",
       "Poore & Nemecek (2018) Science meta-analysis",
       "Our World in Data",
       "International Aluminium Institute"
     ],
-    "points_formula": "max(1, round(co2_grams^0.4 * effortMult * rarityMult * impactMult)); constants in scripts/seed/seed_action_library.js"
+    "points_formula": "max(zeroPoints, round(co2_grams^0.4 * effortMult * rarityMult * impactMult)), zeroPoints = max(1, round(effort * 3 * rarityMult * impactMult)); constants in scripts/seed/seed_action_library.js"
   },
   "actions": [
     {
@@ -144,7 +144,7 @@
       "description_ja": "生ゴミをゴミ箱ではなくコンポストへ",
       "description_es": "Compostar restos de comida en vez de tirarlos al contenedor de residuos generales",
       "co2_grams": 14,
-      "calculation_notes": "One day's food scraps for one person per log. WRAP 2022: 88 kg of household food and drink waste per person per year, so 88 / 365 = 0.2411 kg a day. Of the 6.0 Mt wasted, 3.9 Mt goes in black bins to incineration or landfill: 3.9 / 6.0 = 0.65. Defra 2024/25, England local authority waste: 1.4 Mt to landfill and 12.7 Mt incinerated, so landfill is 1.4 / 14.1 = 0.0993 and incineration 0.9007 of the disposed waste. This is the England split for all local authority waste sent to landfill or incineration. Applying it to UK black-bin food waste is an assumption. EPA WARM v16 food waste, MTCO2e per short ton: composting -0.15, landfilling 0.50, combustion -0.13. Saving against landfill 0.65 / 0.907185 = 0.7165 kg CO2e per kg, against combustion 0.02 / 0.907185 = 0.0220 kg CO2e per kg. Weighted: 0.0993 x 0.7165 + 0.9007 x 0.0220 = 0.0910 kg CO2e per kg. 0.2411 x 0.65 x 91.0 = 14.3 g, rounded down to 14 g. The rest of the food waste is already composted, digested, home composted or sent to the sewer. US factors, UK quantity, England split. Previous value 200 g ('daily scraps, avoids landfill CH4') had no chain.",
+      "calculation_notes": "One day's food scraps for one person per log. WRAP 2022: 88 kg of household food and drink waste per person per year, so 88 / 365 = 0.2411 kg a day. Of the 6.0 Mt wasted, 3.9 Mt goes in black bins to incineration or landfill: 3.9 / 6.0 = 0.65. Defra 2024/25, England local authority waste: 1.4 Mt to landfill and 12.7 Mt incinerated, so landfill is 1.4 / 14.1 = 0.0993 and incineration 0.9007 of the disposed waste. This is the England split for all local authority waste sent to landfill or incineration. Applying it to UK black-bin food waste is an assumption. EPA WARM v16 food waste, MTCO2e per short ton: composting -0.15, landfilling 0.50, combustion -0.13. Saving against landfill 0.65 / 0.907185 = 0.7165 kg CO2e per kg, against combustion 0.02 / 0.907185 = 0.0220 kg CO2e per kg. Weighted: 0.0993 x 0.7165 + 0.9007 x 0.0220 = 0.0910 kg CO2e per kg. 0.2411 x 0.65 x 91.0 = 14.3 g, rounded down to 14 g. The rest of the food waste is already composted, digested, home composted or sent to the sewer. US factors, UK quantity, England split.",
       "effort": 2,
       "frequency": 5,
       "impact": 3,
@@ -292,7 +292,7 @@
       "description_ja": "着られなくなった服を、ごみではなく回収ボックスへ",
       "description_es": "Llevar una prenda gastada al contenedor textil en vez de a la basura",
       "co2_grams": 0,
-      "calculation_notes": "No CO2 claim: 0 g, for the same reason as recycle_batteries (owner decision). The DESNZ 2026 waste disposal factors are for carbon accounting. The DESNZ methodology paper says that they are not appropriate for comparing waste management options. No source in the record quantifies the CO2 benefit of recycling one T-shirt. Previous value 120 g compared the DESNZ clothing landfill (496.81 kg/t) and closed-loop (4.65 kg/t) factors for a 0.25 kg T-shirt. Second-pass evidence: WRAP 2011 Table 3 gives about 1.04 kg per kg against landfill, and TemaNord 2016:537 gives near 0 against incineration with energy recovery.",
+      "calculation_notes": "No CO2 claim: 0 g, for the same reason as 'Recycle Batteries'. The DESNZ 2026 waste disposal factors are for carbon accounting. The DESNZ methodology paper says that they are not appropriate for comparing waste management options. No cited source quantifies the CO2 benefit of recycling one T-shirt.",
       "effort": 2,
       "frequency": 2,
       "impact": 3,
@@ -323,7 +323,7 @@
       "description_ja": "まだ着られる服を、捨てずに寄付や再販売に回す",
       "description_es": "Dar ropa que aún se puede usar a una tienda solidaria o de reventa en vez de tirarla",
       "co2_grams": 1700,
-      "calculation_notes": "per garment, cotton T-shirt basis. WRAP 2025 worked example for an online resale platform, applied here to charity shops: net avoided N = E - (P x D) = 0.4 - (4.2 x 0.5) = -1.7 kg CO2e, where P = 4.2 kg to make a new T-shirt, E = 0.4 kg for resale transport and packaging, D = 50% displacement. WRAP measured 64.6% for UK peer-to-peer resale, so the example's 50% is the lower rate and no charity-shop rate is published. WRAP 2012 states 450,000 t CO2e avoided a year and about 120 million T-shirts re-used a year. The 3.75 kg each is derived here (450,000 t / 120 million), not stated by WRAP, so 1.7 kg is the lower figure. Heavier garments such as jeans save more (see secondhand_clothing). The 4.2 kg is from a WRAP worked example ('If, for example: Company A'), not a measured average.",
+      "calculation_notes": "per garment, cotton T-shirt basis. WRAP 2025 worked example for an online resale platform, applied here to charity shops: net avoided N = E - (P x D) = 0.4 - (4.2 x 0.5) = -1.7 kg CO2e, where P = 4.2 kg to make a new T-shirt, E = 0.4 kg for resale transport and packaging, D = 50% displacement. WRAP measured 64.6% for UK peer-to-peer resale, so the example's 50% is the lower rate and no charity-shop rate is published. WRAP 2012 states 450,000 t CO2e avoided a year and about 120 million T-shirts re-used a year. The 3.75 kg each is derived here (450,000 t / 120 million), not stated by WRAP, so 1.7 kg is the lower figure. Heavier garments such as jeans save more (see 'Buy Secondhand'). The 4.2 kg is from a WRAP worked example ('If, for example: Company A'), not a measured average.",
       "effort": 2,
       "frequency": 2,
       "impact": 3,
@@ -349,13 +349,13 @@
           "accessed": "2026-11-23"
         },
         {
-          "name": "WRAP 2012, Valuing Our Clothes: the evidence base (technical report), p.42 (archived copy)",
+          "name": "WRAP 2012, Valuing Our Clothes: the evidence base (technical report), p.43 (archived copy)",
           "url": "https://web.archive.org/web/20240822123248/https://www.truevaluemetrics.org/DBpdfs/Issues/SupplyChain/Textiles/WRAP-REPORT-10.7.12%20VOC-%20FINAL.pdf",
           "quote": "avoidance of 450,000 tonnes CO2e per year",
           "accessed": "2026-11-23"
         },
         {
-          "name": "WRAP 2012, Valuing Our Clothes: the evidence base (technical report), p.42 (archived copy)",
+          "name": "WRAP 2012, Valuing Our Clothes: the evidence base (technical report), p.43 (archived copy)",
           "url": "https://web.archive.org/web/20240822123248/https://www.truevaluemetrics.org/DBpdfs/Issues/SupplyChain/Textiles/WRAP-REPORT-10.7.12%20VOC-%20FINAL.pdf",
           "quote": "around 120 million t-shirts are re-used (ca 30,000 tonnes) in some form each year",
           "accessed": "2026-11-23"
@@ -372,7 +372,7 @@
       "description_ja": "使用済み電池をリサイクル回収場所へ",
       "description_es": "Llevar pilas usadas a un punto de reciclaje adecuado",
       "co2_grams": 0,
-      "calculation_notes": "No CO2 claim: 0 g. The DESNZ 2026 waste disposal factors are for carbon accounting. The DESNZ methodology paper (para 12.9) says that they are not appropriate for comparing waste management options. No source in the record quantifies the CO2 benefit of recycling one battery. The action still earns points for the effort.",
+      "calculation_notes": "No CO2 claim: 0 g. The DESNZ 2026 waste disposal factors are for carbon accounting. The DESNZ methodology paper (para 12.9) says that they are not appropriate for comparing waste management options. No cited source quantifies the CO2 benefit of recycling one battery. The action still earns points for the effort.",
       "effort": 2,
       "frequency": 2,
       "impact": 2,
@@ -465,7 +465,7 @@
       "description_ja": "車を使わずに目的地まで歩く（約1.5km）",
       "description_es": "Caminar hasta tu destino (unos 1,5 km) en vez de conducir",
       "co2_grams": 310,
-      "calculation_notes": "car_petrol_avg 207.51 g CO2e/vkm (DESNZ 2026 average petrol car including fuel supply: direct 161.52 + well-to-tank 45.99, the value shipped in data/app/transport_modes.json). The 1.5 km trip is an example distance (assumption). 1.5 km x 207.51 = 311.26 g, rounded down to 310 g. The car factor is per vehicle-km, so the saving assumes that the car would carry only the driver (assumption).",
+      "calculation_notes": "Average petrol car 207.51 g CO2e/vkm (DESNZ 2026 average petrol car including fuel supply: direct 161.52 + well-to-tank 45.99, the same value as in the transport calculator). The 1.5 km trip is an example distance (assumption). 1.5 km x 207.51 = 311.26 g, rounded down to 310 g. The car factor is per vehicle-km, so the saving assumes that the car would carry only the driver (assumption).",
       "effort": 2,
       "frequency": 4,
       "impact": 2,
@@ -503,7 +503,7 @@
       "description_ja": "近距離（3km未満）の移動に車の代わりに自転車を使用",
       "description_es": "Ir en bici en vez de en coche en un trayecto corto (menos de 3 km)",
       "co2_grams": 310,
-      "calculation_notes": "car_petrol_avg 207.51 g CO2e/vkm (DESNZ 2026 average petrol car including fuel supply: direct 161.52 + well-to-tank 45.99, the value shipped in data/app/transport_modes.json). 1.5 km x 207.51 = 311.26 g, rounded down to 310 g. The 1.5 km is the midpoint of the 0 to 3 km range that the action names, the same example distance as walk_instead_drive (assumption). No archived source gives the average length of a car trip under 3 km. The car factor is per vehicle-km, so the saving assumes that the car would carry only the driver (assumption).",
+      "calculation_notes": "Average petrol car 207.51 g CO2e/vkm (DESNZ 2026 average petrol car including fuel supply: direct 161.52 + well-to-tank 45.99, the same value as in the transport calculator). 1.5 km x 207.51 = 311.26 g, rounded down to 310 g. The 1.5 km is the midpoint of the 0 to 3 km range that the action names, the same example distance as 'Walk Instead of Driving' (assumption). No cited source gives the average length of a car trip under 3 km. The car factor is per vehicle-km, so the saving assumes that the car would carry only the driver (assumption).",
       "effort": 2,
       "frequency": 4,
       "impact": 2,
@@ -541,7 +541,7 @@
       "description_ja": "中距離（約6km）の移動に車の代わりに自転車を使用",
       "description_es": "Ir en bici en vez de en coche en un trayecto medio (unos 6 km)",
       "co2_grams": 1200,
-      "calculation_notes": "car_petrol_avg 207.51 g CO2e/vkm (DESNZ 2026 average petrol car including fuel supply: direct 161.52 + well-to-tank 45.99, the value shipped in data/app/transport_modes.json). 6 km x 207.51 = 1245.06 g, rounded down to 1200 g. The 6 km trip is an example distance (assumption). The car factor is per vehicle-km, so the saving assumes that the car would carry only the driver (assumption).",
+      "calculation_notes": "Average petrol car 207.51 g CO2e/vkm (DESNZ 2026 average petrol car including fuel supply: direct 161.52 + well-to-tank 45.99, the same value as in the transport calculator). 6 km x 207.51 = 1245.06 g, rounded down to 1200 g. The 6 km trip is an example distance (assumption). The car factor is per vehicle-km, so the saving assumes that the car would carry only the driver (assumption).",
       "effort": 3,
       "frequency": 3,
       "impact": 2,
@@ -579,7 +579,7 @@
       "description_ja": "車の代わりにバスや電車を利用（約10kmの移動）",
       "description_es": "Ir en autobús o en tren en vez de en coche (trayecto de unos 10 km)",
       "co2_grams": 790,
-      "calculation_notes": "per 10 km trip, bus basis: DESNZ 2026 average petrol car 207.51 g CO2e/km minus DESNZ 2026 average local bus 128.00 g CO2e/pkm, both including fuel supply (well-to-tank) = 79.51 g/km x 10 km = 795.1 g, rounded down to 790 g (savings always round DOWN). The same factors as car_petrol_avg and bus_city in data/app/transport_modes.json. The 10 km trip is an example distance (assumption). The car factor is per vehicle-km, so the saving assumes that the car would carry only the driver (assumption). The chain uses the bus factor only, also for a train trip. Confidence medium: both factors are DESNZ national averages, but the trip distance and the driver-only car are assumptions.",
+      "calculation_notes": "per 10 km trip, bus basis: DESNZ 2026 average petrol car 207.51 g CO2e/km minus DESNZ 2026 average local bus 128.00 g CO2e/pkm, both including fuel supply (well-to-tank) = 79.51 g/km x 10 km = 795.1 g, rounded down to 790 g (savings always round DOWN). The transport calculator uses the same two factors. The 10 km trip is an example distance (assumption). The car factor is per vehicle-km, so the saving assumes that the car would carry only the driver (assumption). The chain uses the bus factor only, also for a train trip. Confidence medium: both factors are DESNZ national averages, but the trip distance and the driver-only car are assumptions.",
       "effort": 2,
       "frequency": 4,
       "impact": 3,
@@ -666,7 +666,7 @@
       "description_ja": "ガソリン車の代わりに電気自動車を購入する",
       "description_es": "Comprar un coche eléctrico en vez de uno de gasolina",
       "co2_grams": 24000000,
-      "calculation_notes": "Lifetime saving, manufacture included. Lifetime distance: ICCT 2025, 20 years and 240,000 km (EU cars). Per km: average petrol car 207.51 g CO2e/km (DESNZ 2026, direct 161.52 + well-to-tank 45.99). Average battery electric car 0.20358 kWh/km (DESNZ 2026, UK electricity for EVs) x 458 g CO2e/kWh = 93.24 g CO2e/km. 207.51 - 93.24 = 114.27 g/km. Use phase: 240,000 km x 114.27 = 27,424,800 g. Manufacture (ICCT Table 1, production and recycling, battery excluded): petrol 7.2 t, BEV 6.5 t, plus BEV battery 3.9 t = 10.4 t, so the electric car emits 3.2 t more. 27,424,800 - 3,200,000 = 24,224,800 g, rounded down to 24,000,000 g. Payback on the app grid: 3,200,000 / 114.27 = 28,004 km, about 28,000 km. The ICCT 17,000 km payback is for the EU grid and is not used. Assumptions: the grid factor stays at 458 g/kWh for 20 years (the ICCT projects a falling EU grid), UK per-km factors are combined with the EU lifetime distance, and the battery lasts the life of the car. Previous value 1,300,000 g was a first-year saving without manufacture. The ICCT 73% is for the EU grid. On the app chain: petrol 7.2 t + 240,000 x 207.51 g = 57.0 t, electric 10.4 t + 240,000 x 93.24 g = 32.8 t, so 42.5% less, shown as about 42%.",
+      "calculation_notes": "Lifetime saving, manufacture included. Lifetime distance: ICCT 2025, 20 years and 240,000 km (EU cars). Per km: average petrol car 207.51 g CO2e/km (DESNZ 2026, direct 161.52 + well-to-tank 45.99). Average battery electric car 0.20358 kWh/km (DESNZ 2026, UK electricity for EVs) x 458 g CO2e/kWh = 93.24 g CO2e/km. 207.51 - 93.24 = 114.27 g/km. Use phase: 240,000 km x 114.27 = 27,424,800 g. Manufacture (ICCT Table 1, production and recycling, battery excluded): petrol 7.2 t, BEV 6.5 t, plus BEV battery 3.9 t = 10.4 t, so the electric car emits 3.2 t more. 27,424,800 - 3,200,000 = 24,224,800 g, rounded down to 24,000,000 g. Payback on the app grid: 3,200,000 / 114.27 = 28,004 km, about 28,000 km. The ICCT 17,000 km payback is for the EU grid and is not used. Assumptions: the grid factor stays at 458 g/kWh for 20 years (the ICCT projects a falling EU grid), UK per-km factors are combined with the EU lifetime distance, and the battery lasts the life of the car. The ICCT 73% is for the EU grid. On the app chain: petrol 7.2 t + 240,000 x 207.51 g = 57.0 t, electric 10.4 t + 240,000 x 93.24 g = 32.8 t, so 42.5% less, shown as about 42%.",
       "effort": 5,
       "frequency": 1,
       "impact": 4,
@@ -729,7 +729,7 @@
       "description_ja": "国内線の代わりに電車を利用",
       "description_es": "Ir en tren en vez de coger un vuelo nacional",
       "co2_grams": 100000,
-      "calculation_notes": "per 500 km trip (an assumed example distance): DESNZ 2026 domestic flight 229.28 + 33.50 = 262.78 g CO2e/pkm (average passenger, with RF, including fuel supply) minus national rail 50.86 g CO2e/pkm = (4,050e6 kWh x 458 g/kWh + 423e6 L x (2,755.41 + 626.65) g/L) / 64.6e9 pkm = (1.8549e12 + 1.4306e12) / 64.6e9 (ORR 2024-25 passenger traction energy and passenger-km, DESNZ 2026 gas oil including fuel supply, house grid factor 458). 211.92 g/km x 500 km = 105,960 g, rounded down to 100,000 g (savings always round DOWN). The same factors as flight_domestic and rail_national in data/app/transport_modes.json. Radiative forcing kept (owner round 3): the Transport Calculator flight modes (flight_domestic, flight_shorthaul, flight_longhaul) all use the DESNZ With RF factors.",
+      "calculation_notes": "per 500 km trip (an assumed example distance): DESNZ 2026 domestic flight 229.28 + 33.50 = 262.78 g CO2e/pkm (average passenger, with RF, including fuel supply) minus national rail 50.86 g CO2e/pkm = (4,050e6 kWh x 458 g/kWh + 423e6 L x (2,755.41 + 626.65) g/L) / 64.6e9 pkm = (1.8549e12 + 1.4306e12) / 64.6e9 (ORR 2024-25 passenger traction energy and passenger-km, DESNZ 2026 gas oil including fuel supply, the app's grid factor 458). 211.92 g/km x 500 km = 105,960 g, rounded down to 100,000 g (savings always round DOWN). The transport calculator uses the same two factors. All of its airline flight modes also use the DESNZ factors with radiative forcing (RF).",
       "effort": 3,
       "frequency": 1,
       "impact": 4,
@@ -790,7 +790,7 @@
       "description_ja": "車の代わりにバスを利用（約7kmの移動）",
       "description_es": "Ir en autobús en vez de en coche (trayecto de unos 7 km)",
       "co2_grams": 550,
-      "calculation_notes": "per 7 km trip: DESNZ 2026 average petrol car 207.51 g CO2e/km minus DESNZ 2026 average local bus 128.00 g CO2e/pkm, both including fuel supply (well-to-tank) = 79.51 g/km x 7 km = 556.6 g, rounded down to 550 g (savings always round DOWN). The same factors as car_petrol_avg and bus_city in data/app/transport_modes.json. The 7 km trip is an example distance (assumption). The car factor is per vehicle-km, so the saving assumes that the car would carry only the driver (assumption). Confidence medium: both factors are DESNZ national averages, but the trip distance and the driver-only car are assumptions.",
+      "calculation_notes": "per 7 km trip: DESNZ 2026 average petrol car 207.51 g CO2e/km minus DESNZ 2026 average local bus 128.00 g CO2e/pkm, both including fuel supply (well-to-tank) = 79.51 g/km x 7 km = 556.6 g, rounded down to 550 g (savings always round DOWN). The transport calculator uses the same two factors. The 7 km trip is an example distance (assumption). The car factor is per vehicle-km, so the saving assumes that the car would carry only the driver (assumption). Confidence medium: both factors are DESNZ national averages, but the trip distance and the driver-only car are assumptions.",
       "effort": 2,
       "frequency": 4,
       "impact": 2,
@@ -840,7 +840,7 @@
       "description_ja": "短距離移動に車の代わりに自分の電動キックボードを使用",
       "description_es": "Usar tu propio patinete eléctrico en vez de conducir en un trayecto corto",
       "co2_grams": 500,
-      "calculation_notes": "per 2.5 km trip (an assumed example distance): car_petrol_avg 207.51 g CO2e/vkm (DESNZ 2026 average petrol car including fuel supply: direct 161.52 + well-to-tank 45.99) minus escooter_private 7 g CO2e/km (1.4 to 1.576 kWh/100 km = 14 to 15.76 Wh/km, upper end x 458 g CO2e/kWh = 7.22, shipped as 7), both the values shipped in data/app/transport_modes.json = 200.51 g/km x 2.5 km = 501.28 g, rounded down to 500 g (savings always round DOWN). Electricity only: scooter manufacture is excluded, as in escooter_private. Confidence medium because the 2.5 km trip length is an assumption. Kept at 7 g/km (owner round 3): escooter_private in transport_modes.json ships 7, so one mode has one value in the app.",
+      "calculation_notes": "per 2.5 km trip (an assumed example distance): average petrol car 207.51 g CO2e/vkm (DESNZ 2026 average petrol car including fuel supply: direct 161.52 + well-to-tank 45.99) minus private e-scooter 7 g CO2e/km (1.4 to 1.576 kWh/100 km = 14 to 15.76 Wh/km, upper end x 458 g CO2e/kWh = 7.22, rounded to 7), both the same values as in the transport calculator, = 200.51 g/km x 2.5 km = 501.28 g, rounded down to 500 g (savings always round DOWN). Electricity only: scooter manufacture is excluded, as in the transport calculator. Confidence medium because the 2.5 km trip length is an assumption.",
       "effort": 2,
       "frequency": 4,
       "impact": 2,
@@ -895,7 +895,7 @@
       "description_ja": "電気自動車を再生可能エネルギーで1回充電する",
       "description_es": "Cargar una vez tu coche eléctrico con energía renovable",
       "co2_grams": 4100,
-      "calculation_notes": "One charge of 9.1 kWh (DfT/OLEV mean domestic charge, 2017 data) x 458 g CO2e/kWh (Ember, world average grid) = 4,167.8 g, rounded down to 4,100 g. Mean, not the 7.5 kWh median (owner decision): sibling actions use means. DfT says the mean is raised by the 4% of charges over 25 kWh. On the median the value would be 3,400 g. Market-based: the renewable electricity counts as 0 g. The session data is from 2017, older than the recency rule, and the 2017 fleet had many plug-in hybrids.",
+      "calculation_notes": "One charge of 9.1 kWh (DfT/OLEV mean domestic charge, 2017 data) x 458 g CO2e/kWh (Ember, world average grid) = 4,167.8 g, rounded down to 4,100 g. The mean is used, not the 7.5 kWh median, because other actions also use means. DfT says the mean is raised by the 4% of charges over 25 kWh. On the median the value would be 3,400 g. Market-based: the renewable electricity counts as 0 g. The session data is from 2017, and the 2017 fleet had many plug-in hybrids.",
       "effort": 2,
       "frequency": 3,
       "impact": 3,
@@ -970,7 +970,7 @@
       "description_ja": "牛肉の代わりに植物性のメニューを1食選ぶ",
       "description_es": "Elegir una opción vegetal en vez de carne de vacuno en una comida",
       "co2_grams": 6800,
-      "calculation_notes": "per meal: a 100 g beef serving swapped for a plant alternative. Beef 70.3608 kg CO2e/kg, the production-weighted blend of the OWID / Poore & Nemecek 2018 means: 0.56 x 99.48 (beef herd) + 0.44 x 33.3 (dairy herd) = 70.36, with OWID's 56/44 beef-herd/dairy-herd production split; the same factor as the `beef` item in data/app/food_items.json. Per 100 g serving = 7036 g. Minus the standardized plant-alternative baseline of 200 g CO2e per 100 g serving (beans/lentils, OWID 'Other Pulses' mean 1.79 kg/kg = 179 g, rounded up to 200 g; the same baseline every meatless action uses) = 6836 g. Rounded down to 6800 g (savings always round DOWN). These are means including supply-chain losses; the ~60 kg/kg beef figure quoted elsewhere is the beef-herd median without losses (OWID FAQ below). The OWID less-meat page gives 50 (beef herd), 17 (dairy herd) and 35 kg (blend). Those figures are per 100 g of protein, not per kg of meat, so they are not comparable with the per-kg CSV values. The chain takes only the 56/44 production split from that page. Not comparable with vegan_day (Scarborough et al. 2014 diet survey): different studies and methods.",
+      "calculation_notes": "per meal: a 100 g beef serving swapped for a plant alternative. Beef 70.3608 kg CO2e/kg, the production-weighted blend of the OWID / Poore & Nemecek 2018 means: 0.56 x 99.48 (beef herd) + 0.44 x 33.3 (dairy herd) = 70.36, with OWID's 56/44 beef-herd/dairy-herd production split; the same factor as beef in the food calculator. Per 100 g serving = 7036 g. Minus the standardized plant-alternative baseline of 200 g CO2e per 100 g serving (beans/lentils, OWID 'Other Pulses' mean 1.79 kg/kg = 179 g, rounded up to 200 g; the same baseline every meatless action uses) = 6836 g. Rounded down to 6800 g (savings always round DOWN). These are means including supply-chain losses; the ~60 kg/kg beef figure quoted elsewhere is the beef-herd median without losses (OWID FAQ below). The OWID less-meat page gives 50 (beef herd), 17 (dairy herd) and 35 kg (blend). Those figures are per 100 g of protein, not per kg of meat, so they are not comparable with the per-kg values. The chain takes only the 56/44 production split from that page. Not comparable with 'Full Vegan Day' (Scarborough et al. 2014 diet survey): different studies and methods.",
       "effort": 2,
       "frequency": 3,
       "impact": 4,
@@ -1028,7 +1028,7 @@
       "description_ja": "鶏肉や豚肉の代わりに植物性のメニューを1食選ぶ",
       "description_es": "Elegir una opción vegetal en vez de pollo o cerdo en una comida",
       "co2_grams": 780,
-      "calculation_notes": "Covers chicken and pork, so it binds to the SMALLER implied saving. Chicken 9.87 kg CO2e/kg (OWID / Poore & Nemecek 2018 grapher, 'Poultry Meat,2010,9.87') per 100 g serving = 987 g. Minus the standardized plant-alternative baseline of 200 g CO2e per 100 g serving (beans/lentils, OWID 'Other Pulses' mean 1.79 kg/kg = 179 g, rounded up to 200 g; the same baseline every meatless action uses) = 787 g. Rounded down to 780 g (savings always round DOWN). Pork implies 1031 g on the same basis; the retired per-item pork action shipped 1000 g and is kept in research_only_records. plant_milk (rice milk) uses the same smallest-covered-item rule. skip_fish does not: it uses an equal-weight mean of four fish items (510 g), and its smallest item, herring and sardines, gives 281.7 g.",
+      "calculation_notes": "Covers chicken and pork, so it uses the smaller implied saving. Chicken 9.87 kg CO2e/kg (OWID / Poore & Nemecek 2018 grapher, 'Poultry Meat,2010,9.87') per 100 g serving = 987 g. Minus the standardized plant-alternative baseline of 200 g CO2e per 100 g serving (beans/lentils, OWID 'Other Pulses' mean 1.79 kg/kg = 179 g, rounded up to 200 g; the same baseline every meatless action uses) = 787 g. Rounded down to 780 g (savings always round DOWN). Pork implies 1031 g on the same basis. 'Choose Plant Milk' (rice milk) uses the same smallest-covered-item rule. 'Skip a Fish Meal' does not: it uses an equal-weight mean of four fish items (510 g), and its smallest item, herring and sardines, gives 281.7 g.",
       "effort": 2,
       "frequency": 3,
       "impact": 2,
@@ -1105,7 +1105,7 @@
       "description_ja": "乳製品の代わりに植物性ミルクを選択",
       "description_es": "Tomar bebida vegetal en vez de leche de vaca",
       "co2_grams": 490,
-      "calculation_notes": "Per 250 ml serving (assumption). Dairy milk 3.15 kg CO2e per litre (OWID milks comparison, Poore & Nemecek 2018 data). The action names plant milks generically, so it binds to the smallest implied saving across the plant milks in data/app/food_items.json: rice milk 1.1816592, (3.15 - 1.1816592) x 0.25 = 492.09 g (soy 542.5 g, oat 561.7 g, almond 612.0 g). Rounded down to 490 g. The food consistency test binds to the smallest saving across all four plant milks.",
+      "calculation_notes": "Per 250 ml serving (assumption). Dairy milk 3.15 kg CO2e per litre (OWID milks comparison, Poore & Nemecek 2018 data). The action names plant milks generically, so it uses the smallest implied saving across the plant milks in the food calculator: rice milk 1.1816592, (3.15 - 1.1816592) x 0.25 = 492.09 g (soy 542.5 g, oat 561.7 g, almond 612.0 g). Rounded down to 490 g.",
       "effort": 2,
       "frequency": 5,
       "impact": 3,
@@ -1187,7 +1187,7 @@
       "description_ja": "一日中植物性食品だけを食べる",
       "description_es": "Comer solo alimentos vegetales durante todo el día",
       "co2_grams": 2700,
-      "calculation_notes": "per day: medium meat-eater 5.63 kg CO2e/day - vegan 2.89 kg CO2e/day = 2.74 kg = 2740 g, rounded down to 2700 g (savings always round down). Scarborough et al. 2014, EPIC-Oxford (2,041 + 15,751 + 8,123 + 29,589 = 55,504 UK adults), age-and-sex-adjusted means for a standard 2,000 kcal diet. The baseline is the medium meat-eater (50-99 g meat/day); against a high meat-eater (7.19) the gap is 4.30 kg, against a low meat-eater (4.67) 1.78 kg. Participants were recruited between 1993 and 1999. Not comparable with skip_high_impact_food (OWID / Poore & Nemecek per-meal LCA means): different studies and methods.",
+      "calculation_notes": "per day: medium meat-eater 5.63 kg CO2e/day - vegan 2.89 kg CO2e/day = 2.74 kg = 2740 g, rounded down to 2700 g (savings always round down). Scarborough et al. 2014, EPIC-Oxford (2,041 + 15,751 + 8,123 + 29,589 = 55,504 UK adults), age-and-sex-adjusted means for a standard 2,000 kcal diet. The baseline is the medium meat-eater (50-99 g meat/day); against a high meat-eater (7.19) the gap is 4.30 kg, against a low meat-eater (4.67) 1.78 kg. Participants were recruited between 1993 and 1999. Not comparable with 'Skip a Beef Meal' (OWID / Poore & Nemecek per-meal LCA means): different studies and methods.",
       "effort": 3,
       "frequency": 3,
       "impact": 4,
@@ -1257,7 +1257,7 @@
       "description_ja": "魚の代わりに植物性のメニューを1食選ぶ",
       "description_es": "Elegir una opción vegetal en vez de pescado en una comida",
       "co2_grams": 510,
-      "calculation_notes": "Per 150 g fillet (an assumed serving). The action covers any fish. No quoted source gives how often each fish is eaten, so the fish leg is an equal-weight mean of the four Gephart fish items in data/app/food_items.json (assumption): salmon (farmed) 5.100986, white fish (cod, haddock) 5.1250386, tuna 7.6290536 and small fish (herring, sardines) 3.8779404 (Gephart et al. 2021 via Our World in Data). Boundary: farm gate or landing, without processing, transport, packaging or supply-chain losses. The farmed fish item (Poore & Nemecek 2018, 13.63) is left out because it uses the wider boundary with supply-chain losses. Shellfish, squid and seaweed are not fish. Mean 21.7330 / 4 = 5.4333 kg CO2e/kg. 0.15 x 5,433.3 = 815.0 g. Minus a plant alternative of the same 150 g serving: beans/lentils, OWID 'Other Pulses' mean 1.79 kg/kg x 150 g = 268.5 g, rounded up to 300 g = 515.0 g, rounded down to 510 g. Herring and sardines alone give 281.7 g. Confidence medium: the farm-gate fish leg sits against a P&N-boundary baseline. That reads low, so the mismatch is conservative for a saving.",
+      "calculation_notes": "Per 150 g fillet (an assumed serving). The action covers any fish. No quoted source gives how often each fish is eaten, so the fish leg is an equal-weight mean of the four Gephart fish items in the food calculator (assumption): salmon (farmed) 5.100986, white fish (cod, haddock) 5.1250386, tuna 7.6290536 and small fish (herring, sardines) 3.8779404 (Gephart et al. 2021 via Our World in Data). Boundary: farm gate or landing, without processing, transport, packaging or supply-chain losses. The farmed fish item (Poore & Nemecek 2018, 13.63) is left out because it uses the wider boundary with supply-chain losses. Shellfish, squid and seaweed are not fish. Mean 21.7330 / 4 = 5.4333 kg CO2e/kg. 0.15 x 5,433.3 = 815.0 g. Minus a plant alternative of the same 150 g serving: beans/lentils, OWID 'Other Pulses' mean 1.79 kg/kg x 150 g = 268.5 g, rounded up to 300 g = 515.0 g, rounded down to 510 g. Herring and sardines alone give 281.7 g. Confidence medium: the farm-gate fish leg sits against a baseline with the wider Poore & Nemecek boundary. That reads low, so the mismatch is conservative for a saving.",
       "effort": 2,
       "frequency": 3,
       "impact": 2,
@@ -1404,7 +1404,7 @@
       "description_ja": "ハロゲン電球をLEDに交換",
       "description_es": "Sustituir una bombilla halógena por una LED",
       "co2_grams": 16000,
-      "calculation_notes": "Replaced bulb: a halogen. This baseline is an app assumption: the ACEEE page (US) states only that traditional incandescent bulbs are being phased out, and no source gives how common halogen bulbs are. ACEEE lists 43 W halogen and 9-11 W LED for 800 lm. (43 W - 11 W) x 3 h/day x 365 days = 35.04 kWh x 458 g CO2e/kWh = 16,048, rounded down to 16000, first year only. The 3 h/day is an app assumption: no source states it. A 60 W incandescent gives (60 - 11) W x 1095 h = 53.66 kWh = 24,574 g on the same basis.",
+      "calculation_notes": "Replaced bulb: a halogen. This baseline is an app assumption: the ACEEE page (US) states only that traditional incandescent bulbs are being phased out, and no source gives how common halogen bulbs are. ACEEE lists 43 W halogen and 9-11 W LED for 800 lm. (43 W - 11 W) x 3 h/day x 365 days = 35.04 kWh x 458 g CO2e/kWh = 16,048, rounded down to 16000, first year only. The 3 h/day is an app assumption: no source states it. A 60 W incandescent gives (60 - 11) W x 1095 h = 53.66 kWh = 24,574 g on the same basis. The 11 W is the top of the ACEEE range. The energy calculator uses 8.5 W, the listed power of one Philips 800 lm bulb.",
       "effort": 1,
       "frequency": 1,
       "impact": 3,
@@ -1488,7 +1488,7 @@
       "description_ja": "誰もいない部屋で約4時間点いたままになる、60W相当・800ルーメンのLED電球を1つ消す",
       "description_es": "Apagar una bombilla LED de 800 lúmenes (equivalente a 60W) que seguiría encendida unas 4 h en una habitación vacía",
       "co2_grams": 20,
-      "calculation_notes": "4 h x 11 W LED = 0.044 kWh x 458 g CO2e/kWh = 20.15, rounded down to 20. The bulb is the 800 lm (60 W-equivalent) LED that install_led_bulb uses: ACEEE lists 9-11 W, and the app counts 11 W. The 4 h is an app assumption: a light left on in an empty room.",
+      "calculation_notes": "4 h x 11 W LED = 0.044 kWh x 458 g CO2e/kWh = 20.15, rounded down to 20. The bulb is the 800 lm (60 W-equivalent) LED that 'Install LED Bulb' uses: ACEEE lists 9-11 W, and the app counts 11 W. The 11 W is the top of the ACEEE range. The energy calculator uses 8.5 W, the listed power of one Philips 800 lm bulb. The 4 h is an app assumption: a light left on in an empty room.",
       "effort": 1,
       "frequency": 5,
       "impact": 1,
@@ -1531,7 +1531,7 @@
       "description_ja": "今日はエアコン暖房の設定温度を1°C下げる",
       "description_es": "Bajar hoy 1 grado la temperatura del aire acondicionado en modo calefacción",
       "co2_grams": 42,
-      "calculation_notes": "METI: 15.80 kWh/yr saved per 1 C lower on a 2.5 kW aircon, modelled on a wooden south-facing house in Tokyo (JIS C 9612:2013), over a 169-day heating season (METI 計算根拠) = 0.093491 kWh/day x 458 = 42.8, rounded down to 42. Room heat-pump aircon. NOTE: replaces a 'US DOE 3% per degree' figure DOE does not actually state.",
+      "calculation_notes": "METI: 15.80 kWh/yr saved per 1 C lower on a 2.5 kW aircon, modelled on a wooden south-facing house in Tokyo (JIS C 9612:2013), over a 169-day heating season (METI 計算根拠) = 0.093491 kWh/day x 458 = 42.8, rounded down to 42. Room heat-pump aircon.",
       "effort": 2,
       "frequency": 4,
       "impact": 2,
@@ -1574,7 +1574,7 @@
       "description_ja": "今日はエアコン冷房の設定温度を1°C上げる",
       "description_es": "Subir hoy 1 grado la temperatura del aire acondicionado",
       "co2_grams": 35,
-      "calculation_notes": "METI: 8.80 kWh/yr saved per 1 C higher on a 2.5 kW aircon, modelled on a wooden south-facing house in Tokyo (JIS C 9612:2013), over a 112-day cooling season (METI 計算根拠) = 0.078571 kWh/day x 458 = 35.98, rounded down to 35. Room aircon. NOTE: replaces a 'US DOE 3% per degree' figure DOE does not actually state.",
+      "calculation_notes": "METI: 8.80 kWh/yr saved per 1 C higher on a 2.5 kW aircon, modelled on a wooden south-facing house in Tokyo (JIS C 9612:2013), over a 112-day cooling season (METI 計算根拠) = 0.078571 kWh/day x 458 = 35.98, rounded down to 35. Room aircon.",
       "effort": 2,
       "frequency": 4,
       "impact": 2,
@@ -1617,7 +1617,7 @@
       "description_ja": "食洗機で標準コースの代わりにエココースを使用",
       "description_es": "Usar el programa eco del lavavajillas en vez del programa principal",
       "co2_grams": 130,
-      "calculation_notes": "Which? 2024 snapshot test of the main and eco programmes on the same three dishwashers: annual running cost main £71.01, eco £52.13, at five washes a week and 27.69p/kWh. Eco saves (71.01 - 52.13) / 71.01 = 26.59% of the main programme. Applied to the Which? average of 1.12 kWh per wash, the same figure full_dishwasher uses (one wash has one energy figure): 1.12 x 0.2659 = 0.2978 kWh x 458 g CO2e/kWh = 136.4 g, rounded down to 130 g. Previous value 120 g used the cost gap / 27.69p (0.2622 kWh), which implied a main wash of 0.986 kWh, against the quoted 1.12 kWh. Assumptions: the costs are electricity only (Which? names only the electricity price), and the 1.12 kWh average stands for the main programme. Three models only.",
+      "calculation_notes": "Which? 2024 snapshot test of the main and eco programmes on the same three dishwashers: annual running cost main £71.01, eco £52.13, at five washes a week and 27.69p/kWh. Eco saves (71.01 - 52.13) / 71.01 = 26.59% of the main programme. Applied to the Which? average of 1.12 kWh per wash, the same figure that 'Run Full Dishwasher' uses (one wash has one energy figure): 1.12 x 0.2659 = 0.2978 kWh x 458 g CO2e/kWh = 136.4 g, rounded down to 130 g. Assumptions: the costs are electricity only (Which? names only the electricity price), and the 1.12 kWh average stands for the main programme. Three models only. The energy calculator gives a gap of 0.27 kWh, because it compares the Which? average (1.12 kWh) with the eco programme of one Bosch model (0.85 kWh).",
       "effort": 1,
       "frequency": 3,
       "impact": 2,
@@ -1661,7 +1661,7 @@
       "description_ja": "温め直しにオーブンの代わりに電子レンジを使用",
       "description_es": "Usar el microondas en vez del horno para recalentar comida",
       "co2_grams": 190,
-      "calculation_notes": "Per reheat. EPRI 2010 lab test, five foods measured in both a microwave and a conventional oven (Wh): pizza 70 vs 504, lasagna 253 vs 716, chicken parmigiana 151 vs 537, lemon pepper fish 102 vs 513, submarine sandwich 75 vs 486. Gaps 434, 463, 386, 411, 411 Wh. Mean 421 Wh = 0.421 kWh x 458 g CO2e/kWh = 192.8, rounded down to 190. Assumption: the five foods are weighted equally, because no source gives a usage mix. The data is from 2010 and US appliances. Previous value 280 g used the EU 66/2014 oven test formula and an unsourced 0.19 kWh microwave estimate. The EU source was replaced because the new chain measures both appliances. Source is trade press reporting an EPRI test of frozen foods (third excerpt).",
+      "calculation_notes": "Per reheat. EPRI 2010 lab test, five foods measured in both a microwave and a conventional oven (Wh): pizza 70 vs 504, lasagna 253 vs 716, chicken parmigiana 151 vs 537, lemon pepper fish 102 vs 513, submarine sandwich 75 vs 486. Gaps 434, 463, 386, 411, 411 Wh. Mean 421 Wh = 0.421 kWh x 458 g CO2e/kWh = 192.8, rounded down to 190. Assumption: the five foods are weighted equally, because no source gives a usage mix. The data is from 2010 and US appliances. Source is trade press reporting an EPRI test of frozen foods (first excerpt).",
       "effort": 1,
       "frequency": 4,
       "impact": 1,
@@ -1698,7 +1698,7 @@
       "description_ja": "今日はエアコンの代わりに扇風機を9時間使用する",
       "description_es": "Usar hoy un ventilador en vez del aire acondicionado durante 9 horas",
       "co2_grams": 840,
-      "calculation_notes": "(aircon_cooling 0.226607 kWh/h - Panasonic F-CV339 DC living fan 0.022 kWh/h) x 9 h = 1.841463 kWh x 458 g CO2e/kWh = 843.4 g, rounded down to 840 g. The aircon rate is METI's average for a 2.5 kW unit in a model wooden house in Tokyo (JIS C 9612:2013): 25.38 kWh/yr per daily hour over a 112-day cooling season, never the JIS nameplate. The 9 h/day is an app assumption for a day of cooling: METI states no daily hours for air conditioners. Fan runs at its highest notch, the conservative direction for a saving.",
+      "calculation_notes": "(Air conditioner cooling 0.226607 kWh/h - Panasonic F-CV339 DC living fan 0.022 kWh/h) x 9 h = 1.841463 kWh x 458 g CO2e/kWh = 843.4 g, rounded down to 840 g. The aircon rate is METI's average for a 2.5 kW unit in a model wooden house in Tokyo (JIS C 9612:2013): 25.38 kWh/yr per daily hour over a 112-day cooling season, never the JIS nameplate. The 9 h/day is an app assumption for a day of cooling: METI states no daily hours for air conditioners. Fan runs at its highest notch, the conservative direction for a saving.",
       "effort": 2,
       "frequency": 4,
       "impact": 2,
@@ -1797,7 +1797,7 @@
       "description_ja": "温かい飲み物は紙コップ、冷たい飲み物はプラスチックカップの代わりにマイカップを持参",
       "description_es": "Llevar tu propio vaso en vez de uno de papel para bebidas calientes o de plástico para bebidas frías",
       "co2_grams": 28,
-      "calculation_notes": "Per drink in an owned cup, weighted by Scotland's cup split (Scottish Government 2024). Hot: paper cup 17.2 g (Scotland's own case, incineration) minus reusable PP cup 9.2 g per use over 500 uses (4.6 kg / 500) = 8.0 g. Cold: net saving 61.6 g per use (Hope Solutions, single-use plastic cup 70 g, reusable 8.4 g per use over 75 uses). Split 62% hot, 38% cold: 0.62 x 8.0 + 0.38 x 61.6 = 4.96 + 23.41 = 28.4 g, rounded down to 28 g. Owner decision: the comparison for a cold drink is a single-use plastic cup. The 38% quote says cold, not plastic. The same Hope Solutions row gives a paper cold cup 17.2 g: 17.2 - 8.4 = 8.8 g. All-paper total: 0.62 x 8.0 + 0.38 x 8.8 = 8.3 g, rounded down to 8 g. Hot drinks only: 8 g. Landfill case (Foteinis, paper 29.9 g): 0.62 x 20.7 + 0.38 x 61.6 = 36.2 g. Scottish and UK data.",
+      "calculation_notes": "Per drink in an owned cup, weighted by Scotland's cup split (Scottish Government 2024). Hot: paper cup 17.2 g (Scotland's own case, incineration) minus reusable PP cup 9.2 g per use over 500 uses (4.6 kg / 500) = 8.0 g. Cold: net saving 61.6 g per use (Hope Solutions, single-use plastic cup 70 g, reusable 8.4 g per use over 75 uses). Split 62% hot, 38% cold: 0.62 x 8.0 + 0.38 x 61.6 = 4.96 + 23.41 = 28.4 g, rounded down to 28 g. Assumption: a cold drink would otherwise come in a single-use plastic cup. The 38% quote says cold, not plastic. The same Hope Solutions row gives a paper cold cup 17.2 g: 17.2 - 8.4 = 8.8 g. All-paper total: 0.62 x 8.0 + 0.38 x 8.8 = 8.3 g, rounded down to 8 g. Hot drinks only: 8 g. Landfill case (Foteinis, paper 29.9 g): 0.62 x 20.7 + 0.38 x 61.6 = 36.2 g. Scottish and UK data.",
       "effort": 2,
       "frequency": 5,
       "impact": 2,
@@ -1856,7 +1856,7 @@
       "name_es": "Usar botella de agua reutilizable",
       "description_en": "Use a reusable bottle instead of single-use plastic",
       "description_ja": "使い捨てペットボトルの代わりにマイボトルを使用",
-      "description_es": "Usar una botella reutilizable en vez de botellas de plástico desechables",
+      "description_es": "Usar una botella reutilizable en vez de botellas de plástico de un solo uso",
       "co2_grams": 36,
       "calculation_notes": "per refill: 0.5128 kg CO2e per 10 single-use 0.5 L PET bottles = 51.3 g each, minus 0.1462 kg for one reusable PET bottle used 10 times = 14.6 g per use. 51.3 - 14.6 = 36.7 g, rounded down to 36 g. Study assumptions: Johannesburg, 10 uses a year, hand washing. A steel or glass bottle is not in the study. The study states no break-even. '10 uses a year' is derived: one reusable bottle over one year against 10 single-use bottles.",
       "effort": 1,
@@ -1907,7 +1907,7 @@
       "description_ja": "テイクアウト用にマイ容器を持参",
       "description_es": "Usar tu propio recipiente para comida para llevar",
       "co2_grams": 0,
-      "calculation_notes": "No CO2 claim: 0 g (owner decision). Yadav et al. 2024: single-use container 0.020 kg CO2e per use, reusable 0.015 kg at 10 uses and 0.007 kg at 100 uses, with central collection and industrial washing. With a residential dishwasher the reusable container is 0.075 kg per wash, more than the single-use one, so the saving is negative in the home-washing case. Previous value 13 g used the industrial-washing, 100-use case.",
+      "calculation_notes": "No CO2 claim: 0 g. Yadav et al. 2024: single-use container 0.020 kg CO2e per use, reusable 0.015 kg at 10 uses and 0.007 kg at 100 uses, with central collection and industrial washing. With a residential dishwasher the reusable container is 0.075 kg per wash, more than the single-use one, so the saving is negative in the home-washing case.",
       "effort": 2,
       "frequency": 3,
       "impact": 2,
@@ -1944,7 +1944,7 @@
       "description_ja": "今日はテイクアウトやデリバリーで使い捨てカトラリーを断る",
       "description_es": "Rechazar cubiertos desechables al pedir comida para llevar hoy",
       "co2_grams": 31,
-      "calculation_notes": "Re-scoped 2026-08-09 from 'straws, cutlery, napkins' to cutlery alone. The old wording forced a bind to its smallest item -- a PP straw at 1.7 g -- which made the reward not worth shipping; the previous 15 g fitted neither item. Peer-reviewed LCA, functional unit '1-time use of cutlery fork/spoon', cradle-to-grave: PS cutlery 0.0514 kg CO2e at 100% incineration. END-OF-LIFE SENSITIVITY: the same paper gives 0.032 kg for landfill and 0.0119 kg for recycling, a 4.3x spread. No archived source gives the end-of-life split for the app's users, so the three cases take equal weight (assumption): (51.4 + 32 + 11.9) / 3 = 31.77 g, rounded down to 31 g. Same rule as skip_fish (equal-weight mean of covered cases). Previous value 51 g was the worst case (incineration).",
+      "calculation_notes": "Covers cutlery only, not straws or napkins. Peer-reviewed LCA, functional unit '1-time use of cutlery fork/spoon', cradle-to-grave: PS cutlery 0.0514 kg CO2e at 100% incineration. End-of-life sensitivity: the same paper gives 0.032 kg for landfill and 0.0119 kg for recycling, a 4.3x spread. No cited source gives the end-of-life split for the app's users, so the three cases take equal weight (assumption): (51.4 + 32 + 11.9) / 3 = 31.77 g, rounded down to 31 g. 'Skip a Fish Meal' uses the same rule, an equal-weight mean of the covered cases.",
       "effort": 1,
       "frequency": 5,
       "impact": 2,
@@ -1975,7 +1975,7 @@
       "description_ja": "新品ではなく中古の衣類を購入",
       "description_es": "Comprar ropa de segunda mano en vez de nueva",
       "co2_grams": 16000,
-      "calculation_notes": "DENIM BASIS: this value is a pair of jeans, not an average garment. Levi Strauss's own 2015 LCA of the 501 (an interested party): 33.4 kg CO2e cradle to grave. Production stages that a secondhand buyer avoids: fibre 2.9 + fabric 9.0 + cut, sew, finish 2.6 + sundries and packaging 1.7 = 16.2 kg (transport, consumer care and end of life excluded). 16.2 kg rounded down to 16 kg. Assumes that one secondhand purchase replaces one new item (assumption). WRAP 2025 measured 64.6% displacement for UK peer-to-peer resale: 16.2 x 0.646 = 10.5 kg, before the impact of the resale itself. No source gives the garment mix. The 100% displacement differs from donate_clothes (50%) and repair_item (51%). Value question for the owner.",
+      "calculation_notes": "DENIM BASIS: this value is a pair of jeans, not an average garment. Levi Strauss's own 2015 LCA of the 501 (an interested party): 33.4 kg CO2e cradle to grave. Production stages that a secondhand buyer avoids: fibre 2.9 + fabric 9.0 + cut, sew, finish 2.6 + sundries and packaging 1.7 = 16.2 kg (transport, consumer care and end of life excluded). 16.2 kg rounded down to 16 kg. Assumes that one secondhand purchase replaces one new item (assumption). WRAP 2025 measured 64.6% displacement for UK peer-to-peer resale: 16.2 x 0.646 = 10.5 kg, before the impact of the resale itself. No source gives the garment mix. The 100% displacement differs from 'Donate Clothes for Reuse' (50%) and 'Repair Instead of Replace' (51%).",
       "effort": 3,
       "frequency": 2,
       "impact": 4,
@@ -2067,7 +2067,7 @@
       "description_ja": "新品を買う代わりに道具や物を借りる",
       "description_es": "Pedir prestada una herramienta u otro objeto en vez de comprarlo nuevo",
       "co2_grams": 0,
-      "calculation_notes": "No CO2 claim: 0 g (owner decision). No independent source gives a value. Library of Things (a lending service, an interested party) 2024 method, kept as labelled context only: the average CO2e to make an item in its catalogue is 28 kg, x 50% of borrows that prevent a purchase = 14 kg per borrow. The 50% comes from the lender's own Impact Survey, and the same page says that a power drill is only a proxy for its items, rather than an average. Previous value 8 kg had no source and no chain. Second pass found no independent per-item figure or displacement rate.",
+      "calculation_notes": "No CO2 claim: 0 g. No independent source gives a value. Library of Things (a lending service, an interested party) 2024 method, kept as labelled context only: the average CO2e to make an item in its catalogue is 28 kg, x 50% of borrows that prevent a purchase = 14 kg per borrow. The 50% comes from the lender's own Impact Survey, and the same page says that a power drill is only a proxy for its items, rather than an average. No independent per-item figure or displacement rate was found.",
       "effort": 2,
       "frequency": 2,
       "impact": 3,
@@ -2184,7 +2184,7 @@
       "description_ja": "不要な家具を捨てずに寄付する",
       "description_es": "Donar muebles que ya no necesitas en vez de tirarlos",
       "co2_grams": 14000,
-      "calculation_notes": "Per item: one average piece of household furniture given to a charity shop (assumption: one log = one item). Counterfactual: WRAP's business-as-usual scenario, the 'best estimate of actual discard routes in the UK' (WRAP 2024 Table 1). WRAP 2024 Table 6, furniture, kg CO2e per tonne: charity shop -740, business as usual -223. 740 - 223 = 517 kg CO2e avoided per tonne (derived here, not stated by WRAP). Item mass: BOR3 tool 'All furniture', the 'typical furniture item (weighted average)', 28.0431803163677 kg. 517 x 0.0280432 t = 14.50 kg, rounded down to 14 kg. Table 6 is the BOR3 'All furniture' group: Table 5 UK totals / Table 6 per-tonne values give about 2.05 Mt, the BOR3 Data sheet mass for All furniture (2,045,899 t). Recalculating the archived BOR3 tool (LibreOffice) reproduces Table 6 (-739.6 and -222.8), so the chain gives 14.49 kg. Table 6's caption ends 'for clothing in the UK', a WRAP copy error: the text and rows are furniture. Against WRAP's default disposal (-141) the saving is 599 kg/t = 16.8 kg, so business as usual is the lower figure. Derived here by recalculating the archived tool, not stated by WRAP: home furniture only (30.16 kg) gives 409.3 kg/t = 12.3 kg, a sofa (39.5 kg) 15.3 kg, a dining table (29 kg) 8.0 kg. The BOR3 'per item' outputs are not used: the tool divides kg CO2e per tonne by the item mass in kg ('Detailed Impacts' I40 = I25/item_mass), which does not give kg per item. BOR3 assumes that re-used furniture displaces a new purchase 25.8% of the time and another second-hand purchase 49.5% of the time (Data sheet rows 38 and 39, All furniture 0.2576 and 0.4954), so only about 26% displaces new furniture. WRAP says results are highly sensitive to displacement rates. WRAP states the impacts relate to the point of discard, which matches this action. Clothes are excluded: they are counted by donate_clothes. Confidence low: the item type and mass are an average across furniture, and the displacement rate is a model assumption. Mean chosen: All furniture, because it is the only furniture group with a quoted per-tonne figure. A home-furniture-only mean (12.3 kg, without desks and office chairs) exists only in the recalculation, so it is disclosed but not used. Previous value 0 g (no archivable named-item source). The BHF source (1.90 kg per kg, unnamed mix) is removed.",
+      "calculation_notes": "Per item: one average piece of household furniture given to a charity shop (assumption: one log = one item). Counterfactual: WRAP's business-as-usual scenario, the 'best estimate of actual discard routes in the UK' (WRAP 2024 Table 1). WRAP 2024 Table 6, furniture, kg CO2e per tonne: charity shop -740, business as usual -223. 740 - 223 = 517 kg CO2e avoided per tonne (derived here, not stated by WRAP). Item mass: BOR3 tool 'All furniture', the 'typical furniture item (weighted average)', 28.0431803163677 kg. 517 x 0.0280432 t = 14.50 kg, rounded down to 14 kg. Table 6 is the BOR3 'All furniture' group: Table 5 UK totals / Table 6 per-tonne values give about 2.05 Mt, the BOR3 Data sheet mass for All furniture (2,045,899 t). Recalculating the BOR3 tool (LibreOffice) reproduces Table 6 (-739.6 and -222.8), so the chain gives 14.49 kg. Table 6's caption ends 'for clothing in the UK', a WRAP copy error: the text and rows are furniture. Against WRAP's default disposal (-141) the saving is 599 kg/t = 16.8 kg, so business as usual is the lower figure. Derived here by recalculating the tool, not stated by WRAP: home furniture only (30.16 kg) gives 409.3 kg/t = 12.3 kg, a sofa (39.5 kg) 15.3 kg, a dining table (29 kg) 8.0 kg. The BOR3 'per item' outputs are not used: the tool divides kg CO2e per tonne by the item mass in kg ('Detailed Impacts' I40 = I25/item_mass), which does not give kg per item. BOR3 assumes that re-used furniture displaces a new purchase 25.8% of the time and another second-hand purchase 49.5% of the time (Data sheet rows 38 and 39, All furniture 0.2576 and 0.4954), so only about 26% displaces new furniture. WRAP says results are highly sensitive to displacement rates. WRAP states the impacts relate to the point of discard, which matches this action. Clothes are excluded: they are counted by 'Donate Clothes for Reuse'. Confidence low: the item type and mass are an average across furniture, and the displacement rate is a model assumption. Mean chosen: All furniture, because it is the only furniture group with a quoted per-tonne figure. A home-furniture-only mean (12.3 kg, without desks and office chairs) exists only in the recalculation, so it is disclosed but not used.",
       "effort": 2,
       "frequency": 2,
       "impact": 3,
@@ -2270,7 +2270,7 @@
       "description_ja": "包装が少ないまたは無い商品を選択",
       "description_es": "Elegir productos con poco o ningún envase",
       "co2_grams": 0,
-      "calculation_notes": "No CO2 claim: 0 g. One log has no measurable quantity: the material and mass of the packaging avoided are not defined. The action still earns points for the effort. The text no longer says that packaging is a large share of household waste: no source in the record states that. The Japan survey figure is 5.9% by volume, for one packaging type.",
+      "calculation_notes": "No CO2 claim: 0 g. One log has no measurable quantity: the material and mass of the packaging avoided are not defined. The action still earns points for the effort. The Japan survey figure is 5.9% by volume, for one packaging type.",
       "effort": 1,
       "frequency": 4,
       "impact": 2,
@@ -2307,7 +2307,7 @@
       "description_ja": "製造時の排出を避けるため新車ではなく中古車を購入する",
       "description_es": "Comprar un coche de segunda mano en vez de uno nuevo para evitar emisiones de fabricación",
       "co2_grams": 7200000,
-      "calculation_notes": "Upper bound. ICCT 2025 Table 1, 'Vehicle production and recycling emissions, excluding battery and hydrogen system': gasoline ICEV 7.2 t CO2e (EU/UK, from Hill et al. 2020). The figure covers vehicle production and end-of-life recycling and excludes the battery. Ships 7.2 t as 'up to'. Assumes that buying used means one fewer new car is made (assumption, no source). Second pass searched for a displacement rate (Kagawa et al. 2011, Environ Sci Technol; Journal of Economic Structures 2017; Europe PMC): these model fleet-level lifetime extension and give no per-purchase displacement rate. See notes.avoided_emissions_caveat: these values are not additive across owners.",
+      "calculation_notes": "Upper bound. ICCT 2025 Table 1, 'Vehicle production and recycling emissions, excluding battery and hydrogen system': gasoline ICEV 7.2 t CO2e (EU/UK, from Hill et al. 2020). The figure covers vehicle production and end-of-life recycling and excludes the battery. Shown as 'up to' 7.2 t. Assumes that buying used means one fewer new car is made (assumption, no source). No displacement rate was found. The published studies that were checked (Kagawa et al. 2011, Environ Sci Technol; Journal of Economic Structures 2017) model fleet-level lifetime extension and give no per-purchase displacement rate. These values are not additive across owners.",
       "effort": 3,
       "frequency": 1,
       "impact": 4,
@@ -2406,7 +2406,7 @@
       "description_ja": "歯を磨いている間は水を止める",
       "description_es": "Cerrar el grifo mientras te cepillas los dientes",
       "co2_grams": 5,
-      "calculation_notes": "EPA WaterSense: 8 US gallons a day. At two brushings a day (an assumption) that is 4 gal = 15.14 L per brushing x 0.36218 g CO2e/L (DESNZ 2026 water supply 0.1913 + water treatment 0.17088 kg CO2e/m3) = 5.48 g, rounded down to 5 g. Cold water, so no heating is counted. Whole-gram rounding (owner round 3): co2_grams is an integer, so values under 10 g round down to the whole gram (AUDIT_ACTION_DATA section 2).",
+      "calculation_notes": "EPA WaterSense: 8 US gallons a day. At two brushings a day (an assumption) that is 4 gal = 15.14 L per brushing x 0.36218 g CO2e/L (DESNZ 2026 water supply 0.1913 + water treatment 0.17088 kg CO2e/m3) = 5.48 g, rounded down to 5 g. Cold water, so no heating is counted. Values under 10 g round down to the whole gram.",
       "effort": 1,
       "frequency": 5,
       "impact": 1,
@@ -2557,7 +2557,7 @@
       "description_ja": "食器を温水ではなく冷水ですすぐ",
       "description_es": "Enjuagar los platos con agua fría en vez de caliente",
       "co2_grams": 36,
-      "calculation_notes": "6 L of hot rinse water avoided. EPA WaterSense: 10 US gallons (37.85 L) from a running tap uses 60 W x 18 h = 1.08 kWh, so 0.0285 kWh/L. 6 L x 0.0285 = 0.171 kWh x 212.52 g CO2e/kWh (DESNZ 2026 natural gas 182.31 + well-to-tank 30.21) = 36.4 g, rounded down to 36 g. Assumptions: the 6 L, that the EPA energy figure is the heat in the hot water, and that gas heats the water. Method differs from shorter_shower and shorter_bath, which compute heat from temperature rise and boiler efficiency. The two methods are not cross-checked.",
+      "calculation_notes": "6 L of hot rinse water avoided. EPA WaterSense: 10 US gallons (37.85 L) from a running tap uses 60 W x 18 h = 1.08 kWh, so 0.0285 kWh/L. 6 L x 0.0285 = 0.171 kWh x 212.52 g CO2e/kWh (DESNZ 2026 natural gas 182.31 + well-to-tank 30.21) = 36.4 g, rounded down to 36 g. Assumptions: the 6 L, that the EPA energy figure is the heat in the hot water, and that gas heats the water. Method differs from 'Take Shorter Shower' and 'Shower Instead of Bath', which compute heat from temperature rise and boiler efficiency. The two methods are not cross-checked.",
       "effort": 1,
       "frequency": 5,
       "impact": 1,
@@ -2714,7 +2714,7 @@
       "description_ja": "食器をこすっている間は水を止める",
       "description_es": "Cerrar el grifo mientras friegas los platos",
       "co2_grams": 4,
-      "calculation_notes": "12 L of running water avoided x 0.36218 g CO2e/L (DESNZ 2026 water supply 0.1913 + water treatment 0.17088 kg CO2e/m3) = 4.35 g, rounded down to 4 g. 12 L is about 95 seconds at the EPA WaterSense rate of 10 US gallons in five minutes, and is an assumption. Supply and treatment only: the hot share is unknown, so no heating is counted. Whole-gram rounding (owner round 3): co2_grams is an integer, so values under 10 g round down to the whole gram (AUDIT_ACTION_DATA section 2).",
+      "calculation_notes": "12 L of running water avoided x 0.36218 g CO2e/L (DESNZ 2026 water supply 0.1913 + water treatment 0.17088 kg CO2e/m3) = 4.35 g, rounded down to 4 g. 12 L is about 95 seconds at the EPA WaterSense rate of 10 US gallons in five minutes, and is an assumption. Supply and treatment only: the hot share is unknown, so no heating is counted. Values under 10 g round down to the whole gram.",
       "effort": 1,
       "frequency": 5,
       "impact": 1,
@@ -3199,7 +3199,7 @@
       "description_ja": "新しい本を買う代わりに図書館で本を借りる",
       "description_es": "Sacar un libro de la biblioteca en vez de comprar un ejemplar nuevo",
       "co2_grams": 650,
-      "calculation_notes": "Per book borrowed. Finnish public libraries project (2021 infographic) emissions chart, kg CO2e per book: paper book from a shop 1.16, from an online store 1.07, from a library 0.46. The project's handprint text states 0.7 kg, which is the shop case (1.16 - 0.46 = 0.70). Online case: 1.07 - 0.46 = 0.61. The pairing of 1.16 with shop and 1.07 with online follows the order of the chart labels. Assumption: shop and online purchases are weighted equally, because the source gives no split. Mean 0.655 kg = 655 g, rounded down to 650 g. Assumption: one loan replaces one purchase of a new book. No source measures how many loans would otherwise have been purchases. The figure is for a book only, not films or other media. Previous value 1,000 g was a third of a 2008 US industry figure with no quoted basis for the factor. The 2025 Sustainability paper (0.777 kg per printed unit in China) was removed from the record because it is a gross footprint, not a saving. Its archive is kept.",
+      "calculation_notes": "Per book borrowed. Finnish public libraries project (2021 infographic) emissions chart, kg CO2e per book: paper book from a shop 1.16, from an online store 1.07, from a library 0.46. The project's handprint text states 0.7 kg, which is the shop case (1.16 - 0.46 = 0.70). Online case: 1.07 - 0.46 = 0.61. The pairing of 1.16 with shop and 1.07 with online follows the order of the chart labels. Assumption: shop and online purchases are weighted equally, because the source gives no split. Mean 0.655 kg = 655 g, rounded down to 650 g. Assumption: one loan replaces one purchase of a new book. No source measures how many loans would otherwise have been purchases. The figure is for a book only, not films or other media.",
       "effort": 2,
       "frequency": 3,
       "impact": 3,
@@ -3728,7 +3728,7 @@
       "description_ja": "電気ストーブをつけず、こたつや電気毛布で夜に4時間過ごす",
       "description_es": "Usar una manta eléctrica o un kotatsu durante 4 horas por la noche en lugar de encender un calefactor portátil",
       "co2_grams": 1500,
-      "calculation_notes": "Room heater: OCWR 400-1,500 W, midpoint 950 W. Personal heater: the mean of an electric blanket and a kotatsu, 130 W (equal weights, assumption). Electric blanket: Virginia Cooperative Extension (university extension) nameplate 'Electric blanket- Single/Double = 60/100', mean 80 W. Kotatsu: a retailer listing of one Metro heater unit (MHU-601ET) gives about 180 Wh an hour on high and about 70 Wh on low, and the app counts the high setting, 180 W. (950 - 130) W x 4 h (assumption, from the action description) = 3.28 kWh x 458 g/kWh = 1,502.24 g, rounded down to 1,500 g. The heater and blanket wattages are nameplate ratings, not measured use. The kotatsu figure is the maker's standard hourly average for one model, so the bases are mixed. An earlier chain used the blanket alone: (950 - 80) W x 4 h x 458 = 1,593.84 g, also shipped as 1,500 g. Previous value 1,900 g used an unsourced 1.2 kW heater and 150 W kotatsu. A 0 g interim value was replaced once the extension wattage was archived.",
+      "calculation_notes": "Room heater: OCWR 400-1,500 W, midpoint 950 W. Personal heater: the mean of an electric blanket and a kotatsu, 130 W (equal weights, assumption). Electric blanket: Virginia Cooperative Extension (university extension) nameplate 'Electric blanket- Single/Double = 60/100', mean 80 W. Kotatsu: a retailer listing of one Metro heater unit (MHU-601ET) gives about 180 Wh an hour on high and about 70 Wh on low, and the app counts the high setting, 180 W. (950 - 130) W x 4 h (assumption, from the action description) = 3.28 kWh x 458 g/kWh = 1,502.24 g, rounded down to 1,500 g. The heater and blanket wattages are nameplate ratings, not measured use. The kotatsu figure is the maker's standard hourly average for one model, so the bases are mixed. The energy calculator counts different things. Its electric blanket (22 Wh an hour) is one model's listed use on the middle of three settings. Its portable heater (1.2 kW) is an app choice for a high setting, inside the same 400-1,500 W range.",
       "effort": 2,
       "frequency": 4,
       "impact": 2,
@@ -3778,7 +3778,7 @@
       "description_ja": "今日は暖房の設定温度を上げずに、室内でセーターなどを1枚重ね着する",
       "description_es": "Ponerse hoy un jersey o una capa más en casa en vez de subir la calefacción",
       "co2_grams": 0,
-      "calculation_notes": "No CO2 claim: 0 g. The saving comes from a lower heating setting, which lower_thermostat already counts, so a figure here would count the same evening twice. The action earns points for the effort.",
+      "calculation_notes": "No CO2 claim: 0 g. The saving comes from a lower heating setting, which 'Set Air-Con Heating 1°C Lower' already counts, so a figure here would count the same evening twice. The action earns points for the effort.",
       "effort": 2,
       "frequency": 4,
       "impact": 2,
@@ -3800,123 +3800,14 @@
       ]
     }
   ],
-  "sdg_coverage": {
-    "1": {
-      "type": "learn_only",
-      "description": "No Poverty - systemic issue, indirect actions"
-    },
-    "2": {
-      "type": "direct",
-      "actions": [
-        "food_waste_avoided",
-        "composting",
-        "meatless_meal_beef",
-        "local_produce"
-      ]
-    },
-    "3": {
-      "type": "direct",
-      "actions": [
-        "bike_instead_of_car",
-        "walk_instead_of_car"
-      ]
-    },
-    "4": {
-      "type": "learn_only",
-      "description": "Quality Education - systemic issue"
-    },
-    "5": {
-      "type": "learn_only",
-      "description": "Gender Equality - systemic issue"
-    },
-    "6": {
-      "type": "direct",
-      "actions": [
-        "shorter_shower",
-        "cold_water_laundry"
-      ]
-    },
-    "7": {
-      "type": "direct",
-      "actions": [
-        "led_vs_incandescent",
-        "air_dry_clothes",
-        "unplug_standby",
-        "cold_water_laundry"
-      ]
-    },
-    "8": {
-      "type": "learn_only",
-      "description": "Decent Work - systemic issue"
-    },
-    "9": {
-      "type": "direct",
-      "actions": [
-        "bus_instead_of_car",
-        "train_instead_of_car"
-      ]
-    },
-    "10": {
-      "type": "learn_only",
-      "description": "Reduced Inequalities - systemic issue"
-    },
-    "11": {
-      "type": "direct",
-      "actions": [
-        "bike_instead_of_car",
-        "bus_instead_of_car",
-        "train_instead_of_car",
-        "carpool_passenger"
-      ]
-    },
-    "12": {
-      "type": "direct",
-      "actions": [
-        "recycle_aluminum_can",
-        "recycle_plastic_bottle",
-        "reusable_bag",
-        "secondhand_clothing",
-        "food_waste_avoided"
-      ]
-    },
-    "13": {
-      "type": "direct",
-      "actions": [
-        "ALL transport, food, energy, recycling actions"
-      ]
-    },
-    "14": {
-      "type": "direct",
-      "actions": [
-        "recycle_plastic_bottle",
-        "refuse_plastic_straw",
-        "reusable_bag"
-      ]
-    },
-    "15": {
-      "type": "direct",
-      "actions": [
-        "tree_planting",
-        "meatless_meal_beef",
-        "composting"
-      ]
-    },
-    "16": {
-      "type": "learn_only",
-      "description": "Peace & Justice - systemic issue"
-    },
-    "17": {
-      "type": "learn_only",
-      "description": "Partnerships - systemic issue"
-    }
-  },
   "notes": {
     "regional_variation": "Energy-related actions vary significantly by grid carbon intensity. US average 0.37 kg/kWh, UK 0.21 kg/kWh, France 0.05 kg/kWh. Consider allowing user input.",
     "food_caveat": "Transport accounts for only 5-6% of food emissions. 'Eat local' has limited impact compared to 'eat less beef'.",
     "reusable_items_caveat": "Reusable bags break even only after many uses: at least 11 for non-woven PP and 131 for cotton (UK Environment Agency 2011), 52 for cotton on climate change alone (Danish EPA 2018). See reusable_bag.",
     "growing_vegetables_caveat": "University of Michigan 2024 found urban agriculture has 6× higher emissions than conventional farming due to infrastructure. Exception: tomatoes grown outdoors vs greenhouse.",
     "flight_radiative_forcing": "DESNZ recommends a 1.7× multiplier for non-CO2 aviation effects, applied to the CO2 part of direct emissions only (2026 methodology, paras 8.42-8.43). Some scientists argue 2.7-3× is more accurate.",
-    "avoided_emissions_caveat": "Actions that credit avoided manufacturing (used_car_purchase, secondhand_clothing, repair_item, donate_clothes, donate_items) are COUNTERFACTUAL claims, not inventory accounting. Each scores one decision against what would otherwise have been produced; they are not a share of any physical object's embodied carbon. Two consequences. (1) They are not additive: if a car is built, sold, and resold, the manufacturing happened once, and crediting each buyer is only coherent because each buyer faced a separate buy-new decision. Never sum them and never present the total as a physical quantity of CO2 not emitted. (2) They assume one-for-one displacement, which is an upper bound: real markets displace less than one new unit per secondhand purchase. Published rates exist for clothing only: WRAP 2025 measured 64.6% for UK peer-to-peer resale and 82.2% for UK clothing repair, and WRAP's 2022 survey gives 54% for preloved resale and 51% for repair. No published rate was found for cars or general household goods. The methodology screen must say both."
+    "avoided_emissions_caveat": "Actions that credit avoided manufacturing (used_car_purchase, secondhand_clothing, repair_item, donate_clothes, donate_items) are COUNTERFACTUAL claims, not inventory accounting. Each scores one decision against what would otherwise have been produced; they are not a share of any physical object's embodied carbon. Two consequences. (1) They are not additive: if a car is built, sold, and resold, the manufacturing happened once, and crediting each buyer is only coherent because each buyer faced a separate buy-new decision. Never sum them and never present the total as a physical quantity of CO2 not emitted. (2) They assume one-for-one displacement, which is an upper bound: real markets displace less than one new unit per secondhand purchase. Published rates exist for clothing only: WRAP 2025 measured 64.6% for UK peer-to-peer resale and 82.2% for UK clothing repair, and WRAP's 2022 survey gives 54% for preloved resale and 51% for repair. No published rate was found for cars or general household goods. The methodology screen must say both.",
+    "retired_inputs_do_not_reuse": "Thermostat actions: a 'US DOE 3% per degree' figure, which DOE does not state. use_library: the 2025 Sustainability paper (0.777 kg per printed unit in China), a gross footprint and not a saving. donate_items: the BHF figure (1.90 kg per kg), an unnamed mix. recycle_textiles: DESNZ waste factors must not be compared. Context only: WRAP 2011 Table 3 gives about 1.04 kg per kg against landfill, and TemaNord 2016:537 gives near 0 against incineration with energy recovery."
   },
   "research_only_records": {
     "why": "Research records with no shipping action. Kept for provenance: the transport-mode swaps are now handled by the transport calculator's logging bridge rather than by discrete actions, some were researched but never shipped, and some are deliberate demotions of a previously shipping action (each such record says DEMOTED and why). Do NOT seed these -- seed_action_library.js reads `actions` only.",

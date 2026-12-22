@@ -44,6 +44,13 @@ void main() {
     );
   });
 
+  test('trees equals the EPA arithmetic of its calculation note', () {
+    const poundsCarbon = 0.11 * 23.2 + 0.89 * 38.0;
+    const tonnesCo2 = poundsCarbon * 44 / 12 / 2204.6;
+    expect(tonnesCo2.toStringAsFixed(3), '0.060');
+    expect(items['trees']!['gramsPerUnit'], 60000);
+  });
+
   test('every equivalency has a calculation note and quoted sources', () {
     expect(items.keys, ['trees', 'carKm', 'phoneCharges', 'burgers']);
     for (final item in items.values) {
