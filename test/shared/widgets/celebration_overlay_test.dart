@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/shared/widgets/celebration_overlay.dart';
 
+import '../../helpers/test_helpers.dart';
+
 void main() {
   testWidgets('two celebrations requested together show one at a time', (
     tester,
@@ -50,5 +52,32 @@ void main() {
     dismissers['second']!();
     await tester.pump();
     expect(find.text('second'), findsNothing);
+  });
+
+  testWidgets('a celebration opens with a medium haptic unless turned off', (
+    tester,
+  ) async {
+    final haptics = recordHaptics(tester);
+    await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+    final context = tester.element(find.byType(SizedBox));
+
+    late VoidCallback dismiss;
+    Widget body(VoidCallback onDismiss) {
+      dismiss = onDismiss;
+      return const Text('open');
+    }
+
+    unawaited(showCelebrationOverlay(context, body, haptic: false));
+    await tester.pump();
+    expect(find.text('open'), findsOneWidget);
+    expect(haptics, isEmpty);
+    dismiss();
+    await tester.pump();
+
+    unawaited(showCelebrationOverlay(context, body));
+    await tester.pump();
+    expect(haptics, ['HapticFeedbackType.mediumImpact']);
+    dismiss();
+    await tester.pump();
   });
 }

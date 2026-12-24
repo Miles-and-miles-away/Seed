@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
@@ -19,6 +20,9 @@ Future<void> bankAndReport(
   // A stale Retry would bank the same saving again.
   final messenger = ScaffoldMessenger.of(context)..clearSnackBars();
   final result = await log();
+  if (result != null && !result.hasError) {
+    unawaited(HapticFeedback.lightImpact());
+  }
   if (result == null || !context.mounted) return;
   if (result.hasError) {
     final message = logErrorMessage(context, result.error);
