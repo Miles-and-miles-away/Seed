@@ -431,11 +431,13 @@ https://www.epa.gov/watersense/showerheads
 
 TOTO CSR page, verbatim:
 
-> "1990年代に発売されたシャワーを1分間使った場合、約10Lのお湯を使用しています"
-> (a head sold in the 1990s uses about 10 L per minute)
-
-> "現在、TOTOが販売しているコンフォートウェーブシャワーの水量は1分間に6.5Ｌです"
+> "現在TOTOが販売しているコンフォートウエーブシャワーの湯量は1分間に6.5Ｌ"
 > (TOTO's currently sold Comfort Wave head uses 6.5 L per minute)
+
+The archived copy (page updated 2026年10月) no longer carries the
+earlier "about 10 L for a 1990s head" sentence, so it is not quoted.
+The WaterSense 2.0 gpm is the label's maximum flow, not a measured
+average.
 
 Derivation: 7.844784 x 0.03162756 = **0.248111 kWh/min**
 thermal. Resistance (efficiency 1.0) ships that value directly;
@@ -507,7 +509,11 @@ Cross-check, both routes must agree:
 | Net | 1 / 0.838 x 235 | 280.4 |
 | **Retired (mismatched)** | 1 / 0.85 x 212 | **249.4** |
 
-The three gas entries were therefore **12.6% too low**, and the
+The three gas entries were therefore **11.0% too low** (the
+corrected figures are 12.4% higher: 280.3 / 249.4 = 1.124). The
+retired error was the unsourced 0.85, not only the calorific
+basis: pairing BRE's 83.8% net with the gross factor alone would
+have understated gas by 9.7%. And the
 published electric-vs-gas crossover is **280 g CO2e/kWh**, not
 249 (section 2.1). Gross CV stays the shipped convention
 because domestic gas bills are issued on it and because METI's
@@ -531,8 +537,8 @@ preset (0.83 units), not a second entry.
 **Washing up by hand.** Ships on the **Which? 2026 basis: 63 L
 for a 14-place-setting load**, chosen because the same article
 measures the dishwasher on the identical load, making the two
-entries like-for-like. Which? UK, page-dated 03 Jul 2026,
-verbatim:
+entries like-for-like. Which? UK, page-dated 01 Sept 2026
+(archived 2026-11-23), verbatim:
 
 > "using a dishwasher for 14 place settings consumes just under
 > 13 litres compared to approximately 63 litres when washing by
@@ -558,7 +564,7 @@ the same-carrier rule are in
 | Washing machine, cold (20 C) | 0.350 | use | electricity | High |
 | Washing machine, warm (40 C) | 1.300 | use | electricity | High |
 | Washing machine, hot (60 C) | 1.700 | use | electricity | High (provenance) / Medium (representativeness) |
-| Tumble dryer, vented/condenser | 4.5 | use | electricity | High |
+| Tumble dryer, vented/condenser | 4.63 | use | electricity | Medium |
 | Tumble dryer, heat pump | 2.05 | use | electricity | High |
 | Line dry | 0 | use | none | High |
 | Dishwasher, eco programme | 0.85 | use | electricity | High |
@@ -582,13 +588,17 @@ publishes a full-load 30 C cottons figure
 
 Spread for the science sheet: the same drum on the older EN60456
 standard gives 0.370 / 1.450; its EU-label "Cottons colour 60 C"
-programme gives 0.900; an independent single-machine measurement
+programme gives 0.900 (not in the cited EN50229 table, and the
+EN60456 document is not archived, so this figure is unverified);
+the cited table's Eco 40-60 programme gives 1.120 kWh at 9.0 kg
+("Eco 40-60 ** 9,0 1,120 58,0 3:45"); an independent
+single-machine measurement
 gives 1.12 kWh at 60 C
 (https://www.bentasker.co.uk/posts/blog/house-stuff/how-much-more-energy-efficient-is-eco-mode-on-a-washing-machine.html).
-**A "60 C" wash is 0.90-1.70 kWh depending on which 60 C the
-machine means.**
+**A "60 C" wash depends on which 60 C the machine means.** The
+shipped note cites only the archived table.
 
-**Tumble dryers -- the 2.2x split is the point.** Verbatim:
+**Tumble dryers -- the 2.3x split is the point.** Verbatim:
 
 > "Energy consumption electric dryer, full load - NEW
 > (2010/30/EC): 2.05 kWh" (Bosch WQG24509GB, heat pump, 9 kg)
@@ -598,14 +608,20 @@ machine means.**
 > programme at half load 2.61 kWh" (Bosch WTM8327SZA, condenser,
 > 8 kg)
 
-Condenser ships at **4.5**, rounded down from the verified 4.63
-because that is one energy-class-B model and independent
-aggregator figures with a stated 7 kg basis give 3.5-4.5. Heat
-pump ships at the verified **2.05** exactly.
+Condenser ships at the verified **4.63** (owner decision; it
+shipped at 4.5 before, rounded down on aggregator figures with a
+7 kg basis that are not archived). No vented-dryer source is
+archived: the `dryer_vented` entry rests on this condenser model,
+and its note says so. Confidence is therefore Medium, not High.
+The action library's `air_dry_clothes` follows it: 4.63 x 458 =
+2120.54, rounded down to 2100 g. Ratio to the heat pump: 4.63 /
+2.05 = 2.26, shown as 2.3x. Heat pump ships at the verified
+**2.05** exactly.
 
 **Line dry = 0, with a caveat that must ship.** Indoor winter
-drying assisted by a dehumidifier (typically 300-700 W) is not
-free and can add 1-4 kWh.
+drying assisted by a dehumidifier is not free. The earlier
+"300-700 W, 1-4 kWh" figures had no source and are removed from
+the shipped note.
 
 **Dishwasher.** Bosch SMS67MW00G, verbatim:
 
@@ -615,10 +631,12 @@ free and can add 1-4 kWh.
 > cycle: 9.5 l"
 > "Programme duration: 3:15 h"
 
--> 0.85 kWh/cycle eco. Which? 2026 on the main wash: "around
-1.12kWh of energy per wash, which costs roughly 29.2p". Both on a
-14-place-setting basis. Eco is ~24% lower and takes 3h15 -- a real
-behavior choice, so both ship.
+-> 0.85 kWh/cycle eco. Which?, verbatim from the archived copy
+(dated 01 Sept 2026, with a 29.5p price): "Dishwashers on average
+use around 1.12kWh of energy per wash". The page states no
+programme and no place-setting basis, so the comparison with the
+14-place eco figure is approximate. Eco is ~24% below the Which?
+average and takes 3h15 -- a real behavior choice, so both ship.
 
 ### 3.3 Climate
 
@@ -628,8 +646,8 @@ behavior choice, so both ship.
 | Electric fan | 0.022 | hour | electricity | Medium |
 | Air conditioner, heating | 0.211124 | hour | electricity | High |
 | Portable electric heater | 1.2 | hour | electricity | Medium |
-| Kotatsu | 0.15 | hour | electricity | Medium-High |
-| Electric blanket | 0.025 | hour | electricity | Medium |
+| Kotatsu | 0.18 | hour | electricity | Medium |
+| Electric blanket | 0.022 | hour | electricity | Medium |
 
 **Air conditioner: average use, not rated.** 資源エネルギー庁
 publishes annual savings from shortening runtime by one hour a
@@ -648,16 +666,19 @@ calculation-basis page. Verbatim:
 https://www.enecho.meti.go.jp/category/saving_and_new/saving/general/howto/airconditioning/index.html
 
 With 冷房期間 112 days and 暖房期間 169 days from the
-calculation-basis page:
+calculation-basis page (section 1, archived 2026-11-21, cited on
+both aircon entries):
 
 - cooling: 25.38 / 112 = **0.226607 kWh/h**
 - heating: 35.68 / 169 = **0.211124 kWh/h**
 
 These are **1.9x and 2.2x LOWER** than the Panasonic CS-227VB JIS
 rated figures (定格消費電力 435 W cooling / 455 W heating,
-https://panasonic.jp/aircon/housing/p-db/CS-227VBS_spec.html).
-The rated values are measured at fixed JIS C 9612 conditions with
-the unit working at capacity. The METI values are seasonal
+https://panasonic.jp/aircon/housing/p-db/CS-227VBS_spec.html,
+archived 2026-12-10: "消費電力 Min 135W 定格 435W Max 700W" /
+"消費電力 Min 125W 定格 455W Max 970W").
+The rated values are measured at fixed JIS C 9612 conditions at
+the rated output (定格), not the maximum (Max). The METI values are seasonal
 averages of an operating hour in the model house, which is what
 the app actually asks. **The average ships; rated becomes
 science-sheet context.** Mitsubishi Electric states the catalogue
@@ -707,13 +728,14 @@ Congressional Workplace
 Rights (.gov), verbatim: "Average electric space heaters range
 from 400-1,500 watts."
 https://www.ocwr.gov/publications/fast-facts/portable-space-heaters/
-JP ceramic fan heaters run 600-1,200 W in three steps. Ships at
-**1.2 kWh/h** (JP high setting); the US nameplate standard is
+JP ceramic fan heaters run 600-1,200 W in three steps (no
+archived source states this). Ships at **1.2 kWh/h**, an app
+choice inside the OCWR range; the US nameplate standard is
 1,500 W because a 120 V / 15 A circuit caps it there. Basis:
 nameplate on high, with thermostatic cycling reducing the true
 average once the room is warm.
 
-**Kotatsu ships at 0.15 kWh/h, MEDIUM-HIGH confidence.** The
+**Kotatsu ships at 0.18 kWh/h, MEDIUM confidence.** The
 deadlock (nameplate 300-600 W against an unlabelled "2-3割 lower"
 aggregator claim -- [archive](./RESEARCH_ENERGY_ARCHIVE.md) 5.1)
 broke on a terminology discovery: kotatsu makers publish 標準（平均）消費電力量 in **Wh**,
@@ -738,10 +760,30 @@ Wh/h**. EDION verbatim: "●消費電力:510W ●消費電力量/電気代目安
 (1時間あたり):[強]約170Wh/約5.3円、[弱]約80Wh/約2.5円" -- note the
 510 W nameplate against a 170 Wh/h measured average, a 3x gap.
 
-0.15 kWh/h sits inside the 強 cluster and ships as **the
-strong-setting, thermostat-averaged figure**. Resulting ratio to
-the portable electric heater: **8.0x** -- unchanged, and now
-source-backed rather than resting on an unlabelled aggregator.
+**Source status:** none of the Nitori, EDION or
+Yamazen listings is archived, so the EDION quote above and the
+145-180 Wh/h cluster are unverified. The archived Metro page gives
+only the method, not a figure. Web searches found only aggregators
+quoting a Yamazen 510 W unit at 強 about 170 Wh and 弱 about 80 Wh,
+with no maker URL. None of them supports the shipped value.
+
+A later search archived one retailer listing with a figure: the
+Sundrug Online page for the Metro replacement heater unit
+MHU-601ET(DKB)L (600 W maximum), verbatim:
+"１時間あたりの標準消費電力量：（強）約180Wh／（弱）約70Wh".
+https://sundrug-online.com/en/products/4948309102581 (archived).
+This is 0.18 kWh/h on 強. Owner decision: the value
+moves from 0.15 to 0.18 and cites this listing. The evidence is one
+model on its high setting from a retailer listing, so confidence is
+Medium, as for electric_blanket and wash_hot, also one model
+each. Not every one-model entry is Medium: wash_cold and wash_warm
+are one Bosch machine at High. The
+Nitori pages (connection error), the EDION and Iris Ohyama pages
+(HTTP 403) and a K's Denki page (HTTP 404) could not be archived.
+
+0.18 kWh/h ships as **the strong-setting, thermostat-averaged
+figure of one model**. Resulting ratio to the portable electric
+heater: 1.2 / 0.18 = **6.7x** (was 8.0x at 0.15).
 
 **Disclosed judgement call:** a *mixed*-setting average would land
 at 0.10-0.12 kWh/h and push the ratio to 10-12x -- the range the
@@ -755,7 +797,10 @@ Per-setting measured figures (Yamazen single size, via enechange
 -- already duty-cycle-averaged, because blanket "settings" ARE
 duty cycling), verbatim: "強（約53度）約35Wh、適温（約33度）約22Wh、
 弱（約21度）約13Wh". https://enechange.jp/articles/cost-electric-blanket
-Ships at **0.025 kWh/h**, the 適温 22 Wh/h rounded up.
+Ships at **0.022 kWh/h**, the 適温 22 Wh/h exactly (was 0.025,
+rounded up, which broke the rule that small loads are never
+rounded up). The enechange page names the model, 電気掛敷毛布
+「YMS-F36P」, single size.
 
 **The JP heating hierarchy (methodology context, one source).**
 METI publishes gas and kerosene fan heaters on the identical
@@ -807,9 +852,9 @@ and the gas-boiler-vs-heat-pump grid argument, are in
 | Kettle, boil 1 L | 0.116278 | use | electricity | Medium-High |
 | IH hob, boil 1 L | 0.116598 | use | electricity | Medium-High |
 | Gas hob, boil 1 L | 0.282389 | use | gas | Medium |
-| Oven | 0.82 | use (bake cycle) | electricity | Medium |
-| Microwave | 0.019 | minute | electricity | Medium |
-| Rice cooker, cook cycle | 0.16 | use | electricity | High |
+| Oven | 0.823 | use (bake cycle) | electricity | Medium |
+| Microwave | 0.019444 | minute | electricity | Medium |
+| Rice cooker, cook cycle | 0.158 | use | electricity | High |
 | Rice cooker, keep warm (保温) | 0.0165 | hour | electricity | High |
 
 **Physics floor, boiling 1 L from 15 C:** 1.000 kg x 4.186
@@ -853,7 +898,7 @@ Breakfast page independently corroborates the whole group: kettle
 "approximately 86% efficient", microwave "approximately 65%
 efficient".
 
-**Oven: 0.82 kWh per bake cycle, unit `use` not `hour`.** No
+**Oven: 0.823 kWh per bake cycle, unit `use` not `hour`.** No
 per-hour oven figure exists anywhere, and that is structural, not
 a gap to fill: DOE never adopted an active-mode oven standard and
 ENERGY STAR does not certify ovens
@@ -868,11 +913,11 @@ the linked PDF was re-fetched and read: it is OJ L 29/42-44 of
 it covers hobs, which 65/2014 (labelling) does not. The URL was
 right all along; only the name was wrong:
 
-> "SEC_electric cavity = 0,0042 × V + 0,55 (in kWh)"
+> "SECelectric cavity = 0,0042 × V + 0,55 (in kWh)"
 
 https://webgate.ec.europa.eu/reqs2/public/v2/requirement/auxi/eu/32014R0066_energcook_annex_2.pdf
 -> 60 L: 0.802 kWh, 65 L: 0.823, 70 L: 0.844 per standardised
-EN 60350-1 bake cycle. **Ships 0.82**, the midpoint of the 60-70 L
+EN 60350-1 bake cycle. **Ships 0.823**, the midpoint of the 60-70 L
 range that covers most built-in and freestanding ovens.
 
 Cross-validated against DOE's own abandoned rulemaking: the 2009
@@ -883,12 +928,18 @@ consistent with the EU figure, especially given larger US
 cavities. Confidence Medium, not High: it is a cross-jurisdiction
 EU-to-US proxy, and `calculation_notes` must say so.
 
-**Microwave, 0.019 kWh/minute.** The advertised wattage is
+**Microwave, 0.019444 kWh/minute.** The advertised wattage is
 OUTPUT. Wikipedia "Microwave oven": "microwave ovens can be as
 low as 50% efficient at converting electricity into microwaves,
 but energy-efficient models can exceed 64% efficiency". A 700 W
--output unit at 60% draws 1,167 W -> 0.1944 kWh per 10 minutes ->
-**0.019 kWh/min**. Shipped per MINUTE rather than the plan's
+-output unit at 60% draws 1,167 W -> 0.194444 kWh per 10 minutes ->
+**0.019444 kWh/min**. The 50-64% range is from Wikipedia, not an
+archived primary, and the 700 W output is an app choice, so the
+entry ships with no citation. Confidence stays Medium because PDR
+copy rule 21 reserves the low sublabel for standby. Whether it
+should be Low is an open owner question. It ships the exact
+derivation, 0.7 / 0.6 / 60 = 0.019444 (owner decision: store exact
+unrounded values, the UI rounds). Shipped per MINUTE rather than the plan's
 "10 min" unit so it fits the `EnergyUnit` enum.
 
 **Rice cooker -- best-sourced entry in the dataset.**
@@ -903,9 +954,11 @@ verbatim:
 > エネルギーの方が少なくなります。約7～8時間以上保温するなら、2回に
 > 分けて炊いた方がお得になります。"
 
-Corroborated by Tiger: "炊飯時は163Wh、保温時は16.52Whです。"
-Two independent JP sources within 3%. Ships **0.16** and
-**0.0165**.
+Tiger states "炊飯時は163Wh、保温時は16.52Whです。" (no archived
+copy, so not cited). Ships the sourced **0.158** exactly (was
+0.16) and **0.0165**; cook plus 4 hours keeping warm ships as
+`rice_cook_keepwarm` = 0.158 + 4 x 0.0165 = **0.224** (was
+0.226).
 
 ### 3.5 Small loads (verified 2026-08-02)
 
@@ -940,30 +993,42 @@ Same page also gives, on the same basis: desktop PC 31.57
 kWh/year (0.0865 kWh/h) and laptop **5.48 kWh/year (0.015
 kWh/h)** for one hour a day -- useful context that a laptop
 *running* draws about 15 W, distinct from the 0.063 kWh to
-*charge* one.
+*charge* one. `laptop_charge` cites this page for the 5.48 kWh.
 
 **Phone.** iFixit iPhone 15 battery page, verbatim: "12.98 Wh" /
 "3349 mAh". https://www.ifixit.com/products/iphone-15-battery
-At 85% charge efficiency (Battery University BU-808c): 12.98 /
+The iFixit listing is for its aftermarket replacement battery
+("Manufacturer Aftermarket"), not an Apple figure. The 85% charge
+efficiency (attributed to Battery University BU-808c, which is not
+archived) is an app assumption in the shipped note: 12.98 /
 0.85 = **0.015271 kWh**. At 458 g/kWh that is **7.0 g CO2 per
 charge**. Charger no-load draw, independently metered: How-To
 Geek measured "between 0.05W to 0.1W or less of power in standby
 mode", with five chargers left plugged in year-round costing
 "approximately $0.37".
 
-**Laptop.** Apple MacBook Air specs, verbatim: "Built-in
-53.8-watt-hour lithium-polymer battery". 53.8 / 0.85 =
-**0.063294 kWh**.
+**Laptop.** Apple MacBook Air (13-inch) specs, verbatim: "Built-in
+53.8-watt-hour lithium-polymer battery" (the page uses U+2010
+hyphens). https://www.apple.com/macbook-air/specs/ (archived
+2026-12-10, now cited). 53.8 / 0.85 = **0.063294 kWh**; the 85% is
+an app assumption.
 
-**Lighting.** Philips 8.5 W A19 spec, verbatim: "Wattage: '8.5
-Watts'" / "Lumen Output: '800 Lumens'". The 60 W incandescent at
+**Lighting.** The earlier Philips spec quote had no captured URL
+and is replaced by the archived 1000Bulbs.com listing of the
+Philips 455576 A19, verbatim: "LED - 8.5 Watt - A19 - 60 Watt
+Equal 800 Lumens" / "Designed to replace 60-watt standard
+incandescent bulbs".
+https://www.1000bulbs.com/product/137759/PLT-10001.html (archived
+2026-11-23, now cited on both lighting entries; a retailer
+listing, which the owner accepts as the source for bulb watts). The 60 W incandescent at
 ~800 lm is the definitional comparator. Ratio **7.06x**. US DOE
 phase-out context: "LED lamps represent a significant majority of
 the current light bulb market and will represent the vast
 majority (98%) by the compliance year", under the "Energy
 Independence and Security Act of 2007 (EISA)". **Japan never
 legally banned incandescents** -- a blanket "phased out" claim is
-false for a JP reader (archive 1).
+false for a JP reader (archive 1). No archived primary states this,
+so the shipped note does not carry it.
 
 **Household standby -- now tier-1 for the claim, still Low for
 the number.** Lawrence Berkeley National Laboratory, read live
@@ -986,11 +1051,15 @@ https://standby.lbl.gov/
 Per-device draw collapsed, device counts exploded, household total
 held roughly steady.
 
-**Ships at 0.8 kWh/day** (25-40 always-on devices at ~1 W).
+**Ships at 0.8 kWh/day** (25-40 always-on devices at ~1 W, an
+app estimate: LBNL's "less than 0.5 watts" per product would need
+about 67 devices for 0.8 kWh/day; the ~29 kWh/day US home is also
+an assumption).
 Against a US home's ~29 kWh/day that is ~2.8%, i.e. **below**
 LBNL's 5-10% band, so the shipped value is conservative and the
-science sheet says so. Deliberately excludes the 650 kWh/year of
-builder-installed always-on load LBNL reports separately (smoke
+science sheet says so. Deliberately excludes the 650 kWh/year (not checked against the
+archived copy) of builder-installed always-on load LBNL reports
+separately (smoke
 alarms, thermostats, security) because a user cannot unplug it.
 
 **Not shipped:** Wi-Fi router (0.24 kWh/day at 10 W) and game
@@ -1019,21 +1088,21 @@ row below already sits on the 458 g CO2e/kWh basis.
 | wash_cold | Washing machine, cold (20 C) | 0.350 | use | electricity | laundry_wash | High |
 | wash_warm | Washing machine, warm (40 C) | 1.300 | use | electricity | laundry_wash | High |
 | wash_hot | Washing machine, hot (60 C) | 1.700 | use | electricity | laundry_wash | High |
-| dryer_vented | Tumble dryer (vented/condenser) | 4.5 | use | electricity | laundry_dry | High |
+| dryer_vented | Tumble dryer (vented/condenser) | 4.63 | use | electricity | laundry_dry | Medium |
 | dryer_heatpump | Tumble dryer (heat pump) | 2.05 | use | electricity | laundry_dry | High |
 | line_dry | Line drying | 0 | use | none | laundry_dry | High |
 | aircon_heating | Air conditioner, heating | 0.211124 | hour | electricity | space_heat | High |
 | portable_electric_heater | Portable electric heater | 1.2 | hour | electricity | space_heat | Med |
-| kotatsu | Kotatsu | 0.15 | hour | electricity | space_heat | Med-High |
-| electric_blanket | Electric blanket | 0.025 | hour | electricity | space_heat | Med |
+| kotatsu | Kotatsu | 0.18 | hour | electricity | space_heat | Medium |
+| electric_blanket | Electric blanket | 0.022 | hour | electricity | space_heat | Med |
 | aircon_cooling | Air conditioner, cooling | 0.226607 | hour | electricity | space_cool | High |
 | fan | Electric fan | 0.022 | hour | electricity | space_cool | Med |
 | kettle | Electric kettle, 1 L | 0.116278 | use | electricity | boil | Med-High |
 | ih_hob | IH hob, boil 1 L | 0.116598 | use | electricity | boil | Med-High |
 | gas_hob | Gas hob, boil 1 L | 0.282389 | use | gas | boil | Med |
-| oven | Electric oven | 0.82 | use (bake cycle) | electricity | cook | Med |
-| microwave | Microwave | 0.019 | minute | electricity | cook | Med |
-| rice_cooker | Rice cooker, one cycle | 0.16 | use | electricity | cook | High |
+| oven | Electric oven | 0.823 | use (bake cycle) | electricity | cook | Med |
+| microwave | Microwave | 0.019444 | minute | electricity | cook | Medium |
+| rice_cooker | Rice cooker, one cycle | 0.158 | use | electricity | cook | High |
 | rice_keepwarm | Rice cooker, keep warm | 0.0165 | hour | electricity | cook | High |
 | led_bulb | LED bulb (800 lm) | 0.0085 | hour | electricity | lighting | High |
 | incandescent_bulb | Incandescent bulb (60 W) | 0.06 | hour | electricity | lighting | High |
@@ -1095,7 +1164,7 @@ Presets fill the `units` field, exactly like Part 2 servings.
 | portable_electric_heater, kotatsu, electric_blanket | An evening (4 h) | 4 | -- |
 | kettle, ih_hob, gas_hob | 1 litre | 1 | -- |
 | kettle, ih_hob, gas_hob | A mug (0.3 L) | 0.3 | -- |
-| oven | 1 bake | 1 | EU EN 60350-1 standard cycle, 0.82 kWh |
+| oven | 1 bake | 1 | EU EN 60350-1 standard cycle, 0.823 kWh |
 | oven | 2 bakes | 2 | -- |
 | microwave | 2 minutes | 2 | -- |
 | microwave | 10 minutes | 10 | -- |
@@ -1125,9 +1194,9 @@ re-derive at every data pass.
 ### Safe pins
 
 1. `bath_electric` is the maximum per single use **among the
-   electricity entries** (5.693; margin vs #2 `dryer_vented` 4.5 =
-   +26%). Margin narrowed by the 9.3 delta-T correction --
-   re-derive before adding any entry above 4.5. Scope clarified
+   electricity entries** (5.693; margin vs #2 `dryer_vented` 4.63 =
+   +23%). Margin narrowed by the 9.3 delta-T correction --
+   re-derive before adding any entry above 4.63. Scope clarified
    2026-08-29: `bath_gas` carries a larger *kWh* (7.527) for the
    same delivered hot water, because a gas figure is fuel input
    divided by the 0.756353 efficiency. Never rank a gas kWh
@@ -1140,13 +1209,13 @@ re-derive at every data pass.
 3. `shower_electric > 4 x shower_heatpump` (0.248111 > 0.230801,
    +7.5%) -- thin; the COP-4.3 mean is the fragile input.
    Annotate.
-4. `dryer_vented > 2 x dryer_heatpump` (4.5 > 4.10, +10%) --
+4. `dryer_vented > 2 x dryer_heatpump` (4.63 > 4.10, +13%) --
    thin but source-backed. Most likely pin to move.
 5. Wash chain: `wash_hot > wash_warm > 2 x wash_cold`
    (1.700 > 1.300 > 0.700). Thinnest link hot vs warm at +31%.
-6. `portable_electric_heater > 5 x kotatsu` (1.2 > 0.75, +60%).
+6. `portable_electric_heater > 5 x kotatsu` (1.2 > 0.9, +33%).
    Actual ratio
-   8.0x. **The plan's "~10x" does not survive the research.**
+   6.7x. **The plan's "~10x" does not survive the research.**
 7. `portable_electric_heater > 4 x aircon_heating`
    (1.2 > 0.845, +42%).
    Actual ratio 5.68x -- the flagship heating lesson.
@@ -1154,9 +1223,9 @@ re-derive at every data pass.
    Actual ratio 7.06x.
 9. `dishwasher_normal < washup_electric` (1.12 < 1.993, -44%) --
    true for electric water only; see never-pin.
-10. Heat-vs-light: `dryer_vented > 50 x tv` (4.5 > 3.955, +14%)
-    -- thin, prefer `dryer_vented > 10 x tv` (+469%).
-11. `rice_keepwarm x 10 > rice_cooker` (0.165 > 0.16) -- the
+10. Heat-vs-light: `dryer_vented > 50 x tv` (4.63 > 3.955, +17%)
+    -- thin, prefer `dryer_vented > 10 x tv` (+485%).
+11. `rice_keepwarm x 10 > rice_cooker` (0.165 > 0.158) -- the
     4-hour lesson's foundation.
 12. **Cross-dataset:** `grid_factor_g_per_kwh` identical in
     `transport_modes.json` and `energy_behaviors.json`.
@@ -1179,12 +1248,13 @@ re-derive at every data pass.
     unit.
 15. **Assembled-value pins** (RV-1 pattern -- judgement-call
     values unreachable by any ordering pin, so a silent revert
-    would otherwise pass the suite): `kotatsu` 0.15 (not the
+    would otherwise pass the suite): `kotatsu` 0.18 (not the
     0.3-0.6 nameplate), `portable_electric_heater` 1.2 (not 1.5),
     `standby` 0.8 (not
     1.78), `gas_hob` 0.282389 (efficiency 0.35, not 0.32 or
-    0.42), `dryer_vented` 4.5 (not the model-specific 4.63),
-    `oven` 0.82 (the EU 60-70 L midpoint, not 1.0/hour and not the
+    0.42), `dryer_vented` 4.63 (the source figure, not the
+    retired 4.5),
+    `oven` 0.823 (the EU 60-70 L midpoint, not 1.0/hour and not the
     2.0 nameplate),
     **`aircon_cooling` 0.226607 and `aircon_heating` 0.211124
     (METI model-house average -- NOT the Panasonic JIS rated 0.435 / 0.455,
@@ -1220,7 +1290,7 @@ the list records why.
   Fails rules #1 and #3.
 - **laptop_charge vs incandescent_bulb per hour** (0.063294 vs
   0.06, +5.5%) -- fails #1 and #3.
-- **oven vs portable_electric_heater** (0.82/use vs 1.2/hour) --
+- **oven vs portable_electric_heater** (0.823/use vs 1.2/hour) --
   different units as well as different groups; no longer
   comparable at all. Fails #1.
 - **wash_hot vs dishwasher_normal** (1.700 vs 1.12) -- different
@@ -1244,20 +1314,20 @@ CO2 and its confidence, is in
 | Behavior | kWh | g CO2 | vs one LED-hour |
 |----------|----:|------:|----------------:|
 | Bath | 5.693 | 2607 | 670x |
-| Tumble dryer (vented) | 4.5 | 2061 | 529x |
+| Tumble dryer (vented) | 4.63 | 2121 | 545x |
 | Shower, 10 min (resistance) | 2.481 | 1136 | 292x |
 | Wash 60 C | 1.700 | 779 | 200x |
 | Portable electric heater, 1 h | 1.2 | 550 | 141x |
-| Oven, 1 bake cycle | 0.82 | 376 | 96x |
+| Oven, 1 bake cycle | 0.823 | 377 | 97x |
 | Shower, 10 min (heat pump) | 0.577 | 264 | 68x |
 | Aircon cooling, 1 h | 0.227 | 104 | 27x |
 | Aircon heating, 1 h | 0.211 | 97 | 25x |
-| Rice cooker, 1 cycle | 0.16 | 73 | 19x |
+| Rice cooker, 1 cycle | 0.158 | 72 | 19x |
 | Kettle, 1 L | 0.116 | 53 | 14x |
 | TV, 1 h | 0.079 | 36 | 9x |
 | Laptop charge | 0.063 | 29 | 7x |
 | Incandescent bulb, 1 h | 0.06 | 28 | 7x |
-| Electric blanket, 1 h | 0.025 | 11 | 3x |
+| Electric blanket, 1 h | 0.022 | 10 | 2.6x |
 | Electric fan, 1 h | 0.022 | 10 | 2.6x |
 | Phone charge | 0.0153 | 7.0 | 1.8x |
 | LED bulb, 1 h | 0.0085 | 3.9 | 1x |

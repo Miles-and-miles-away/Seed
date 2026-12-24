@@ -169,6 +169,11 @@ fact, so it must confirm the fact, not only relate to it.
   archive and set `sourceAccessed` to the day you retrieved it.
 - Run `python scripts/check_fact_quotes.py` (seed conda env). It
   fails when an excerpt is not in the archived copy.
+- Run `python scripts/check_fact_quotes.py --calc` for the source
+  quotes of the transport, energy and food calculator files. A
+  table-row excerpt passes when each cell equals a cell of one
+  row of the archived copy. `scripts/test_check_fact_quotes.py`
+  is the self-check of this row matcher.
 - Run `python scripts/check_fact_quotes.py --memo` after a quote
   changes. It writes `quote_memo.csv` in the archive: the saved
   file path and PDF page of each excerpt. The memo is internal.

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:markdown_widget/markdown_widget.dart';
+import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -49,6 +50,11 @@ LinkConfig externalLinkConfig(
     onTap: onTap ?? (url) => openExternalUrl(context, url),
   );
 }
+
+/// The entry [anchor] of the public sources page, in the app language.
+String sourcesEntryUrl(BuildContext context, String anchor) =>
+    '${AppConstants.sourcesPageUrl}'
+    '?lang=${Localizations.localeOf(context).languageCode}#$anchor';
 
 /// Opens [url] outside the app (browser, mail client, ...).
 ///

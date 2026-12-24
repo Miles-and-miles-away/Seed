@@ -3,8 +3,9 @@
 Reads lib/features/settings/data/legal_content.dart (the single source
 of truth shown inside the app) and writes public/privacy.html,
 public/terms.html and public/delete-account.html, plus the tester page
-public/beta.html. Renders the eco fact sources page public/sources.html
-from data/app/eco_facts.json.
+public/beta.html. Renders the sources page public/sources.html from
+data/app/eco_facts.json, data/app/eco_dex_entries.json and
+data/app/impact_equivalencies.json.
 
 Also renders the home page public/index.html from home.html and
 home_text.json beside this script and cuts the app font down to the
@@ -23,6 +24,7 @@ import html
 import json
 import re
 from pathlib import Path
+from urllib.parse import urlparse
 
 BETA_GROUP_URL = 'https://groups.google.com/g/seed-android-testers'
 BETA_OPT_IN_URL = 'https://play.google.com/apps/testing/com.seedahabit.app'
@@ -40,6 +42,8 @@ HERE = Path(__file__).resolve().parent
 SPECIES = ROOT / 'data' / 'app' / 'mascot_species.json'
 FACTS = ROOT / 'data' / 'app' / 'eco_facts.json'
 ACTIONS = ROOT / 'data' / 'seed' / 'co2_actions_database.json'
+DEX = ROOT / 'data' / 'app' / 'eco_dex_entries.json'
+EQUIVALENCIES = ROOT / 'data' / 'app' / 'impact_equivalencies.json'
 FONT_DIR = ROOT / 'assets' / 'fonts'
 FONT_WEIGHTS = {'Medium': 500, 'Bold': 700}
 FONT_BASE_RANGE = 'U+0020-007E,U+00A0-00FF'
@@ -121,16 +125,26 @@ def body_html(body: str) -> str:
 
 
 LANG_JS = """(()=>{const s=document.querySelector('select.lang'),
-secs=document.querySelectorAll('body [lang]:not(option)'),
+secs=document.querySelectorAll('body [lang]:not(option,blockquote)'),
 has=l=>[...s.options].some(o=>o.value===l),
+save=l=>{try{localStorage.setItem('lang',l)}catch(e){}},
 pick=l=>{for(const x of secs)x.hidden=x.lang!==l;s.value=l;
 document.documentElement.lang=l;
 document.title=document.querySelector('h1').innerText+' - Seed'},
-h=location.hash.slice(1),n=navigator.language.slice(0,2);
+q=new URLSearchParams(location.search).get('lang'),
+h=location.hash.slice(1),n=navigator.language.slice(0,2),
+asked=has(q)?q:has(h)?h:'';
 let saved;try{saved=localStorage.getItem('lang')}catch(e){}
-pick(has(h)?h:has(saved)?saved:has(n)?n:s.options[0].value);s.hidden=false;
-s.onchange=()=>{pick(s.value);history.replaceState(null,'','#'+s.value);
-try{localStorage.setItem('lang',s.value)}catch(e){}}})();
+if(asked)save(asked);
+pick(asked||(has(saved)?saved:has(n)?n:s.options[0].value));
+s.hidden=false;has(h)||document.getElementById(h)?.scrollIntoView({behavior:'instant'});
+s.onchange=()=>{pick(s.value);save(s.value);const u=new URL(location);
+u.searchParams.set('lang',s.value);if(has(u.hash.slice(1)))u.hash='';
+history.replaceState(null,'',u)};
+const f=document.querySelector('.filter input');
+if(f)f.oninput=()=>{const t=f.value.toLowerCase();
+for(const e of document.querySelectorAll('.fact'))
+e.hidden=!e.innerText.toLowerCase().includes(t)}})();
 """
 
 
@@ -211,7 +225,7 @@ def page(
     )
     script = '<script src="/lang.js"></script>\n' if multi else ''
     blocks = ''.join(
-        f'<section lang="{lang}" id="{lang}">{sections_by_lang[lang]}</section>'
+        f'<section lang="{lang}">{sections_by_lang[lang]}</section>'
         for lang in langs
     )
     desc = (
@@ -397,6 +411,11 @@ SOURCES_DAY = {'en': 'Day {n}', 'ja': '{n}日目', 'es': 'Día {n}'}
 SOURCES_RETRIEVED = {
     'en': 'Retrieved {date}', 'ja': '取得日：{date}', 'es': 'Consultado el {date}',
 }
+SOURCES_FILTER = {
+    'en': 'Search the entries',
+    'ja': '項目を検索',
+    'es': 'Buscar en las entradas',
+}
 SOURCES_ARCHIVED = {
     'en': 'Archived copy', 'ja': 'アーカイブ版', 'es': 'Copia archivada',
 }
@@ -410,6 +429,10 @@ SOURCES_NO_QUOTE = {
     'ja': '引用はまだ記録されていません。',
     'es': 'Cita aún no registrada.',
 }
+
+
+JAPANESE = re.compile('[\u3040-\u30ff\u4e00-\u9fff]')
+SPANISH = re.compile(r'\b(el|los|las|del)\b')
 
 
 def citation(
@@ -427,9 +450,11 @@ def citation(
     retrieved = {
         lang: SOURCES_RETRIEVED[lang].format(date=accessed) for lang in LANGS
     }
-    # No lang attribute: lang.js hides every [lang] that is not the reader's.
+    quote_lang = (
+        'ja' if JAPANESE.search(quote) else 'es' if SPANISH.search(quote) else 'en'
+    )
     return (
-        f'<blockquote>{html.escape(quote)}</blockquote>'
+        f'<blockquote lang="{quote_lang}">{html.escape(quote)}</blockquote>'
         f'<p class="cite">{link} · {tr(retrieved)}</p>'
     )
 
@@ -442,8 +467,11 @@ def fact_entry(fact: dict) -> str:
     evidence = citation(
         fact['sourceEn'], fact['sourceUrl'],
         fact.get('sourceQuote'), fact.get('sourceAccessed'),
+        fact.get('sourceArchiveUrl'),
     ) + ''.join(
-        citation(s['name'], s['url'], s['quote'], s['accessed'])
+        citation(
+            s['name'], s['url'], s['quote'], s['accessed'], s.get('archiveUrl')
+        )
         for s in fact.get('additionalSources', [])
     )
     headline = {
@@ -506,6 +534,112 @@ def actions_section() -> str:
     )
 
 
+SOURCES_DEX_INTRO = {
+    'en': 'The Eco-Dex entries follow. Where a quote comes from another '
+    'page, such as an open copy or a summary of the source, the link goes '
+    'to that page.',
+    'ja': '続いて、エコ図鑑の各項目を掲載します。引用が出典の公開コピーや'
+    '要約など別のページからのものである場合、リンクはそのページを指します。',
+    'es': 'A continuación figuran las entradas del Eco-Dex. Cuando una cita '
+    'procede de otra página, como una copia abierta o un resumen de la '
+    'fuente, el enlace lleva a esa página.',
+}
+SOURCES_DEX_CITED = {
+    'en': 'Source cited in the app:',
+    'ja': 'アプリで示す出典：',
+    'es': 'Fuente citada en la aplicación:',
+}
+
+
+def host_link(url: str) -> str:
+    host = html.escape(urlparse(url).hostname.removeprefix('www.'))
+    return f'<a href="{html.escape(url)}" rel="noopener">{host}</a>'
+
+
+def dex_entry(entry: dict) -> str:
+    name = {lang: entry['name' + lang.capitalize()] for lang in LANGS}
+    text = {lang: entry['fact' + lang.capitalize()] for lang in LANGS}
+    url = entry.get('sourceQuoteUrl', entry['sourceUrl'])
+    evidence = citation(
+        urlparse(url).hostname.removeprefix('www.'), url,
+        entry.get('sourceQuote'), entry.get('sourceAccessed'),
+    )
+    if url != entry['sourceUrl']:
+        evidence += (
+            f'<p class="cite">{tr(SOURCES_DEX_CITED)} '
+            f'{host_link(entry["sourceUrl"])}</p>'
+        )
+    return (
+        f'<div class="fact" id="{entry["id"]}"><h3>{tr(name)}</h3>'
+        f'<p>{tr(text)}</p>{evidence}</div>'
+    )
+
+
+def dex_section() -> str:
+    entries = json.loads(DEX.read_text(encoding='utf-8'))['entries']
+    return (
+        f'<div class="facts"><h2>{tr(arb_text("ecoDexTitle"))}</h2>'
+        f'<p>{tr(SOURCES_DEX_INTRO)}</p>'
+        + ''.join(dex_entry(e) for e in entries) + '</div>'
+    )
+
+
+SOURCES_EQUIV_TITLE = {
+    'en': 'Impact equivalencies',
+    'ja': 'インパクトの換算',
+    'es': 'Equivalencias de impacto',
+}
+SOURCES_EQUIV_UNIT = {
+    'en': 'One unit is {grams} g.',
+    'ja': '1単位は {grams} g です。',
+    'es': 'Una unidad equivale a {grams} g.',
+}
+SOURCES_EQUIV_NOTES = {
+    'trees': {
+        'en': 'Note: the US EPA text says "per year". Its two input '
+              'figures equal the 10-year sums of the US DOE 1998 table, '
+              'so Seed reads 60 kg as the total for 10 years, about 6 kg '
+              'per year.',
+        'ja': '注: US EPA の本文には「1年あたり」とあります。ただし、'
+              '元になる2つの数値は US DOE 1998 の表の10年間の合計と'
+              '一致するため、Seed では 60 kg を10年間の合計'
+              '（1年あたり約 6 kg）として扱っています。',
+        'es': 'Nota: el texto de la US EPA dice «por año». Sus dos cifras '
+              'de partida coinciden con las sumas de 10 años de la tabla '
+              'de US DOE 1998, por lo que Seed interpreta los 60 kg como '
+              'el total de 10 años, unos 6 kg al año.',
+    },
+}
+
+
+def equivalency_entry(item: dict) -> str:
+    key = 'equiv' + item['type'][0].upper() + item['type'][1:]
+    grams = f'{item["gramsPerUnit"]:,}'
+    unit = {lang: SOURCES_EQUIV_UNIT[lang].format(grams=grams) for lang in LANGS}
+    unit['es'] = SOURCES_EQUIV_UNIT['es'].format(
+        grams=grams.translate(str.maketrans(',.', '.,'))
+    )
+    evidence = ''.join(
+        citation(s['name'], s['url'], s['quote'], s['accessed'])
+        for s in item['sources']
+    )
+    note = SOURCES_EQUIV_NOTES.get(item['type'])
+    return (
+        f'<div class="fact" id="equiv-{item["type"]}">'
+        f'<h3>{tr(arb_text(key + "Label"))}</h3>'
+        f'<p>{tr(arb_text(key + "Explainer"))} {tr(unit)}</p>{evidence}'
+        + (f'<p>{tr(note)}</p>' if note else '') + '</div>'
+    )
+
+
+def equivalency_section() -> str:
+    items = json.loads(EQUIVALENCIES.read_text(encoding='utf-8'))
+    return (
+        f'<div class="facts"><h2>{tr(SOURCES_EQUIV_TITLE)}</h2>'
+        + ''.join(equivalency_entry(i) for i in items) + '</div>'
+    )
+
+
 def sources_page(email: str) -> str:
     facts = json.loads(FACTS.read_text(encoding='utf-8'))
     by_lang = {
@@ -523,9 +657,11 @@ def sources_page(email: str) -> str:
     )
     return page(
         SOURCES_TITLE, by_lang, email,
-        after=f'<div class="facts">{jump}<h2 id="actions">'
-        f'{tr(SOURCES_ACTIONS)}</h2>{actions_section()}'
-        f'<h2 id="eco-facts">{tr(SOURCES_FACTS)}</h2>{entries}</div>',
+        after=f'<label class="filter">{tr(SOURCES_FILTER)}'
+        f'<input type="search"></label><div class="facts">{jump}'
+        f'<h2 id="actions">{tr(SOURCES_ACTIONS)}</h2>{actions_section()}'
+        f'<h2 id="eco-facts">{tr(SOURCES_FACTS)}</h2>{entries}</div>'
+        + dex_section() + equivalency_section(),
     )
 
 
@@ -1063,7 +1199,9 @@ def main() -> None:
         '404': not_found_page(email),
     }
     # Fact text would pull thousands of kanji into every page's font.
-    subset_source = ''.join(pages.values())
+    subset_source = ''.join(pages.values()) + '‘’“”–—…' + ''.join(
+        str(v) for k, v in globals().items() if k.startswith('SOURCES_')
+    )
     pages['sources'] = sources_page(email)
     for name, text in pages.items():
         (OUT / f'{name}.html').write_text(text, encoding='utf-8')

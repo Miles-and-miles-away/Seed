@@ -2,25 +2,91 @@
   {
     "type": "trees",
     "gramsPerUnit": 60000,
-    "sourceName": "US EPA — Greenhouse Gas Equivalencies Calculator",
-    "sourceUrl": "https://www.epa.gov/energy/greenhouse-gases-equivalencies-calculator-calculations-and-references"
+    "sourceName": "US EPA - Greenhouse Gas Equivalencies Calculator (urban tree seedlings grown for 10 years)",
+    "sourceUrl": "https://www.epa.gov/energy/greenhouse-gases-equivalencies-calculator-calculations-and-references",
+    "calculationNote": "One unit is one urban tree seedling over its first 10 years after planting, in US cities, with losses of trees included. EPA: (0.11 x 23.2 + 0.89 x 38.0) lb C x 44/12 / 2,204.6 = 0.060 metric ton CO2, stored as 60,000 g (unrounded 60,494 g). The EPA text calls the inputs 23.2 and 38.0 lb C 'per year', says that the 10-year sums were divided by the 10-year period, and prints the result as 'per urban tree planted per year'. But the inputs equal the undivided 10-year sums of US DOE 1998 Table 2 (moderate growth, ages 0 to 9, annual rate x survival factor: conifer 23.21, hardwood 38.03). This file therefore reads the figure as the 10-year total, which the EPA name of the equivalency also states. The average per year is about 6 kg. EPA says the method is not appropriate for reforestation projects.",
+    "sources": [
+      {
+        "name": "US EPA, Greenhouse Gas Equivalencies Calculator - Calculations and References",
+        "url": "https://www.epa.gov/energy/greenhouse-gases-equivalencies-calculator-calculations-and-references",
+        "quote": "A medium growth coniferous or deciduous tree, planted in an urban setting and allowed to grow for 10 years, sequesters 23.2 and 38.0 lbs of carbon, per year respectively.",
+        "accessed": "2026-11-23"
+      },
+      {
+        "name": "US DOE 1998, Method for Calculating Carbon Sequestration by Trees in Urban and Suburban Settings",
+        "url": "https://www3.epa.gov/climatechange/Downloads/method-calculating-carbon-sequestration-trees-urban-and-suburban-settings.pdf",
+        "quote": "It is necessary to account for mortality, since a fraction of the trees planted inevitably die in each succeeding year.",
+        "accessed": "2026-12-20"
+      }
+    ]
   },
   {
     "type": "carKm",
     "gramsPerUnit": 207.51,
-    "sourceName": "UK DESNZ - 2026 GHG Conversion Factors (average petrol car including well-to-tank, matches transport_modes.json)",
-    "sourceUrl": "https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2026"
+    "sourceName": "UK DESNZ - 2026 GHG Conversion Factors (average petrol car, including well-to-tank)",
+    "sourceUrl": "https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2026",
+    "calculationNote": "One unit is one vehicle-km of the average UK petrol car: direct factor 161.52 + well-to-tank (fuel supply) factor 45.99 = 207.51 g CO2e. Must equal car_petrol_avg in transport_modes.json. sourceUrl is the publication page. The two factors are rows of the flat file that the page links to.",
+    "sources": [
+      {
+        "name": "DESNZ 2026 GHG Conversion Factors (flat file)",
+        "url": "https://assets.publishing.service.gov.uk/media/6a6c9748862aaf18d9c62ac9/ghg-conversion-factors-2026-flat-format-revised.xlsx",
+        "quote": "Passenger vehicles | Cars (by size) | Average car | Petrol | km | kg CO2e | 0.16152",
+        "accessed": "2026-11-23"
+      },
+      {
+        "name": "DESNZ 2026 GHG Conversion Factors (flat file)",
+        "url": "https://assets.publishing.service.gov.uk/media/6a6c9748862aaf18d9c62ac9/ghg-conversion-factors-2026-flat-format-revised.xlsx",
+        "quote": "WTT- pass vehs & travel- land | WTT- cars (by size) | Average car | Petrol | km | kg CO2e | 0.04599",
+        "accessed": "2026-11-23"
+      }
+    ]
   },
   {
     "type": "phoneCharges",
     "gramsPerUnit": 9,
-    "sourceName": "US EPA Greenhouse Gas Equivalencies Calculator; Ember Global Electricity Review 2026",
-    "sourceUrl": "https://www.epa.gov/energy/greenhouse-gases-equivalencies-calculator-calculations-and-references"
+    "sourceName": "US EPA - Greenhouse Gas Equivalencies Calculator (energy per charge); Ember - Global Electricity Review 2026 (world grid)",
+    "sourceUrl": "https://www.epa.gov/energy/greenhouse-gases-equivalencies-calculator-calculations-and-references",
+    "calculationNote": "Derived value. Energy of one full charge of a common smartphone (EPA, from US DOE): 28.446 Wh - 22 h x 0.411 W = 19.4 Wh, printed by EPA as 0.019 kWh. Multiplied by the 2025 world average grid intensity (Ember, 458 g CO2e/kWh): 0.019 x 458 = 8.7 g, or 8.9 g with the unrounded 0.019404 kWh. Stored as 9 g. EPA's own result is 12.4 g because EPA uses the US rate for delivered electricity, which includes grid losses. This file adds no grid losses, the same as energy_behaviors.json. The energy calculator uses a different phone on purpose (phone_charge, 0.015271 kWh, about 7 g). The two values need not agree.",
+    "sources": [
+      {
+        "name": "US EPA, Greenhouse Gas Equivalencies Calculator - Calculations and References",
+        "url": "https://www.epa.gov/energy/greenhouse-gases-equivalencies-calculator-calculations-and-references",
+        "quote": "To obtain the amount of energy consumed to charge the smartphone, subtract the amount of energy consumed in “maintenance mode” (0.411 Watts times 22 hours) from the 24-hour energy consumed (28.446 Watt-hours).",
+        "accessed": "2026-11-23"
+      },
+      {
+        "name": "Ember, Global Electricity Review 2026",
+        "url": "https://ember-energy.org/latest-insights/global-electricity-review-2026/electricity-demand-and-supply-trends/",
+        "quote": "The emissions intensity of electricity has dropped 14% over the last decade, from 533 grams of CO2 equivalent per kWh (gCO2e/kWh) in 2015 to 458 gCO2e/kWh in 2025.",
+        "accessed": "2026-11-23"
+      }
+    ]
   },
   {
     "type": "burgers",
     "gramsPerUnit": 7951,
-    "sourceName": "Our World in Data - Environmental Impacts of Food (after Poore & Nemecek 2018, Science; 113 g beef patty at the 70.3608 kg CO2e/kg production-weighted global mean, food decision D6; matches food_items.json beef)",
-    "sourceUrl": "https://ourworldindata.org/environmental-impacts-of-food"
+    "sourceName": "Our World in Data - Greenhouse gas emissions per kilogram of food product (Poore & Nemecek 2018)",
+    "sourceUrl": "https://ourworldindata.org/grapher/ghg-per-kg-poore",
+    "calculationNote": "One unit is one quarter-pound beef patty (4 oz, taken as 113 g; the patty weight is an app assumption). Beef factor: 0.56 x 99.48 (beef herd) + 0.44 x 33.30 (dairy herd) = 70.3608 kg CO2e per kg, from farm to retail, with land-use change and supply-chain losses. 70.3608 x 113 g = 7,951 g. Must equal beef in food_items.json x 113 g. Cooking, home waste and the bun are not included.",
+    "sources": [
+      {
+        "name": "Our World in Data, ghg-per-kg-poore grapher (Poore & Nemecek 2018)",
+        "url": "https://ourworldindata.org/grapher/ghg-per-kg-poore.csv",
+        "quote": "Beef (beef herd),2010,99.48",
+        "accessed": "2026-11-23"
+      },
+      {
+        "name": "Our World in Data, ghg-per-kg-poore grapher (Poore & Nemecek 2018)",
+        "url": "https://ourworldindata.org/grapher/ghg-per-kg-poore.csv",
+        "quote": "Beef (dairy herd),2010,33.3",
+        "accessed": "2026-11-23"
+      },
+      {
+        "name": "Our World in Data, Less meat is nearly always better than sustainable meat (production split)",
+        "url": "https://ourworldindata.org/less-meat-or-sustainable-meat",
+        "quote": "Around 56% of global beef production comes from dedicated beef herds; and 44% from dairy herds.",
+        "accessed": "2026-11-23"
+      }
+    ]
   }
 ]

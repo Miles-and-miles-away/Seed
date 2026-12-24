@@ -123,6 +123,17 @@ class EcoFactCard extends ConsumerWidget {
                 ),
               ),
             ],
+            TextButton(
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                textStyle: theme.textTheme.bodySmall,
+              ),
+              onPressed: () => openExternalUrl(
+                context,
+                sourcesEntryUrl(context, 'day-${fact.dayOfYear}'),
+              ),
+              child: Text('${l10n.sourcesPageLink} $externalLinkChar'),
+            ),
 
             // UN World Day badge
             if (fact.unWorldDay != null) ...[

@@ -1,13 +1,19 @@
-"""Check that every eco fact and action quote is verbatim in its source.
+"""Check that every eco fact, action and Eco-Dex quote is verbatim in its source.
 
 Reads the local copies listed in the SeedResources source archive. A quote
 may join several excerpts with ' ... '; each excerpt must appear on its own.
 Spacing is ignored, because PDF text layers split and join words.
 Covers sourceQuote (for sourceUrl) and each additionalSources entry of a fact,
 and each sources entry of an action.
+An Eco-Dex sourceQuote is checked against sourceQuoteUrl when the entry has
+one, because the open copy of a source can have another URL.
+The --calc mode checks the sources of the calculator files the same way.
+An excerpt may also be one table row with its cells joined by ' | ', '^'
+or ','. It passes when each cell equals a cell of one row of the copy.
 
 Usage:
   python scripts/check_fact_quotes.py [--archive DIR]
+  python scripts/check_fact_quotes.py --calc [NAME ...]  # calculator files
   python scripts/check_fact_quotes.py --grep DAY_OR_URL TERM
   python scripts/check_fact_quotes.py --save URL   # archive a new fact source
   python scripts/check_fact_quotes.py --save URL --action-source
@@ -35,6 +41,10 @@ from bs4 import BeautifulSoup
 ROOT = Path(__file__).resolve().parents[1]
 FACTS = ROOT / 'data/app/eco_facts.json'
 ACTIONS = ROOT / 'data/seed/co2_actions_database.json'
+DEX = FACTS.with_name('eco_dex_entries.json')
+CALC_FILES = {'transport_modes': 'modes', 'energy_behaviors': 'behaviors',
+              'food_items': 'items'}
+TABLE_SEPARATORS = '|^,'
 DEFAULT_ARCHIVE = Path.home() / 'GitRepos/SeedResources/Sources'
 FACTS_SAVE = ('data/app/eco_facts.json', 'eco_facts/_added')
 ACTIONS_SAVE = ('data/seed/co2_actions_database.json', 'actions/_added')
@@ -62,12 +72,16 @@ def squash(text):
 
 def load_index(archive):
     with open(archive / 'index.csv', encoding='utf-8') as f:
-        return {r['url']: r for r in csv.DictReader(f) if r['file']}
+        rows = [r for r in csv.DictReader(f) if r['file']]
+    # A raw Wayback copy (id_) also stands for the page that readers open.
+    return {
+        u: r for r in rows for u in (r['url'].replace('id_/', '/', 1), r['url'])
+    }
 
 
-def pdf_raw(path, layout=True):
-    args = ['pdftotext', *(['-layout'] if layout else []), str(path), '-']
-    return subprocess.run(args, capture_output=True, text=True, check=True).stdout
+def pdf_raw(path, *flags):
+    return subprocess.run(['pdftotext', *(flags or ['-layout']), str(path), '-'],
+                          capture_output=True, text=True, check=True).stdout
 
 
 def pdf_clean(raw):
@@ -98,15 +112,89 @@ def source_texts(path):
     """Return separate extractions. An excerpt must match inside one."""
     if path.suffix == '.pdf':
         # Layout mode interleaves columns, reading order splits tables.
-        return tuple(pdf_clean(pdf_raw(path, layout)) for layout in (True, False))
+        return tuple(pdf_clean(pdf_raw(path, *flags))
+                     for flags in ((), ('-nopgbrk',)))
     if path.suffix in ('.xlsx', '.xlsm'):
         return xlsx_text(path)
     if path.suffix == '.ods':
         return ods_text(path)
+    if is_html(path):
+        return (source_text(path),)
+    # The raw text keeps a CSV line whole, the cell text keeps a cell whole.
+    raw = norm(path.read_text(encoding='utf-8', errors='replace'))
+    return (source_text(path), raw)
+
+
+def source_text(path):
+    if path.suffix == '.pdf':
+        # Reading order rejoins a sentence the layout mode splits across columns.
+        return pdf_clean(pdf_raw(path)) + ' ' + pdf_clean(pdf_raw(path, '-nopgbrk'))
+    if path.suffix in ('.xlsx', '.xls', '.csv', '.zip'):
+        # NUL survives squash, so a text match stays inside one cell.
+        return '\0'.join(norm(v) for row in table_rows(path) for v in row)
+    if not is_html(path):
+        return norm(path.read_text(encoding='utf-8', errors='replace'))
     soup = BeautifulSoup(path.read_bytes(), 'html.parser')
     for tag in soup(['script', 'style', 'noscript']):
         tag.decompose()
-    return (norm(soup.get_text(' ')),)
+    return norm(soup.get_text(' '))
+
+
+def is_html(path):
+    if path.suffix in ('.html', '.htm', '.xml'):
+        return True
+    with open(path, 'rb') as f:
+        return f.read(64).lstrip().lower().startswith(b'<!doctype html')
+
+
+def zip_text(path):
+    with zipfile.ZipFile(path) as z:
+        return '\n'.join(z.read(n).decode('latin-1') for n in z.namelist())
+
+
+def cell(value):
+    if isinstance(value, float):
+        return format(value, '.15g')
+    return '' if value is None else str(value)
+
+
+def table_rows(path):
+    """Return the cells of each row of a copy, with each sheet name as a row."""
+    if path.suffix == '.xlsx':
+        import openpyxl
+        book = openpyxl.load_workbook(path, read_only=True, data_only=True)
+        return [row for sheet in book for row in [[sheet.title]] + [
+            [cell(v) for v in r] for r in sheet.iter_rows(values_only=True)]]
+    if path.suffix == '.xls':
+        import xlrd
+        book = xlrd.open_workbook(path)
+        return [row for sheet in book.sheets() for row in [[sheet.name]] + [
+            [cell(v) for v in sheet.row_values(i)] for i in range(sheet.nrows)]]
+    if path.suffix == '.csv':
+        with open(path, encoding='utf-8-sig', errors='replace', newline='') as f:
+            return list(csv.reader(f))
+    if path.suffix == '.zip':
+        return [[field.strip('~') for field in line.split('^')]
+                for line in zip_text(path).splitlines()]
+    if is_html(path):
+        soup = BeautifulSoup(path.read_bytes(), 'html.parser')
+        return [[e.get_text(' ')
+                 for e in r.find_all(['td', 'th', 'ent'], recursive=False)]
+                for r in soup.find_all(['tr', 'row'])]
+    return []
+
+
+def row_match(excerpt, rows):
+    """True when each cell of a table-row excerpt equals a cell of one row.
+
+    rows holds one set of squashed cells per row of the copy.
+    """
+    sep = next((s for s in TABLE_SEPARATORS if s in excerpt), None)
+    if not sep:
+        return False
+    parts = next(csv.reader([excerpt])) if sep == ',' else excerpt.split(sep)
+    cells = {squash(c.strip(' ~')) for c in parts} - {''}
+    return len(cells) > 1 and any(cells <= row for row in rows)
 
 
 def pdf_page(pages, excerpt):
@@ -171,6 +259,66 @@ def check_actions(actions, index, archive):
           f'{quotes} quotes, {missing_copy} quotes without a local copy, '
           f'{failures} excerpts not found')
     return failures == 0 and missing_copy == 0 and not unquoted
+
+
+def check_dex(entries, index, archive):
+    failures = missing_copy = 0
+    unquoted = [e['id'] for e in entries if not e.get('sourceQuote')]
+    for entry in entries:
+        if entry['id'] in unquoted:
+            continue
+        url = entry.get('sourceQuoteUrl', entry['sourceUrl'])
+        row = index.get(url)
+        if not row:
+            missing_copy += 1
+            print(f'{entry["id"]}: no local copy of {url}')
+            continue
+        if not entry.get('sourceAccessed'):
+            failures += 1
+            print(f'{entry["id"]}: sourceQuote without sourceAccessed')
+        text = squash(source_text(archive / row['file']))
+        for excerpt in entry['sourceQuote'].split(EXCERPT_JOIN):
+            if squash(excerpt) not in text:
+                failures += 1
+                print(f'{entry["id"]}: not in {url}: {excerpt[:80]!r}')
+    print(f'{len(entries)} Eco-Dex entries, {len(unquoted)} without a '
+          f'sourceQuote ({", ".join(unquoted)}), '
+          f'{missing_copy} quotes without a local copy, '
+          f'{failures} excerpts not found or undated')
+    return failures == 0 and missing_copy == 0
+
+
+def check_calc(name, index, archive):
+    data = json.loads(FACTS.with_name(f'{name}.json').read_text(encoding='utf-8'))
+    texts, tables = {}, {}
+    found = table_found = failures = missing_copy = 0
+    for item in data[CALC_FILES[name]]:
+        for source in item.get('sources', []):
+            url = source['url']
+            row = index.get(url)
+            if not row:
+                missing_copy += 1
+                print(f'{item["id"]}: no local copy of {url}')
+                continue
+            path = archive / row['file']
+            if path not in texts:
+                texts[path] = squash(source_text(path))
+            for excerpt in source['quote'].split(EXCERPT_JOIN):
+                if squash(excerpt) in texts[path]:
+                    found += 1
+                    continue
+                if path not in tables:
+                    tables[path] = [{squash(v) for v in r}
+                                    for r in table_rows(path)]
+                if row_match(excerpt, tables[path]):
+                    table_found += 1
+                else:
+                    failures += 1
+                    print(f'{item["id"]}: not in {url}: {excerpt[:80]!r}')
+    print(f'{name}: {found} excerpts found, {table_found} table rows matched '
+          f'cell by cell, {failures} excerpts not found, '
+          f'{missing_copy} quotes without a local copy')
+    return failures == 0 and missing_copy == 0
 
 
 def memo(facts, index, archive):
@@ -244,6 +392,7 @@ def main():
     parser.add_argument('--action-source', action='store_true',
                         help='with --save: archive under actions/_added')
     parser.add_argument('--memo', action='store_true')
+    parser.add_argument('--calc', nargs='*', choices=CALC_FILES)
     args = parser.parse_args()
     facts = json.loads(FACTS.read_text(encoding='utf-8'))
     index = load_index(args.archive)
@@ -254,11 +403,17 @@ def main():
              *(ACTIONS_SAVE if args.action_source else FACTS_SAVE))
     elif args.memo:
         memo(facts, index, args.archive)
+    elif args.calc is not None:
+        names = args.calc or CALC_FILES
+        ok = all([check_calc(name, index, args.archive) for name in names])
+        sys.exit(0 if ok else 1)
     else:
         actions = json.loads(ACTIONS.read_text(encoding='utf-8'))['actions']
-        facts_ok = check(facts, index, args.archive)
-        actions_ok = check_actions(actions, index, args.archive)
-        sys.exit(0 if facts_ok and actions_ok else 1)
+        entries = json.loads(DEX.read_text(encoding='utf-8'))['entries']
+        ok = check(facts, index, args.archive)
+        ok = check_actions(actions, index, args.archive) and ok
+        ok = check_dex(entries, index, args.archive) and ok
+        sys.exit(0 if ok else 1)
 
 
 if __name__ == '__main__':
