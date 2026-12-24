@@ -1,7 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:seed_app/features/energy/data/energy_behaviors_data.dart';
-
 import '../../../helpers/dataset_helpers.dart';
 
 /// Exact-value pins for every shipped figure (Phase 8.13).
@@ -62,7 +60,7 @@ void main() {
       'laptop_charge': 0.063294,
       'standby': 0.8, // not 1.78
     };
-    expect(expected, hasLength(ENERGY_BEHAVIOR_COUNT));
+    expect(expected, hasLength(byId.length));
     expect(byId.keys.toSet(), expected.keys.toSet());
     for (final entry in expected.entries) {
       expect(
@@ -111,7 +109,7 @@ void main() {
       'laptop_charge': 'device',
       'standby': 'device',
     };
-    expect(expected, hasLength(ENERGY_BEHAVIOR_COUNT));
+    expect(expected, hasLength(byId.length));
     for (final entry in expected.entries) {
       expect(
         byId[entry.key]!['comparable_group'],
@@ -156,7 +154,7 @@ void main() {
       'laptop_charge': 'electricity',
       'standby': 'electricity',
     };
-    expect(expected, hasLength(ENERGY_BEHAVIOR_COUNT));
+    expect(expected, hasLength(byId.length));
     for (final entry in expected.entries) {
       expect(byId[entry.key]!['carrier'], entry.value, reason: entry.key);
     }
@@ -263,7 +261,7 @@ void main() {
       'laptop_charge': 'medium',
       'standby': 'low',
     };
-    expect(expected, hasLength(ENERGY_BEHAVIOR_COUNT));
+    expect(expected, hasLength(byId.length));
     for (final entry in expected.entries) {
       expect(byId[entry.key]!['confidence'], entry.value, reason: entry.key);
     }

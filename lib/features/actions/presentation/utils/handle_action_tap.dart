@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -88,6 +89,7 @@ Future<ActionLogResult?> logActionWithWaitMessage(
     languageCode: languageCode,
     countsAsUnique: countsAsUnique,
   );
+  if (result != null) unawaited(HapticFeedback.lightImpact());
   if (!notifier.isBusy && messenger.mounted) {
     _waiting[messenger]?.close();
     _waiting[messenger] = null;

@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:seed_app/features/energy/data/energy_behaviors_data.dart';
 import 'package:seed_app/features/energy/data/models/energy_behavior_model.dart';
 
 import '../../../helpers/dataset_helpers.dart';
@@ -18,10 +17,6 @@ void main() {
     root = rawDatasetRoot('data/app/energy_behaviors.json');
     raw = datasetEntries(root, 'behaviors');
     behaviors = raw.map(EnergyBehavior.fromJson).toList();
-  });
-
-  test('ships the researched behavior count', () {
-    expect(behaviors, hasLength(ENERGY_BEHAVIOR_COUNT));
   });
 
   test('ids are unique', () {
@@ -131,7 +126,7 @@ void main() {
       'laptop_charge': EnergyUnit.use,
       'standby': EnergyUnit.day,
     };
-    expect(expected, hasLength(ENERGY_BEHAVIOR_COUNT));
+    expect(expected, hasLength(behaviors.length));
     for (final b in behaviors) {
       expect(b.unit, expected[b.id], reason: b.id);
     }
