@@ -85,8 +85,9 @@ were superseded; do not "fix" data backwards from old text.
   386 -> 458 g CO2e/kWh (Ember GER 2026) and rebased every
   electricity-derived mode: **car_bev 73 -> 86**,
   **escooter_private 6 -> 7**, ebike holds at 2. The three
-  shipped values are 458 / 86 / 7 in
-  `data/app/transport_modes.json` today. Do NOT restore 386, 73
+  values E1 shipped were 458 / 86 / 7 in
+  `data/app/transport_modes.json`. car_bev now ships 93, from the
+  DESNZ 0.20358 kWh/km x 458. Do NOT restore 386, 73
   or 6 from the R2-24 ledger line or from any pre-August prose;
   regionalisation was explicitly spun out and is NOT part of E1
   ([PDR_GRID_REGIONALISATION.md](./PDR_GRID_REGIONALISATION.md)).

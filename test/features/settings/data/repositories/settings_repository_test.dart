@@ -47,7 +47,7 @@ void main() {
     String language = 'en',
     bool analyticsEnabled = true,
   }) => {
-    'notificationsEnabled': notificationsEnabled,
+    AppConstants.fieldDailyReminderOn: notificationsEnabled,
     'language': language,
     'analyticsEnabled': analyticsEnabled,
     'hasSeenOnboarding': false,
@@ -77,7 +77,7 @@ void main() {
           stream,
           emits(
             predicate<UserSettingsModel>(
-              (s) => !s.notificationsEnabled && s.language == null,
+              (s) => s.notificationsEnabled && s.language == null,
             ),
           ),
         );
@@ -107,7 +107,10 @@ void main() {
 
       test('malformed settings keep a valid language', () async {
         await userDoc(testUid).set({
-          'settings': {'language': 'es', 'notificationsEnabled': 'yes'},
+          'settings': {
+            'language': 'es',
+            AppConstants.fieldDailyReminderOn: 'yes',
+          },
         });
 
         final stream = repository.watchSettings(testUid);
@@ -128,6 +131,16 @@ void main() {
         expect(settings.analyticsEnabled, isFalse);
       });
 
+      test('a legacy reminder-off setting reads as on', () async {
+        await seedUserWithSettings(testUid, {
+          AppConstants.fieldNotificationsEnabled: false,
+        });
+
+        final settings = await repository.watchSettings(testUid).first;
+
+        expect(settings.notificationsEnabled, isTrue);
+      });
+
       test('emits defaults when user doc missing', () async {
         final stream = repository.watchSettings(testUid);
 
@@ -135,7 +148,7 @@ void main() {
           stream,
           emits(
             predicate<UserSettingsModel>(
-              (s) => !s.notificationsEnabled && s.language == null,
+              (s) => s.notificationsEnabled && s.language == null,
             ),
           ),
         );
@@ -154,7 +167,7 @@ void main() {
           stream,
           emits(
             predicate<UserSettingsModel>(
-              (s) => !s.notificationsEnabled && s.language == null,
+              (s) => s.notificationsEnabled && s.language == null,
             ),
           ),
         );
@@ -170,8 +183,8 @@ void main() {
         final doc = await userDoc(testUid).get();
         final data = doc.data()! as Map<String, dynamic>;
         final settings = data['settings'] as Map<String, dynamic>;
-        expect(settings['notificationsEnabled'], isFalse);
-        expect(data['notificationsEnabled'], isFalse);
+        expect(settings[AppConstants.fieldDailyReminderOn], isFalse);
+        expect(data[AppConstants.fieldNotificationsEnabled], isFalse);
       });
     });
 

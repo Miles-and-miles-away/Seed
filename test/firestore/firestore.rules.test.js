@@ -405,7 +405,7 @@ describe('users/{userId} update: map key bounds', () => {
         settings: {
           language: 'ja',
           themeMode: 'dark',
-          notificationsEnabled: true,
+          dailyReminderOn: true,
           reminderHour: 9,
           reminderMinute: 0,
           actionRemindersEnabled: true,

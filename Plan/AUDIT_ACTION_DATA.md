@@ -50,8 +50,10 @@ estimate, not a per-instance one.
 
 ### Be honest, not generous
 
-Round conservatively. Users who discover inflated numbers
-lose trust permanently. Users who see the app acknowledge
+Round conservatively. Round every final `co2Grams` value down to 2 significant
+figures (98.7 gives 98, 1,529.7 gives 1,500). `co2Grams` is a whole number,
+so a value under 10 g rounds down to the whole gram (5.48 gives 5). Users who
+discover inflated numbers lose trust permanently. Users who see the app acknowledge
 complexity trust it more.
 
 ### Be specific in the inline comment
@@ -110,6 +112,32 @@ the zero-CO2 formula (see section 4). Their value is in
 behavior change, community, or social equity -- not carbon.
 The `impact` score should reflect this broader value.
 
+### Source Quotes
+
+`public/sources.html` shows every action with its `sources[]`
+and the quote of each source. The quote is the public evidence
+for the action, so it must state the figure or claim that the
+action uses, not only relate to it.
+
+- Give each entry in `sources[]` a `quote`, copied verbatim from
+  the source in the source's own language. Never translate,
+  paraphrase or correct it.
+- Keep it to one or two sentences. Join at most 3 excerpts with
+  ` ... `. Each excerpt is at least 20 characters long.
+- Archive a new source with
+  `python scripts/check_fact_quotes.py --save URL --action-source`,
+  then confirm the saved file is the real document, not a bot
+  check. The local copy goes in the SeedResources source
+  archive. Set `accessed` to the day you retrieved it.
+- Run `python scripts/check_fact_quotes.py` (seed conda env). It
+  fails when an excerpt is not in the archived copy.
+- Every number in `calculation_notes` is either stated in a quote
+  in `sources[]` or labelled as an assumption.
+- A zero-gram action makes no CO2 claim. The page says so. Its
+  `sources[]` stays empty unless the long description makes an
+  empirical claim, and then that claim needs a quoted source.
+- Rebuild the page with `python3 scripts/legal/build_legal_pages.py`.
+
 ---
 
 ## 3. The Action JSON Schema
@@ -125,30 +153,12 @@ The `impact` score should reflect this broader value.
 > not shipped live under `research_only_records` and are not
 > seeded.
 
-> **Compliance state (2026-08-29):** the dataset does not yet meet
-> the rule above. **58 of the 92 shipping actions carry both an
-> empty `sources[]` and a null `confidence`**, 37 of them with a
-> nonzero `co2_grams` -- a stated saving with no recorded
-> provenance. Energy is clear: all 11
-> `category: "energy"` actions were backfilled on 2026-08-29 from
-> primaries already live-verified in
-> [RESEARCH_ENERGY.md](./RESEARCH_ENERGY.md) sections 1 and 3.
->
-> **Update (2026-09-01):** `skip_fish` backfilled (transcribed
-> from the white_fish item and the shared pulses baseline, both
-> live-verified in [RESEARCH_FOOD.md](./RESEARCH_FOOD.md) section
-> 3.1) and `skip_food_delivery` demoted to
-> `research_only_records` (0 g with the evidence running the
-> other way; PDR_FOOD_CALCULATOR.md section 6 carries the
-> decision). Now **91 shipping actions, 57 with both an empty
-> `sources[]` and a null `confidence`, 36 of them nonzero**. A
-> re-seed is pending: the live `actionLibrary` still holds 92
-> docs until `npm run seed` prunes the demoted action.
-> Backfilling the rest needs each primary re-fetched and quoted
-> live per section 2, so it is its own pass per category. Update
-> this count when that happens. Current count: **93 shipping
-> actions, 30 with both an empty `sources[]` and a null
-> `confidence`, none of them nonzero** (all 30 are 0 g).
+> **Compliance state:** 93 shipping actions. Each of the 58
+> actions with a nonzero `co2_grams` has a non-empty `sources[]`.
+> Every source carries a `quote` (see "Source Quotes", section
+> 2). Of the 35 zero-gram actions, 21 cite sources for an
+> empirical claim in the long description and 14 make none. Run
+> `scripts/check_fact_quotes.py` for the current quote state.
 
 ```javascript
 {
@@ -192,22 +202,26 @@ under `scripts/action_descriptions_*.js`.
 Points are pre-computed by `seed_action_library.js` and
 stored in Firestore. The app does NOT recalculate them.
 
-### Formula (CO2 > 0)
+### Formula (CO2 = 0)
 
 ```
-points = max(1, round(
-  co2Grams^0.4
-    * effortMultiplier
+zeroPoints = max(1, round(
+  effort * 3
     * rarityMultiplier
     * impactMultiplier
 ))
 ```
 
-### Formula (CO2 = 0)
+### Formula (CO2 > 0)
+
+A CO2 action never earns fewer points than the zero-CO2
+formula gives it, so a small saving never scores below
+an action with no CO2 claim.
 
 ```
-points = max(1, round(
-  effort * 3
+points = max(zeroPoints, round(
+  co2Grams^0.4
+    * effortMultiplier
     * rarityMultiplier
     * impactMultiplier
 ))
@@ -266,14 +280,14 @@ points = round(110^0.4 * 1.0 * 0.8 * 1.0)
        = round(5.24) = 5 pts
 ```
 
-**Install LED Bulb** (co2:25000, eff:1, freq:1, imp:3)
+**Install LED Bulb** (co2:16000, eff:1, freq:1, imp:3)
 ```
 effortMult = 0.7 + (1 * 0.15) = 0.85
 rarityMult = 1.3 - (1 * 0.1) = 1.20
 impactMult = 0.85 + (3 * 0.075) = 1.075
-points = round(25000^0.4 * 0.85 * 1.2 * 1.075)
-       = round(56.98 * 1.0965)
-       = round(62.5) = 63 pts
+points = round(16000^0.4 * 0.85 * 1.2 * 1.075)
+       = round(48.04 * 1.0965)
+       = round(52.7) = 53 pts
 ```
 
 **Attend Eco Meeting** (co2:0, eff:2, freq:2, imp:4)
@@ -302,25 +316,23 @@ fall in a believable range relative to existing actions.
 
 | Action | CO2 (g) | E | F | I | Pts | Type |
 |--------|---------|---|---|---|-----|------|
-| Recycle can | 100 | 1 | 5 | 2 | ~4 | instance |
-| Turn off lights | 60 | 1 | 5 | 2 | ~3 | daily |
-| Shorter shower | 275 | 2 | 5 | 2 | ~7 | daily |
-| Reusable bottle | 160 | 1 | 5 | 2 | ~5 | daily |
-| Plant milk | 550 | 2 | 3 | 3 | ~16 | instance |
-| Compost scraps | 200 | 2 | 5 | 3 | ~6 | daily |
-| Skip delivery | 600 | 3 | 4 | 2 | ~17 | instance |
-| Bike medium trip | 900 | 3 | 3 | 3 | ~25 | instance |
+| Recycle can | 98 | 1 | 5 | 2 | ~4 | instance |
+| Turn off lights | 20 | 1 | 5 | 1 | ~2 | daily |
+| Shorter shower | 130 | 2 | 5 | 2 | ~6 | daily |
+| Reusable bottle | 36 | 1 | 5 | 3 | ~3 | daily |
+| Plant milk | 490 | 2 | 5 | 3 | ~10 | instance |
+| Compost scraps | 110 | 2 | 5 | 3 | ~6 | daily |
+| Bike medium trip | 1200 | 3 | 3 | 2 | ~20 | instance |
 | Skip a beef meal | 6800 | 2 | 3 | 4 | ~39 | instance |
-| Air dry laundry | 1500 | 2 | 3 | 2 | ~26 | instance |
-| Secondhand clothing | 15000 | 2 | 3 | 3 | ~78 | instance |
-| Install LED | 25000 | 1 | 1 | 3 | ~63 | one-time |
+| Air dry laundry | 1500 | 2 | 3 | 2 | ~19 | instance |
+| Secondhand clothing | 15000 | 3 | 2 | 4 | ~68 | instance |
+| Install LED | 16000 | 1 | 1 | 3 | ~53 | one-time |
 | Train instead of flight | 100000 | 3 | 1 | 4 | ~159 | instance |
 | Fix water leak | 4100 | 3 | 1 | 4 | ~44 | one-time |
 | Recycle textiles | 120 | 2 | 2 | 3 | ~8 | instance |
-| Install solar | 2500000 | 5 | 1 | 5 | ~735 | one-time |
 | Purchase EV | 1300000 | 5 | 1 | 4 | ~558 | one-time |
 | Eco meeting (0 CO2) | 0 | 2 | 2 | 4 | ~8 | instance |
-| Household task (0 CO2) | 0 | 2 | 4 | 4 | ~5 | instance |
+| Household task (0 CO2) | 0 | 3 | 5 | 4 | ~8 | instance |
 
 ---
 
@@ -425,14 +437,15 @@ day's savings. Conversely, do not give a daily action
 a lifetime CO2 value.
 
 Examples:
-- Install LED: 25,000g = first-year savings (51.5W diff
-  x 3hrs/day x 365 x 458g/kWh = 25,820, rounded down)
+- Install LED: 16,000g = first-year savings (32W saved
+  x 1095 h x 458g/kWh = 16,048, rounded down; the halogen
+  baseline and the 3 h a day are assumptions)
 - Fix leak: 4,100g = first-year savings (EPA: a tap that
   drips once a second wastes more than 3,000 US gallons a year,
   11.356 m3 x DESNZ water supply plus treatment 0.36218 kg/m3)
 - EV purchase: 1,300,000g = first-year savings (DfT NTS0901
-  7,100 miles = 11,426 km x (DESNZ petrol 207.51 - BEV 86 g/km)
-  = 1,388,415, rounded down)
+  7,100 miles = 11,426 km x (DESNZ petrol 207.51 - BEV 93.24 g/km)
+  = 1,305,649, rounded down)
 
 Always state the projection window in the comment. Carbon
 stored by a living thing (a planted tree) is not claimed: the
@@ -559,16 +572,17 @@ function computePoints(action) {
   const impactMult =
     IMPACT_BASE + (action.impact * IMPACT_SCALE);
 
+  const zeroCo2Points = Math.max(1, Math.round(
+    action.effort * ZERO_CO2_EFFORT_SCALE
+      * rarityMult * impactMult,
+  ));
   if (action.co2Grams > 0) {
-    return Math.max(1, Math.round(
+    return Math.max(zeroCo2Points, Math.round(
       Math.pow(action.co2Grams, CO2_EXPONENT)
         * effortMult * rarityMult * impactMult,
     ));
   }
-  return Math.max(1, Math.round(
-    action.effort * ZERO_CO2_EFFORT_SCALE
-      * rarityMult * impactMult,
-  ));
+  return zeroCo2Points;
 }
 ```
 

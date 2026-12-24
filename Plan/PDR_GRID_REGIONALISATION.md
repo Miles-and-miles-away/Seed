@@ -90,9 +90,9 @@ imprecise but muting a true and important claim.
 
 ### 1.3 The EV factor is ungated and highly visible
 
-`transport_modes.json` ships `car_bev` at 0.188 kWh/km x the
-house factor. At E1's 458 that is **86 g/km**. A UK user's real
-figure is 0.188 x 131 = **25 g/km** -- the app overstates their
+`transport_modes.json` ships `car_bev` at 0.20358 kWh/km x the
+house factor. At E1's 458 that is **93 g/km**. A UK user's real
+figure is 0.20358 x 131 = **27 g/km** -- the app overstates their
 EV by ~3.4x, on the single most emotionally loaded number a
 sustainability app displays, and in a cross-modal comparison
 (EV vs petrol car) that has no gating equivalent to the energy

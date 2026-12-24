@@ -253,8 +253,8 @@ const REPLACEMENTS = [
   // --- u-dieresis ---
   [/\bdesague\b/g, 'desagüe'],
   // --- Generic catch-all: -ion -> -ion ---
-  // All Spanish words ending in -ion need accent
-  [/([a-záéíóúüñ])ion\b/g, '$1ión'],
+  // All Spanish words ending in -ion need accent. -tion and -ssion are English.
+  [/([a-su-záéíóúüñ])(?<!ss)ion\b/g, '$1ión'],
 ];
 
 const RULES = CHECK

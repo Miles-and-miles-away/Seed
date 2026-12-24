@@ -382,17 +382,17 @@ its points consequence.
 
 | Action | Was | Now | Points | Derivation |
 |--------|----:|----:|-------:|------------|
-| `air_dry_clothes` | 1700 | **2000** | 21 | `dryer_vented` 4.5 kWh x 458 = 2061, down |
+| `air_dry_clothes` | 1700 | **1500** | 19 | mean of a heat-pump dryer 2.05 kWh and a condenser dryer 4.63 kWh (Bosch, equal weights an assumption) = 3.34 kWh x 458 = 1529.7, down |
 | `cold_wash` | 600 | **430** | 10 | `wash_warm` 1.300 - `wash_cold` 0.350 = 0.950 x 458 = 435, down |
 | `shorter_shower` | 230 | **130** | 6 | 2 min x 69 g/min (gas carrier floor) = 138, down |
 | `shorter_bath` | 450 | **900** | 12 | `bath_gas` 7.526854 - 10-min `shower_gas` 3.28036 = 4.2465 x 212 = 900.3, down |
-| `unplug_devices` | 45 | **25** | 2 | 5 devices x 0.5 W x 24 h = 0.06 kWh x 458 = 27.5, down (LBNL) |
-| `install_led_bulb` | 28000 | **25000** | 63 | (`incandescent_bulb` 0.06 - `led_bulb` 0.0085) x 3 h/day x 365 = 56.4 kWh x 458 = 25820, down |
-| `lower_thermostat` | 450 | **40** | 4 | METI 15.80 kWh/yr (JIS C 9612 model house, 2.5 kW) / 169 d = 0.0935 kWh/day x 458 = 42.8, down |
+| `unplug_devices` | 45 | **27** | 2 | 5 devices x 0.5 W x 24 h = 0.06 kWh x 458 = 27.5, down (LBNL) |
+| `install_led_bulb` | 28000 | **16000** | 53 | (43 W halogen - 11 W LED, ACEEE) x 3 h/day x 365 = 35.04 kWh x 458 = 16048, down; the halogen baseline and the 3 h/day are assumptions |
+| `lower_thermostat` | 450 | **42** | 4 | METI 15.80 kWh/yr (JIS C 9612 model house, 2.5 kW) / 169 d = 0.0935 kWh/day x 458 = 42.8, down |
 | `raise_ac_thermostat` | 350 | **35** | 4 | METI 8.80 kWh/yr (JIS C 9612 model house, 2.5 kW) / 112 d = 0.0786 kWh/day x 458 = 35.98, down |
 | `turn_off_lights` | 60 | **15** | 2 | 4 h x 8.5 W LED = 0.034 kWh x 458 = 15.6, down; re-based 2026-08-29 off an unsourced 40 W bulb |
 | `use_natural_light` | 90 | -- | -- | **DEMOTED 2026-08-29** to `research_only_records` |
-| `eco_mode_appliance` | 200 | **120** | 6 | `dishwasher_normal` 1.12 - `dishwasher_eco` 0.85 = 0.27 x 458 = 124, down |
+| `eco_mode_appliance` | 200 | **120** | 6 | Which? test of main and eco programmes: (71.01 - 52.13) GBP / 0.2769 GBP/kWh = 68.18 kWh a year / 260 washes = 0.2622 kWh x 458 = 120.1, down |
 | `microwave_vs_oven` | 300 | **280** | 7 | `oven` 0.82 kWh per bake cycle - `microwave` 0.19 kWh (0.019 kWh/min x 10 min) = 0.63 x 458 = 289, down. The microwave figure is PER MINUTE in the dataset; 0.19 is its ten-minute preset |
 | `ev_charging_green` | 3500 | **4500** | 31 | grid rebase only |
 | `heat_person_not_room` | -- | **1900** | 18 | **NEW**; (`portable_electric_heater` 1.2 - `kotatsu` 0.15) x 4 h = 4.2 kWh x 458 = 1924, down |

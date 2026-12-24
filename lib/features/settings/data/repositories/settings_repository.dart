@@ -89,7 +89,7 @@ class SettingsRepository {
     required bool enabled,
   }) async {
     await _userDoc(uid).update({
-      '${AppConstants.fieldSettings}.${AppConstants.fieldNotificationsEnabled}':
+      '${AppConstants.fieldSettings}.${AppConstants.fieldDailyReminderOn}':
           enabled,
       AppConstants.fieldNotificationsEnabled: enabled,
     });

@@ -15,6 +15,9 @@ import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
 import 'package:seed_app/features/auth/auth.dart';
 import 'package:seed_app/features/challenge/challenge.dart';
+import 'package:seed_app/features/eco_fact/data/eco_facts_data.dart';
+import 'package:seed_app/features/eco_fact/data/models/eco_fact_model.dart';
+import 'package:seed_app/features/eco_fact/presentation/providers/eco_fact_providers.dart';
 import 'package:seed_app/features/settings/settings.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
 import '../services/services.dart';
@@ -132,6 +135,15 @@ Future<void> reminderScheduler(Ref ref) async {
       ref.watch(currentUserProvider.select((user) => user.isLoading))) {
     return;
   }
+  // A failed asset load falls back to the fixed body.
+  final facts = challengeOn
+      ? ref.watch(ecoFactsProvider).value ?? const <EcoFact>[]
+      : const <EcoFact>[];
+  final teasers = {
+    for (final fact in facts)
+      if (fact.teaser(l10n.localeName) case final teaser when teaser.isNotEmpty)
+        fact.dayOfYear: teaser,
+  };
   final reminders = <Reminder>[
     if (challengeOn)
       for (final time in reminderTimes(
@@ -142,7 +154,7 @@ Future<void> reminderScheduler(Ref ref) async {
         (
           time: time,
           title: l10n.notifReminderTitle,
-          body: l10n.notifReminderBody,
+          body: teasers[dayOfYear(time)] ?? l10n.notifReminderBody,
           channelId: NotificationService.challengeChannelId,
           payload: null,
         ),

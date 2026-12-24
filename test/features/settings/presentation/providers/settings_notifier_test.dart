@@ -3,6 +3,7 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:seed_app/core/constants/app_constants.dart';
@@ -70,16 +71,17 @@ void main() {
     crashlytics = _RecordingCrashlytics();
   });
 
-  Future<ProviderContainer> container({bool signedIn = true}) =>
-      pumpedContainer([
-        firestoreProvider.overrideWithValue(firestore),
-        userOverride(
-          signedIn ? const AppUserModel(uid: _uid, email: 'e') : null,
-        ),
-        fcmServiceProvider.overrideWithValue(fcm),
-        analyticsServiceProvider.overrideWithValue(analytics),
-        crashlyticsProvider.overrideWithValue(crashlytics),
-      ]);
+  Future<ProviderContainer> container({
+    bool signedIn = true,
+    List<Override> overrides = const [],
+  }) => pumpedContainer([
+    firestoreProvider.overrideWithValue(firestore),
+    userOverride(signedIn ? const AppUserModel(uid: _uid, email: 'e') : null),
+    fcmServiceProvider.overrideWithValue(fcm),
+    analyticsServiceProvider.overrideWithValue(analytics),
+    crashlyticsProvider.overrideWithValue(crashlytics),
+    ...overrides,
+  ]);
 
   Future<Map<String, dynamic>> userDoc() async =>
       (await firestore.collection(AppConstants.collectionUsers).doc(_uid).get())
@@ -101,7 +103,7 @@ void main() {
       await pumpEventQueue();
 
       final settings = await settingsField();
-      expect(settings[AppConstants.fieldNotificationsEnabled], isTrue);
+      expect(settings[AppConstants.fieldDailyReminderOn], isTrue);
       expect((await userDoc())[AppConstants.fieldNotificationsEnabled], isTrue);
       expect(analytics.events, ['enabled']);
       expect(c.read(settingsProvider).hasValue, isTrue);
@@ -119,7 +121,7 @@ void main() {
       await pumpEventQueue();
 
       expect(
-        (await settingsField())[AppConstants.fieldNotificationsEnabled],
+        (await settingsField())[AppConstants.fieldDailyReminderOn],
         isTrue,
       );
     });
@@ -136,9 +138,7 @@ void main() {
 
       expect(permitted, isFalse);
       expect(
-        (await settingsField()).containsKey(
-          AppConstants.fieldNotificationsEnabled,
-        ),
+        (await settingsField()).containsKey(AppConstants.fieldDailyReminderOn),
         isFalse,
       );
       expect(analytics.events, isEmpty);
@@ -155,10 +155,89 @@ void main() {
 
       verifyNever(fcm.requestPermissions);
       expect(
-        (await settingsField())[AppConstants.fieldNotificationsEnabled],
+        (await settingsField())[AppConstants.fieldDailyReminderOn],
         isFalse,
       );
       expect(analytics.events, ['disabled']);
+    });
+  });
+
+  group('confirmDailyReminder', () {
+    Future<ProviderContainer> loaded({required bool reminderOn}) async {
+      await firestore.collection(AppConstants.collectionUsers).doc(_uid).set({
+        'uid': _uid,
+        AppConstants.fieldSettings: {
+          AppConstants.fieldDailyReminderOn: reminderOn,
+        },
+      });
+      final c = await container(
+        overrides: [userIdProvider.overrideWithValue(_uid)],
+      );
+      c.listen(notificationsEnabledProvider, (_, _) {});
+      await pumpEventQueue();
+      expect(c.read(notificationsEnabledProvider), reminderOn);
+      return c;
+    }
+
+    test('keeps the reminder on when the OS allows it', () async {
+      when(
+        fcm.requestPermissions,
+      ).thenAnswer((_) async => AuthorizationStatus.authorized);
+      final c = await loaded(reminderOn: true);
+
+      await c.read(settingsProvider.notifier).confirmDailyReminder();
+      await pumpEventQueue();
+
+      verify(fcm.requestPermissions).called(1);
+      expect(
+        (await settingsField())[AppConstants.fieldDailyReminderOn],
+        isTrue,
+      );
+      expect(analytics.events, isEmpty);
+    });
+
+    test('turns the reminder off when the OS refuses', () async {
+      when(
+        fcm.requestPermissions,
+      ).thenAnswer((_) async => AuthorizationStatus.denied);
+      final c = await loaded(reminderOn: true);
+
+      await c.read(settingsProvider.notifier).confirmDailyReminder();
+      await pumpEventQueue();
+
+      expect(
+        (await settingsField())[AppConstants.fieldDailyReminderOn],
+        isFalse,
+      );
+      expect(
+        (await userDoc())[AppConstants.fieldNotificationsEnabled],
+        isFalse,
+      );
+      expect(analytics.events, ['disabled']);
+    });
+
+    test('does not ask the OS while the reminder is off', () async {
+      final c = await loaded(reminderOn: false);
+
+      await c.read(settingsProvider.notifier).confirmDailyReminder();
+      await pumpEventQueue();
+
+      verifyNever(fcm.requestPermissions);
+      expect(analytics.events, isEmpty);
+    });
+
+    test('logs and keeps the reminder when the OS request throws', () async {
+      when(fcm.requestPermissions).thenThrow(Exception('plugin'));
+      final c = await loaded(reminderOn: true);
+
+      await c.read(settingsProvider.notifier).confirmDailyReminder();
+      await pumpEventQueue();
+
+      expect(
+        (await settingsField())[AppConstants.fieldDailyReminderOn],
+        isTrue,
+      );
+      expect(analytics.events, isEmpty);
     });
   });
 

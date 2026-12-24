@@ -170,19 +170,19 @@
       "files": [
         "data/app/transport_modes.json (car_bev)"
       ],
-      "current_value": "86 g/km (0.188 kWh/km x 458)",
-      "vintage": "0.188 kWh/km real-world consumption x house grid factor",
+      "current_value": "93 g/km (0.20358 kWh/km x 458)",
+      "vintage": "DESNZ 2026 BEV consumption 0.20358 kWh/km x house grid factor",
       "source": {
-        "name": "EV Database, average real-world consumption",
-        "url": "https://ev-database.org/",
-        "anchor_quote": "Average: 188 Wh/km"
+        "name": "DESNZ 2026 GHG Conversion Factors (flat file)",
+        "url": "https://assets.publishing.service.gov.uk/media/6a6c9748862aaf18d9c62ac9/ghg-conversion-factors-2026-flat-format-revised.xlsx",
+        "anchor_quote": "SECR kWh UK electricity for EVs | Cars (by size) | Average car | Battery Electric Vehicle | km | kWh (net) | 0.20358"
       },
       "release_cadence": "consumption figure drifts slowly; recomputed whenever the grid factor moves",
       "next_check": "2027-04",
       "volatility": "high",
       "watch_for": [
         "This is the app's most visible cross-carrier number and has no gating equivalent to the energy dataset's carrier rule.",
-        "A UK user's true figure at DEFRA 2026 (131 g/kWh) is ~25 g/km -- the global factor overstates it ~3.4x. Flagged in Plan/PDR_GRID_REGIONALISATION.md section 1.2."
+        "A UK user's true figure at DEFRA 2026 (131 g/kWh) is ~27 g/km -- the global factor overstates it ~3.4x. Flagged in Plan/PDR_GRID_REGIONALISATION.md section 1.2."
       ],
       "depends_on": [
         "grid_factor"

@@ -647,7 +647,7 @@ final class SettingsNotifierProvider
   }
 }
 
-String _$settingsNotifierHash() => r'b25f9794048850ba2c943bf6e1ecec1f2ea534b6';
+String _$settingsNotifierHash() => r'de56c3f3c6f3b857d10f91544bd9318d8a6b1f53';
 
 /// Notifier that handles settings mutations.
 /// Uses AsyncValue to track loading and error states.

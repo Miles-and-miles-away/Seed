@@ -17,7 +17,8 @@ T _$identity<T>(T value) => value;
 mixin _$UserSettingsModel {
 
 /// Daily reminder to complete the challenge that unlocks the fact.
- bool get notificationsEnabled;/// Local time of the daily reminder.
+/// On unless the user turns it off; shown once the OS allows it.
+@JsonKey(name: AppConstants.fieldDailyReminderOn) bool get notificationsEnabled;/// Local time of the daily reminder.
  int get reminderHour; int get reminderMinute;/// Master switch for the reminders in [actionReminders].
  bool get actionRemindersEnabled;/// Reminders the user set on library actions, by action id.
  Map<String, ActionReminder> get actionReminders;/// Language the user chose ('en', 'es' or 'ja'); null if never chosen.
@@ -67,7 +68,7 @@ abstract mixin class $UserSettingsModelCopyWith<$Res>  {
   factory $UserSettingsModelCopyWith(UserSettingsModel value, $Res Function(UserSettingsModel) _then) = _$UserSettingsModelCopyWithImpl;
 @useResult
 $Res call({
- bool notificationsEnabled, int reminderHour, int reminderMinute, bool actionRemindersEnabled, Map<String, ActionReminder> actionReminders, String? language, bool hasSeenOnboarding, Map<String, bool> seenStreakMilestones, bool streakGracePeriodUsed, bool analyticsEnabled, String themeMode, List<String> walkthroughFound
+@JsonKey(name: AppConstants.fieldDailyReminderOn) bool notificationsEnabled, int reminderHour, int reminderMinute, bool actionRemindersEnabled, Map<String, ActionReminder> actionReminders, String? language, bool hasSeenOnboarding, Map<String, bool> seenStreakMilestones, bool streakGracePeriodUsed, bool analyticsEnabled, String themeMode, List<String> walkthroughFound
 });
 
 
@@ -183,7 +184,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool notificationsEnabled,  int reminderHour,  int reminderMinute,  bool actionRemindersEnabled,  Map<String, ActionReminder> actionReminders,  String? language,  bool hasSeenOnboarding,  Map<String, bool> seenStreakMilestones,  bool streakGracePeriodUsed,  bool analyticsEnabled,  String themeMode,  List<String> walkthroughFound)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: AppConstants.fieldDailyReminderOn)  bool notificationsEnabled,  int reminderHour,  int reminderMinute,  bool actionRemindersEnabled,  Map<String, ActionReminder> actionReminders,  String? language,  bool hasSeenOnboarding,  Map<String, bool> seenStreakMilestones,  bool streakGracePeriodUsed,  bool analyticsEnabled,  String themeMode,  List<String> walkthroughFound)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _UserSettingsModel() when $default != null:
 return $default(_that.notificationsEnabled,_that.reminderHour,_that.reminderMinute,_that.actionRemindersEnabled,_that.actionReminders,_that.language,_that.hasSeenOnboarding,_that.seenStreakMilestones,_that.streakGracePeriodUsed,_that.analyticsEnabled,_that.themeMode,_that.walkthroughFound);case _:
@@ -204,7 +205,7 @@ return $default(_that.notificationsEnabled,_that.reminderHour,_that.reminderMinu
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool notificationsEnabled,  int reminderHour,  int reminderMinute,  bool actionRemindersEnabled,  Map<String, ActionReminder> actionReminders,  String? language,  bool hasSeenOnboarding,  Map<String, bool> seenStreakMilestones,  bool streakGracePeriodUsed,  bool analyticsEnabled,  String themeMode,  List<String> walkthroughFound)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: AppConstants.fieldDailyReminderOn)  bool notificationsEnabled,  int reminderHour,  int reminderMinute,  bool actionRemindersEnabled,  Map<String, ActionReminder> actionReminders,  String? language,  bool hasSeenOnboarding,  Map<String, bool> seenStreakMilestones,  bool streakGracePeriodUsed,  bool analyticsEnabled,  String themeMode,  List<String> walkthroughFound)  $default,) {final _that = this;
 switch (_that) {
 case _UserSettingsModel():
 return $default(_that.notificationsEnabled,_that.reminderHour,_that.reminderMinute,_that.actionRemindersEnabled,_that.actionReminders,_that.language,_that.hasSeenOnboarding,_that.seenStreakMilestones,_that.streakGracePeriodUsed,_that.analyticsEnabled,_that.themeMode,_that.walkthroughFound);case _:
@@ -224,7 +225,7 @@ return $default(_that.notificationsEnabled,_that.reminderHour,_that.reminderMinu
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool notificationsEnabled,  int reminderHour,  int reminderMinute,  bool actionRemindersEnabled,  Map<String, ActionReminder> actionReminders,  String? language,  bool hasSeenOnboarding,  Map<String, bool> seenStreakMilestones,  bool streakGracePeriodUsed,  bool analyticsEnabled,  String themeMode,  List<String> walkthroughFound)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: AppConstants.fieldDailyReminderOn)  bool notificationsEnabled,  int reminderHour,  int reminderMinute,  bool actionRemindersEnabled,  Map<String, ActionReminder> actionReminders,  String? language,  bool hasSeenOnboarding,  Map<String, bool> seenStreakMilestones,  bool streakGracePeriodUsed,  bool analyticsEnabled,  String themeMode,  List<String> walkthroughFound)?  $default,) {final _that = this;
 switch (_that) {
 case _UserSettingsModel() when $default != null:
 return $default(_that.notificationsEnabled,_that.reminderHour,_that.reminderMinute,_that.actionRemindersEnabled,_that.actionReminders,_that.language,_that.hasSeenOnboarding,_that.seenStreakMilestones,_that.streakGracePeriodUsed,_that.analyticsEnabled,_that.themeMode,_that.walkthroughFound);case _:
@@ -239,11 +240,12 @@ return $default(_that.notificationsEnabled,_that.reminderHour,_that.reminderMinu
 @JsonSerializable()
 
 class _UserSettingsModel extends UserSettingsModel {
-  const _UserSettingsModel({this.notificationsEnabled = false, this.reminderHour = AppConstants.defaultReminderHour, this.reminderMinute = AppConstants.defaultReminderMinute, this.actionRemindersEnabled = false,  Map<String, ActionReminder> actionReminders = const {}, this.language, this.hasSeenOnboarding = false,  Map<String, bool> seenStreakMilestones = const {}, this.streakGracePeriodUsed = false, this.analyticsEnabled = true, this.themeMode = 'system',  List<String> walkthroughFound = const []}): _actionReminders = actionReminders,_seenStreakMilestones = seenStreakMilestones,_walkthroughFound = walkthroughFound,super._();
+  const _UserSettingsModel({@JsonKey(name: AppConstants.fieldDailyReminderOn) this.notificationsEnabled = true, this.reminderHour = AppConstants.defaultReminderHour, this.reminderMinute = AppConstants.defaultReminderMinute, this.actionRemindersEnabled = false,  Map<String, ActionReminder> actionReminders = const {}, this.language, this.hasSeenOnboarding = false,  Map<String, bool> seenStreakMilestones = const {}, this.streakGracePeriodUsed = false, this.analyticsEnabled = true, this.themeMode = 'system',  List<String> walkthroughFound = const []}): _actionReminders = actionReminders,_seenStreakMilestones = seenStreakMilestones,_walkthroughFound = walkthroughFound,super._();
   factory _UserSettingsModel.fromJson(Map<String, dynamic> json) => _$UserSettingsModelFromJson(json);
 
 /// Daily reminder to complete the challenge that unlocks the fact.
-@override@JsonKey() final  bool notificationsEnabled;
+/// On unless the user turns it off; shown once the OS allows it.
+@override@JsonKey(name: AppConstants.fieldDailyReminderOn) final  bool notificationsEnabled;
 /// Local time of the daily reminder.
 @override@JsonKey() final  int reminderHour;
 @override@JsonKey() final  int reminderMinute;
@@ -325,7 +327,7 @@ abstract mixin class _$UserSettingsModelCopyWith<$Res> implements $UserSettingsM
   factory _$UserSettingsModelCopyWith(_UserSettingsModel value, $Res Function(_UserSettingsModel) _then) = __$UserSettingsModelCopyWithImpl;
 @override @useResult
 $Res call({
- bool notificationsEnabled, int reminderHour, int reminderMinute, bool actionRemindersEnabled, Map<String, ActionReminder> actionReminders, String? language, bool hasSeenOnboarding, Map<String, bool> seenStreakMilestones, bool streakGracePeriodUsed, bool analyticsEnabled, String themeMode, List<String> walkthroughFound
+@JsonKey(name: AppConstants.fieldDailyReminderOn) bool notificationsEnabled, int reminderHour, int reminderMinute, bool actionRemindersEnabled, Map<String, ActionReminder> actionReminders, String? language, bool hasSeenOnboarding, Map<String, bool> seenStreakMilestones, bool streakGracePeriodUsed, bool analyticsEnabled, String themeMode, List<String> walkthroughFound
 });
 
 

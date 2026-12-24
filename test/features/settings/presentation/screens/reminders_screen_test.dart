@@ -92,10 +92,13 @@ void main() {
     expect(find.text('Reminders'), findsOneWidget);
   });
 
-  testWidgets('the daily reminder is off with its time disabled', (
+  testWidgets('a switched-off daily reminder disables its time', (
     tester,
   ) async {
-    await pump(tester);
+    await pump(
+      tester,
+      settings: const UserSettingsModel(notificationsEnabled: false),
+    );
 
     expect(switchOn(tester, 'Daily challenge reminder'), isFalse);
     final timeTile = find.ancestor(
@@ -105,16 +108,12 @@ void main() {
     expect(tester.widget<ListTile>(timeTile).onTap, isNull);
   });
 
-  testWidgets('an enabled daily reminder opens the time picker', (
+  testWidgets('the daily reminder is on by default and opens the time picker', (
     tester,
   ) async {
     await pump(
       tester,
-      settings: const UserSettingsModel(
-        notificationsEnabled: true,
-        reminderHour: 7,
-        reminderMinute: 30,
-      ),
+      settings: const UserSettingsModel(reminderHour: 7, reminderMinute: 30),
     );
 
     expect(switchOn(tester, 'Daily challenge reminder'), isTrue);
@@ -172,7 +171,11 @@ void main() {
   testWidgets('does not flag blocked notifications while all off', (
     tester,
   ) async {
-    await pump(tester, overrides: [blocked]);
+    await pump(
+      tester,
+      settings: const UserSettingsModel(notificationsEnabled: false),
+      overrides: [blocked],
+    );
 
     expect(find.text('Notifications are blocked'), findsNothing);
   });
@@ -182,7 +185,10 @@ void main() {
   ) async {
     await pump(
       tester,
-      settings: const UserSettingsModel(actionRemindersEnabled: true),
+      settings: const UserSettingsModel(
+        notificationsEnabled: false,
+        actionRemindersEnabled: true,
+      ),
       overrides: [blocked],
     );
 
