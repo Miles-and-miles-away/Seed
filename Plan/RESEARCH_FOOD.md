@@ -2,7 +2,7 @@
 
 **Version:** 3.0
 **Created:** 2026-07-18
-**Status:** **167 items shipped** (v2 dataset 2026-08-08 plus
+**Status:** **166 items shipped** (v2 dataset 2026-08-08 plus
 `cream`, 2026-08-29); owner
 decisions D1-D11 applied. **Restructured 2026-08-29 to match the
 transport and energy pattern: this document is the evidence base
@@ -34,8 +34,8 @@ here.** 58 of the 166 v2 item ids appear in this document; the
 other 108 arrived through the ten v2 research waves, whose
 per-item output (~750 KB of quotes, URLs and arithmetic) never
 reached the repo and is gone (RESEARCH_FOOD_ARCHIVE.md section 6). What
-survives is complete and test-enforced: all 167 items carry
-`sources[]` with `{name, url, quote, accessed}` -- 916 source
+survives is complete and test-enforced: all 166 items carry
+`sources[]` with `{name, url, quote, accessed}` -- 964 source
 objects, no empty field on any of them -- plus `calculation_notes`,
 and `test/features/food/data/food_items_data_test.dart` ("every
 item has at least one complete source") asserts every field on
@@ -80,8 +80,9 @@ across them is not**.
 
 **Statistic.** The production-weighted mean including
 supply-chain losses, as the grapher publishes it today. Not the
-famous median set, which the publisher retired: the median is
-still an approved fallback, but any item using it must say so in
+famous median set, which the publisher retired. A median is
+still an approved fallback, but only the study's own median with
+supply-chain losses (PDR D20), and any item using it must say so in
 its notes and on the science sheet. The methodology page tells
 users the mean-versus-median story unprompted, because they will
 cross-check against the well-known chart.
@@ -216,10 +217,31 @@ on the same 38,700-farm distribution, inside the same
 cradle-to-retail boundary (plus the losses-basis difference
 above). Both sets are honest; a dataset must pick ONE (section 2).
 
+**Statistic basis for `statistic_ratio` (PDR D12).** The ratio no
+longer uses the archived median set above. Poore & Nemecek publish
+their own medians in Data S2 (archived copy of
+`https://josephpoore.com/data/science-2018/Data%20S2.xls`), sheet
+"Results - Retail Weight", GHG columns Mean (J) and Median (K). The
+Supplementary Materials, Table S14 caption, state: "Retail Weight
+includes losses between distribution and retail, but not consumer
+losses". So both columns sit on the basis of the shipped means, and
+the Data S2 means equal the live OWID means for all 36 products in
+section 6. Data S2 medians: beef herd 60.36, lamb 40.61, pork 10.57,
+chicken 7.52, cheese 18.64, farmed crustaceans 14.71, farmed fish
+7.89, dark chocolate 4.95, coffee 8.15, tomatoes 0.65, nuts -1.33.
+**D1 fallback (PDR D20).** The D1 fallback is now this Data S2
+median set, not the archived set above. Four reasons: it sits on
+the basis of the shipped means (losses included), so a fallback
+would change the statistic and not the boundary as well; it is the
+authors' own published data; the archive holds a copy; and D12
+already uses it, so the dataset has one median basis. The archived
+set above stays as provenance for the beef 60 and the "about 19"
+chocolate figures that users meet elsewhere. The two sets differ
+widely (dark chocolate 4.95 against 18.7, lamb 40.61 against
+24.5), so a fallback item must name its set. No item ships either.
+
 ### Independent corroboration sources
 
-- **MyCarbon Food Emissions Database** -- second live page carrying
-  the P&N mean digit-for-digit (beef entry quoted in 3.1).
 - **P&N accepted manuscript** (josephpoore.com PDF) -- functional
   -unit figure used for the beer/wine/coffee/soy-milk derivations
   (quoted in 3.7); all panel rows verified verbatim in the PDF
@@ -294,9 +316,9 @@ Conventions:
   -63%), which is the wrong direction for the honesty ethic. The
   median's role is as a stress test and as disclosure, not as the
   shipped value.) Every factor is the OWID/P&N mean-with-losses
-  value, live-quotable digit-for-digit. The Wayback-cited MEDIAN
-  set (section 1) is the approved fallback if a mean is ever
-  unavailable or retired; any fallback item must disclose its
+  value, live-quotable digit-for-digit. The Data S2 median with
+  losses (section 1, PDR D20) is the approved fallback if a mean is
+  ever unavailable or retired; any fallback item must disclose its
   statistic in `calculation_notes` and the science sheet.
 - **Per item, record statistic AND losses basis** (data-review rule).
   Every row in the section-4 v1-core table is mean-with-losses
@@ -349,7 +371,59 @@ Conventions:
   every tier-2 row carries a boundary sublabel in the UI and the
   comparison engine holds a cross-tier pair to its stricter
   cross-tier bar (the bars live in PDR_FOOD_CALCULATOR.md
-  section 3) before it will call a winner across tiers. `prawns_farmed` stays on the
+  section 3) before it will call a winner across tiers.
+  **Tier definition (PDR D13):** `source_tier` records the system
+  boundary of the shipped value, not who published it. Tier 1 is
+  cradle to retail with land-use change and supply-chain losses,
+  as Poore & Nemecek publish it, including values derived from P&N
+  rows by mass, water or recipe, and values from another model that
+  also ends at the store (`beans_canned`: the CarbonCloud report is
+  headed "Footprint at store"). Tier 2 is any other boundary:
+  narrower (farm gate, landing, factory or distillery gate) or a
+  different accounting (Agribalyse counts direct land-use change
+  only). A derived item carries its parent's tier, except an
+  ingredient-only floor of a processed product, which is tier 2
+  (PDR D18). The former tier
+  3 (`baked_beans`, `flour_wheat`, `pasta`, `wrap_wheat`,
+  `tortilla_corn`, `noodles_fresh`, `instant_noodles`,
+  `chickpeas_canned`) and `butter` moved to tier 1.
+  **Ingredient-only floors (PDR D18).** The test: the item counts
+  its ingredients only, and its notes state that the product's own
+  processing AND packaging are not counted. Three items match and
+  moved to tier 2: `sake` (rice only; brewing, koji, added alcohol,
+  bottles and distribution excluded), `crisps` (the factory's
+  frying energy and the bag excluded) and `popcorn` (popping at a
+  factory and the packaging excluded). Ten more items count
+  ingredients only but name a smaller gap. Owner call: tier 2 where
+  the value leaves out an energy-heavy process or a large known
+  ingredient, tier 1 where the recipe is nearly complete and the
+  process is simple. The split is a judgment: no figure for the
+  missing process energy exists. Moved to tier 2:
+  `instant_noodles` (factory frying energy and the seasoning sachet
+  not counted), `coffee_instant` (roasted-coffee row already carries
+  roasting; extraction and drying energy not added), `tomato_paste`
+  (evaporator energy for about 4.3 kg of water per kg not added),
+  `ketchup` (tomatoes only; the added sugar would add 0.34 to 0.61)
+  and `frozen_pizza` (cheese only; flour, tomato, oil and freezing
+  not counted). Kept at tier 1: `jam` (fruit and sugar, the full
+  recipe; jar and boiling not counted, and the fruit is a
+  strawberry-style archetype that reads high for other jams),
+  `sweets` (boiling, moulding and the wrapper not counted, but
+  counting all dry matter as sugar overstates the other side, so it
+  is not a floor), `margarine` (a floor, but its notes name the
+  missing non-fat ingredients and packaging, not processing),
+  `mayonnaise` (oil and egg, about 86% of the jar) and `salsa`
+  (tomatoes, onions and peppers on declared percentages).
+  Not matching: the water corrections (`flour_wheat`, `pasta`,
+  `wrap_wheat`, `tortilla_corn`, `noodles_fresh`), `cured_meat`,
+  `peanut_butter` (omissions pull both ways), `ice_cream` (a
+  composition floor), `pasta_sauce_tomato` (under 5% understated),
+  `onigiri` (a few percent) and `baked_beans` (canning added).
+  `milk_chocolate` moved to tier 1 (PDR D17): its value is a recipe
+  priced on P&N rows, and its cocoa leg (60% of the value) is the
+  dark-chocolate row, which carries manufacture and packaging to
+  retail. The milk powder drying is not added, so it sits near the
+  borderline group above. `prawns_farmed` stays on the
   P&N value 26.87: completing Gephart's 9.428016 to this dataset's
   boundary gives 15.03, so the joint band is 15.03-26.87 and 9.43
   sits 37% below its own floor. Full reasoning in
@@ -457,12 +531,28 @@ as a test over the whole dataset.
 
 ## 3. Verified Factors
 
-At 167 items the per-item evidence no longer fits here, and it does
+At 166 items the per-item evidence no longer fits here, and it does
 not need to: **`data/app/food_items.json` is the per-item audit
 trail.** Every shipped row carries its source name, URL, verbatim
 quote and access date, plus its statistic, weight basis, confidence
 and spread, and the dataset tests assert those fields are present
-and well-formed on every row. This section documents the
+and well-formed on every row. **Confidence rule (PDR D14):** the
+confidence of an item is that of its weakest input. An unsourced
+app assumption that moves the value caps the item at medium. A
+derived item is never graded above its parent. A disclosed omission
+(a floor) or an assumption that only sets a preset does not lower
+the grade. Applied:
+`white_fish` and `small_fish` high to medium_high (their use
+against tier 1 rests on the unsourced 20-30% boundary offset, and
+they now match `salmon` and `tuna` on the same source),
+`plant_based_meat` medium_high to medium (app-assumed 1.3x uplift),
+`raisins` (sun-dried, no drying energy, app assumption), `jam`
+(input `strawberries` is medium; the all-soluble sugar split is an
+app assumption), `crisps` and `popcorn` (sunflower frying oil
+assumed),
+`margarine` (seed-oil fat assumed) and `flour_wheat` and `pasta`
+(the 39% bread water stands in for P&N's unstated moisture) all
+medium_high to medium. This section documents the
 **anchors** -- the Poore & Nemecek rows and the non-P&N derivations
 every item routes through -- and the contested cases where sources
 disagreed. Read it for why a number is what it is; read the JSON
@@ -525,12 +615,6 @@ citation is reproducible.
 
 Key sources (accessed 2026-07-18):
 
-- MyCarbon Food Emissions Database (independent live page with the
-  mean digit-for-digit):
-  https://www.mycarbon.co.uk/knowledge-hub/food-emissions-database/food-emissions-database-beef-beef-herd-global-average-2018-reducing-foods-environmental-impacts-through-producers-and-consumers-poore-nemecek-science-2018/
-  > "The greenhouse gas emissions of Beef (beef herd) (Global
-  > Average) are 99.477404614 kg CO2e per kilogram of food
-  > product."
 - OWID article (the median 60 in still-live prose; the same page's
   embedded chart serves the 99.48 mean):
   https://ourworldindata.org/environmental-impacts-of-food
@@ -788,7 +872,7 @@ Candidate table after the QA-3 correction (the un-URLed
 | Source | kg CO2e/kg | Quote / basis | URL |
 |--------|-----------:|---------------|-----|
 | foodfootprint.nl (RIVM, avg Dutch market) | 12.2 | "61 g CO2eq" per 5 g portion -> 12.2/kg; "RIVM (average Dutch market)" | https://foodfootprint.nl/en/foodprintfinder/butter/ |
-| LiveLCA (analysis of 12 studies) | 10.18 | table row "Butter 10.179 12" (rendered page; plain requests intermittently 422) | https://livelca.com/products/butter_273d0577-1c3b-4e5e-94fb-4084b0eebe78 |
+| LiveLCA (analysis of 13 studies) | 10.01 | "10.009 CO2e / kg" on the product page (it showed 10.179 from 12 studies when first read; plain requests intermittently 422) | https://livelca.com/products/butter_273d0577-1c3b-4e5e-94fb-4084b0eebe78 |
 | CarbonCloud "Butter, 80% fat, unsalted" | 11.89 | live value as of 2026-07-18 (research fetch and audit fetch agree) | https://apps.carboncloud.com/climatehub/product-reports/id/116838100638 |
 
 Chosen at the time: **12.0** = mean(12.2, 10.18, 11.89) rounded
@@ -804,7 +888,7 @@ computed when the cream work exposed the irreconcilability. The
 three aggregator figures above stay in `sources[]` as the honest
 lower end of the spread (they measure a European milk supply at
 roughly a third of the P&N global mean with land-use change) and
-`spread_low` is 10.179. A milkfat-only allocation (~78) is
+`spread_low` is 10.009. A milkfat-only allocation (~78) is
 rejected for charging butter with skim solids sold in their own
 right. Confidence Medium. Science sheet must carry the "not in
 Poore & Nemecek" note (PDR section 5).
@@ -1048,7 +1132,7 @@ proxied with beans or tofu. Candidate table:
 | 3.4 | cradle-to-distribution (incl. retail transport; no losses) | Beyond Meat | Heller & Keoleian 2018, Univ. of Michigan CSS report CSS18-10 |
 | 3.5 (95% CI 3.1-4.0) | cradle-to-gate (no distribution/retail/losses) | Impossible Foods | Quantis 2019 |
 | ~0.98 | cradle-to-mfg gate, pre-packaging, hypothetical recipes | GFI (advocacy) | EarthShift Global 2024 -- EXCLUDED as a flattering low outlier |
-| 2.62 | cradle-to-shelf, autogenerated proxy data | independent DB | CarbonCloud, value as of 2026-07-19 |
+| 2.59 | autogenerated proxy data, "in Sweden" | independent DB | CarbonCloud, archived copy 2026-12-10 (2.62 on 2026-07-19) |
 
 Chosen: **4.5** = mean(3.4, 3.5) = 3.45, times a conservative
 ~1.3x uplift compensating the narrower-than-P&N boundaries (no
@@ -1114,13 +1198,12 @@ animal-based foods and plant-based protein-rich alternatives", J.
 Sci. Food Agric., DOI 10.1002/jsfa.11417 -- authored at ifeu
 (Institut fuer Energie- und Umweltforschung, an independent
 non-profit), funded by EU Horizon 2020 Protein2Food, commissioned
-by no plant-meat brand or advocacy body. Open full text fetched
-via the IITA repository
-(https://biblio.iita.org/documents/S21ArtDetzelLifeInthomNodev.pdf-8c60b1ab6f64641c2b6e66577fb8da59.pdf,
-accessed 2026-07-20), verbatim:
+by no plant-meat brand or advocacy body. Quoted from the accepted
+manuscript in the University College Cork repository
+(https://hdl.handle.net/10468/11696), verbatim:
 
 > "Comparisons that were conducted on a mass basis show values of
-> 235 g CO2 equivalents and 240 g CO2 equivalents for VMA
+> 235 g of CO2-equivalents and 240 g of CO2-equivalents for VMA
 > extrudates from lupin protein combined with amaranth or
 > buckwheat flour, respectively."
 > "The LCA was designed as a 'cradle-to-gate' LCA comprising all
@@ -1239,11 +1322,11 @@ Candidate table (per kg DRAINED):
 
 | Value | Construction | Source |
 |------:|--------------|--------|
-| **1.62** | CarbonCloud US canned plain beans 1.10 as-sold / 0.677 USDA-FBG drained fraction (10.5 oz / 15.5 oz can) | CarbonCloud + USDA FBG |
-| **1.71** | bottom-up: P&N Other Pulses 1.79 dry / 2.5 hydration = 0.716 content + canning-and-can share (61% x 1.10 / 0.677 = 0.99) | P&N + CarbonCloud model shares |
+| **1.68** | CarbonCloud US canned plain beans 1.14 as-sold (archived 2026-12-10; 1.10 on 2026-07-20, which gave 1.62) / 0.679 USDA-FBG drained fraction (298 g / 439 g can) | CarbonCloud + USDA FBG |
+| **1.69** | bottom-up: P&N Other Pulses 1.79 dry / 2.5 hydration = 0.716 content + processing-and-packaging share (58% x 1.14 / 0.679 = 0.97; was 61% x 1.10 / 0.677 = 0.99, giving 1.71) | P&N + CarbonCloud model shares |
 | 0.8 | Tidaker et al. 2021, per kg cooked canned beans, Tetra Recart carton, Sweden -- peer-reviewed LOWER BOUND, not averaged (packaging format mismatch) | https://doi.org/10.1016/j.spc.2021.01.017 (abstract via the Semantic Scholar record), verbatim: "Emissions of greenhouse gases per kg cooked product ranged from 0.1 kg CO2e for Swedish pulses purchased dry to 0.8 kg CO2e for canned beans." |
 
-Chosen: **1.7** = mean(1.62, 1.71) = 1.665 rounded UP. CarbonCloud
+Chosen: **1.7** = mean(1.68, 1.69) = 1.68 rounded UP (mean(1.62, 1.71) = 1.665 at the 2026-07-20 read; same result). CarbonCloud
 inputs (all accessed 2026-07-20, autogenerated proxy models):
 BLACK BEANS, Iberia Foods 1.10
 (https://apps.carboncloud.com/climatehub/product-reports/id/1067146899478,
@@ -1286,7 +1369,7 @@ constructed legs still disclosed in the item's notes.
 | Rice | 4.45 | mean w/ losses | High |
 | Bread (wheat) | 1.57 | mean w/ losses, derived (Wheat & Rye) | Medium |
 | Pasta | 1.57 | mean w/ losses, derived (Wheat & Rye) | Medium |
-| Oats | 1.84 | D3 average: (P&N mean 2.48 + CarbonCloud 1.20)/2 | Medium |
+| Oats | 1.90 | D3 average: (P&N mean 2.48 + CarbonCloud 1.32)/2 | Medium |
 | Potatoes | 0.46 | mean w/ losses | High |
 
 Anchor rows, verbatim: `Rice,2010,4.45`, `Wheat & Rye,2010,1.57`,
@@ -1330,8 +1413,9 @@ Anchor rows, verbatim: `Rice,2010,4.45`, `Wheat & Rye,2010,1.57`,
   |-------|------:|-------------|--------|
   | P&N "Oatmeal" mean w/ losses | 2.48 | 2026-07-18 | OWID grapher CSV |
   | CarbonCloud "Rolled oats" live value | 1.20 | 2026-07-18 (audit fetch; was 1.25 at research fetch -- drifted) | https://apps.carboncloud.com/climatehub/product-reports/id/61296836049 |
+  | CarbonCloud "Rolled oats" archived value ("at factories in Sweden") | 1.32 | 2026-12-10 | same URL, archived copy |
 
-  **(2.48 + 1.20) / 2 = 1.84.** Confidence Medium.
+  **(2.48 + 1.20) / 2 = 1.84** at the first pass. **The current read gives (2.48 + 1.32) / 2 = 1.90, which ships.** Confidence Medium.
   `calculation_notes` must show this averaging arithmetic and
   both access-dated inputs. Consequences: oats drops below
   tomatoes (2.09) -- ordering already on the never-pin list --
@@ -1340,6 +1424,24 @@ Anchor rows, verbatim: `Rice,2010,4.45`, `Wheat & Rye,2010,1.57`,
   (section 6). Re-read the live CarbonCloud value at the next
   data pass (PDR section 6).
 - Potatoes: lowest staple (farm 0.19, near-zero LUC).
+- Tortillas (PDR D15): water from USDA SR28 NUT_DATA nutrient 255,
+  NDB 18364 flour 31.98 g and NDB 18363 corn 45.89 g per 100 g.
+  `wrap_wheat` = 1.57 x (1 - 0.3198) / (1 - 0.392) = 1.756438
+  (mass_ratio 1.11875; bread water 39.2% is MEXT 01026).
+  `tortilla_corn` = 1.70 x (1 - 0.4589) / (1 - 0.14) = 1.069616
+  (mass_ratio 0.629186; meal water 14.0% is MEXT 01132). The
+  former 32.8% and 46.3% came from a mirror page and gave 1.735263
+  and 1.061512.
+- `breakfast_cereal` (PDR D15): 3.4, the AGRIBALYSE 3.2 synthese
+  total for row 32014 (plain corn flakes). Its stage row gives
+  Agriculture 2.12, Transformation 0.33, Emballage 0.629, Transport
+  0.287, Supermarche et distribution 0.0269, Consommation 0. The
+  home stage is 0, so the shelf boundary used for the other
+  Agribalyse rows gives the same total. The stage cells sum to
+  3.3929 at their 3-figure rounding. AGRIBALYSE 4 gives 3.332199.
+- `sweets` low end (PDR D15): 0.98 x (2.922 + 2.5) / 2 = 2.6568,
+  a half-and-half sugar and corn syrup sweet. The corn syrup 2.5 is
+  an app assumption.
 
 ### 3.5 Vegetables (verified 2026-07-18)
 
@@ -1751,8 +1853,9 @@ outcome the track itself called indefensible. Provenance of the
 famous "19": the pre-2022 median-without-losses stage sum
 (14.3 + 0 + 3.7 + 0.2 + 0.1 + 0.4 + 0 = 18.7, LUC share 76%),
 reproduced digit-for-digit from the archived grapher endpoint
-(URL in section 1) -- recorded as the approved fallback
-provenance, not the shipped value.
+(URL in section 1) -- recorded as provenance for the famous
+figure, not the shipped value. Since PDR D20 the fallback itself is
+the Data S2 median with losses (4.95).
 
 Chocolate is LUC-dominated (mean basis: 25.81/46.65 = 55%) and
 the #3 bar in the dataset -- the sublabel requirement in PDR section 5
@@ -1843,7 +1946,7 @@ live 2026-08-29) under an assumed dark recipe:
 |---|---:|---:|
 | 100% cocoa (the extreme floor) | 46.65 | **19.35** |
 | 90% cocoa | 51.51 | 20.56 |
-| ~71% cocoa | ~63.7 | **23.8** |
+| 70% cocoa | 66.64 | **24.35** |
 | 65% cocoa | 70.20 | 25.24 |
 
 **Ship 19.35.** It is simultaneously (a) the midpoint of the item's
@@ -1857,18 +1960,29 @@ is a coincidence, but a load-bearing one: the value is a derivation,
 not a number chosen to move the UI. `statistic` becomes
 `case_study_range_midpoint` (the `honey` precedent), tier stays 2,
 spread stays 14.9-23.8 so the published figure remains visible as
-the low end.
+the low end. Correction: at 70% cocoa the same sum gives
+24.35, not 23.8, so `spread_high` is now 24.35. 19.35 is then not
+the midpoint of the spread, and the note no longer says it is. The
+70% is an app assumption. Since PDR D17 the tier is 1: the value is
+a recipe priced on P&N rows, which D13 puts in tier 1. For the same
+reason `statistic` is `recipe_on_pn_means_floor`: 19.35 is the floor
+of the recipe priced on P&N means, not a midpoint.
 
 **What it does to the comparison, and the honest caveat.** The
 milk-vs-dark delta drops from 68.06% to (46.65 - 19.35) / 46.65 =
 **58.52%**, under dark chocolate's own statistic bar of
-(1 - 1/2.4947) x 100 = **59.92%**, so `checkVerdict` now refuses the
+(1 - 1/9.4242) x 100 = **89.39%** (59.92% on the earlier ratio
+2.4947, before PDR D12), so `checkVerdict` refuses the
 pair with `VerdictBlock.uncertainItem` naming dark chocolate. That
-is the outcome the item's notes have described all along. **The
-margin is 1.4 percentage points and that is thin**: if either 19.35
-or dark chocolate's 2.4947 is ever re-derived, the block can flip.
+is the outcome the item's notes have described all along. The
+margin was 1.4 percentage points on the earlier ratio and is 30.9
+points now. It still rests on one derived number on each side: if
+either 19.35 or dark chocolate's 9.4242 is re-derived, re-check it.
 The durable protection is copy rule 18 (PDR section 5) and the never-pin
-entry (section 6), not the arithmetic.
+entry (section 6), not the arithmetic. Since PDR D17 the gate refuses
+the pair at any amounts with its own block,
+`VerdictBlock.chocolatePair`, so the refusal no longer depends on
+either number.
 
 **Rejected alternatives.** (i) *Keep 14.9 plus a copy rule*: a copy
 rule is a doc rule, the gate is code, and nothing in
@@ -1876,11 +1990,15 @@ rule is a doc rule, the gate is code, and nothing in
 the app would have gone on publishing the 68.1% gap. (ii) *Widen the
 declared uncertainty via `statistic_ratio`*: this cannot work here.
 `checkVerdict` takes only the WIDEST ratio in the comparison, dark
-chocolate already carries 2.4947, and blocking a 68.1% gap would
+chocolate carried 2.4947 at the time, and blocking a 68.1% gap would
 need a ratio above 3.135 on milk chocolate -- a spread wider than
 any evidence, on a field the metadata defines as an item's own
 published mean/median ratio, which milk chocolate does not have. It
-would be inventing a number to force a UI outcome.
+would be inventing a number to force a UI outcome. PDR D19 later
+gave milk chocolate a derived ratio, 2.4310: the same recipe priced
+on Data S2 medians (section 6). That ratio comes from the evidence,
+not from the outcome, and it does not decide this pair: dark
+chocolate's 9.4242 is wider, and D17 blocks the pair outright.
 
 ### 3.9 Oils (verified 2026-07-18)
 
@@ -1940,6 +2058,19 @@ snapshots, reconfirming the QA-6 re-read rule. The methodology
 note's "palm ~2.2 vs olive ~2.4 are close on a production-only
 basis" now rests on a sourced ~1.7-3.0 production-phase band.
 
+Seed oil (PDR D15): P&N stage sums per litre, sunflower 3.599478
+and rapeseed 3.767673 (OWID food-emissions-supply-chain rows),
+divided by the midpoints of the Codex CXS 210 relative densities at
+20C (sunflowerseed 0.918-0.923, so 0.9205; rapeseed low erucic acid
+0.914-0.920, so 0.917). Sunflower 3.910351, rapeseed 4.108694,
+`seed_oil` = their mean 4.009523 (was 4.016741 from densities 0.919
+and 0.915). In the archived Codex Table 2 the sesameseed column is
+0.915-0.924 and the soyabean column 0.919-0.925, so the sunflower
+range is not a sesame or soya value. Children: `margarine` 0.8 x =
+3.207618; `crisps` 4.0 x 0.46 + 0.342 x 3.910351 = 3.17734;
+`popcorn` (0.743 / 0.81) x 1.70 + 0.175722 x 3.910351 = 2.246518;
+`mayonnaise` 0.78 x 4.009523 + 0.079 x 4.67 = 3.496358.
+
 ---
 
 ## 4. Chosen Dataset Values
@@ -1947,9 +2078,9 @@ basis" now rests on a sourced ~1.7-3.0 production-phase band.
 The table below is the **v1 core** (the 43 rows shipped before the
 v2 expansion), kept because these are the anchors most other items
 derive from or tie to. Group counts: vegetables 43, fruit 21,
-drinks 18, staples 15, plant protein 12, seafood 11, dairy & eggs
+drinks 18, staples 14, plant protein 12, seafood 11, dairy & eggs
 10, condiments 9, meat 8, treats 8, oils 6, prepared 4, nuts &
-seeds 2. Roughly 70 distinct researched numbers carry those 167
+seeds 2. Roughly 70 distinct researched numbers carry those 166
 items: many rows are deliberately the same category value under
 different names, grouped by `tie_group` so no copy can rank them.
 Dairy & eggs went 9 to 10 on 2026-08-29 when `cream` shipped
@@ -1995,22 +2126,22 @@ v1 and v2 alike, the citation of record is the item's own
 | peas | Peas | 0.98 | P&N mean w/ losses | High |
 | tree_nuts | Tree nuts (shelled) | 0.43 | P&N mean w/ losses (incl. orchard LUC credit -3.257812); shelled dry kernels | Medium-High |
 | peanuts | Peanuts (roasted, shelled) | 3.23 | P&N "Groundnuts" mean w/ losses; roasted shelled basis (split off tree_nuts 2026-08-08) | Medium-High |
-| plant_based_meat | Plant-based meat | 4.5 | non-P&N; mean of Beyond 3.4 and Impossible 3.5 LCAs x ~1.3 boundary uplift, rounded up (added 2026-07-19). Corrected 2026-08-29: the independent ifeu route gives 3.80-4.23, not "~4.5" -- 4.5 is the TOP of the in-scope band, kept deliberately (section 3.3) | Medium-High (raised 2026-07-20) |
-| beans_canned | Beans (canned) | 1.7 | non-P&N; DRAINED basis; mean of CarbonCloud/USDA-FBG 1.62 and P&N bottom-up 1.71, rounded up | Medium |
+| plant_based_meat | Plant-based meat | 4.5 | non-P&N; mean of Beyond 3.4 and Impossible 3.5 LCAs x ~1.3 boundary uplift, rounded up (added 2026-07-19). Corrected 2026-08-29: the independent ifeu route gives 3.80-4.23, not "~4.5" -- 4.5 is the TOP of the in-scope band, kept deliberately (section 3.3) | Medium (lowered by the weakest-input rule, PDR D14: the 1.3x uplift is an app assumption) |
+| beans_canned | Beans (canned) | 1.7 | non-P&N; DRAINED basis; mean of CarbonCloud/USDA-FBG 1.68 and P&N bottom-up 1.69, rounded up | Medium |
 | rice | Rice | 4.45 | P&N mean w/ losses; dry basis | High |
 | bread_wheat | Bread (wheat) | 1.57 | derived: P&N "Wheat & Rye" mean w/ losses | Medium |
 | pasta | Pasta | 1.57 | derived: P&N "Wheat & Rye" mean w/ losses; dry basis | Medium |
-| oats | Oats | 1.84 | D3 average: (P&N 2.48 + CarbonCloud 1.20 as of 2026-07-18) / 2 | Medium |
+| oats | Oats | 1.90 | D3 average: (P&N 2.48 + CarbonCloud 1.32 as of 2026-12-10) / 2 | Medium |
 | potatoes | Potatoes | 0.46 | P&N mean w/ losses | High |
 | tomatoes | Tomatoes | 2.09 | P&N mean w/ losses (field + greenhouse mean) | High |
 | root_vegetables | Root vegetables | 0.43 | P&N mean w/ losses ("Root Vegetables") | High |
 | cabbage_broccoli | Cabbage & broccoli | 0.51 | P&N mean w/ losses ("Brassicas") | High |
 | onions_leeks | Onions & leeks | 0.50 | P&N mean w/ losses ("Onions & Leeks") | High |
-| bananas | Bananas | 0.86 | P&N mean w/ losses; edible (peeled) preset basis | High |
+| bananas | Bananas | 0.86 | P&N mean w/ losses; presets converted to whole fruit (184 g, 219 g) | High |
 | apples | Apples | 0.43 | P&N mean w/ losses | High |
 | citrus | Citrus | 0.39 | P&N mean w/ losses ("Citrus Fruit") | High (raised 2026-07-19) |
 | berries | Berries | 1.53 | P&N mean w/ losses ("Berries & Grapes" blend) | Medium |
-| dark_chocolate | Dark chocolate | 46.65 | P&N mean w/ losses (D1; median 18.7 = fallback provenance only) | Medium |
+| dark_chocolate | Dark chocolate | 46.65 | P&N mean w/ losses (D1; Data S2 median 4.95 sets `statistic_ratio` 9.4242, PDR D12; the archived median 18.7 is provenance only, the fallback is 4.95, PDR D20) | Medium |
 | cane_sugar | Cane sugar | 3.20 | P&N mean w/ losses | Medium-High |
 | olive_oil | Olive oil | 5.941953 | P&N supply-chain sum 5.424876 per LITRE / 0.912979 kg/L (D7) | Medium |
 | palm_oil | Palm oil | 7.955247 | P&N supply-chain sum 7.316771 per LITRE / 0.919741 kg/L (D7) | Medium |
@@ -2025,11 +2156,12 @@ Notes bound to owner decisions (all 2026-07-18):
 
 - **D1 (statistic):** MEANS dataset-wide; dark chocolate 46.65
   (flipped from the track's median recommendation). Median set =
-  approved fallback with mandatory statistic disclosure.
+  approved fallback with mandatory statistic disclosure; since PDR
+  D20 that is the Data S2 median set with losses.
 - **D2 (beer):** 1.2 kg/L ships; the 0.51-0.84/L packaged-LCA
   range is science-sheet spread context only.
 - **D3 (oats):** 1.84 = (2.48 + 1.20)/2, both inputs access-dated
-  2026-07-18; arithmetic in calculation_notes; re-read the live
+  2026-07-18; the current read gives 1.90 = (2.48 + 1.32)/2; arithmetic in calculation_notes; re-read the live
   input at the next data pass.
 The seafood source decision was also numbered D8 when it was taken
 on 2026-08-08, colliding with the sugar decision below. It is
@@ -2179,14 +2311,12 @@ how it was checked. `data/app/food_items.json` is what ships.
 | Cabbage & broccoli | 1 broccoli stalk | 151 | USDA broccoli "1 stalk (151g)" |
 | Onions & leeks | 1 medium onion | 110 | USDA onion "1 medium (2-1/2 inch dia) (110g)" |
 | Onions & leeks | 1 large onion | 150 | USDA onion "1 large (150g)" |
-| Bananas | 1 medium banana | 118 | USDA FDC 173944 "1 medium (7" to 7-7/8" long) = 118.0 g" (peeled/edible) |
-| Bananas | 1 large banana | 136 | USDA FDC 173944 "1 large = 136.0 g" |
-| Apples | 1 medium apple | 182 | USDA FDC 171688 "1 medium (3" dia) = 182.0 g" |
-| Apples | 1 small apple | 149 | USDA FDC 171688 "1 small = 149.0 g" |
-| Citrus | 1 orange | 131 | USDA FDC 169097 "1 fruit (2-5/8" dia) = 131.0 g" |
-| Citrus | 1 large orange | 184 | USDA FDC 169097 "1 large = 184.0 g" |
-| Berries | 1 portion strawberries (144 g) | 144 | USDA FDC 167762 "1 cup, whole = 144.0 g" |
-| Berries | 1 medium strawberry | 12 | USDA FDC 167762 "1 medium = 12.0 g" |
+| Bananas | 1 medium banana | 184 | USDA FDC 173944 "1 medium (7" to 7-7/8" long) = 118.0 g" (peeled/edible); shipped as 118 / 0.64 whole |
+| Apples | 1 medium apple | 202 | USDA FDC 171688 "1 medium (3" dia) = 182.0 g" (edible); shipped as 182 / 0.90 whole |
+| Apples | 1 small apple | 149 | USDA FDC 171688 "1 small = 149.0 g"; not shipped, the second shipped preset is 140 g flesh / 0.90 = 156 g whole |
+| Citrus | 1 orange | 179 | USDA FDC 169097 "1 fruit (2-5/8" dia) = 131.0 g" (peeled); shipped as 131 / 0.73 whole |
+| Berries | 1 portion strawberries (144 g) | 144 | USDA FDC 167762 "1 cup, whole = 144.0 g"; not shipped, the shipped presets are 152 g edible = 162 g whole, 140 g flesh = 149 g whole and a 400 g punnet |
+| Berries | 1 medium strawberry | 12 | USDA FDC 167762 "1 medium = 12.0 g"; not shipped |
 | Dark chocolate | 1 small bar (28 g) | 28 | USDA FDC 170273 "1 oz = 28.35 g" |
 | Dark chocolate | 1 square | 12.6 | derived: FDC 170273 "1 bar = 101.0 g" / 8 = 12.625 g (FR-16: earlier draft wrote 12 g, flattering -5%) |
 | Cane sugar | 1 tsp | 4.2 | USDA FDC 169655 "1 tsp = 4.2 g" |
@@ -2238,6 +2368,16 @@ Preset source quotes, verbatim (accessed 2026-07-18):
   So 150 g raw -> ~330 g cooked (~2.2x by weight). The factor
   multiplies the RAW grams -- quantity-editor helper required
   (PDR section 5).
+- Cooked-rice preset (47 g dry per 100 g cooked): MEXT 八訂 増補2023
+  row 01088 (水稲めし 精白米 うるち米), remark verbatim:
+  > "精白米47 g相当量を含む"
+  Water balance agrees: (1 - 0.600) / (1 - 0.149) = 0.470 (MEXT
+  01088 water 60.0, 01083 milled rice water 14.9).
+- Spirits strength 40% ABV: NHS unit table, verbatim "Single small
+  shot of spirits* (25ml, ABV 40%)" with "*Gin, rum, vodka, whisky,
+  tequila and sambuca." Regulation (EU) 2019/787 Annex I sets the
+  minimum at 40 % for whisky and 37,5 % for rum, vodka and gin, so a
+  37.5% spirit reads about 6% below the shipped 0.904.
 - SCA Golden Cup ratio
   (https://www.genuinebluemountaincoffee.com/blogs/news/what-is-the-golden-ratio-for-specialty-coffee):
   > "55 grams of coffee per liter of water"
@@ -2257,11 +2397,19 @@ Preset source quotes, verbatim (accessed 2026-07-18):
   (330 ml is also the common EU size; the verbatim sentence on
   the live page is in the China section -- attribution per the
   quote audit.)
-- Banana basis: presets use PEELED / edible weight (118 g medium),
-  matching how per-kg banana figures are popularly communicated.
-  Whole-fruit conversion if ever needed: USDA banana refuse ~36%
-  -> factor 1/(1 - 0.36) = 1.5625 (~1.56; FR-16 -- an earlier
-  draft wrote ~1.55).
+- Banana basis: the P&N row is per kg of whole
+  fruit as purchased, so presets now enter whole-fruit grams: USDA's
+  peeled 118 g medium banana enters as 184 g (118 / 0.64, USDA refuse
+  36%), and the 140 g RACC as 219 g. The same conversion was applied
+  to plantain, oranges, lemons_limes, mandarin and kiwi, to
+  watermelon's flesh presets (divided by 0.52), and to avocado
+  (201 g flesh). A second pass converted the edible
+  presets of apples, grapes, strawberries, blueberries, peaches,
+  pears, plums, persimmon and cherries with the USDA SR28 refuse
+  rates (10, 4, 6, 5, 4, 10, 6, 16 and 8%), for example apples 182 g
+  to 202 g, and moved the lemons_limes 50 g flesh RACC to 94 g whole
+  (50 / 0.53, refuse 47%). Serving ids keep their old gram numbers,
+  because a renamed id can orphan stored logs.
 
 Preset quotes added 2026-07-19 (all accessed 2026-07-19):
 
@@ -2318,7 +2466,7 @@ Preset quotes added 2026-07-20 (accessed 2026-07-20):
   https://foodbuyingguide.fns.usda.gov/files/Reports/USDA_FBG_Section1_MeatsAndMeatAlternatesYieldTable.pdf):
   > "1 No. 300 can = about 10.5 oz (1-3/8 cups) heated, drained
   > beans"
-  (10.5 oz = 298 g drained per can; also gives the 0.677 drained
+  (10.5 oz = 298 g drained per can; 298 / 439 gives the 0.679 drained
   fraction used in the beans_canned factor.)
 
 ---
@@ -2354,9 +2502,11 @@ it.
 6. `rice >` every other staple (4.45). **Re-derived for v2, and
    again 2026-09-01 when the D7 oil correction moved the snacks:**
    the runner-up is now `instant_noodles` 3.437716962
-   (`breakfast_cereal` 3.3322 behind it), so the margin is
+   (`breakfast_cereal` 3.4 behind it: AGRIBALYSE 3.2 row 32014,
+   home stage 0, so the shelf and consumer totals agree; the stage
+   cells sum to 3.3929 at their 3-figure rounding), so the margin is
    **+29.4%**, not the +142% the oats comparison gave in v1.
-   Below them: `pasta` 2.290444 (D9), `oats` 1.84 (D3), `bread`
+   Below them: `pasta` 2.290444 (D9), `oats` 1.90 (D3), `bread`
    1.57, `potatoes` 0.46.
 7. `chicken >` every **as-purchased** staple, vegetable, fruit and
    plant protein (cheapest meat 9.87 vs the highest as-purchased
@@ -2364,13 +2514,13 @@ it.
    is a dry-basis row and no longer binds this margin).
    **Restricted in v2:** dried and concentrated plant products
    legitimately clear chicken per kg once the water is gone --
-   dried shiitake 18.62, tomato paste 11.14 -- so the pin skips any
+   dried shiitake 18.62, tomato paste 11.15 -- so the pin skips any
    row whose `weight_basis` is not `as_purchased`. Comparing those
    against a fresh-weight meat per kg is the canned-vs-dry-beans
    error, not a broken ordering.
 8. `beer < wine` per litre (1.2 < 1.79, +49%).
-9. `prawns_farmed > fish_farmed` (26.87 > 13.63, +97%; medians
-   11.8 > 5.1, +131% -- stable across statistics).
+9. `prawns_farmed > fish_farmed` (26.87 > 13.63, +97%; Data S2
+   medians 14.71 > 7.89, +86% -- stable across statistics).
 10. **Coffee per-cup guardrail** (pins the 100x-error protection,
     not an ordering): `coffee 10 g preset result < 0.5 kg CO2e`
     (actual 0.2853 kg).
@@ -2530,51 +2680,231 @@ carries that ambiguity into every comparison it joins, and no delta
 threshold clears it. Cheese and dark chocolate are 48.8% apart on
 means and still swap places on medians.
 
-Measured across the 35 live P&N products for which both statistics
-are published (means from the live per-kg grapher, medians summed
-from the archived endpoint in section 1, Beef (dairy herd) excluded
-per D5):
+Measured across all 43 P&N products in Data S2, both statistics
+with supply-chain losses (PDR D12, section 1). Beef (dairy herd),
+retired per D5, is one of the 43 and is not shipped.
 
 The ratio ships as `statistic_ratio` on the item itself -- a
-number, not a boolean flag -- and is absent on every other row.
+number, not a boolean flag. Since PDR D21 every item with a Data S2
+median carries one (table "All shipped ratios" below). The table
+here lists the rows at 2x or above, and the two seafood rows.
 
 | own mean/median ratio | item | shipped `statistic_ratio` |
 |---|---|---|
-| 2.67x | Fish (farmed) 13.63 / 5.1 | 2.6725 |
-| 2.49x | Dark Chocolate 46.65 / 18.7 | 2.4947 |
-| 2.15x | Nuts (tree) 0.43 / 0.2 | 2.15 |
-| 1.73x | Coffee 28.53 / 16.5 | absent -- safe at >= 20% |
+| 9.42x | Dark Chocolate 46.65 / 4.95 (K36) | 9.4242 |
+| 3.50x | Coffee 28.53 / 8.15 (K35) | 3.5006 |
+| 3.22x | Tomatoes 2.09 / 0.65 (K24) | 3.2154 |
+| 1.83x | Crustaceans (farmed) 26.87 / 14.71 (K46) | 1.8266 (D21) |
+| 1.73x | Fish (farmed) 13.63 / 7.89 (K45) | 1.7275 (D21) |
+| none | Nuts 0.43 / -1.33 (K15), negative median | absent; `median_kg_co2e_per_kg` -1.33 (D21); tie group `pn_nuts_luc_credit` |
+
+**Derived items (PDR D19).** Items derived from a flagged product
+carry a ratio too. A ratio of quantiles is unchanged when the value
+is scaled by a constant, so a child that only multiplies its
+parent's mean by a fixed mass ratio has exactly the parent's ratio.
+A child that ADDS a stage (processing, packaging, other
+ingredients) can have a different spread, so a recipe child is
+priced twice, on Data S2 means and on Data S2 medians, and carries
+the quotient. Under D19 it carried one only at 2x or above. Since
+D21 every recipe child carries its quotient. A sum of medians is
+not the median of a sum, so these quotients are approximations, not
+published statistics.
+
+| item | derivation | shipped `statistic_ratio` |
+|---|---|---|
+| `coffee_instant` | coffee x 2.6 / 1.19 | 3.5006 (parent) |
+| `tomato_paste` | tomatoes x 24 / 4.5 | 3.2154 (parent) |
+| `ketchup` | tomatoes x 1.48 | 3.2154 (parent) |
+| `pasta_sauce_tomato` | tomatoes x 1.164833 | 3.2154 (parent) |
+| `salsa` | 0.8313 tomatoes (K24), 0.17 onions (K25), 0.11 other vegetables (K28): 1.880787 / 0.6563 | 2.8659 |
+| `milk_chocolate` | 0.25 dark chocolate (K36), 0.36 cane and 0.09 beet sugar (K11, K12), 0.245 x 7.69 milk (K42), 0.055 palm oil (K20, per kg): 19.35 / 7.9596 | 2.4310 |
+| `baked_beans` | beans, tomatoes, sugar and canning: 1.82 / 1.24 | 1.4672 (D21) |
+| `frozen_pizza` | cheese only: 23.88 / 18.64 | 1.2811 (D21, parent) |
+| `beans_canned`, `chickpeas_canned` | mean of CarbonCloud 1.678939 (fixed) and a build of 0.4 kg other pulses (K13) plus canning 0.973785 (fixed): 1.7 / 1.604362 | 1.0596 (D21) |
+
+The canning leg of `baked_beans` (0.67) has no median, so it is the
+same on both sides. The CarbonCloud half and the canning term of the
+tinned pulses are fixed legs in the same way.
+
+Under D19, the Higher or Lower food deck (PDR
+D16) at the default servings had 129 cards and 6,872 dealable pairs
+(7,136 without the derived ratios). Fewest partners:
+`coffee_instant` 34, `tomato_paste` 58, `ketchup` 59, `salsa` 60.
+D21 changes these counts (below).
+
+**Exact median re-total (PDR D21).** The 2x cut-off had a limit.
+Below 2x an item carried no ratio, and a 20% gap was safe for it
+only per kg at equal mass. The user chooses the grams. Example:
+100 g farmed fish (1,363 g CO2e) against 225 g eggs (1,051 g) is
+23% apart, so the D12/D19 gate named eggs. Before D12, fish carried
+the OWID ratio 2.6725, and that gate refused the pair. On Data S2
+medians it is fish 789 g against eggs 947 g, and fish wins.
+
+The gate now totals each meal twice, on the shipped means and on
+medians (mean / `statistic_ratio`, 1 when absent, or
+`median_kg_co2e_per_kg` where set). It refuses a
+verdict whose winner loses or ties on medians. For meal i let
+M_i be the mean total, D_i the median total and R_i = M_i / D_i.
+With W the higher meal on means and B the lower, B stays lower on
+medians exactly when the gap 1 - M_B / M_W exceeds 1 - R_B / R_W.
+Every total is linear in the statistic. So if the order is the same
+on means and on medians, it is the same for every mix between them.
+
+- One item of ratio r against ratio-free items gives 1 - 1/r, the
+  D12 bar. So D12 is a special case and the widest-ratio bar goes.
+- A ratio item on the winning side cannot reverse the order. The old
+  bar refused it anyway. Example: 30 g dark chocolate (1.40 kg)
+  against 100 g cheese (2.39 kg) is 0.15 kg against 1.86 kg on
+  medians.
+- A ratio below 1 (median above mean) is handled the same way.
+  Example: 185 g salsa (348 g) against 3 g lamb (119 g) is 65.7%
+  apart on means, above salsa's 1 - 1/r of 65.1%. On medians it is
+  121.4 g against 121.8 g, so the gate refuses it (exact bar 65.9%).
+- Tree nuts have a negative median, which no positive ratio can
+  express. They carry the Data S2 median itself,
+  `median_kg_co2e_per_kg` = -1.33. When the meal that emits more on
+  means has a median total of zero or below, the gate refuses, names
+  tree nuts and states no bar. A bar would mislead here: when the
+  lower meal also holds tree nuts, a larger lower meal can win on
+  medians at a smaller gap.
+  Example: 30 g tree nuts (12.9 g) against 3 g garlic (1.5 g) is
+  -39.9 g against 1.2 g on medians.
+- When the check fails and the exact bar is under the 20% or 50%
+  floor, the floor's reason is shown. Otherwise the uncertain-item
+  reason names the ingredient with the widest ratio on the higher
+  side, with the exact bar as the needed gap.
+
+The fish and eggs pair is refused: the exact bar is
+1 - 1.1093 / 1.7275 = 35.8%.
+
+Items with no published median count as 1, so only the 20% and 50%
+bars guard them: 38 items (4 tier 1: `oat_milk`, `almond_milk`,
+`rice_milk`, `beer`; and all 34 tier-2 items without a Data S2
+parent). Owner option (a), a ratio under the old bar for
+an item with a known ratio of 1.25x or more, applies to none of them,
+because none has a known ratio.
+
+Effect on the Higher or Lower food deck (PDR D16), at the default
+servings, 129 cards and 8,256 pairs either way. Before D21, on the
+D12/D19 data and gate: 6,872 dealable pairs, 18 of them reverse or
+tie on medians (for example
+`baked_beans` vs `raisins`, `broccoli` vs `beetroot`, `oranges` vs
+`soybean_oil`). After, with the tree nuts median: 7,060 dealable
+pairs, none reverse or tie on medians. `tree_nuts` keeps 121. Fewest
+partners: `coffee_instant` 80, `coffee` 84, `pasta_sauce_tomato` 85,
+`salsa` and `tomatoes` 86. No card is left without a partner.
+
+After the five borderline items moved to tier 2 (PDR D18): 124 cards
+and 7,626 pairs, 6,582 of them dealable. `tree_nuts` keeps 116.
+Fewest partners: `coffee` 80, `pasta_sauce_tomato` 81, `salsa` and
+`tomatoes` 82. No card is left without a partner.
+
+**All shipped ratios (PDR D21).** Data S2, sheet "Results - Retail
+Weight", Mean (J) over Median (K), both with supply-chain losses.
+
+| Data S2 row (mean / median) | ratio | items |
+|---|---|---|
+| Lamb & Mutton 39.72 / 40.61 | 0.9781 | `lamb`, `goat` |
+| Pig Meat 12.31 / 10.57 | 1.1646 | `pork`, `cured_meat` |
+| Poultry Meat 9.87 / 7.52 | 1.3125 | `chicken`, `turkey`, `duck` |
+| Milk 3.15 / 2.65 | 1.1887 | `milk_dairy`, `yogurt`, `greek_yogurt`, `cottage_cheese`, `butter`, `cream`, `milk_powder` |
+| Cheese 23.88 / 18.64 | 1.2811 | `cheese`, `frozen_pizza` |
+| Eggs 4.67 / 4.21 | 1.1093 | `eggs` |
+| Fish (farmed) 13.63 / 7.89 | 1.7275 | `fish_farmed` |
+| Crustaceans (farmed) 26.87 / 14.71 | 1.8266 | `prawns_farmed`, `prawns_wild` |
+| Tofu 3.16 / 2.58 | 1.2248 | `tofu`, `natto`, `tempeh`, `soy_tvp` |
+| Soymilk 0.98 / 0.91 | 1.0769 | `soy_milk` |
+| Other Pulses 1.79 / 1.39 | 1.2878 | `beans_lentils` |
+| Groundnuts 3.23 / 3.29 | 0.9818 | `peanuts`, `peanut_butter` |
+| Rice 4.45 / 3.73 | 1.1930 | `rice`, `sake` |
+| Maize 1.7 / 1.18 | 1.4407 | `masa_flour`, `tortilla_corn` |
+| Wheat & Rye 1.57 / 1.27 | 1.2362 | `bread_wheat`, `flour_wheat`, `pasta`, `wrap_wheat`, `noodles_fresh` |
+| Cassava 1.32 / 1.05 | 1.2571 | `cassava` |
+| Potatoes 0.46 / 0.47 | 0.9787 | `potatoes` |
+| Root Vegetables 0.43 / 0.4 | 1.0750 | `sweet_potato`, `carrots`, `beetroot`, `daikon`, `gobo`, `satoimo`, `nagaimo` |
+| Tomatoes 2.09 / 0.65 | 3.2154 | `tomatoes`, `tomato_paste`, `ketchup`, `pasta_sauce_tomato` |
+| Brassicas 0.51 / 0.35 | 1.4571 | `cabbage`, `broccoli`, `cauliflower`, `kale`, `hakusai`, `pak_choi`, `brussels_sprouts` |
+| Onions & Leeks 0.5 / 0.41 | 1.2195 | `onions`, `leeks`, `garlic`, `spring_onion` |
+| Other Vegetables 0.53 / 0.42 | 1.2619 | `edamame`, `cucumber`, `lettuce`, `spinach`, `bell_pepper`, `chilli`, `courgette`, `aubergine`, `green_beans`, `celery`, `pumpkin_squash`, `sweetcorn`, `bean_sprouts`, `peas`, `takenoko`, `okra`, `artichoke`, `fennel`, `chayote`, `nopal`, `goya`, `tomatillo`, `olives` |
+| Apples 0.43 / 0.42 | 1.0238 | `apples` |
+| Bananas 0.86 / 0.83 | 1.0361 | `bananas`, `plantain` |
+| Citrus Fruit 0.39 / 0.34 | 1.1471 | `oranges`, `lemons_limes`, `mandarin` |
+| Berries & Grapes 1.53 / 1.39 | 1.1007 | `grapes`, `strawberries`, `blueberries`, `raisins` |
+| Other Fruit 1.05 / 0.72 | 1.4583 | `melon`, `watermelon`, `pineapple`, `kiwi`, `peaches`, `pears`, `plums`, `persimmon`, `cherries` |
+| Coffee 28.53 / 8.15 | 3.5006 | `coffee`, `coffee_instant` |
+| Dark Chocolate 46.65 / 4.95 | 9.4242 | `dark_chocolate` |
+| Wine 1.79 / 1.59 | 1.1258 | `wine` |
+| Palm Oil 7.32 / 7.19 | 1.0181 | `palm_oil` |
+| Soybean Oil 6.32 / 3.87 | 1.6331 | `soybean_oil` |
+| Olive Oil 5.42 / 5.09 | 1.0648 | `olive_oil` |
+
+Recipes and blends, value over the recipe priced on Data S2
+medians. A leg with no median (canning, salt) is the same on both
+sides.
+
+| item | legs | value / medians | ratio |
+|---|---|---|---|
+| `beef` | 0.56 beef herd (K37), 0.44 dairy herd (K38) | 70.3608 / 48.8232 | 1.4411 |
+| `sugar` | 0.8 cane (K11), 0.2 beet (K12) | 2.922 / 2.888 | 1.0118 |
+| `sweets` | 0.98 x `sugar` | parent | 1.0118 |
+| `seed_oil` | half sunflower (K21), half rapeseed (K22), per kg of oil | 4.0095 / 3.8354 | 1.0454 |
+| `margarine` | 0.8 x `seed_oil` | parent | 1.0454 |
+| `mayonnaise` | 0.78 `seed_oil`, 0.079 eggs (K44) | 3.4964 / 3.3241 | 1.0518 |
+| `crisps` | 4.0 potatoes (K9), 0.342 sunflower oil | 3.1773 / 3.1913 | 0.9956 |
+| `popcorn` | 0.917 maize (K5), 0.1757 sunflower oil | 2.2465 / 1.7562 | 1.2792 |
+| `instant_noodles` | wheat dough (K4), 0.177 palm oil (K20) | 3.4377 / 3.0249 | 1.1365 |
+| `jam` | 0.45 berries (K32), 0.555 `sugar` | 2.3102 / 2.2283 | 1.0367 |
+| `onigiri` | 0.4994 rice (K8), salt (no median) | 2.2255 / 1.8660 | 1.1927 |
+| `ice_cream` | 0.156 cane sugar (K11), milk (K42) for the rest | 5.7830 / 4.9396 | 1.1707 |
+| `baked_beans` | 0.204 pulses, 0.34 tomatoes, 0.03 beet sugar, 0.01 maize, canning 0.67 | 1.8181 / 1.2392 | 1.4672 |
+| `salsa` | as above | 1.8808 / 0.6563 | 2.8659 |
+| `milk_chocolate` | as above | 19.35 / 7.9596 | 2.4310 |
+
+`food_statistic_threshold_test.dart` pins every ratio above, and
+checks that the legs rebuild each recipe value to within 1%.
 
 **The rule is a threshold, not a ban (refined 2026-08-08).** A first
 pass blocked these items from verdicts outright; that was too blunt.
 A ratio of R means the statistic choice can move the value by at most
 R, so a gap that outruns R survives it: the better meal must emit less
-than 1/R of the other. Chocolate needs a 59.9% reduction, farmed fish
-62.6%, tree nuts 53.5%. This keeps the honest refusals and restores
+than 1/R of the other. Chocolate needs an 89.4% reduction, coffee
+71.4%, tomatoes 68.9%. This keeps the honest refusals and restores
 the honest verdicts -- **per kg** a beef portion is only 1.51x dark
-chocolate, but **per realistic serving** (114 g beef 8.02 kg vs 30 g
-chocolate 1.40 kg) it is 6x, an 83% reduction that no statistic choice
-reverses. Blocking that was wrong. Blocking cheese vs chocolate
-(48.8%, under the 59.9% bar) is right.
+chocolate, but **per realistic serving** (114 g beef 8.02 kg vs a
+12.6 g square 0.59 kg) it is 13.6x, a 92.7% reduction that no
+statistic choice reverses. Blocking that was wrong. On the Data S2
+ratio a 30 g serving (1.40 kg, an 82.6% reduction) no longer cleared
+the bar. Since D21 it gets a verdict, because chocolate is on the
+winning side. Blocking cheese vs chocolate (48.8%, under the 89.4% bar) is
+right.
 
 **Verified claim, for the 36 products the test lists:** with the
-sensitive items excluded, **every** pair separated by 20% or more on
-means keeps the same ordering under either statistic -- zero
-reversals. The oils and soy milk are not listed, and a review
-reported reversals among them (palm oil vs pork, cassava vs soy
-milk), so the
-in-app page calls 20% a guide, not a guarantee. Without the exclusion there are two (cheese vs dark
-chocolate 48.8%, farmed fish vs chicken 27.6%). The 20% threshold is
-therefore sufficient *conditionally*, not absolutely, and the
-condition is the flag. Pinned by
+sensitive items excluded, every pair separated by 20% or more on
+means keeps the same ordering per kg, or ties, under either
+statistic except one:
+oatmeal vs tofu (21.5% on means; 2.59 vs 2.58 on medians). No item
+ships the oatmeal mean alone (oats blends it with a second source,
+D3), and oats and tofu sit in different source tiers, so the 50%
+cross-tier bar covers the pair. The test pins both facts. Without
+the exclusion there are 14 more in this list, all involving dark
+chocolate, coffee or tomatoes (for example cheese vs dark chocolate
+48.8%). The other 7 Data S2 rows (the five oils, soy milk and the
+retired dairy-herd beef) are not in the test. Over all 43 rows,
+with the same three items excluded, one more pair reverses: soybean
+oil vs eggs, 26.1% apart on means, 3.87 vs 4.21 on medians. So 20%
+alone is not enough, and since D21 the gate re-totals on medians. Pinned by
 `food_statistic_threshold_test.dart`, which embeds both statistics
 and re-derives the whole claim on every run, so a future data change
 cannot quietly invalidate the copy.
+The test skips a pair that is tied under either statistic. Barley
+and maize are 30.6% apart on means and tied on medians (1.18 and
+1.18), so the claim for them is "ties", not "keeps its ordering".
 
 Note this is a bound, not a proof of safety for items with no
-published median: 46 of the 166 v2 items come from sources that
-publish only one statistic, and for those the cross-tier 2x rule is
-what protects the comparison instead.
+published median. Items from sources that publish only one statistic
+are not covered by this test. A tier-2 item meets the 50% cross-tier
+bar against a tier-1 item. A tier-1 item from such a source meets
+only the 20% floor.
 
 ### Never pin / never generate superlative copy
 
@@ -2587,9 +2917,11 @@ file; the copy engine must not emit "X beats Y" for any of them
   vs 5.42 on the pre-D7 per-litre stage sums) -- flips when LUC is
   excluded.
 - **fish (farmed) vs pork** (13.63 vs 12.31, +10.7%) -- FLIPS
-  under medians (5.1 < 7.2).
+  under medians (7.89 < 10.57 in Data S2; 5.1 < 7.2 in the archived
+  set).
 - **prawns vs cheese** (26.87 vs 23.88, +12.5%) -- FLIPS under
-  medians (11.8 < **21.2**). Corrected 2026-08-08: this entry cited
+  medians (14.71 < 18.64 in Data S2; 11.8 < **21.2** in the archived
+  set). Corrected 2026-08-08: this entry cited
   21.1, which is the Beef (dairy herd) median, not cheese's. Cheese's
   archived median is 21.2 (stage sum, re-derived from the endpoint in
   section 1). The conclusion is unaffected.
@@ -2602,7 +2934,8 @@ file; the copy engine must not emit "X beats Y" for any of them
 - **coffee vs cheese / prawns** (28.53 vs 23.88 / 26.87) -- FLIPS
   under medians, and per-kg coffee copy is misleading anyway.
 - **dark chocolate vs lamb / cheese** (46.65 vs 39.72 / 23.88) --
-  FLIPS under medians (18.7 < 24.5 / 21.1).
+  FLIPS under medians (4.95 < 40.61 / 18.64 in Data S2; 18.7 < 24.5
+  / 21.1 in the archived set).
 - **milk chocolate vs dark chocolate** (19.35 vs 46.65 after the
   2026-08-29 re-derivation; was 14.9) -- added 2026-08-29. The
   ordering is real (less cocoa per kg) but the MAGNITUDE is a
@@ -2610,15 +2943,16 @@ file; the copy engine must not emit "X beats Y" for any of them
   disagree by 2-3x on cocoa itself, the ingredient that dominates
   both, and P&N publish no cocoa row at all, so the dark side of the
   comparison depends on an assumed dark recipe P&N never state. The
-  gate now blocks the pair at 58.52% against dark chocolate's 59.92%
-  bar, **by 1.4 percentage points**. That margin is too thin to be
-  the only protection: copy rule 18 (PDR section 5) is the durable one,
+  gate blocks the pair at 58.52% against dark chocolate's 89.39%
+  bar (59.92% before PDR D12, a 1.4-point margin). The block rests on
+  two derived numbers, so it is not the only protection: copy rule 18 (PDR section 5) is the durable one,
   and both numbers must be re-derived together if either moves.
-- **oats vs tomatoes** (1.84 vs 2.09 after D3; tomatoes now
-  higher by ~14%) -- the ordering already flipped once when D3
+- **oats vs tomatoes** (1.90 vs 2.09 after the latest D3
+  re-read; tomatoes higher by ~10%) -- the ordering already flipped once when D3
   landed; inherently unstable.
 - **oats vs beans/lentils vs wine** -- the ~1.8 cluster created
-  by D3 (1.84 / 1.79 / 1.79; deltas <= 2.8%).
+  by D3 (1.84 / 1.79 / 1.79; deltas <= 2.8%). After the latest
+  re-read oats is 1.90 (+6.1% over 1.79).
 - **berries vs bread** (1.53 vs 1.57, 2.6%) -- rounding tie. The
   `berries` umbrella retired into species rows that still carry
   1.53 (strawberries, blueberries, grapes); `pasta` left this
@@ -2653,13 +2987,13 @@ file; the copy engine must not emit "X beats Y" for any of them
   same anchors (`cabbage`, `onions`, `carrots` and siblings), so
   the cluster grew rather than moved.
 - **fish (farmed) vs chicken** (13.63 vs 9.87, 27.6%) -- **added
-  2026-08-08.** FLIPS under medians (5.1 < 6.1). This is the pair that
-  disproved the assumption that a 20% gap is self-securing: it clears
-  20% comfortably and still reverses, because farmed fish's own
-  mean/median ratio is 2.67x. Handled structurally rather than by
-  listing -- `fish_farmed` ships `statistic_ratio: 2.6725` (there is
-  no `statistic_sensitive` boolean in the dataset), and the gate
-  derives a 62.6% bar from it, which this 27.6% gap cannot clear.
+  2026-08-08.** Flipped under the archived medians (5.1 < 6.1), which
+  is how this pair disproved the assumption that a 20% gap is
+  self-securing. It does not flip under the Data S2 medians (7.89 >
+  7.52), so since PDR D12 `fish_farmed` carries no `statistic_ratio`
+  and the gate applies only the 20% floor here. It stays listed
+  because the two statistics disagree on the size of the gap (27.6%
+  on means, 4.7% on medians), so copy must not quote it.
   (The former `fish_wild vs chicken` entry retires with the item; the
   Gephart observation it recorded -- their farm-gate chicken 8.335
   sits ABOVE their tuna 7.629 -- still holds and is why tier-2 rows

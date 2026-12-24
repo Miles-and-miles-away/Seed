@@ -76,6 +76,7 @@ const figureFamilies = <String, String>{
   'metres': 'length',
   'km': 'length',
   'degreesc': 'temperature',
+  'kelvin': 'temperature',
   '': 'count',
   'million': 'count',
   'billion': 'count',
@@ -83,6 +84,7 @@ const figureFamilies = <String, String>{
   r'$': 'money',
   r'$billion': 'money',
   r'$trillion': 'money',
+  'gbp': 'money',
   'gbpbillion': 'money',
   'dollars': 'money',
 };

@@ -47,7 +47,7 @@ void main() {
     String language = 'en',
     bool analyticsEnabled = true,
   }) => {
-    'notificationsEnabled': notificationsEnabled,
+    AppConstants.fieldDailyReminderOn: notificationsEnabled,
     'language': language,
     'analyticsEnabled': analyticsEnabled,
     'hasSeenOnboarding': false,
@@ -77,7 +77,7 @@ void main() {
           stream,
           emits(
             predicate<UserSettingsModel>(
-              (s) => !s.notificationsEnabled && s.language == null,
+              (s) => s.notificationsEnabled && s.language == null,
             ),
           ),
         );
@@ -107,7 +107,10 @@ void main() {
 
       test('malformed settings keep a valid language', () async {
         await userDoc(testUid).set({
-          'settings': {'language': 'es', 'notificationsEnabled': 'yes'},
+          'settings': {
+            'language': 'es',
+            AppConstants.fieldDailyReminderOn: 'yes',
+          },
         });
 
         final stream = repository.watchSettings(testUid);
@@ -128,6 +131,65 @@ void main() {
         expect(settings.analyticsEnabled, isFalse);
       });
 
+      test('a legacy reminder-off setting stays off', () async {
+        await seedUserWithSettings(testUid, {
+          AppConstants.fieldNotificationsEnabled: false,
+        });
+
+        final settings = await repository.watchSettings(testUid).first;
+
+        expect(settings.notificationsEnabled, isFalse);
+      });
+
+      test('the current reminder choice wins over the legacy one', () async {
+        await seedUserWithSettings(testUid, {
+          AppConstants.fieldNotificationsEnabled: false,
+          AppConstants.fieldDailyReminderOn: true,
+        });
+
+        final settings = await repository.watchSettings(testUid).first;
+
+        expect(settings.notificationsEnabled, isTrue);
+      });
+
+      test('a malformed reminder choice keeps the legacy opt-out', () async {
+        await seedUserWithSettings(testUid, {
+          AppConstants.fieldNotificationsEnabled: false,
+          AppConstants.fieldDailyReminderOn: 'bad',
+        });
+
+        final settings = await repository.watchSettings(testUid).first;
+
+        expect(settings.notificationsEnabled, isFalse);
+      });
+
+      test('the sign-up default is not a reminder choice', () async {
+        await userDoc(testUid).set({
+          AppConstants.fieldNotificationsEnabled: false,
+          AppConstants.fieldSettings: {AppConstants.fieldLanguage: 'en'},
+        });
+
+        final settings = await repository.watchSettings(testUid).first;
+
+        expect(settings.notificationsEnabled, isTrue);
+      });
+
+      test('malformed settings keep a reminder opt-out', () async {
+        for (final field in [
+          AppConstants.fieldDailyReminderOn,
+          AppConstants.fieldNotificationsEnabled,
+        ]) {
+          await seedUserWithSettings(testUid, {
+            field: false,
+            AppConstants.fieldReminderHour: 'bad',
+          });
+
+          final settings = await repository.watchSettings(testUid).first;
+
+          expect(settings.notificationsEnabled, isFalse, reason: field);
+        }
+      });
+
       test('emits defaults when user doc missing', () async {
         final stream = repository.watchSettings(testUid);
 
@@ -135,7 +197,7 @@ void main() {
           stream,
           emits(
             predicate<UserSettingsModel>(
-              (s) => !s.notificationsEnabled && s.language == null,
+              (s) => s.notificationsEnabled && s.language == null,
             ),
           ),
         );
@@ -154,7 +216,7 @@ void main() {
           stream,
           emits(
             predicate<UserSettingsModel>(
-              (s) => !s.notificationsEnabled && s.language == null,
+              (s) => s.notificationsEnabled && s.language == null,
             ),
           ),
         );
@@ -170,8 +232,8 @@ void main() {
         final doc = await userDoc(testUid).get();
         final data = doc.data()! as Map<String, dynamic>;
         final settings = data['settings'] as Map<String, dynamic>;
-        expect(settings['notificationsEnabled'], isFalse);
-        expect(data['notificationsEnabled'], isFalse);
+        expect(settings[AppConstants.fieldDailyReminderOn], isFalse);
+        expect(data[AppConstants.fieldNotificationsEnabled], isFalse);
       });
     });
 

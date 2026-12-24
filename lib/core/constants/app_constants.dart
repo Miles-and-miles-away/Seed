@@ -48,6 +48,9 @@ abstract class AppConstants {
 
   // SDG URLs
   static const sdgGoalsUrl = 'https://sdgs.un.org/goals';
+  static const sourcesPageUrl = 'https://seedahabit.com/sources';
+  static const calculatorSourcesPageUrl =
+      'https://seedahabit.com/calculator-sources';
 
   // Egg & hatching system
   static const eggHatchingStreakRequired = 30;
@@ -106,6 +109,7 @@ abstract class AppConstants {
   static const fieldSettings = 'settings';
   static const fieldLanguage = 'language';
   static const fieldNotificationsEnabled = 'notificationsEnabled';
+  static const fieldDailyReminderOn = 'dailyReminderOn';
   static const fieldDailyGoalTarget = 'dailyGoalTarget';
 
   // Firestore eco-fact fields

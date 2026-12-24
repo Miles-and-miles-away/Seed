@@ -47,6 +47,7 @@ _FoodItem _$FoodItemFromJson(Map<String, dynamic> json) => _FoodItem(
   sourceTier: (json['source_tier'] as num?)?.toInt() ?? 1,
   tieGroup: json['tie_group'] as String?,
   statisticRatio: (json['statistic_ratio'] as num?)?.toDouble(),
+  medianKgCo2ePerKg: (json['median_kg_co2e_per_kg'] as num?)?.toDouble(),
 );
 
 Map<String, dynamic> _$FoodItemToJson(_FoodItem instance) => <String, dynamic>{
@@ -70,4 +71,5 @@ Map<String, dynamic> _$FoodItemToJson(_FoodItem instance) => <String, dynamic>{
   'source_tier': instance.sourceTier,
   'tie_group': instance.tieGroup,
   'statistic_ratio': instance.statisticRatio,
+  'median_kg_co2e_per_kg': instance.medianKgCo2ePerKg,
 };

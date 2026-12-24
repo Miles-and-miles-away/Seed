@@ -352,12 +352,12 @@ Convert CO₂ savings into relatable real-world comparisons.
 
 | Equivalency | Formula | Source |
 |-------------|---------|--------|
-| Trees planted | CO₂ (kg) / 60 kg per tree/year | EPA |
-| Car km avoided | CO₂ (g) / 200 g per km | DEFRA |
+| Trees planted | CO₂ (kg) / 60 kg per urban tree seedling over its first 10 years | EPA |
+| Car km avoided | CO₂ (g) / 207.51 g per km | DESNZ 2026 |
 | Flights avoided | CO₂ (kg) / 255 kg per hour flight | DEFRA |
-| Phone charges | CO₂ (g) / 8 g per charge | EPA |
+| Phone charges | CO₂ (g) / 9 g per charge | EPA + Ember |
 | Showers saved | CO₂ (g) / 500 g per 8-min shower | Carbon Trust |
-| Burgers not eaten | CO₂ (g) / 3,000 g per beef burger | Our World in Data |
+| Burgers not eaten | CO₂ (g) / 7,951 g per beef burger | Our World in Data |
 
 *Note: These are approximate values for illustration. Document exact sources in code.*
 
@@ -864,7 +864,7 @@ Stage 6.6: Polish & Testing
 - [x] Icons and labels display correctly; sub-rounding values floor to
       `<0.1` / `<1` so a real action never reads as zero
 - [x] Negative totals clamped to 0; row + header hidden when total = 0
-- [x] Localized labels in EN/JA/ES (`tree-years`, `beef burgers`)
+- [x] Localized labels in EN/JA/ES (`trees over 10 years`, `beef burgers`)
 - [x] **Info sheet** (`EquivalencyInfoSheet`) with explainer, tappable
       source citation, and locale-formatted formula per equivalency,
       reached via info icon next to the "Equivalent to" header

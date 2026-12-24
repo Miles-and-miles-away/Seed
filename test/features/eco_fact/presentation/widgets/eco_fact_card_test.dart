@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:seed_app/features/eco_fact/data/models/eco_fact_model.dart';
@@ -23,6 +24,14 @@ const _minimalFact = EcoFact(
   category: 'positiveNews',
   factEn: 'Minimal fact',
   sourceEn: 'Minimal source',
+);
+
+const _quotedFact = EcoFact(
+  dayOfYear: 3,
+  category: 'positiveNews',
+  factEn: 'Quoted fact',
+  sourceEn: 'Quoted source',
+  sourceQuote: 'Quote',
 );
 
 void main() {
@@ -51,6 +60,32 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.textContaining('Test source'), findsOneWidget);
+    });
+
+    testWidgets('the source quote is a button in local quote marks', (
+      tester,
+    ) async {
+      for (final (locale, text) in [
+        ('en', 'The source says: “Quote”'),
+        ('ja', '出典の記述：「Quote」'),
+        ('es', 'La fuente dice: «Quote»'),
+      ]) {
+        await tester.pumpWidget(
+          createTestWidget(
+            locale: Locale(locale),
+            overrides: [
+              sdgGoalsDataProvider.overrideWith((ref) async => sdgData),
+            ],
+            child: const EcoFactCard(fact: _quotedFact),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          tester.getSemantics(find.text(text)),
+          isSemantics(isButton: true, hasTapAction: true),
+        );
+      }
     });
 
     testWidgets('shows category chip', (tester) async {
@@ -97,6 +132,30 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byIcon(Icons.lock_outline), findsNothing);
+    });
+
+    testWidgets('links to its own entry on the sources page', (tester) async {
+      final urls = <Object?>[];
+      const channel = MethodChannel('plugins.flutter.io/url_launcher');
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+        call,
+      ) async {
+        urls.add((call.arguments as Map<Object?, Object?>)['url']);
+        return true;
+      });
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          channel,
+          null,
+        ),
+      );
+      await tester.pumpWidget(wrap(const EcoFactCard(fact: _testFact)));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.textContaining('See on the sources page'));
+      await tester.pumpAndSettle();
+
+      expect(urls, ['https://seedahabit.com/sources?lang=en#day-1']);
     });
   });
 }
