@@ -880,7 +880,8 @@ Settings hub.
   straight away), analytics toggle, section tiles.
 - Notifications section, at the top, two fixed tiles:
   - Manage reminders: opens Reminders. Its subtitle reads "Notifications
-    are blocked" while a reminder switch is on but the OS blocks them.
+    are blocked" while a reminder switch is on but the OS blocks them
+    (not while the OS has yet to ask the user).
   - Notification style: opens the OS notification settings for Seed,
     where sound, vibration and banners are set (per channel on Android:
     "Daily challenge reminder" and "Action reminders").
@@ -897,8 +898,9 @@ Settings hub.
     the daily challenge that unlocks the eco-fact; its body is the
     teaser question of that day's fact. Once today's challenge is
     done, today's reminder is dropped. The app asks the OS for
-    notification permission after a completed daily challenge, and
-    turns the toggle off if the OS refuses.
+    notification permission after a completed daily challenge, unless
+    the OS already has an answer. A refusal there leaves the toggle on,
+    because the setting belongs to the account and not to the device.
   - Action reminders toggle, a line explaining the bell and the limit
     of 10, then one tile per action reminder sorted by action name
     (action icon, name, days, time and last day; a tap opens the
@@ -910,7 +912,8 @@ Settings hub.
     leaves it off and shows a snackbar with an "Open settings" action.
     While a toggle is on but the OS blocks notifications, a red
     "Notifications are blocked" tile leads the screen, rechecked on
-    every resume.
+    every resume. It does not show while the OS has yet to ask the
+    user.
 - Reminder queue: one-shot notifications for the next fortnight,
   refreshed on every app open, on resume and whenever a setting, the
   challenge or today's logs change, so they stop after two weeks away.

@@ -105,20 +105,23 @@ class EcoFactCard extends ConsumerWidget {
             ),
             if (fact.sourceQuote.isNotEmpty) ...[
               const SizedBox(height: spacingSm),
-              InkWell(
-                onTap: () => InfoSheet.show(
-                  context,
-                  title: fact.source(locale),
-                  body: fact.sourceQuote,
-                ),
-                child: Text(
-                  '${l10n.labelPrefix(l10n.ecoFactSourceSays)}'
-                  '"${fact.sourceQuote}"',
-                  maxLines: _sourceQuoteMaxLines,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                    fontStyle: FontStyle.italic,
+              Semantics(
+                button: true,
+                child: InkWell(
+                  onTap: () => InfoSheet.show(
+                    context,
+                    title: fact.source(locale),
+                    body: fact.sourceQuote,
+                  ),
+                  child: Text(
+                    '${l10n.labelPrefix(l10n.ecoFactSourceSays)}'
+                    '${l10n.quoted(fact.sourceQuote)}',
+                    maxLines: _sourceQuoteMaxLines,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                      fontStyle: FontStyle.italic,
+                    ),
                   ),
                 ),
               ),

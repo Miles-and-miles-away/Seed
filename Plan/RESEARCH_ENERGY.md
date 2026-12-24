@@ -2,7 +2,7 @@
 
 **Version:** 2.0
 **Created:** 2026-08-02
-**Status:** Evidence base complete. 34 behaviors (the `fan` was
+**Status:** Evidence base complete. 32 behaviors (the `fan` was
 added 2026-08-30 to pair the `space_cool` singleton, PDR section
 3), every factor live-verified, no open items. Restructured 2026-08-02
 to match the transport pattern, and finished 2026-08-30: this
@@ -1081,8 +1081,6 @@ row below already sits on the 458 g CO2e/kWh basis.
 | shower_gas | Shower (gas water) | 0.328036 | minute | gas | hot_water | Med-High |
 | bath_electric | Bath (electric water) | 5.692960 | use | electricity | hot_water | High |
 | bath_gas | Bath (gas water) | 7.526854 | use | gas | hot_water | Med-High |
-| washup_electric | Washing up by hand (electric) | 1.992536 | use | electricity | dishes | Med |
-| washup_gas | Washing up by hand (gas) | 2.634399 | use | gas | dishes | Med |
 | dishwasher_eco | Dishwasher, eco | 0.85 | use | electricity | dishes | High |
 | dishwasher_normal | Dishwasher, normal | 1.12 | use | electricity | dishes | High |
 | wash_cold | Washing machine, cold (20 C) | 0.350 | use | electricity | laundry_wash | High |
@@ -1103,7 +1101,7 @@ row below already sits on the 458 g CO2e/kWh basis.
 | oven | Electric oven | 0.823 | use (bake cycle) | electricity | cook | Med |
 | microwave | Microwave | 0.019444 | minute | electricity | cook | Medium |
 | rice_cooker | Rice cooker, one cycle | 0.158 | use | electricity | cook | High |
-| rice_keepwarm | Rice cooker, keep warm | 0.0165 | hour | electricity | cook | High |
+| rice_cook_keepwarm | Rice cooker, one cycle + 4 h keeping warm | 0.224 | use | electricity | cook | High |
 | led_bulb | LED bulb (800 lm) | 0.0085 | hour | electricity | lighting | High |
 | incandescent_bulb | Incandescent bulb (60 W) | 0.06 | hour | electricity | lighting | High |
 | phone_charge | Phone charge | 0.015271 | use | electricity | device | Med |
@@ -1111,8 +1109,10 @@ row below already sits on the 458 g CO2e/kWh basis.
 | tv | Television (50 inch) | 0.079096 | hour | electricity | device | High |
 | standby | Household standby | 0.8 | day | electricity | device | Low |
 
-34 behaviors against the plan's "~25" (33 at the 823f984 build;
-`fan` added 2026-08-30). The overshoot is the
+32 behaviors against the plan's "~25". `washup_electric` and
+`washup_gas` were withdrawn, and `rice_keepwarm` (0.0165 kWh/h) was
+rebased as `rice_cook_keepwarm`. The sections that still name those
+three ids record the research, not the dataset. The overshoot is the
 water-heating carrier/hardware split (5 entries where the plan
 counted 2), plus three genuine behavior choices the research
 turned up: heat-pump vs vented dryer, eco vs normal dishwasher,

@@ -9,7 +9,12 @@ An Eco-Dex sourceQuote is checked against sourceQuoteUrl when the entry has
 one, because the open copy of a source can have another URL.
 The --calc mode checks the sources of the calculator files the same way.
 An excerpt may also be one table row with its cells joined by ' | ', '^'
-or ','. It passes when each cell equals a cell of one row of the copy.
+or ','. It passes when its cells equal cells of one row, in the same order.
+A match does not start or end inside a number like 12,500 or 2.5.
+Known limits: a cut can still pass at a decimal comma, a minus sign, a
+fraction, the end of "12" in "12 500" or inside a word. Only actions have a
+minimum excerpt length. Digits that the copy splits beside a lone digit
+("12 9") match as one number, and a note names the excerpt.
 
 Usage:
   python scripts/check_fact_quotes.py [--archive DIR]
@@ -44,7 +49,7 @@ ACTIONS = ROOT / 'data/seed/co2_actions_database.json'
 DEX = FACTS.with_name('eco_dex_entries.json')
 SDG_FIGURES = FACTS.parents[1] / 'reference/sdg_goal_description_sources.json'
 CALC_FILES = {'transport_modes': 'modes', 'energy_behaviors': 'behaviors',
-              'food_items': 'items'}
+              'food_items': 'items', 'impact_equivalencies': None}
 TABLE_SEPARATORS = '|^,'
 DEFAULT_ARCHIVE = Path.home() / 'GitRepos/SeedResources/Sources'
 FACTS_SAVE = ('data/app/eco_facts.json', 'eco_facts/_added')
@@ -63,17 +68,49 @@ TYPOGRAPHY = str.maketrans('‘’“”–— ',
 
 
 def norm(text):
+    # Without the mark, NFKC turns 10⁶ into 106.
+    text = re.sub(r'(?<=\d)(?=[⁰¹²³⁴-⁹])', '^', text)
     text = unicodedata.normalize('NFKC', text).translate(TYPOGRAPHY)
     return re.sub(r'\s+', ' ', text).strip()
 
 
 def squash(text):
-    return re.sub(r'\s+', '', norm(text))
+    # The mark keeps two numbers apart when the spaces go.
+    text = re.sub(r'(?<=\d) (?=\d)|(?<=\d[.,]) (?=\d)', '\x01', norm(text))
+    return text.replace(' ', '')
+
+
+@lru_cache(maxsize=None)
+def excerpt_pattern(excerpt):
+    part = squash(excerpt)
+    before = after = ''
+    if part[:1].isdigit():
+        before = r'(?<!\d)(?<!\d\.)'
+        if re.match(r'\d{3}(?!\d)', part):
+            before += r'(?<!\d[,\x01])'
+    if part[-1:].isdigit():
+        after = r'(?!\.?\d)(?!,\d{3}(?!\d))'
+    # A copy can print 129 as "12 9", so a gap beside a lone digit is allowed.
+    gap = r'(?:(?<!\d\d)\x01|\x01(?!\d\d))?'
+    body = re.sub(r'(?<=\d)(?=\d)', lambda _: gap, re.escape(part))
+    return re.compile(before + body + after)
+
+
+def contains(text, excerpt):
+    """True when squashed text holds the excerpt and no number is cut."""
+    pattern = excerpt_pattern(excerpt)
+    match = pattern.pattern and pattern.search(text)
+    if not match:
+        return False
+    if match[0] != squash(excerpt):
+        print(f'note: the copy splits a number, check by eye: {excerpt[:80]!r}')
+    return True
 
 
 def load_index(archive):
     with open(archive / 'index.csv', encoding='utf-8') as f:
-        rows = [r for r in csv.DictReader(f) if r['file']]
+        rows = [r for r in csv.DictReader(f)
+                if r['file'] and r['status'] != 'stub']
     # A raw Wayback copy (id_) also stands for the page that readers open.
     return {
         u: r for r in rows for u in (r['url'].replace('id_/', '/', 1), r['url'])
@@ -87,7 +124,7 @@ def pdf_raw(path, *flags):
 
 def pdf_clean(raw):
     # Rejoin words that the PDF layout hyphenated across lines.
-    return norm(re.sub(r'-\n\s*', '', raw))
+    return norm(re.sub(r'-\n\s*(?![\s\d])', '', raw))
 
 
 def xlsx_text(path):
@@ -121,9 +158,9 @@ def source_texts(path):
         return ods_text(path)
     if is_html(path):
         return (source_text(path),)
-    # The raw text keeps a CSV line whole, the cell text keeps a cell whole.
-    raw = norm(path.read_text(encoding='utf-8', errors='replace'))
-    return (source_text(path), raw)
+    # A raw line keeps a CSV row whole, the cell text keeps a cell whole.
+    raw = path.read_text(encoding='utf-8', errors='replace')
+    return (source_text(path), *map(norm, raw.splitlines()))
 
 
 def source_text(path):
@@ -186,24 +223,25 @@ def table_rows(path):
 
 
 def row_match(excerpt, rows):
-    """True when each cell of a table-row excerpt equals a cell of one row.
+    """True when the excerpt's cells equal cells of one row, in row order.
 
-    rows holds one set of squashed cells per row of the copy.
+    rows holds one list of squashed cells per row of the copy.
     """
     sep = next((s for s in TABLE_SEPARATORS if s in excerpt), None)
     if not sep:
         return False
     parts = next(csv.reader([excerpt])) if sep == ',' else excerpt.split(sep)
-    cells = {squash(c.strip(' ~')) for c in parts} - {''}
-    return len(cells) > 1 and any(cells <= row for row in rows)
+    cells = [cell for c in parts if (cell := squash(c.strip(' ~')))]
+    return len(cells) > 1 and any(
+        all(cell in rest for cell in cells) for rest in map(iter, rows))
 
 
 def pdf_page(pages, excerpt):
     for number, page in enumerate(pages, 1):
-        if excerpt in page:
+        if contains(page, excerpt):
             return str(number)
     for number, pair in enumerate(zip(pages, pages[1:]), 1):
-        if excerpt in ''.join(pair):
+        if contains(''.join(pair), excerpt):
             return f'{number}-{number + 1}'
     return '?'
 
@@ -213,6 +251,12 @@ def citations(fact):
         yield fact['sourceEn'], fact['sourceUrl'], fact['sourceQuote']
     for extra in fact.get('additionalSources', []):
         yield extra['name'], extra['url'], extra['quote']
+
+
+def no_text_note(path):
+    if path.suffix != '.pdf' or len(source_text(path)) >= MIN_DOCUMENT_BYTES:
+        return ''
+    return ' (the PDF has almost no text, it can be a scan: check it by eye)'
 
 
 def verify(cited, index, archive, min_chars=1):
@@ -225,14 +269,17 @@ def verify(cited, index, archive, min_chars=1):
             missing_copy += 1
             print(f'{label}: no local copy of {url}')
             continue
-        texts = [squash(t) for t in source_texts(archive / row['file'])]
+        path = archive / row['file']
+        texts = [squash(t) for t in source_texts(path)]
         for excerpt in quote.split(EXCERPT_JOIN):
-            if len(norm(excerpt)) < min_chars:
+            whole_row = ',' in excerpt and squash(excerpt) in texts
+            if len(norm(excerpt)) < min_chars and not whole_row:
                 failures += 1
                 print(f'{label}: excerpt under {min_chars} characters: {excerpt!r}')
-            elif not any(squash(excerpt) in t for t in texts):
+            elif not any(contains(t, excerpt) for t in texts):
                 failures += 1
-                print(f'{label}: not in {url}: {excerpt[:80]!r}')
+                print(f'{label}: not in {url}: {excerpt[:80]!r}'
+                      f'{no_text_note(path)}')
     return quotes, missing_copy, failures
 
 
@@ -244,7 +291,7 @@ def check(facts, index, archive):
     print(f'{len(facts)} facts, {unquoted} without a sourceQuote, '
           f'{missing_copy} quotes without a local copy, '
           f'{failures} excerpts not found')
-    return failures == 0 and missing_copy == 0
+    return failures == 0 and missing_copy == 0 and not unquoted
 
 
 def check_actions(actions, index, archive):
@@ -279,43 +326,48 @@ def check_dex(entries, index, archive):
             print(f'{entry["id"]}: sourceQuote without sourceAccessed')
         text = squash(source_text(archive / row['file']))
         for excerpt in entry['sourceQuote'].split(EXCERPT_JOIN):
-            if squash(excerpt) not in text:
+            if not contains(text, excerpt):
                 failures += 1
                 print(f'{entry["id"]}: not in {url}: {excerpt[:80]!r}')
     print(f'{len(entries)} Eco-Dex entries, {len(unquoted)} without a '
           f'sourceQuote ({", ".join(unquoted)}), '
           f'{missing_copy} quotes without a local copy, '
           f'{failures} excerpts not found or undated')
-    return failures == 0 and missing_copy == 0
+    return failures == 0 and missing_copy == 0 and not unquoted
 
 
 def check_calc(name, index, archive):
     data = json.loads(FACTS.with_name(f'{name}.json').read_text(encoding='utf-8'))
     texts, tables = {}, {}
     found = table_found = failures = missing_copy = 0
-    for item in data[CALC_FILES[name]]:
+    items = data[CALC_FILES[name]] if CALC_FILES[name] else data
+    for item in items:
+        label = item.get('id') or item['type']
+        if not item.get('sources'):
+            print(f'{label}: no sources')
         for source in item.get('sources', []):
             url = source['url']
             row = index.get(url)
             if not row:
                 missing_copy += 1
-                print(f'{item["id"]}: no local copy of {url}')
+                print(f'{label}: no local copy of {url}')
                 continue
             path = archive / row['file']
             if path not in texts:
                 texts[path] = squash(source_text(path))
             for excerpt in source['quote'].split(EXCERPT_JOIN):
-                if squash(excerpt) in texts[path]:
+                if contains(texts[path], excerpt):
                     found += 1
                     continue
                 if path not in tables:
-                    tables[path] = [{squash(v) for v in r}
+                    tables[path] = [[squash(v) for v in r]
                                     for r in table_rows(path)]
                 if row_match(excerpt, tables[path]):
                     table_found += 1
                 else:
                     failures += 1
-                    print(f'{item["id"]}: not in {url}: {excerpt[:80]!r}')
+                    print(f'{label}: not in {url}: {excerpt[:80]!r}'
+                          f'{no_text_note(path)}')
     print(f'{name}: {found} excerpts found, {table_found} table rows matched '
           f'cell by cell, {failures} excerpts not found, '
           f'{missing_copy} quotes without a local copy')
@@ -335,9 +387,9 @@ def check_sdg(index, archive):
             continue
         path = archive / row['file']
         text = squash(source_text(path))
-        rows = [{squash(v) for v in r} for r in table_rows(path)]
+        rows = [[squash(v) for v in r] for r in table_rows(path)]
         for excerpt in figure['quote'].split(EXCERPT_JOIN):
-            if squash(excerpt) not in text and not row_match(excerpt, rows):
+            if not contains(text, excerpt) and not row_match(excerpt, rows):
                 failures += 1
                 print(f'{label}: not in {row["url"]}: {excerpt[:80]!r}')
     print(f'{len(figures)} SDG figures, {failures} excerpts not found, '
@@ -358,7 +410,7 @@ def memo(facts, index, archive):
                 rows.append({
                     'day': fact['dayOfYear'], 'source': name, 'url': url,
                     'file': str(path),
-                    'page': pdf_page(pages, squash(excerpt)) if is_pdf else '',
+                    'page': pdf_page(pages, excerpt) if is_pdf else '',
                     'excerpt': excerpt,
                 })
     with open(archive / MEMO_FILE, 'w', encoding='utf-8', newline='') as f:

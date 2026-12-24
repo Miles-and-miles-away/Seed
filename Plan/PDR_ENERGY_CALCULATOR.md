@@ -16,7 +16,7 @@ quiz was added at `/quiz` as a second teaching surface;
 and the comparator stays the routed primary. The residual test
 debt in section 9 is the remaining open work.
 Evidence base
-([RESEARCH_ENERGY.md](./RESEARCH_ENERGY.md) v2.0, 34 behaviors)
+([RESEARCH_ENERGY.md](./RESEARCH_ENERGY.md) v2.0, 32 behaviors)
 is complete. Owner decisions E1-E7 are settled, as are two
 product decisions (no logging bridge; comparison gating).
 **Purpose:** The working record for building the feature -- standing decisions and why, the product rules, the
@@ -343,9 +343,10 @@ Users may still build and compare any two routines they like --
 the gating governs what the **app asserts**, not what the user
 may look at.
 
-**What the gate actually passes** (re-run after the `fan`
-addition). Of the 561 two-entry pairs
-the 34-entry dataset admits, 45 share a `comparable_group` (8.0%),
+**What the gate actually passes** (run on the 34-entry build with
+the `fan`; the dataset now has 32 entries, 496 pairs and 40 pairs
+in one group). Of the 561 two-entry pairs
+that build admits, 45 share a `comparable_group` (8.0%),
 34 of those also pass the carrier condition (6.1%, counting the
 `none`-carrier exemption the engine applies to `line_dry`), and 32
 clear the 20% bar at default presets (**5.7%**; on the 33-entry

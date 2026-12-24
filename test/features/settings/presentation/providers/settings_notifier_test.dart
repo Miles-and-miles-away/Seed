@@ -179,6 +179,12 @@ void main() {
       return c;
     }
 
+    setUp(() {
+      when(
+        fcm.permissionStatus,
+      ).thenAnswer((_) async => AuthorizationStatus.notDetermined);
+    });
+
     test('keeps the reminder on when the OS allows it', () async {
       when(
         fcm.requestPermissions,
@@ -196,7 +202,7 @@ void main() {
       expect(analytics.events, isEmpty);
     });
 
-    test('turns the reminder off when the OS refuses', () async {
+    test('keeps the account setting when the OS refuses', () async {
       when(
         fcm.requestPermissions,
       ).thenAnswer((_) async => AuthorizationStatus.denied);
@@ -205,15 +211,23 @@ void main() {
       await c.read(settingsProvider.notifier).confirmDailyReminder();
       await pumpEventQueue();
 
+      verify(fcm.requestPermissions).called(1);
       expect(
         (await settingsField())[AppConstants.fieldDailyReminderOn],
-        isFalse,
+        isTrue,
       );
-      expect(
-        (await userDoc())[AppConstants.fieldNotificationsEnabled],
-        isFalse,
-      );
-      expect(analytics.events, ['disabled']);
+      expect(analytics.events, isEmpty);
+    });
+
+    test('does not ask the OS again once the user has answered', () async {
+      when(
+        fcm.permissionStatus,
+      ).thenAnswer((_) async => AuthorizationStatus.denied);
+      final c = await loaded(reminderOn: true);
+
+      await c.read(settingsProvider.notifier).confirmDailyReminder();
+
+      verifyNever(fcm.requestPermissions);
     });
 
     test('does not ask the OS while the reminder is off', () async {

@@ -77,6 +77,7 @@ code {
 /* Sources page */
 .facts { margin-top: 2.5rem; }
 .filter { display: block; margin-top: 2.5rem; font-weight: 700; }
+.filter[hidden] { display: none; }
 .filter input {
   display: block; width: 100%; margin-top: .5rem; padding: .6rem 1rem;
   border: 2px solid var(--leaf); border-radius: 1rem; font: inherit;

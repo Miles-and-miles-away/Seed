@@ -85,7 +85,7 @@ https://www.un.org/sustainabledevelopment/sdg-planning-calendar/
 | Mar 21 | International Day of Forests | 15 | Forest carbon sequestration |
 | Mar 22 | World Water Day | 6 | Water scarcity and conservation |
 | Mar 23 | World Meteorological Day | 13 | Climate data and weather |
-| Mar 28 | Earth Hour (last Sat of March) | 13 | Energy and collective action |
+| Last Sat | Earth Hour | 13 | Energy and collective action |
 | Mar 30 | International Day of Zero Waste | 12 | Waste reduction impact |
 
 ### April

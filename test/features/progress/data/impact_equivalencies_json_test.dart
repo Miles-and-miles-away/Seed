@@ -44,6 +44,19 @@ void main() {
     );
   });
 
+  test('trees equals the EPA arithmetic of its calculation note', () {
+    final inputs = RegExp(
+      r'\(([\d.]+) x ([\d.]+) \+ ([\d.]+) x ([\d.]+)\) lb C',
+    ).firstMatch(items['trees']!['calculationNote'] as String)!;
+    final [a, b, c, d] = [
+      for (var i = 1; i <= 4; i++) double.parse(inputs[i]!),
+    ];
+    final tonnesCo2 = (a * b + c * d) * 44 / 12 / 2204.6;
+    final gramsAsPrinted = (double.parse(tonnesCo2.toStringAsFixed(3)) * 1e6)
+        .round();
+    expect(items['trees']!['gramsPerUnit'], gramsAsPrinted);
+  });
+
   test('every equivalency has a calculation note and quoted sources', () {
     expect(items.keys, ['trees', 'carKm', 'phoneCharges', 'burgers']);
     for (final item in items.values) {

@@ -692,8 +692,8 @@ const descriptions = {
       + 'y](https://www.enecho.meti.go.jp/category/saving_and_new/saving/genera'
       + 'l/howto/airconditioning/index.html)). That saving comes from the lower'
       + ' setting, so the app claims no CO2 saving for this action, but logging'
-      + ' it still earns points for the effort. To count the CO2, log "Set Heat'
-      + 'ing 1°C Lower".',
+      + ' it still earns points for the effort. To count the CO2, log "Set Air-'
+      + 'Con Heating 1°C Lower".',
     ja:
       'この行動は、暖房の設定温度を上げる代わりに、室内でセーターなどを1枚重'
       + 'ね着することです。資源エネルギー庁によると、東京の木造住宅をモデルに、'
@@ -701,7 +701,8 @@ const descriptions = {
       + '[資源エネルギー庁](https://www.enecho.meti.go.jp/category/saving_and_n'
       + 'ew/saving/general/howto/airconditioning/index.html)）。この削減は設定'
       + '温度を下げることで生まれるので、この行動ではCO2削減量を計上していませ'
-      + 'んが、ポイントは付きます。CO2は「暖房を1°C下げる」で記録しましょう。',
+      + 'んが、ポイントは付きます。CO2は「エアコン暖房を1°C下げる」で記録しまし'
+      + 'ょう。',
     es:
       'Esta acción consiste en ponerse un jersey o una capa más en casa en ve'
       + 'z de subir la calefacción. Según la agencia de energía de Japón, en un'
@@ -711,7 +712,8 @@ const descriptions = {
       + 'nd_new/saving/general/howto/airconditioning/index.html)). Ese ahorro v'
       + 'iene de bajar la temperatura, así que la app no atribuye ningún ahorro'
       + ' de CO2 a esta acción, pero registrarla sigue sumando puntos por el es'
-      + 'fuerzo. Para contar el CO2, registra «Bajar 1 grado la calefacción».',
+      + 'fuerzo. Para contar el CO2, registra «Bajar 1 grado el aire en mod'
+      + 'o calor».',
   },
 
   shorter_shower: {

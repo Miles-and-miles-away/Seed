@@ -153,11 +153,10 @@ action uses, not only relate to it.
 > not shipped live under `research_only_records` and are not
 > seeded.
 
-> **Compliance state:** 93 shipping actions. Each of the 58
+> **Compliance state:** 93 shipping actions. Each of the 55
 > actions with a nonzero `co2_grams` has a non-empty `sources[]`.
 > Every source carries a `quote` (see "Source Quotes", section
-> 2). Of the 35 zero-gram actions, 21 cite sources for an
-> empirical claim in the long description and 14 make none. Run
+> 2). Each of the 38 zero-gram actions also cites a source. Run
 > `scripts/check_fact_quotes.py` for the current quote state.
 
 ```javascript
@@ -321,15 +320,15 @@ fall in a believable range relative to existing actions.
 | Shorter shower | 130 | 2 | 5 | 2 | ~6 | daily |
 | Reusable bottle | 36 | 1 | 5 | 3 | ~3 | daily |
 | Plant milk | 490 | 2 | 5 | 3 | ~10 | instance |
-| Compost scraps | 110 | 2 | 5 | 3 | ~6 | daily |
+| Compost scraps | 14 | 2 | 5 | 3 | ~5 | daily |
 | Bike medium trip | 1200 | 3 | 3 | 2 | ~20 | instance |
 | Skip a beef meal | 6800 | 2 | 3 | 4 | ~39 | instance |
 | Air dry laundry | 1500 | 2 | 3 | 2 | ~19 | instance |
-| Secondhand clothing | 15000 | 3 | 2 | 4 | ~68 | instance |
+| Secondhand clothing | 16000 | 3 | 2 | 4 | ~70 | instance |
 | Install LED | 16000 | 1 | 1 | 3 | ~53 | one-time |
 | Train instead of flight | 100000 | 3 | 1 | 4 | ~159 | instance |
 | Fix water leak | 4100 | 3 | 1 | 4 | ~44 | one-time |
-| Recycle textiles | 120 | 2 | 2 | 3 | ~8 | instance |
+| Recycle textiles (0 CO2) | 0 | 2 | 2 | 3 | ~7 | instance |
 | Purchase EV | 24000000 | 5 | 1 | 4 | ~1792 | one-time |
 | Eco meeting (0 CO2) | 0 | 2 | 2 | 4 | ~8 | instance |
 | Household task (0 CO2) | 0 | 3 | 5 | 4 | ~8 | instance |
@@ -400,7 +399,7 @@ If two actions are both <15g CO2 and occur in the same
 context, merge them. Individual actions like "refuse
 straw" (1g), "refuse cutlery" (5g), and "use cloth
 napkin" (5g) were merged into one disposables action,
-which now credits cutlery alone (51g) because a merged
+which now credits cutlery alone (31g) because a merged
 action binds to its smallest item. The friction of finding and logging
 three separate 1-5g actions is not worth the
 granularity.

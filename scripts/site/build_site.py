@@ -3,9 +3,9 @@
 Reads lib/features/settings/data/legal_content.dart (the single source
 of truth shown inside the app) and writes public/privacy.html,
 public/terms.html and public/delete-account.html, plus the tester page
-public/beta.html. Renders the sources page public/sources.html from
-data/app/eco_facts.json, data/app/eco_dex_entries.json and
-data/app/impact_equivalencies.json.
+public/beta.html. Renders public/sources.html from the action, eco-fact,
+Eco-Dex, equivalency and SDG data files, and public/calculator-sources.html
+from the food, transport and energy data files.
 
 Also renders the home page public/index.html from home.html and
 home_text.json beside this script and cuts the app font down to the
@@ -131,8 +131,8 @@ def body_html(body: str) -> str:
     return ''.join(parts)
 
 
-LANG_JS = """(()=>{const s=document.querySelector('select.lang'),
-secs=document.querySelectorAll('body [lang]:not(option,blockquote)'),
+LANG_JS = r"""(()=>{const s=document.querySelector('select.lang'),
+secs=document.querySelectorAll('body [lang]:not(option,blockquote,.keep)'),
 has=l=>[...s.options].some(o=>o.value===l),
 save=l=>{try{localStorage.setItem('lang',l)}catch(e){}},
 pick=l=>{for(const x of secs)x.hidden=x.lang!==l;s.value=l;
@@ -143,15 +143,25 @@ h=location.hash.slice(1),n=navigator.language.slice(0,2),
 asked=has(q)?q:has(h)?h:'';
 let saved;try{saved=localStorage.getItem('lang')}catch(e){}
 if(asked)save(asked);
+const f=document.querySelector('.filter'),i=f?.querySelector('input'),
+facts=[...document.querySelectorAll('.fact')],
+fold=x=>x.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),
+shown=e=>{const c=e.cloneNode(true);
+for(const x of c.querySelectorAll('[hidden]'))x.remove();
+return fold(c.textContent)};
+let texts;
+const filter=()=>{const t=fold(i.value.trim());texts??=facts.map(shown);
+facts.forEach((e,n)=>{e.hidden=!texts[n].includes(t)});
+for(const g of document.querySelectorAll('.facts,.group'))
+g.hidden=!!t&&!g.querySelector('.fact:not([hidden])');
+document.querySelector('.no-match').hidden=facts.some(e=>!e.hidden)};
 pick(asked||(has(saved)?saved:has(n)?n:s.options[0].value));
 s.hidden=false;has(h)||document.getElementById(h)?.scrollIntoView({behavior:'instant'});
-s.onchange=()=>{pick(s.value);save(s.value);const u=new URL(location);
+if(f){f.hidden=false;i.oninput=filter;if(i.value)filter()}
+s.onchange=()=>{pick(s.value);save(s.value);
+texts=null;if(i?.value)filter();const u=new URL(location);
 u.searchParams.set('lang',s.value);if(has(u.hash.slice(1)))u.hash='';
-history.replaceState(null,'',u)};
-const f=document.querySelector('.filter input');
-if(f)f.oninput=()=>{const t=f.value.toLowerCase();
-for(const e of document.querySelectorAll('.fact'))
-e.hidden=!e.innerText.toLowerCase().includes(t)}})();
+history.replaceState(null,'',u)}})();
 """
 
 
@@ -400,8 +410,8 @@ SOURCES_INTRO = {
     'dato. En una acción, las citas dan los valores de partida, y Seed calcula '
     'el ahorro a partir de ellos. Los valores que no da ninguna fuente se '
     'indican como suposiciones. Las páginas web cambian, por lo que cada cita '
-    'indica la fecha en que consultamos la página. Si encuentra un error, '
-    'escriba a {email}.',
+    'indica la fecha en que consultamos la página. Si encuentras un error, '
+    'escribe a {email}.',
 }
 SOURCES_ACTIONS = {'en': 'Actions', 'ja': 'アクション', 'es': 'Acciones'}
 SOURCES_FACTS = {'en': 'Eco-Facts', 'ja': 'エコファクト', 'es': 'Eco-datos'}
@@ -424,6 +434,11 @@ SOURCES_FILTER = {
     'ja': '項目を検索',
     'es': 'Buscar en las entradas',
 }
+SOURCES_NO_MATCH = {
+    'en': 'No entry matches your search.',
+    'ja': '検索に一致する項目はありません。',
+    'es': 'Ninguna entrada coincide con tu búsqueda.',
+}
 SOURCES_ARCHIVED = {
     'en': 'Archived copy', 'ja': 'アーカイブ版', 'es': 'Copia archivada',
 }
@@ -440,7 +455,20 @@ SOURCES_NO_QUOTE = {
 
 
 JAPANESE = re.compile('[\u3040-\u30ff\u4e00-\u9fff]')
-SPANISH = re.compile(r'\b(el|los|las|del)\b')
+QUOTE_LANGS = {
+    'ja': JAPANESE,
+    'es': re.compile(r'\b(el|los|las|del)\b'),
+    'fr': re.compile(r"\b(les|une|du)\b|\b[LlDd]['’](?:[ée]|im|em)"),
+    'de': re.compile(r'\b(der|und|eine)\b'),
+}
+
+
+def filter_box() -> str:
+    return (
+        f'<label class="filter" hidden>{tr(SOURCES_FILTER)}'
+        '<input type="search"></label>'
+        f'<p class="no-match" role="status" hidden>{tr(SOURCES_NO_MATCH)}</p>'
+    )
 
 
 def citation(
@@ -458,8 +486,8 @@ def citation(
     retrieved = {
         lang: SOURCES_RETRIEVED[lang].format(date=accessed) for lang in LANGS
     }
-    quote_lang = (
-        'ja' if JAPANESE.search(quote) else 'es' if SPANISH.search(quote) else 'en'
+    quote_lang = next(
+        (lang for lang, words in QUOTE_LANGS.items() if words.search(quote)), 'en'
     )
     return (
         f'<blockquote lang="{quote_lang}">{html.escape(quote)}</blockquote>'
@@ -521,7 +549,9 @@ def action_entry(action: dict) -> str:
     )
     notes = action.get('calculation_notes')
     calculation = (
-        f'<p>{tr(SOURCES_CALCULATION)} {html.escape(notes)}</p>' if notes else ''
+        f'<p>{tr(SOURCES_CALCULATION)} '
+        f'<span class="keep" lang="en">{html.escape(notes)}</span></p>'
+        if notes else ''
     )
     return (
         f'<div class="fact" id="action-{action["action_id"]}">'
@@ -536,8 +566,9 @@ def actions_section() -> str:
     for action in actions:
         categories.setdefault(action['category'], []).append(action)
     return ''.join(
+        '<div class="group">'
         f'<h3>{tr(arb_text("category" + category.capitalize()))}</h3>'
-        + ''.join(action_entry(a) for a in group)
+        + ''.join(action_entry(a) for a in group) + '</div>'
         for category, group in categories.items()
     )
 
@@ -559,8 +590,14 @@ SOURCES_DEX_CITED = {
 }
 
 
+def host_name(url: str) -> str:
+    if '/europepmc/' in url:
+        return 'Europe PMC'
+    return urlparse(url).hostname.removeprefix('www.')
+
+
 def host_link(url: str) -> str:
-    host = html.escape(urlparse(url).hostname.removeprefix('www.'))
+    host = html.escape(host_name(url))
     return f'<a href="{html.escape(url)}" rel="noopener">{host}</a>'
 
 
@@ -569,7 +606,7 @@ def dex_entry(entry: dict) -> str:
     text = {lang: entry['fact' + lang.capitalize()] for lang in LANGS}
     url = entry.get('sourceQuoteUrl', entry['sourceUrl'])
     evidence = citation(
-        urlparse(url).hostname.removeprefix('www.'), url,
+        host_name(url), url,
         entry.get('sourceQuote'), entry.get('sourceAccessed'),
     )
     if url != entry['sourceUrl']:
@@ -628,7 +665,9 @@ def equivalency_entry(item: dict) -> str:
         grams=grams.translate(str.maketrans(',.', '.,'))
     )
     evidence = ''.join(
-        citation(s['name'], s['url'], s['quote'], s['accessed'])
+        citation(
+            s['name'], s['url'], s['quote'], s['accessed'], s.get('archiveUrl')
+        )
         for s in item['sources']
     )
     note = SOURCES_EQUIV_NOTES.get(item['type'])
@@ -660,8 +699,10 @@ def sdg_entry(goal: dict, figures: list[dict]) -> str:
     }
     text = {lang: goal['description' + SDG_SUFFIX[lang]] for lang in LANGS}
     evidence = ''.join(
-        citation(f['source'], f['url'], f['quote'], f['accessed'],
-                 f.get('archiveUrl'))
+        citation(f['source'], f.get('quoteUrl', f['url']), f['quote'],
+                 f['accessed'], f.get('archiveUrl'))
+        + (f'<p class="cite">{tr(SOURCES_SDG_PAGE)} {host_link(f["url"])}</p>'
+           if 'quoteUrl' in f else '')
         for f in figures
     )
     return (
@@ -673,10 +714,8 @@ def sdg_entry(goal: dict, figures: list[dict]) -> str:
 def sdg_section() -> str:
     figures = json.loads(SDG_FIGURES.read_text(encoding='utf-8'))['figures']
     goals = json.loads(SDG_GOALS.read_text(encoding='utf-8'))
-    entries = ''.join(
-        sdg_entry(g, [f for f in figures if f['goal'] == g['number']])
-        for g in goals if g.get('keyFigureEn')
-    )
+    by_goal = [(g, [f for f in figures if f['goal'] == g['number']]) for g in goals]
+    entries = ''.join(sdg_entry(g, rows) for g, rows in by_goal if rows)
     return (
         f'<div class="facts"><h2 id="sdgs">{tr(SOURCES_SDG_TITLE)}</h2>'
         f'{entries}</div>'
@@ -688,6 +727,11 @@ SOURCES_SDG_TITLE = {
     'en': 'Sustainable Development Goals',
     'ja': '持続可能な開発目標',
     'es': 'Objetivos de Desarrollo Sostenible',
+}
+SOURCES_SDG_PAGE = {
+    'en': 'Web page of this data:',
+    'ja': 'このデータのウェブページ：',
+    'es': 'Página web de estos datos:',
 }
 SOURCES_CALC_TITLE = {
     'en': 'Calculator sources',
@@ -708,7 +752,7 @@ SOURCES_CALC_INTRO = {
     'publicadas. Cada entrada de esta página muestra la cifra, cómo la '
     'calcula Seed y una cita breve de cada fuente. Algunas citas son filas '
     'de una tabla de datos. Cada cita indica la fecha en que consultamos '
-    'la página. Si encuentra un error, escriba a {email}.',
+    'la página. Si encuentras un error, escribe a {email}.',
 }
 
 
@@ -754,7 +798,9 @@ def calculator_entry(kind: str, item: dict) -> str:
         for lang in LANGS
     }
     evidence = ''.join(
-        citation(s['name'], s['url'], s['quote'], s['accessed'])
+        citation(
+            s['name'], s['url'], s['quote'], s['accessed'], s.get('archiveUrl')
+        )
         for s in item['sources']
     ) or f'<p class="cite">{tr(arb_text("energyScienceNoSources"))}</p>'
     return (
@@ -801,9 +847,7 @@ def calculator_sources_page(email: str) -> str:
     })
     return page(SOURCES_CALC_TITLE, intro_by_lang(SOURCES_CALC_INTRO, email),
                 email,
-                after=f'<label class="filter">{tr(SOURCES_FILTER)}'
-                '<input type="search"></label><div class="facts">'
-                f'{jump}</div>{sections}')
+                after=f'{filter_box()}<div class="facts">{jump}</div>{sections}')
 
 
 def intro_by_lang(intro: dict[str, str], email: str) -> dict[str, str]:
@@ -831,10 +875,9 @@ def sources_page(email: str) -> str:
     })
     return page(
         SOURCES_TITLE, by_lang, email,
-        after=f'<label class="filter">{tr(SOURCES_FILTER)}'
-        f'<input type="search"></label><div class="facts">{jump}'
-        f'<h2 id="actions">{tr(SOURCES_ACTIONS)}</h2>{actions_section()}'
-        f'<h2 id="eco-facts">{tr(SOURCES_FACTS)}</h2>{entries}</div>'
+        after=f'{filter_box()}<div class="facts">{jump}</div><div class="facts">'
+        f'<h2 id="actions">{tr(SOURCES_ACTIONS)}</h2>{actions_section()}</div>'
+        f'<div class="facts"><h2 id="eco-facts">{tr(SOURCES_FACTS)}</h2>{entries}</div>'
         + dex_section() + equivalency_section() + sdg_section(),
     )
 

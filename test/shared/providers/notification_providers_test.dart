@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +18,7 @@ import 'package:seed_app/features/settings/data/models/user_settings_model.dart'
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
 import 'package:seed_app/shared/providers/notification_providers.dart';
+import 'package:seed_app/shared/services/fcm_service.dart';
 import 'package:seed_app/shared/services/notification_service.dart';
 
 import '../../helpers/test_helpers.dart';
@@ -40,6 +42,10 @@ const _daily = ActionReminder(
 class _RecordingNotifications extends Fake implements NotificationService {
   final calls = <List<Reminder>>[];
   int cleared = 0;
+  bool permitted = false;
+
+  @override
+  Future<bool> checkPermissions() async => permitted;
 
   @override
   Future<void> clearAll() async => cleared++;
@@ -49,6 +55,15 @@ class _RecordingNotifications extends Fake implements NotificationService {
     List<Reminder> reminders, {
     required Map<String, ReminderChannel> channels,
   }) async => calls.add(reminders);
+}
+
+class _FakeFcm extends Fake implements FCMService {
+  _FakeFcm(this.status);
+
+  final AuthorizationStatus status;
+
+  @override
+  Future<AuthorizationStatus> permissionStatus() async => status;
 }
 
 Stream<T> _pending<T>() => StreamController<T>().stream;
@@ -169,6 +184,45 @@ void main() {
       expect(actionReminderTimes(saturdays, now: now, doneToday: true), [
         DateTime(2026, 11, 14, 18),
       ]);
+    });
+  });
+
+  group('notificationPermissionStatusProvider', () {
+    Future<bool?> read({
+      required bool permitted,
+      required AuthorizationStatus status,
+    }) {
+      final c = ProviderContainer.test(
+        overrides: [
+          notificationServiceProvider.overrideWithValue(
+            _RecordingNotifications()..permitted = permitted,
+          ),
+          fcmServiceProvider.overrideWithValue(_FakeFcm(status)),
+        ],
+      )..listen(notificationPermissionStatusProvider, (_, _) {});
+      return c.read(notificationPermissionStatusProvider.future);
+    }
+
+    test('tells not yet asked apart from denied', () async {
+      expect(
+        await read(permitted: false, status: AuthorizationStatus.notDetermined),
+        isNull,
+      );
+      expect(
+        await read(permitted: false, status: AuthorizationStatus.denied),
+        isFalse,
+      );
+      expect(
+        await read(
+          permitted: false,
+          status: AuthorizationStatus.deniedPermanently,
+        ),
+        isFalse,
+      );
+      expect(
+        await read(permitted: true, status: AuthorizationStatus.authorized),
+        isTrue,
+      );
     });
   });
 
@@ -354,6 +408,19 @@ void main() {
       await c.pump();
 
       expect(notifications.cleared, 1);
+    });
+
+    test('queues nothing while signed out', () async {
+      final notifications = await run(settings: const UserSettingsModel());
+      expect(notifications.calls.single, isNotEmpty);
+
+      c.listen(reminderSchedulerProvider, (_, _) {});
+      c.read(_uid.notifier).signOut();
+      await c.pump();
+      await c.read(reminderSchedulerProvider.future);
+
+      expect(notifications.calls, hasLength(2));
+      expect(notifications.calls.last, isEmpty);
     });
 
     test('clears reminders when disabled', () async {
