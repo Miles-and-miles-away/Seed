@@ -1,11 +1,13 @@
 # PDR: Mascot idle motion
 
 **Created:** 2026-11-07
-**Status:** Round 1 open. Post-design review (type 4a): the standing
-decisions and the motion specification for the mascot idle loops.
+**Status:** Superseded, kept as history. This is the motion
+specification for the Rive mascots, which the app no longer uses. For
+the code-drawn mascots, see
+[PDR_MASCOT_REDESIGN.md](./PDR_MASCOT_REDESIGN.md).
 **Purpose:** The one place that says how a Seed mascot is supposed to
 move at rest, why the rigs pivot where they do, and what a new stage
-must satisfy before its `.riv` ships. The build order and the live open
+must satisfy before its `.riv` ships. The build order and the open
 list are in [PLAN_MASCOT_MOTION.md](./PLAN_MASCOT_MOTION.md); the
 wiring facts for the Face rig and the view models are recorded in the
 project memory and in `SeedResources/Rive/Mascots/*/rml/scene.rml`,

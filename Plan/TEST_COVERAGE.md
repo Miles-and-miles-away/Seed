@@ -1,32 +1,25 @@
 # Test Coverage
 
-Last reviewed: 2026-08-23 (counts refreshed; the per-file
-reconciliation below dates from 2026-06-08 and predates the
-Phase 8 transport and food calculator suites)
+**Status:** Current for the open list. The "Currently Covered" list is
+incomplete: it does not name the calculator, quiz, fact game, home and
+walkthrough suites.
 
 ## Summary
 
-- **Test files:** 172 (1737 tests passing)
-- **Source files (excluding generated, barrels, `main.dart`, `firebase_options.dart`):** ~231
-- **Rough file-level coverage:** ~86% at the 2026-06-08 reconciliation;
-  the Phase 8 calculators landed with their own suites since
+- **Test files and results:** run `flutter test` for the current count.
 - **CI:** `.github/workflows/ci.yml` runs `flutter analyze` + `flutter test` on push
   to `development`/`main` and PRs to `development`/`main`, plus Cloud
   Functions lint/build/test and Firestore rules tests against the emulator.
 - **Integration tests:** none.
 
-Recent pass: Tier 1 repositories (`ActionLogRepository` with ~34 tests),
-`AuthRepository`, `AuthRemoteDataSource`, `ProgressRepository`,
-`ChallengeSelectionService`. Tier 2 core Riverpod providers (actions, sdg stats,
-progress, challenge, eco-dex). Tier 3 models and loaders (egg, evolution stage,
-daily summary, sdg stats, challenge templates, asset loaders for mascot species,
-SDG goals/targets/resources). Reconciled 2026-06-08: mascot/settings providers,
-`app_logger`, several action/auth/eco-dex/mascot/sdg/shared widgets, and
-`legal_content` now have tests.
-
 ---
 
 ## Currently Covered
+
+### App wiring
+
+- [x] `app/router.dart` (redirects)
+- [x] `app/main_shell.dart` (celebrations)
 
 ### Core utilities
 
@@ -35,13 +28,14 @@ SDG goals/targets/resources). Reconciled 2026-06-08: mascot/settings providers,
 - [x] `core/utils/external_link.dart`
 - [x] `core/utils/firestore_converters.dart`
 - [x] `core/utils/helpers.dart`
-- [x] `core/utils/readable_color.dart`
 - [x] `core/utils/validators.dart`
 
 ### Shared
 
 - [x] `shared/providers/day_change_provider.dart`
+- [x] `shared/providers/notification_providers.dart`
 - [x] `shared/services/analytics_service.dart`
+- [x] `shared/services/fcm_service.dart`
 - [x] `shared/services/notification_service.dart`
 - [x] `shared/services/streak_service.dart`
 - [x] `shared/widgets/error_display.dart`
@@ -54,7 +48,6 @@ SDG goals/targets/resources). Reconciled 2026-06-08: mascot/settings providers,
 - [x] `features/actions/data/datasources/action_log_remote_datasource.dart`
 - [x] `features/actions/data/models/action_log_model.dart`
 - [x] `features/actions/data/models/action_model.dart`
-- [x] `features/actions/data/repositories/action_library_repository.dart`
 - [x] `features/actions/data/repositories/action_log_repository.dart`
 - [x] `features/actions/domain/constants/action_icons.dart`
 - [x] `features/actions/domain/enums/action_category.dart`
@@ -62,7 +55,10 @@ SDG goals/targets/resources). Reconciled 2026-06-08: mascot/settings providers,
 - [x] `features/actions/presentation/providers/actions_providers.dart`
       (state notifiers, filter, sort logic)
 - [x] `features/actions/presentation/screens/action_log_screen.dart`
+- [x] `features/actions/presentation/utils/handle_action_tap.dart`
 - [x] `features/actions/presentation/widgets/action_card.dart`
+- [x] `features/actions/presentation/widgets/action_log_confirmation_dialog.dart`
+- [x] `features/actions/presentation/widgets/action_science_bottom_sheet.dart`
 - [x] `features/actions/presentation/widgets/action_category_tabs.dart`
 - [x] `features/actions/presentation/widgets/action_log_item.dart`
 - [x] `features/actions/presentation/widgets/action_sort_dropdown.dart`
@@ -76,6 +72,7 @@ SDG goals/targets/resources). Reconciled 2026-06-08: mascot/settings providers,
 - [x] `features/auth/data/datasources/user_remote_datasource.dart`
 - [x] `features/auth/data/models/app_user_model.dart`
 - [x] `features/auth/data/repositories/auth_repository.dart`
+- [x] `features/auth/presentation/providers/auth_providers.dart`
 - [x] `features/auth/presentation/screens/email_verification_screen.dart`
 - [x] `features/auth/presentation/screens/login_screen.dart`
 - [x] `features/auth/presentation/screens/register_screen.dart`
@@ -105,6 +102,7 @@ SDG goals/targets/resources). Reconciled 2026-06-08: mascot/settings providers,
       (discovered list, count, de-dup)
 - [x] `features/eco_dex/presentation/widgets/eco_dex_entry_card.dart`
 - [x] `features/eco_dex/presentation/widgets/eco_dex_entry_image.dart`
+- [x] `features/eco_dex/presentation/widgets/eco_dex_entry_sheet.dart`
 - [x] `features/eco_dex/presentation/widgets/eco_dex_locked_sheet.dart`
 - [x] `features/eco_dex/presentation/widgets/eco_dex_progress_header.dart`
 
@@ -113,11 +111,16 @@ SDG goals/targets/resources). Reconciled 2026-06-08: mascot/settings providers,
 - [x] `features/eco_fact/data/eco_facts_data.dart`
 - [x] `features/eco_fact/data/models/eco_fact_model.dart`
 - [x] `features/eco_fact/presentation/providers/eco_fact_providers.dart`
-- [x] `features/eco_fact/presentation/providers/eco_fact_gating` (gating logic)
+      (and the gating logic, in `eco_fact_gating_test.dart`)
 - [x] `features/eco_fact/presentation/screens/eco_fact_screen.dart`
+- [x] `features/eco_fact/presentation/screens/eco_fact_detail_screen.dart`
 - [x] `features/eco_fact/presentation/widgets/eco_fact_card.dart`
 - [x] `features/eco_fact/presentation/widgets/mail_icon_button.dart`
 - [x] `features/eco_fact/presentation/widgets/mail_list_tile.dart`
+
+### Home
+
+- [x] `features/home/presentation/screens/home_screen.dart`
 
 ### Mascot
 
@@ -128,7 +131,6 @@ SDG goals/targets/resources). Reconciled 2026-06-08: mascot/settings providers,
 - [x] `features/mascot/data/models/mascot_species_model.dart`
 - [x] `features/mascot/data/repositories/mascot_repository.dart`
 - [x] `features/mascot/data/services/egg_hatching_service.dart`
-- [x] `features/mascot/data/services/mascot_migration_service.dart`
 - [x] `features/mascot/presentation/providers/mascot_providers.dart`
 - [x] `features/mascot/presentation/screens/mascot_screen.dart`
 - [x] `features/mascot/presentation/screens/mascot_selection_screen.dart`
@@ -138,10 +140,10 @@ SDG goals/targets/resources). Reconciled 2026-06-08: mascot/settings providers,
 ### Profile
 
 - [x] `features/profile/presentation/providers/profile_providers.dart`
+- [x] `features/profile/presentation/screens/profile_screen.dart`
 
 ### Progress
 
-- [x] `features/progress/data/datasources/daily_summary_remote_datasource.dart`
 - [x] `features/progress/data/models/daily_summary_model.dart`
 - [x] `features/progress/data/repositories/progress_repository.dart`
 - [x] `features/progress/domain/entities/calendar_day_data.dart`
@@ -166,27 +168,27 @@ SDG goals/targets/resources). Reconciled 2026-06-08: mascot/settings providers,
 - [x] `features/sdg/domain/models/sdg_stats.dart`
 - [x] `features/sdg/presentation/providers/sdg_stats_provider.dart`
       (and `sdg_related_actions`)
-- [x] `features/sdg/presentation/screens/home_screen.dart`
 - [x] `features/sdg/presentation/screens/sdg_detail_screen.dart`
 - [x] `features/sdg/presentation/widgets/sdg_carousel.dart`
+- [x] `features/sdg/presentation/widgets/sdg_actions_grid.dart`
+- [x] `features/sdg/presentation/widgets/sdg_progress_chart_viewer.dart`
 - [x] `features/sdg/presentation/widgets/sdg_impact_card.dart`
 - [x] `features/sdg/presentation/widgets/sdg_resources_list.dart`
 - [x] `features/sdg/presentation/widgets/sdg_targets_section.dart`
 
 ### Settings
 
-- [x] `features/settings/data/datasources/settings_remote_datasource.dart`
 - [x] `features/settings/data/legal_content.dart`
-- [x] `features/settings/data/models/notification_schedule_model.dart`
+- [x] `features/settings/data/models/action_reminder_model.dart`
 - [x] `features/settings/data/models/user_settings_model.dart`
 - [x] `features/settings/data/repositories/settings_repository.dart`
 - [x] `features/settings/presentation/providers/settings_providers.dart`
 - [x] `features/settings/presentation/screens/about_screen.dart`
 - [x] `features/settings/presentation/screens/account_settings_screen.dart`
 - [x] `features/settings/presentation/screens/language_settings_screen.dart`
-- [x] `features/settings/presentation/screens/notification_settings_screen.dart`
+- [x] `features/settings/presentation/screens/reminders_screen.dart`
 - [x] `features/settings/presentation/screens/settings_screen.dart`
-- [x] `features/settings/presentation/widgets/reminder_list_tile.dart`
+- [x] `features/settings/presentation/widgets/action_reminder_sheet.dart`
 - [x] `features/settings/presentation/widgets/settings_section.dart`
 - [x] `features/settings/presentation/widgets/settings_tile.dart`
 - [x] `features/settings/presentation/widgets/streak_milestone_dialog.dart`
@@ -195,74 +197,40 @@ SDG goals/targets/resources). Reconciled 2026-06-08: mascot/settings providers,
 
 ## Future Coverage Checklist
 
-Ordered by priority. The biggest remaining gaps are `FcmService`, the
-`AuthNotifier` / remaining Riverpod notifiers, and the UI layer
-(screens/celebration widgets not yet exercised, and any integration tests).
+Ordered by priority. The biggest gap is integration tests: the
+repository has none.
 
-### Tier 1 — Remaining critical services
+### Tier 1 -- Integration tests
 
-- [ ] `shared/services/fcm_service.dart`
-      — uses `FirebaseMessaging.instance`, `FirebaseAuth.instance`,
-      `FirebaseFirestore.instance` as statics. Needs DI refactor before it
-      can be mocked meaningfully.
+- [ ] Log-an-action flow end-to-end.
+- [ ] Sign-up -> email verification -> mascot selection.
+- [ ] Calendar month view reflects logged actions.
 
-### Tier 2 — Remaining Riverpod providers
+### Tier 2 -- App wiring
 
-- [ ] `features/auth/presentation/providers/auth_providers.dart`
-      — `AuthNotifier` sign-in/sign-out flows. Needs mocked
-      `authRepositoryProvider` + analytics override.
-- [ ] `shared/providers/analytics_provider.dart`
-- [ ] `shared/providers/notification_providers.dart`
-- [ ] `shared/providers/package_info_provider.dart`
+- [ ] `app/main_shell.dart` -- bottom-nav routing.
+- [ ] `app/app.dart` -- theme/locale wiring.
 
-### Tier 3 — Remaining minor constants/data
-
-- [ ] `features/eco_dex/domain/constants/zero_co2_action_ids.dart`
-      (set membership invariants; low value)
-- [ ] `features/eco_dex/domain/models/eco_dex_entry_state.dart`
-      (trivial data holder; low value)
-
-### Tier 4 — Screens
+### Tier 3 -- Screens and sections with no test reference
 
 - [ ] `features/actions/presentation/screens/action_history_screen.dart`
-- [ ] `features/profile/presentation/screens/profile_screen.dart`
 - [ ] `features/eco_dex/presentation/screens/eco_dex_screen.dart`
-- [ ] `features/eco_fact/presentation/screens/eco_fact_detail_screen.dart`
+- [ ] `features/eco_dex/presentation/widgets/eco_dex_category_section.dart`
+- [ ] `features/mascot/presentation/widgets/mascot_collection_section.dart`
 - [ ] `features/settings/presentation/screens/legal_document_screen.dart`
 - [ ] `features/settings/presentation/screens/privacy_policy_screen.dart`
 - [ ] `features/settings/presentation/screens/terms_of_service_screen.dart`
 
-### Tier 5 — Widgets
+### Tier 4 -- Covered only through other tests
 
-Actions:
-- [ ] `action_log_confirmation_dialog.dart`
-- [ ] `action_science_bottom_sheet.dart`
+Low value. Each file runs in the test of another file and has no test
+of its own.
 
-Eco-Dex:
-- [ ] `eco_dex_category_section.dart`
-- [ ] `eco_dex_entry_sheet.dart`
-
-Mascot:
-- [ ] `egg_discovery_celebration.dart`
-- [ ] `egg_hatching_celebration.dart`
-- [ ] `evolution_celebration.dart`
-
-SDG:
-- [ ] `sdg_actions_grid.dart`
-- [ ] `sdg_progress_chart_viewer.dart`
-
-### Tier 6 — App wiring and integration
-
-- [ ] `app/router.dart` — guard behavior.
-- [ ] `app/main_shell.dart` — bottom-nav routing.
-- [ ] `app/app.dart` — theme/locale wiring.
-- [ ] Integration test: log-an-action flow end-to-end.
-- [ ] Integration test: sign-up → email verification → mascot selection.
-- [ ] Integration test: calendar month view reflects logged actions.
-
-### Tier 7 — Presentation utils
-
-- [ ] `features/actions/presentation/utils/handle_action_tap.dart`
+- [ ] `egg_discovery_celebration.dart`, `egg_hatching_celebration.dart`,
+      `evolution_celebration.dart`
+- [ ] `zero_co2_action_ids.dart`
+- [ ] `eco_dex_entry_state.dart`
+- [ ] `package_info_provider.dart`
 
 ---
 

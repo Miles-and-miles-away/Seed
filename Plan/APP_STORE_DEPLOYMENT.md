@@ -1,8 +1,9 @@
 # App Store Deployment
 
 **Status:** Enrolled as an Individual, and `make release-ios` builds
-a signed App Store `.ipa`. No App Store Connect record yet, so nothing
-has been uploaded.
+a signed App Store `.ipa`. The App Store Connect record exists and a
+build is uploaded. Still open: the age rating (step 5), and steps 6 and
+8 to 12 of the [order of operations](#order-of-operations).
 **Purpose:** The Apple release track: the identifiers that cannot
 change, the enrolment gate, the TestFlight tracks, the App Store
 Connect declarations, and the order to do them in.
@@ -10,9 +11,7 @@ Connect declarations, and the order to do them in.
 sibling and holds the 12-tester production gate, the Console
 declarations and the Android signing model, none of which apply here.
 `DEPLOYMENT_STRATEGY.md` holds Firebase environments and deploy
-commands. `SETUP_IOS.md` holds local toolchain setup, and is stale:
-it still describes CocoaPods, which this project no longer uses, and
-Flutter 3.44.1.
+commands. `SETUP_IOS.md` holds local toolchain setup.
 
 **Not here:** the Play Console path, the Firebase project setup, and
 the shared privacy policy text, which lives in `legal_content.dart`

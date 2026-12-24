@@ -4,7 +4,7 @@
 **Created:** January 2026
 **Updated:** August 2026 (7.5 mascot storage migration recorded as
 deferred, from the security re-verification pass)
-**Status:** In Progress (7.1/7.2 done: all 3 species are code-drawn)
+**Status:** In Progress (7.1, 7.2 and 7.4 done; 7.3 shop pending)
 
 ---
 
@@ -28,8 +28,8 @@ deferred, from the security re-verification pass)
 
 Phase 7 covers the mascot experience: final artwork for all 3
 mascot species across 4 evolution stages, a points-based cosmetic
-shop, and species unlocking. Everything here is earnable with
-points -- no payment required.
+shop, and species unlocking. Everything here is earned by using
+the app -- no payment required.
 
 Premium monetization (RevenueCat, paywall, premium-only items)
 was split out to `PLAN_PHASE_9.md`; it extends the shop and
@@ -39,7 +39,7 @@ unlock systems built in this phase.
 
 - Replace 12 placeholder mascot images with final art (3 species × 4 stages)
 - Build the cosmetic shop (browse, buy with points, equip)
-- Add species unlocking with point costs
+- Add species unlocking through mascot evolution
 
 ---
 
@@ -51,7 +51,7 @@ unlock systems built in this phase.
 |-------------|-------------|
 | Final Mascot Art | 12 animated, code-drawn mascot stages |
 | Cosmetic Shop | Browse/purchase/equip items with points |
-| Species Unlocking | 3 species, point-based unlocks |
+| Species Unlocking | 3 species, unlocked by evolution and an activity streak |
 
 ---
 
@@ -64,7 +64,7 @@ unlock systems built in this phase.
 | 7.1 Mascot Art Creation | P0 | High (art) | Done (code-drawn) |
 | 7.2 Mascot Art Integration | P0 | Low | Done |
 | 7.3 Cosmetic Shop | P0 | Medium | Pending |
-| 7.4 Mascot Species Unlocking | P0 | Low | Pending |
+| 7.4 Mascot Species Unlocking | P0 | Low | Done (by eggs, not points) |
 | 7.5 Mascot Storage Migration | Deferred | High | Accepted by design |
 
 ---
@@ -293,53 +293,37 @@ lib/features/shop/
 
 **Priority:** P0 | **Complexity:** Low
 
-Add 2 additional mascot species (3 total) with point-based
-unlocking. Ships alongside the final mascot art (7.1/7.2);
-whether any species also becomes premium-gated is decided in
+Users start with one species and unlock the other two through
+play. Whether any species also becomes premium-gated is decided in
 Phase 9 (§9.9).
+
+The first plan was a point purchase (3,000 and 5,000 points). It is
+superseded: no species has a point cost.
 
 #### Current State
 
-- 3 species in app data (`seed`, `coral`, `fungi`), all code-drawn
-  and all with `availability: free`
-- No unlocking mechanism
-
-#### Target State
-
-- 3 mascot species total
-- First species free (starter)
-- Additional species unlockable with points
-
-#### Species Data
-
-| Species | Unlock Cost | Description |
-|---------|-------------|-------------|
-| Sprout | Free | Plant-based mascot (existing, confirmed) |
-| Coral | 3,000 pts | Ocean mascot |
-| Fungi | 5,000 pts | Forest mascot |
-
-*Point costs designed to require sustained engagement*
+- The user picks 1 of 3 species (`seed`, `coral`, `fungi`) as the
+  starter.
+- A mascot that reaches stage 3 (`AppConstants.speciesUnlockStage`)
+  unlocks the egg of the next species.
+- The egg hatches after a 30-day activity streak
+  (`AppConstants.eggHatchingStreakRequired`) into a species the
+  user does not own.
+- `EggHatchingService` holds both rules.
+- The user switches between owned mascots in
+  `mascot_collection_section.dart`, behind a confirmation dialog.
 
 #### Tasks
 
 | Task | Description | Status |
 |------|-------------|--------|
-| Update MascotSpeciesModel | Add unlockCost, isUnlocked fields | Pending |
-| Create species unlock provider | Check if user can unlock | Pending |
-| Create species selection screen | Show locked/unlocked species | Pending |
-| Implement unlock purchase | Deduct points, unlock species | Pending |
-| Seed mascot species | Add to Firestore | Pending |
-| Update mascot selection flow | Show unlock option | Pending |
-| Add "Change Mascot" option | In mascot detail screen | Pending |
-| Localize strings | Species names, unlock prompts | Pending |
-| Write tests | Unlock flow, species switching | Pending |
-
-#### Files to Modify
-
-- `lib/features/mascot/data/models/mascot_species_model.dart`
-- `lib/features/mascot/presentation/screens/mascot_selection_screen.dart`
-- `lib/features/mascot/presentation/providers/mascot_providers.dart`
-- `scripts/seed_mascot_species.js` (create)
+| Unlock rule | `EggHatchingService`, stage-based | Done |
+| Hatching rule | Activity streak | Done |
+| Egg progress UI | `egg_progress_widget.dart` | Done |
+| Switch between owned mascots | `mascot_collection_section.dart` | Done |
+| Unlock and hatching tests | `egg_hatching_service_test.dart` | Done |
+| Test for the switch UI | No test covers the collection section | Pending |
+| Point purchase (`unlockCost`) | Replaced by eggs | Superseded |
 
 ---
 
@@ -473,13 +457,7 @@ Stage 7.2: Cosmetic Shop (base)
 ├── Seed 5 cosmetic items
 └── Write tests
 
-Stage 7.3: Mascot Species Unlocking (base)
-├── Update MascotSpeciesModel with unlockCost
-├── Create species unlock provider
-├── Update mascot selection screen with locked/unlocked states
-├── Implement point-based unlock purchase
-├── Add "Change Mascot" option
-└── Write tests
+Stage 7.3: Mascot Species Unlocking           [DONE]
 ```
 
 ---
@@ -490,7 +468,7 @@ Stage 7.3: Mascot Species Unlocking (base)
 |-----------|-----------|---------------|
 | Shop repository | `shop_repository_test.dart` | Purchase, insufficient points, equip |
 | Shop screen | `shop_screen_test.dart` | Browse, item detail, purchase flow |
-| Species unlock | `species_unlock_test.dart` | Unlock, point deduction, switching |
+| Species unlock | `egg_hatching_service_test.dart` | Unlock stage, streak, hatching (exists) |
 | Mascot rendering | `mascot_image_test.dart` | drawn path/SVG dispatch (exists) |
 
 ---
@@ -513,10 +491,9 @@ Stage 7.3: Mascot Species Unlocking (base)
 - [ ] Equipped items render on mascot
 
 ### 7.4 Mascot Species Unlocking
-- [ ] 3 species visible (1 free, 2 locked)
-- [ ] Unlock shows confirmation with cost
-- [ ] Points deducted on unlock
-- [ ] Can switch between owned species
+- [x] Stage 3 unlocks the egg of the next species
+- [x] The egg hatches after the activity streak
+- [x] Can switch between owned species
 
 ---
 

@@ -247,7 +247,7 @@ flutter run
 
 **iOS:**
 ```bash
-cd ios && pod deintegrate && pod install && cd ..
+rm -rf ~/Library/Developer/Xcode/DerivedData
 flutter clean
 flutter pub get
 flutter run
@@ -263,7 +263,7 @@ flutter run
 | Launch | `flutter emulators --launch Medium_Phone_API_36.1` | `xcrun simctl boot "iPhone 17 Pro"` |
 | Run app | `flutter run` | `flutter run` |
 | Shutdown | Close emulator window | `xcrun simctl shutdown all` |
-| Clean build | `cd android && ./gradlew clean` | `cd ios && pod deintegrate && pod install` |
+| Clean build | `cd android && ./gradlew clean` | `rm -rf ~/Library/Developer/Xcode/DerivedData` |
 
 --------------------------------------------------------------------------
 
