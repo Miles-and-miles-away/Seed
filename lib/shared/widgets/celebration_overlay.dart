@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' hide Durations;
-import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import 'package:seed_app/core/constants/ui_constants.dart';
+import 'package:seed_app/core/utils/haptics.dart';
 
 /// Full-screen scaffold shared by every celebration overlay: a transparent
 /// [Material], a dark fade-in backdrop, and a [Stack] for the caller's
@@ -161,7 +161,7 @@ Future<void> showCelebrationOverlay(
   final shown = previous.then((_) {
     if (!context.mounted) return null;
     var dismissed = false;
-    if (haptic) unawaited(HapticFeedback.mediumImpact());
+    if (haptic) hapticMedium();
     return showGeneralDialog<void>(
       context: context,
       barrierColor: Colors.transparent,

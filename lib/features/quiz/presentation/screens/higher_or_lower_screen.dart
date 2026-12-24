@@ -2,12 +2,12 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/theme/text_styles.dart';
+import 'package:seed_app/core/utils/haptics.dart';
 import 'package:seed_app/core/utils/reduce_motion.dart';
 import 'package:seed_app/features/energy/data/models/energy_behavior_model.dart';
 import 'package:seed_app/features/energy/domain/services/energy_calculator.dart';
@@ -347,7 +347,7 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
     } else {
       ref.read(analyticsServiceProvider).logQuizStreakEnded(streak: _streak);
     }
-    HapticFeedback.mediumImpact();
+    hapticMedium();
     setState(() {
       _hintVisible = false;
       _higherIndex = higherIndex;

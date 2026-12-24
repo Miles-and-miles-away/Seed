@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:seed_app/core/utils/haptics.dart';
 import 'package:seed_app/shared/widgets/celebration_overlay.dart';
 
 import '../../helpers/test_helpers.dart';
@@ -77,6 +78,14 @@ void main() {
     unawaited(showCelebrationOverlay(context, body));
     await tester.pump();
     expect(haptics, ['HapticFeedbackType.mediumImpact']);
+    dismiss();
+    await tester.pump();
+
+    hapticsEnabled = false;
+    addTearDown(() => hapticsEnabled = true);
+    unawaited(showCelebrationOverlay(context, body));
+    await tester.pump();
+    expect(haptics, hasLength(1));
     dismiss();
     await tester.pump();
   });

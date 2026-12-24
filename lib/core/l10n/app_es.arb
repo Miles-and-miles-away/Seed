@@ -145,6 +145,8 @@
   "settingsNotifications": "Notificaciones",
   "settingsLanguage": "Idioma",
   "settingsTheme": "Tema",
+  "settingsHaptics": "Respuesta háptica",
+  "settingsHapticsSubtitle": "Vibra al registrar acciones y en las celebraciones",
   "settingsThemeSystem": "Sistema",
   "settingsThemeLight": "Claro",
   "settingsThemeDark": "Oscuro",

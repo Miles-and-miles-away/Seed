@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:seed_app/app/app_bottom_nav.dart';
 import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
+import 'package:seed_app/core/utils/haptics.dart';
 import 'package:seed_app/core/utils/log_error_message.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
@@ -90,7 +90,7 @@ Future<ActionLogResult?> logActionWithWaitMessage(
     languageCode: languageCode,
     countsAsUnique: countsAsUnique,
   );
-  if (result != null) unawaited(HapticFeedback.lightImpact());
+  if (result != null) hapticLight();
   if (!notifier.isBusy && messenger.mounted) {
     _waiting[messenger]?.close();
     _waiting[messenger] = null;
