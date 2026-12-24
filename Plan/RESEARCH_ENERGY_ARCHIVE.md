@@ -233,7 +233,7 @@ the low/warm/high framing with nothing invented.
 
 ### 5.1 Kotatsu: the pre-closure evidence
 
-**Kotatsu -- the weakest number in the dataset.**
+**Kotatsu.**
 
 | Value | Basis | Source |
 |-------|-------|--------|

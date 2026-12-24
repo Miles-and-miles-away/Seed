@@ -227,11 +227,11 @@ class _FoodCalculatorScreenState extends ConsumerState<FoodCalculatorScreen> {
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CalculatorHint(
-            check.block == VerdictBlock.tooClose
-                ? l10n.foodComparisonTooClose
-                : l10n.foodVerdictBlockedTitle,
-          ),
+          CalculatorHint(switch (check.block) {
+            VerdictBlock.tooClose => l10n.foodComparisonTooClose,
+            VerdictBlock.chocolatePair => l10n.foodVerdictChocolatePairTitle,
+            _ => l10n.foodVerdictBlockedTitle,
+          }),
           TextButton(
             onPressed: () => _explainNoVerdict(l10n, locale, check),
             child: Text(l10n.foodVerdictWhyCta),
@@ -298,11 +298,12 @@ class _FoodCalculatorScreenState extends ConsumerState<FoodCalculatorScreen> {
 
   /// Explains why the comparison declined to name a winner.
   ///
-  /// Five different reasons, and they are not interchangeable: two
+  /// Six different reasons, and they are not interchangeable: two
   /// close meals, two incompatible sources, one ingredient whose own
-  /// evidence is too wide to rank on, a gap that rests on items sharing
-  /// a derivation, or a winner that swaps when that derivation is held
-  /// to one value.
+  /// evidence is too wide to rank on (or whose midpoint is below zero),
+  /// a gap that rests on items sharing a derivation, a winner that
+  /// swaps when that derivation is held to one value, or milk chocolate
+  /// against dark chocolate.
   void _explainNoVerdict(
     AppLocalizations l10n,
     String locale,
@@ -313,6 +314,10 @@ class _FoodCalculatorScreenState extends ConsumerState<FoodCalculatorScreen> {
       VerdictBlock.crossSource => l10n.foodVerdictCrossSource(percent),
       VerdictBlock.tiedBasis => l10n.foodVerdictTiedBasis(percent),
       VerdictBlock.tiedBasisFlips => l10n.foodVerdictTiedBasisFlips,
+      VerdictBlock.chocolatePair => l10n.foodVerdictChocolatePair,
+      VerdictBlock.uncertainItem
+          when (check.item?.medianKgCo2ePerKg ?? 1) <= 0 =>
+        l10n.foodVerdictMidpointBelowZero(check.item!.name(locale)),
       VerdictBlock.uncertainItem => l10n.foodVerdictUncertainItem(
         check.item?.name(locale) ?? '',
         switch (check.item?.statisticRatio) {
@@ -330,7 +335,9 @@ class _FoodCalculatorScreenState extends ConsumerState<FoodCalculatorScreen> {
     };
     showExplainerDialog(
       context,
-      title: l10n.foodVerdictBlockedTitle,
+      title: check.block == VerdictBlock.chocolatePair
+          ? l10n.foodVerdictChocolatePairTitle
+          : l10n.foodVerdictBlockedTitle,
       body: body,
     );
   }

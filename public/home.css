@@ -119,6 +119,7 @@ h2 {
 }
 .feature.flip .shot { order: 2; }
 .feature .copy p { margin-top: 1rem; font-size: 1.1rem; max-width: 28rem; }
+.feature .copy a { color: var(--green-deep); font-weight: 700; }
 .feature h2 { color: var(--green-deep); }
 .shot { position: relative; justify-self: center; padding: 1.5rem 3rem; }
 .phone {

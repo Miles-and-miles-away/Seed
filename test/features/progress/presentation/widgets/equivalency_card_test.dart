@@ -21,7 +21,7 @@ void main() {
       );
 
       expect(find.text('2.4'), findsOneWidget);
-      expect(find.text('tree-years'), findsOneWidget);
+      expect(find.text('trees over 10 years'), findsOneWidget);
     });
 
     testWidgets('renders sub-unit trees value', (tester) async {

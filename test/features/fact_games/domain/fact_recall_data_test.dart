@@ -55,18 +55,18 @@ const _actions = [
     nameJa: '部屋ではなく人を暖める',
     category: 'energy',
     points: 1,
-    co2Grams: 1900,
+    co2Grams: 1800,
     descriptionLongEn:
         'Spending an evening under a kotatsu, heated blanket or heated carpet '
-        'instead of running a portable electric heater saves about **1.9kg** '
+        'instead of running a portable electric heater saves about **1.8kg** '
         'of CO2.',
     descriptionLongJa:
         '電気ストーブの代わりにこたつ・電気毛布・電気カーペットで一晩過ごすと、'
-        '約**1.9kg**のCO2を削減できます。',
+        '約**1.8kg**のCO2を削減できます。',
     descriptionLongEs:
         'Pasar la noche bajo un kotatsu, una manta eléctrica o una alfombra '
         'eléctrica en lugar de encender un calefactor portátil ahorra unos '
-        '**1,9kg** de CO2.',
+        '**1,8kg** de CO2.',
   ),
 ];
 
@@ -94,9 +94,9 @@ void main() {
 
   group('action facts from the seed text', () {
     const figures = {
-      'en': ['110,000g', '3.4 tonnes', '1.9kg'],
-      'ja': ['110,000g', '3.4トン', '1.9kg'],
-      'es': ['110.000g', '3,4 toneladas', '1,9kg'],
+      'en': ['110,000g', '3.4 tonnes', '1.8kg'],
+      'ja': ['110,000g', '3.4トン', '1.8kg'],
+      'es': ['110.000g', '3,4 toneladas', '1,8kg'],
     };
     for (final locale in _locales) {
       test('extract, state the figure once and take decoys in $locale', () {
@@ -105,7 +105,7 @@ void main() {
         expect(facts.map((f) => f.figureEn), [
           '110,000g',
           '3.4 tonnes',
-          '1.9kg',
+          '1.8kg',
         ]);
         final candidates = [...playable[locale]!, ...facts];
         for (final fact in facts) {

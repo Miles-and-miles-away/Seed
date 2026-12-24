@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:markdown_widget/markdown_widget.dart';
 
+import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/utils/external_link.dart';
@@ -74,6 +75,15 @@ String scienceMarkdown(
   return buffer.toString();
 }
 
+String _sourcesLink(BuildContext context, String anchor) {
+  final url = sourcesEntryUrl(
+    context,
+    anchor,
+    page: AppConstants.calculatorSourcesPageUrl,
+  );
+  return '[${AppLocalizations.of(context).sourcesPageLink}]($url)';
+}
+
 const _bodyWidth = phraseNarrowestScreenWidth - 2 * spacingXxl;
 
 /// Draggable sheet holding one dataset entry's markdown explanation.
@@ -82,29 +92,46 @@ const _bodyWidth = phraseNarrowestScreenWidth - 2 * spacingXxl;
 /// because what is worth saying about a transport mode, a food item
 /// and a home-energy behaviour genuinely differs.
 class ScienceSheet extends StatelessWidget {
-  const ScienceSheet({required this.title, required this.markdown, super.key});
+  const ScienceSheet({
+    required this.title,
+    required this.markdown,
+    this.sourcesAnchor,
+    super.key,
+  });
 
   final String title;
   final String markdown;
+
+  /// The entry's anchor on the calculator sources page, when it has one.
+  final String? sourcesAnchor;
 
   /// Shows the sheet with the app's bottom-sheet conventions.
   static void show(
     BuildContext context, {
     required String title,
     required String markdown,
+    String? sourcesAnchor,
   }) {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
       shape: sheetShape,
-      builder: (_) => ScienceSheet(title: title, markdown: markdown),
+      builder: (_) => ScienceSheet(
+        title: title,
+        markdown: markdown,
+        sourcesAnchor: sourcesAnchor,
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final anchor = sourcesAnchor;
+    final body = anchor == null
+        ? markdown
+        : '$markdown\n\n${_sourcesLink(context, anchor)}';
     return DraggableScrollableSheet(
       initialChildSize: sheetInitialChildSize(context),
       maxChildSize: sheetMaxChildSize,
@@ -131,7 +158,7 @@ class ScienceSheet extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.all(spacingXxl),
               child: MarkdownBlock(
-                data: appendExternalLinkArrow(markdown),
+                data: appendExternalLinkArrow(body),
                 generator: phraseMarkdownGenerator(bodyWidth: _bodyWidth),
                 config: markdownConfigFor(
                   context,

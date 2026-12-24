@@ -217,10 +217,10 @@ Impact, and Eco-Dex.
 
 ### Impact (embedded in Progress)
 CO2 dashboard showing total saved across selectable time periods,
-real-world equivalencies (tree-years, car km, phone charges, beef
+real-world equivalencies (trees over 10 years, car km, phone charges, beef
 burgers), and trend / category charts of the same window.
 - Links: external source URLs from the equivalencies info sheet
-  (EPA, DEFRA, Our World in Data) opened via `url_launcher`.
+  (EPA, DESNZ, Our World in Data) opened via `url_launcher`.
 - Functionality: time-period selector (Today / Week / Month / All
   Time); headline kg total card with period-over-period comparison
   badge; four equivalency cards (a 2 x 2 grid below 600pt wide, one
@@ -438,7 +438,7 @@ are folded in under the columns.
   — never "saves" (data-review copy rule). The options are named by
   column, not by an item inside them, which read as an arbitrary pick
   from the list; the banked action still carries a full description
-  ("Train + Bus"). Plus the Phase 6 tree-year equivalency,
+  ("Train + Bus"). Plus the Phase 6 tree equivalency,
   the electric-car grid / private-jet radiative-forcing / active-mode
   basis notes, and a "Log {greener} as a choice I took today" button
   (reworded 2026-09-01 from "I chose {greener}") that banks the
@@ -698,12 +698,15 @@ drag up the one you think produces more carbon.
   front handed over most of the answer.
 - Deck rules: each deck drops the rows it cannot rank honestly -- gas
   behaviors, whose ordering against electricity flips with the user's
-  grid (rule 28); the food dataset's tier-2 rows, measured to a
-  narrower boundary than the rest; and per-vehicle transport modes,
+  grid (rule 28); the food dataset's tier-2 rows, measured on a
+  different boundary from the rest; and per-vehicle transport modes,
   whose figure is per vehicle-km rather than per passenger-km.
   Consecutive cards must differ by at least each calculator's own bar
   (20%), so a pair that displays identically is never asked; line
-  drying's zero is dealable because it holds on any grid. Cards deal
+  drying's zero is dealable because it holds on any grid. A food pair
+  must also pass `FoodCalculator.checkVerdict` on the two default
+  servings, so the quiz never ranks a pair the calculator refuses
+  (food PDR D16). Cards deal
   without replacement and reshuffle when the pile empties, and each
   pair goes on screen in a random order, since the second card is drawn
   against the first. The deck model (`lib/shared/domain/quiz_deck.dart`)
@@ -877,7 +880,8 @@ Settings hub.
   straight away), analytics toggle, section tiles.
 - Notifications section, at the top, two fixed tiles:
   - Manage reminders: opens Reminders. Its subtitle reads "Notifications
-    are blocked" while a reminder switch is on but the OS blocks them.
+    are blocked" while a reminder switch is on but the OS blocks them
+    (not while the OS has yet to ask the user).
   - Notification style: opens the OS notification settings for Seed,
     where sound, vibration and banners are set (per channel on Android:
     "Daily challenge reminder" and "Action reminders").
@@ -888,11 +892,15 @@ Settings hub.
   in a sheet from the bell on the Home daily challenge card.
 - Links: none
 - Functionality:
-  - Daily challenge reminder toggle (off by default) and a reminder-time
+  - Daily challenge reminder toggle (on by default) and a reminder-time
     tile (system time picker, default 18:00, disabled while the toggle
     is off). One local notification a day nudges the user to complete
-    the daily challenge that unlocks the eco-fact; once today's
-    challenge is done, today's reminder is dropped.
+    the daily challenge that unlocks the eco-fact; its body is the
+    teaser question of that day's fact. Once today's challenge is
+    done, today's reminder is dropped. The app asks the OS for
+    notification permission after a completed daily challenge, unless
+    the OS already has an answer. A refusal there leaves the toggle on,
+    because the setting belongs to the account and not to the device.
   - Action reminders toggle, a line explaining the bell and the limit
     of 10, then one tile per action reminder sorted by action name
     (action icon, name, days, time and last day; a tap opens the
@@ -904,7 +912,8 @@ Settings hub.
     leaves it off and shows a snackbar with an "Open settings" action.
     While a toggle is on but the OS blocks notifications, a red
     "Notifications are blocked" tile leads the screen, rechecked on
-    every resume.
+    every resume. It does not show while the OS has yet to ask the
+    user.
 - Reminder queue: one-shot notifications for the next fortnight,
   refreshed on every app open, on resume and whenever a setting, the
   challenge or today's logs change, so they stop after two weeks away.
@@ -942,9 +951,11 @@ Settings hub.
   - `/privacy` (canonical legal route)
   - `/terms` (canonical legal route)
   - External: licenses page (system)
+  - External: Sources page on the website (actions and Eco-Facts), in
+    the app language
   - External: UN SDG icon guidelines (UNIC Tokyo page in JA)
 - Functionality: app version, privacy/terms tiles, licenses button,
-  SDG acknowledgement, SDG icons credit tile.
+  Sources tile, SDG acknowledgement, SDG icons credit tile.
 
 ### Feedback (`.../settings/feedback`)
 - Functionality: structured form with category chips (Bug / Feature /

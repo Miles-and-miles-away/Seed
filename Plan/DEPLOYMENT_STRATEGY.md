@@ -78,8 +78,8 @@ The legal HTML in `public/` is generated from the in-app text in
 diverge.
 
 The home page comes from the same generator. Its layout is
-`scripts/legal/home.html` and its text in three languages is
-`scripts/legal/home_text.json`. The generator also cuts the app font
+`scripts/site/home.html` and its text in three languages is
+`scripts/site/home_text.json`. The generator also cuts the app font
 in `assets/fonts` to the glyphs the pages use, into `public/fonts`.
 Edit the stylesheets and the scripts in place: `public/site.css` is the
 theme that every page shares, `public/home.css` styles the home page,
@@ -95,7 +95,7 @@ After editing any of these sources, rebuild in the `seed` conda env
 
 ```bash
 conda activate seed
-python scripts/legal/build_legal_pages.py
+python scripts/site/build_site.py
 npm run firebase -- deploy --only hosting --project prod
 ```
 

@@ -84,6 +84,20 @@ void main() {
         expect(fact.fact('ja'), 'A fact');
       });
 
+      test('puts the headline before the body', () {
+        const fact = EcoFact(
+          dayOfYear: 1,
+          category: 'comparison',
+          factEn: 'More follows.',
+          factJa: '続きです。',
+          sourceEn: 'Source',
+          headlineEn: 'Lead.',
+          headlineJa: '見出しです。',
+        );
+        expect(fact.fact('en'), 'Lead. More follows.');
+        expect(fact.fact('ja'), '見出しです。続きです。');
+      });
+
       test('falls back to English for unknown locale', () {
         final fact = EcoFact.fromJson(fullJson);
         expect(fact.fact('fr'), 'English fact');

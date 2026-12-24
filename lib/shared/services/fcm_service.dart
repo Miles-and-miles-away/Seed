@@ -89,6 +89,12 @@ class FCMService {
     return settings.authorizationStatus;
   }
 
+  /// The notification permission, without asking for it.
+  Future<AuthorizationStatus> permissionStatus() async {
+    final settings = await _messaging.getNotificationSettings();
+    return settings.authorizationStatus;
+  }
+
   /// Unregister this app instance from FCM (e.g., on logout).
   Future<void> deleteToken() async {
     await _messaging.unregister();
