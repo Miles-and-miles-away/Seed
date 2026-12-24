@@ -176,29 +176,15 @@ void main() {
   test('the entries shipped without a citation are the known ones', () {
     // Each of these says why in its own calculation_notes:
     //  - line_dry is zero by definition;
-    //  - microwave rests on an aggregator-sourced efficiency range;
-    //  - laptop_charge, led_bulb and incandescent_bulb rest on
-    //    manufacturer specs quoted verbatim in RESEARCH_ENERGY section
-    //    3.5 whose URLs that pass never captured.
-    // A sixth appearing here means an entry lost its sourcing. The two
-    // lighting entries were added to this list on 2026-08-29 after a
-    // review found they had been given citations borrowed from
-    // data/seed/co2_actions_database.json with a rewritten access date;
-    // shipping no citation is the honest state until the primary is
-    // re-sourced.
+    //  - microwave rests on an assumed output and efficiency with no
+    //    archived source.
+    // A third appearing here means an entry lost its sourcing. The
+    // lighting and laptop entries left this list once archived primaries
+    // were attached, dated by the archived copy that was checked.
     final unsourced = behaviors
         .where((b) => b.sources.isEmpty)
         .map((b) => b.id);
-    expect(
-      unsourced,
-      unorderedEquals([
-        'line_dry',
-        'microwave',
-        'led_bulb',
-        'incandescent_bulb',
-        'laptop_charge',
-      ]),
-    );
+    expect(unsourced, unorderedEquals(['line_dry', 'microwave']));
   });
 
   test('every citation carries an access date this project can support', () {
@@ -206,10 +192,20 @@ void main() {
     // sections 1 and 3. 2026-08-29 is the oven citation, re-fetched to
     // settle its regulation number; 2026-08-30 is the fan's Panasonic
     // spec, live-verified when the entry was added. 2026-11-21 is the
-    // METI aircon page, re-read when it moved to the JIS C 9612 model.
+    // METI aircon page and its calculation basis, re-read when it moved
+    // to the JIS C 9612 model. 2026-11-23, 2026-12-10 and 2026-12-11 are
+    // the dates of the archived copies that were checked.
     // Any other value means a citation was imported from another dataset
     // or invented -- which is how the two lighting entries went wrong.
-    const allowed = {'2026-08-02', '2026-08-29', '2026-08-30', '2026-11-21'};
+    const allowed = {
+      '2026-08-02',
+      '2026-08-29',
+      '2026-08-30',
+      '2026-11-21',
+      '2026-11-23',
+      '2026-12-10',
+      '2026-12-11',
+    };
     for (final b in behaviors) {
       for (final s in b.sources) {
         expect(allowed, contains(s.accessed), reason: '${b.id}: ${s.name}');

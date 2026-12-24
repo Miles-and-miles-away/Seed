@@ -240,6 +240,7 @@ class NotificationService {
             channelDescription: channel.description,
             importance: Importance.high,
             priority: Priority.high,
+            styleInformation: BigTextStyleInformation(reminder.body),
           ),
           iOS: const DarwinNotificationDetails(
             presentAlert: true,

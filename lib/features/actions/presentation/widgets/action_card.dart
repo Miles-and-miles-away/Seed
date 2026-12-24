@@ -11,6 +11,7 @@ import 'package:seed_app/features/actions/presentation/providers/actions_provide
 import 'package:seed_app/features/actions/presentation/widgets/sdg_badge.dart';
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/features/settings/presentation/widgets/action_reminder_sheet.dart';
+import 'package:seed_app/shared/providers/notification_providers.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
 
 /// Tiles per row in the Action log grid.
@@ -227,7 +228,8 @@ class ActionCard extends ConsumerWidget {
   }
 }
 
-/// Sets or edits the action's reminder; filled once one is set.
+/// Sets or edits the action's reminder; filled once one is set
+/// and the OS does not block it.
 class _ReminderBell extends ConsumerWidget {
   const _ReminderBell({
     required this.action,
@@ -245,7 +247,11 @@ class _ReminderBell extends ConsumerWidget {
     final isSet = ref.watch(
       actionRemindersProvider.select((r) => r.containsKey(action.id)),
     );
-    final on = isSet && ref.watch(actionRemindersEnabledProvider);
+    final enabled = isSet && ref.watch(actionRemindersEnabledProvider);
+    final blocked =
+        enabled &&
+        ref.watch(notificationPermissionStatusProvider).value == false;
+    final on = enabled && !blocked;
     final doneToday = ref.watch(
       todayActionsProvider.select(
         (logs) => [...?logs.value].any((log) => log.actionId == action.id),
@@ -254,12 +260,15 @@ class _ReminderBell extends ConsumerWidget {
     return IconButton(
       iconSize: 20,
       tooltip: switch ((isSet, on)) {
+        _ when blocked => l10n.notifBlockedTitle,
         (false, _) => l10n.reminderSetTooltip,
         (true, true) => l10n.reminderEditTooltip,
         (true, false) => l10n.reminderPausedTooltip,
       },
       icon: Icon(
-        isSet ? Icons.notifications_active : Icons.notifications_none,
+        isSet && !blocked
+            ? Icons.notifications_active
+            : Icons.notifications_none,
         color: on ? color : Theme.of(context).colorScheme.outline,
       ),
       onPressed: () => showActionReminderSheet(

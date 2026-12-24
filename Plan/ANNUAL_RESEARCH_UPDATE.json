@@ -155,7 +155,8 @@
       "watch_for": [
         "Known pending 2026 revisions not yet applied: coach +42%, national rail -13%, London Underground -44%, international rail +154%, UK BEV anchor to ~30 g/km.",
         "Aggregator tables routinely mix vintages -- record the release year per figure.",
-        "Re-derive ALL section 6 sanity pins after any change; several flip under the 2026 numbers (coach vs national rail is documented as a deliberate non-invariant)."
+        "Re-derive ALL section 6 sanity pins after any change; several flip under the 2026 numbers (coach vs national rail is documented as a deliberate non-invariant).",
+        "Metro and international rail divide the DESNZ direct factor by the UK grid factor PLUS its T&D factor (2026: 130.96 + 12.99 = 143.95), then x 458 (2026: metro 49.28, international rail 36.11). This assumes the DESNZ rail factors include T&D losses, which DESNZ does not state (owner decision after the tram cross-check). Re-take both factors from the same release each year, and re-check the tram cross-check: 0.147 kWh x 143.95 = 21.16 vs the flat-file tram 21.21."
       ],
       "affects": [
         "transport_calculator",
@@ -170,19 +171,19 @@
       "files": [
         "data/app/transport_modes.json (car_bev)"
       ],
-      "current_value": "86 g/km (0.188 kWh/km x 458)",
-      "vintage": "0.188 kWh/km real-world consumption x house grid factor",
+      "current_value": "93 g/km (0.20358 kWh/km x 458)",
+      "vintage": "DESNZ 2026 BEV consumption 0.20358 kWh/km x house grid factor",
       "source": {
-        "name": "EV Database, average real-world consumption",
-        "url": "https://ev-database.org/",
-        "anchor_quote": "Average: 188 Wh/km"
+        "name": "DESNZ 2026 GHG Conversion Factors (flat file)",
+        "url": "https://assets.publishing.service.gov.uk/media/6a6c9748862aaf18d9c62ac9/ghg-conversion-factors-2026-flat-format-revised.xlsx",
+        "anchor_quote": "SECR kWh UK electricity for EVs | Cars (by size) | Average car | Battery Electric Vehicle | km | kWh (net) | 0.20358"
       },
       "release_cadence": "consumption figure drifts slowly; recomputed whenever the grid factor moves",
       "next_check": "2027-04",
       "volatility": "high",
       "watch_for": [
         "This is the app's most visible cross-carrier number and has no gating equivalent to the energy dataset's carrier rule.",
-        "A UK user's true figure at DEFRA 2026 (131 g/kWh) is ~25 g/km -- the global factor overstates it ~3.4x. Flagged in Plan/PDR_GRID_REGIONALISATION.md section 1.2."
+        "A UK user's true figure at DEFRA 2026 (131 g/kWh) is ~27 g/km -- the global factor overstates it ~3.4x. Flagged in Plan/PDR_GRID_REGIONALISATION.md section 1.2."
       ],
       "depends_on": [
         "grid_factor"
@@ -193,7 +194,7 @@
       "title": "Aviation radiative-forcing multiplier",
       "category": "transport",
       "files": [
-        "data/app/transport_modes.json (air modes, private jet)"
+        "data/app/transport_modes.json (air modes, private jet, helicopter)"
       ],
       "current_value": "1.7x central estimate",
       "vintage": "DESNZ 2025 methodology paper",
@@ -205,7 +206,7 @@
       "next_check": "2027-06",
       "volatility": "low",
       "watch_for": [
-        "Any change in the published central estimate; helicopter is deliberately combustion-only (low-altitude) and must not inherit it."
+        "Any change in the published central estimate. Private jet and helicopter apply it too (decisions TD5 and TD3), so both move with it."
       ]
     },
     {
@@ -249,7 +250,8 @@
       "volatility": "low",
       "watch_for": [
         "OWID switching the default statistic again (it moved from medians-without-losses to means-with-losses on 2022-06-15).",
-        "The archived median set remains the documented fallback; any item using it must disclose the statistic."
+        "The Poore & Nemecek Data S2 median set with losses is the documented fallback (food PDR D20); any item using it must disclose the statistic.",
+        "statistic_ratio (dark_chocolate, coffee, tomatoes) is the shipped mean divided by the Poore & Nemecek Data S2 median with losses; their derived items carry one too (food PDR D19). Re-derive all of them if Data S2 is reissued."
       ],
       "reference": "Plan/RESEARCH_FOOD.md sections 1, 2, 4; the median-fallback disclosure rule is Plan/PDR_FOOD_CALCULATOR.md section 6"
     },
@@ -324,7 +326,7 @@
       "files": [
         "data/app/energy_behaviors.json"
       ],
-      "current_value": "wash 0.350 / 1.300 / 1.700; dryer 4.5 vented, 2.05 heat pump; dishwasher 0.85 eco, 1.12 normal",
+      "current_value": "wash 0.350 / 1.300 / 1.700; dryer 4.63 vented (a condenser-model source), 2.05 heat pump; dishwasher 0.85 eco, 1.12 normal",
       "vintage": "Bosch EN50229 spec sheets; Which? July 2026",
       "source": {
         "name": "Bosch manufacturer consumption tables + Which? UK",
@@ -337,7 +339,7 @@
         "Manufacturer PDFs are the weak link -- archive them or re-source when a model is retired.",
         "The 'which 60 C?' trap: a label-optimised Eco 60 programme (0.900 kWh) does not reach 60 C, while the user-selected programme (1.700 kWh) does. Keep the same-machine, same-standard pairing.",
         "Appliance efficiency improves steadily; expect downward drift.",
-        "Oven ships per BAKE CYCLE (0.82 kWh), not per hour -- DOE has never adopted an active-mode oven standard and ENERGY STAR does not certify ovens, so no per-hour figure exists. Do not 'fix' this back to an hourly unit.",
+        "Oven ships per BAKE CYCLE (0.823 kWh), not per hour -- DOE has never adopted an active-mode oven standard and ENERGY STAR does not certify ovens, so no per-hour figure exists. Do not 'fix' this back to an hourly unit.",
         "Hand-wash litres are the soft spot in the dishwasher comparison: Which? 2026 measures 63 L, peer-reviewed Berkholz 2010 (UK, n=150) measures 49.2 L, and at the lower figure a gas-heated sink BEATS the dishwasher by 37%. Shipped value is Which?; do not present the dishwasher's advantage as carrier-independent."
       ],
       "reference": "Plan/RESEARCH_ENERGY.md section 3.2",
@@ -368,7 +370,7 @@
         "PROHIBITION: never 'correct' the aircon values to their JIS catalogue ratings (0.435 / 0.455). Measured beats rated; a sanity pin guards this.",
         "If METI republishes with new season lengths, the per-hour derivation changes even if the annual savings do not.",
         "METI's own grid coefficient on that page (0.488 general, 0.429 lighting/TV) is a separate JP figure -- do not confuse it with the house factor.",
-        "Kotatsu ships at 0.15 kWh/h = the 強 (strong) setting on the makers' own 標準（平均）消費電力量 basis, which is already thermostat-averaged. Never substitute the 300-600 W nameplate; a mixed-setting average (0.10-0.12) would push the headline ratio to 10-12x, which the research rejected as unsupported."
+        "Kotatsu ships at 0.18 kWh/h, Medium confidence = one model on its 強 (strong) setting: the archived Sundrug listing of the Metro MHU-601ET(DKB)L heater unit gives about 180 Wh an hour on 強 and about 70 Wh on 弱 (owner decision; a retailer listing is accepted). The 標準（平均）消費電力量 basis is already thermostat-averaged. Never substitute the 300-600 W nameplate; a mixed-setting average (0.10-0.12) would push the headline ratio to 10-12x, which the research rejected as unsupported. Re-check the listing each year and look for a second model."
       ],
       "reference": "Plan/RESEARCH_ENERGY.md sections 3.3, 3.5"
     },
@@ -421,8 +423,8 @@
       "files": [
         "data/app/impact_equivalencies.json"
       ],
-      "current_value": "trees 21000 g; carKm 162.72 g; phoneCharges 8 g; burgers 11000 g",
-      "vintage": "EPA calculator; DEFRA 2025; food_items.json mirror",
+      "current_value": "trees 60000 g per seedling over 10 years; carKm 207.51 g; phoneCharges 9 g; burgers 7951 g",
+      "vintage": "EPA calculator (page updated 2026-08-04); DESNZ 2026; Ember GER 2026; food_items.json mirror",
       "source": {
         "name": "US EPA Greenhouse Gas Equivalencies Calculator",
         "url": "https://www.epa.gov/energy/greenhouse-gases-equivalencies-calculator-calculations-and-references"
@@ -431,10 +433,11 @@
       "next_check": "2027-06",
       "volatility": "high",
       "watch_for": [
-        "THIS FILE IS WHERE DRIFT HIDES. Two of its four values mirror other datasets and must be reconciled every pass, not just re-sourced.",
+        "THIS FILE IS WHERE DRIFT HIDES. Three of its four values depend on other datasets and must be reconciled every pass, not just re-sourced.",
         "carKm must equal the average petrol car in transport_modes.json.",
         "burgers must equal the beef factor in food_items.json x 113 g.",
-        "phoneCharges should agree with the energy dataset's phone_charge entry."
+        "phoneCharges is EPA energy per charge (0.019 kWh) x the shared grid factor (458). It must follow the grid factor. It need not equal the energy dataset's phone_charge entry, which uses a different phone (known_drift eq_phone).",
+        "trees is the 10-year total for one seedling, not a value per year: the EPA inputs are 10-year sums of US DOE 1998 Table 2. Check whether EPA has corrected its 'per year' text."
       ],
       "reference": "see known_drift entries eq_burgers and eq_phone"
     },
@@ -491,7 +494,7 @@
         "data/reference/un_world_days.json",
         "data/app/eco_facts.json (unWorldDay)"
       ],
-      "current_value": "54 days",
+      "current_value": "53 days",
       "vintage": "last_updated 2026-03-14",
       "source": {
         "name": "UN observances calendar",
@@ -523,13 +526,13 @@
       "id": "eq_phone",
       "severity": "none",
       "found": "2026-08-02",
-      "what": "impact_equivalencies.json phoneCharges = 8 g.",
+      "what": "impact_equivalencies.json phoneCharges = 9 g (8 g when this entry was opened).",
       "should_be": "The energy research derives 7.0 g at the E1 factor (12.98 Wh battery / 0.85 charge efficiency x 458 g/kWh).",
       "files": [
         "data/app/impact_equivalencies.json"
       ],
       "status": "closed-no-change",
-      "resolution": "Owner decision 2026-08-02: 8 g STANDS. This is not drift -- it is EPA's own independently-sourced figure on a US-grid basis, which is a legitimate tier-1 source, not a stale mirror of another Seed dataset. The energy dataset's 7 g is a different derivation (iPhone 15 battery 12.98 Wh / 0.85 charge efficiency x 458 g/kWh). Both are defensible; they differ by 13%, well inside the spread of either. Unlike eq_burgers, this entry does not claim to match another dataset."
+      "resolution": "Owner decision 2026-08-02: 8 g STANDS. This is not drift -- it is EPA's own independently-sourced figure on a US-grid basis, which is a legitimate tier-1 source, not a stale mirror of another Seed dataset. The energy dataset's 7 g is a different derivation (iPhone 15 battery 12.98 Wh / 0.85 charge efficiency x 458 g/kWh). Both are defensible; they differ by 13%, well inside the spread of either. Unlike eq_burgers, this entry does not claim to match another dataset. Superseded in part: phoneCharges is now 9 g = EPA 0.019404 kWh per charge x the shared Ember grid factor 458 (no grid losses), not a US-grid figure. The gap to the energy dataset's 7 g now comes from the phone, not the grid. The decision that the two values need not agree stands."
     },
     {
       "id": "audit_grid_derivation",

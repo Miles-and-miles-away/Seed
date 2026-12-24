@@ -52,7 +52,7 @@ void main() {
     });
 
     test('values match documented conversion factors', () {
-      // 21,000 g of CO2 = 1 tree-year, ~129 km, 2625 charges, 7 burgers.
+      // 21,000 g of CO2 = 1 tree, ~129 km, 2625 charges, 7 burgers.
       final results = computeImpactEquivalencies(21000, _fixture);
       final byType = {for (final e in results) e.type: e.value};
 
@@ -71,7 +71,7 @@ void main() {
     });
 
     test('produces sub-unit values for tiny totals', () {
-      // 4,200 g => 0.2 tree-years; meaningful for early users.
+      // 4,200 g => 0.2 trees; meaningful for early users.
       final results = computeImpactEquivalencies(4200, _fixture);
       final byType = {for (final e in results) e.type: e.value};
       expect(byType[EquivalencyType.trees], closeTo(0.2, 1e-9));

@@ -31,7 +31,7 @@ void main() {
     test('notificationsEnabledProvider mirrors the setting', () async {
       final c = await _container(const UserSettingsModel());
 
-      expect(c.read(notificationsEnabledProvider), isFalse);
+      expect(c.read(notificationsEnabledProvider), isTrue);
     });
 
     test('reminderTimeProvider mirrors the setting', () async {

@@ -18,6 +18,7 @@ void showFoodScienceSheet(
     context,
     title: item.name(languageCode),
     markdown: _body(l10n, item, languageCode),
+    sourcesAnchor: 'food-${item.id}',
   );
 }
 

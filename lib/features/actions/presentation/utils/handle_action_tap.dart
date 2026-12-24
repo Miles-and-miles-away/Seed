@@ -14,6 +14,7 @@ import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/eco_dex/eco_dex.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/features/progress/presentation/providers/progress_providers.dart';
+import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/shared/widgets/celebration_overlay.dart';
 import '../providers/actions_providers.dart';
 import '../widgets/action_log_confirmation_dialog.dart';
@@ -222,6 +223,7 @@ Future<void> _logAndReport(
     if (!context.mounted) return;
     await celebrationsDone(context);
     if (!context.mounted) return;
+    unawaited(ref.read(settingsProvider.notifier).confirmDailyReminder());
     // Pushing a Home-branch page from a root route duplicates the shell.
     if (StatefulNavigationShell.maybeOf(context) != null) {
       unawaited(context.push(appRoutes.dailyFact));

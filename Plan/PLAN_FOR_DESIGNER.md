@@ -1,5 +1,17 @@
 # Designer Brief: Mascots, Garden & Cosmetics
 
+**Status:** Partly superseded. The app no longer uses Rive.
+
+- **Mascots:** Done in code for Sprout, Coral and Fungi (see
+  [PDR_MASCOT_REDESIGN.md](./PDR_MASCOT_REDESIGN.md)). Sections 7.1
+  and 9.2 are superseded. Section 4 stays as the character reference
+  and the list of candidate species.
+- **Garden, cosmetics and backgrounds:** Not built. Sections 5, 6,
+  7.2, 7.3 and 9.3 onwards still give the scope. They assume Rive
+  files, so the owner must choose an art format before this work
+  starts.
+- **Rive guide:** Sections 8 and 10 apply only if Rive returns.
+
 ## Table of Contents
 
 1. [The Vision](#1-the-vision)
@@ -38,8 +50,8 @@ Users name it, dress it up, and feel connected to it.
 - Cosmetic items (hats, accessories, backgrounds) users can earn and
   equip on their mascot
 
-Everything is built in **Rive** so the characters and garden are
-interactive and animated in the app, not static images.
+The characters and garden are interactive and animated in the app,
+not static images.
 
 ---
 
@@ -124,8 +136,8 @@ the same character. The personality, face, and core silhouette should
 carry through — each stage adds complexity and grandeur, not a
 completely different design.
 
-When a mascot reaches stage 4 (max), the user can receive an **egg**
-that hatches into a new species after 30 days of activity. The stage 1
+When a mascot reaches stage 3, the user can receive an **egg** that
+hatches into a new species after a 30-day activity streak. The stage 1
 form should work as a curled-up / enclosed egg shape.
 
 ### 4.2 Species Candidates
@@ -684,6 +696,8 @@ Docs: https://rive.app/docs/editor/exporting/exporting-for-runtime
 | Source files (x1 set) | .rev editor files for future edits |
 
 ### 9.2 Checklist: mascot_{species}.riv
+
+> Superseded: the mascots are drawn in code. Do not work from this list.
 
 One file per species. All species use the same structure so the app
 code is species-agnostic.

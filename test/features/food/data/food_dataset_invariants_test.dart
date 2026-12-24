@@ -84,7 +84,7 @@ void main() {
   });
 
   test('6. rice > every other staple', () {
-    // 4.45 vs oats 1.84 (+142%, margin improved by decision D3);
+    // 4.45 vs oats 1.90 (+134%, margin improved by decision D3);
     // bread/pasta 1.57; potatoes 0.46.
     for (final id in idsInGroups(const {'staples'})) {
       if (id == 'rice') continue;
@@ -95,7 +95,7 @@ void main() {
   test('7. chicken > every as-purchased staple, veg, fruit, plant protein', () {
     // Restricted to as-purchased weights in v2. Dried and concentrated
     // plant products legitimately exceed chicken per kg because the
-    // water is gone -- dried shiitake 18.62 and tomato paste 11.14 both
+    // water is gone -- dried shiitake 18.62 and tomato paste 11.15 both
     // clear it -- so comparing them against a fresh-weight meat per kg
     // is the canned-vs-dry-beans error, not a broken ordering.
     final groups = const {'staples', 'vegetables', 'fruit', 'plant_protein'};
@@ -135,7 +135,7 @@ void main() {
     // raw anchor 2.48, or beer to a packaged-LCA figure would
     // otherwise pass the whole suite silently.
     expect(factor('dark_chocolate'), 46.65); // D1: mean, not 18.7
-    expect(factor('oats'), 1.84); // D3: (2.48 + 1.20) / 2
+    expect(factor('oats'), 1.9); // D3: (2.48 + 1.32) / 2
     expect(factor('beer'), 1.2); // D2: P&N anchor
   });
 

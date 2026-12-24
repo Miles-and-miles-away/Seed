@@ -2,11 +2,10 @@
 ## Architecture & Development Plan
 
 **Version:** 1.8
-**Last Updated:** August 2026
 **Author:** Miles
 
 ### Current Status
-✅ Project initialized (currently Flutter 3.44.1 / Dart 3.12.1)
+✅ Project initialized (currently Flutter 3.49.0-0.1.pre / Dart 3.14.0)
 ✅ Directory structure implemented
 ✅ Dependencies configured and resolved
 ✅ Localization infrastructure set up (EN/ES/JA)
@@ -18,9 +17,9 @@
 ✅ **Phase 4 complete!** (Action library expansion, UI enhancements, Cloud Functions, Analytics, Legal)
 ⏳ **Phase 5 in progress** (5.1-5.3 done; 5.4 Growing Ecosystem awaiting garden art)
 ✅ **Phase 6 complete!** (CO₂ dashboard, impact comparisons, trends, feedback)
-⏳ **Phase 7 in progress** (Coral shipped as animated Rive; shop planned)
-⏳ **Phase 8 mostly complete** (transport + food calculators shipped; energy researched, cleared to build)
-📊 **1737 tests passing** across 172 test files
+⏳ **Phase 7 in progress** (all 3 species drawn in code, species unlocking shipped; shop planned)
+✅ **Phase 8 complete!** (transport, food and home energy calculators shipped)
+📊 Test coverage: see [TEST_COVERAGE.md](./TEST_COVERAGE.md)
 
 ### App Identifiers
 | Platform | Bundle ID | Firebase App ID |
@@ -61,14 +60,14 @@
 ### Tech Stack (Implemented)
 | Layer | Technology | Version |
 |-------|------------|---------|
-| Frontend | Flutter/Dart | 3.44.1 / 3.12.1 |
+| Frontend | Flutter/Dart | 3.49.0-0.1.pre / 3.14.0 |
 | State Management | Riverpod | 3.0.x |
 | Navigation | go_router | 17.0.x |
-| Backend | Firebase | 4.x |
-| Auth | Firebase Auth + Google + Apple | 6.x |
-| Database | Cloud Firestore | 6.x |
-| Push Notifications | FCM + flutter_local_notifications | 16.x / 19.x |
-| Code Generation | Freezed + Riverpod Generator | 3.x |
+| Backend | Firebase | 5.x |
+| Auth | Firebase Auth + Google + Apple | 7.x |
+| Database | Cloud Firestore | 7.x |
+| Push Notifications | FCM + flutter_local_notifications | 17.x / 23.x |
+| Code Generation | Freezed + Riverpod Generator | 4.x |
 
 ---
 
@@ -432,70 +431,10 @@ DEEP LINKS (standalone routes)
 | Native (Kotlin/Swift) | Best performance, native UX | Two codebases, 2x development time | Overkill for MVP |
 | Kotlin Multiplatform | Shared business logic | UI still separate, newer/less mature | Future consideration |
 
-**Key Flutter packages (current versions in use):**
+**Flutter packages:** `pubspec.yaml` is the only list of packages and
+versions.
 
-```yaml
-dependencies:
-  # State Management (Riverpod 3.x)
-  flutter_riverpod: ^3.0.0
-  riverpod_annotation: ^3.0.0
-
-  # Navigation
-  go_router: ^17.0.1
-
-  # Firebase
-  firebase_core: ^4.3.0
-  firebase_auth: ^6.1.3
-  cloud_firestore: ^6.1.1
-  firebase_messaging: ^16.1.0
-  firebase_analytics: ^12.1.0
-
-  # Authentication
-  google_sign_in: ^7.2.0
-  sign_in_with_apple: ^7.0.1
-
-  # Subscriptions
-  purchases_flutter: ^9.10.6      # RevenueCat SDK
-
-  # Localization
-  flutter_localizations:
-    sdk: flutter
-  intl: ^0.20.2
-
-  # UI/UX
-  flutter_animate: ^4.5.0
-  rive: ^0.14.1
-  cached_network_image: ^3.3.1
-  flutter_svg: ^2.0.10
-
-  # Local Storage: Firestore (offline persistence built in), plus one small
-  # JSON file (app_language.json) for the device's language before sign-in.
-  # shared_preferences was removed (2026-06); the file needs no plugin.
-  path_provider: ^2.1.6
-
-  # Notifications
-  flutter_local_notifications: ^19.5.0
-  timezone: ^0.10.1
-
-  # Utilities
-  freezed_annotation: ^3.1.0      # Immutable data classes (Freezed 3.x)
-  json_annotation: ^4.9.0
-  uuid: ^4.4.2
-  logger: ^2.4.0
-  url_launcher: ^6.3.0
-  package_info_plus: ^9.0.0
-
-dev_dependencies:
-  build_runner: ^2.4.11
-  freezed: ^3.0.0
-  json_serializable: ^6.8.0
-  riverpod_generator: ^3.0.0
-  flutter_lints: ^6.0.0
-  mocktail: ^1.0.4
-  fake_cloud_firestore: ^4.0.1
-```
-
-**Note:** Hive was removed early on; `shared_preferences` was later removed too (2026-06) once all app state -- settings, onboarding, language, recent challenge IDs -- moved to Firestore, which provides offline persistence. Local storage is now Firestore, plus one small JSON file (`app_language.json`, written through `path_provider`) for the device's language before sign-in. Also removed (2026-06): `lottie` (`rive` is the animation target), `equatable` (Freezed gives value equality), and `connectivity_plus` (Firestore handles offline sync).
+**Note:** Hive was removed early on; `shared_preferences` was later removed too (2026-06) once all app state -- settings, onboarding, language, recent challenge IDs -- moved to Firestore, which provides offline persistence. Local storage is now Firestore, plus one small JSON file (`app_language.json`, written through `path_provider`) for the device's language before sign-in. Also removed: `lottie` and `rive` (the mascots are drawn in code), `equatable` (Freezed gives value equality), and `connectivity_plus` (Firestore handles offline sync).
 
 ### Backend: Firebase
 
@@ -906,7 +845,7 @@ registration alone changes nothing. Hardened Firestore rules are the
 current barrier; App Check is the defence against scripted/off-device
 abuse.
 
-Sequence to complete (iOS steps blocked on Apple Developer enrolment):
+Sequence to complete:
 
 1. ~~Create the Android upload keystore~~ Done 2026-08-23
    (`android/seed-release.keystore` + `key.properties`, gitignored).
@@ -1164,7 +1103,7 @@ See [PLAN_PHASE_5.md](./PLAN_PHASE_5.md) for detailed implementation plan.
 |------|-------------|----------|--------|
 | Daily Eco-Fact | 365 facts, mail icon, gated behind daily challenge | P0 | Done |
 | Daily Challenges | 1 pseudorandom challenge/day + multi-day framework | P0 | Done |
-| Eco-Dex | Collection album with 108 milestone-driven entries | P0 | Done (asset gen partial: 33/108) |
+| Eco-Dex | Collection album with 108 milestone-driven entries | P0 | Done (art: 106 of 108, `gem_10` and `gem_11` missing) |
 | Growing Ecosystem | Personal garden with mascot, ~15 plants x 3 stages | P0 | Awaiting garden art |
 
 **Deliverable:** Four interlocking engagement systems with a coherent reward model (no fake points -- challenges unlock facts, milestones unlock Eco-Dex, actions grow garden).
@@ -1198,14 +1137,14 @@ See [PLAN_PHASE_7.md](./PLAN_PHASE_7.md) for detailed implementation plan.
 
 | Task | Description | Priority | Status |
 |------|-------------|----------|--------|
-| Final mascot art | 3 species × 4 stages; Coral shipped as animated Rive with interactive face | P0 | In Progress |
+| Final mascot art | 3 species × 4 stages, drawn in code with an interactive face | P0 | Done |
 | Cosmetic shop (§7.3) | Base shop infrastructure, buy with points | P0 | Planned |
-| Mascot species unlocking (§7.4) | 3 species, point-based unlocks | P0 | Planned |
+| Mascot species unlocking (§7.4) | 3 species; a mascot that reaches stage 3 unlocks the next egg | P0 | Done |
 
-**Deliverable:** Polished animated mascots plus the points-based shop
-and unlock economy. No payment required anywhere in this phase.
+**Deliverable:** Polished animated mascots, species unlocking and the
+points-based shop. No payment required anywhere in this phase.
 
-### Phase 8: Carbon Calculators - Transport, Food & Home Energy (Mostly Complete)
+### Phase 8: Carbon Calculators - Transport, Food & Home Energy (Complete)
 **Goal:** Explorable, evidence-backed emissions -- build a journey,
 a meal, or a daily energy routine, see its CO2e, compare
 alternatives side by side. Covers the "big three": move, eat, power
@@ -1223,11 +1162,11 @@ See [PLAN_PHASE_8.md](./PLAN_PHASE_8.md) for detailed implementation plan.
 | Meal builder + engine | Multi-ingredient meals (item + grams/serving), pure Dart math | P0 | Done |
 | Meal comparison | 2-3 meals side by side, delta + equivalencies | P0 | Done |
 | Food methodology & entry points | Per-item science sheets, spread + organic/local honesty, new route | P0/P1 | Done |
-| Energy behavior dataset | 32 behaviors with cited kWh + carrier factors (DEFRA, IEA), physics-derived, EN/JA/ES | P0 | Shipped (Phase 8.13-8.17, PR #19) |
-| Routine builder + engine | Behavior + quantity usages, pure Dart math, shared grid factor | P0 | Planned |
-| Routine comparison | Bath vs shower, dryer vs line, heater vs kotatsu; delta + equivalencies | P0 | Planned |
-| Energy methodology & entry points | Heat-vs-light hierarchy, carrier factors, new route | P0/P1 | Planned |
-| Logging bridge | Log the chosen greener option as real CO2 saved | P2 | Shipped v1 (transport); food/energy deferred |
+| Energy behavior dataset | 32 behaviors with cited kWh + carrier factors (DEFRA, IEA), physics-derived, EN/JA/ES | P0 | Done |
+| Routine builder + engine | Behavior + quantity usages, pure Dart math, shared grid factor | P0 | Done |
+| Routine comparison | Bath vs shower, dryer vs line, heater vs kotatsu; delta + equivalencies | P0 | Done |
+| Energy methodology & entry points | Heat-vs-light hierarchy, carrier factors, new route | P0/P1 | Done |
+| Logging bridge | Log the chosen greener option as real CO2 saved | P2 | Done (transport and food); energy cancelled |
 
 **Deliverable:** Educational transport, food, and home-energy
 calculators with fully cited emission factors. Code + data only (no
@@ -1291,11 +1230,12 @@ Phase 7 shop and unlock systems.
 
 ### Art Assets Decision
 
-Resolved: mascots ship as custom Rive animations built from
-vectorized art (see [STYLE_GUIDE.md](./STYLE_GUIDE.md)). Coral is
-live; remaining species and the garden art follow the same
-pipeline. Options considered and rejected: commissioned art
-(cost), stock asset packs (generic), and pixel art (off-brand).
+Resolved: mascots are drawn in code with `CustomPainter`, with no
+image or animation files (see
+[PDR_MASCOT_REDESIGN.md](./PDR_MASCOT_REDESIGN.md)). All 3 species
+are live. Options considered and rejected: Rive animations (built,
+then removed), commissioned art (cost), stock asset packs
+(generic), and pixel art (off-brand).
 
 ---
 
@@ -1468,7 +1408,7 @@ See [PLAN_PHASE_5.md](./PLAN_PHASE_5.md) for full details.
 **In progress:** Gamification & Daily Engagement
 1. ~~Daily Eco-Fact~~ -- Done (365 facts, mail icon, calendar, tests)
 2. ~~Daily Challenges~~ -- Done (data + presentation + gating + tests; multi-day Eco-Dex unlocks live via condition evaluator)
-3. ~~Eco-Dex~~ -- Done (108 entries across 9 categories after absorbing the Phase 6 achievements; condition evaluator + discovery notifier + progress tests). Remaining: art generation for 75 entries via Recraft pipeline (non-blocking; missing icons render as white placeholders).
+3. ~~Eco-Dex~~ -- Done (108 entries across 9 categories after absorbing the Phase 6 achievements; condition evaluator + discovery notifier + progress tests). Remaining: art for `gem_10` and `gem_11` via Recraft pipeline (non-blocking; missing icons render as white placeholders).
 4. Growing Ecosystem -- Awaiting garden art from designer. Code/data scaffolding planned but not started.
 
 ### Development Commands

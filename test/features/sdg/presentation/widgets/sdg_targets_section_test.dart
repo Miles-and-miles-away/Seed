@@ -51,6 +51,39 @@ void main() {
   }
 
   group('SdgTargetsSection', () {
+    testWidgets('links a goal with a key figure to its sources entry', (
+      tester,
+    ) async {
+      final launched = <Object?>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/url_launcher'),
+        (call) async {
+          launched.add((call.arguments as Map)['url']);
+          return true;
+        },
+      );
+      const goal = SdgGoal(
+        number: 1,
+        titleEn: 'No Poverty',
+        shortTitleEn: 'No Poverty',
+        descriptionEn: 'End poverty.',
+        color: Color(0xFFE5243B),
+        keyFigureEn: '800 million',
+      );
+      await tester.pumpWidget(buildTestWidget(goal: goal));
+      await tester.pump();
+      await tester.tap(find.textContaining('See on the sources page'));
+      await tester.pump();
+      expect(
+        launched,
+        contains('https://seedahabit.com/sources?lang=en#sdg-1'),
+      );
+
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pump();
+      expect(find.textContaining('See on the sources page'), findsNothing);
+    });
+
     testWidgets('displays "About this Goal" header', (tester) async {
       await tester.pumpWidget(buildTestWidget());
       await tester.pump();

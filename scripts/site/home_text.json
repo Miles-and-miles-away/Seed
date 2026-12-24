@@ -85,9 +85,9 @@
     "es": "Descubre cuánto suma todo"
   },
   "f1_body1": {
-    "en": "Seed turns your savings into things you can picture: kilometres not driven, phone charges, tree-years.",
-    "ja": "Seedは、減らしたCO2をイメージしやすいものに置き換えます。運転しなかった距離、スマホの充電回数、木が1年間に吸収する量などです。",
-    "es": "Seed convierte tu ahorro en cosas que puedes imaginar: kilómetros no recorridos, cargas de móvil, árboles · año."
+    "en": "Seed turns your savings into things you can picture: kilometres not driven, phone charges, trees growing for 10 years.",
+    "ja": "Seedは、減らしたCO2をイメージしやすいものに置き換えます。運転しなかった距離、スマホの充電回数、木が10年間に吸収する量などです。",
+    "es": "Seed convierte tu ahorro en cosas que puedes imaginar: kilómetros no recorridos, cargas de móvil, árboles que crecen durante 10 años."
   },
   "f1_body2": {
     "en": "The estimates come from published research and official data, with sources cited in the app.",
@@ -105,9 +105,9 @@
     "es": "2,0 kg de CO2 ahorrados"
   },
   "chip_km": {
-    "en": "12 km not driven",
-    "ja": "12 km の運転回避",
-    "es": "12 km no recorridos"
+    "en": "10 km not driven",
+    "ja": "10 km の運転回避",
+    "es": "10 km no recorridos"
   },
   "f2_title": {
     "en": "Learn the bigger picture",

@@ -163,6 +163,9 @@ class _MascotSelectionScreenState extends ConsumerState<MascotSelectionScreen> {
                         ),
                       ),
 
+                      // Keeps the floating label off the description.
+                      const SizedBox(height: spacingXxl),
+
                       // Name input
                       TextFormField(
                         controller: _nameController,

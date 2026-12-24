@@ -219,21 +219,21 @@ the existing streak_service.dart convention).
 
 | Task | Description | Status |
 |------|-------------|--------|
-| Add `categoryCo2Grams` to `DailySummaryModel` | Freezed field + codegen | Pending |
-| Update `incrementDailySummary` write path | Accept `category`, write dotted-path increment | Pending |
-| Thread `category` through `ActionLogRepository` call | Pass from `ActionLogModel.category` | Pending |
-| Update existing `DailySummaryRemoteDataSource` tests | Cover new field on create and update branches | Pending |
-| Create `time_period_range.dart` helper | Pure date math; today / week / month / all-time + previous-period | Pending |
-| Create `Co2Stats` Freezed model | Total, previous, percent change, period | Pending |
-| Create `co2StatsProvider` | Reads dailySummaries in range; falls back to `user.totalCo2Grams` for all-time | Pending |
-| Add `_ProgressSegment.impact` to `progress_screen.dart` | Third segmented-button value | Pending |
-| Create `ImpactDashboard` widget | Segment body, owns selected period, mounts §6.1 widgets and 6.3/6.4 placeholders | Pending |
-| Create `TimePeriodSelector` widget | 4-value SegmentedButton, localized | Pending |
-| Create `Co2TotalCard` widget | Big number in kg (one decimal) + period label + comparison badge | Pending |
-| Create `PeriodComparisonBadge` widget | Arrow + percent + terse "vs." reference (e.g. `▲ 15% vs. yesterday`) | Pending |
-| Localize strings | EN/ES/JA: 4 period names, 3 comparison references (yesterday / last week / last month), "CO2 saved" header, "kg" unit | Pending |
-| Unit tests | `time_period_range` (timezone, Mon-Sun week boundary, month rollovers, leap years), `co2StatsProvider` | Pending |
-| Widget tests | `Co2TotalCard` (zero state, sub-kg formatting, large numbers); `PeriodComparisonBadge` (up/down/zero/all-time hidden); `ImpactDashboard` (period switch updates total) | Pending |
+| Add `categoryCo2Grams` to `DailySummaryModel` | Freezed field + codegen | Done |
+| Update `incrementDailySummary` write path | Accept `category`, write dotted-path increment | Done |
+| Thread `category` through `ActionLogRepository` call | Pass from `ActionLogModel.category` | Done |
+| Update existing `DailySummaryRemoteDataSource` tests | Cover new field on create and update branches | Done |
+| Create `time_period_range.dart` helper | Pure date math; today / week / month / all-time + previous-period | Done |
+| Create `Co2Stats` Freezed model | Total, previous, percent change, period | Done |
+| Create `co2StatsProvider` | Reads dailySummaries in range; falls back to `user.totalCo2Grams` for all-time | Done |
+| Add `_ProgressSegment.impact` to `progress_screen.dart` | Third segmented-button value | Done |
+| Create `ImpactDashboard` widget | Segment body, owns selected period, mounts §6.1 widgets and 6.3/6.4 placeholders | Done |
+| Create `TimePeriodSelector` widget | 4-value SegmentedButton, localized | Done |
+| Create `Co2TotalCard` widget | Big number in kg (one decimal) + period label + comparison badge | Done |
+| Create `PeriodComparisonBadge` widget | Arrow + percent + terse "vs." reference (e.g. `▲ 15% vs. yesterday`) | Done |
+| Localize strings | EN/ES/JA: 4 period names, 3 comparison references (yesterday / last week / last month), "CO2 saved" header, "kg" unit | Done |
+| Unit tests | `time_period_range` (timezone, Mon-Sun week boundary, month rollovers, leap years), `co2StatsProvider` | Done |
+| Widget tests | `Co2TotalCard` (zero state, sub-kg formatting, large numbers); `PeriodComparisonBadge` (up/down/zero/all-time hidden); `ImpactDashboard` (period switch updates total) | Done |
 
 #### Files to Create
 
@@ -331,14 +331,14 @@ class CO2StatsNotifier extends _$CO2StatsNotifier {
 
 | Task | Description | Status |
 |------|-------------|--------|
-| Create TimePeriod enum | Today, thisWeek, thisMonth, allTime, custom | Pending |
-| Create CO2Stats model | Total, previous, change, period | Pending |
-| Implement date range calculation | For each period type | Pending |
-| Implement comparison calculation | Previous period logic | Pending |
-| Create custom date picker | For custom range selection | Pending |
-| Handle timezone correctly | Use device timezone | Pending |
-| Cache calculations | Avoid recalculating on every rebuild | Pending |
-| Write unit tests | Test all period calculations | Pending |
+| Create TimePeriod enum | Today, thisWeek, thisMonth, allTime | Done |
+| Create CO2Stats model | Total, previous, change, period | Done |
+| Implement date range calculation | For each period type | Done |
+| Implement comparison calculation | Previous period logic | Done |
+| Create custom date picker | For custom range selection | Dropped |
+| Handle timezone correctly | Use device timezone | Done |
+| Cache calculations | Avoid recalculating on every rebuild | Done |
+| Write unit tests | Test all period calculations | Done |
 
 ---
 
@@ -352,12 +352,12 @@ Convert CO₂ savings into relatable real-world comparisons.
 
 | Equivalency | Formula | Source |
 |-------------|---------|--------|
-| Trees planted | CO₂ (kg) / 60 kg per tree/year | EPA |
-| Car km avoided | CO₂ (g) / 200 g per km | DEFRA |
+| Trees planted | CO₂ (kg) / 60 kg per urban tree seedling over its first 10 years | EPA |
+| Car km avoided | CO₂ (g) / 207.51 g per km | DESNZ 2026 |
 | Flights avoided | CO₂ (kg) / 255 kg per hour flight | DEFRA |
-| Phone charges | CO₂ (g) / 8 g per charge | EPA |
+| Phone charges | CO₂ (g) / 9 g per charge | EPA + Ember |
 | Showers saved | CO₂ (g) / 500 g per 8-min shower | Carbon Trust |
-| Burgers not eaten | CO₂ (g) / 3,000 g per beef burger | Our World in Data |
+| Burgers not eaten | CO₂ (g) / 7,951 g per beef burger | Our World in Data |
 
 *Note: These are approximate values for illustration. Document exact sources in code.*
 
@@ -377,13 +377,13 @@ Convert CO₂ savings into relatable real-world comparisons.
 
 | Task | Description | Status |
 |------|-------------|--------|
-| Create ImpactEquivalency model | Type, value, icon, label | Pending |
-| Create equivalency calculator | Convert CO₂ to each type | Pending |
-| Create EquivalencyCard widget | Single equivalency display | Pending |
-| Create EquivalencyRow widget | Horizontal scrollable row | Pending |
-| Select best equivalencies per total | Show most relevant 3-4 | Pending |
-| Localize labels | EN/ES/JA | Pending |
-| Write unit tests | Test calculations | Pending |
+| Create ImpactEquivalency model | Type, value, icon, label | Done |
+| Create equivalency calculator | Convert CO₂ to each type | Done |
+| Create EquivalencyCard widget | Single equivalency display | Done |
+| Create EquivalencyRow widget | Horizontal scrollable row | Done |
+| Select best equivalencies per total | Show most relevant 3-4 | Dropped |
+| Localize labels | EN/ES/JA | Done |
+| Write unit tests | Test calculations | Done |
 
 #### Files to Create
 
@@ -586,13 +586,13 @@ Route: /profile/settings/feedback
 
 | Task | Description | Status |
 |------|-------------|--------|
-| Create FeedbackCategory enum | bug, featureRequest, general | Pending |
-| Create FeedbackScreen | Form with category chips and text field | Pending |
-| Build mailto URI with metadata | Category prefix, body template, device info | Pending |
-| Add route to go_router | /profile/settings/feedback | Pending |
-| Replace About screen Contact tile | Point to new feedback screen | Pending |
-| Localize all strings | EN/JA | Pending |
-| Write widget tests | Form validation, category selection | Pending |
+| Create FeedbackCategory enum | bug, featureRequest, general | Done |
+| Create FeedbackScreen | Form with category chips and text field | Done |
+| Build mailto URI with metadata | Category prefix, body template, device info | Done |
+| Add route to go_router | /profile/settings/feedback | Done |
+| Replace About screen Contact tile | Point to new feedback screen | Done |
+| Localize all strings | EN/JA/ES | Done |
+| Write widget tests | Form validation, category selection | Done |
 
 #### Files to Create / Modify
 
@@ -628,19 +628,18 @@ lib/app/router.dart                   # Modify: add feedback route
 **Priority:** P2 | **Complexity:** Low
 
 Cross-cutting polish items: skeleton loading, haptic feedback,
-dark mode audit, shared error/empty states. Verified against
-the codebase on 2026-05-03: only an inline `.shimmer()` effect
-on the mascot screen exists (no shared skeleton widgets), and
-there are no `HapticFeedback` calls anywhere in `lib/`.
+dark mode audit, shared error/empty states. The shared error widget
+is built (`ErrorDisplay`). The other items are open or partly
+built, as the tables below state.
 
 #### Items
 
 | Item | Description | Notes |
 |------|-------------|-------|
-| Skeleton/shimmer loading states | Shared `SkeletonLoader` and `ShimmerEffect` widgets, applied across screens currently using `CircularProgressIndicator`. | Replaces ad-hoc spinners on Profile stats, Action grid, Progress calendar, Eco-Dex grid. |
-| Haptic feedback | `HapticFeedback.lightImpact()` / `selectionClick()` on key taps (log action, eco-dex discovery, paywall purchase, mascot interaction). | Currently zero usages in `lib/`. |
+| Skeleton/shimmer loading states | Shared `SkeletonLoader` and `ShimmerEffect` widgets, applied across screens currently using `CircularProgressIndicator`. | Partly built: `SkeletonLine` (`lib/shared/widgets/`) covers the account settings screen and the home goal card. Profile stats, Action grid, Progress calendar and Eco-Dex grid still need one. |
+| Haptic feedback | `HapticFeedback.lightImpact()` / `selectionClick()` on key taps (log action, eco-dex discovery, paywall purchase, mascot interaction). | The task table below holds the state of each tap. |
 | Dark mode audit | Walk every screen in dark mode, fix contrast and surface colors. Theme infrastructure already exists in `lib/core/theme/`. | Audit task, not new code. |
-| User-friendly error messages | Shared `ErrorView` widget for failed loads (auth, Firestore reads, action logging). Today errors are caught ad-hoc with bare `catch (e)` blocks. | No shared error widget exists. |
+| User-friendly error messages | Shared error widget for failed loads (auth, Firestore reads, action logging). | Built as `ErrorDisplay` (`lib/shared/widgets/error_display.dart`), with a retry callback and a compact form. |
 | Empty states | Shared `EmptyState` widget for "no actions yet", "no eco-dex entries discovered". | No shared empty-state widget exists. |
 | Progression analytics wiring | Wire the four defined-but-uncalled `AnalyticsService` events: `logLevelUp`, `logMascotEvolved`, `logMascotUnlocked`, `logStreakBroken`. Needed before Phase 8 beta to validate level-curve pacing (1.05, ~4-5 months to max) and observe streak churn with real users. | Detection points already exist: level-up beside the `logStreakMilestone` call in `actions_providers.dart`; `calculateStreakUpdate` (streak_service.dart) computes `streakWasBroken`; unlock happens in `EggHatchingService` (adjust `pointsSpent` param -- unlocks are hatch-based, not purchases). |
 
@@ -656,7 +655,7 @@ Park in backlog; revisit only if engagement data calls for it.
 
 | Task | Description | Status |
 |------|-------------|--------|
-| Create SkeletonLoader widget | Shared widget with rounded blocks | Pending |
+| Create SkeletonLoader widget | Shared widget with rounded blocks | Partly done: `SkeletonLine` |
 | Create ShimmerEffect widget | Animated shimmer overlay | Pending |
 | Apply skeletons to Profile stats cards | Replace CircularProgressIndicator | Pending |
 | Apply skeletons to Action grid | Replace spinner during load | Pending |
@@ -666,9 +665,9 @@ Park in backlog; revisit only if engagement data calls for it.
 | Add haptic feedback on subscription purchase | Confirmation feedback | Pending |
 | Dark mode walkthrough | Per-screen contrast and surface check | Pending |
 | Fix dark mode issues found | Adjust colors in `app_colors.dart` | Pending |
-| Create ErrorView widget | Shared error state with retry | Pending |
+| Create shared error widget | Error state with retry | Done as `ErrorDisplay` |
 | Create EmptyState widget | Shared empty-state with icon + message | Pending |
-| Apply ErrorView to async load failures | Replace bare error text/spinners | Pending |
+| Apply `ErrorDisplay` to async load failures | Replace bare error text/spinners | Partly done: no full audit of screens |
 | Apply EmptyState to "no data" screens | Action history, eco-dex | Pending |
 | Wire logLevelUp + logMascotEvolved | Call at the level-up/evolution detection points in `actions_providers.dart` / mascot flow | Pending |
 | Wire logStreakBroken | Call where `calculateStreakUpdate` reports `streakWasBroken` | Pending |
@@ -680,7 +679,6 @@ Park in backlog; revisit only if engagement data calls for it.
 lib/shared/widgets/
 +-- skeleton_loader.dart
 +-- shimmer_effect.dart
-+-- error_view.dart
 +-- empty_state.dart
 ```
 
@@ -864,7 +862,7 @@ Stage 6.6: Polish & Testing
 - [x] Icons and labels display correctly; sub-rounding values floor to
       `<0.1` / `<1` so a real action never reads as zero
 - [x] Negative totals clamped to 0; row + header hidden when total = 0
-- [x] Localized labels in EN/JA/ES (`tree-years`, `beef burgers`)
+- [x] Localized labels in EN/JA/ES (`trees over 10 years`, `beef burgers`)
 - [x] **Info sheet** (`EquivalencyInfoSheet`) with explainer, tappable
       source citation, and locale-formatted formula per equivalency,
       reached via info icon next to the "Equivalent to" header
@@ -907,7 +905,8 @@ Stage 6.6: Polish & Testing
 - [ ] Skeletons applied to Profile stats, Action grid, Progress calendar
 - [ ] Haptic feedback on log action, eco-dex discovery, purchase
 - [ ] Dark mode walkthrough completed; contrast/surface issues fixed
-- [ ] ErrorView widget created and applied to async load failures
+- [x] Shared error widget created (`ErrorDisplay`)
+- [ ] `ErrorDisplay` applied to every async load failure
 - [ ] EmptyState widget created and applied to "no data" screens
 - [ ] Tests for new shared widgets pass
 

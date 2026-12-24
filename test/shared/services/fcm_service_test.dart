@@ -10,6 +10,8 @@ import '../../helpers/test_helpers.dart';
 
 class MockFirebaseMessaging extends Mock implements FirebaseMessaging {}
 
+class _MockNotificationSettings extends Mock implements NotificationSettings {}
+
 void main() {
   const userId = 'user-1';
 
@@ -49,6 +51,18 @@ void main() {
         .get();
     return doc.data()?['fcmToken'] as String?;
   }
+
+  test('permissionStatus reads the status without asking', () async {
+    final settings = _MockNotificationSettings();
+    when(
+      () => settings.authorizationStatus,
+    ).thenReturn(AuthorizationStatus.notDetermined);
+    when(messaging.getNotificationSettings).thenAnswer((_) async => settings);
+    when(messaging.requestPermission).thenAnswer((_) async => settings);
+
+    expect(await service.permissionStatus(), AuthorizationStatus.notDetermined);
+    verifyNever(messaging.requestPermission);
+  });
 
   group('FCMService.initialize', () {
     test('never requests notification permission', () async {

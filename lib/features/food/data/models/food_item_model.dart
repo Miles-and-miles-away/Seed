@@ -39,17 +39,22 @@ abstract class FoodItem with _$FoodItem {
     @Default('as_purchased') String weightBasis,
     @Default('grams') String entryMode,
     @Default('') String defaultServingId,
+
+    /// System boundary of the value: 1 is the dataset's cradle-to-retail
+    /// boundary, including values derived from it; 2 is any other.
     @Default(1) int sourceTier,
     String? tieGroup,
 
-    /// How far this item's own published mean and median diverge, as a
-    /// ratio, when the source publishes both and they differ enough to
-    /// matter. Null for everything else.
+    /// This item's mean over its median, from the source or derived from
+    /// it. Null when no median is published, which counts as 1.
     ///
-    /// A minority of very high-impact producers dominates these
-    /// averages, so a comparison involving the item is only safe once
-    /// the gap exceeds the ratio itself.
+    /// The calculator re-totals each meal on medians (mean / ratio) and
+    /// names no winner that loses or ties there.
     double? statisticRatio,
+
+    /// The published median itself, for a median of zero or below that
+    /// a positive ratio cannot express. Takes precedence over the ratio.
+    double? medianKgCo2ePerKg,
   }) = _FoodItem;
 
   const FoodItem._();

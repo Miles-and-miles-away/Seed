@@ -11,7 +11,6 @@ import 'package:seed_app/features/settings/presentation/providers/settings_provi
 import 'package:seed_app/features/settings/presentation/widgets/action_reminder_sheet.dart';
 import 'package:seed_app/features/settings/presentation/widgets/daily_reminder_tiles.dart';
 import 'package:seed_app/features/settings/presentation/widgets/settings_tile.dart';
-import 'package:seed_app/shared/providers/notification_providers.dart';
 
 /// The daily challenge reminder and the user's action reminders.
 class RemindersScreen extends ConsumerWidget {
@@ -22,11 +21,7 @@ class RemindersScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final notifier = ref.read(settingsProvider.notifier);
-    final dailyOn = ref.watch(notificationsEnabledProvider);
     final actionsOn = ref.watch(actionRemindersEnabledProvider);
-    final blocked =
-        (dailyOn || actionsOn) &&
-        ref.watch(notificationPermissionStatusProvider).value == false;
     final language = ref.watch(currentLanguageProvider);
     final reminders = ref.watch(actionRemindersProvider);
     final reminded = [
@@ -47,14 +42,6 @@ class RemindersScreen extends ConsumerWidget {
         top: false,
         child: ListView(
           children: [
-            if (blocked)
-              SettingsTile(
-                title: l10n.notifBlockedTitle,
-                subtitle: l10n.notifBlockedSubtitle,
-                leading: const Icon(Icons.notifications_off_outlined),
-                dangerous: true,
-                onTap: ref.read(notificationServiceProvider).openSettings,
-              ),
             const DailyReminderTiles(),
             const Divider(height: 1),
             SettingsSwitchTile(

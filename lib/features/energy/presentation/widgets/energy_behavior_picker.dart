@@ -90,9 +90,6 @@ class _BehaviorTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(energyBehaviorFactorLabel(l10n, behavior)),
-          // The two weakest figures in the dataset say so on their own
-          // row rather than only in the science sheet (PDR section 5,
-          // rules 6 and 21).
           if (behavior.isLowConfidence)
             PhraseText(
               l10n.energyLowConfidenceNote,

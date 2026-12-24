@@ -364,13 +364,14 @@ because its y-axis labels need less left padding. Title to chart gap is
 - `gridData`: horizontal only, `drawVerticalLine: false`,
   `strokeWidth: 0.5`, colour `dividerColor` at `alpha 0.4`.
 - `topTitles` and `rightTitles` are always `const AxisTitles()`, i.e. off.
-- Left axis `reservedSize: 32`; bottom axis `reservedSize: 24`.
-- Y-axis interval is chosen by a small helper to land on 3 to 4 grid
-  lines: `<=1 -> 0.25`, `<=5 -> 1`, `<=20 -> 5`, `<=50 -> 10`, else 25.
+- The trend chart measures its widest y-axis label at the current text
+  scale for the left `reservedSize`; bottom axis `reservedSize: 24`.
+- The trend chart's y-axis is log10, with one label and grid line per
+  decade. When all days share one decade, 2 and 5 are added.
 - Bottom axis shows **only first, middle, last** labels, so the same
   widget stays readable across 7, 30, and 90-day windows.
-- Y max is padded to `peak * 1.15` with a floor, so points never sit on
-  the top axis.
+- Y min and max are whole decades around the data, so a point can sit on
+  either edge. Days under `Co2TrendChart.minPlotGrams` sit on the floor.
 
 ### 6.4 Legend and tooltips
 

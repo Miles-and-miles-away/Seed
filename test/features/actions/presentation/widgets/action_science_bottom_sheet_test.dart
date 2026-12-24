@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/core/theme/app_colors.dart';
 import 'package:seed_app/core/theme/app_theme.dart';
@@ -93,5 +94,40 @@ void main() {
       close.style?.backgroundColor?.resolve({}),
       theme.colorScheme.surfaceContainerLow,
     );
+  });
+
+  testWidgets('links to the action on the sources page', (tester) async {
+    final urls = <Object?>[];
+    const channel = MethodChannel('plugins.flutter.io/url_launcher');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+      call,
+    ) async {
+      urls.add((call.arguments as Map<Object?, Object?>)['url']);
+      return true;
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      ),
+    );
+    await tester.pumpWidget(
+      createTestWidget(
+        theme: appTheme(Brightness.light),
+        scaffold: true,
+        child: const ActionScienceBottomSheet(
+          action: _action,
+          languageCode: 'en',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.textContaining('See on the sources page'));
+    await tester.pumpAndSettle();
+
+    expect(urls, [
+      'https://seedahabit.com/sources?lang=en#action-energy-lights',
+    ]);
   });
 }
