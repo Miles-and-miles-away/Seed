@@ -12,7 +12,7 @@ emulator.
 - A JDK (the emulator is Java). It lives in the `seed` conda env:
 
   ```bash
-  conda install -n seed -c conda-forge openjdk=21
+  conda install -n seed -c conda-forge openjdk=25
   ```
 
 ## Running
