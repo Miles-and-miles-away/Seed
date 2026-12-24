@@ -72,7 +72,8 @@ def printed(function, *args):
 with tempfile.TemporaryDirectory() as tmp:
     ARCHIVE = Path(tmp)
     INDEX = {'u': {'url': 'u', 'file': 'page.html'}, 'csv': {'file': 'rows.csv'}}
-    (ARCHIVE / 'page.html').write_text(f'<p>{PAGE}</p>', encoding='utf-8')
+    (ARCHIVE / 'page.html').write_text(
+        f'<meta charset="utf-8"><p>{PAGE}</p>', encoding='utf-8')
     (ARCHIVE / 'rows.csv').write_text('Food,Water\nBeef,99.48\nLamb,24\nkm\n',
                                       encoding='utf-8')
     assert verify('Transport can cut 25 % ... It emits 10⁶ tonnes')
