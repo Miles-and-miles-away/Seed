@@ -8,6 +8,7 @@ import 'package:seed_app/features/progress/domain/entities/calendar_day_data.dar
 import 'package:seed_app/features/progress/presentation/providers/progress_providers.dart';
 import 'package:seed_app/features/progress/presentation/widgets/progress_calendar.dart';
 import 'package:seed_app/shared/providers/app_language_provider.dart';
+import 'package:seed_app/shared/widgets/widgets.dart';
 
 /// Test implementation of SelectedMonth notifier for testing purposes.
 class TestSelectedMonth extends SelectedMonth {
@@ -195,8 +196,7 @@ void main() {
       await tester.pumpWidget(widget);
       await tester.pump(); // Initial build
 
-      // Should show loading indicator
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(SkeletonGrid), findsOneWidget);
 
       // Complete the future to clean up
       completer.complete(<CalendarDayData>[]);

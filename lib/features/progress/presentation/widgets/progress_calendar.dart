@@ -9,6 +9,9 @@ import '../providers/progress_providers.dart';
 import 'calendar_day_cell.dart';
 import 'day_detail_bottom_sheet.dart';
 
+const double _dayCellHeight = 50;
+const _skeletonWeeks = 5;
+
 /// Monthly calendar view showing daily progress.
 ///
 /// Displays a grid of days with balls sized by goal completion,
@@ -32,9 +35,14 @@ class ProgressCalendar extends ConsumerWidget {
         const SizedBox(height: spacingSm),
         calendarDataAsync.when(
           data: (data) => _buildCalendarGrid(context, selectedMonth, data),
-          loading: () => const SizedBox(
-            height: 200,
-            child: Center(child: CircularProgressIndicator()),
+          loading: () => const SkeletonGrid(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: DateTime.daysPerWeek,
+              mainAxisExtent: _dayCellHeight - spacingXs,
+              mainAxisSpacing: spacingXs,
+              crossAxisSpacing: spacingXs,
+            ),
+            itemCount: DateTime.daysPerWeek * _skeletonWeeks,
           ),
           error: (_, _) => const SizedBox(
             height: 200,
@@ -140,13 +148,13 @@ class ProgressCalendar extends ConsumerWidget {
 
         if (cellIndex < startingWeekday || currentDay >= calendarData.length) {
           // Empty cell
-          cells.add(const Expanded(child: SizedBox(height: 50)));
+          cells.add(const Expanded(child: SizedBox(height: _dayCellHeight)));
         } else {
           final dayData = calendarData[currentDay];
           cells.add(
             Expanded(
               child: SizedBox(
-                height: 50,
+                height: _dayCellHeight,
                 child: CalendarDayCell(
                   data: dayData,
                   onTap: dayData.isFuture

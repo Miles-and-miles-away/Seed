@@ -20,6 +20,7 @@ import 'package:seed_app/features/eco_fact/presentation/providers/eco_fact_provi
 import 'package:seed_app/features/eco_fact/presentation/widgets/eco_fact_card.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
 import 'package:seed_app/shared/widgets/confirm_dialog.dart';
+import 'package:seed_app/shared/widgets/error_display.dart';
 
 const double _kSheetMaxChildSize = 0.9;
 const double _kSheetInitialChildSize = 0.7;
@@ -139,15 +140,15 @@ class _DayDetailBottomSheetState extends ConsumerState<DayDetailBottomSheet> {
             else if (dayLogs.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: spacingLg),
-                child: Text(
-                  logsAsync.hasError
-                      ? l10n.errorGeneric
-                      : l10n.dayDetailNoActions,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
+                child: logsAsync.hasError
+                    ? const ErrorDisplay(compact: true)
+                    : Text(
+                        l10n.dayDetailNoActions,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
               )
             else
               ...dayLogs.map(

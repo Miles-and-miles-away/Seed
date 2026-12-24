@@ -38,8 +38,10 @@ walkthrough suites.
 - [x] `shared/services/fcm_service.dart`
 - [x] `shared/services/notification_service.dart`
 - [x] `shared/services/streak_service.dart`
+- [x] `shared/widgets/empty_state.dart`
 - [x] `shared/widgets/error_display.dart`
 - [x] `shared/widgets/level_progress_bar.dart`
+- [x] `shared/widgets/skeleton_line.dart`
 - [x] `shared/widgets/stat_card.dart`
 
 ### Actions

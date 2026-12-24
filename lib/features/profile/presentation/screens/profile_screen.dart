@@ -50,9 +50,7 @@ class ProfileScreen extends ConsumerWidget {
       ),
       body: userAsync.when(
         data: (user) {
-          if (user == null) {
-            return const Center(child: CircularProgressIndicator());
-          }
+          if (user == null) return const _ProfileSkeleton();
 
           return SingleChildScrollView(
             padding: const EdgeInsets.all(spacingLg),
@@ -93,7 +91,7 @@ class ProfileScreen extends ConsumerWidget {
             ),
           );
         },
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const _ProfileSkeleton(),
         error: (_, _) => Center(
           child: ErrorDisplay(
             onRetry: () => ref.invalidate(currentUserProvider),
@@ -378,6 +376,41 @@ class ProfileScreen extends ConsumerWidget {
           iconColor: colorScheme.tertiary,
         ),
       ],
+    );
+  }
+}
+
+/// Holds the shape of the header, level card and stat cards during load.
+class _ProfileSkeleton extends StatelessWidget {
+  const _ProfileSkeleton();
+
+  static const double _headerHeight = 120;
+  static const double _statCardHeight = 96;
+  static const _statCardCount = 6;
+
+  @override
+  Widget build(BuildContext context) {
+    return const SingleChildScrollView(
+      physics: NeverScrollableScrollPhysics(),
+      padding: EdgeInsets.all(spacingLg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SkeletonLine(width: double.infinity, height: _headerHeight),
+          SizedBox(height: spacingXxl),
+          SkeletonLine(width: double.infinity, height: _headerHeight),
+          SizedBox(height: spacingXxl),
+          SkeletonGrid(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              mainAxisExtent: _statCardHeight,
+              mainAxisSpacing: spacingMd,
+              crossAxisSpacing: spacingMd,
+            ),
+            itemCount: _statCardCount,
+          ),
+        ],
+      ),
     );
   }
 }

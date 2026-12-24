@@ -25,3 +25,31 @@ class SkeletonLine extends StatelessWidget {
     );
   }
 }
+
+/// A fixed grid of [SkeletonLine] blocks that holds the shape of a grid
+/// while its items load. Pass the delegate of the real grid.
+class SkeletonGrid extends StatelessWidget {
+  const SkeletonGrid({
+    required this.gridDelegate,
+    required this.itemCount,
+    this.padding = EdgeInsets.zero,
+    super.key,
+  });
+
+  final SliverGridDelegate gridDelegate;
+  final int itemCount;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    return GridView.builder(
+      padding: padding,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: gridDelegate,
+      itemCount: itemCount,
+      itemBuilder: (_, _) =>
+          const SkeletonLine(width: double.infinity, height: double.infinity),
+    );
+  }
+}
