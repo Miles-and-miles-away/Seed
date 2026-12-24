@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:seed_app/features/actions/actions.dart';
@@ -76,6 +77,42 @@ void main() {
       ),
     );
     await expectDragGrows(tester, find.text('Kettle'));
+  });
+
+  testWidgets('links a transport mode to the calculator sources page', (
+    tester,
+  ) async {
+    final urls = <Object?>[];
+    const channel = MethodChannel('plugins.flutter.io/url_launcher');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+      call,
+    ) async {
+      urls.add((call.arguments as Map<Object?, Object?>)['url']);
+      return true;
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      ),
+    );
+    sizeViewport(tester, size: const Size(320, 640));
+    final mode = modes.firstWhere((m) => m.id == 'walk');
+    await pumpOpen(
+      tester,
+      (context) =>
+          showTransportScienceSheet(context, mode: mode, languageCode: 'en'),
+    );
+
+    final link = find.textContaining('See on the sources page');
+    await tester.ensureVisible(link);
+    await tester.pumpAndSettle();
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+
+    expect(urls, [
+      'https://seedahabit.com/calculator-sources?lang=en#transport-walk',
+    ]);
   });
 
   testWidgets('dragging the action science sheet grows it', (tester) async {
