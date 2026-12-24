@@ -4,6 +4,8 @@ import 'package:seed_app/features/food/data/models/meal_ingredient_model.dart';
 import 'package:seed_app/features/food/domain/services/food_calculator.dart';
 import 'package:seed_app/shared/domain/carbon_comparison.dart';
 
+import '../../../helpers/dataset_helpers.dart';
+
 FoodItem item(
   String id,
   double kgPerKg, {
@@ -219,13 +221,13 @@ void main() {
   });
 
   group('statistic-sensitive items', () {
-    // Dark chocolate's own mean and median are 46.65 and 18.7, a 2.49x
-    // divergence: a minority of deforestation-linked producers sets its
-    // average. A gap involving it is only safe once it outruns that
-    // spread, i.e. the better meal emits under 1/2.49 of the other,
-    // about a 60% reduction.
+    // Dark chocolate's own mean and median are 46.65 and 4.95, a 9.42x
+    // divergence: a minority of high-impact producers sets its average.
+    // A gap involving it is only safe once it outruns that spread, i.e.
+    // the better meal emits under 1/9.42 of the other, about an 89.4%
+    // reduction.
     final byId = FoodCalculator.byId([
-      item('dark_chocolate', 46.65, statisticRatio: 2.4947),
+      item('dark_chocolate', 46.65, statisticRatio: 9.4242),
       item('cheese', 23.88),
       item('beef', 70.3608),
     ]);
@@ -247,13 +249,23 @@ void main() {
       );
       expect(result.block, VerdictBlock.uncertainItem);
       expect(result.item?.id, 'dark_chocolate');
-      expect(result.requiredPercent, closeTo(59.9, 0.1));
+      expect(result.requiredPercent, closeTo(89.4, 0.1));
     });
 
-    test('per serving, a beef portion still beats a chocolate serving', () {
+    test('per serving, a beef portion still beats a chocolate square', () {
       // The blanket block got this wrong. A 114 g beef portion is
-      // 8.02 kg against 1.40 kg for a 30 g chocolate serving -- an 83%
-      // reduction, far past anything the statistic choice could undo.
+      // 8.02 kg against 0.59 kg for a 12.6 g square -- a 92.7%
+      // reduction, past anything the statistic choice could undo.
+      final result = check(
+        const [MealIngredient(itemId: 'dark_chocolate', grams: 12.6)],
+        const [MealIngredient(itemId: 'beef', grams: 114)],
+      );
+      expect(result.block, VerdictBlock.none);
+    });
+
+    test('a 30 g chocolate serving on the winning side gets a verdict', () {
+      // 1.40 kg against 8.02 kg is 82.6%, short of 89.4%. On medians it
+      // is 0.15 kg against 8.02 kg, so no statistic choice reverses it.
       final result = check(
         const [MealIngredient(itemId: 'dark_chocolate', grams: 30)],
         const [MealIngredient(itemId: 'beef', grams: 114)],
@@ -266,16 +278,191 @@ void main() {
         const [MealIngredient(itemId: 'cheese', grams: 100)],
         const [MealIngredient(itemId: 'dark_chocolate', grams: 100)],
       );
-      // (1 - 1/2.4947) x 100
-      expect(result.requiredPercent, closeTo((1 - 1 / 2.4947) * 100, 1e-6));
+      // (1 - 1/9.4242) x 100
+      expect(result.requiredPercent, closeTo((1 - 1 / 9.4242) * 100, 1e-6));
     });
+  });
+
+  group('shipped ratios', () {
+    final items = rawDatasetList(
+      'data/app/food_items.json',
+      'items',
+    ).map(FoodItem.fromJson).toList();
+    final byId = FoodCalculator.byId(items);
+
+    VerdictCheck check(List<MealIngredient> a, List<MealIngredient> b) {
+      final options = [a, b];
+      final totals = options
+          .map((o) => FoodCalculator.mealCo2eGrams(byId, o))
+          .toList();
+      return FoodCalculator.checkVerdict(compareTotals(totals)!, byId, options);
+    }
+
+    test('farmed fish against more eggs is refused, not given to eggs', () {
+      // 1,363 g against 1,051 g is 23% on means. On Data S2 medians it
+      // is 789 g against 947 g, so the winner would be the mean's.
+      final result = check(
+        const [MealIngredient(itemId: 'fish_farmed', grams: 100)],
+        const [MealIngredient(itemId: 'eggs', grams: 225)],
+      );
+      expect(result.block, VerdictBlock.uncertainItem);
+      expect(result.item?.id, 'fish_farmed');
+      // 1 - 1.1093 / 1.7275
+      expect(result.requiredPercent, closeTo(35.8, 0.1));
+    });
+
+    test('the same pair gets a verdict once it holds on medians', () {
+      // 1,363 g against 701 g on means, 789 g against 631 g on medians.
+      final result = check(
+        const [MealIngredient(itemId: 'fish_farmed', grams: 100)],
+        const [MealIngredient(itemId: 'eggs', grams: 150)],
+      );
+      expect(result.block, VerdictBlock.none);
+    });
+
+    test('a ratio below 1 on the winning side can reverse the order', () {
+      // 348 g of salsa against 119 g of lamb is 65.7% on means, above
+      // salsa's own 65.1% bar. On medians it is 121.4 g against 121.8 g.
+      final result = check(
+        const [MealIngredient(itemId: 'salsa', grams: 185)],
+        const [MealIngredient(itemId: 'lamb', grams: 3)],
+      );
+      expect(result.block, VerdictBlock.uncertainItem);
+      expect(result.item?.id, 'salsa');
+      // 1 - 0.9781 / 2.8659
+      expect(result.requiredPercent, closeTo(65.9, 0.1));
+    });
+
+    test('a tree nuts meal below zero on medians gets no verdict', () {
+      // 12.9 g against 1.5 g on means; -39.9 g against 1.2 g on medians.
+      final result = check(
+        const [MealIngredient(itemId: 'tree_nuts', grams: 30)],
+        const [MealIngredient(itemId: 'garlic', grams: 3)],
+      );
+      expect(result.block, VerdictBlock.uncertainItem);
+      expect(result.item?.id, 'tree_nuts');
+      // 100 is the no-bar sentinel here, not a reachable gap.
+      expect(result.requiredPercent, 100);
+    });
+
+    test('tree nuts above zero on medians still need the exact gap', () {
+      // 62.9 g against 1.5 g on means; 1.1 g against 1.2 g on medians.
+      final result = check(
+        const [
+          MealIngredient(itemId: 'tree_nuts', grams: 30),
+          MealIngredient(itemId: 'garlic', grams: 100),
+        ],
+        const [MealIngredient(itemId: 'garlic', grams: 3)],
+      );
+      expect(result.block, VerdictBlock.uncertainItem);
+      expect(result.item?.id, 'tree_nuts');
+      expect(result.requiredPercent, allOf(greaterThan(97.6), lessThan(100)));
+    });
+  });
+
+  group('milk versus dark chocolate', () {
+    final byId = FoodCalculator.byId([
+      item('dark_chocolate', 46.65, statisticRatio: 9.4242),
+      item('milk_chocolate', 19.35, statisticRatio: 2.431),
+      item('beef', 70.3608),
+    ]);
+
+    VerdictBlock gate(List<MealIngredient> a, List<MealIngredient> b) {
+      final options = [a, b];
+      final totals = options
+          .map((o) => FoodCalculator.mealCo2eGrams(byId, o))
+          .toList();
+      return FoodCalculator.checkVerdict(
+        compareTotals(totals)!,
+        byId,
+        options,
+      ).block;
+    }
+
+    test('is refused at any amounts, on either side', () {
+      // 4,665 g against 38.7 g is a 99.2% gap, past both ratio bars.
+      const dark = [MealIngredient(itemId: 'dark_chocolate', grams: 100)];
+      const milk = [MealIngredient(itemId: 'milk_chocolate', grams: 2)];
+      expect(gate(dark, milk), VerdictBlock.chocolatePair);
+      expect(gate(milk, dark), VerdictBlock.chocolatePair);
+    });
+
+    test('does not block milk chocolate against another food', () {
+      final result = gate(
+        const [MealIngredient(itemId: 'milk_chocolate', grams: 12.6)],
+        const [MealIngredient(itemId: 'beef', grams: 114)],
+      );
+      expect(result, VerdictBlock.none);
+    });
+
+    test('ignores a chocolate entered at 0 g', () {
+      final result = gate(
+        const [
+          MealIngredient(itemId: 'dark_chocolate', grams: 0),
+          MealIngredient(itemId: 'beef', grams: 114),
+        ],
+        const [MealIngredient(itemId: 'milk_chocolate', grams: 12.6)],
+      );
+      expect(result, VerdictBlock.none);
+    });
+  });
+
+  group('zero-gram ingredients', () {
+    test('are never named as the uncertain item', () {
+      final byId = FoodCalculator.byId([
+        item('wide', 10, statisticRatio: 5),
+        item('narrow', 1, statisticRatio: 2),
+        item('flat', 0.6),
+      ]);
+      // 100 g against 60 g on means; 50 g against 60 g on medians.
+      final options = [
+        const [
+          MealIngredient(itemId: 'wide', grams: 0),
+          MealIngredient(itemId: 'narrow', grams: 100),
+        ],
+        const [MealIngredient(itemId: 'flat', grams: 100)],
+      ];
+      final result = FoodCalculator.checkVerdict(
+        compareTotals([
+          for (final o in options) FoodCalculator.mealCo2eGrams(byId, o),
+        ])!,
+        byId,
+        options,
+      );
+      expect(result.block, VerdictBlock.uncertainItem);
+      expect(result.item?.id, 'narrow');
+      expect(result.requiredPercent, closeTo(50, 1e-9));
+    });
+  });
+
+  test('a 0 g line from another source tier does not raise the bar', () {
+    final byId = FoodCalculator.byId([
+      item('a', 10),
+      item('b', 7),
+      item('other', 5, sourceTier: 2),
+    ]);
+    final options = [
+      const [MealIngredient(itemId: 'a', grams: 100)],
+      const [
+        MealIngredient(itemId: 'b', grams: 100),
+        MealIngredient(itemId: 'other', grams: 0),
+      ],
+    ];
+    final result = FoodCalculator.checkVerdict(
+      compareTotals([
+        for (final o in options) FoodCalculator.mealCo2eGrams(byId, o),
+      ])!,
+      byId,
+      options,
+    );
+    expect(result.block, VerdictBlock.none);
   });
 
   group('tie groups', () {
     // Shipped values. Tree nuts sit at 0.43 only because of an orchard
     // land-use credit; without it they are ~3.69, just above peanuts.
     final tied = FoodCalculator.byId([
-      item('tree_nuts', 0.43, statisticRatio: 2.15, tieGroup: 'nuts_luc'),
+      item('tree_nuts', 0.43, tieGroup: 'nuts_luc'),
       item('peanuts', 3.23, tieGroup: 'nuts_luc'),
       item('carrots', 0.43, tieGroup: 'root_veg'),
       item('beetroot', 0.43, tieGroup: 'root_veg'),
@@ -297,9 +484,9 @@ void main() {
         );
 
     test('tree nuts are not ranked against peanuts', () {
-      // 86.7% apart, which clears both the 20% floor and tree nuts'
-      // own 53.5% statistic bar -- so nothing else in the gate catches
-      // it. Flattened to one nut figure the meals are identical.
+      // 86.7% apart, which clears the 20% floor, so nothing else in
+      // the gate catches it. Flattened to one nut figure the meals are
+      // identical.
       final result = check(
         const [MealIngredient(itemId: 'tree_nuts', grams: 100)],
         const [MealIngredient(itemId: 'peanuts', grams: 100)],
@@ -316,6 +503,46 @@ void main() {
           MealIngredient(itemId: 'peanuts', grams: 100),
         ],
         const [MealIngredient(itemId: 'beef', grams: 100)],
+      );
+      expect(result.block, VerdictBlock.none);
+    });
+
+    test('a 0 g tie mate does not change the verdict', () {
+      // The 0 g nuts would flatten the peanuts to 0.43 and flip the winner.
+      final result = check(
+        const [
+          MealIngredient(itemId: 'olive_oil', grams: 15),
+          MealIngredient(itemId: 'tree_nuts', grams: 0),
+        ],
+        const [MealIngredient(itemId: 'peanuts', grams: 100)],
+      );
+      expect(result.block, VerdictBlock.none);
+    });
+
+    test('a 0 g tie mate does not make a group span both options', () {
+      final result = check(
+        const [
+          MealIngredient(itemId: 'olive_oil', grams: 15),
+          MealIngredient(itemId: 'tree_nuts', grams: 0),
+        ],
+        const [
+          MealIngredient(itemId: 'tree_nuts', grams: 100),
+          MealIngredient(itemId: 'peanuts', grams: 100),
+        ],
+      );
+      expect(result.block, VerdictBlock.none);
+    });
+
+    test('a 0 g tie mate does not lower the shared factor', () {
+      final result = check(
+        const [
+          MealIngredient(itemId: 'peanuts', grams: 100),
+          MealIngredient(itemId: 'tree_nuts', grams: 0),
+        ],
+        const [
+          MealIngredient(itemId: 'peanuts', grams: 10),
+          MealIngredient(itemId: 'olive_oil', grams: 10),
+        ],
       );
       expect(result.block, VerdictBlock.none);
     });

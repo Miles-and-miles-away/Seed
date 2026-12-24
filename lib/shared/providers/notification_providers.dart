@@ -15,6 +15,9 @@ import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
 import 'package:seed_app/features/auth/auth.dart';
 import 'package:seed_app/features/challenge/challenge.dart';
+import 'package:seed_app/features/eco_fact/data/eco_facts_data.dart';
+import 'package:seed_app/features/eco_fact/data/models/eco_fact_model.dart';
+import 'package:seed_app/features/eco_fact/presentation/providers/eco_fact_providers.dart';
 import 'package:seed_app/features/settings/settings.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
 import '../services/services.dart';
@@ -126,12 +129,23 @@ Future<void> reminderScheduler(Ref ref) async {
   }
   final now = ref.read(clockProvider)();
   final l10n = lookupAppLocalizations(ref.watch(appLocaleProvider));
-  final challengeOn = ref.watch(notificationsEnabledProvider);
+  final challengeOn =
+      ref.watch(userIdProvider) != null &&
+      ref.watch(notificationsEnabledProvider);
   // Until the user loads, today's challenge reads as not done.
   if (challengeOn &&
       ref.watch(currentUserProvider.select((user) => user.isLoading))) {
     return;
   }
+  // A failed asset load falls back to the fixed body.
+  final facts = challengeOn
+      ? ref.watch(ecoFactsProvider).value ?? const <EcoFact>[]
+      : const <EcoFact>[];
+  final teasers = {
+    for (final fact in facts)
+      if (fact.teaser(l10n.localeName) case final teaser when teaser.isNotEmpty)
+        fact.dayOfYear: teaser,
+  };
   final reminders = <Reminder>[
     if (challengeOn)
       for (final time in reminderTimes(
@@ -142,7 +156,7 @@ Future<void> reminderScheduler(Ref ref) async {
         (
           time: time,
           title: l10n.notifReminderTitle,
-          body: l10n.notifReminderBody,
+          body: teasers[dayOfYear(time)] ?? l10n.notifReminderBody,
           channelId: NotificationService.challengeChannelId,
           payload: null,
         ),
@@ -204,13 +218,19 @@ Future<void> reminderScheduler(Ref ref) async {
   }
 }
 
-/// Whether the OS lets this app post notifications, rechecked on
-/// resume since the user changes it in the OS settings.
+/// Whether the OS lets this app post notifications, or null until it
+/// has asked the user. Rechecked on resume since the user changes it in
+/// the OS settings.
 @riverpod
-Future<bool> notificationPermissionStatus(Ref ref) {
+Future<bool?> notificationPermissionStatus(Ref ref) async {
   final listener = AppLifecycleListener(onResume: ref.invalidateSelf);
   ref.onDispose(listener.dispose);
-  return ref.read(notificationServiceProvider).checkPermissions();
+  final fcm = ref.read(fcmServiceProvider);
+  if (await ref.read(notificationServiceProvider).checkPermissions()) {
+    return true;
+  }
+  final status = await fcm.permissionStatus();
+  return status == AuthorizationStatus.notDetermined ? null : false;
 }
 
 /// Provider for FCM authorization status.

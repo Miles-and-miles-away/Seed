@@ -8,7 +8,7 @@ part of 'user_settings_model.dart';
 
 _UserSettingsModel _$UserSettingsModelFromJson(Map<String, dynamic> json) =>
     _UserSettingsModel(
-      notificationsEnabled: json['notificationsEnabled'] as bool? ?? false,
+      notificationsEnabled: json['dailyReminderOn'] as bool? ?? true,
       reminderHour:
           (json['reminderHour'] as num?)?.toInt() ??
           AppConstants.defaultReminderHour,
@@ -41,7 +41,7 @@ _UserSettingsModel _$UserSettingsModelFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$UserSettingsModelToJson(_UserSettingsModel instance) =>
     <String, dynamic>{
-      'notificationsEnabled': instance.notificationsEnabled,
+      'dailyReminderOn': instance.notificationsEnabled,
       'reminderHour': instance.reminderHour,
       'reminderMinute': instance.reminderMinute,
       'actionRemindersEnabled': instance.actionRemindersEnabled,

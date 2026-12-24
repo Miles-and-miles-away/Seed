@@ -35,6 +35,24 @@ const _tierTwoBeef = FoodItem(
   sourceTier: 2,
 );
 
+const _milkChocolate = FoodItem(
+  id: 'milk_chocolate',
+  group: 'treats',
+  nameEn: 'Milk chocolate',
+  nameJa: '',
+  nameEs: '',
+  kgCo2ePerKg: 19.35,
+);
+
+const _darkChocolate = FoodItem(
+  id: 'dark_chocolate',
+  group: 'treats',
+  nameEn: 'Dark chocolate',
+  nameJa: '',
+  nameEs: '',
+  kgCo2ePerKg: 46.65,
+);
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -43,7 +61,13 @@ void main() {
     theme: theme,
     overrides: [
       foodItemsProvider.overrideWith(
-        (_) async => const [_beef, _beans, _tierTwoBeef],
+        (_) async => const [
+          _beef,
+          _beans,
+          _tierTwoBeef,
+          _milkChocolate,
+          _darkChocolate,
+        ],
       ),
     ],
     child: const FoodCalculatorScreen(),
@@ -57,9 +81,14 @@ void main() {
     required String itemName,
     required String grams,
     int column = 0,
+    bool search = false,
   }) async {
     await tester.tap(find.text('Add ingredient').at(column));
     await tester.pumpAndSettle();
+    if (search) {
+      await tester.enterText(find.byType(TextField).last, itemName);
+      await tester.pumpAndSettle();
+    }
     await tester.tap(find.text(itemName).last);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, grams);
@@ -159,6 +188,41 @@ void main() {
 
       expect(find.textContaining('20%'), findsNothing);
       expect(find.text('Not a big enough difference to log'), findsOneWidget);
+    });
+
+    testWidgets('the chocolate pair explains itself, not a small gap', (
+      tester,
+    ) async {
+      // 100 g dark against 2 g milk is a 99% gap, so the too-close
+      // copy would be false here.
+      await tester.pumpWidget(buildApp());
+      await tester.pumpAndSettle();
+      await addIngredient(
+        tester,
+        itemName: 'Milk chocolate',
+        grams: '2',
+        search: true,
+      );
+      await addIngredient(
+        tester,
+        itemName: 'Dark chocolate',
+        grams: '100',
+        column: 1,
+        search: true,
+      );
+
+      expect(find.text('Not a big enough difference to log'), findsNothing);
+      expect(
+        find.text('No winner between these two chocolates'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Why is there no result?'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('two to three times about cocoa itself'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('within'), findsNothing);
     });
 
     testWidgets('removing an ingredient empties the column again', (

@@ -55,7 +55,6 @@ void main() {
       await pumpScreen(
         tester,
         settings: const UserSettingsModel(
-          notificationsEnabled: true,
           actionRemindersEnabled: true,
           actionReminders: {
             'bag': ActionReminder(hour: 18, minute: 0, weekdays: [1, 3]),
@@ -80,7 +79,6 @@ void main() {
     ) async {
       await pumpScreen(
         tester,
-        settings: const UserSettingsModel(notificationsEnabled: true),
         overrides: [
           notificationPermissionStatusProvider.overrideWith((_) async => false),
         ],
@@ -88,6 +86,17 @@ void main() {
 
       expect(find.text('Notifications are blocked'), findsOneWidget);
       expect(find.text('Daily challenge and action reminders'), findsNothing);
+    });
+
+    testWidgets('no blocked flag before the OS has asked', (tester) async {
+      await pumpScreen(
+        tester,
+        overrides: [
+          notificationPermissionStatusProvider.overrideWith((_) async => null),
+        ],
+      );
+
+      expect(find.text('Notifications are blocked'), findsNothing);
     });
 
     testWidgets('renders preferences section', (tester) async {

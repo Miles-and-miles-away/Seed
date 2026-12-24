@@ -258,6 +258,7 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
             ),
       ],
       minGapPercent: FoodCalculator.verdictMinPercent,
+      canPair: foodQuizCanPair(items),
       random: _random,
     );
     _decks[QuizDomain.transport] = QuizDeck(

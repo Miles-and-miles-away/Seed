@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/theme/text_styles.dart';
+import 'package:seed_app/core/utils/external_link.dart';
 import 'package:seed_app/features/sdg/data/sdg_data.dart';
 import 'package:seed_app/features/sdg/data/sdg_targets.dart';
 import 'package:seed_app/features/sdg/presentation/providers/sdg_providers.dart';
@@ -74,6 +75,18 @@ class _SdgTargetsSectionState extends ConsumerState<SdgTargetsSection> {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
+          if (goal.keyFigureEn.isNotEmpty)
+            TextButton(
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                textStyle: theme.textTheme.bodySmall,
+              ),
+              onPressed: () => openExternalUrl(
+                context,
+                sourcesEntryUrl(context, 'sdg-${goal.number}'),
+              ),
+              child: Text('${l10n.sourcesPageLink} $externalLinkChar'),
+            ),
           AnimatedCrossFade(
             firstChild: const SizedBox.shrink(),
             secondChild: _buildTargets(theme, l10n, goal),

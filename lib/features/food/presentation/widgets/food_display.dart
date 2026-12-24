@@ -59,7 +59,7 @@ String? foodWeightBasisLabel(AppLocalizations l10n, FoodItem item) =>
       _ => null,
     };
 
-/// Caveat for rows measured to a narrower boundary than the dataset's
+/// Caveat for rows measured to a different boundary from the dataset's
 /// primary source, so a user never reads one as like-for-like.
 ///
 /// Required before any non-tier-1 row can be shown next to the tier-1

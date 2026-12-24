@@ -12,7 +12,7 @@ import '../energy_fixtures.dart';
 
 final _behaviors = [
   behavior('heater', 'space_heat', EnergyCarrier.electricity, 1.2),
-  behavior('kotatsu', 'space_heat', EnergyCarrier.electricity, 0.15),
+  behavior('kotatsu', 'space_heat', EnergyCarrier.electricity, 0.18),
   behavior('kettle', 'boil', EnergyCarrier.electricity, 0.116278),
   behavior('gas_hob', 'boil', EnergyCarrier.gas, 0.282389),
   behavior('bath_gas', 'hot_water', EnergyCarrier.gas, 7.526854),
@@ -98,16 +98,16 @@ void main() {
       await addUsage(tester, behaviorName: 'heater');
       await addUsage(tester, behaviorName: 'kotatsu', column: 1);
 
-      // 1.2 / 0.15 kWh: the multiple leads, the gram saving and the
+      // 1.2 / 0.18 kWh: the multiple leads, the gram saving and the
       // phone-charge equivalency follow, the basis notes close.
       expect(
-        find.text('Option A costs 8.0x as much CO2e as Option B'),
+        find.text('Option A costs 6.7x as much CO2e as Option B'),
         findsOneWidget,
       );
-      // (1.2 - 0.15) kWh x 458 = 481 g; / 0.015271 kWh = 69 charges.
+      // (1.2 - 0.18) kWh x 458 = 467 g; / 0.015271 kWh = 67 charges.
       expect(
         find.text(
-          "That's 481${unitSpace}g saved, about 69 phone charges of electricity",
+          "That's 467${unitSpace}g saved, about 67 phone charges of electricity",
         ),
         findsOneWidget,
       );
@@ -284,7 +284,7 @@ void main() {
       expect(
         tester
             .widget<Text>(
-              find.text('Option A costs 8.0x as much CO2e as Option B'),
+              find.text('Option A costs 6.7x as much CO2e as Option B'),
             )
             .style!
             .color,

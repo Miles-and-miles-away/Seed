@@ -23,7 +23,7 @@ research-and-recommend brief, not an approved feature.
 ## 1. Why this exists
 
 Seed ships **one** electricity grid factor for every user on
-Earth. As of decision E1 (2026-08-02) that is **458 g CO2e/kWh**
+Earth. As of decision E1 that is **458 g CO2e/kWh**
 (Ember Global Electricity Review 2026, 2025 data). National grids
 diverge by more than an order of magnitude, so a single constant
 is wrong for essentially every individual user -- the only
@@ -40,7 +40,7 @@ Gas water heating emits less carbon than resistance-electric
 water heating **only above a grid factor of 241 g CO2e/kWh**.
 Below that, electric wins. Applied to Seed's shipped shower entry
 (0.248111 kWh/min electric, 0.328036 kWh/min gas -- values as
-corrected 2026-08-02 for delta-T and calorific basis):
+corrected for delta-T and calorific basis):
 
 | Grid | Electric | Gas | Winner |
 |------|---------:|----:|--------|
@@ -69,7 +69,7 @@ right.
 
 ### 1.2 UK heat pumps: the global factor hides a 3.5x argument
 
-Added 2026-08-02 from the gas-central-heating research. A 1 C
+Added from the gas-central-heating research. A 1 C
 thermostat setback in a UK gas-heated home is 1,530 kWh/year
 (DECC/CAR) = **279 kg CO2e**. The same heat from an air-source
 heat pump, at the median measured SPFH4 of 2.78 from the
@@ -90,9 +90,9 @@ imprecise but muting a true and important claim.
 
 ### 1.3 The EV factor is ungated and highly visible
 
-`transport_modes.json` ships `car_bev` at 0.188 kWh/km x the
-house factor. At E1's 458 that is **86 g/km**. A UK user's real
-figure is 0.188 x 131 = **25 g/km** -- the app overstates their
+`transport_modes.json` ships `car_bev` at 0.20358 kWh/km x the
+house factor. At E1's 458 that is **93 g/km**. A UK user's real
+figure is 0.20358 x 131 = **27 g/km** -- the app overstates their
 EV by ~3.4x, on the single most emotionally loaded number a
 sustainability app displays, and in a cross-modal comparison
 (EV vs petrol car) that has no gating equivalent to the energy
@@ -155,7 +155,7 @@ not open for re-litigation in this brief.
 
 ## 3. What is already sourced (do not re-research)
 
-The E1 pass and the browser session on 2026-08-02 already
+The E1 pass and its browser session already
 established these, live-verified. Start here.
 
 | Scope | Value | Source | Status |
@@ -180,9 +180,8 @@ data for 91 countries, ~93% of global demand) under an open
 licence. The sourcing burden for a coarse scheme is close to
 already paid.
 
-Note also: `co2_actions_database.json` metadata, created
-2026-01-31, already contains the project's own earlier
-recommendation --
+Note also: `co2_actions_database.json` metadata already contains
+the project's own earlier recommendation --
 `"note": "Energy savings vary significantly by region. Allow user
 input for local grid factor."` That recommendation was dropped
 without being argued down, and the two reference points it cited

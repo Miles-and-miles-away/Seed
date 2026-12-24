@@ -11,13 +11,17 @@ import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/energy/energy.dart';
 import 'package:seed_app/features/food/data/models/food_item_model.dart';
+import 'package:seed_app/features/food/data/models/meal_ingredient_model.dart';
 import 'package:seed_app/features/food/data/models/serving_preset_model.dart';
+import 'package:seed_app/features/food/domain/services/food_calculator.dart';
 import 'package:seed_app/features/food/presentation/providers/food_providers.dart';
 import 'package:seed_app/features/quiz/quiz.dart';
 import 'package:seed_app/features/settings/data/models/user_settings_model.dart';
 import 'package:seed_app/features/transport/data/models/transport_mode_model.dart';
 import 'package:seed_app/features/transport/presentation/providers/transport_providers.dart';
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
+import 'package:seed_app/shared/domain/carbon_comparison.dart';
+import 'package:seed_app/shared/domain/quiz_deck.dart';
 import 'package:seed_app/shared/widgets/confetti_painter.dart';
 import 'package:seed_app/shared/widgets/widgets.dart';
 
@@ -42,7 +46,7 @@ final _mixed = [
   _ledBulb,
   _dryer,
   behavior('kettle', 'boil', EnergyCarrier.electricity, 0.116278),
-  behavior('oven', 'cook', EnergyCarrier.electricity, 0.82),
+  behavior('oven', 'cook', EnergyCarrier.electricity, 0.823),
   behavior('line_dry', 'laundry_dry', EnergyCarrier.none, 0),
   behavior('bath_gas', 'hot_water', EnergyCarrier.gas, 7.526854),
   behavior('shower_gas', 'hot_water', EnergyCarrier.gas, 1.64018),
@@ -468,7 +472,7 @@ void main() {
     testWidgets('never deals a row its dataset cannot rank', (tester) async {
       // Each deck drops what it cannot compare: a per-vehicle transport
       // figure is a vehicle-km, not a passenger-km, and a tier-2 food
-      // row is measured to a narrower boundary than the rest, so the
+      // row is measured on a different boundary from the rest, so the
       // ordinary 20% bar would not hold against it.
       final modes = [..._modes, _mode('car_petrol', 170, perVehicle: true)];
       final items = [
@@ -489,6 +493,104 @@ void main() {
         await tester.tap(find.text('Keep going'));
         await tester.pumpAndSettle();
       }
+    });
+
+    testWidgets('the food deck never deals a pair the calculator refuses', (
+      tester,
+    ) async {
+      // 18000 g vs 9000 g is 50% apart, under the 90% bar a 10x statistic
+      // ratio on the higher side sets, while each still pairs with lentils.
+      final items = [
+        ..._foods,
+        _food('chocolate', 120, 150).copyWith(statisticRatio: 10),
+      ];
+      await tester.pumpWidget(buildApp(items: items, seed: 6));
+      await tester.pumpAndSettle();
+
+      String title(int card) => tester
+          .widget<Text>(
+            find
+                .descendant(
+                  of: find.byType(Card).at(card),
+                  matching: find.byType(Text),
+                )
+                .first,
+          )
+          .data!;
+      final dealt = <Set<String>>{};
+      for (var round = 0; round < 24; round++) {
+        final titles = {title(0), title(1)};
+        expect(titles, isNot(equals({'beef', 'chocolate'})));
+        dealt.add(titles);
+        await dragToken(tester, 0);
+        await tester.ensureVisible(find.text('Keep going'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Keep going'));
+        await tester.pumpAndSettle();
+      }
+      expect(dealt, contains(equals({'chocolate', 'lentils'})));
+    });
+
+    test('the food deck deals a pair only when the calculator names a '
+        'winner', () {
+      final items = rawDatasetList(
+        'data/app/food_items.json',
+        'items',
+      ).map(FoodItem.fromJson).toList();
+      final byId = FoodCalculator.byId(items);
+      final en = lookupAppLocalizations(const Locale('en'));
+      final deckItems = items.where(isQuizFood).toList();
+      final canPair = foodQuizCanPair(items);
+      var refused = 0;
+      var allowed = 0;
+      for (var i = 0; i < deckItems.length; i++) {
+        for (var j = i + 1; j < deckItems.length; j++) {
+          final pair = [deckItems[i], deckItems[j]];
+          final deck = QuizDeck(
+            cards: [for (final item in pair) foodQuizCard(en, 'en', item)],
+            minGapPercent: FoodCalculator.verdictMinPercent,
+            canPair: canPair,
+          );
+          final options = [
+            for (final item in pair)
+              [
+                MealIngredient(
+                  itemId: item.id,
+                  grams: item.defaultServing!.grams,
+                ),
+              ],
+          ];
+          final summary = compareTotals([
+            for (final option in options)
+              FoodCalculator.mealCo2eGrams(byId, option),
+          ])!;
+          final verdict = FoodCalculator.checkVerdict(summary, byId, options);
+          if (verdict.block == VerdictBlock.none) {
+            final apart = !QuizDeck.tooClose(
+              pair[0].kgCo2ePerKg * pair[0].defaultServing!.grams,
+              pair[1].kgCo2ePerKg * pair[1].defaultServing!.grams,
+              FoodCalculator.verdictMinPercent,
+            );
+            if (apart) {
+              allowed++;
+              expect(
+                deck.drawNext(),
+                isNotNull,
+                reason: '${pair[0].id} vs ${pair[1].id} gets a verdict',
+              );
+            }
+            continue;
+          }
+          refused++;
+          expect(
+            deck.drawNext(),
+            isNull,
+            reason: '${pair[0].id} vs ${pair[1].id}: ${verdict.block}',
+          );
+        }
+      }
+      expect(refused, greaterThan(0));
+      expect(allowed, greaterThan(0));
     });
 
     testWidgets('awards nothing and says so', (tester) async {
@@ -513,7 +615,7 @@ void main() {
         buildApp(
           behaviors: [
             _dryer,
-            behavior('oven', 'cook', EnergyCarrier.electricity, 0.82),
+            behavior('oven', 'cook', EnergyCarrier.electricity, 0.823),
           ],
         ),
       );

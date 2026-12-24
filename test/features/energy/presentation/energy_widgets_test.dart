@@ -110,7 +110,10 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Least certain figure in this dataset'), findsOneWidget);
+      expect(
+        find.text('One of the least certain figures in this dataset'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('recents appear above the groups and are not duplicated away', (
