@@ -178,7 +178,7 @@ fact, so it must confirm the fact, not only relate to it.
   changes. It writes `quote_memo.csv` in the archive: the saved
   file path and PDF page of each excerpt. The memo is internal.
 - Prefer a paper or report to a web page as the quoted source.
-- Rebuild the page with `python3 scripts/legal/build_legal_pages.py`.
+- Rebuild the page with `python3 scripts/site/build_site.py`.
 
 ### Key Figures
 
