@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/garden/domain/garden_grid.dart';
@@ -82,6 +83,7 @@ class GardenScene extends StatelessWidget {
                   Positioned.fromRect(
                     rect: _touchRect(view.bedOutline(bed).getBounds()),
                     child: Semantics(
+                      sortKey: OrdinalSortKey(index.toDouble()),
                       button: true,
                       selected: bed == selected,
                       enabled: liveBeds.contains(bed),

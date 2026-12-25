@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/features/garden/data/garden_repository.dart';
@@ -115,6 +116,16 @@ void main() {
       expect(await repository.watch(_uid).first, {_bed: watered});
       await repository.move(_uid, _bed, _otherBed, watered);
       expect(await repository.watch(_uid).first, {_otherBed: watered});
+    });
+
+    test('a late watering does not copy a plant that has moved', () async {
+      await repository.plant(_uid, _bed, PlantKind.sunflower);
+      await repository.move(_uid, _bed, _otherBed, _plant(0));
+      await expectLater(
+        repository.water(_uid, _bed, _plant(0), '2026-01-30'),
+        throwsA(isA<FirebaseException>()),
+      );
+      expect(await repository.watch(_uid).first, {_otherBed: _plant(0)});
     });
 
     test('skips documents it cannot read', () async {

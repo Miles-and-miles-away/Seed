@@ -19,6 +19,8 @@ const GardenPlant _watered = (
   lastWatered: '2026-01-02',
 );
 
+const _smoothLean = 0.02;
+
 void main() {
   late GardenAnimator animator;
 
@@ -103,6 +105,32 @@ void main() {
       }
     }
     expect(slid, isTrue);
+  });
+
+  test('a turn goes round one way and a corner keeps the step', () {
+    var turns = 0;
+    var corners = 0;
+    for (var frame = 0; frame < 60 * 60 * 5; frame++) {
+      final before = animator.pose;
+      final mirror = animator.turn;
+      animator.tick(1 / 60);
+      final pose = animator.pose;
+      if (pose.away != before.away) {
+        turns++;
+        expect(
+          (pose.slide * animator.turn).sign,
+          -(before.slide * mirror).sign,
+        );
+      } else if (animator.turn != mirror) {
+        corners++;
+        expect(
+          pose.lean * animator.turn,
+          closeTo(before.lean * mirror, _smoothLean),
+        );
+      }
+    }
+    expect(turns, greaterThan(10));
+    expect(corners, greaterThan(10));
   });
 
   test('the mascot looks back at a tap while it walks away', () {

@@ -227,10 +227,9 @@ class _SeedTile extends StatelessWidget {
                     painter: PlantPortrait(kind, plantStageCount),
                   ),
                   const SizedBox(height: spacingXs),
-                  Text(
-                    name,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.labelLarge,
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(name, style: theme.textTheme.labelLarge),
                   ),
                 ],
               ),

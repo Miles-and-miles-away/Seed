@@ -45,12 +45,13 @@ class GardenRepository {
     bed,
   ).set(_dataOf((kind: kind, waterings: 0, lastWatered: null)));
 
+  /// Fails if the plant has left [bed], so a late write cannot copy it.
   Future<void> water(
     String uid,
     GardenTile bed,
     GardenPlant plant,
     String today,
-  ) => _bed(uid, bed).set(
+  ) => _bed(uid, bed).update(
     _dataOf((
       kind: plant.kind,
       waterings: plant.waterings + 1,
