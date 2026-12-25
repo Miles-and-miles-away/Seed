@@ -118,7 +118,7 @@ class GardenAnimator extends ChangeNotifier {
     turn = gardener.facingLeft ? -1 : 1;
     _away = false;
     _spin = 0;
-    pose = const MascotPose();
+    pose = MascotPose(mirrored: turn < 0);
     notifyListeners();
   }
 
@@ -212,6 +212,7 @@ class GardenAnimator extends ChangeNotifier {
       slide: _spin % 1 == 0
           ? 0
           : math.sin(_spin * math.pi) * (_away ? -turn : turn),
+      mirrored: turn < 0,
     );
     final into = gardener.seconds;
     // Mirrored, the walk is one step on, so a corner does not swap the feet.

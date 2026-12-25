@@ -28,6 +28,7 @@ class MascotPose {
     this.hide = 0,
     this.away = false,
     this.slide = 0,
+    this.mirrored = false,
   });
 
   /// Blends two poses, to pass from one motion to the next with no jump.
@@ -53,6 +54,7 @@ class MascotPose {
       hide: mix(a.hide, b.hide),
       away: b.away,
       slide: b.slide,
+      mirrored: b.mirrored,
     );
   }
 
@@ -103,6 +105,10 @@ class MascotPose {
   /// half width. At either end they are edge on and out of sight.
   final double slide;
 
+  /// The scene flips the whole drawing, so a part that must keep its side
+  /// on the screen has to undo that.
+  final bool mirrored;
+
   MascotPose copyWith({
     double? squash,
     double? lean,
@@ -122,6 +128,7 @@ class MascotPose {
     double? hide,
     bool? away,
     double? slide,
+    bool? mirrored,
   }) => MascotPose(
     squash: squash ?? this.squash,
     lean: lean ?? this.lean,
@@ -141,6 +148,7 @@ class MascotPose {
     hide: hide ?? this.hide,
     away: away ?? this.away,
     slide: slide ?? this.slide,
+    mirrored: mirrored ?? this.mirrored,
   );
 }
 

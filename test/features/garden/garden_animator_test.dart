@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/domain/gardener.dart';
 import 'package:seed_app/features/garden/presentation/garden_animator.dart';
+import 'package:seed_app/features/mascot/presentation/drawn/coral_painter.dart';
 
 const _bed = (x: 1, y: 1);
 const _other = (x: 5, y: 5);
@@ -20,6 +21,8 @@ const GardenPlant _watered = (
 );
 
 const _smoothLean = 0.02;
+const _smoothSwivel = 0.22;
+const _smoothSwim = 1;
 
 void main() {
   late GardenAnimator animator;
@@ -131,6 +134,29 @@ void main() {
     }
     expect(turns, greaterThan(10));
     expect(corners, greaterThan(10));
+  });
+
+  test('coral sponges go round with the body and the fish swim on', () {
+    var last = CoralPainter(stage: 4, pose: animator.pose);
+    var mirror = animator.turn;
+    var backs = 0;
+    for (var frame = 0; frame < 60 * 60 * 5; frame++) {
+      animator.tick(1 / 60);
+      final now = CoralPainter(stage: 4, pose: animator.pose);
+      final side = now.swivel * animator.turn;
+      expect(side, closeTo(last.swivel * mirror, _smoothSwivel));
+      if (now.pose.slide == 0) expect(side, now.pose.away ? -1 : 1);
+      if (now.pose.away) backs++;
+      for (final (index, fish) in now.shoal.indexed) {
+        expect(
+          (fish.centre.dx - 50) * animator.turn,
+          closeTo((last.shoal[index].centre.dx - 50) * mirror, _smoothSwim),
+        );
+      }
+      last = now;
+      mirror = animator.turn;
+    }
+    expect(backs, greaterThan(100));
   });
 
   test('the mascot looks back at a tap while it walks away', () {
