@@ -112,6 +112,29 @@ abstract class DrawnMascotPainter extends CustomPainter {
       ..translateByDouble(-pivot.dx, -pivot.dy, 0, 1);
   }
 
+  double get mirror => pose.mirrored ? -1 : 1;
+
+  /// Where the parts beside the middle stand round the body: 1 is as drawn
+  /// and -1 is the other side.
+  double get swivel =>
+      math.sqrt(1 - pose.slide * pose.slide) * (pose.away ? -mirror : mirror);
+
+  static Offset swivelled(Offset point, double swivel) =>
+      Offset(designSize / 2 + (point.dx - designSize / 2) * swivel, point.dy);
+
+  /// Takes a mark on a dome round with the body. [x] is its rest place from
+  /// the middle and [reach] the half width of the dome at that height. The
+  /// back has the same marks, so one comes in as another goes out.
+  ({double x, double narrow}) roundDome(double x, double reach) {
+    final rest = math.asin(x / reach);
+    final angle = rest * mirror + math.asin(pose.slide);
+    final facing = math.cos(angle);
+    return (
+      x: reach * math.sin(angle) * facing.sign,
+      narrow: math.min(1, facing.abs() / math.cos(rest)),
+    );
+  }
+
   // Halfway from the face to the bottom, so the face never wiggles.
   double get _hipLine => (rig.face.dy + body.bottom) / 2;
 

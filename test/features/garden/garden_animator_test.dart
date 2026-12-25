@@ -6,6 +6,7 @@ import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/domain/gardener.dart';
 import 'package:seed_app/features/garden/presentation/garden_animator.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/coral_painter.dart';
+import 'package:seed_app/features/mascot/presentation/drawn/fungi_painter.dart';
 
 const _bed = (x: 1, y: 1);
 const _other = (x: 5, y: 5);
@@ -23,6 +24,7 @@ const GardenPlant _watered = (
 const _smoothLean = 0.02;
 const _smoothSwivel = 0.22;
 const _smoothSwim = 1;
+const _smoothSpot = 0.22;
 
 void main() {
   late GardenAnimator animator;
@@ -157,6 +159,40 @@ void main() {
       mirror = animator.turn;
     }
     expect(backs, greaterThan(100));
+  });
+
+  test('marks on a dome go round its edge and rest where they are drawn', () {
+    const homes = [-0.76, -0.38, 0.02, 0.44];
+    List<({double x, double narrow})> marks() {
+      final painter = FungiPainter(stage: 4, pose: animator.pose);
+      return [
+        for (final home in homes)
+          switch (painter.roundDome(home, 0.9)) {
+            (:final x, :final narrow) => (x: x * animator.turn, narrow: narrow),
+          },
+      ];
+    }
+
+    var last = marks();
+    var wraps = 0;
+    for (var frame = 0; frame < 60 * 60 * 5; frame++) {
+      animator.tick(1 / 60);
+      final now = marks();
+      for (final (index, mark) in now.indexed) {
+        if (animator.pose.slide == 0) {
+          expect(mark.x, closeTo(homes[index], 1e-9));
+          expect(mark.narrow, closeTo(1, 1e-9));
+        }
+        if ((mark.x - last[index].x).abs() > 0.9) {
+          wraps++;
+          expect(mark.narrow + last[index].narrow, lessThan(0.5));
+        } else {
+          expect(mark.x, closeTo(last[index].x, _smoothSpot));
+        }
+      }
+      last = now;
+    }
+    expect(wraps, greaterThan(20));
   });
 
   test('the mascot looks back at a tap while it walks away', () {
