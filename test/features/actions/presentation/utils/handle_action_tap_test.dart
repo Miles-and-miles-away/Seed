@@ -303,6 +303,7 @@ void main() {
 
   testWidgets('confirming logs with the note and celebrates', (tester) async {
     log.result = _result(newTotalActionsCount: 42);
+    final haptics = recordHaptics(tester);
     await pumpHost(tester);
 
     await tester.tap(find.text('tap'));
@@ -314,6 +315,7 @@ void main() {
     expect(log.calls.single.action, _walk);
     expect(log.calls.single.note, 'used my own bag');
     expect(log.calls.single.lang, 'en');
+    expect(haptics, ['HapticFeedbackType.lightImpact']);
     expect(find.text('Action logged! 20 points earned'), findsOneWidget);
     expect(find.byType(PointsAnimationOverlay), findsOneWidget);
     expect(discovery.receivedMinCount, 42);
@@ -589,10 +591,12 @@ void main() {
 
     testWidgets('a dropped in-flight duplicate shows nothing', (tester) async {
       log.stayLoading = true;
+      final haptics = recordHaptics(tester);
       await pumpHost(tester);
 
       await tapAndConfirm(tester);
 
+      expect(haptics, isEmpty);
       expect(find.byType(SnackBar), findsNothing);
       expect(find.byType(PointsAnimationOverlay), findsNothing);
     });

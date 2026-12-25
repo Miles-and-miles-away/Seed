@@ -502,6 +502,18 @@ abstract class AppLocalizations {
   /// **'Theme'**
   String get settingsTheme;
 
+  /// No description provided for @settingsHaptics.
+  ///
+  /// In en, this message translates to:
+  /// **'Haptic feedback'**
+  String get settingsHaptics;
+
+  /// No description provided for @settingsHapticsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibrate on logs and celebrations'**
+  String get settingsHapticsSubtitle;
+
   /// No description provided for @settingsThemeSystem.
   ///
   /// In en, this message translates to:

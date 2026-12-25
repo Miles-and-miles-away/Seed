@@ -9,8 +9,6 @@ import 'package:seed_app/features/actions/domain/constants/action_icons.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
 import 'package:seed_app/features/actions/presentation/widgets/sdg_badge.dart';
-import 'package:seed_app/features/sdg/data/sdg_data.dart';
-import 'package:seed_app/features/sdg/presentation/providers/sdg_providers.dart';
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/features/settings/presentation/widgets/action_reminder_sheet.dart';
 import 'package:seed_app/shared/providers/notification_providers.dart';
@@ -201,7 +199,6 @@ class ActionCard extends ConsumerWidget {
     final category = ActionCategory.fromString(action.category);
     final categoryColor = category?.color ?? theme.colorScheme.primary;
     final l10n = AppLocalizations.of(context);
-    final goalMap = ref.watch(sdgGoalsDataProvider).value?.goalMap ?? {};
 
     final isLearnOnly = action.isLearnOnly;
 
@@ -217,7 +214,7 @@ class ActionCard extends ConsumerWidget {
       badgeIcon: isLearnOnly ? Icons.menu_book : null,
       footer: action.relatedSdgs.isEmpty
           ? null
-          : _buildSdgBadges(action.relatedSdgs, goalMap),
+          : SdgBadgeRow(action.relatedSdgs),
       onTap: onTap,
       highlighted: highlighted,
       cornerAction: isLearnOnly
@@ -227,31 +224,6 @@ class ActionCard extends ConsumerWidget {
               languageCode: languageCode,
               color: categoryColor,
             ),
-    );
-  }
-
-  /// Builds a row of small SDG badges showing which goals this action supports.
-  Widget _buildSdgBadges(List<String> sdgNumbers, Map<int, SdgGoal> goalMap) {
-    final parsedNumbers = parsedSdgNumbers(sdgNumbers);
-    final visibleCount = parsedNumbers.length > 4 ? 3 : parsedNumbers.length;
-    final remainingCount = parsedNumbers.length - visibleCount;
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var i = 0; i < visibleCount; i++) ...[
-          if (i > 0) const SizedBox(width: 3),
-          SdgNumberBadge(
-            '${parsedNumbers[i]}',
-            goalMap[parsedNumbers[i]]?.color ?? Colors.grey,
-          ),
-        ],
-        if (remainingCount > 0) ...[
-          const SizedBox(width: 3),
-          SdgNumberBadge('+$remainingCount', Colors.grey.shade400),
-        ],
-      ],
     );
   }
 }

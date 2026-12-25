@@ -6,6 +6,7 @@ import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/features/actions/data/models/action_log_model.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
+import 'package:seed_app/features/actions/presentation/widgets/sdg_badge.dart';
 
 /// Library action names by id in [languageCode]. A log stores the name in
 /// the language active when it was made, so lists show these instead.
@@ -105,6 +106,10 @@ class ActionLogItem extends StatelessWidget {
                         ],
                       ],
                     ),
+                    if (actionLog.relatedSdgs.isNotEmpty) ...[
+                      const SizedBox(height: spacingXs),
+                      SdgBadgeRow(actionLog.relatedSdgs),
+                    ],
                     if (actionLog.note != null &&
                         actionLog.note!.isNotEmpty) ...[
                       const SizedBox(height: spacingXs),

@@ -146,6 +146,9 @@ class ActionLogResult {
     this.newTotalActionsCount = 1,
     this.newGoalCount = 1,
     this.queuedOffline = false,
+    this.newPoints = 0,
+    this.newLevel,
+    this.brokenStreak,
   });
 
   final ActionLogModel actionLog;
@@ -174,6 +177,15 @@ class ActionLogResult {
 
   /// Whether the log waits on this device for the server.
   final bool queuedOffline;
+
+  /// The user's total points after this log.
+  final int newPoints;
+
+  /// The level this log reached, or null when the level did not rise.
+  final int? newLevel;
+
+  /// The streak a missed day ended with this log, or null.
+  final int? brokenStreak;
 
   bool get shouldShowMilestone => crossedMilestoneWeek != null;
 

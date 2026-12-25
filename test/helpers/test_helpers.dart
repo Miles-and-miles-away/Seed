@@ -437,3 +437,19 @@ class NonlinearScaler200 extends TextScaler {
   @override
   double get textScaleFactor => 2;
 }
+
+/// The haptic types sent to the platform from this call until teardown.
+List<String> recordHaptics(WidgetTester tester) {
+  final types = <String>[];
+  final messenger = tester.binding.defaultBinaryMessenger
+    ..setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'HapticFeedback.vibrate') {
+        types.add('${call.arguments}');
+      }
+      return null;
+    });
+  addTearDown(
+    () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+  );
+  return types;
+}

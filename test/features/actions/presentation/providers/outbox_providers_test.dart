@@ -9,6 +9,7 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/core/constants/app_constants.dart';
+import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/features/actions/data/datasources/action_log_remote_datasource.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/data/repositories/action_log_repository.dart';
@@ -185,6 +186,28 @@ void main() {
   ];
 
   group('enqueue', () {
+    test('reports the level rise and the broken streak once', () async {
+      offline = true;
+      await firestore
+          .collection(AppConstants.collectionUsers)
+          .doc(_uid)
+          .update({
+            AppConstants.fieldPoints: calculatePointsForLevel(2) - _walk.points,
+            AppConstants.fieldLastActionDay: '2020-01-01',
+            AppConstants.fieldCurrentStreak: 4,
+          });
+      final c = await container();
+
+      final first = await outbox(c).enqueue(_entry('a'), goalCountBefore: 0);
+      final second = await outbox(c).enqueue(_entry('b'), goalCountBefore: 1);
+
+      expect(first.newPoints, calculatePointsForLevel(2));
+      expect(first.newLevel, 2);
+      expect(first.brokenStreak, 4);
+      expect(second.newLevel, isNull);
+      expect(second.brokenStreak, isNull);
+    });
+
     test('offline: queues, scores at once and projects the user', () async {
       offline = true;
       final c = await container();

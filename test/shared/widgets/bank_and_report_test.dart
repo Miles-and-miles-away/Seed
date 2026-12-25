@@ -32,6 +32,17 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('only a banked saving gives a light haptic', (tester) async {
+    final haptics = recordHaptics(tester);
+    await bankWith(tester, [
+      AsyncValue.error(Exception('rejected'), StackTrace.empty),
+    ], onSuccess: () {});
+    expect(haptics, isEmpty);
+
+    await bankWith(tester, [const AsyncValue.data(null)], onSuccess: () {});
+    expect(haptics, ['HapticFeedbackType.lightImpact']);
+  });
+
   testWidgets('offline Retry banks again', (tester) async {
     var successes = 0;
     await bankWith(tester, [

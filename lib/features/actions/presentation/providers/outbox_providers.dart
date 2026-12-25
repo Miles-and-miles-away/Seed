@@ -335,6 +335,9 @@ class ActionOutbox extends _$ActionOutbox {
       newTotalActionsCount: result.newTotalActionsCount,
       newGoalCount: goalCountBefore + 1,
       queuedOffline: queued,
+      newPoints: result.newPoints,
+      newLevel: result.newLevel,
+      brokenStreak: result.brokenStreak,
     );
   }
 
