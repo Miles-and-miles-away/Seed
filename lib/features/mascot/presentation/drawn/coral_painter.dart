@@ -190,18 +190,30 @@ class CoralPainter extends DrawnMascotPainter {
     (77.5, 33, 5.5),
   ];
 
-  static final Path _bubbles = _bubbleLobes.fold(
-    Path(),
-    (path, lobe) => Path.combine(
-      PathOperation.union,
-      path,
-      Path()..addOval(
-        Rect.fromCircle(center: Offset(lobe.$1, lobe.$2), radius: lobe.$3),
+  static ({Path shape, Path shade}) _bubblesAt(double swivel) {
+    final shape = _bubbleLobes.fold(
+      Path(),
+      (path, lobe) => Path.combine(
+        PathOperation.union,
+        path,
+        Path()..addOval(
+          Rect.fromCircle(
+            center: DrawnMascotPainter.swivelled(
+              Offset(lobe.$1, lobe.$2),
+              swivel,
+            ),
+            radius: lobe.$3,
+          ),
+        ),
       ),
-    ),
-  );
+    );
+    return (shape: shape, shade: shadeOf(shape));
+  }
 
-  static final Path _bubbleShade = shadeOf(_bubbles);
+  // The two rest positions; only a turn needs the ones in between.
+  static final Map<double, ({Path shape, Path shade})> _bubbles = {
+    for (final side in const [1.0, -1.0]) side: _bubblesAt(side),
+  };
 
   // Adds a stalk with [forks] levels of side prongs; angle 0 points up.
   static void _fork(
@@ -243,6 +255,19 @@ class CoralPainter extends DrawnMascotPainter {
   @override
   FacePalette get facePalette => _facePalette;
 
+  @override
+  MascotBack get back => const (
+    color: _bodyShade,
+    width: 3.6,
+    marks: [
+      (-0.36, -0.06, 0),
+      (0, -0.24, 0),
+      (0.36, -0.06, 0),
+      (-0.18, 0.2, 0),
+      (0.18, 0.2, 0),
+    ],
+  );
+
   // Swims to the mirrored spot and back, turning at each end.
   _Fish _swimming(_Fish fish) {
     final legs = pose.swim / _swimLegSeconds;
@@ -262,13 +287,19 @@ class CoralPainter extends DrawnMascotPainter {
   }
 
   /// Where each fish is for [pose]: swimming, or hiding behind the body.
+  /// The fish swim on their own, so a turn of the mascot does not move them.
   List<({Offset centre, double facing})> get shoal {
     final den = Offset(DrawnMascotPainter.designSize / 2, body.mid);
     return [
       for (final home in _shoals[stage - 1])
-        _hiding(_swimming(home), den, pose.hide),
+        _unmirrored(_hiding(_swimming(home), den, pose.hide)),
     ];
   }
+
+  _Fish _unmirrored(_Fish fish) => (
+    centre: DrawnMascotPainter.swivelled(fish.centre, mirror),
+    facing: fish.facing * mirror,
+  );
 
   // Head first to the den and back out, turning near each end of the trip.
   static _Fish _hiding(_Fish fish, Offset den, double hide) {
@@ -358,12 +389,15 @@ class CoralPainter extends DrawnMascotPainter {
   }
 
   void _paintGarden(Canvas canvas) {
+    final swivel = this.swivel;
+    final bubbles = _bubbles[swivel] ?? _bubblesAt(swivel);
     for (final tube in _tubes) {
       final (:centre, :size, :turn) = tube;
+      final spot = DrawnMascotPainter.swivelled(centre, swivel);
       canvas
         ..save()
-        ..translate(centre.dx, centre.dy)
-        ..rotate(turn);
+        ..translate(spot.dx, spot.dy)
+        ..rotate(turn * swivel);
       part(
         canvas,
         Path()..addRRect(
@@ -386,8 +420,8 @@ class CoralPainter extends DrawnMascotPainter {
         ..restore();
     }
     canvas
-      ..drawPath(_bubbles, fill(_fringe))
-      ..drawPath(_bubbleShade, fill(_fringeShade))
-      ..drawPath(_bubbles, outlinePaint);
+      ..drawPath(bubbles.shape, fill(_fringe))
+      ..drawPath(bubbles.shade, fill(_fringeShade))
+      ..drawPath(bubbles.shape, outlinePaint);
   }
 }

@@ -28,14 +28,18 @@ class MascotLabScreen extends ConsumerStatefulWidget {
 }
 
 class _MascotLabScreenState extends ConsumerState<MascotLabScreen> {
-  static const Map<String, MascotRoutine?> _routines = {
+  static final Map<String, MascotRoutine?> _routines = {
     'idle': null,
     'dance': dance,
     'cheer': cheer,
     'evolve': evolve,
     'hatch': hatch,
+    'stroll': stroll,
+    'sow': (pose, seconds) => sow(pose, seconds / _taskSeconds % 1),
+    'pour': (pose, seconds) => pour(pose, seconds / _taskSeconds % 1),
   };
   static const List<String> _scenes = ['greet', 'first log', 'jump'];
+  static const double _taskSeconds = 2.5;
   static const double _castSize = 72;
   static const double _thumbSize = 48;
 

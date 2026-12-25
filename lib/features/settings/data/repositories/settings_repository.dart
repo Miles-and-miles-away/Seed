@@ -254,6 +254,7 @@ class SettingsRepository {
     AppConstants.collectionActionLog,
     AppConstants.collectionCustomActions,
     AppConstants.collectionDailySummaries,
+    AppConstants.collectionGardenBeds,
   ];
 
   static Object? _toJsonValue(Object? value) => switch (value) {

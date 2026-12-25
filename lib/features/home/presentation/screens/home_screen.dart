@@ -10,6 +10,7 @@ import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/challenge/challenge.dart';
 import 'package:seed_app/features/eco_fact/presentation/widgets/mail_icon_button.dart';
+import 'package:seed_app/features/garden/garden.dart';
 import 'package:seed_app/features/home/presentation/providers/home_providers.dart';
 import 'package:seed_app/features/home/presentation/widgets/my_goal_card.dart';
 import 'package:seed_app/features/home/presentation/widgets/sync_icon_button.dart';
@@ -67,9 +68,11 @@ class HomeScreen extends ConsumerWidget {
                 sliver: SliverList(
                   delegate: SliverChildListDelegate([
                     // Mascot section or selection prompt
-                    if (hasMascot)
-                      _buildMascotSection(context, ref)
-                    else if (mascotsLoaded)
+                    if (hasMascot) ...[
+                      _buildMascotSection(context, ref),
+                      const SizedBox(height: spacingMd),
+                      const GardenCard(),
+                    ] else if (mascotsLoaded)
                       _buildMascotSelectionPrompt(context, ref, l10n),
                     const SizedBox(height: spacingMd),
 

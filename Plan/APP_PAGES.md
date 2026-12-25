@@ -98,6 +98,7 @@ One-time species pick and naming after sign-up.
 Main hub with mascot summary, challenges, and SDG carousel.
 - Links:
   - `/home/mascot` (tap mascot display, a button labelled "Your mascot")
+  - `/home/mascot/garden` (Garden card under the mascot card)
   - `/mascot-selection` (if no mascot)
   - `/home/sdg/:goalNumber` (SDG carousel tap)
   - `/home/daily-fact` (mail icon in app bar)
@@ -108,7 +109,8 @@ Main hub with mascot summary, challenges, and SDG carousel.
     challenge card; `category` alone if the library lacks the action)
   - External: UN SDG page (`AppConstants.sdgGoalsUrl`)
 - Functionality: sync button, mail icon and settings gear in the app bar,
-  mascot card with streak/points, daily challenge card in a tertiary
+  mascot card with streak/points, Garden card (how many plants are ready
+  for water; shown only with a mascot), daily challenge card in a tertiary
   shade (names one action; any action in its category completes it;
   tap opens Log Action filtered to the category with that action
   first; once complete, the whole card opens today's eco-fact; a bell
@@ -168,7 +170,7 @@ Pushed (never `go`) so Home's SDG carousel keeps its place; the bottom
 nav stays visible and the tab it was opened from stays selected.
 - Reached from: tapping the mascot on Home; the Your mascot row on
   Profile.
-- Links: none
+- Links: `/home/mascot/garden` (the Garden card)
 - Functionality: rename (edit/check/cancel), switch-mascot dialog,
   mascot thumbnails (always shown, with the egg at the end when one
   exists), a line under them that gives the days left to hatch the egg
@@ -179,6 +181,33 @@ nav stays visible and the tab it was opened from stays selected.
   mascot loads the screen shows a spinner under a "Mascot" app bar with
   a back arrow.
 - Tapping the mascot makes it wave.
+- The Garden card says how many plants are ready for water.
+
+### Garden (`/home/mascot/garden`)
+An isometric garden of flowerbeds and paths. The mascot strolls on the
+paths by itself, and does the planting, watering and moving that the
+user asks for.
+- Reached from: the Garden card on Home and on Mascot.
+- Links: `/log-action` (Log Action button while every plant is watered,
+  no seed is left and no action is logged today)
+- Functionality: nine flowerbeds; a tray with the seeds that are not in
+  a bed (one each of sunflower, lavender and strawberry); choose a seed
+  then a bed, or a bed then a seed. A chosen seed and a move can be
+  cancelled. A drop marks each plant that can get water (once per plant
+  per day), and one tap on that plant waters it. Tapping any plant also
+  shows its growth stage, the waterings to the next stage, whether it
+  has its water, and Move, which keeps the growth. Watered soil is
+  darker until the day ends. Plants have four stages and never wilt. A
+  plant sparkles when it grows, and a full plant at every watering.
+  Tapping the mascot makes it wave.
+- Eco actions: a butterfly visits for each action logged today, up to
+  five. When every plant is watered and no seed is left, the panel names
+  a plant that grows with the next watering, and thanks the user for
+  today's actions or invites them to log one.
+- A tap saves at once. The picture changes when the mascot has done the
+  work, or at once under reduced motion.
+- A failed load shows an error with a retry. A failed save shows a
+  snackbar.
 
 ### Mascot Lab (`/home/mascot/lab`, debug builds only)
 Preview of the code-drawn (v3) mascots and their celebration routines
@@ -189,7 +218,7 @@ release builds.
 - Functionality: the selected code-drawn hero (breathes, blinks,
   follows the pointer, waves when tapped) beside its 48 dp static
   twin, chips that play a routine on the hero from its start (idle,
-  dance, cheer, evolve, hatch), a static cast of every code-drawn stage
+  dance, cheer, evolve, hatch, stroll, sow, pour), a static cast of every code-drawn stage
   (tap one to select it), and an app bar button that fires the smile
   trigger. The hatch chip hatches stage 1 of the selected species from
   an egg, as the real egg hatch does. The evolve chip plays the smoke
@@ -1006,6 +1035,7 @@ All values are full paths suitable for `context.push` / `context.go`.
 | `explore`                 | `/explore`                        |
 | `profile`                 | `/profile`                        |
 | `mascot`                  | `/home/mascot`                    |
+| `garden`                  | `/home/mascot/garden`             |
 | `mascotLab` (debug only)  | `/home/mascot/lab`                |
 | `dailyFact`               | `/home/daily-fact`                |
 | `challenges`              | `/home/challenges`                |

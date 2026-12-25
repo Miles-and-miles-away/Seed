@@ -15,7 +15,7 @@
 ✅ **Phase 2 complete!** (Mascot selection, display, evolution, animations, naming)
 ✅ **Phase 3 complete!** (Settings, Notifications, Streak tracking)
 ✅ **Phase 4 complete!** (Action library expansion, UI enhancements, Cloud Functions, Analytics, Legal)
-⏳ **Phase 5 in progress** (5.1-5.3 done; 5.4 Growing Ecosystem awaiting garden art)
+⏳ **Phase 5 in progress** (5.1-5.3 done; 5.4 Growing Ecosystem playable, not released)
 ✅ **Phase 6 complete!** (CO₂ dashboard, impact comparisons, trends, feedback)
 ⏳ **Phase 7 in progress** (all 3 species drawn in code, species unlocking shipped; shop planned)
 ✅ **Phase 8 complete!** (transport, food and home energy calculators shipped)
@@ -1104,9 +1104,9 @@ See [PLAN_PHASE_5.md](./PLAN_PHASE_5.md) for detailed implementation plan.
 | Daily Eco-Fact | 365 facts, mail icon, gated behind daily challenge | P0 | Done |
 | Daily Challenges | 1 pseudorandom challenge/day + multi-day framework | P0 | Done |
 | Eco-Dex | Collection album with 108 milestone-driven entries | P0 | Done (art: 106 of 108, `gem_10` and `gem_11` missing) |
-| Growing Ecosystem | Personal garden with mascot, ~15 plants x 3 stages | P0 | Awaiting garden art |
+| Growing Ecosystem | Garden that the mascot tends, 3 plants x 4 stages to start | P0 | In progress |
 
-**Deliverable:** Four interlocking engagement systems with a coherent reward model (no fake points -- challenges unlock facts, milestones unlock Eco-Dex, actions grow garden).
+**Deliverable:** Four interlocking engagement systems with a coherent reward model (no fake points -- challenges unlock facts, milestones unlock Eco-Dex, actions bring butterflies to the garden).
 
 ### Phase 6: CO₂ Dashboard & Impact
 **Goal:** Visualize environmental impact, add user feedback channel
@@ -1409,7 +1409,7 @@ See [PLAN_PHASE_5.md](./PLAN_PHASE_5.md) for full details.
 1. ~~Daily Eco-Fact~~ -- Done (365 facts, mail icon, calendar, tests)
 2. ~~Daily Challenges~~ -- Done (data + presentation + gating + tests; multi-day Eco-Dex unlocks live via condition evaluator)
 3. ~~Eco-Dex~~ -- Done (108 entries across 9 categories after absorbing the Phase 6 achievements; condition evaluator + discovery notifier + progress tests). Remaining: art for `gem_10` and `gem_11` via Recraft pipeline (non-blocking; missing icons render as white placeholders).
-4. Growing Ecosystem -- Awaiting garden art from designer. Code/data scaffolding planned but not started.
+4. Growing Ecosystem -- Garden playable (plant, water, move; mascot walks by itself). Remaining: deploy the security rules, shop, more plants.
 
 ### Development Commands
 ```bash

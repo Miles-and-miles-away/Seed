@@ -1379,5 +1379,80 @@
     "placeholders": {
       "count": {"type": "int"}
     }
+  },
+  "gardenTitle": "Jardín",
+  "gardenCardSubtitle": "Planta semillas y mira cómo crecen. Nunca se marchitan.",
+  "gardenCardThirsty": "{count, plural, one{1 planta lista para regar} other{{count} plantas listas para regar}}",
+  "@gardenCardThirsty": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "gardenChooseSeed": "Elige una semilla para plantar",
+  "gardenChooseSeedForBed": "Elige una semilla para este parterre",
+  "gardenChooseBed": "Toca un parterre para plantarla ahí",
+  "gardenChooseMoveBed": "Toca un parterre para mover ahí tu {plant}. Conservará su crecimiento.",
+  "@gardenChooseMoveBed": {
+    "placeholders": {
+      "plant": {"type": "String"}
+    }
+  },
+  "gardenTapThirsty": "Toca una planta con una gota de agua para regarla",
+  "gardenAllWatered": "Todo está regado. ¡Hasta mañana!",
+  "gardenGrowsTomorrow": "Todo está regado. ¡Tu {plant} crecerá con el riego de mañana!",
+  "@gardenGrowsTomorrow": {
+    "placeholders": {
+      "plant": {"type": "String"}
+    }
+  },
+  "gardenInviteButterfly": "Registra una acción ecológica y una mariposa visitará hoy tu jardín.",
+  "gardenButterflies": "{count, plural, one{Una mariposa ha venido a darte las gracias por tu acción ecológica de hoy} other{{count} mariposas han venido a darte las gracias por tus acciones ecológicas de hoy}}",
+  "@gardenButterflies": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "gardenPlantSunflower": "Girasol",
+  "gardenPlantLavender": "Lavanda",
+  "gardenPlantStrawberry": "Fresa",
+  "gardenStageSeedling": "Plántula",
+  "gardenStageYoung": "Planta joven",
+  "gardenStageAlmost": "Casi adulta",
+  "gardenStageFull": "Planta adulta",
+  "gardenToGrow": "{count, plural, one{Crecerá tras 1 riego más} other{Crecerá tras {count} riegos más}}",
+  "@gardenToGrow": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "gardenWater": "Regar",
+  "gardenWatered": "Regada hoy",
+  "gardenMove": "Mover",
+  "gardenSeedLabel": "Semilla: {plant}",
+  "@gardenSeedLabel": {
+    "placeholders": {
+      "plant": {"type": "String"}
+    }
+  },
+  "gardenSceneLabel": "Tu mascota pasea por el jardín y cuida las plantas",
+  "gardenBedEmpty": "Parterre vacío {number}",
+  "@gardenBedEmpty": {
+    "placeholders": {
+      "number": {"type": "int"}
+    }
+  },
+  "gardenBedThirsty": "{bed}. Lista para regar",
+  "@gardenBedThirsty": {
+    "placeholders": {
+      "bed": {"type": "String"}
+    }
+  },
+  "gardenBedPlanted": "Parterre {number}: {plant}, {stage}",
+  "@gardenBedPlanted": {
+    "placeholders": {
+      "number": {"type": "int"},
+      "plant": {"type": "String"},
+      "stage": {"type": "String"}
+    }
   }
 }

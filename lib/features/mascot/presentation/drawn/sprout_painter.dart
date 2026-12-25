@@ -191,11 +191,12 @@ class SproutPainter extends DrawnMascotPainter {
 
   static final Path _canopyShade = shadeOf(_canopy);
 
-  static const List<Offset> _blossoms = [
-    Offset(24, 33),
-    Offset(42, 14),
-    Offset(62, 26),
-    Offset(77, 35),
+  // From the middle, with the half width of the canopy at that height.
+  static const List<({double x, double y, double reach})> _blossoms = [
+    (x: -26, y: 33, reach: 38),
+    (x: -8, y: 14, reach: 27),
+    (x: 12, y: 26, reach: 37),
+    (x: 27, y: 35, reach: 38),
   ];
 
   static final Path _foot = Path()
@@ -221,6 +222,18 @@ class SproutPainter extends DrawnMascotPainter {
 
   @override
   FacePalette get facePalette => _facePalette;
+
+  @override
+  MascotBack get back => const (
+    color: _bodyShade,
+    width: 1.8,
+    marks: [
+      (-0.34, 0.08, 0.36),
+      (0.02, -0.1, 0.5),
+      (0.36, 0.16, 0.3),
+      (0.04, 0.5, 0.2),
+    ],
+  );
 
   @override
   void paintGround(Canvas canvas) {
@@ -274,18 +287,27 @@ class SproutPainter extends DrawnMascotPainter {
   }
 
   void _paintStem(Canvas canvas) {
-    final tip = _stemTips[stage - 1];
-    if (tip == null) return;
+    final rest = _stemTips[stage - 1];
+    if (rest == null) return;
+    // The sapling's leaves grow all round, so a turn does not change them.
+    final side = stage == 3 ? mirror : swivel;
+    final tip = DrawnMascotPainter.swivelled(rest, side);
     final top = rig.top;
+    final bend = top.dx - 0.6 * side;
     final stem = Path()
       ..moveTo(top.dx, top.dy + 1.5)
-      ..quadraticBezierTo(top.dx - 0.6, (top.dy + tip.dy) / 2, tip.dx, tip.dy);
+      ..quadraticBezierTo(bend, (top.dy + tip.dy) / 2, tip.dx, tip.dy);
     canvas.drawPath(
       stem,
       line(outline, _stemWidth + DrawnMascotPainter.outlineWidth * 2),
     );
-    for (final leaf in _leaves[stage - 1]) {
-      _paintLeaf(canvas, tip, leaf);
+    for (final (:angle, :length, :width) in _leaves[stage - 1]) {
+      final blade = Offset.fromDirection(angle, length).scale(side, 1);
+      _paintLeaf(canvas, tip, (
+        angle: blade.direction,
+        length: blade.distance,
+        width: width,
+      ));
     }
     canvas.drawPath(stem, line(_leafShade, _stemWidth));
   }
@@ -322,9 +344,11 @@ class SproutPainter extends DrawnMascotPainter {
       ..drawPath(_canopyShade, fill(_leafShade));
     paintHighlight(canvas, const Offset(34, 14), _leafLight);
     canvas.drawPath(_canopy, outlinePaint);
-    for (final blossom in _blossoms) {
-      part(canvas, Path()..addOval(oval(blossom, 5.6, 5.6)), _petal);
-      canvas.drawCircle(blossom, 1.1, fill(_pollen));
+    for (final (x: home, :y, :reach) in _blossoms) {
+      final (:x, :narrow) = roundDome(home, reach);
+      final centre = Offset(DrawnMascotPainter.designSize / 2 + x, y);
+      part(canvas, Path()..addOval(oval(centre, 5.6 * narrow, 5.6)), _petal);
+      canvas.drawOval(oval(centre, 2.2 * narrow, 2.2), fill(_pollen));
     }
   }
 }

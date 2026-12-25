@@ -1223,6 +1223,88 @@ describe('users/{userId}/actionLog/{logId}', () => {
   });
 });
 
+describe('users/{userId}/gardenBeds/{bedId}', () => {
+  const bedPath = `users/${ALICE}/gardenBeds/1_3`;
+  const seedling = {kind: 'sunflower', waterings: 0};
+  const watered = {kind: 'sunflower', waterings: 1, lastWatered: '2026-01-31'};
+
+  test('owner can plant, water, move and read', async () => {
+    const db = aliceDb();
+    await assertSucceeds(setDoc(doc(db, bedPath), seedling));
+    await assertSucceeds(setDoc(doc(db, bedPath), watered));
+    const batch = writeBatch(db);
+    batch.delete(doc(db, bedPath));
+    batch.set(doc(db, `users/${ALICE}/gardenBeds/5_5`), watered);
+    await assertSucceeds(batch.commit());
+    await assertSucceeds(getDoc(doc(db, `users/${ALICE}/gardenBeds/5_5`)));
+  });
+
+  test.each([
+    ['no kind', {waterings: 0}],
+    ['a long kind', {...seedling, kind: 'x'.repeat(31)}],
+    ['negative waterings', {...seedling, waterings: -1}],
+    ['too many waterings', {...seedling, waterings: 100001}],
+    ['fractional waterings', {...seedling, waterings: 0.5}],
+    ['a bad day', {...watered, lastWatered: 'yesterday'}],
+    ['a null day', {...watered, lastWatered: null}],
+    ['a day far ahead', {...watered, lastWatered: '9998-01-01'}],
+    ['an empty kind', {...seedling, kind: ''}],
+    ['an unknown field', {...seedling, bonus: 1}],
+  ])('rejects %s', async (_, data) => {
+    await assertFails(setDoc(doc(aliceDb(), bedPath), data));
+  });
+
+  test('a plant gains one watering per later day', async () => {
+    const db = aliceDb();
+    await seed(bedPath, watered);
+    await assertSucceeds(setDoc(doc(db, bedPath), watered));
+    for (const next of [
+      {...watered, waterings: 2},
+      {...watered, waterings: 2, lastWatered: '2026-01-30'},
+      {...watered, waterings: 3, lastWatered: '2026-02-01'},
+      {...watered, lastWatered: '2026-02-01'},
+      {...watered, waterings: 0, lastWatered: '2026-02-01'},
+    ]) {
+      await assertFails(setDoc(doc(db, bedPath), next));
+    }
+    await assertSucceeds(
+      setDoc(doc(db, bedPath), {
+        ...watered, waterings: 2, lastWatered: '2026-02-01',
+      }),
+    );
+  });
+
+  test('a planted bed takes no other plant', async () => {
+    const db = aliceDb();
+    await seed(bedPath, watered);
+    await assertFails(setDoc(doc(db, bedPath), seedling));
+    await assertFails(
+      setDoc(doc(db, bedPath), {kind: 'lavender', waterings: 0}),
+    );
+  });
+
+  test('rejects an id that is not a grid position', async () => {
+    for (const id of ['flood', '1_10', '1_3x']) {
+      await assertFails(
+        setDoc(doc(aliceDb(), `users/${ALICE}/gardenBeds/${id}`), seedling),
+      );
+    }
+  });
+
+  test('an unverified password account cannot plant', async () => {
+    await assertFails(setDoc(doc(alicePasswordDb(false), bedPath), seedling));
+    await assertSucceeds(setDoc(doc(alicePasswordDb(true), bedPath), seedling));
+  });
+
+  test('another user cannot read, plant or dig up', async () => {
+    await seed(bedPath, seedling);
+    await assertFails(getDoc(doc(bobDb(), bedPath)));
+    await assertFails(getDoc(doc(anonDb(), bedPath)));
+    await assertFails(setDoc(doc(bobDb(), bedPath), seedling));
+    await assertFails(deleteDoc(doc(bobDb(), bedPath)));
+  });
+});
+
 describe('users/{userId}/customActions/{actionId}', () => {
   const customPath = `users/${ALICE}/customActions/c1`;
   const userPath = `users/${ALICE}`;

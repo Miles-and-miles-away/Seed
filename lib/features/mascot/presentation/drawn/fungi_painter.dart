@@ -43,6 +43,7 @@ class FungiPainter extends DrawnMascotPainter {
   static const double _gillLineWidth = 0.8;
   static const double _gillInset = 2;
   static const double _babyEye = 0.75;
+  static const double _babySlide = 2.2;
   static const Size _footSize = Size(13, 10);
 
   static const List<MascotRig> _rigs = [
@@ -221,6 +222,13 @@ class FungiPainter extends DrawnMascotPainter {
   FacePalette get facePalette => _facePalette;
 
   @override
+  MascotBack get back => const (
+    color: _stemShade,
+    width: 1.8,
+    marks: [(-0.34, 0.3, 0.3), (0.02, 0.12, 0.44), (0.36, 0.34, 0.24)],
+  );
+
+  @override
   void paintGround(Canvas canvas) {
     if (stage == 1) return;
     final threads = _threads[stage - 1];
@@ -249,7 +257,15 @@ class FungiPainter extends DrawnMascotPainter {
     );
     paintTop(canvas, () {
       if (cap == null) {
-        branch(canvas, _hypha, _capLight, _hyphaWidth);
+        final turned = Matrix4.translationValues(_x, 0, 0)
+          ..scaleByDouble(swivel, 1, 1, 1)
+          ..translateByDouble(-_x, 0, 0, 1);
+        branch(
+          canvas,
+          _hypha.transform(turned.storage),
+          _capLight,
+          _hyphaWidth,
+        );
       } else {
         _paintGills(canvas, cap);
       }
@@ -299,13 +315,16 @@ class FungiPainter extends DrawnMascotPainter {
     canvas.drawPath(path, fill(_cap));
     // A spot flattens towards the edge of the dome, which gives the cap depth.
     final height = cap.rim - cap.top;
-    for (final (x, y, r) in _spots) {
-      final out = Offset(cap.halfWidth * x, height * (y - 1));
-      final edge = math.min(1, x * x + (1 - y) * (1 - y));
+    for (final (home, y, r) in _spots) {
+      final up = 1 - y;
+      final (:x, :narrow) = roundDome(home, math.sqrt(1 - up * up));
+      final out = Offset(cap.halfWidth * x, -height * up);
+      final edge = math.min(1, x * x + up * up);
       final size = cap.halfWidth * r * 2;
       canvas
         ..save()
         ..translate(_x + out.dx, cap.rim + out.dy)
+        ..scale(narrow, 1)
         ..rotate(out.direction)
         ..drawOval(
           Rect.fromCenter(
@@ -350,10 +369,12 @@ class FungiPainter extends DrawnMascotPainter {
         ..close(),
       _cap,
     );
+    if (pose.away) return;
+    final narrow = math.sqrt(1 - pose.slide * pose.slide);
     for (final side in const [-1.0, 1.0]) {
-      canvas.drawCircle(
-        Offset(x + side * 1.5 * s, -3.4 * s),
-        _babyEye,
+      final eye = x + (side * 1.5 * narrow + pose.slide * _babySlide) * s;
+      canvas.drawOval(
+        oval(Offset(eye, -3.4 * s), _babyEye * 2 * narrow, _babyEye * 2),
         fill(outline),
       );
     }

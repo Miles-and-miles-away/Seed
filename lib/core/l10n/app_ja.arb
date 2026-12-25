@@ -1379,5 +1379,80 @@
     "placeholders": {
       "count": {"type": "int"}
     }
+  },
+  "gardenTitle": "ガーデン",
+  "gardenCardSubtitle": "種を植えて、成長を見守ろう。植物が枯れることはありません。",
+  "gardenCardThirsty": "{count, plural, other{{count}つの植物に水やりできます}}",
+  "@gardenCardThirsty": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "gardenChooseSeed": "植える種を選んでください",
+  "gardenChooseSeedForBed": "この花壇に植える種を選んでください",
+  "gardenChooseBed": "植えたい花壇をタップしてください",
+  "gardenChooseMoveBed": "{plant}を移したい花壇をタップしてください。成長はそのままです。",
+  "@gardenChooseMoveBed": {
+    "placeholders": {
+      "plant": {"type": "String"}
+    }
+  },
+  "gardenTapThirsty": "しずくマークの植物をタップして水をあげましょう",
+  "gardenAllWatered": "水やりが全部終わりました。また明日！",
+  "gardenGrowsTomorrow": "水やりが全部終わりました。{plant}は明日の水やりで成長します！",
+  "@gardenGrowsTomorrow": {
+    "placeholders": {
+      "plant": {"type": "String"}
+    }
+  },
+  "gardenInviteButterfly": "エコアクションを記録すると、今日のガーデンに蝶が遊びに来ます。",
+  "gardenButterflies": "{count, plural, other{今日のエコアクションのお礼に、蝶が{count}匹来ました}}",
+  "@gardenButterflies": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "gardenPlantSunflower": "ひまわり",
+  "gardenPlantLavender": "ラベンダー",
+  "gardenPlantStrawberry": "いちご",
+  "gardenStageSeedling": "ふたば",
+  "gardenStageYoung": "若い株",
+  "gardenStageAlmost": "もう少しで成長完了",
+  "gardenStageFull": "りっぱに成長",
+  "gardenToGrow": "{count, plural, other{あと{count}回の水やりで成長します}}",
+  "@gardenToGrow": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "gardenWater": "水をあげる",
+  "gardenWatered": "今日は水やり済み",
+  "gardenMove": "移す",
+  "gardenSeedLabel": "{plant}の種",
+  "@gardenSeedLabel": {
+    "placeholders": {
+      "plant": {"type": "String"}
+    }
+  },
+  "gardenSceneLabel": "マスコットがガーデンを歩き、植物の世話をしています",
+  "gardenBedEmpty": "空いている花壇{number}",
+  "@gardenBedEmpty": {
+    "placeholders": {
+      "number": {"type": "int"}
+    }
+  },
+  "gardenBedThirsty": "{bed}。水やりできます",
+  "@gardenBedThirsty": {
+    "placeholders": {
+      "bed": {"type": "String"}
+    }
+  },
+  "gardenBedPlanted": "花壇{number}：{plant}、{stage}",
+  "@gardenBedPlanted": {
+    "placeholders": {
+      "number": {"type": "int"},
+      "plant": {"type": "String"},
+      "stage": {"type": "String"}
+    }
   }
 }

@@ -4882,6 +4882,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{1 action saved on this device. It syncs automatically.} other{{count} actions saved on this device. They sync automatically.}}'**
   String offlineSyncWaiting(int count);
+
+  /// No description provided for @gardenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Garden'**
+  String get gardenTitle;
+
+  /// No description provided for @gardenCardSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plant seeds and watch them grow. They never wilt.'**
+  String get gardenCardSubtitle;
+
+  /// No description provided for @gardenCardThirsty.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 plant is ready for water} other{{count} plants are ready for water}}'**
+  String gardenCardThirsty(int count);
+
+  /// No description provided for @gardenChooseSeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a seed to plant'**
+  String get gardenChooseSeed;
+
+  /// No description provided for @gardenChooseSeedForBed.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a seed for this flowerbed'**
+  String get gardenChooseSeedForBed;
+
+  /// No description provided for @gardenChooseBed.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a flowerbed to plant it there'**
+  String get gardenChooseBed;
+
+  /// No description provided for @gardenChooseMoveBed.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a flowerbed to move your {plant} there. It keeps its growth.'**
+  String gardenChooseMoveBed(String plant);
+
+  /// No description provided for @gardenTapThirsty.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a plant with a water drop to water it'**
+  String get gardenTapThirsty;
+
+  /// No description provided for @gardenAllWatered.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is watered. See you tomorrow!'**
+  String get gardenAllWatered;
+
+  /// No description provided for @gardenGrowsTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is watered. Your {plant} grows with tomorrow\'s water!'**
+  String gardenGrowsTomorrow(String plant);
+
+  /// No description provided for @gardenInviteButterfly.
+  ///
+  /// In en, this message translates to:
+  /// **'Log an eco action and a butterfly visits your garden today.'**
+  String get gardenInviteButterfly;
+
+  /// No description provided for @gardenButterflies.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{A butterfly came to thank you for today\'s eco action} other{{count} butterflies came to thank you for today\'s eco actions}}'**
+  String gardenButterflies(int count);
+
+  /// No description provided for @gardenPlantSunflower.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunflower'**
+  String get gardenPlantSunflower;
+
+  /// No description provided for @gardenPlantLavender.
+  ///
+  /// In en, this message translates to:
+  /// **'Lavender'**
+  String get gardenPlantLavender;
+
+  /// No description provided for @gardenPlantStrawberry.
+  ///
+  /// In en, this message translates to:
+  /// **'Strawberry'**
+  String get gardenPlantStrawberry;
+
+  /// No description provided for @gardenStageSeedling.
+  ///
+  /// In en, this message translates to:
+  /// **'Seedling'**
+  String get gardenStageSeedling;
+
+  /// No description provided for @gardenStageYoung.
+  ///
+  /// In en, this message translates to:
+  /// **'Young plant'**
+  String get gardenStageYoung;
+
+  /// No description provided for @gardenStageAlmost.
+  ///
+  /// In en, this message translates to:
+  /// **'Almost grown'**
+  String get gardenStageAlmost;
+
+  /// No description provided for @gardenStageFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Fully grown'**
+  String get gardenStageFull;
+
+  /// No description provided for @gardenToGrow.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Grows after 1 more watering} other{Grows after {count} more waterings}}'**
+  String gardenToGrow(int count);
+
+  /// No description provided for @gardenWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get gardenWater;
+
+  /// No description provided for @gardenWatered.
+  ///
+  /// In en, this message translates to:
+  /// **'Watered today'**
+  String get gardenWatered;
+
+  /// No description provided for @gardenMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get gardenMove;
+
+  /// No description provided for @gardenSeedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{plant} seed'**
+  String gardenSeedLabel(String plant);
+
+  /// No description provided for @gardenSceneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your mascot walks around the garden and looks after the plants'**
+  String get gardenSceneLabel;
+
+  /// No description provided for @gardenBedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty flowerbed {number}'**
+  String gardenBedEmpty(int number);
+
+  /// No description provided for @gardenBedThirsty.
+  ///
+  /// In en, this message translates to:
+  /// **'{bed}. Ready for water'**
+  String gardenBedThirsty(String bed);
+
+  /// No description provided for @gardenBedPlanted.
+  ///
+  /// In en, this message translates to:
+  /// **'Flowerbed {number}: {plant}, {stage}'**
+  String gardenBedPlanted(int number, String plant, String stage);
 }
 
 class _AppLocalizationsDelegate

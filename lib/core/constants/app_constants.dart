@@ -35,6 +35,7 @@ abstract class AppConstants {
   static const maxOfflineLogsPerSync = 200;
   static const collectionActionLog = 'actionLog';
   static const collectionCustomActions = 'customActions';
+  static const collectionGardenBeds = 'gardenBeds';
   static const collectionActionLibrary = 'actionLibrary';
   // NOTE(planned): unreferenced until the Phase 7 shop lands --
   // cosmetic items are seeded to Firestore then (PLAN_PHASE_7.md);

@@ -21,6 +21,7 @@ import '../features/energy/energy.dart';
 import '../features/explore/explore.dart';
 import '../features/fact_games/fact_games.dart';
 import '../features/food/food.dart';
+import '../features/garden/garden.dart';
 import '../features/home/home.dart';
 import '../features/mascot/mascot.dart';
 import '../features/profile/profile.dart';
@@ -132,6 +133,8 @@ class AppRoutes {
 
   /// Push, never go: a go leaves `/home` and resets the SDG carousel.
   String get mascot => '/home/mascot';
+
+  String get garden => '/home/mascot/garden';
 
   /// Exists in debug builds only.
   String get mascotLab => '/home/mascot/lab';
@@ -248,6 +251,7 @@ GoRouter router(Ref ref) {
                     'mascot',
                     const MascotScreen(),
                     routes: [
+                      _route('garden', const GardenScreen()),
                       if (kDebugMode)
                         _route(
                           'lab',
