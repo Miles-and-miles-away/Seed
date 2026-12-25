@@ -171,6 +171,7 @@ void main() {
       tester,
     ) async {
       await seedFound([WalkthroughItem.intro]);
+      final haptics = recordHaptics(tester);
       late StateSetter rebuild;
       sizeViewport(tester);
       await tester.pumpWidget(
@@ -188,6 +189,7 @@ void main() {
       );
       await pumpUntilFound(tester, find.byType(WalkthroughOverlay));
       expect(find.text('THINGS TO FIND'), findsOneWidget);
+      expect(haptics, isEmpty);
 
       rebuild(() {});
       await tester.pump();

@@ -877,7 +877,7 @@ Settings hub.
 - Functionality: Manage reminders tile (see below), language selector, theme picker, "Replay
   walkthrough" tile under Support (confirm dialog, then clears the
   user's `settings.walkthroughFound` and opens Home so the intro pops
-  straight away), analytics toggle, section tiles.
+  straight away), haptics switch, analytics toggle, section tiles.
 - Notifications section, at the top, two fixed tiles:
   - Manage reminders: opens Reminders. Its subtitle reads "Notifications
     are blocked" while a reminder switch is on but the OS blocks them

@@ -215,13 +215,13 @@ repository has none.
 
 ### Tier 3 -- Screens and sections with no test reference
 
-- [ ] `features/actions/presentation/screens/action_history_screen.dart`
-- [ ] `features/eco_dex/presentation/screens/eco_dex_screen.dart`
-- [ ] `features/eco_dex/presentation/widgets/eco_dex_category_section.dart`
+- [x] `features/actions/presentation/screens/action_history_screen.dart`
+- [x] `features/eco_dex/presentation/screens/eco_dex_screen.dart`
+- [x] `features/eco_dex/presentation/widgets/eco_dex_category_section.dart`
 - [ ] `features/mascot/presentation/widgets/mascot_collection_section.dart`
-- [ ] `features/settings/presentation/screens/legal_document_screen.dart`
-- [ ] `features/settings/presentation/screens/privacy_policy_screen.dart`
-- [ ] `features/settings/presentation/screens/terms_of_service_screen.dart`
+- [x] `features/settings/presentation/screens/legal_document_screen.dart`
+- [x] `features/settings/presentation/screens/privacy_policy_screen.dart`
+- [x] `features/settings/presentation/screens/terms_of_service_screen.dart`
 
 ### Tier 4 -- Covered only through other tests
 

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
+import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/settings/data/models/action_reminder_model.dart';
 import 'package:seed_app/features/settings/data/models/user_settings_model.dart';
@@ -370,6 +371,31 @@ void main() {
       );
 
       expect(hapticsSwitch(tester).value, isFalse);
+    });
+
+    testWidgets('haptics switch stores the choice', (tester) async {
+      final firestore = FakeFirebaseFirestore();
+      await firestore.collection('users').doc('u').set({'uid': 'u'});
+      await pumpScreen(
+        tester,
+        overrides: [
+          userOverride(const AppUserModel(uid: 'u', email: 'e')),
+          settingsRepositoryProvider.overrideWithValue(
+            SettingsRepository(firestore: firestore),
+          ),
+        ],
+      );
+
+      ProviderScope.containerOf(
+        tester.element(find.byType(SettingsScreen)),
+      ).listen(currentUserProvider, (_, _) {});
+      await tester.pump();
+
+      await tester.tap(find.text('Haptic feedback'));
+      await settleWrites(tester);
+
+      final doc = await firestore.collection('users').doc('u').get();
+      expect(doc.data()!['settings'], {'hapticsEnabled': false});
     });
 
     testWidgets('analytics switch reflects enabled state', (tester) async {
