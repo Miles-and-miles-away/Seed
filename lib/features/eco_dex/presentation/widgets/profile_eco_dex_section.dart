@@ -10,7 +10,7 @@ import 'package:seed_app/features/eco_dex/presentation/providers/eco_dex_provide
 import 'package:seed_app/features/eco_dex/presentation/widgets/eco_dex_entry_image.dart';
 import 'package:seed_app/features/eco_dex/presentation/widgets/eco_dex_entry_sheet.dart';
 import 'package:seed_app/features/progress/presentation/screens/progress_screen.dart';
-import 'package:seed_app/shared/widgets/phrase_text.dart';
+import 'package:seed_app/shared/widgets/widgets.dart';
 
 /// Compact Eco-Dex preview shown inside the Profile screen. Shows up
 /// to [_maxThumbs] most recent discoveries plus a "+N more" chip and
@@ -74,7 +74,10 @@ class ProfileEcoDexSection extends ConsumerWidget {
               ),
               const SizedBox(height: spacingLg),
               if (dataAsync.isLoading)
-                const _LoadingRow()
+                Semantics(
+                  label: l10n.loadingLabel,
+                  child: const SkeletonLine(width: double.infinity, height: 52),
+                )
               else if (recent.isEmpty)
                 PhraseText(
                   l10n.ecoDexEmptyHint,
@@ -161,24 +164,6 @@ class _ThumbRow extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-class _LoadingRow extends StatelessWidget {
-  const _LoadingRow();
-
-  @override
-  Widget build(BuildContext context) {
-    return const SizedBox(
-      height: 52,
-      child: Center(
-        child: SizedBox(
-          width: 20,
-          height: 20,
-          child: CircularProgressIndicator(strokeWidth: 2),
-        ),
-      ),
     );
   }
 }

@@ -12,13 +12,15 @@ import 'package:seed_app/core/utils/app_logger.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
-import 'package:seed_app/shared/widgets/error_display.dart';
+import 'package:seed_app/shared/widgets/widgets.dart';
 import '../providers/actions_providers.dart';
 import '../utils/handle_action_tap.dart';
 import '../widgets/action_card.dart';
 import '../widgets/action_category_tabs.dart';
 import '../widgets/action_sort_dropdown.dart';
 import '../widgets/sdg_filter_chips.dart';
+
+const _skeletonTileCount = 8;
 
 /// Screen for browsing and logging eco-friendly actions.
 class ActionLogScreen extends ConsumerStatefulWidget {
@@ -242,7 +244,11 @@ class _ActionLogScreenState extends ConsumerState<ActionLogScreen> {
             Expanded(
               child: filteredActionsAsync.when(
                 data: (actions) => _buildActionsGrid(actions, languageCode),
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () => SkeletonGrid(
+                  padding: const EdgeInsets.all(spacingLg),
+                  gridDelegate: _gridDelegate(),
+                  itemCount: _skeletonTileCount,
+                ),
                 error: (error, _) => Center(
                   child: ErrorDisplay(
                     onRetry: () => ref.invalidate(actionLibraryProvider),
@@ -276,6 +282,22 @@ class _ActionLogScreenState extends ConsumerState<ActionLogScreen> {
     context.go(route);
   }
 
+  SliverGridDelegate _gridDelegate() {
+    return SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: actionGridColumns,
+      crossAxisSpacing: spacingMd,
+      mainAxisSpacing: spacingMd,
+      // Height from the content, not from a fraction of the cell
+      // width: at 0.9 the cell ran ~20pt taller than the tallest tile
+      // draws, which read as dead space above and below. Only the
+      // text block grows with the user's text scale, so only that
+      // part is scaled.
+      mainAxisExtent: ActionLogScreen.tileHeightFor(
+        MediaQuery.textScalerOf(context),
+      ),
+    );
+  }
+
   Widget _buildActionsGrid(
     List<ActionModel> filteredActions,
     String languageCode,
@@ -283,23 +305,7 @@ class _ActionLogScreenState extends ConsumerState<ActionLogScreen> {
     final l10n = AppLocalizations.of(context);
 
     if (filteredActions.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.search_off,
-              size: 48,
-              color: Theme.of(context).colorScheme.outline,
-            ),
-            const SizedBox(height: spacingLg),
-            Text(
-              l10n.noActionsFound,
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
-          ],
-        ),
-      );
+      return EmptyState(icon: Icons.search_off, message: l10n.noActionsFound);
     }
 
     final entry = _buildCalculatorEntry(l10n);
@@ -308,19 +314,7 @@ class _ActionLogScreenState extends ConsumerState<ActionLogScreen> {
     final entryIndex = filteredActions.first.id == pinned ? 1 : 0;
     return GridView.builder(
       padding: const EdgeInsets.all(spacingLg),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: actionGridColumns,
-        crossAxisSpacing: spacingMd,
-        mainAxisSpacing: spacingMd,
-        // Height from the content, not from a fraction of the cell
-        // width: at 0.9 the cell ran ~20pt taller than the tallest tile
-        // draws, which read as dead space above and below. Only the
-        // text block grows with the user's text scale, so only that
-        // part is scaled.
-        mainAxisExtent: ActionLogScreen.tileHeightFor(
-          MediaQuery.textScalerOf(context),
-        ),
-      ),
+      gridDelegate: _gridDelegate(),
       itemCount: filteredActions.length + (entry == null ? 0 : 1),
       itemBuilder: (context, index) {
         if (entry != null && index == entryIndex) return entry;

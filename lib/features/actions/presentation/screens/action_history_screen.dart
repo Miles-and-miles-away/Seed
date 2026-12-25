@@ -6,7 +6,7 @@ import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/utils/date_helpers.dart';
 import 'package:seed_app/features/actions/data/models/action_log_model.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
-import 'package:seed_app/shared/widgets/error_display.dart';
+import 'package:seed_app/shared/widgets/widgets.dart';
 import '../providers/actions_providers.dart';
 import '../widgets/action_log_item.dart';
 
@@ -17,7 +17,6 @@ class ActionHistoryScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final actionLogsAsync = ref.watch(userActionLogsProvider);
     final names = actionNamesById(
       ref.watch(actionLibraryProvider).value ?? const [],
@@ -29,26 +28,7 @@ class ActionHistoryScreen extends ConsumerWidget {
       body: actionLogsAsync.when(
         data: (logs) {
           if (logs.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.history,
-                    size: 64,
-                    color: theme.colorScheme.outline,
-                  ),
-                  const SizedBox(height: spacingLg),
-                  Text(
-                    l10n.homeNoActions,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
-            );
+            return EmptyState(icon: Icons.history, message: l10n.homeNoActions);
           }
 
           // Group logs by date

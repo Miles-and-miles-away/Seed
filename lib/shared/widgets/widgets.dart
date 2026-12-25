@@ -5,6 +5,7 @@ library;
 export 'balanced_text.dart';
 export 'comparison_widgets.dart';
 export 'confirm_dialog.dart';
+export 'empty_state.dart';
 export 'error_display.dart';
 export 'goal_picker_sheet.dart';
 export 'info_affordance.dart';

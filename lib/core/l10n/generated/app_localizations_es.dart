@@ -358,6 +358,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get errorGeneric => 'Algo ha ido mal. Inténtalo de nuevo.';
 
   @override
+  String get loadingLabel => 'Cargando';
+
+  @override
   String get startupFailed =>
       'Seed no ha podido iniciarse. Cierra la aplicación y vuelve a abrirla.';
 

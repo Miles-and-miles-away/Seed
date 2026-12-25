@@ -9,6 +9,8 @@ import 'package:seed_app/features/eco_dex/presentation/widgets/eco_dex_next_up_s
 import 'package:seed_app/features/eco_dex/presentation/widgets/eco_dex_progress_header.dart';
 import 'package:seed_app/shared/widgets/widgets.dart';
 
+const _skeletonTileCount = 16;
+
 /// Main Eco-Dex encyclopedia screen with category sections.
 class EcoDexScreen extends ConsumerWidget {
   const EcoDexScreen({super.key});
@@ -22,7 +24,11 @@ class EcoDexScreen extends ConsumerWidget {
     // Slivers keep entry-card construction lazy: only the grid tiles
     // near the viewport are built, instead of every entry at once.
     return ecoDexAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => SkeletonGrid(
+        padding: const EdgeInsets.all(spacingLg),
+        gridDelegate: EcoDexCategorySection.gridDelegate(context),
+        itemCount: _skeletonTileCount,
+      ),
       error: (_, _) => Center(
         child: ErrorDisplay(onRetry: () => ref.invalidate(ecoDexDataProvider)),
       ),

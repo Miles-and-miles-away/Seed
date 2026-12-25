@@ -8,6 +8,7 @@ import 'package:seed_app/features/progress/domain/entities/calendar_day_data.dar
 import 'package:seed_app/features/progress/presentation/providers/progress_providers.dart';
 import 'package:seed_app/features/progress/presentation/widgets/progress_calendar.dart';
 import 'package:seed_app/shared/providers/app_language_provider.dart';
+import 'package:seed_app/shared/widgets/widgets.dart';
 
 /// Test implementation of SelectedMonth notifier for testing purposes.
 class TestSelectedMonth extends SelectedMonth {
@@ -189,14 +190,17 @@ void main() {
           ),
           monthCalendarDataProvider.overrideWith((ref) => completer.future),
         ],
-        child: const MaterialApp(home: Scaffold(body: ProgressCalendar())),
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: appSupportedLocales,
+          home: Scaffold(body: ProgressCalendar()),
+        ),
       );
 
       await tester.pumpWidget(widget);
       await tester.pump(); // Initial build
 
-      // Should show loading indicator
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(SkeletonGrid), findsOneWidget);
 
       // Complete the future to clean up
       completer.complete(<CalendarDayData>[]);

@@ -11,6 +11,7 @@ import 'package:seed_app/features/sdg/presentation/providers/sdg_providers.dart'
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
 import 'package:seed_app/shared/services/analytics_service.dart';
+import 'package:seed_app/shared/widgets/error_display.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
 
 import '../widgets/sdg_actions_grid.dart';
@@ -38,9 +39,18 @@ class _SdgDetailScreenState extends ConsumerState<SdgDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final sdgData = ref.watch(sdgGoalsDataProvider).value;
+    final sdgAsync = ref.watch(sdgGoalsDataProvider);
+    final sdgData = sdgAsync.value;
     if (sdgData == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return Scaffold(
+        body: Center(
+          child: sdgAsync.hasError
+              ? ErrorDisplay(
+                  onRetry: () => ref.invalidate(sdgGoalsDataProvider),
+                )
+              : const CircularProgressIndicator(),
+        ),
+      );
     }
     final goal = sdgData.goalMap[widget.goalNumber] ?? sdgData.goals.first;
     final languageCode = ref.watch(currentLanguageProvider);

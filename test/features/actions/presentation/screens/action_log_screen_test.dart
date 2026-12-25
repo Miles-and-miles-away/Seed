@@ -20,6 +20,7 @@ import 'package:seed_app/features/actions/presentation/widgets/sdg_filter_chips.
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
+import 'package:seed_app/shared/widgets/widgets.dart';
 
 import '../../../../helpers/test_helpers.dart';
 
@@ -277,7 +278,7 @@ void main() {
       // Use pump instead of pumpAndSettle for loading states
       await tester.pump();
 
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(SkeletonGrid), findsOneWidget);
     });
 
     testWidgets('displays empty state when no actions match filter', (
