@@ -141,7 +141,11 @@ class _DayDetailBottomSheetState extends ConsumerState<DayDetailBottomSheet> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: spacingLg),
                 child: logsAsync.hasError
-                    ? const ErrorDisplay(compact: true)
+                    ? ErrorDisplay(
+                        compact: true,
+                        onRetry: () =>
+                            ref.invalidate(actionsForDayProvider(widget.date)),
+                      )
                     : Text(
                         l10n.dayDetailNoActions,
                         style: theme.textTheme.bodyMedium?.copyWith(

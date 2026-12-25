@@ -190,7 +190,11 @@ void main() {
           ),
           monthCalendarDataProvider.overrideWith((ref) => completer.future),
         ],
-        child: const MaterialApp(home: Scaffold(body: ProgressCalendar())),
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: appSupportedLocales,
+          home: Scaffold(body: ProgressCalendar()),
+        ),
       );
 
       await tester.pumpWidget(widget);

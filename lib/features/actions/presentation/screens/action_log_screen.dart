@@ -20,9 +20,9 @@ import '../widgets/action_category_tabs.dart';
 import '../widgets/action_sort_dropdown.dart';
 import '../widgets/sdg_filter_chips.dart';
 
-/// Screen for browsing and logging eco-friendly actions.
 const _skeletonTileCount = 8;
 
+/// Screen for browsing and logging eco-friendly actions.
 class ActionLogScreen extends ConsumerStatefulWidget {
   const ActionLogScreen({
     super.key,

@@ -15,7 +15,7 @@ class EmptyState extends StatelessWidget {
     final theme = Theme.of(context);
     final color = theme.colorScheme.onSurfaceVariant;
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(spacingXxl),
         child: Column(
           mainAxisSize: MainAxisSize.min,

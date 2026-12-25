@@ -74,7 +74,10 @@ class ProfileEcoDexSection extends ConsumerWidget {
               ),
               const SizedBox(height: spacingLg),
               if (dataAsync.isLoading)
-                const SkeletonLine(width: double.infinity, height: 52)
+                Semantics(
+                  label: l10n.loadingLabel,
+                  child: const SkeletonLine(width: double.infinity, height: 52),
+                )
               else if (recent.isEmpty)
                 PhraseText(
                   l10n.ecoDexEmptyHint,

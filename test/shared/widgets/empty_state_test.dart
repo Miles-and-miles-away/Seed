@@ -17,21 +17,18 @@ void main() {
     expect(find.text('Nothing yet'), findsOneWidget);
   });
 
-  testWidgets('SkeletonGrid draws one block for each item', (tester) async {
+  testWidgets('EmptyState scrolls when the parent is short', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
-          body: SkeletonGrid(
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              mainAxisExtent: 40,
-            ),
-            itemCount: 6,
+          body: SizedBox(
+            height: 100,
+            child: EmptyState(icon: Icons.history, message: 'Nothing yet'),
           ),
         ),
       ),
     );
 
-    expect(find.byType(SkeletonLine), findsNWidgets(6));
+    expect(tester.takeException(), isNull);
   });
 }

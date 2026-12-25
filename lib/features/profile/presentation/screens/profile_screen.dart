@@ -380,13 +380,15 @@ class ProfileScreen extends ConsumerWidget {
   }
 }
 
-/// Holds the shape of the header, level card and stat cards during load.
+/// Approximates the header, level card, mascot row and stat cards.
 class _ProfileSkeleton extends StatelessWidget {
   const _ProfileSkeleton();
 
   static const double _headerHeight = 120;
-  static const double _statCardHeight = 96;
-  static const _statCardCount = 6;
+  static const double _levelHeight = 181;
+  static const double _mascotRowHeight = 72;
+  static const double _statCardHeight = 121;
+  static const _statCardCount = 5;
 
   @override
   Widget build(BuildContext context) {
@@ -398,7 +400,9 @@ class _ProfileSkeleton extends StatelessWidget {
         children: [
           SkeletonLine(width: double.infinity, height: _headerHeight),
           SizedBox(height: spacingXxl),
-          SkeletonLine(width: double.infinity, height: _headerHeight),
+          SkeletonLine(width: double.infinity, height: _levelHeight),
+          SizedBox(height: spacingXxl),
+          SkeletonLine(width: double.infinity, height: _mascotRowHeight),
           SizedBox(height: spacingXxl),
           SkeletonGrid(
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(

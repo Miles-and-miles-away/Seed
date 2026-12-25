@@ -7,6 +7,7 @@ import 'package:seed_app/features/eco_fact/data/models/eco_fact_model.dart';
 import 'package:seed_app/features/eco_fact/presentation/providers/eco_fact_providers.dart';
 import 'package:seed_app/features/eco_fact/presentation/screens/eco_fact_screen.dart';
 import 'package:seed_app/features/eco_fact/presentation/widgets/mail_list_tile.dart';
+import 'package:seed_app/shared/widgets/widgets.dart';
 
 import '../../../../helpers/test_helpers.dart';
 
@@ -53,6 +54,7 @@ void main() {
       await tester.pumpWidget(buildScreen([]));
       await tester.pumpAndSettle();
 
+      expect(find.byType(EmptyState), findsOneWidget);
       expect(find.textContaining('No mail yet'), findsOneWidget);
       expect(find.byType(MailListTile), findsNothing);
     });

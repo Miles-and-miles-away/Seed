@@ -15,6 +15,7 @@ import 'package:seed_app/features/eco_fact/presentation/providers/eco_fact_provi
 import 'package:seed_app/features/eco_fact/presentation/widgets/eco_fact_card.dart';
 import 'package:seed_app/features/progress/presentation/widgets/day_detail_bottom_sheet.dart';
 import 'package:seed_app/shared/models/custom_action_model.dart';
+import 'package:seed_app/shared/widgets/widgets.dart';
 
 import '../../../../helpers/test_helpers.dart';
 
@@ -195,6 +196,7 @@ void main() {
       await openSheet(tester);
 
       expect(find.text('No actions logged this day'), findsNothing);
+      expect(find.byType(ErrorDisplay), findsOneWidget);
       expect(
         find.text('Something went wrong. Please try again.'),
         findsOneWidget,
