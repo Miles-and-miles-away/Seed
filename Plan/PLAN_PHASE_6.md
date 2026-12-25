@@ -3,7 +3,8 @@
 **Version:** 1.1
 **Created:** January 2026
 **Updated:** June 2026
-**Status:** Done (6.1-6.4 + 6.10 shipped; 6.11 polish pending)
+**Status:** Done (6.1-6.4 + 6.10 shipped; 6.11 polish in progress:
+subscription purchase haptic pending)
 
 ---
 
@@ -78,7 +79,7 @@ These features deepen engagement by making progress tangible and giving users a 
 | 6.3 Impact Equivalencies | P1 | Low | **Done** |
 | 6.4 CO₂ Charts | P1 | Medium | **Done** |
 | 6.10 User Feedback | P1 | Low | **Done** |
-| 6.11 UX Polish & Tech Debt | P2 | Low | Pending |
+| 6.11 UX Polish & Tech Debt | P2 | Low | In progress: subscription purchase haptic pending |
 
 > Milestone/collection rewards (formerly proposed here as 6.5-6.9
 > "Achievements") are delivered by the Eco-Dex in
@@ -628,19 +629,19 @@ lib/app/router.dart                   # Modify: add feedback route
 **Priority:** P2 | **Complexity:** Low
 
 Cross-cutting polish items: skeleton loading, haptic feedback,
-dark mode audit, shared error/empty states. The shared error widget
-is built (`ErrorDisplay`). The other items are open or partly
-built, as the tables below state.
+dark mode audit, shared error/empty states. The shared skeleton, error
+and empty-state widgets are built and applied. The tables below state
+each item.
 
 #### Items
 
 | Item | Description | Notes |
 |------|-------------|-------|
-| Skeleton/shimmer loading states | Shared `SkeletonLoader` and `ShimmerEffect` widgets, applied across screens currently using `CircularProgressIndicator`. | Partly built: `SkeletonLine` (`lib/shared/widgets/`) covers the account settings screen and the home goal card. Profile stats, Action grid, Progress calendar and Eco-Dex grid still need one. |
+| Skeleton loading states | Shared skeleton widgets, applied to the screens whose content has a known shape. | Built as `SkeletonLine` and `SkeletonGrid` (`lib/shared/widgets/skeleton_line.dart`). They cover account settings, the home goal card, the Profile screen, the Action grid, the Progress calendar, the Eco-Dex grid and the Profile Eco-Dex row. The blocks are static: no shimmer animation, because a repeating animation never settles in widget tests. Other loads keep `CircularProgressIndicator`. |
 | Haptic feedback | `HapticFeedback.lightImpact()` / `selectionClick()` on key taps (log action, eco-dex discovery, paywall purchase, mascot interaction). | The task table below holds the state of each tap. |
-| Dark mode audit | Walk every screen in dark mode, fix contrast and surface colors. Theme infrastructure already exists in `lib/core/theme/`. | Audit task, not new code. |
-| User-friendly error messages | Shared error widget for failed loads (auth, Firestore reads, action logging). | Built as `ErrorDisplay` (`lib/shared/widgets/error_display.dart`), with a retry callback and a compact form. |
-| Empty states | Shared `EmptyState` widget for "no actions yet", "no eco-dex entries discovered". | No shared empty-state widget exists. |
+| Dark mode audit | Walk every screen in dark mode, fix contrast and surface colors. Theme infrastructure already exists in `lib/core/theme/`. | Done: the owner confirmed that dark mode works. |
+| User-friendly error messages | Shared error widget for failed loads (auth, Firestore reads, action logging). | Built as `ErrorDisplay` (`lib/shared/widgets/error_display.dart`), with a retry callback and a compact form. Every screen-level load failure uses it. Secondary rows on the Progress screen (equivalencies) hide on failure by design. |
+| Empty states | Shared `EmptyState` widget for "no actions yet", "no eco-dex entries discovered". | Built as `EmptyState` (`lib/shared/widgets/empty_state.dart`): icon and message. Action history, the Action grid with no match, and the eco-fact inbox use it. Inline hints inside a card or a sheet stay plain text. |
 | Progression analytics wiring | Wire the four defined-but-uncalled `AnalyticsService` events: `logLevelUp`, `logMascotEvolved`, `logMascotUnlocked`, `logStreakBroken`. Needed before Phase 8 beta to validate level-curve pacing (1.05, ~4-5 months to max) and observe streak churn with real users. | Detection points already exist: level-up beside the `logStreakMilestone` call in `actions_providers.dart`; `calculateStreakUpdate` (streak_service.dart) computes `streakWasBroken`; unlock happens in `EggHatchingService` (adjust `pointsSpent` param -- unlocks are hatch-based, not purchases). |
 
 #### Out of Scope (future considerations)
@@ -655,20 +656,20 @@ Park in backlog; revisit only if engagement data calls for it.
 
 | Task | Description | Status |
 |------|-------------|--------|
-| Create SkeletonLoader widget | Shared widget with rounded blocks | Partly done: `SkeletonLine` |
-| Create ShimmerEffect widget | Animated shimmer overlay | Pending |
-| Apply skeletons to Profile stats cards | Replace CircularProgressIndicator | Pending |
-| Apply skeletons to Action grid | Replace spinner during load | Pending |
-| Apply skeletons to Progress calendar | Replace spinner during load | Pending |
+| Create SkeletonLoader widget | Shared widget with rounded blocks | Done as `SkeletonLine` and `SkeletonGrid` |
+| Create ShimmerEffect widget | Animated shimmer overlay | Dropped: skeletons are static |
+| Apply skeletons to Profile stats cards | `_ProfileSkeleton` holds the whole screen shape | Done |
+| Apply skeletons to Action grid | Replace spinner during load | Done |
+| Apply skeletons to Progress calendar | Replace spinner during load | Done |
 | Add haptic feedback on log action | `HapticFeedback.lightImpact()` after a log, also for a banked calculator saving | Done |
 | Add haptic feedback on eco-dex discovery | `HapticFeedback.mediumImpact()` when `showCelebrationOverlay` opens a celebration | Done |
 | Add haptic feedback on subscription purchase | Confirmation feedback | Pending |
-| Dark mode walkthrough | Per-screen contrast and surface check | Pending |
-| Fix dark mode issues found | Adjust colors in `app_colors.dart` | Pending |
+| Dark mode walkthrough | Per-screen contrast and surface check | Done |
+| Fix dark mode issues found | Adjust colors in `app_colors.dart` | Done: none open |
 | Create shared error widget | Error state with retry | Done as `ErrorDisplay` |
-| Create EmptyState widget | Shared empty-state with icon + message | Pending |
-| Apply `ErrorDisplay` to async load failures | Replace bare error text/spinners | Partly done: no full audit of screens |
-| Apply EmptyState to "no data" screens | Action history, eco-dex | Pending |
+| Create EmptyState widget | Shared empty-state with icon + message | Done |
+| Apply `ErrorDisplay` to async load failures | Replace bare error text/spinners | Done: every `error:` branch audited; the day detail sheet was the last bare text |
+| Apply EmptyState to "no data" screens | Action history, Action grid, eco-fact inbox | Done |
 | Wire logLevelUp + logMascotEvolved | `logLevelUp` in `ActionLogNotifier._logAnalytics`; `logMascotEvolved` in `MascotNotifier.markEvolutionSeen` | Done |
 | Wire logStreakBroken | `ActionScorer` reports `brokenStreak`; `ActionLogNotifier._logAnalytics` sends it | Done |
 | Wire logMascotUnlocked | Called in `MascotNotifier.nameHatchedMascot`; `pointsSpent` param removed | Done |
@@ -799,7 +800,7 @@ Stage 6.4: User Feedback
 └── Write widget tests
 
 Stage 6.5: UX Polish & Tech Debt
-├── Build SkeletonLoader and ShimmerEffect widgets
+├── Build the skeleton widgets
 ├── Apply skeletons across screens with spinner loads
 ├── Add haptic feedback on key interactions
 ├── Walk every screen in dark mode and fix issues
@@ -901,14 +902,14 @@ Stage 6.6: Polish & Testing
 - [x] All strings localized (EN / JA / ES)
 
 ### 6.11 UX Polish & Tech Debt
-- [ ] SkeletonLoader and ShimmerEffect widgets created
-- [ ] Skeletons applied to Profile stats, Action grid, Progress calendar
+- [x] Skeleton widgets created (`SkeletonLine`, `SkeletonGrid`; no shimmer)
+- [x] Skeletons applied to Profile stats, Action grid, Progress calendar
 - [ ] Haptic feedback on log action, eco-dex discovery, purchase
-- [ ] Dark mode walkthrough completed; contrast/surface issues fixed
+- [x] Dark mode walkthrough completed; contrast/surface issues fixed
 - [x] Shared error widget created (`ErrorDisplay`)
-- [ ] `ErrorDisplay` applied to every async load failure
-- [ ] EmptyState widget created and applied to "no data" screens
-- [ ] Tests for new shared widgets pass
+- [x] `ErrorDisplay` applied to every async load failure
+- [x] EmptyState widget created and applied to "no data" screens
+- [x] Tests for new shared widgets pass
 
 ---
 

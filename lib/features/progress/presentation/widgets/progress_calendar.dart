@@ -9,6 +9,16 @@ import '../providers/progress_providers.dart';
 import 'calendar_day_cell.dart';
 import 'day_detail_bottom_sheet.dart';
 
+const double _dayCellHeight = 50;
+
+int _startingWeekday(BuildContext context, DateTime month) {
+  final firstDay = MaterialLocalizations.of(context).firstDayOfWeekIndex;
+  return (DateTime(month.year, month.month).weekday - firstDay) % 7;
+}
+
+int _weekRows(int startingWeekday, int dayCount) =>
+    ((startingWeekday + dayCount) / DateTime.daysPerWeek).ceil();
+
 /// Monthly calendar view showing daily progress.
 ///
 /// Displays a grid of days with balls sized by goal completion,
@@ -32,9 +42,22 @@ class ProgressCalendar extends ConsumerWidget {
         const SizedBox(height: spacingSm),
         calendarDataAsync.when(
           data: (data) => _buildCalendarGrid(context, selectedMonth, data),
-          loading: () => const SizedBox(
-            height: 200,
-            child: Center(child: CircularProgressIndicator()),
+          loading: () => SkeletonGrid(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: DateTime.daysPerWeek,
+              mainAxisExtent: _dayCellHeight - spacingXs,
+              mainAxisSpacing: spacingXs,
+              crossAxisSpacing: spacingXs,
+            ),
+            itemCount:
+                DateTime.daysPerWeek *
+                _weekRows(
+                  _startingWeekday(context, selectedMonth),
+                  DateUtils.getDaysInMonth(
+                    selectedMonth.year,
+                    selectedMonth.month,
+                  ),
+                ),
           ),
           error: (_, _) => const SizedBox(
             height: 200,
@@ -119,18 +142,13 @@ class ProgressCalendar extends ConsumerWidget {
     DateTime selectedMonth,
     List<CalendarDayData> calendarData,
   ) {
-    // Get the first day of the month
-    final firstDayOfMonth = DateTime(selectedMonth.year, selectedMonth.month);
-    final firstDay = MaterialLocalizations.of(context).firstDayOfWeekIndex;
-    final startingWeekday = (firstDayOfMonth.weekday - firstDay) % 7;
+    final startingWeekday = _startingWeekday(context, selectedMonth);
 
     // Build rows
     final rows = <Widget>[];
     var currentDay = 0;
 
-    // Calculate number of rows needed
-    final totalCells = startingWeekday + calendarData.length;
-    final numRows = (totalCells / 7).ceil();
+    final numRows = _weekRows(startingWeekday, calendarData.length);
 
     for (var row = 0; row < numRows; row++) {
       final cells = <Widget>[];
@@ -140,13 +158,13 @@ class ProgressCalendar extends ConsumerWidget {
 
         if (cellIndex < startingWeekday || currentDay >= calendarData.length) {
           // Empty cell
-          cells.add(const Expanded(child: SizedBox(height: 50)));
+          cells.add(const Expanded(child: SizedBox(height: _dayCellHeight)));
         } else {
           final dayData = calendarData[currentDay];
           cells.add(
             Expanded(
               child: SizedBox(
-                height: 50,
+                height: _dayCellHeight,
                 child: CalendarDayCell(
                   data: dayData,
                   onTap: dayData.isFuture

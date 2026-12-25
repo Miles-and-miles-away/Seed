@@ -8,7 +8,7 @@ import 'package:seed_app/features/eco_dex/presentation/providers/eco_dex_provide
 import 'package:seed_app/features/eco_dex/presentation/screens/eco_dex_screen.dart';
 import 'package:seed_app/features/eco_dex/presentation/widgets/eco_dex_category_section.dart';
 import 'package:seed_app/features/eco_dex/presentation/widgets/eco_dex_entry_card.dart';
-import 'package:seed_app/shared/widgets/error_display.dart';
+import 'package:seed_app/shared/widgets/widgets.dart';
 
 import '../../../../helpers/test_helpers.dart';
 import '../../eco_dex_fixtures.dart';
@@ -44,7 +44,7 @@ void main() {
     testWidgets('shows a section for each category', (tester) async {
       sizeViewport(tester);
       await tester.pumpWidget(_wrap(const EcoDexScreen()));
-      expect(find.byType(CircularProgressIndicator), findsOne);
+      expect(find.byType(SkeletonGrid), findsOne);
       await tester.pump();
       await tester.pump();
 

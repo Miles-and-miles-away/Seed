@@ -168,6 +168,7 @@
   "categoryAdvocacy": "Activismo",
   "categoryLearning": "Aprendizaje",
   "errorGeneric": "Algo ha ido mal. Inténtalo de nuevo.",
+  "loadingLabel": "Cargando",
   "startupFailed": "Seed no ha podido iniciarse. Cierra la aplicación y vuelve a abrirla.",
   "errorNetwork": "Sin conexión a internet.",
   "errorAuth": "Error de autenticación. Inténtalo de nuevo.",
