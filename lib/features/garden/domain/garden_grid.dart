@@ -3,27 +3,55 @@ import 'dart:math' as math;
 
 typedef GardenTile = ({int x, int y});
 
-/// Tiles per side. Odd rows cross odd columns in a flowerbed; every other
-/// tile is path, so a path runs along every side of every bed.
-const int gardenSize = 7;
+/// Beds of a biome in each of its two outward directions.
+typedef BiomeSize = ({int cols, int rows});
 
-final List<GardenTile> gardenBeds = [
-  for (var y = 1; y < gardenSize; y += 2)
-    for (var x = 1; x < gardenSize; x += 2) (x: x, y: y),
-];
+/// The quadrants round the centre tile (0, 0), as directions on the grid.
+/// The names are stored in Firestore; do not rename them.
+enum Biome {
+  meadow(1, 1),
+  coast(-1, 1),
+  forest(1, -1);
 
-final List<GardenTile> gardenPaths = [
-  for (var y = 0; y < gardenSize; y++)
-    for (var x = 0; x < gardenSize; x++)
-      if (x.isEven || y.isEven) (x: x, y: y),
-];
+  const Biome(this.xSign, this.ySign);
 
-bool isGardenPath(GardenTile tile) =>
-    tile.x >= 0 &&
-    tile.y >= 0 &&
-    tile.x < gardenSize &&
-    tile.y < gardenSize &&
-    (tile.x.isEven || tile.y.isEven);
+  final int xSign;
+  final int ySign;
+}
+
+const BiomeSize meadowStartSize = (cols: 3, rows: 3);
+const BiomeSize newBiomeSize = (cols: 2, rows: 2);
+
+/// Most columns or rows of one biome.
+const int maxBiomeSide = 5;
+
+/// The size of every biome: those [stored], and the free meadow.
+Map<Biome, BiomeSize> biomeSizes(Map<Biome, BiomeSize> stored) => {
+  Biome.meadow: meadowStartSize,
+  ...stored,
+};
+
+/// The tile of a bed, counted from the centre outwards.
+GardenTile bedTile(Biome biome, int col, int row) =>
+    (x: biome.xSign * (2 * col + 1), y: biome.ySign * (2 * row + 1));
+
+/// The stored name of the bed at [bed], such as `meadow_0_2`.
+String bedId(GardenTile bed) {
+  final biome = Biome.values.firstWhere(
+    (biome) => bed.x.sign == biome.xSign && bed.y.sign == biome.ySign,
+  );
+  return '${biome.name}_${bed.x.abs() ~/ 2}_${bed.y.abs() ~/ 2}';
+}
+
+final Map<String, GardenTile> _bedsById = {
+  for (final biome in Biome.values)
+    for (var row = 0; row < maxBiomeSide; row++)
+      for (var col = 0; col < maxBiomeSide; col++)
+        '${biome.name}_${col}_$row': bedTile(biome, col, row),
+};
+
+/// The bed that [id] names, or null for no possible bed.
+GardenTile? bedOfId(String id) => _bedsById[id];
 
 const List<GardenTile> _steps = [
   (x: 1, y: 0),
@@ -39,28 +67,61 @@ List<GardenTile> tendingTiles(GardenTile bed) => [
   (x: bed.x + 1, y: bed.y - 1),
 ];
 
-/// The tiles to step on after [from], up to and including [to], along one
-/// of the shortest ways over the paths. [random] varies the choice.
-List<GardenTile> gardenRoute(
-  GardenTile from,
-  GardenTile to,
-  math.Random random,
-) {
-  assert(isGardenPath(from) && isGardenPath(to), 'a route joins two paths');
-  final cameFrom = <GardenTile, GardenTile>{from: from};
-  final queue = Queue.of([from]);
-  while (queue.isNotEmpty && !cameFrom.containsKey(to)) {
-    final tile = queue.removeFirst();
-    for (final step in [..._steps]..shuffle(random)) {
-      final next = (x: tile.x + step.x, y: tile.y + step.y);
-      if (!isGardenPath(next) || cameFrom.containsKey(next)) continue;
-      cameFrom[next] = tile;
-      queue.add(next);
+/// The ground of the garden: biomes that share the paths along the axes.
+/// Odd rows cross odd columns in a flowerbed. Every other tile is path.
+class GardenWorld {
+  GardenWorld([Map<Biome, BiomeSize> stored = const {}])
+    : sizes = biomeSizes(stored);
+
+  final Map<Biome, BiomeSize> sizes;
+
+  late final List<GardenTile> beds = [
+    for (final MapEntry(key: biome, value: size) in sizes.entries)
+      for (var row = 0; row < size.rows; row++)
+        for (var col = 0; col < size.cols; col++) bedTile(biome, col, row),
+  ];
+
+  late final List<GardenTile> paths = [
+    for (final tile in {
+      for (final MapEntry(key: biome, value: size) in sizes.entries)
+        for (var y = 0; y <= 2 * size.rows; y++)
+          for (var x = 0; x <= 2 * size.cols; x++)
+            (x: biome.xSign * x, y: biome.ySign * y),
+    })
+      if (isPath(tile)) tile,
+  ];
+
+  bool contains(GardenTile tile) => sizes.entries.any((entry) {
+    final MapEntry(key: biome, value: size) = entry;
+    final x = tile.x * biome.xSign;
+    final y = tile.y * biome.ySign;
+    return x >= 0 && y >= 0 && x <= 2 * size.cols && y <= 2 * size.rows;
+  });
+
+  bool isPath(GardenTile tile) =>
+      (tile.x.isEven || tile.y.isEven) && contains(tile);
+
+  bool isBed(GardenTile tile) => tile.x.isOdd && tile.y.isOdd && contains(tile);
+
+  /// The tiles to step on after [from], up to and including [to], along one
+  /// of the shortest ways over the paths. [random] varies the choice.
+  List<GardenTile> route(GardenTile from, GardenTile to, math.Random random) {
+    assert(isPath(from) && isPath(to), 'a route joins two paths');
+    final cameFrom = <GardenTile, GardenTile>{from: from};
+    final queue = Queue.of([from]);
+    while (queue.isNotEmpty && !cameFrom.containsKey(to)) {
+      final tile = queue.removeFirst();
+      for (final step in [..._steps]..shuffle(random)) {
+        final next = (x: tile.x + step.x, y: tile.y + step.y);
+        if (cameFrom.containsKey(next) || !isPath(next)) continue;
+        cameFrom[next] = tile;
+        queue.add(next);
+      }
     }
+    final route = <GardenTile>[];
+    for (var tile = to; tile != from; tile = cameFrom[tile]!) {
+      route.add(tile);
+    }
+    return route.reversed.toList();
   }
-  final route = <GardenTile>[];
-  for (var tile = to; tile != from; tile = cameFrom[tile]!) {
-    route.add(tile);
-  }
-  return route.reversed.toList();
 }

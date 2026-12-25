@@ -4880,7 +4880,7 @@ abstract class AppLocalizations {
   /// No description provided for @gardenCardSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Plant seeds and watch them grow. They never wilt.'**
+  /// **'Plant seeds and watch them grow. A dry plant wilts, but it never dies.'**
   String get gardenCardSubtitle;
 
   /// No description provided for @gardenCardThirsty.
@@ -4952,7 +4952,7 @@ abstract class AppLocalizations {
   /// No description provided for @gardenPlantLavender.
   ///
   /// In en, this message translates to:
-  /// **'Lavender'**
+  /// **'Golden lavender'**
   String get gardenPlantLavender;
 
   /// No description provided for @gardenPlantStrawberry.
@@ -4960,6 +4960,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Strawberry'**
   String get gardenPlantStrawberry;
+
+  /// No description provided for @gardenPlantPinwheel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinwheel flower'**
+  String get gardenPlantPinwheel;
+
+  /// No description provided for @gardenPlantDandelion.
+  ///
+  /// In en, this message translates to:
+  /// **'Dandelion'**
+  String get gardenPlantDandelion;
+
+  /// No description provided for @gardenPlantLantern.
+  ///
+  /// In en, this message translates to:
+  /// **'Lantern plant'**
+  String get gardenPlantLantern;
+
+  /// No description provided for @gardenPlantGourd.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottle gourd'**
+  String get gardenPlantGourd;
+
+  /// No description provided for @gardenPlantDewdrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Dewdrop'**
+  String get gardenPlantDewdrop;
+
+  /// No description provided for @gardenPlantTwinVine.
+  ///
+  /// In en, this message translates to:
+  /// **'Twin vine'**
+  String get gardenPlantTwinVine;
+
+  /// No description provided for @gardenPlantTrumpet.
+  ///
+  /// In en, this message translates to:
+  /// **'Trumpet flower'**
+  String get gardenPlantTrumpet;
+
+  /// No description provided for @gardenPlantFiddlehead.
+  ///
+  /// In en, this message translates to:
+  /// **'Fiddlehead fern'**
+  String get gardenPlantFiddlehead;
 
   /// No description provided for @gardenStageSeedling.
   ///
@@ -4984,6 +5032,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fully grown'**
   String get gardenStageFull;
+
+  /// No description provided for @gardenStageDormant.
+  ///
+  /// In en, this message translates to:
+  /// **'Asleep. One watering wakes it.'**
+  String get gardenStageDormant;
 
   /// No description provided for @gardenToGrow.
   ///
@@ -5012,8 +5066,8 @@ abstract class AppLocalizations {
   /// No description provided for @gardenSeedLabel.
   ///
   /// In en, this message translates to:
-  /// **'{plant} seed'**
-  String gardenSeedLabel(String plant);
+  /// **'{count, plural, one{{plant} seed} other{{plant} seed, {count} in your bag}}'**
+  String gardenSeedLabel(String plant, int count);
 
   /// No description provided for @gardenSceneLabel.
   ///

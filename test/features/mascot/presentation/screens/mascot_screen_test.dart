@@ -133,7 +133,7 @@ void main() {
     testWidgets('the garden card counts the plants that can get water', (
       tester,
     ) async {
-      const GardenPlant thirsty = (
+      const thirsty = (
         kind: PlantKind.lavender,
         waterings: 1,
         lastWatered: '2020-01-01',

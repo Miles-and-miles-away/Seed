@@ -6,8 +6,15 @@ import 'package:seed_app/features/garden/domain/garden_grid.dart';
 /// What the mascot is doing right now.
 enum GardenerActivity { rest, walk, admire, plant, water, lift, cheer }
 
-const double gardenerTilesPerSecond = 1.7;
+/// Strolling speed at each evolution stage of the mascot.
+const List<double> gardenerTilesPerSecond = [1.7, 2.0, 2.3, 2.6];
+
+/// The mascot hurries on a long way, so that no walk takes longer.
+const double maxWalkSeconds = 4;
 const double cheerSeconds = 1.3;
+
+/// The mascot works faster on a long queue, to end it in about this time.
+const double maxQueueSeconds = 18;
 
 /// Length of each task, and the share of it after which the bed changes.
 const Map<GardenerActivity, ({double seconds, double reveal})> taskTimings = {
@@ -33,9 +40,16 @@ class GardenerTask {
 /// The mascot's life in the garden: it strolls along the paths by itself
 /// and leaves the stroll for the tasks it is given, in order.
 class Gardener {
-  Gardener({required math.Random random, GardenTile start = (x: 4, y: 6)})
-    : _random = random,
-      _tile = start;
+  Gardener({
+    required math.Random random,
+    GardenTile start = _home,
+    GardenWorld? world,
+  }) : _random = random,
+       _tile = start,
+       _world = world ?? GardenWorld();
+
+  /// A path of the meadow, which every garden has.
+  static const GardenTile _home = (x: 4, y: 6);
 
   final math.Random _random;
   final List<GardenerTask> _tasks = [];
@@ -44,7 +58,15 @@ class Gardener {
   /// Beds worth a stop, kept current by the owner.
   Set<GardenTile> planted = const {};
 
+  /// The evolution stage of the mascot, from 1.
+  int mascotStage = 1;
+
+  GardenWorld _world;
   GardenTile _tile;
+  double _speed = gardenerTilesPerSecond.first;
+  GardenerTask? _pacedFor;
+  double _pace = 1;
+  double _timeLeft = 0;
   double _stepShare = 0;
   double _restFor = 1;
   bool _revealed = false;
@@ -81,7 +103,27 @@ class Gardener {
     return Offset.lerp(from, to, _stepShare)!;
   }
 
-  void addTask(GardenerTask task) => _tasks.add(task);
+  GardenWorld get world => _world;
+
+  /// The ground to walk on. The mascot goes home from ground that is gone.
+  set world(GardenWorld next) {
+    final used = [_tile, ..._route, for (final task in _tasks) task.bed];
+    if (!used.every(next.contains)) {
+      finishTasks();
+      _route.clear();
+      _stepShare = 0;
+      _tile = _home;
+      _begin(GardenerActivity.rest);
+    }
+    _world = next;
+  }
+
+  double get _strollSpeed => gardenerTilesPerSecond[mascotStage - 1];
+
+  void addTask(GardenerTask task) {
+    _tasks.add(task);
+    _timeLeft = maxQueueSeconds;
+  }
 
   /// Does every task at once, for people who prefer no motion.
   void finishTasks() {
@@ -99,7 +141,10 @@ class Gardener {
     _begin(GardenerActivity.rest);
   }
 
-  void update(double dt) {
+  void update(double frameSeconds) {
+    _timeLeft -= frameSeconds;
+    if (_tasks.isEmpty) _pace = 1;
+    final dt = frameSeconds * _pace;
     seconds += dt;
     switch (activity) {
       case GardenerActivity.walk:
@@ -130,11 +175,16 @@ class Gardener {
     final spots = [for (final bed in planted) ...tendingTiles(bed)];
     final stops = spots.isNotEmpty && _random.nextDouble() < _admireChance
         ? spots
-        : gardenPaths;
+        : _world.paths;
     final target = stops[_random.nextInt(stops.length)];
+    _speed = _strollSpeed;
     _route
       ..clear()
-      ..addAll(gardenRoute(_tile, target, _random));
+      ..addAll(
+        _world
+            .route(_tile, target, _random)
+            .take((_speed * maxWalkSeconds).floor()),
+      );
     if (_route.isEmpty) {
       _arrive();
     } else {
@@ -144,6 +194,13 @@ class Gardener {
 
   void _headFor(GardenerTask task) {
     final way = _wayTo(task.bed);
+    if (!identical(task, _pacedFor)) {
+      _pacedFor = task;
+      _speed = math.max(_strollSpeed, way.length / maxWalkSeconds);
+      final needed = way.length / _speed + taskTimings[task.activity]!.seconds;
+      final share = math.max(_timeLeft, 1) / _tasks.length;
+      _pace = math.max(1, needed / share);
+    }
     _route
       ..clear()
       ..addAll(way);
@@ -157,7 +214,7 @@ class Gardener {
   /// The way to the nearer work spot of [bed].
   List<GardenTile> _wayTo(GardenTile bed) {
     final [a, b] = [
-      for (final spot in tendingTiles(bed)) gardenRoute(_tile, spot, _random),
+      for (final spot in tendingTiles(bed)) _world.route(_tile, spot, _random),
     ];
     return b.length < a.length ? b : a;
   }
@@ -170,7 +227,7 @@ class Gardener {
   void _face(GardenTile to) => facingLeft = to.x < _tile.x || to.y > _tile.y;
 
   void _walk(double dt) {
-    _stepShare += dt * gardenerTilesPerSecond;
+    _stepShare += dt * _speed;
     while (_stepShare >= 1) {
       _stepShare -= 1;
       _tile = _route.removeAt(0);

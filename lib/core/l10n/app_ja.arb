@@ -1379,7 +1379,7 @@
     }
   },
   "gardenTitle": "ガーデン",
-  "gardenCardSubtitle": "種を植えて、成長を見守ろう。植物が枯れることはありません。",
+  "gardenCardSubtitle": "種を植えて、成長を見守ろう。水が足りないとしおれますが、枯れることはありません。",
   "gardenCardThirsty": "{count, plural, other{{count}つの植物に水やりできます}}",
   "@gardenCardThirsty": {
     "placeholders": {
@@ -1411,12 +1411,21 @@
     }
   },
   "gardenPlantSunflower": "ひまわり",
-  "gardenPlantLavender": "ラベンダー",
+  "gardenPlantLavender": "金色のラベンダー",
   "gardenPlantStrawberry": "いちご",
+  "gardenPlantPinwheel": "かざぐるまの花",
+  "gardenPlantDandelion": "たんぽぽ",
+  "gardenPlantLantern": "ホオズキ",
+  "gardenPlantGourd": "ひょうたん",
+  "gardenPlantDewdrop": "しずく草",
+  "gardenPlantTwinVine": "ふたごのつる",
+  "gardenPlantTrumpet": "ラッパの花",
+  "gardenPlantFiddlehead": "ぜんまい",
   "gardenStageSeedling": "ふたば",
   "gardenStageYoung": "若い株",
   "gardenStageAlmost": "もう少しで成長完了",
   "gardenStageFull": "りっぱに成長",
+  "gardenStageDormant": "休眠中。一度水をあげると目を覚まします。",
   "gardenToGrow": "{count, plural, other{あと{count}回の水やりで成長します}}",
   "@gardenToGrow": {
     "placeholders": {
@@ -1426,10 +1435,11 @@
   "gardenWater": "水をあげる",
   "gardenWatered": "今日は水やり済み",
   "gardenMove": "移す",
-  "gardenSeedLabel": "{plant}の種",
+  "gardenSeedLabel": "{count, plural, other{{plant}の種、{count}個}}",
   "@gardenSeedLabel": {
     "placeholders": {
-      "plant": {"type": "String"}
+      "plant": {"type": "String"},
+      "count": {"type": "int"}
     }
   },
   "gardenSceneLabel": "マスコットがガーデンを歩き、植物の世話をしています",

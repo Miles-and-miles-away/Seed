@@ -67,7 +67,9 @@ class SeedTray extends StatelessWidget {
   });
 
   final String hint;
-  final List<PlantKind> seeds;
+
+  /// How many of each kind to choose from.
+  final Map<PlantKind, int> seeds;
   final PlantKind? chosen;
   final ValueChanged<PlantKind> onSeed;
 
@@ -87,18 +89,19 @@ class SeedTray extends StatelessWidget {
               ),
       ),
       const SizedBox(height: spacingSm),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          for (final kind in seeds)
-            Flexible(
-              child: _SeedTile(
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            for (final MapEntry(key: kind, value: count) in seeds.entries)
+              _SeedTile(
                 kind: kind,
+                count: count,
                 chosen: kind == chosen,
                 onTap: () => onSeed(kind),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     ],
   );
@@ -184,6 +187,7 @@ class GardenAtRest extends StatelessWidget {
 class _SeedTile extends StatelessWidget {
   const _SeedTile({
     required this.kind,
+    required this.count,
     required this.chosen,
     required this.onTap,
   });
@@ -191,6 +195,7 @@ class _SeedTile extends StatelessWidget {
   static const double _width = 112;
 
   final PlantKind kind;
+  final int count;
   final bool chosen;
   final VoidCallback onTap;
 
@@ -202,7 +207,7 @@ class _SeedTile extends StatelessWidget {
     return Semantics(
       button: true,
       selected: chosen,
-      label: AppLocalizations.of(context).gardenSeedLabel(name),
+      label: AppLocalizations.of(context).gardenSeedLabel(name, count),
       excludeSemantics: true,
       onTap: onTap,
       child: Card(
@@ -232,6 +237,8 @@ class _SeedTile extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: theme.textTheme.labelLarge,
                   ),
+                  if (count > 1)
+                    Text('x$count', style: theme.textTheme.labelMedium),
                 ],
               ),
             ),
@@ -245,7 +252,8 @@ class _SeedTile extends StatelessWidget {
 /// One plant: how far it has grown and what it can get today.
 class PlantDetails extends StatelessWidget {
   const PlantDetails({
-    required this.plant,
+    required this.kind,
+    required this.health,
     required this.watered,
     required this.onWater,
     required this.onMove,
@@ -253,7 +261,8 @@ class PlantDetails extends StatelessWidget {
     super.key,
   });
 
-  final GardenPlant plant;
+  final PlantKind kind;
+  final PlantHealth health;
 
   /// Whether the plant had its water today.
   final bool watered;
@@ -267,7 +276,7 @@ class PlantDetails extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final stage = l10n.plantStageName(plant.stage);
+    final stage = l10n.plantStageName(health);
     return Column(
       children: [
         Row(
@@ -275,7 +284,7 @@ class PlantDetails extends StatelessWidget {
           children: [
             CustomPaint(
               size: const Size.square(_portraitSize),
-              painter: PlantPortrait(plant.kind, plant.stage),
+              painter: PlantPortrait(kind, health.stage),
             ),
             const SizedBox(width: spacingMd),
             Expanded(
@@ -283,15 +292,16 @@ class PlantDetails extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    l10n.plantName(plant.kind),
+                    l10n.plantName(kind),
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   Text(
-                    plant.fullGrown
+                    health.fullGrown || health.dormant
                         ? stage
-                        : '$stage\n${l10n.gardenToGrow(plant.wateringsToGrow)}',
+                        : '$stage\n'
+                              '${l10n.gardenToGrow(health.wateringsToGrow)}',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),

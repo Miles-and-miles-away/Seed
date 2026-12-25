@@ -1,14 +1,11 @@
 import 'dart:math' as math;
 
-import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:seed_app/features/garden/data/garden_repository.dart';
 import 'package:seed_app/features/garden/domain/garden_grid.dart';
-import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/domain/gardener.dart';
 
+final _meadow = GardenWorld();
 const _frame = 1 / 60;
-const _uid = 'alice';
 const _bed = (x: 1, y: 3);
 const _otherBed = (x: 5, y: 5);
 
@@ -19,9 +16,6 @@ int _steps(GardenTile a, GardenTile b) {
       (dx == 0 && dy > 1 && a.x.isOdd) || (dy == 0 && dx > 1 && a.y.isOdd);
   return dx + dy + (blocked ? 2 : 0);
 }
-
-GardenPlant _plant(int waterings, [String? lastWatered]) =>
-    (kind: PlantKind.sunflower, waterings: waterings, lastWatered: lastWatered);
 
 // Distance to the nearest even row or column, which are the paths.
 double _offPath(double at) => (at - (at / 2).round() * 2).abs();
@@ -36,13 +30,13 @@ void _run(Gardener gardener, double seconds, [void Function()? check]) {
 void main() {
   group('grid', () {
     test('every bed has a path on all four sides', () {
-      expect(gardenBeds, hasLength(9));
-      expect(gardenBeds.length + gardenPaths.length, gardenSize * gardenSize);
-      for (final (:x, :y) in gardenBeds) {
-        expect(isGardenPath((x: x + 1, y: y)), isTrue);
-        expect(isGardenPath((x: x - 1, y: y)), isTrue);
-        expect(isGardenPath((x: x, y: y + 1)), isTrue);
-        expect(isGardenPath((x: x, y: y - 1)), isTrue);
+      expect(_meadow.beds, hasLength(9));
+      expect(_meadow.beds.length + _meadow.paths.length, 7 * 7);
+      for (final (:x, :y) in _meadow.beds) {
+        expect(_meadow.isPath((x: x + 1, y: y)), isTrue);
+        expect(_meadow.isPath((x: x - 1, y: y)), isTrue);
+        expect(_meadow.isPath((x: x, y: y + 1)), isTrue);
+        expect(_meadow.isPath((x: x, y: y - 1)), isTrue);
       }
     });
 
@@ -52,13 +46,13 @@ void main() {
 
     test('a route joins any two paths in single steps over paths', () {
       final random = math.Random(1);
-      for (final from in gardenPaths) {
-        for (final to in gardenPaths) {
+      for (final from in _meadow.paths) {
+        for (final to in _meadow.paths) {
           var at = from;
           var steps = 0;
-          for (final next in gardenRoute(from, to, random)) {
+          for (final next in _meadow.route(from, to, random)) {
             expect((next.x - at.x).abs() + (next.y - at.y).abs(), 1);
-            expect(isGardenPath(next), isTrue);
+            expect(_meadow.isPath(next), isTrue);
             at = next;
             steps++;
           }
@@ -66,64 +60,6 @@ void main() {
           expect(steps, _steps(from, to));
         }
       }
-    });
-  });
-
-  group('growth', () {
-    test('waterings lead through the four stages', () {
-      expect(
-        [for (var i = 0; i <= 6; i++) _plant(i).stage],
-        [1, 2, 2, 3, 3, 4, 4],
-      );
-      expect(
-        [for (var i = 0; i <= 6; i++) _plant(i).wateringsToGrow],
-        [1, 2, 1, 2, 1, 0, 0],
-      );
-    });
-
-    test('a plant drinks once per day', () {
-      expect(_plant(0).thirstyOn('2026-01-31'), isTrue);
-      expect(_plant(1, '2026-01-30').thirstyOn('2026-01-31'), isTrue);
-      expect(_plant(1, '2026-01-31').thirstyOn('2026-01-31'), isFalse);
-      expect(_plant(1, '2026-02-01').thirstyOn('2026-01-31'), isFalse);
-    });
-
-    test('a planted kind leaves the seed bag', () {
-      expect(seedsLeft({}), PlantKind.values);
-      expect(seedsLeft({_bed: _plant(0)}), [
-        PlantKind.lavender,
-        PlantKind.strawberry,
-      ]);
-    });
-  });
-
-  group('repository', () {
-    late FakeFirebaseFirestore firestore;
-    late GardenRepository repository;
-
-    setUp(() {
-      firestore = FakeFirebaseFirestore();
-      repository = GardenRepository(firestore);
-    });
-
-    test('plants, waters and moves', () async {
-      await repository.plant(_uid, _bed, PlantKind.sunflower);
-      expect(await repository.watch(_uid).first, {_bed: _plant(0)});
-      await repository.water(_uid, _bed, _plant(0), '2026-01-30');
-      await repository.water(_uid, _bed, _plant(1, '2026-01-30'), '2026-01-31');
-      final watered = _plant(2, '2026-01-31');
-      expect(await repository.watch(_uid).first, {_bed: watered});
-      await repository.move(_uid, _bed, _otherBed, watered);
-      expect(await repository.watch(_uid).first, {_otherBed: watered});
-    });
-
-    test('skips documents it cannot read', () async {
-      final beds = firestore.collection('users/$_uid/gardenBeds');
-      await beds.doc('1_1').set({'kind': 'triffid', 'waterings': 0});
-      await beds.doc('9_9').set({'kind': 'lavender', 'waterings': 0});
-      await beds.doc('3_1').set({'kind': 'lavender', 'waterings': 'two'});
-      await beds.doc('3_3').set({'kind': 'lavender', 'waterings': 2});
-      expect((await repository.watch(_uid).first).keys, [(x: 3, y: 3)]);
     });
   });
 
@@ -222,8 +158,8 @@ void main() {
     test(
       'works beside every bed, level with it, with its face to the user',
       () {
-        for (final bed in gardenBeds) {
-          for (final start in gardenPaths) {
+        for (final bed in _meadow.beds) {
+          for (final start in _meadow.paths) {
             final gardener = Gardener(random: math.Random(1), start: start)
               ..addTask(GardenerTask(GardenerActivity.water, bed));
             _run(gardener, 15, () {

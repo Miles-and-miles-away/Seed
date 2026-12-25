@@ -2239,7 +2239,7 @@
     }
   },
   "gardenTitle": "Garden",
-  "gardenCardSubtitle": "Plant seeds and watch them grow. They never wilt.",
+  "gardenCardSubtitle": "Plant seeds and watch them grow. A dry plant wilts, but it never dies.",
   "gardenCardThirsty": "{count, plural, one{1 plant is ready for water} other{{count} plants are ready for water}}",
   "@gardenCardThirsty": {
     "placeholders": {
@@ -2271,12 +2271,21 @@
     }
   },
   "gardenPlantSunflower": "Sunflower",
-  "gardenPlantLavender": "Lavender",
+  "gardenPlantLavender": "Golden lavender",
   "gardenPlantStrawberry": "Strawberry",
+  "gardenPlantPinwheel": "Pinwheel flower",
+  "gardenPlantDandelion": "Dandelion",
+  "gardenPlantLantern": "Lantern plant",
+  "gardenPlantGourd": "Bottle gourd",
+  "gardenPlantDewdrop": "Dewdrop",
+  "gardenPlantTwinVine": "Twin vine",
+  "gardenPlantTrumpet": "Trumpet flower",
+  "gardenPlantFiddlehead": "Fiddlehead fern",
   "gardenStageSeedling": "Seedling",
   "gardenStageYoung": "Young plant",
   "gardenStageAlmost": "Almost grown",
   "gardenStageFull": "Fully grown",
+  "gardenStageDormant": "Asleep. One watering wakes it.",
   "gardenToGrow": "{count, plural, one{Grows after 1 more watering} other{Grows after {count} more waterings}}",
   "@gardenToGrow": {
     "placeholders": {
@@ -2286,10 +2295,11 @@
   "gardenWater": "Water",
   "gardenWatered": "Watered today",
   "gardenMove": "Move",
-  "gardenSeedLabel": "{plant} seed",
+  "gardenSeedLabel": "{count, plural, one{{plant} seed} other{{plant} seed, {count} in your bag}}",
   "@gardenSeedLabel": {
     "placeholders": {
-      "plant": {"type": "String"}
+      "plant": {"type": "String"},
+      "count": {"type": "int"}
     }
   },
   "gardenSceneLabel": "Your mascot walks around the garden and looks after the plants",

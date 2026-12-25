@@ -107,14 +107,19 @@ void paintSeedPouch(Canvas canvas, Offset hand, double tilt) {
     ..restore();
 }
 
-/// [plant] in a small pot held at [hand], on its way to another bed.
-void paintPottedPlant(Canvas canvas, Offset hand, GardenPlant plant) {
+/// A plant in a small pot held at [hand], on its way to another bed.
+void paintPottedPlant(
+  Canvas canvas,
+  Offset hand,
+  PlantKind kind,
+  PlantHealth health,
+) {
   canvas
     ..save()
     ..translate(hand.dx + 5, hand.dy + 2)
     ..save()
     ..scale(_pottedShare);
-  paintPlant(canvas, plant.kind, plant.stage);
+  paintPlant(canvas, kind, health.stage);
   canvas
     ..restore()
     ..inked(

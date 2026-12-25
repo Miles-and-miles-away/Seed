@@ -55,17 +55,132 @@ final class GardenRepositoryProvider
 
 String _$gardenRepositoryHash() => r'47d9005859fe645e8f2dfb7b8ad149c465eeb34b';
 
-/// The signed-in user's planted beds.
+/// The signed-in user's raw garden document.
+
+@ProviderFor(gardenDoc)
+final gardenDocProvider = GardenDocProvider._();
+
+/// The signed-in user's raw garden document.
+
+final class GardenDocProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Map<String, dynamic>>,
+          Map<String, dynamic>,
+          Stream<Map<String, dynamic>>
+        >
+    with
+        $FutureModifier<Map<String, dynamic>>,
+        $StreamProvider<Map<String, dynamic>> {
+  /// The signed-in user's raw garden document.
+  GardenDocProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'gardenDocProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$gardenDocHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<Map<String, dynamic>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<Map<String, dynamic>> create(Ref ref) {
+    return gardenDoc(ref);
+  }
+}
+
+String _$gardenDocHash() => r'4452e619d953952d71216848d0ce6dd914ec70ce';
+
+/// Plants that just had water, until [gardenDoc] shows them. A round of taps
+/// becomes one write.
+
+@ProviderFor(Waterings)
+final wateringsProvider = WateringsProvider._();
+
+/// Plants that just had water, until [gardenDoc] shows them. A round of taps
+/// becomes one write.
+final class WateringsProvider extends $NotifierProvider<Waterings, Garden> {
+  /// Plants that just had water, until [gardenDoc] shows them. A round of taps
+  /// becomes one write.
+  WateringsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'wateringsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$wateringsHash();
+
+  @$internal
+  @override
+  Waterings create() => Waterings();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Garden value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Garden>(value),
+    );
+  }
+}
+
+String _$wateringsHash() => r'e535ffd87926dac044fd60d043b19571300856c0';
+
+/// Plants that just had water, until [gardenDoc] shows them. A round of taps
+/// becomes one write.
+
+abstract class _$Waterings extends $Notifier<Garden> {
+  Garden build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<Garden, Garden>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<Garden, Garden>,
+              Garden,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// The planted beds of the user's [gardenWorld], with the water of the last
+/// moments.
 
 @ProviderFor(garden)
 final gardenProvider = GardenProvider._();
 
-/// The signed-in user's planted beds.
+/// The planted beds of the user's [gardenWorld], with the water of the last
+/// moments.
 
 final class GardenProvider
-    extends $FunctionalProvider<AsyncValue<Garden>, Garden, Stream<Garden>>
-    with $FutureModifier<Garden>, $StreamProvider<Garden> {
-  /// The signed-in user's planted beds.
+    extends
+        $FunctionalProvider<
+          AsyncValue<Garden>,
+          AsyncValue<Garden>,
+          AsyncValue<Garden>
+        >
+    with $Provider<AsyncValue<Garden>> {
+  /// The planted beds of the user's [gardenWorld], with the water of the last
+  /// moments.
   GardenProvider._()
     : super(
         from: null,
@@ -82,13 +197,214 @@ final class GardenProvider
 
   @$internal
   @override
-  $StreamProviderElement<Garden> $createElement($ProviderPointer pointer) =>
-      $StreamProviderElement(pointer);
+  $ProviderElement<AsyncValue<Garden>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
 
   @override
-  Stream<Garden> create(Ref ref) {
+  AsyncValue<Garden> create(Ref ref) {
     return garden(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<Garden> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<Garden>>(value),
+    );
   }
 }
 
-String _$gardenHash() => r'aad163673681903775436ea33aaf0bc162671db7';
+String _$gardenHash() => r'684dfbc15fd5b44d884b9878812811ec2984a9a2';
+
+/// The user's balance, seed bag and biomes. Null without a user document.
+/// Counts only points that the server has.
+
+@ProviderFor(gardenAccount)
+final gardenAccountProvider = GardenAccountProvider._();
+
+/// The user's balance, seed bag and biomes. Null without a user document.
+/// Counts only points that the server has.
+
+final class GardenAccountProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<GardenAccount?>,
+          AsyncValue<GardenAccount?>,
+          AsyncValue<GardenAccount?>
+        >
+    with $Provider<AsyncValue<GardenAccount?>> {
+  /// The user's balance, seed bag and biomes. Null without a user document.
+  /// Counts only points that the server has.
+  GardenAccountProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'gardenAccountProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$gardenAccountHash();
+
+  @$internal
+  @override
+  $ProviderElement<AsyncValue<GardenAccount?>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  AsyncValue<GardenAccount?> create(Ref ref) {
+    return gardenAccount(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<GardenAccount?> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<GardenAccount?>>(value),
+    );
+  }
+}
+
+String _$gardenAccountHash() => r'1138cb76aaf153ab82b99e155c16304eba0f5594';
+
+/// The ground of the garden. A new one only when a biome changes size.
+
+@ProviderFor(gardenWorld)
+final gardenWorldProvider = GardenWorldProvider._();
+
+/// The ground of the garden. A new one only when a biome changes size.
+
+final class GardenWorldProvider
+    extends $FunctionalProvider<GardenWorld, GardenWorld, GardenWorld>
+    with $Provider<GardenWorld> {
+  /// The ground of the garden. A new one only when a biome changes size.
+  GardenWorldProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'gardenWorldProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$gardenWorldHash();
+
+  @$internal
+  @override
+  $ProviderElement<GardenWorld> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  GardenWorld create(Ref ref) {
+    return gardenWorld(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(GardenWorld value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<GardenWorld>(value),
+    );
+  }
+}
+
+String _$gardenWorldHash() => r'5a25e35a39134bd370e27eedffd8779488691d68';
+
+/// The seeds that the user's logged actions have opened in the shop.
+
+@ProviderFor(unlockedSeeds)
+final unlockedSeedsProvider = UnlockedSeedsProvider._();
+
+/// The seeds that the user's logged actions have opened in the shop.
+
+final class UnlockedSeedsProvider
+    extends $FunctionalProvider<Set<PlantKind>, Set<PlantKind>, Set<PlantKind>>
+    with $Provider<Set<PlantKind>> {
+  /// The seeds that the user's logged actions have opened in the shop.
+  UnlockedSeedsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'unlockedSeedsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$unlockedSeedsHash();
+
+  @$internal
+  @override
+  $ProviderElement<Set<PlantKind>> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  Set<PlantKind> create(Ref ref) {
+    return unlockedSeeds(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Set<PlantKind> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Set<PlantKind>>(value),
+    );
+  }
+}
+
+String _$unlockedSeedsHash() => r'867653e0e3c0891c80d2b1d7ad12f88e43ef29ce';
+
+/// The golden lavender seeds that wait for the user.
+
+@ProviderFor(birthdaySeeds)
+final birthdaySeedsProvider = BirthdaySeedsProvider._();
+
+/// The golden lavender seeds that wait for the user.
+
+final class BirthdaySeedsProvider extends $FunctionalProvider<int, int, int>
+    with $Provider<int> {
+  /// The golden lavender seeds that wait for the user.
+  BirthdaySeedsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'birthdaySeedsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$birthdaySeedsHash();
+
+  @$internal
+  @override
+  $ProviderElement<int> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  int create(Ref ref) {
+    return birthdaySeeds(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(int value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int>(value),
+    );
+  }
+}
+
+String _$birthdaySeedsHash() => r'e00eb2288bf5d615ba0574a02095b80804133385';

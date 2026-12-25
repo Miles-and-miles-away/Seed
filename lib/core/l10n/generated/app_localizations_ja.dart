@@ -3147,7 +3147,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gardenTitle => 'ガーデン';
 
   @override
-  String get gardenCardSubtitle => '種を植えて、成長を見守ろう。植物が枯れることはありません。';
+  String get gardenCardSubtitle => '種を植えて、成長を見守ろう。水が足りないとしおれますが、枯れることはありません。';
 
   @override
   String gardenCardThirsty(int count) {
@@ -3201,10 +3201,34 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gardenPlantSunflower => 'ひまわり';
 
   @override
-  String get gardenPlantLavender => 'ラベンダー';
+  String get gardenPlantLavender => '金色のラベンダー';
 
   @override
   String get gardenPlantStrawberry => 'いちご';
+
+  @override
+  String get gardenPlantPinwheel => 'かざぐるまの花';
+
+  @override
+  String get gardenPlantDandelion => 'たんぽぽ';
+
+  @override
+  String get gardenPlantLantern => 'ホオズキ';
+
+  @override
+  String get gardenPlantGourd => 'ひょうたん';
+
+  @override
+  String get gardenPlantDewdrop => 'しずく草';
+
+  @override
+  String get gardenPlantTwinVine => 'ふたごのつる';
+
+  @override
+  String get gardenPlantTrumpet => 'ラッパの花';
+
+  @override
+  String get gardenPlantFiddlehead => 'ぜんまい';
 
   @override
   String get gardenStageSeedling => 'ふたば';
@@ -3217,6 +3241,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get gardenStageFull => 'りっぱに成長';
+
+  @override
+  String get gardenStageDormant => '休眠中。一度水をあげると目を覚まします。';
 
   @override
   String gardenToGrow(int count) {
@@ -3238,8 +3265,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gardenMove => '移す';
 
   @override
-  String gardenSeedLabel(String plant) {
-    return '$plantの種';
+  String gardenSeedLabel(String plant, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$plantの種、$count個',
+    );
+    return '$_temp0';
   }
 
   @override

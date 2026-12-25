@@ -25,11 +25,13 @@ const GardenPlant _strawberry = (
 const GardenPlant _thirsty = (
   kind: PlantKind.strawberry,
   waterings: 0,
-  lastWatered: null,
+  lastWatered: '2026-01-01',
 );
 
+final _world = GardenWorld();
+
 void main() {
-  final view = GardenView.fit(const Size(390, 560));
+  final view = GardenView.fit(const Size(390, 560), _world);
   late GardenAnimator animator;
 
   setUp(() => animator = GardenAnimator(random: math.Random(1)));
@@ -39,7 +41,7 @@ void main() {
       view.bedCentre(bed) - Offset(0, units * view.designScale);
 
   ({bool mascot, GardenTile? bed})? hit(Garden garden, Offset point) {
-    animator.sync(garden);
+    animator.sync(garden, world: _world, today: _today);
     return GardenLifePainter(
       view: view,
       animator: animator,
@@ -92,18 +94,31 @@ void main() {
   });
 
   test('a full plant sparkles at every watering', () {
-    const GardenPlant before = (
+    const before = (
       kind: PlantKind.lavender,
       waterings: 5,
       lastWatered: '2026-01-01',
     );
     animator
-      ..sync({_back: before})
+      ..sync({_back: before}, world: _world, today: _today)
       ..water(_back)
-      ..sync({_back: (kind: before.kind, waterings: 6, lastWatered: _today)});
+      ..sync({_back: before.wateredOn(_today)}, world: _world, today: _today);
     for (var i = 0; i < 3600 && animator.sparkleOf(_back) == null; i++) {
       animator.tick(1 / 60);
     }
     expect(animator.sparkleOf(_back), isNotNull);
+  });
+
+  test('the largest world fits on the screen', () {
+    const largest = (cols: maxBiomeSide, rows: maxBiomeSide);
+    final world = GardenWorld({
+      for (final biome in Biome.values) biome: largest,
+    });
+    const size = Size(390, 560);
+    final view = GardenView.fit(size, world);
+    for (final tile in world.paths) {
+      final at = view.project(Offset(tile.x.toDouble(), tile.y.toDouble()));
+      expect((Offset.zero & size).contains(at), isTrue);
+    }
   });
 }

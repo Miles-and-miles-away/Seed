@@ -2,16 +2,19 @@ import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/domain/gardener.dart';
 import 'package:seed_app/features/garden/presentation/garden_animator.dart';
 
 const _bed = (x: 1, y: 1);
 const _other = (x: 5, y: 5);
+const _today = '2026-01-02';
+final _world = GardenWorld();
 const GardenPlant _seedling = (
   kind: PlantKind.lavender,
   waterings: 0,
-  lastWatered: null,
+  lastWatered: '2026-01-01',
 );
 const GardenPlant _watered = (
   kind: PlantKind.lavender,
@@ -38,7 +41,7 @@ void main() {
   test('a new plant shows only once the mascot has planted it', () {
     animator
       ..plant(_bed)
-      ..sync({_bed: _seedling});
+      ..sync({_bed: _seedling}, world: _world, today: _today);
     expect(shown(), isEmpty);
     expect(pending(), {_bed});
 
@@ -49,23 +52,110 @@ void main() {
     expect(animator.sparkleOf(_bed), isNull);
   });
 
-  test('a watered plant grows and sparkles when the mascot waters it', () {
+  test('a watered plant is wet at once and grows when the mascot comes', () {
+    int stage() => animator.picture.value.health[_bed]!.stage;
     animator
-      ..sync({_bed: _seedling})
+      ..sync({_bed: _seedling}, world: _world, today: _today)
       ..water(_bed)
-      ..sync({_bed: _watered});
-    expect(shown(), {_bed: _seedling});
-
-    runUntil(() => pending().isEmpty);
+      ..sync({_bed: _watered}, world: _world, today: _today);
     expect(shown(), {_bed: _watered});
-    expect(animator.sparkleOf(_bed), isNotNull);
+    expect(pending(), isEmpty);
+    expect(stage(), 1);
+
+    runUntil(() => animator.sparkleOf(_bed) != null);
+    expect(animator.gardener.activity, GardenerActivity.water);
+    expect(stage(), 2);
+  });
+
+  test('a plant that has just had water can move', () {
+    animator
+      ..sync({_bed: _seedling}, world: _world, today: _today)
+      ..water(_bed)
+      ..sync({_bed: _watered}, world: _world, today: _today)
+      ..move(_bed, _other)
+      ..sync({_other: _watered}, world: _world, today: _today);
+    expect(shown(), {_bed: _watered});
+    runUntil(() => pending().isEmpty);
+    expect(shown(), {_other: _watered});
+    expect(animator.picture.value.health[_other]!.stage, 2);
+  });
+
+  for (final (count, world) in [
+    (9, _world),
+    (
+      75,
+      GardenWorld({
+        for (final biome in Biome.values)
+          biome: (cols: maxBiomeSide, rows: maxBiomeSide),
+      }),
+    ),
+  ]) {
+    test('the mascot waters $count plants in about 20 seconds', () {
+      final beds = [...world.beds]..shuffle(math.Random(2));
+      expect(beds, hasLength(count));
+      animator.sync(
+        {for (final bed in beds) bed: _seedling},
+        world: world,
+        today: _today,
+      );
+      beds.forEach(animator.water);
+      animator.sync(
+        {for (final bed in beds) bed: _watered},
+        world: world,
+        today: _today,
+      );
+      runUntil(() => animator.gardener.task == null);
+      expect(animator.seconds, inInclusiveRange(10, 20));
+      expect(
+        animator.picture.value.health.values.map((health) => health.stage),
+        everyElement(2),
+      );
+    });
+  }
+
+  test('one watering keeps its pace, also after a long queue', () {
+    double secondsOfWater() {
+      animator.water(_bed);
+      runUntil(() => animator.gardener.activity == GardenerActivity.water);
+      final start = animator.seconds;
+      runUntil(() => animator.gardener.task == null);
+      return animator.seconds - start;
+    }
+
+    animator.sync({_bed: _seedling}, world: _world, today: _today);
+    expect(secondsOfWater(), closeTo(2.6, 0.05));
+    _world.beds.forEach(animator.water);
+    runUntil(() => animator.gardener.task == null);
+    expect(secondsOfWater(), closeTo(2.6, 0.05));
+  });
+
+  test('rain wets every plant at once without a visit', () {
+    animator.sync({_bed: _seedling}, world: _world, today: _today);
+    expect(animator.raining, isNull);
+    animator
+      ..rain()
+      ..sync({_bed: _watered}, world: _world, today: _today);
+    expect(animator.raining, 0);
+    expect(shown(), {_bed: _watered});
+    expect(animator.picture.value.health[_bed]!.stage, 2);
+    expect(animator.gardener.task, isNull);
+    runUntil(() => (animator.raining ?? 0) > 0.5);
+    runUntil(() => animator.raining == null);
+    expect(animator.seconds, closeTo(rainSeconds, 0.05));
+
+    animator
+      ..rain()
+      ..setReduceMotion(enabled: true);
+    expect(animator.raining, isNull);
+    animator.rain();
+    expect(animator.raining, isNull);
   });
 
   test('a moved plant is carried from its old bed to the new one', () {
     animator
-      ..sync({_bed: _watered})
+      ..sync({_bed: _watered}, world: _world, today: _today)
       ..move(_bed, _other)
-      ..sync({_other: _watered});
+      ..sync({_other: _watered}, world: _world, today: _today);
     expect(shown(), {_bed: _watered});
 
     runUntil(() => animator.carried != null);
@@ -79,7 +169,7 @@ void main() {
 
   test('the mascot turns to show its back and turns again to water', () {
     animator
-      ..sync({_bed: _seedling})
+      ..sync({_bed: _seedling}, world: _world, today: _today)
       ..water(_bed);
     runUntil(() => animator.pose.away);
     expect(animator.gardener.facingAway, isTrue);
@@ -129,27 +219,66 @@ void main() {
   test('a write that the server refuses leaves the bed as stored', () {
     animator
       ..plant(_bed)
-      ..sync({_bed: _seedling})
-      ..sync({});
+      ..sync({_bed: _seedling}, world: _world, today: _today)
+      ..sync({}, world: _world, today: _today);
     runUntil(() => pending().isEmpty);
     expect(shown(), isEmpty);
   });
 
   test('reduced motion does every task at once and stays still', () {
     animator
-      ..sync({_bed: _seedling})
+      ..sync({_bed: _seedling}, world: _world, today: _today)
       ..water(_bed)
-      ..sync({_bed: _watered})
+      ..sync({_bed: _watered}, world: _world, today: _today)
       ..setReduceMotion(enabled: true);
     expect(shown(), {_bed: _watered});
     expect(pending(), isEmpty);
 
     animator
       ..move(_bed, _other)
-      ..sync({_other: _watered});
+      ..sync({_other: _watered}, world: _world, today: _today);
     expect(shown(), {_other: _watered});
     final seconds = animator.seconds;
     animator.tick(1);
     expect(animator.seconds, seconds);
+  });
+
+  test('a dormant plant sparkles when water wakes it', () {
+    const asleep = (
+      kind: PlantKind.lavender,
+      waterings: 0,
+      lastWatered: '2025-12-01',
+    );
+    animator.sync({_bed: asleep}, world: _world, today: _today);
+    expect(animator.picture.value.health[_bed]!.dormant, isTrue);
+    animator
+      ..water(_bed)
+      ..sync({_bed: asleep.wateredOn(_today)}, world: _world, today: _today);
+    runUntil(() => animator.sparkleOf(_bed) != null);
+    expect(animator.picture.value.health[_bed]!.dormant, isFalse);
+  });
+
+  test('a new day withers the picture', () {
+    animator.sync({_bed: _watered}, world: _world, today: _today);
+    expect(animator.picture.value.health[_bed]!.witherStep, 0);
+    animator.sync({_bed: _watered}, world: _world, today: '2026-01-05');
+    expect(animator.picture.value.health[_bed]!.witherStep, 1);
+  });
+
+  test('a refused biome takes its tasks along', () {
+    const coast = (x: -3, y: 3);
+    animator
+      ..sync(
+        {},
+        world: GardenWorld(const {Biome.coast: newBiomeSize}),
+        today: _today,
+      )
+      ..plant(coast)
+      ..sync({}, world: _world, today: _today);
+    expect(pending(), isEmpty);
+    expect(animator.gardener.task, isNull);
+    for (var frame = 0; frame < 60 * 30; frame++) {
+      animator.tick(1 / 60);
+    }
   });
 }

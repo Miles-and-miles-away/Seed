@@ -52,17 +52,16 @@ class GardenGroundPainter extends CustomPainter {
   final GardenView view;
   final bool dark;
 
-  static const double _last = gardenSize - 1.0;
-
   @override
   void paint(Canvas canvas, Size size) {
     _paintSky(canvas, size);
     _paintLawn(canvas);
     _paintPaths(canvas);
-    for (final bed in gardenBeds) {
+    for (final bed in view.world.beds) {
       _paintBed(canvas, bed);
     }
-    _paintFence(canvas);
+    // Other biomes grow where the fence of the meadow stands.
+    if (view.world.sizes.length == 1) _paintFence(canvas);
     _paintTufts(canvas);
     if (dark) {
       canvas.drawRect(Offset.zero & size, Paint()..color = _dusk);
@@ -70,7 +69,7 @@ class GardenGroundPainter extends CustomPainter {
     }
   }
 
-  double get _horizon => view.project(Offset.zero).dy + view.tileHeight * 1.5;
+  double get _horizon => view.top + view.tileHeight * 1.5;
 
   Offset _light(double width) => Offset(width * 0.84, _horizon * 0.3);
 
@@ -150,35 +149,40 @@ class GardenGroundPainter extends CustomPainter {
     canvas.drawPath(cloud, Paint()..color = _cloud);
   }
 
-  Path _square(double margin, double radius) => view.onGround(
-    Path()..addRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTRB(-margin, -margin, _last + margin, _last + margin),
-        Radius.circular(radius),
-      ),
-    ),
+  /// The ground of each biome, [margin] wider than its paths.
+  List<Rect> _biomeRects(double margin) => [
+    for (final MapEntry(key: biome, value: size) in view.world.sizes.entries)
+      Rect.fromPoints(
+        Offset.zero,
+        Offset(biome.xSign * 2.0 * size.cols, biome.ySign * 2.0 * size.rows),
+      ).inflate(margin),
+  ];
+
+  static Path _union(Iterable<Path> shapes) => shapes.reduce(
+    (all, shape) => Path.combine(PathOperation.union, all, shape),
+  );
+
+  Path _rounded(Rect rect, double radius) => view.onGround(
+    Path()..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(radius))),
   );
 
   void _paintLawn(Canvas canvas) {
     const radius = 0.7;
-    final lawn = _square(GardenView.lawnMargin, radius);
-    final middle = view.project(const Offset(_last / 2, _last / 2));
-    final half =
-        view.tileWidth *
-        (_last / 2 + GardenView.lawnMargin - radius + radius * math.sqrt1_2);
+    final rects = _biomeRects(GardenView.lawnMargin);
+    final lawn = _union([for (final rect in rects) _rounded(rect, radius)]);
     final depth = view.tileWidth * 0.34;
-    Path block(double height) => Path.combine(
-      PathOperation.union,
-      lawn.shift(Offset(0, height)),
-      Path()..addRect(
-        Rect.fromLTRB(
-          middle.dx - half,
-          middle.dy,
-          middle.dx + half,
-          middle.dy + height,
+    final bulge = Offset(radius * view.tileWidth * math.sqrt1_2, 0);
+    // The lawn moved down, and the wall under its left and right ends.
+    Path block(double height) => _union([
+      for (final rect in rects) ...[
+        _rounded(rect, radius).shift(Offset(0, height)),
+        _wall(
+          view.project(rect.bottomLeft + const Offset(radius, -radius)) - bulge,
+          view.project(rect.topRight + const Offset(-radius, radius)) + bulge,
+          height,
         ),
-      ),
-    );
+      ],
+    ]);
     final whole = block(depth);
     canvas
       ..drawPath(whole, Paint()..color = _earth)
@@ -192,13 +196,23 @@ class GardenGroundPainter extends CustomPainter {
       ..stroke(lawn, _lawnLit, 1.5);
   }
 
+  static Path _wall(Offset left, Offset right, double height) => Path()
+    ..addPolygon([
+      left,
+      right,
+      right + Offset(0, height),
+      left + Offset(0, height),
+    ], true);
+
   void _paintPaths(Canvas canvas) {
-    final paths = _square(_pathHalf, 0.36);
+    final paths = _union([
+      for (final rect in _biomeRects(_pathHalf)) _rounded(rect, 0.36),
+    ]);
     canvas
       ..drawPath(paths, Paint()..color = _sand)
       ..stroke(paths, _sandEdge, 1.5);
     final random = math.Random(_groundSeed);
-    for (final tile in gardenPaths) {
+    for (final tile in view.world.paths) {
       for (var i = 0; i < 2; i++) {
         final at = view.project(
           Offset(
@@ -245,12 +259,15 @@ class GardenGroundPainter extends CustomPainter {
 
   void _paintFence(Canvas canvas) {
     const line = -GardenView.lawnMargin + 0.18;
-    const end = _last + GardenView.lawnMargin - 0.35;
     const first = line + 0.12;
-    const pickets = 15;
+    const picketsPerBed = 5;
+    final (:cols, :rows) = view.world.sizes[Biome.meadow]!;
     final height = view.tileWidth * 0.42;
     final width = view.tileWidth * 0.115;
     for (final alongX in const [false, true]) {
+      final beds = alongX ? cols : rows;
+      final end = 2 * beds + GardenView.lawnMargin - 0.35;
+      final pickets = picketsPerBed * beds;
       Offset at(double run) =>
           view.project(alongX ? Offset(run, line) : Offset(line, run));
       for (final level in const [0.35, 0.72]) {
@@ -279,16 +296,17 @@ class GardenGroundPainter extends CustomPainter {
   }
 
   void _paintTufts(Canvas canvas) {
-    const front = _last + 0.63;
-    for (final (tile, flower) in const [
-      (Offset(front, 0.2), null),
-      (Offset(front, 1.7), Color(0xFFFFFBF2)),
-      (Offset(front, 3.6), null),
-      (Offset(front, 5.2), Color(0xFFFFC2D4)),
-      (Offset(0.6, front), Color(0xFFFFE08A)),
-      (Offset(2.4, front), null),
-      (Offset(3.9, front), Color(0xFFFFFBF2)),
-      (Offset(5.6, front), null),
+    final (:cols, :rows) = view.world.sizes[Biome.meadow]!;
+    final (right, left) = (2 * cols + 0.63, 2 * rows + 0.63);
+    for (final (tile, flower) in [
+      (Offset(right, 0.2), null),
+      (Offset(right, 1.7), const Color(0xFFFFFBF2)),
+      (Offset(right, 3.6), null),
+      (Offset(right, 5.2), const Color(0xFFFFC2D4)),
+      (Offset(0.6, left), const Color(0xFFFFE08A)),
+      (Offset(2.4, left), null),
+      (Offset(3.9, left), const Color(0xFFFFFBF2)),
+      (Offset(5.6, left), null),
     ]) {
       final at = view.project(tile);
       final unit = view.tileWidth * 0.1;
@@ -314,5 +332,7 @@ class GardenGroundPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(GardenGroundPainter oldDelegate) =>
-      oldDelegate.view.size != view.size || oldDelegate.dark != dark;
+      oldDelegate.view.size != view.size ||
+      oldDelegate.view.world != view.world ||
+      oldDelegate.dark != dark;
 }

@@ -28,33 +28,51 @@ const Color _berrySeed = Color(0xFFFFD98A);
 const Color _blossom = Color(0xFFFFFBF2);
 const Color _blossomEye = Color(0xFFFFC933);
 
-/// Height of each kind's picture per stage in design units, for the space
-/// above a plant and for taps on it.
-const Map<PlantKind, List<double>> plantHeights = {
-  PlantKind.sunflower: [18, 38, 60, 88],
-  PlantKind.lavender: [16, 30, 46, 62],
-  PlantKind.strawberry: [16, 26, 38, 40],
-};
+typedef PlantLook = ({
+  /// Height of the picture per stage in design units, for the space above
+  /// a plant and for taps on it.
+  List<double> heights,
 
-/// How far a plant reaches to each side for a tap.
-const Map<PlantKind, double> plantReaches = {
-  PlantKind.sunflower: 22,
-  PlantKind.lavender: 30,
-  PlantKind.strawberry: 18,
+  /// How far a plant reaches to each side for a tap.
+  double reach,
+  void Function(Canvas canvas, int stage) paint,
+});
+
+const PlantLook _sunflowerLook = (
+  heights: [18, 38, 60, 88],
+  reach: 22,
+  paint: _paintSunflower,
+);
+const PlantLook _lavenderLook = (
+  heights: [16, 30, 46, 62],
+  reach: 30,
+  paint: _paintLavender,
+);
+const PlantLook _strawberryLook = (
+  heights: [16, 26, 38, 40],
+  reach: 18,
+  paint: _paintStrawberry,
+);
+
+/// The drawing of each kind. A kind without its own borrows another's.
+PlantLook plantLook(PlantKind kind) => switch (kind) {
+  PlantKind.sunflower => _sunflowerLook,
+  PlantKind.lavender => _lavenderLook,
+  PlantKind.strawberry => _strawberryLook,
+  PlantKind.pinwheel ||
+  PlantKind.lantern ||
+  PlantKind.trumpet => _sunflowerLook,
+  PlantKind.dandelion ||
+  PlantKind.dewdrop ||
+  PlantKind.fiddlehead => _lavenderLook,
+  PlantKind.gourd || PlantKind.twinVine => _strawberryLook,
 };
 
 /// Paints one plant with the origin where it leaves the soil, in the
 /// design units of the drawn mascots.
 void paintPlant(Canvas canvas, PlantKind kind, int stage, {bool wet = false}) {
   canvas.oval(const Offset(0, 1), 24, 9, wet ? _wetMound : _mound);
-  switch (kind) {
-    case PlantKind.sunflower:
-      _paintSunflower(canvas, stage);
-    case PlantKind.lavender:
-      _paintLavender(canvas, stage);
-    case PlantKind.strawberry:
-      _paintStrawberry(canvas, stage);
-  }
+  plantLook(kind).paint(canvas, stage);
 }
 
 Path _leafPath(Offset base, double angle, double length, double width) {
@@ -341,7 +359,7 @@ class PlantPortrait extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final height = plantHeights[kind]!.last + _margin * 2;
+    final height = plantLook(kind).heights.last + _margin * 2;
     // Low, wide plants fit by width.
     final scale = size.height / math.max(height, _minSpan);
     canvas

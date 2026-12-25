@@ -190,7 +190,7 @@ void main() {
                 (x: 1, y: 1): (
                   kind: PlantKind.lavender,
                   waterings: 0,
-                  lastWatered: null,
+                  lastWatered: '2020-01-01',
                 ),
               }),
             ),

@@ -16,6 +16,7 @@ class GardenScene extends StatelessWidget {
   const GardenScene({
     required this.animator,
     required this.mascot,
+    required this.world,
     required this.garden,
     required this.today,
     required this.choosing,
@@ -28,6 +29,8 @@ class GardenScene extends StatelessWidget {
 
   final GardenAnimator animator;
   final ({String speciesId, int stage}) mascot;
+
+  final GardenWorld world;
 
   /// The plants as stored, which the picture may still have to reach.
   final Garden garden;
@@ -50,7 +53,7 @@ class GardenScene extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final size = constraints.biggest;
-        final view = GardenView.fit(size);
+        final view = GardenView.fit(size, world);
         final life = GardenLifePainter(
           view: view,
           animator: animator,
@@ -78,7 +81,7 @@ class GardenScene extends StatelessWidget {
                   ),
                 ),
                 RepaintBoundary(child: CustomPaint(painter: life)),
-                for (final (index, bed) in gardenBeds.indexed)
+                for (final (index, bed) in world.beds.indexed)
                   Positioned.fromRect(
                     rect: _touchRect(view.bedOutline(bed).getBounds()),
                     child: Semantics(
@@ -119,7 +122,7 @@ class GardenScene extends StatelessWidget {
     final label = l10n.gardenBedPlanted(
       number,
       l10n.plantName(plant.kind),
-      l10n.plantStageName(plant.stage),
+      l10n.plantStageName(plant.healthOn(today)),
     );
     return plant.thirstyOn(today) ? l10n.gardenBedThirsty(label) : label;
   }

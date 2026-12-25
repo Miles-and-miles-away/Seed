@@ -1379,7 +1379,7 @@
     }
   },
   "gardenTitle": "Jardín",
-  "gardenCardSubtitle": "Planta semillas y mira cómo crecen. Nunca se marchitan.",
+  "gardenCardSubtitle": "Planta semillas y mira cómo crecen. Sin agua se marchitan, pero nunca mueren.",
   "gardenCardThirsty": "{count, plural, one{1 planta lista para regar} other{{count} plantas listas para regar}}",
   "@gardenCardThirsty": {
     "placeholders": {
@@ -1411,12 +1411,21 @@
     }
   },
   "gardenPlantSunflower": "Girasol",
-  "gardenPlantLavender": "Lavanda",
+  "gardenPlantLavender": "Lavanda dorada",
   "gardenPlantStrawberry": "Fresa",
+  "gardenPlantPinwheel": "Flor molinillo",
+  "gardenPlantDandelion": "Diente de león",
+  "gardenPlantLantern": "Farolillo",
+  "gardenPlantGourd": "Calabaza vinatera",
+  "gardenPlantDewdrop": "Gota de rocío",
+  "gardenPlantTwinVine": "Enredadera gemela",
+  "gardenPlantTrumpet": "Flor trompeta",
+  "gardenPlantFiddlehead": "Helecho de cayado",
   "gardenStageSeedling": "Plántula",
   "gardenStageYoung": "Planta joven",
   "gardenStageAlmost": "Casi adulta",
   "gardenStageFull": "Planta adulta",
+  "gardenStageDormant": "Dormida. Un riego la despierta.",
   "gardenToGrow": "{count, plural, one{Crecerá tras 1 riego más} other{Crecerá tras {count} riegos más}}",
   "@gardenToGrow": {
     "placeholders": {
@@ -1426,10 +1435,11 @@
   "gardenWater": "Regar",
   "gardenWatered": "Regada hoy",
   "gardenMove": "Mover",
-  "gardenSeedLabel": "Semilla: {plant}",
+  "gardenSeedLabel": "{count, plural, one{Semilla: {plant}} other{Semilla: {plant}, {count} en tu bolsa}}",
   "@gardenSeedLabel": {
     "placeholders": {
-      "plant": {"type": "String"}
+      "plant": {"type": "String"},
+      "count": {"type": "int"}
     }
   },
   "gardenSceneLabel": "Tu mascota pasea por el jardín y cuida las plantas",

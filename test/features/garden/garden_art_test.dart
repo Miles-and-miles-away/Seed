@@ -17,6 +17,15 @@ import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot.dart';
 import '../../helpers/test_helpers.dart';
 
 const _today = '2026-01-02';
+const _yesterday = '2026-01-01';
+final _world = GardenWorld();
+
+/// The kinds with a drawing of their own.
+const _drawnKinds = [
+  PlantKind.sunflower,
+  PlantKind.lavender,
+  PlantKind.strawberry,
+];
 const _sceneSize = Size(400, 520);
 const _cellSize = Size(220, 180);
 const _plantSize = Size(120, 130);
@@ -25,12 +34,28 @@ const GardenTile _thirstyBed = (x: 3, y: 5);
 const GardenTile _bushyBed = (x: 3, y: 1);
 const Garden _garden = {
   (x: 1, y: 1): (kind: PlantKind.sunflower, waterings: 5, lastWatered: _today),
-  _bushyBed: (kind: PlantKind.lavender, waterings: 5, lastWatered: null),
+  _bushyBed: (kind: PlantKind.lavender, waterings: 5, lastWatered: _yesterday),
   (x: 5, y: 1): (kind: PlantKind.strawberry, waterings: 5, lastWatered: _today),
-  (x: 1, y: 3): (kind: PlantKind.sunflower, waterings: 3, lastWatered: null),
+  (x: 1, y: 3): (
+    kind: PlantKind.sunflower,
+    waterings: 3,
+    lastWatered: _yesterday,
+  ),
   (x: 5, y: 3): (kind: PlantKind.lavender, waterings: 1, lastWatered: _today),
-  _thirstyBed: (kind: PlantKind.strawberry, waterings: 1, lastWatered: null),
+  _thirstyBed: (
+    kind: PlantKind.strawberry,
+    waterings: 1,
+    lastWatered: _yesterday,
+  ),
 };
+
+void _water(GardenAnimator animator, GardenTile bed) => animator
+  ..water(bed)
+  ..sync(
+    {..._garden, bed: _garden[bed]!.wateredOn(_today)},
+    world: _world,
+    today: _today,
+  );
 
 /// The garden at the moment the mascot is [share] of the way through
 /// [activity], or strolling.
@@ -39,10 +64,11 @@ GardenAnimator _at(
   double share, {
   GardenTile bed = _thirstyBed,
 }) {
-  final animator = GardenAnimator(random: math.Random(1))..sync(_garden);
+  final animator = GardenAnimator(random: math.Random(1))
+    ..sync(_garden, world: _world, today: _today);
   addTearDown(animator.dispose);
   if (activity == GardenerActivity.plant) animator.plant(_emptyBed);
-  if (activity == GardenerActivity.water) animator.water(bed);
+  if (activity == GardenerActivity.water) _water(animator, bed);
   final gardener = animator.gardener;
   for (var frame = 0; frame < 60 * 60; frame++) {
     final progress = animator.taskProgress ?? gardener.seconds;
@@ -58,9 +84,10 @@ GardenAnimator _at(
 
 /// The mascot on its way up the screen, with the can for an errand.
 GardenAnimator _away({required bool errand}) {
-  final animator = GardenAnimator(random: math.Random(1))..sync(_garden);
+  final animator = GardenAnimator(random: math.Random(1))
+    ..sync(_garden, world: _world, today: _today);
   addTearDown(animator.dispose);
-  if (errand) animator.water(_thirstyBed);
+  if (errand) _water(animator, _thirstyBed);
   for (var frame = 0; frame < 60 * 60; frame++) {
     if (animator.pose.away && animator.pose.slide == 0) return animator;
     animator.tick(1 / 60);
@@ -77,7 +104,7 @@ Widget _scene(
   Set<GardenTile> openBeds = const {},
   int butterflies = 0,
 }) {
-  final view = GardenView.fit(size);
+  final view = GardenView.fit(size, _world);
   return CustomPaint(
     size: size,
     painter: GardenGroundPainter(view: view, dark: dark),
@@ -138,7 +165,7 @@ void main() {
   group('approved look', skip: !Platform.isMacOS, () {
     testWidgets('plants at every stage', (tester) async {
       await _expectSheet(tester, 'plants.png', _plantSize, [
-        for (final kind in PlantKind.values)
+        for (final kind in _drawnKinds)
           [
             for (var stage = 1; stage <= plantStageCount; stage++)
               CustomPaint(painter: PlantPortrait(kind, stage)),
@@ -173,7 +200,10 @@ void main() {
     testWidgets('every mascot walks, plants and waters', (tester) async {
       const size = Size(700, 910);
       Widget closeUp(GardenAnimator animator, String id, int s) {
-        final feet = GardenView.fit(size).project(animator.gardener.position);
+        final feet = GardenView.fit(
+          size,
+          _world,
+        ).project(animator.gardener.position);
         final corner = Offset(_cellSize.width / 2, _cellSize.height * 0.72);
         return OverflowBox(
           minWidth: size.width,

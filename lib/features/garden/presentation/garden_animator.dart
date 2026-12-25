@@ -11,16 +11,18 @@ import 'package:seed_app/features/mascot/presentation/drawn/mascot_pose.dart';
 /// Seconds that a bed's change takes to spring into place.
 const double plantPopSeconds = 0.7;
 const double sparkleSeconds = 1.5;
+const double rainSeconds = 3;
 
-/// The plants as drawn, and the beds the mascot still has to change.
-typedef GardenPicture = ({Garden garden, Set<GardenTile> pending});
+/// The plants as drawn, how each one looks today, and the beds that the
+/// mascot still has to plant or empty.
+typedef GardenPicture = ({
+  Garden garden,
+  Map<GardenTile, PlantHealth> health,
+  Set<GardenTile> pending,
+});
 
 /// The live picture of the garden: the mascot's motion, and the plants as
 /// far as the mascot has come with its tasks.
-///
-/// The stored garden runs ahead, because a tap saves at once. Each task
-/// remembers how its bed looked, and the bed looks so until the mascot
-/// gets there. Notifies on every frame; [picture] only when a bed changes.
 class GardenAnimator extends ChangeNotifier {
   GardenAnimator({math.Random? random}) : _random = random ?? math.Random() {
     gardener = Gardener(random: _random);
@@ -35,11 +37,16 @@ class GardenAnimator extends ChangeNotifier {
 
   final ValueNotifier<GardenPicture> picture = ValueNotifier((
     garden: const {},
+    health: const {},
     pending: const {},
   ));
   final Map<GardenTile, GardenPlant?> _before = {};
+
+  /// Watered plants that grow only when the mascot comes.
+  final Map<GardenTile, GardenPlant?> _ungrown = {};
   final Map<GardenTile, ({double at, bool sparkles})> _changes = {};
   Garden _stored = const {};
+  String _today = '';
   bool _reduceMotion = false;
 
   /// The plant on its way from one bed to another.
@@ -61,27 +68,49 @@ class GardenAnimator extends ChangeNotifier {
   GardenerActivity _activity = GardenerActivity.rest;
   double _blinkAt = blinkMinGapSeconds;
   double? _waveAt;
+  double? _rainAt;
 
   void setReduceMotion({required bool enabled}) {
     _reduceMotion = enabled;
     if (enabled) _settle();
   }
 
-  /// The garden as stored, which may be ahead of the picture.
-  void sync(Garden garden) {
+  /// The garden as stored, which may be ahead of the picture. Every bed of
+  /// [garden] lies in [world].
+  void sync(
+    Garden garden, {
+    required GardenWorld world,
+    required String today,
+  }) {
+    gardener.world = world;
+    _today = today;
     _stored = garden;
     _refresh();
   }
 
-  // One task per bed at a time: a bed in [GardenPicture.pending] takes none.
   void plant(GardenTile bed) => _do(GardenerActivity.plant, bed, null);
 
-  void water(GardenTile bed) => _do(GardenerActivity.water, bed, _stored[bed]);
+  /// The plant is wet at once. It grows when the mascot comes.
+  void water(GardenTile bed) =>
+      _do(GardenerActivity.water, bed, _stored[bed], waiting: _ungrown);
 
   void move(GardenTile from, GardenTile to) {
     final plant = _stored[from];
     _do(GardenerActivity.lift, from, plant, lifts: true);
     _do(GardenerActivity.plant, to, null);
+  }
+
+  /// Shows rain for [rainSeconds], without a visit of the mascot.
+  void rain() {
+    if (!_reduceMotion) _rainAt = seconds;
+  }
+
+  /// Progress 0..1 of the rain, or null when it is dry.
+  double? get raining {
+    final rainAt = _rainAt;
+    if (rainAt == null) return null;
+    final t = (seconds - rainAt) / rainSeconds;
+    return t >= 1 ? null : t;
   }
 
   void greet() {
@@ -94,16 +123,18 @@ class GardenAnimator extends ChangeNotifier {
     GardenTile bed,
     GardenPlant? before, {
     bool lifts = false,
+    Map<GardenTile, GardenPlant?>? waiting,
   }) {
     assert(!_before.containsKey(bed), 'the bed waits for the mascot');
-    _before[bed] = before;
+    final waits = waiting ?? _before;
+    waits[bed] = before;
     gardener.addTask(
       GardenerTask(
         activity,
         bed,
         onReveal: () {
           carried = lifts ? before : null;
-          _reveal(bed);
+          _reveal(bed, waits.remove(bed));
         },
       ),
     );
@@ -114,6 +145,7 @@ class GardenAnimator extends ChangeNotifier {
   void _settle() {
     gardener.finishTasks();
     _changes.clear();
+    _rainAt = null;
     carried = null;
     turn = gardener.facingLeft ? -1 : 1;
     _away = false;
@@ -122,15 +154,16 @@ class GardenAnimator extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _reveal(GardenTile bed) {
-    final before = _before.remove(bed);
+  void _reveal(GardenTile bed, GardenPlant? before) {
     _refresh();
-    final after = picture.value.garden[bed];
+    final after = picture.value.health[bed];
     if (after == null) return;
+    final was = before?.healthOn(_today);
     _changes[bed] = (
       at: seconds,
       sparkles:
-          before != null && (after.fullGrown || after.stage > before.stage),
+          was != null &&
+          (after.fullGrown || after.stage > was.stage || was.dormant),
     );
   }
 
@@ -144,7 +177,14 @@ class GardenAnimator extends ChangeNotifier {
       }
     }
     gardener.planted = garden.keys.toSet();
-    picture.value = (garden: garden, pending: _before.keys.toSet());
+    picture.value = (
+      garden: garden,
+      health: {
+        for (final MapEntry(key: bed, value: plant) in garden.entries)
+          bed: (_ungrown[bed] ?? plant).healthOn(_today),
+      },
+      pending: _before.keys.toSet(),
+    );
     notifyListeners();
   }
 
@@ -157,7 +197,7 @@ class GardenAnimator extends ChangeNotifier {
   }
 
   /// Progress 0..1 of the sparkle over [bed], or null. A plant sparkles
-  /// when it grows, and at every watering once it is full grown.
+  /// when it grows or wakes, and at every watering once it is full grown.
   double? sparkleOf(GardenTile bed) {
     final change = _changes[bed];
     if (change == null || !change.sparkles) return null;
