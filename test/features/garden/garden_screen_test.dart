@@ -3,12 +3,14 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'package:seed_app/app/router.dart';
+import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/actions/actions.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
@@ -17,6 +19,7 @@ import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/garden.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_view.dart';
+import 'package:seed_app/features/garden/presentation/garden_labels.dart';
 import 'package:seed_app/features/garden/presentation/providers/garden_providers.dart';
 import 'package:seed_app/features/garden/presentation/widgets/garden_panel.dart';
 import 'package:seed_app/features/garden/presentation/widgets/garden_scene.dart';
@@ -391,6 +394,32 @@ void main() {
     await close(tester);
   });
 
+  testWidgets('a garden left open over midnight wants water again', (
+    tester,
+  ) async {
+    await haveBed('meadow_1_1', {
+      'kind': 'lavender',
+      'waterings': 1,
+      'lastWatered': '2026-01-02',
+    });
+    now = DateTime(2026, 1, 2, 23, 59);
+    await pumpGarden(tester);
+    await tapBed(tester, _bed);
+    expect((await stored())['meadow_1_1']!['waterings'], 1);
+    now = DateTime(2026, 1, 3, 0, 1);
+    await tester.pump(const Duration(minutes: 2));
+    await settle(tester);
+    await tester.tap(find.text('Water'));
+    await settle(tester);
+    await tester.pump(Waterings.saveDelay);
+    expect((await stored())['meadow_1_1'], {
+      'kind': 'lavender',
+      'waterings': 2,
+      'lastWatered': '2026-01-03',
+    });
+    await close(tester);
+  });
+
   testWidgets('a save that fails tells the user and returns the seed', (
     tester,
   ) async {
@@ -691,6 +720,20 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('a screen reader reads the beds in order', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpGarden(tester);
+    final labels = tester.semantics.simulatedAccessibilityTraversal().map(
+      (node) => node.label,
+    );
+    expect(labels.where((label) => label.startsWith('Empty flowerbed')), [
+      for (var number = 1; number <= GardenWorld().beds.length; number++)
+        'Empty flowerbed $number',
+    ]);
+    await close(tester);
+    semantics.dispose();
+  });
+
   testWidgets('beds with nothing to do are off for a screen reader', (
     tester,
   ) async {
@@ -784,6 +827,14 @@ void main() {
           textScale: textScale,
         );
         expect(tester.takeException(), isNull);
+        final l10n = lookupAppLocalizations(Locale(language));
+        final name = tester.renderObject<RenderParagraph>(
+          find.text(l10n.plantName(PlantKind.sunflower)),
+        );
+        expect(
+          name.size.width,
+          greaterThanOrEqualTo(name.getMaxIntrinsicWidth(double.infinity)),
+        );
         await tapBed(tester, _bed);
         expect(find.byType(PlantDetails), findsOneWidget);
         expect(tester.takeException(), isNull);

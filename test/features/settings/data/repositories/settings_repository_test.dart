@@ -442,6 +442,11 @@ void main() {
           .collection(AppConstants.collectionDailySummaries)
           .doc('2026-11-21')
           .set({'points': 5});
+      await userDoc(
+        testUid,
+      ).collection(AppConstants.collectionGarden).doc('state').set({
+        'seeds': {'lavender': 2},
+      });
       await userDoc('someone-else').set({'email': 'other@example.com'});
 
       final json = await repository.exportUserData(testUid);
@@ -458,6 +463,11 @@ void main() {
       });
       expect(data[AppConstants.collectionDailySummaries], {
         '2026-11-21': {'points': 5},
+      });
+      expect(data[AppConstants.collectionGarden], {
+        'state': {
+          'seeds': {'lavender': 2},
+        },
       });
       expect(json, isNot(contains('other@example.com')));
     });

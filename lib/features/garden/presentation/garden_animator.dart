@@ -150,7 +150,7 @@ class GardenAnimator extends ChangeNotifier {
     turn = gardener.facingLeft ? -1 : 1;
     _away = false;
     _spin = 0;
-    pose = const MascotPose();
+    pose = MascotPose(mirrored: turn < 0);
     notifyListeners();
   }
 
@@ -228,8 +228,8 @@ class GardenAnimator extends ChangeNotifier {
     notifyListeners();
   }
 
-  // The body keeps its width and the face slides round it. Front, back
-  // and mirror swap when the face is edge on, so nothing jumps.
+  // The body keeps its width and the face slides round it. Front and back
+  // swap when the face is edge on, and the mirror never swaps in between.
   void _turn(double dt) {
     final target = gardener.facingAway && _waveAt == null ? 1.0 : 0.0;
     final step = dt * _spinsPerSecond;
@@ -249,11 +249,16 @@ class GardenAnimator extends ChangeNotifier {
       eyeOpen: blinkEyeOpen(seconds - _blinkAt),
       swim: seconds,
       away: _away,
-      slide: _spin % 1 == 0 ? 0 : math.sin(_spin * math.pi) * (_away ? -1 : 1),
+      slide: _spin % 1 == 0
+          ? 0
+          : math.sin(_spin * math.pi) * (_away ? -turn : turn),
+      mirrored: turn < 0,
     );
     final into = gardener.seconds;
+    // Mirrored, the walk is one step on, so a corner does not swap the feet.
+    final mirrorStep = turn < 0 ? 1 / strollStepsPerSecond : 0;
     var next = switch (gardener.activity) {
-      GardenerActivity.walk => stroll(rest, into),
+      GardenerActivity.walk => stroll(rest, into + mirrorStep),
       GardenerActivity.admire => breathe(
         rest.copyWith(smile: 1, gaze: const Offset(0.7, 0.1)),
         seconds,

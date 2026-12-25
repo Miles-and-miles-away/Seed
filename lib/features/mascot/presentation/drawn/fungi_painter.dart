@@ -257,7 +257,15 @@ class FungiPainter extends DrawnMascotPainter {
     );
     paintTop(canvas, () {
       if (cap == null) {
-        branch(canvas, _hypha, _capLight, _hyphaWidth);
+        final turned = Matrix4.translationValues(_x, 0, 0)
+          ..scaleByDouble(swivel, 1, 1, 1)
+          ..translateByDouble(-_x, 0, 0, 1);
+        branch(
+          canvas,
+          _hypha.transform(turned.storage),
+          _capLight,
+          _hyphaWidth,
+        );
       } else {
         _paintGills(canvas, cap);
       }
@@ -307,13 +315,16 @@ class FungiPainter extends DrawnMascotPainter {
     canvas.drawPath(path, fill(_cap));
     // A spot flattens towards the edge of the dome, which gives the cap depth.
     final height = cap.rim - cap.top;
-    for (final (x, y, r) in _spots) {
-      final out = Offset(cap.halfWidth * x, height * (y - 1));
-      final edge = math.min(1, x * x + (1 - y) * (1 - y));
+    for (final (home, y, r) in _spots) {
+      final up = 1 - y;
+      final (:x, :narrow) = roundDome(home, math.sqrt(1 - up * up));
+      final out = Offset(cap.halfWidth * x, -height * up);
+      final edge = math.min(1, x * x + up * up);
       final size = cap.halfWidth * r * 2;
       canvas
         ..save()
         ..translate(_x + out.dx, cap.rim + out.dy)
+        ..scale(narrow, 1)
         ..rotate(out.direction)
         ..drawOval(
           Rect.fromCenter(
