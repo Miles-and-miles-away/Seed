@@ -3,7 +3,7 @@
 **Version:** 2.1
 **Created:** February 2026
 **Updated:** May 3, 2026
-**Status:** In Progress (5.1-5.3 complete, 5.4 playable, not released)
+**Status:** In Progress (5.1-5.3 complete, 5.4 built, rules not deployed)
 
 ---
 
@@ -26,9 +26,9 @@
 
 Phase 5 adds four interlocking engagement systems that give users a
 reason to open Seed every day. Each feature reinforces the others:
-challenges motivate action, actions bring butterflies to the garden
-and unlock Eco-Dex entries, and completing the challenge reveals the daily
-eco-fact.
+challenges motivate action, actions earn points for the garden shop and
+unlock its seeds, actions also unlock Eco-Dex entries, and completing the
+challenge reveals the daily eco-fact.
 
 ### Design Philosophy
 
@@ -53,7 +53,7 @@ eco-fact.
 | 5.1 Daily Eco-Fact | 365 facts, mail icon, gated behind challenge | P0 | Low | Done |
 | 5.2 Daily Challenges | 1 pseudorandom daily mission per user | P0 | Medium | Done |
 | 5.3 Eco-Dex | ~50 collectible entries, milestone/streak triggers | P0 | Medium | Done |
-| 5.4 Growing Ecosystem | Garden that the mascot tends, 3 plants to start | P0 | High | In progress |
+| 5.4 Growing Ecosystem | Garden that the mascot tends, 11 plants, 3 biomes and a shop | P0 | High | Done (rules not deployed) |
 
 ---
 
@@ -73,6 +73,9 @@ CORE LOOP (real impact)
   Points -> level -> mascot evolution
   Actions of the day -> butterflies in the garden
   Daily watering -> garden plants grow
+  A day with an action -> garden plants stay fresh
+  Points -> spendable balance -> seeds, rain and land in the garden shop
+  10 actions in a category -> its seed is for sale in the shop
   Streak -> streak bonus multiplier on points (existing)
 
 DAILY ENGAGEMENT (knowledge reward, not points)
@@ -93,7 +96,7 @@ META-COLLECTION (completionist hook)
     - Category mastery (actions per category)
     - Challenge streak milestones (consecutive challenges completed)
     - Multi-day challenge completion
-    - Garden milestones (plants unlocked)
+    - Garden milestones (not built)
 ```
 
 ### The Daily Loop
@@ -127,8 +130,11 @@ Come back tomorrow
 |--------|--------|------|
 | Log an action | CO2 points (real) | Currency |
 | Accumulate points | Level up, mascot evolution | Progression |
-| Log an action | A butterfly in the garden today | Visual |
+| Log an action | A butterfly in the garden today, and plants stay fresh | Visual |
 | Water a plant | Garden plant grows | Visual |
+| Log 10 actions in a category | Its seed is for sale in the garden shop | Unlock |
+| Spend points | Seeds, rain, flowerbeds and biomes (the level stays) | Visual |
+| A mascot has its birthday | A golden lavender seed | Gift |
 | Hit milestones | Eco-Dex entries unlock | Collection |
 | Complete daily challenge | Today's eco-fact revealed | Knowledge |
 | Maintain challenge streak | Eco-Dex entries unlock | Collection |
@@ -792,7 +798,7 @@ sealed class EcoDexCondition with _$EcoDexCondition {
   const factory EcoDexCondition.multiDayChallenge({required String templateId}) = MultiDayChallengeCondition;
   const factory EcoDexCondition.ecoFactsViewed({required int count}) = EcoFactsViewedCondition;
 
-  // gardenPlants condition will be added with more plant kinds
+  // A gardenPlants condition is not built
 }
 ```
 
@@ -810,7 +816,7 @@ user stats (from Firestore user doc) against entry conditions:
 - `challengeStreak >= threshold`
 - `completedMultiDayChallenges.contains(templateId)`
 - `viewedFactDates.length >= threshold` (eco-facts viewed)
-- `gardenPlantsUnlocked >= threshold` (to be added with more plant kinds)
+- `gardenPlantsUnlocked >= threshold` (not built)
 
 Most stats already exist in the user document from Phases 1-4.
 The `ConditionEvaluator` service evaluates each condition against
@@ -910,54 +916,102 @@ test/features/eco_dex/
 
 ### 5.4 Growing Ecosystem
 
-**Priority:** P0 | **Complexity:** High | **Status:** In progress
+**Priority:** P0 | **Complexity:** High | **Status:** Done (rules not deployed)
 
 A personal garden where the user's mascot lives. The user chooses what
 grows in each flowerbed. The mascot walks there and does the work.
 
-Screen: `/home/mascot/garden`, from a card on Home and on the Mascot
-screen. The bottom nav stays at five tabs. `APP_PAGES.md` describes the
-screen.
+Screens: `/explore/garden`, from the Garden card at the top of Explore,
+`/explore/garden/shop`, and `/explore/garden/shop/seed/{kind}` for each
+seed. The bottom nav stays at five tabs. `APP_PAGES.md` describes the
+three screens.
 
 #### Design
 
-- **Grid.** 7x7 tiles, drawn isometrically. Beds sit where both
-  coordinates are odd, so nine beds stand between alternating rows and
-  columns of paths. The mascot walks on paths only.
+- **Grid.** Isometric tiles. Flowerbeds stand between alternating rows
+  and columns of paths. The mascot walks on paths only. The garden
+  starts with nine beds in the meadow and grows by biomes (see "Biomes
+  and expansion").
 - **The mascot is not controlled.** It strolls, rests and looks at
   plants. A request goes in its task queue. It walks to a work spot
-  beside the bed and does the work.
+  beside the bed and does the work. A long queue makes it work faster.
 - **Facing.** Each bed has two fixed work spots, on the crossings beside
   its left and right corners. There, the plant that it tends does not
   cover the mascot. The mascot goes to the nearer spot. It shows its back
   while it walks up the screen. It faces the user at every stop, for
-  every task and to answer a tap. A tall plant in another bed may cover
-  the mascot a little. This is intended.
-- **Growth.** Four stages at 0, 1, 3 and 5 waterings. One watering
-  counts per plant per calendar day, and planting day counts.
-- **No guilt.** Plants never wilt, and the mascot is never sad. A missed
-  day only means that the plant waits.
+  every task and to answer a tap. A plant in front of the mascot becomes
+  half transparent, so the mascot stays visible.
+- **Growth.** A planted seed stays a seed in the soil until its first
+  watering. The four plant stages start at 1, 2, 4 and 6 waterings
+  (`plantStageWaterings`). Planting does not count as a watering. One
+  watering counts per plant per calendar day, and the first can be on
+  the day of planting.
+- **Little guilt.** A plant without water withers, but it never dies.
+  Withering never discards growth. One watering or one logged action
+  brings back the full stage. The mascot is never sad.
 - **Butterflies.** One visits for each eco action logged today, up to
   five. This only reads today's log. It changes no growth.
-- **Seeds.** One of each kind (sunflower, lavender, strawberry) until
-  the shop exists. A seed is in the bag while its kind is in no bed.
 - **Art.** Code-drawn, like the mascots. The walk, sow and pour
   gestures are pure functions on `MascotPose`, so they work for every
   species and stage. Stage 1 mascots have no arms, so their tools
   float beside them.
+- **Seeds.** Each of the eleven kinds has its own drawn seed. In the
+  shop, on the seed page, in the bag and in the celebrations, the seed
+  carries the symbol of its action category. The sunflower carries a sun
+  and the golden lavender a present. In the shop the seed has no soil
+  under it. In the garden soil and in the "Seed" step of the growth
+  strip, the same seed has no symbol. That step shows no soil.
 - **Reduced motion.** The mascot stands still and tasks finish at once.
+  The camera jumps and does not glide.
 
 #### Garden state
 
-One document per planted bed in `users/{uid}/gardenBeds/{x_y}`: `kind`,
-`waterings` and `lastWatered` (yyyy-MM-dd). The stage is derived. A tap
-writes at once, also offline, and the picture follows when the mascot
-gets there. `firestore.rules` allow one watering more per later day and
-no change of kind. Two devices that are offline at the same time can
-still put one seed in two beds.
+One document per user, `users/{uid}/garden/state` (`GardenAccount`):
 
-The rules deploy is manual and must happen before a release with the
-garden.
+| Field | Content |
+|-------|---------|
+| `beds` | Bed id -> `kind`, `waterings`, `lastWatered` (yyyy-MM-dd, empty until the first watering) |
+| `seeds` | Plant kind -> count in the seed bag |
+| `biomes` | Biome -> `cols` and `rows` |
+| `birthdaySeeds` | Number of birthday seeds that the user took |
+| `welcomed` | The user has the walkthrough's sunflower seed |
+| `wateredOn` | Latest day with a watering (yyyy-MM-dd) |
+
+The user document has one more field, `pointsSpent`. The app derives the
+stage, the withering and the balance. The withering also reads the day of
+the last logged action from the user document.
+
+- **Planting and moving.** `GardenRepository` plants in one write: the
+  seed leaves the bag and the bed gets its plant. A move is also one
+  write.
+- **Watering.** `Waterings` collects the taps. It saves them together 3
+  seconds after the last tap, when the app goes out of view, when the
+  garden screen closes, and before a move. The app shows each watering
+  at once.
+- **Purchase.** `GardenPurchase` writes the garden document and
+  `pointsSpent` in one batch. One purchase runs at a time. The app
+  refuses a purchase while it is offline.
+- **Indexes.** `firestore.indexes.json` exempts `garden.beds` and
+  `garden.seeds` from indexing.
+
+`firestore.rules` hold:
+
+- Only the verified owner writes, and only the document `state` with the
+  known fields.
+- Beds stay inside the land that the user has. `wateredOn` never goes
+  back.
+- A write that adds bought seeds, beds or a biome raises `pointsSpent`
+  by the full price.
+- `pointsSpent` only rises, and never above `points`.
+- The welcome seed comes once. A golden lavender seed raises
+  `birthdaySeeds`.
+
+The rules do not hold the price of rain, the growth of a plant, the
+unlock at 10 actions or the true number of birthdays. Each of these
+changes only the user's own garden.
+
+The deploy of the rules and of the index exemption is manual. It must
+happen before a release with the garden.
 
 #### Tasks
 
@@ -965,19 +1019,206 @@ garden.
 |------|--------|
 | Grid, paths and the mascot's free movement | Done |
 | Growth, persistence and security rules | Done |
-| Three plants with four stages | Done |
 | Walk, sow and pour for every species and stage | Done |
 | Garden screen: plant, water, move | Done |
-| Card on Home and on the Mascot screen | Done |
+| Garden card at the top of Explore | Done |
 | Butterflies for today's eco actions | Done |
-| Deploy the security rules | Planned |
-| Shop and more seeds | Planned |
-| More plant kinds and decorations | Planned |
+| Spendable balance and shop: seeds, rain, beds, biomes | Done |
+| Seed bag with a count per kind | Done |
+| Ten plants and the golden lavender | Done |
+| Seed unlock at 10 actions in a category | Done |
+| Withering and the dormant state | Done |
+| Seed stage before the first watering | Done |
+| Action days keep the plants fresh | Done |
+| Eleven drawn seeds, seed tiles and the seed page | Done |
+| Biomes and garden expansion | Done |
+| Camera that follows the mascot, pan and the garden map | Done |
+| Walk speed by mascot stage and distance | Done |
+| Garden walkthrough, also for existing users | Done |
+| Deploy the security rules and the index exemption | Planned |
 
 #### Eco actions and the garden
 
-Logged actions do not earn seeds and do not grow plants. The garden grows
-from the daily watering only, and actions bring only butterflies.
+Logged actions do not grow plants. The garden grows from the daily
+watering only. Actions do four things for the garden:
+
+- They earn points, and the user spends points in the shop.
+- 10 actions in a category put its seed in the shop.
+- Each action of today brings a butterfly, up to five.
+- A day with an action keeps every plant fresh (see "Watering and
+  withering").
+
+When nothing is thirsty and no seed is left, the garden panel leads to
+the next step. With no action today, Log Action is the first button.
+After an action, the shop is the first button. The shop button shows only
+when the balance pays for a seed. The panel also names the locked seed
+that needs the fewest actions.
+
+#### Story and flow
+
+The story: eco actions earn points and unlock seeds. The user buys
+seeds, and the user and the mascot raise them together. The garden
+becomes a picture of the user's habits.
+
+##### Points and the shop
+
+- `points` stays the lifetime total that sets the level. A second field,
+  `pointsSpent`, only rises. The spendable balance is
+  `points - pointsSpent`, so a purchase never lowers the level.
+- Points that a user has at release are spendable from the first day.
+- The balance counts only points that the server has.
+- The shop sells seeds, rain, new rows and columns of beds, and biomes.
+- The seed bag has no limit in the app. It stores a count per plant
+  kind.
+- The shop shows the seeds as tiles with the drawn seed and the price
+  only. The state and every growth stage are on the seed page.
+- A biome that the balance does not cover shows a progress bar toward
+  its price.
+
+| Item | Price in points | Constant |
+|------|-----------------|----------|
+| Seed | 75 | `seedPrice` |
+| Rain | 15 | `rainPrice` |
+| New bed, sold by the row or column | 40 | `bedPrice` |
+| Biome | 600 | `biomePrice` |
+
+The rules repeat the prices of seeds, beds and biomes. A unit test
+compares them with the constants. Change both together.
+
+##### Plants
+
+Each action category has one plant. A seed is in the shop after 10
+logged actions in its category. Actions from before the release count.
+An uneven garden is intended. Any plant can grow in any biome.
+
+| Category | Plant | The link | When full grown |
+|----------|-------|----------|-----------------|
+| None (intro) | Sunflower | Given in the walkthrough, then for sale to all | No effect of its own |
+| Recycling | Pinwheel flower | Three curved petals chase each other, like the recycling arrows | Turns one third every few seconds |
+| Transport | Dandelion | A wheel with spokes, and its seeds travel with no fuel | Seeds float away |
+| Food | Strawberry | Food that grows at home | A berry grows, ripens and starts again |
+| Energy | Lantern plant | The pods look like light bulbs | The pods glow, brighter in the dark theme |
+| Consumption | Bottle gourd | A natural bottle that people reuse | Its cork pops out and back |
+| Water | Dewdrop | A snowdrop whose flowers are blue water drops | A drop falls and makes ripples |
+| Community | Twin vine | Two stems with different flowers hold each other up | The stems join in a heart that beats |
+| Advocacy | Trumpet flower | The trumpet is a megaphone | Faces the mascot and toots a music note |
+| Learning | Fiddlehead fern | A question mark that unrolls | The frond turns over like a page of a book |
+
+Every full-grown plant sparkles at each watering. An effect plays only
+while the plant is not withered.
+
+The golden lavender is the one gift plant. A mascot gives one seed on
+each true birthday (`createdAt`). Every mascot that the user owns
+counts. A missed birthday seed waits for the next visit. It is never for
+sale. A glint moves over its gold flowers, so it does not read as one
+more yellow flower.
+
+A plant kind that the app does not know shows as a mystery plant. The
+user cannot water or move it, and the panel asks for an app update.
+
+##### Watering and withering
+
+- The user taps each plant to water it, and the mascot walks to each.
+- A drop above a plant shows that it is thirsty. A seed or a growing
+  plant is thirsty on each day until it gets water. A full-grown plant is
+  thirsty only when it is dry: from the first colour step, or dormant.
+- Rain waters every thirsty plant at once for a flat, small price.
+- A plant that gets no water withers: the first colour step after 3
+  missed days, the second after 5 and one stage lower after 7. This
+  repeats for each 7 missed days. The constants are `witherStepDays` and
+  `daysPerStageLost`.
+- The missed days count from the last watering or the last day with a
+  logged action, whichever is later. So one logged action makes every dry
+  plant fresh, brings back the hidden stages and wakes a dormant plant.
+  It adds no growth.
+- A seed never withers, and no plant becomes a seed again.
+- While a stage is hidden, the plant keeps at least the first colour step
+  until it gets water or the user logs an action.
+- The last state is dormant: a bump in the soil with a sprout tip. One
+  watering or one logged action wakes it at its stored stage. A plant
+  never dies.
+- One shared colour shift and one shared dormant drawing serve every
+  plant.
+- The app derives the loss from `lastWatered` and the last action day.
+  The stored `waterings` count never goes down. Every watering brings
+  the plant back to its stored stage and adds growth.
+- The hint for the thirsty plants welcomes the user back after 3 or more
+  days. The days count from the newest watering of any plant or the last
+  day with a logged action, whichever is later.
+
+##### Biomes and expansion
+
+- Three biomes sit in three quadrants round one centre point: meadow,
+  coast and forest floor. Each expands in its two outward directions.
+  The fourth quadrant is a clearing with the shop hut.
+- The meadow starts at 3x3 beds. A new biome starts at 2x2. Each biome
+  grows to 5x5 at most (`maxBiomeSide`), so a garden has 75 beds at most.
+- The user buys a biome. Any mascot can use every biome.
+- A biome is a ground theme only. Its plants get water like the others.
+- An expansion adds one row or one column to one biome. The price is
+  the number of new beds times `bedPrice`: a 3x3 biome pays for 3 beds
+  for a row, then for 4 beds for a column.
+- Each biome counts its beds from the centre, so an expansion never
+  renames a stored bed.
+
+##### Camera and map
+
+- The camera shows the whole garden while the plants stay readable. In a
+  larger garden it zooms on the mascot and follows it.
+- When the camera shows only a part of the garden and no thirsty plant is
+  in view, the garden opens on the nearest thirsty plant.
+- A drag pans and a pinch zooms. Both stop the follow. The Follow button,
+  10 seconds with no touch, or leaving the screen starts the follow
+  again.
+- A 2D map shows free and filled beds. The user chooses a seed and then
+  a bed on the map, and the view changes to the mascot at that bed. The
+  same map is the overview of a large garden, and it marks the place of
+  the mascot.
+- The Shop, Map and Follow buttons carry words up to text scale 1.3.
+- A camera move repaints only the scene, not the page around it.
+- An evolved mascot walks faster. A far walk is faster again, so an
+  errand takes about 4 seconds at most, up to a top speed.
+- With a screen reader, the camera shows the whole garden and does not
+  follow the mascot.
+
+##### Walkthrough
+
+The walkthrough item `garden` has five pages: the garden, the gift seed,
+planting, daily watering and the shop. It gives the sunflower seed one
+time, also when the user skips the pages. `settings.walkthroughFound`
+stores each item that the user found, so an existing user sees only the
+garden item. A user who already has the welcome seed does not see the
+gift page and the planting page. Above text scale 1.5 the text of the
+walkthrough card can scroll, so the spotlight stays on screen. All
+walkthrough items share this card.
+
+##### Open decisions
+
+- The four prices, and the long wait before a user can pay for the first
+  biome.
+- Existing users start with all their lifetime points as balance.
+- The shop refuses purchases while the app is offline.
+- Holiday grace: whether a user who is away can pause the withering.
+- Bonus seeds for milestones.
+- The time that the mascot needs to walk to every plant when the user
+  waters a very large garden by taps.
+- Screen reader users see the whole garden, and no camera follows the
+  mascot.
+
+The code already has these choices. The owner must confirm them:
+
+- A day with a logged action protects every plant from withering.
+- One logged action revives a dried or dormant plant in full, with no
+  watering.
+- Withering is temporary, and a watering never discards growth.
+- Every watering adds growth, also after a long dry time.
+- A full-grown plant asks for water only when it is dry.
+- The biome price is 600.
+- The seed stage and the thresholds of 1, 2, 4 and 6 waterings. A test
+  plant from before this change can show one stage lower.
+- The panel at rest has no button when an action is logged today and the
+  points are too few for a seed.
+- The shared walkthrough card scrolls its text above text scale 1.5.
 
 ---
 
@@ -1214,7 +1455,13 @@ refinements. Ordered by priority:
 | Multi-day challenge | Streak tracking, reset on miss, completion |
 | Eco-Dex conditions | Each trigger type evaluates correctly |
 | Eco-Dex discovery | Detects newly unlocked, ignores already found |
-| Garden growth | Stages, one watering per day, seeds left |
+| Garden growth | Seed stage, stages, one watering per day, withering, action days, dormant state |
+| Garden world | Beds and paths per biome, expansion, stable bed ids |
+| Garden shop | Prices, seed unlock, birthday seeds, same prices as the rules |
+| Garden purchase | One at a time, refused offline, late answer, failure |
+| Garden repository | Planting takes a seed, move, collected waterings |
+| Garden camera | Follow, pan, zoom, return to the mascot, whole world view, first view |
+| Plant and life painters | Every plant and stage, full-grown effects |
 | Gardener | Stays on paths, does tasks in order, faces the right way |
 | Garden picture | Changes only when the mascot has done the work |
 
@@ -1230,7 +1477,16 @@ refinements. Ordered by priority:
 | EcoDexEntrySheet | Detail content, discovered date |
 | EcoDexLockedSheet | Hint text for locked entry |
 | GardenScreen | Plant, water, move, cancel, butterflies, semantics, layout |
-| GardenCard | Opens the garden |
+| GardenScreen story | Walkthrough, birthday present, garden map |
+| GardenShopScreen | Seed tiles, confirm dialog, too few points, celebration |
+| GardenSeedScreen | Growth stages, locked progress, golden lavender, Plant |
+| GardenCard | Opens the garden, text by priority |
+
+### Security Rules Tests
+
+`npm run test:rules` runs the rules on the Firestore emulator. The block
+`users/{userId}/garden/state` covers the garden document and
+`pointsSpent`.
 
 ### Integration Tests
 
@@ -1292,14 +1548,23 @@ refinements. Ordered by priority:
   blocking on this; remaining generation is gated on Recraft API
   token budget.)
 
-### 5.4 Growing Ecosystem
+### 5.4 Growing Ecosystem -- COMPLETE
 - [x] The user chooses which seed goes in which flowerbed
 - [x] The mascot moves by itself and plants, waters and moves plants
 - [x] Every species and stage has a walk, sow and pour gesture
-- [x] Three plant kinds grow through four visible stages
+- [x] Eleven plant kinds grow from a seed through four visible stages
+- [x] A plant without water withers, becomes dormant and never dies
+- [x] A day with a logged action keeps the plants fresh
+- [x] The shop sells seeds, rain, flowerbeds and biomes for points
+- [x] A purchase never lowers the level
+- [x] 10 logged actions in a category unlock its seed
+- [x] Each seed has its own page with its state and every growth stage
+- [x] The garden has three biomes that grow by a row or a column
+- [x] The camera follows the mascot, and the user can pan and zoom
+- [x] The walkthrough gives the first seed, also to existing users
 - [x] Tapping a plant shows its name, stage and waterings to go
 - [x] Works offline, with a screen reader and with reduced motion
-- [ ] Security rules deployed
+- [ ] Security rules and index exemption deployed
 
 ---
 
