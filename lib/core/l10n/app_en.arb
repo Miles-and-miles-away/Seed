@@ -163,6 +163,8 @@
   "settingsNotifications": "Notifications",
   "settingsLanguage": "Language",
   "settingsTheme": "Theme",
+  "settingsHaptics": "Haptic feedback",
+  "settingsHapticsSubtitle": "Vibrate on logs and celebrations",
   "settingsThemeSystem": "System",
   "settingsThemeLight": "Light",
   "settingsThemeDark": "Dark",

@@ -174,8 +174,9 @@ class ActionScorer {
     var eggStreakReset = false;
 
     // 1. Global points/level. Points represent real CO2 savings only.
-    final newPoints =
-        ((user[AppConstants.fieldPoints] as int?) ?? 0) + action.points;
+    final oldPoints = (user[AppConstants.fieldPoints] as int?) ?? 0;
+    final newPoints = oldPoints + action.points;
+    final newLevel = calculateLevel(newPoints);
 
     // 2. Streak, from the stored log day so a replay keeps its own day.
     final lastActionDate = _parseDate(user[AppConstants.fieldLastActionDate]);
@@ -224,7 +225,7 @@ class ActionScorer {
 
     final updates = <String, dynamic>{
       AppConstants.fieldPoints: newPoints,
-      AppConstants.fieldLevel: calculateLevel(newPoints),
+      AppConstants.fieldLevel: newLevel,
       AppConstants.fieldCurrentStreak: streakResult.currentStreak,
       AppConstants.fieldLongestStreak: streakResult.longestStreak,
       AppConstants.fieldLastActionDate: Timestamp.fromDate(instant),
@@ -449,6 +450,11 @@ class ActionScorer {
         challengeCompleted: challengeCompleted,
         newTotalActionsCount: newActionCount,
         newGoalCount: newGoalCount,
+        newPoints: newPoints,
+        newLevel: newLevel > calculateLevel(oldPoints) ? newLevel : null,
+        brokenStreak: streakResult.streakWasBroken
+            ? streakResult.previousStreak
+            : null,
       ),
     );
   }

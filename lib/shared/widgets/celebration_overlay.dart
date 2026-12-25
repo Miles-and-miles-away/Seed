@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' hide Durations;
 import 'package:flutter_animate/flutter_animate.dart';
 
 import 'package:seed_app/core/constants/ui_constants.dart';
+import 'package:seed_app/core/utils/haptics.dart';
 
 /// Full-screen scaffold shared by every celebration overlay: a transparent
 /// [Material], a dark fade-in backdrop, and a [Stack] for the caller's
@@ -146,17 +149,19 @@ ValueNotifier<int> _countOn(NavigatorState navigator) =>
 ///
 /// Celebrations on one root navigator show one at a time, in call order.
 /// The future completes when this one closes, or at once when [context]
-/// is gone by its turn.
+/// is gone by its turn. [haptic] is off for overlays that only explain.
 Future<void> showCelebrationOverlay(
   BuildContext context,
-  Widget Function(VoidCallback onDismiss) builder,
-) {
+  Widget Function(VoidCallback onDismiss) builder, {
+  bool haptic = true,
+}) {
   final navigator = Navigator.of(context, rootNavigator: true);
   final previous = _celebrationQueues[navigator] ?? Future<void>.value();
   final count = _countOn(navigator)..value += 1;
   final shown = previous.then((_) {
     if (!context.mounted) return null;
     var dismissed = false;
+    if (haptic) hapticMedium();
     return showGeneralDialog<void>(
       context: context,
       barrierColor: Colors.transparent,

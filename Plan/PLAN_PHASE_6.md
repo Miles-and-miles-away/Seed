@@ -660,8 +660,8 @@ Park in backlog; revisit only if engagement data calls for it.
 | Apply skeletons to Profile stats cards | Replace CircularProgressIndicator | Pending |
 | Apply skeletons to Action grid | Replace spinner during load | Pending |
 | Apply skeletons to Progress calendar | Replace spinner during load | Pending |
-| Add haptic feedback on log action | `HapticFeedback.mediumImpact()` | Pending |
-| Add haptic feedback on eco-dex discovery | `HapticFeedback.heavyImpact()` | Pending |
+| Add haptic feedback on log action | `HapticFeedback.lightImpact()` after a log, also for a banked calculator saving | Done |
+| Add haptic feedback on eco-dex discovery | `HapticFeedback.mediumImpact()` when `showCelebrationOverlay` opens a celebration | Done |
 | Add haptic feedback on subscription purchase | Confirmation feedback | Pending |
 | Dark mode walkthrough | Per-screen contrast and surface check | Pending |
 | Fix dark mode issues found | Adjust colors in `app_colors.dart` | Pending |
@@ -669,9 +669,9 @@ Park in backlog; revisit only if engagement data calls for it.
 | Create EmptyState widget | Shared empty-state with icon + message | Pending |
 | Apply `ErrorDisplay` to async load failures | Replace bare error text/spinners | Partly done: no full audit of screens |
 | Apply EmptyState to "no data" screens | Action history, eco-dex | Pending |
-| Wire logLevelUp + logMascotEvolved | Call at the level-up/evolution detection points in `actions_providers.dart` / mascot flow | Pending |
-| Wire logStreakBroken | Call where `calculateStreakUpdate` reports `streakWasBroken` | Pending |
-| Wire logMascotUnlocked | Call from `EggHatchingService` hatch success; rework `pointsSpent` param | Pending |
+| Wire logLevelUp + logMascotEvolved | `logLevelUp` in `ActionLogNotifier._logAnalytics`; `logMascotEvolved` in `MascotNotifier.markEvolutionSeen` | Done |
+| Wire logStreakBroken | `ActionScorer` reports `brokenStreak`; `ActionLogNotifier._logAnalytics` sends it | Done |
+| Wire logMascotUnlocked | Called in `MascotNotifier.nameHatchedMascot`; `pointsSpent` param removed | Done |
 
 #### Files to Create
 

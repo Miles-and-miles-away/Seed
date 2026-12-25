@@ -13,6 +13,7 @@ import 'package:seed_app/features/settings/data/repositories/settings_repository
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/features/settings/presentation/screens/settings_screen.dart';
 import 'package:seed_app/features/settings/presentation/widgets/settings_section.dart';
+import 'package:seed_app/features/settings/presentation/widgets/settings_tile.dart';
 import 'package:seed_app/shared/providers/notification_providers.dart';
 
 import '../../../../helpers/test_helpers.dart';
@@ -347,6 +348,28 @@ void main() {
         );
         expect(tester.widget<SettingsSection>(support).title, 'Support');
       });
+    });
+
+    Switch hapticsSwitch(WidgetTester tester) => tester.widget<Switch>(
+      find.descendant(
+        of: find.widgetWithText(SettingsSwitchTile, 'Haptic feedback'),
+        matching: find.byType(Switch),
+      ),
+    );
+
+    testWidgets('haptics switch is on by default', (tester) async {
+      await pumpScreen(tester);
+
+      expect(hapticsSwitch(tester).value, isTrue);
+    });
+
+    testWidgets('haptics switch reflects disabled state', (tester) async {
+      await pumpScreen(
+        tester,
+        settings: const UserSettingsModel(hapticsEnabled: false),
+      );
+
+      expect(hapticsSwitch(tester).value, isFalse);
     });
 
     testWidgets('analytics switch reflects enabled state', (tester) async {

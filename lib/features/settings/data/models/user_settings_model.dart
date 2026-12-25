@@ -46,6 +46,9 @@ abstract class UserSettingsModel with _$UserSettingsModel {
     /// Whether analytics and crashlytics collection is enabled.
     @Default(true) bool analyticsEnabled,
 
+    /// Whether logs and celebrations give haptic feedback.
+    @Default(true) bool hapticsEnabled,
+
     /// Preferred theme: a ThemeMode name ('system', 'light', 'dark').
     @Default('system') String themeMode,
 

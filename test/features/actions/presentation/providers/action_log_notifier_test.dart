@@ -49,6 +49,19 @@ class _RecordingAnalytics extends Fake implements AnalyticsService {
   @override
   Future<void> logStreakMilestone({required int days}) async =>
       milestoneDays.add(days);
+
+  final levelUps = <(int, int)>[];
+  final brokenStreaks = <int>[];
+
+  @override
+  Future<void> logLevelUp({
+    required int newLevel,
+    required int totalPoints,
+  }) async => levelUps.add((newLevel, totalPoints));
+
+  @override
+  Future<void> logStreakBroken({required int previousStreak}) async =>
+      brokenStreaks.add(previousStreak);
 }
 
 const _action = ActionModel(
@@ -82,21 +95,28 @@ const _template = CustomAction(
   relatedSdgs: ['13'],
 );
 
-ActionLogResult _result({int? milestoneWeek, bool eggStreakReset = false}) =>
-    ActionLogResult(
-      actionLog: ActionLogModel(
-        id: 'log-1',
-        actionId: 'walk',
-        actionName: 'Walk',
-        category: 'transport',
-        points: 20,
-        co2Grams: 500,
-        loggedAt: DateTime(2026, 6),
-      ),
-      newStreakDays: 7,
-      crossedMilestoneWeek: milestoneWeek,
-      eggStreakReset: eggStreakReset,
-    );
+ActionLogResult _result({
+  int? milestoneWeek,
+  bool eggStreakReset = false,
+  int? newLevel,
+  int? brokenStreak,
+}) => ActionLogResult(
+  actionLog: ActionLogModel(
+    id: 'log-1',
+    actionId: 'walk',
+    actionName: 'Walk',
+    category: 'transport',
+    points: 20,
+    co2Grams: 500,
+    loggedAt: DateTime(2026, 6),
+  ),
+  newStreakDays: 7,
+  crossedMilestoneWeek: milestoneWeek,
+  eggStreakReset: eggStreakReset,
+  newPoints: 120,
+  newLevel: newLevel,
+  brokenStreak: brokenStreak,
+);
 
 void main() {
   late _MockRepository repo;
@@ -260,6 +280,19 @@ void main() {
 
       expect(analytics.loggedActionIds, ['walk']);
       expect(analytics.milestoneDays, isEmpty);
+      expect(analytics.levelUps, isEmpty);
+      expect(analytics.brokenStreaks, isEmpty);
+    });
+
+    test('reports a level rise and a broken streak to analytics', () async {
+      whenLog().thenAnswer((_) async => _result(newLevel: 2, brokenStreak: 4));
+      final c = await container();
+
+      await c.read(actionLogProvider.notifier).logAction(_action);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(analytics.levelUps, [(2, 120)]);
+      expect(analytics.brokenStreaks, [4]);
     });
 
     test('signed out: returns null, errors, and never hits the repo', () async {

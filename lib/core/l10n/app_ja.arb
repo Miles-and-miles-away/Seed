@@ -145,6 +145,8 @@
   "settingsNotifications": "通知",
   "settingsLanguage": "言語",
   "settingsTheme": "テーマ",
+  "settingsHaptics": "触覚フィードバック",
+  "settingsHapticsSubtitle": "記録やお祝いのときに振動します",
   "settingsThemeSystem": "システム",
   "settingsThemeLight": "ライト",
   "settingsThemeDark": "ダーク",

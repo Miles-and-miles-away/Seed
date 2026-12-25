@@ -277,6 +277,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsTheme => 'テーマ';
 
   @override
+  String get settingsHaptics => '触覚フィードバック';
+
+  @override
+  String get settingsHapticsSubtitle => '記録やお祝いのときに振動します';
+
+  @override
   String get settingsThemeSystem => 'システム';
 
   @override

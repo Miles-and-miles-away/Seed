@@ -319,6 +319,7 @@ Future<void> showWalkthroughItem(
       spotlight: spotlight,
       onPage: onPage,
     ),
+    haptic: false,
   );
 }
 
