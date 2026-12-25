@@ -31,6 +31,14 @@ typedef MascotBody = ({
   double halfWidth,
 });
 
+/// Upright marks on the back: middles from the face anchor and lengths, as
+/// shares of the body half width. A length of 0 is a dot.
+typedef MascotBack = ({
+  Color color,
+  double width,
+  List<(double x, double y, double length)> marks,
+});
+
 /// [point] near 0.35 gives a seed tip, near 0.6 a round dome.
 Path bodyPath(MascotBody body, {double point = 0.35}) {
   const x = DrawnMascotPainter.designSize / 2;
@@ -79,6 +87,7 @@ abstract class DrawnMascotPainter extends CustomPainter {
   Path get bodyOutline;
   Color get outline;
   FacePalette get facePalette;
+  MascotBack get back;
 
   /// Paints what stands on the ground and does not move with the body.
   void paintGround(Canvas canvas);
@@ -260,8 +269,19 @@ abstract class DrawnMascotPainter extends CustomPainter {
     } else {
       _paintWiggle(canvas);
     }
-    _paintFace(canvas);
+    if (pose.slide != 0) _slideRound(canvas);
+    pose.away ? _paintBack(canvas) : _paintFace(canvas);
     canvas.restore();
+  }
+
+  // The body is round, so what is on it moves sideways and narrows.
+  void _slideRound(Canvas canvas) {
+    final x = rig.face.dx;
+    canvas
+      ..clipPath(bodyOutline)
+      ..translate(x + pose.slide * body.halfWidth, 0)
+      ..scale(math.sqrt(1 - pose.slide * pose.slide), 1)
+      ..translate(-x, 0);
   }
 
   // Two passes split at the hip line; hard clip edges share no pixel.
@@ -284,6 +304,16 @@ abstract class DrawnMascotPainter extends CustomPainter {
       );
     paintBody(canvas);
     canvas.restore();
+  }
+
+  void _paintBack(Canvas canvas) {
+    final paint = line(back.color, back.width);
+    final unit = body.halfWidth;
+    for (final (x, y, length) in back.marks) {
+      final middle = rig.face + Offset(x, y) * unit;
+      final reach = Offset(0, length * unit / 2);
+      canvas.drawLine(middle - reach, middle + reach, paint);
+    }
   }
 
   void _paintFace(Canvas canvas) {

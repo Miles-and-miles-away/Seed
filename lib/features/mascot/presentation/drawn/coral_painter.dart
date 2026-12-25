@@ -243,6 +243,19 @@ class CoralPainter extends DrawnMascotPainter {
   @override
   FacePalette get facePalette => _facePalette;
 
+  @override
+  MascotBack get back => const (
+    color: _bodyShade,
+    width: 3.6,
+    marks: [
+      (-0.36, -0.06, 0),
+      (0, -0.24, 0),
+      (0.36, -0.06, 0),
+      (-0.18, 0.2, 0),
+      (0.18, 0.2, 0),
+    ],
+  );
+
   // Swims to the mirrored spot and back, turning at each end.
   _Fish _swimming(_Fish fish) {
     final legs = pose.swim / _swimLegSeconds;

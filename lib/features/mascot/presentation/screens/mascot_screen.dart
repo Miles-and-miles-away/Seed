@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
+import 'package:seed_app/features/garden/garden.dart';
 import '../providers/mascot_providers.dart';
 import '../widgets/evolution_timeline.dart';
 import '../widgets/mascot_collection_section.dart';
@@ -78,6 +79,10 @@ class MascotScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
+
+                  const SizedBox(height: spacingXxxl),
+
+                  const GardenCard(),
 
                   const SizedBox(height: spacingXxxl),
 

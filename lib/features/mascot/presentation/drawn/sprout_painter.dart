@@ -223,6 +223,18 @@ class SproutPainter extends DrawnMascotPainter {
   FacePalette get facePalette => _facePalette;
 
   @override
+  MascotBack get back => const (
+    color: _bodyShade,
+    width: 1.8,
+    marks: [
+      (-0.34, 0.08, 0.36),
+      (0.02, -0.1, 0.5),
+      (0.36, 0.16, 0.3),
+      (0.04, 0.5, 0.2),
+    ],
+  );
+
+  @override
   void paintGround(Canvas canvas) {
     if (stage == 1) return;
     paintFeet(canvas, () => part(canvas, _foot, _limb), kick: true);

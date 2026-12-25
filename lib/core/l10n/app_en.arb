@@ -2237,5 +2237,80 @@
     "placeholders": {
       "count": {"type": "int"}
     }
+  },
+  "gardenTitle": "Garden",
+  "gardenCardSubtitle": "Plant seeds and watch them grow. They never wilt.",
+  "gardenCardThirsty": "{count, plural, one{1 plant is ready for water} other{{count} plants are ready for water}}",
+  "@gardenCardThirsty": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "gardenChooseSeed": "Choose a seed to plant",
+  "gardenChooseSeedForBed": "Choose a seed for this flowerbed",
+  "gardenChooseBed": "Tap a flowerbed to plant it there",
+  "gardenChooseMoveBed": "Tap a flowerbed to move your {plant} there. It keeps its growth.",
+  "@gardenChooseMoveBed": {
+    "placeholders": {
+      "plant": {"type": "String"}
+    }
+  },
+  "gardenTapThirsty": "Tap a plant with a water drop to water it",
+  "gardenAllWatered": "Everything is watered. See you tomorrow!",
+  "gardenGrowsTomorrow": "Everything is watered. Your {plant} grows with tomorrow's water!",
+  "@gardenGrowsTomorrow": {
+    "placeholders": {
+      "plant": {"type": "String"}
+    }
+  },
+  "gardenInviteButterfly": "Log an eco action and a butterfly visits your garden today.",
+  "gardenButterflies": "{count, plural, one{A butterfly came to thank you for today's eco action} other{{count} butterflies came to thank you for today's eco actions}}",
+  "@gardenButterflies": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "gardenPlantSunflower": "Sunflower",
+  "gardenPlantLavender": "Lavender",
+  "gardenPlantStrawberry": "Strawberry",
+  "gardenStageSeedling": "Seedling",
+  "gardenStageYoung": "Young plant",
+  "gardenStageAlmost": "Almost grown",
+  "gardenStageFull": "Fully grown",
+  "gardenToGrow": "{count, plural, one{Grows after 1 more watering} other{Grows after {count} more waterings}}",
+  "@gardenToGrow": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "gardenWater": "Water",
+  "gardenWatered": "Watered today",
+  "gardenMove": "Move",
+  "gardenSeedLabel": "{plant} seed",
+  "@gardenSeedLabel": {
+    "placeholders": {
+      "plant": {"type": "String"}
+    }
+  },
+  "gardenSceneLabel": "Your mascot walks around the garden and looks after the plants",
+  "gardenBedEmpty": "Empty flowerbed {number}",
+  "@gardenBedEmpty": {
+    "placeholders": {
+      "number": {"type": "int"}
+    }
+  },
+  "gardenBedThirsty": "{bed}. Ready for water",
+  "@gardenBedThirsty": {
+    "placeholders": {
+      "bed": {"type": "String"}
+    }
+  },
+  "gardenBedPlanted": "Flowerbed {number}: {plant}, {stage}",
+  "@gardenBedPlanted": {
+    "placeholders": {
+      "number": {"type": "int"},
+      "plant": {"type": "String"},
+      "stage": {"type": "String"}
+    }
   }
 }

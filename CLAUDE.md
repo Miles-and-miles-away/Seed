@@ -71,6 +71,7 @@ lib/
 │   ├── eco_dex/              # Eco-Dex collectible entries
 │   ├── eco_fact/             # Daily sustainability facts
 │   ├── food/                 # Food CO2 calculator
+│   ├── garden/               # Garden that the mascot tends
 │   ├── home/                 # Home screen shell
 │   ├── mascot/               # Mascot display/evolution
 │   ├── profile/              # User profile
@@ -164,7 +165,7 @@ data/
 ### Firebase Collections
 Defined in `lib/core/constants/app_constants.dart`:
 - `users` - User profiles with subcollections `actionLog`,
-  `customActions`, and `dailySummaries`
+  `customActions`, `dailySummaries`, and `gardenBeds`
 - `actionLibrary` - Read-only action definitions
 - `mascotSpecies` - Read-only mascot data
 - `cosmeticItems` - Read-only shop items

@@ -3142,4 +3142,121 @@ class AppLocalizationsJa extends AppLocalizations {
   String offlineSyncWaiting(int count) {
     return '$count件のアクションをこの端末に保存しています。自動で同期されます。';
   }
+
+  @override
+  String get gardenTitle => 'ガーデン';
+
+  @override
+  String get gardenCardSubtitle => '種を植えて、成長を見守ろう。植物が枯れることはありません。';
+
+  @override
+  String gardenCardThirsty(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countつの植物に水やりできます',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gardenChooseSeed => '植える種を選んでください';
+
+  @override
+  String get gardenChooseSeedForBed => 'この花壇に植える種を選んでください';
+
+  @override
+  String get gardenChooseBed => '植えたい花壇をタップしてください';
+
+  @override
+  String gardenChooseMoveBed(String plant) {
+    return '$plantを移したい花壇をタップしてください。成長はそのままです。';
+  }
+
+  @override
+  String get gardenTapThirsty => 'しずくマークの植物をタップして水をあげましょう';
+
+  @override
+  String get gardenAllWatered => '水やりが全部終わりました。また明日！';
+
+  @override
+  String gardenGrowsTomorrow(String plant) {
+    return '水やりが全部終わりました。$plantは明日の水やりで成長します！';
+  }
+
+  @override
+  String get gardenInviteButterfly => 'エコアクションを記録すると、今日のガーデンに蝶が遊びに来ます。';
+
+  @override
+  String gardenButterflies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '今日のエコアクションのお礼に、蝶が$count匹来ました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gardenPlantSunflower => 'ひまわり';
+
+  @override
+  String get gardenPlantLavender => 'ラベンダー';
+
+  @override
+  String get gardenPlantStrawberry => 'いちご';
+
+  @override
+  String get gardenStageSeedling => 'ふたば';
+
+  @override
+  String get gardenStageYoung => '若い株';
+
+  @override
+  String get gardenStageAlmost => 'もう少しで成長完了';
+
+  @override
+  String get gardenStageFull => 'りっぱに成長';
+
+  @override
+  String gardenToGrow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'あと$count回の水やりで成長します',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gardenWater => '水をあげる';
+
+  @override
+  String get gardenWatered => '今日は水やり済み';
+
+  @override
+  String get gardenMove => '移す';
+
+  @override
+  String gardenSeedLabel(String plant) {
+    return '$plantの種';
+  }
+
+  @override
+  String get gardenSceneLabel => 'マスコットがガーデンを歩き、植物の世話をしています';
+
+  @override
+  String gardenBedEmpty(int number) {
+    return '空いている花壇$number';
+  }
+
+  @override
+  String gardenBedThirsty(String bed) {
+    return '$bed。水やりできます';
+  }
+
+  @override
+  String gardenBedPlanted(int number, String plant, String stage) {
+    return '花壇$number：$plant、$stage';
+  }
 }

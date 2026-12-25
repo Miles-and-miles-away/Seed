@@ -9,7 +9,7 @@ service cloud.firestore {
     // Password accounts must verify their email before gameplay writes.
     // Social providers arrive pre-verified. The user document itself is
     // created at registration (before verification), so this gate is
-    // applied to actionLog, customActions and dailySummaries only.
+    // applied to the subcollections only.
     function isVerifiedUser() {
       return !('firebase' in request.auth.token)
           || request.auth.token.firebase.sign_in_provider
@@ -503,6 +503,53 @@ service cloud.firestore {
         // Templates are logging fingerprints; editing one would let a
         // past log's fingerprint change. Recreate instead of edit.
         allow update: if false;
+        allow delete: if isOwner(userId);
+      }
+
+      // Subcollection: garden plants, one document per planted bed. The id
+      // is the bed's grid position, which caps the number of documents.
+      match /gardenBeds/{bedId} {
+
+        function validGardenPlant(p) {
+          return p.keys().hasAll(['kind', 'waterings'])
+            && p.keys().hasOnly(['kind', 'waterings', 'lastWatered'])
+            // Not an enum here, so a new plant needs no rules deploy.
+            && p.kind is string
+            && p.kind.size() >= 1
+            && p.kind.size() <= 30
+            && p.waterings is int
+            && p.waterings >= 0
+            && p.waterings <= 100000
+            && (!('lastWatered' in p)
+                || (p.lastWatered is string
+                    && p.lastWatered.matches(
+                         '^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+                    // The day ahead covers every time zone.
+                    && timestamp.date(
+                         int(p.lastWatered[0:4]),
+                         int(p.lastWatered[5:7]),
+                         int(p.lastWatered[8:10]))
+                       <= request.time + duration.value(1, 'd')));
+        }
+
+        // A bed keeps its plant, which gains one watering per day. Two
+        // devices that sync late cannot water twice or replant a bed.
+        function growsByOneDay(p, old) {
+          return p.kind == old.kind
+            && (p == old
+                || (p.waterings == old.waterings + 1
+                    && p.lastWatered > old.get('lastWatered', '')));
+        }
+
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId)
+            && isVerifiedUser()
+            && bedId.matches('^[0-9]_[0-9]$')
+            && validGardenPlant(request.resource.data);
+        allow update: if isOwner(userId)
+            && isVerifiedUser()
+            && validGardenPlant(request.resource.data)
+            && growsByOneDay(request.resource.data, resource.data);
         allow delete: if isOwner(userId);
       }
 

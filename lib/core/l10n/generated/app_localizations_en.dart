@@ -3288,4 +3288,127 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get gardenTitle => 'Garden';
+
+  @override
+  String get gardenCardSubtitle =>
+      'Plant seeds and watch them grow. They never wilt.';
+
+  @override
+  String gardenCardThirsty(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plants are ready for water',
+      one: '1 plant is ready for water',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gardenChooseSeed => 'Choose a seed to plant';
+
+  @override
+  String get gardenChooseSeedForBed => 'Choose a seed for this flowerbed';
+
+  @override
+  String get gardenChooseBed => 'Tap a flowerbed to plant it there';
+
+  @override
+  String gardenChooseMoveBed(String plant) {
+    return 'Tap a flowerbed to move your $plant there. It keeps its growth.';
+  }
+
+  @override
+  String get gardenTapThirsty => 'Tap a plant with a water drop to water it';
+
+  @override
+  String get gardenAllWatered => 'Everything is watered. See you tomorrow!';
+
+  @override
+  String gardenGrowsTomorrow(String plant) {
+    return 'Everything is watered. Your $plant grows with tomorrow\'s water!';
+  }
+
+  @override
+  String get gardenInviteButterfly =>
+      'Log an eco action and a butterfly visits your garden today.';
+
+  @override
+  String gardenButterflies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count butterflies came to thank you for today\'s eco actions',
+      one: 'A butterfly came to thank you for today\'s eco action',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gardenPlantSunflower => 'Sunflower';
+
+  @override
+  String get gardenPlantLavender => 'Lavender';
+
+  @override
+  String get gardenPlantStrawberry => 'Strawberry';
+
+  @override
+  String get gardenStageSeedling => 'Seedling';
+
+  @override
+  String get gardenStageYoung => 'Young plant';
+
+  @override
+  String get gardenStageAlmost => 'Almost grown';
+
+  @override
+  String get gardenStageFull => 'Fully grown';
+
+  @override
+  String gardenToGrow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Grows after $count more waterings',
+      one: 'Grows after 1 more watering',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gardenWater => 'Water';
+
+  @override
+  String get gardenWatered => 'Watered today';
+
+  @override
+  String get gardenMove => 'Move';
+
+  @override
+  String gardenSeedLabel(String plant) {
+    return '$plant seed';
+  }
+
+  @override
+  String get gardenSceneLabel =>
+      'Your mascot walks around the garden and looks after the plants';
+
+  @override
+  String gardenBedEmpty(int number) {
+    return 'Empty flowerbed $number';
+  }
+
+  @override
+  String gardenBedThirsty(String bed) {
+    return '$bed. Ready for water';
+  }
+
+  @override
+  String gardenBedPlanted(int number, String plant, String stage) {
+    return 'Flowerbed $number: $plant, $stage';
+  }
 }

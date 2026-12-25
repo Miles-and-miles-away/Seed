@@ -43,6 +43,12 @@ final _celebrationPoses = <String, MascotPose>{
   'evolve gasp': evolve(const MascotPose(), evolveGaspSeconds / 2),
   'evolve crouch': evolve(const MascotPose(), evolveGaspSeconds + 0.17),
   'hatch asleep': hatch(const MascotPose(), 0.3),
+  for (var step = 0; step < 4; step++)
+    'stroll $step': stroll(const MascotPose(), step / 4 / strollStepsPerSecond),
+  for (final progress in [0.3, 0.5, 0.7]) ...{
+    'sow $progress': sow(const MascotPose(), progress),
+    'pour $progress': pour(const MascotPose(), progress),
+  },
   'hatch look': hatch(const MascotPose(), 1.5),
   'hatch gasp': hatch(const MascotPose(), hatchGaspSeconds - 0.3),
   for (final frame in _hopWiggleFrames)

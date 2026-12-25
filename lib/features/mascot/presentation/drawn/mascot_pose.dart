@@ -26,7 +26,35 @@ class MascotPose {
     this.hips = 0,
     this.swim = 0,
     this.hide = 0,
+    this.away = false,
+    this.slide = 0,
   });
+
+  /// Blends two poses, to pass from one motion to the next with no jump.
+  /// The swim is a clock and a back has no halfway, so both come from [b].
+  factory MascotPose.lerp(MascotPose a, MascotPose b, double t) {
+    double mix(double from, double to) => from + (to - from) * t;
+    return MascotPose(
+      squash: mix(a.squash, b.squash),
+      lean: mix(a.lean, b.lean),
+      armL: mix(a.armL, b.armL),
+      armR: mix(a.armR, b.armR),
+      topSway: mix(a.topSway, b.topSway),
+      gaze: Offset.lerp(a.gaze, b.gaze, t)!,
+      eyeOpen: mix(a.eyeOpen, b.eyeOpen),
+      smile: mix(a.smile, b.smile),
+      wink: mix(a.wink, b.wink),
+      wow: mix(a.wow, b.wow),
+      kickL: mix(a.kickL, b.kickL),
+      kickR: mix(a.kickR, b.kickR),
+      sink: mix(a.sink, b.sink),
+      hips: mix(a.hips, b.hips),
+      swim: b.swim,
+      hide: mix(a.hide, b.hide),
+      away: b.away,
+      slide: b.slide,
+    );
+  }
 
   /// Body height change as a fraction; the width compensates.
   final double squash;
@@ -68,6 +96,13 @@ class MascotPose {
   /// Companions hide behind the body from 0 to 1 and come back by 2.
   final double hide;
 
+  /// Shows the back of the mascot, which has no face.
+  final bool away;
+
+  /// How far round the body the face or the back marks sit, -1..1 of the
+  /// half width. At either end they are edge on and out of sight.
+  final double slide;
+
   MascotPose copyWith({
     double? squash,
     double? lean,
@@ -85,6 +120,8 @@ class MascotPose {
     double? hips,
     double? swim,
     double? hide,
+    bool? away,
+    double? slide,
   }) => MascotPose(
     squash: squash ?? this.squash,
     lean: lean ?? this.lean,
@@ -102,6 +139,8 @@ class MascotPose {
     hips: hips ?? this.hips,
     swim: swim ?? this.swim,
     hide: hide ?? this.hide,
+    away: away ?? this.away,
+    slide: slide ?? this.slide,
   );
 }
 
@@ -393,3 +432,83 @@ MascotPose hatch(MascotPose pose, double seconds) {
   }
   return _dance(pose, seconds - hatchGaspSeconds, smile: 1);
 }
+
+const double strollStepsPerSecond = 3.6;
+const double _strollLean = 0.075;
+const double _strollDip = -0.045;
+const double _strollArm = 0.16;
+const double _strollArmSwing = 0.34;
+const double _strollSway = 0.1;
+const double _strollKick = 0.75;
+
+double _strollSide(double seconds) =>
+    math.sin(seconds * strollStepsPerSecond * math.pi);
+
+/// A waddle on the spot, one foot per step; the owner moves the mascot.
+MascotPose stroll(MascotPose pose, double seconds) {
+  final amount = _ramp(seconds);
+  final side = _strollSide(seconds);
+  return pose.copyWith(
+    squash: pose.squash + amount * _strollDip * (1 - side.abs()),
+    lean: pose.lean + amount * _strollLean * side,
+    armL: pose.armL + amount * (_strollArm + _strollArmSwing * side),
+    armR: pose.armR + amount * (_strollArm - _strollArmSwing * side),
+    kickL: math.max(pose.kickL, amount * _strollKick * math.max(side, 0)),
+    kickR: math.max(pose.kickR, amount * _strollKick * math.max(-side, 0)),
+    topSway: pose.topSway - amount * _strollSway * side,
+  );
+}
+
+/// Height share, 0..1, of a [stroll] above the ground: one bounce per step.
+double strollBounce(double seconds) =>
+    _ramp(seconds) * _strollSide(seconds).abs();
+
+const double _tendEdge = 0.18;
+
+double _tendAmount(double progress) {
+  final p = progress.clamp(0.0, 1.0);
+  final edge = math.min(p, 1 - p) / _tendEdge;
+  return Curves.easeInOut.transform(edge.clamp(0.0, 1.0));
+}
+
+const double _sowRaise = 0.95;
+const double _sowShake = 0.16;
+const double _sowShakes = 5;
+const double _sowSquash = -0.09;
+const double _sowLean = 0.09;
+
+/// Bend to the screen right and shake seeds from the hand on that side;
+/// [progress] runs 0..1.
+MascotPose sow(MascotPose pose, double progress) {
+  final amount = _tendAmount(progress);
+  final shake = math.sin(progress * 2 * math.pi * _sowShakes);
+  return pose.copyWith(
+    squash: pose.squash + amount * (_sowSquash + 0.012 * shake),
+    lean: pose.lean + amount * _sowLean,
+    armR: pose.armR + amount * (_sowRaise + _sowShake * shake),
+    armL: pose.armL + amount * 0.3,
+    gaze: Offset.lerp(pose.gaze, const Offset(0.8, 0.8), amount),
+  );
+}
+
+const double _pourRaise = 1.6;
+const double _pourLean = 0.07;
+const double _pourSwing = 0.06;
+const double _pourSwings = 2;
+
+/// Hold a can out to the screen right and pour; [progress] runs 0..1.
+MascotPose pour(MascotPose pose, double progress) {
+  final amount = _tendAmount(progress);
+  final swing = math.sin(progress * 2 * math.pi * _pourSwings);
+  return pose.copyWith(
+    squash: pose.squash + amount * 0.015 * swing,
+    lean: pose.lean + amount * _pourLean,
+    armR: pose.armR + amount * (_pourRaise + _pourSwing * swing),
+    armL: pose.armL + amount * 0.45,
+    topSway: pose.topSway + amount * 0.05 * swing,
+    gaze: Offset.lerp(pose.gaze, const Offset(0.8, 0.5), amount),
+  );
+}
+
+/// How far a can tips over during [pour], 0..1.
+double pourTilt(double progress) => _tendAmount(progress);

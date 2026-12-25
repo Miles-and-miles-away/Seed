@@ -3,7 +3,7 @@
 **Version:** 2.1
 **Created:** February 2026
 **Updated:** May 3, 2026
-**Status:** In Progress (5.1-5.3 complete, 5.4 awaiting art assets)
+**Status:** In Progress (5.1-5.3 complete, 5.4 playable, not released)
 
 ---
 
@@ -26,8 +26,8 @@
 
 Phase 5 adds four interlocking engagement systems that give users a
 reason to open Seed every day. Each feature reinforces the others:
-challenges motivate action, actions grow the garden and unlock
-Eco-Dex entries, and completing the challenge reveals the daily
+challenges motivate action, actions bring butterflies to the garden
+and unlock Eco-Dex entries, and completing the challenge reveals the daily
 eco-fact.
 
 ### Design Philosophy
@@ -41,7 +41,7 @@ eco-fact.
 
 ### Key Objectives
 
-- Add a personal garden where the mascot lives, growing with actions
+- Add a personal garden that the mascot tends
 - Add 1 daily challenge per user that unlocks the daily eco-fact
 - Add a milestone-driven collection album (Eco-Dex, ~50 entries)
 - Curate 365 sustainability facts, gated behind daily challenges
@@ -53,7 +53,7 @@ eco-fact.
 | 5.1 Daily Eco-Fact | 365 facts, mail icon, gated behind challenge | P0 | Low | Done |
 | 5.2 Daily Challenges | 1 pseudorandom daily mission per user | P0 | Medium | Done |
 | 5.3 Eco-Dex | ~50 collectible entries, milestone/streak triggers | P0 | Medium | Done |
-| 5.4 Growing Ecosystem | Personal garden with mascot, ~15 plants | P0 | High | Planned |
+| 5.4 Growing Ecosystem | Garden that the mascot tends, 3 plants to start | P0 | High | In progress |
 
 ---
 
@@ -71,7 +71,8 @@ earned corresponds to an actual eco-friendly action taken.
 CORE LOOP (real impact)
   Log action -> earn CO2-based points (real data)
   Points -> level -> mascot evolution
-  Category action counts -> garden plants appear and grow
+  Actions of the day -> butterflies in the garden
+  Daily watering -> garden plants grow
   Streak -> streak bonus multiplier on points (existing)
 
 DAILY ENGAGEMENT (knowledge reward, not points)
@@ -107,7 +108,8 @@ See daily challenge on home screen
 Log actions to complete it
   |                        |
   v                        v
-Actions grow garden    Actions drive Eco-Dex discoveries
+Actions bring          Actions drive Eco-Dex discoveries
+butterflies
   |
   v
 Challenge complete -> mail icon unlocks -> read daily fact
@@ -125,7 +127,8 @@ Come back tomorrow
 |--------|--------|------|
 | Log an action | CO2 points (real) | Currency |
 | Accumulate points | Level up, mascot evolution | Progression |
-| Log category actions | Garden plants grow | Visual |
+| Log an action | A butterfly in the garden today | Visual |
+| Water a plant | Garden plant grows | Visual |
 | Hit milestones | Eco-Dex entries unlock | Collection |
 | Complete daily challenge | Today's eco-fact revealed | Knowledge |
 | Maintain challenge streak | Eco-Dex entries unlock | Collection |
@@ -157,8 +160,7 @@ Build order is driven by code dependencies between features:
    complete.
 3. **Eco-Dex third** -- benefits from having both action logging and
    challenge completion as trigger sources for unlocking entries.
-4. **Garden last** -- most complex, requires art assets (which take
-   time to create). Visually ties everything together.
+4. **Garden last** -- most complex. Visually ties everything together.
 
 ---
 
@@ -790,7 +792,7 @@ sealed class EcoDexCondition with _$EcoDexCondition {
   const factory EcoDexCondition.multiDayChallenge({required String templateId}) = MultiDayChallengeCondition;
   const factory EcoDexCondition.ecoFactsViewed({required int count}) = EcoFactsViewedCondition;
 
-  // gardenPlants condition will be added in 5.4
+  // gardenPlants condition will be added with more plant kinds
 }
 ```
 
@@ -808,7 +810,7 @@ user stats (from Firestore user doc) against entry conditions:
 - `challengeStreak >= threshold`
 - `completedMultiDayChallenges.contains(templateId)`
 - `viewedFactDates.length >= threshold` (eco-facts viewed)
-- `gardenPlantsUnlocked >= threshold` (to be added in 5.4)
+- `gardenPlantsUnlocked >= threshold` (to be added with more plant kinds)
 
 Most stats already exist in the user document from Phases 1-4.
 The `ConditionEvaluator` service evaluates each condition against
@@ -908,154 +910,74 @@ test/features/eco_dex/
 
 ### 5.4 Growing Ecosystem
 
-**Priority:** P0 | **Complexity:** High | **Status:** Planned
+**Priority:** P0 | **Complexity:** High | **Status:** In progress
 
-A personal garden where the user's mascot lives. Plants appear and
-grow as users log eco-friendly actions. The mascot stands in the
-garden, and in future phases could walk around and interact with
-the plants.
+A personal garden where the user's mascot lives. The user chooses what
+grows in each flowerbed. The mascot walks there and does the work.
 
-Lives under the **Mascot tab** (renamed to "Garden" or "My World").
-The mascot is rendered inside the garden scene.
+Screen: `/home/mascot/garden`, from a card on Home and on the Mascot
+screen. The bottom nav stays at five tabs. `APP_PAGES.md` describes the
+screen.
 
 #### Design
 
-```
-Bottom nav: Mascot tab -> "Garden" / "My World"
+- **Grid.** 7x7 tiles, drawn isometrically. Beds sit where both
+  coordinates are odd, so nine beds stand between alternating rows and
+  columns of paths. The mascot walks on paths only.
+- **The mascot is not controlled.** It strolls, rests and looks at
+  plants. A request goes in its task queue. It walks to a work spot
+  beside the bed and does the work.
+- **Facing.** Each bed has two fixed work spots, on the crossings beside
+  its left and right corners. There, the plant that it tends does not
+  cover the mascot. The mascot goes to the nearer spot. It shows its back
+  while it walks up the screen. It faces the user at every stop, for
+  every task and to answer a tap. A tall plant in another bed may cover
+  the mascot a little. This is intended.
+- **Growth.** Four stages at 0, 1, 3 and 5 waterings. One watering
+  counts per plant per calendar day, and planting day counts.
+- **No guilt.** Plants never wilt, and the mascot is never sad. A missed
+  day only means that the plant waits.
+- **Butterflies.** One visits for each eco action logged today, up to
+  five. This only reads today's log. It changes no growth.
+- **Seeds.** One of each kind (sunflower, lavender, strawberry) until
+  the shop exists. A seed is in the bag while its kind is in no bed.
+- **Art.** Code-drawn, like the mascots. The walk, sow and pour
+  gestures are pure functions on `MascotPose`, so they work for every
+  species and stage. Stage 1 mascots have no arms, so their tools
+  float beside them.
+- **Reduced motion.** The mascot stands still and tasks finish at once.
 
-+----------------------------------------------+
-|  Your Garden                   Level 12      |
-|                                              |
-|      [tree]    [flower]                      |
-|        |         |       [sunflower]         |
-|   [bush]  [fern]    [herb]                   |
-|  ~~~~ [mascot] ~~~~~~~~~~~~                  |
-|  ~~~~~~~~~ ground/grass ~~~~~~~~~~           |
-|                                              |
-|  Plants: 8/15  |  Tap a plant for info       |
-|                                              |
-+----------------------------------------------+
-```
+#### Garden state
 
-#### Plant System
+One document per planted bed in `users/{uid}/gardenBeds/{x_y}`: `kind`,
+`waterings` and `lastWatered` (yyyy-MM-dd). The stage is derived. A tap
+writes at once, also offline, and the picture follows when the mascot
+gets there. `firestore.rules` allow one watering more per later day and
+no change of kind. Two devices that are offline at the same time can
+still put one seed in two beds.
 
-~15 plant types. Each tied to an action category or milestone.
-Each plant has 3 growth stages (sprout, growing, full).
-
-| Plant | Trigger | Growth Driver |
-|-------|---------|---------------|
-| Oak tree | 5 transport actions | More transport: 15 -> 30 |
-| Sunflower | 5 energy actions | More energy: 15 -> 30 |
-| Herb garden | 5 food actions | More food: 15 -> 30 |
-| Coral | 5 water actions | More water: 15 -> 30 |
-| Fern | 5 waste actions | More waste: 15 -> 30 |
-| Wildflowers | 5 community actions | More community: 15 -> 30 |
-| Bamboo | 5 advocacy actions | More advocacy: 15 -> 30 |
-| Mushrooms | 5 learning actions | More learning: 15 -> 30 |
-| Vine | 5 shopping actions | More shopping: 15 -> 30 |
-| Cactus | 7-day streak | 14-day streak -> 30-day |
-| Pond | 25 total actions | 50 actions -> 100 |
-| Butterfly | Level 10 | Level 25 -> 50 |
-| Bird | 10 Eco-Dex entries | 25 entries -> 40 |
-| Bench | 10 challenges completed | 25 -> 50 |
-| Birdhouse | 10 unique SDGs | 14 SDGs -> 17 |
-
-**Growth stage thresholds (category plants):**
-- Stage 1 (sprout): 5 actions in category
-- Stage 2 (growing): 15 actions in category
-- Stage 3 (full): 30 actions in category
-
-#### Garden State
-
-Garden state is **derived** from user stats, not stored separately.
-The provider reads category action counts, streaks, level, etc.
-from the user doc and computes which plants are visible and at
-what stage. This avoids sync issues -- the garden always reflects
-reality.
-
-```dart
-class GardenState {
-  final Map<String, int> plantStages; // plantId -> 0-3 (0=locked)
-  final int totalPlantsUnlocked;
-}
-```
-
-#### Layout
-
-Simple positioned layout on a fixed-size canvas. Each plant has a
-predefined (x, y) position. Plants fade in with a brief animation
-when they first appear. The mascot is rendered at a fixed position
-in the scene.
-
-Rendered with `flutter_svg` for static plant assets. Growth stage
-transitions use crossfade animations between SVG variants.
-
-#### Mascot Integration
-
-The mascot is placed at a fixed position in the garden scene,
-rendered at an appropriate scale. Uses the existing mascot SVG
-assets. The mascot's evolution stage (from the existing system)
-determines which mascot SVG is shown.
-
-**Future vision (post-Phase 5):** Mascot walks around the garden,
-pauses near plants, reacts to new growth. This is a Rive animation
-opportunity for later phases.
-
-#### Interaction
-
-- Tap a plant to see: name, growth stage, progress to next stage,
-  which actions drive it
-- Tap the mascot for existing mascot detail screen
+The rules deploy is manual and must happen before a release with the
+garden.
 
 #### Tasks
 
-| Task | Description | Status |
-|------|-------------|--------|
-| Define plant data | ~15 plants with triggers, positions, stages | Planned |
-| Create GardenState provider | Derive state from user stats | Planned |
-| Create GardenScreen | Main garden visualization | Planned |
-| Create PlantWidget | Renders a single plant at position | Planned |
-| Create garden layout | Positioned plants on canvas with mascot | Planned |
-| Create ~45 plant SVGs | 15 plants x 3 stages | Planned |
-| Create ground/background SVG | Garden base scene | Planned |
-| Add growth animations | Crossfade between stages | Planned |
-| Add plant detail tap | Bottom sheet with name + progress | Planned |
-| Rename Mascot tab | "Garden" or "My World" | Planned |
-| Update navigation | Garden screen replaces mascot screen | Planned |
-| Localize strings | Plant names, garden title, progress text | Planned |
-| Write tests | State derivation, plant visibility, stages | Planned |
+| Task | Status |
+|------|--------|
+| Grid, paths and the mascot's free movement | Done |
+| Growth, persistence and security rules | Done |
+| Three plants with four stages | Done |
+| Walk, sow and pour for every species and stage | Done |
+| Garden screen: plant, water, move | Done |
+| Card on Home and on the Mascot screen | Done |
+| Butterflies for today's eco actions | Done |
+| Deploy the security rules | Planned |
+| Shop and more seeds | Planned |
+| More plant kinds and decorations | Planned |
 
-#### Files to Create
+#### Eco actions and the garden
 
-```
-lib/features/garden/
-+-- garden.dart                           # Barrel file
-+-- data/
-|   +-- models/
-|   |   +-- plant_model.dart
-|   +-- garden_plants_data.dart           # ~15 const plant defs
-+-- presentation/
-    +-- providers/
-    |   +-- garden_providers.dart
-    +-- screens/
-    |   +-- garden_screen.dart
-    +-- widgets/
-        +-- plant_widget.dart
-        +-- garden_canvas.dart
-        +-- plant_detail_sheet.dart
-
-assets/garden/
-+-- ground.svg
-+-- oak_1.svg, oak_2.svg, oak_3.svg
-+-- sunflower_1.svg, sunflower_2.svg, sunflower_3.svg
-+-- ... (15 plants x 3 stages + ground = ~46 SVGs)
-```
-
-#### Files to Modify
-
-- `lib/app/router.dart` -- update mascot tab to garden screen
-- `lib/app/main_shell.dart` -- rename tab, update icon
-- `pubspec.yaml` -- register assets/garden/ directory
+Logged actions do not earn seeds and do not grow plants. The garden grows
+from the daily watering only, and actions bring only butterflies.
 
 ---
 
@@ -1063,7 +985,8 @@ assets/garden/
 
 ### Overview
 
-Phase 5 needs ~46 garden SVGs (15 plants x 3 stages + ground).
+The garden is drawn in code (section 5.4) and needs no art files. The
+options below are the first plan and apply only if that changes.
 Eco-Dex uses Material icons (no custom art needed).
 
 ### Option 1: AI Generation + Cleanup (fastest for MVP)
@@ -1291,8 +1214,9 @@ refinements. Ordered by priority:
 | Multi-day challenge | Streak tracking, reset on miss, completion |
 | Eco-Dex conditions | Each trigger type evaluates correctly |
 | Eco-Dex discovery | Detects newly unlocked, ignores already found |
-| Garden state | Correct plant visibility and stages from stats |
-| Garden plants | Threshold logic for all 15 plants |
+| Garden growth | Stages, one watering per day, seeds left |
+| Gardener | Stays on paths, does tasks in order, faces the right way |
+| Garden picture | Changes only when the mascot has done the work |
 
 ### Widget Tests
 
@@ -1305,8 +1229,8 @@ refinements. Ordered by priority:
 | EcoDexScreen | Grid renders, locked vs unlocked cards |
 | EcoDexEntrySheet | Detail content, discovered date |
 | EcoDexLockedSheet | Hint text for locked entry |
-| GardenScreen | Plants at correct positions and stages |
-| PlantDetailSheet | Plant name, growth progress |
+| GardenScreen | Plant, water, move, cancel, butterflies, semantics, layout |
+| GardenCard | Opens the garden |
 
 ### Integration Tests
 
@@ -1315,7 +1239,6 @@ refinements. Ordered by priority:
 | Daily loop | Log action -> challenge complete -> fact unlocks |
 | Eco-Dex discovery | Action -> milestone hit -> entry unlocked |
 | Multi-day challenge | Start -> daily progress -> completion -> Eco-Dex |
-| Garden growth | Log actions -> plant appears -> grows stages |
 
 ---
 
@@ -1370,23 +1293,19 @@ refinements. Ordered by priority:
   token budget.)
 
 ### 5.4 Growing Ecosystem
-- [ ] Garden screen shows positioned plant elements
-- [ ] Mascot rendered inside the garden scene
-- [ ] Plants appear when trigger conditions are met
-- [ ] Plants progress through 3 visible growth stages
-- [ ] Growth stage matches actual action history
-- [ ] Crossfade animation on stage transitions
-- [ ] Tapping plant shows info (name, progress to next stage)
-- [ ] ~15 plant types covering all categories + milestones
-- [ ] Garden state is derived (always accurate, no sync issues)
-- [ ] Mascot tab renamed to "Garden" or "My World"
+- [x] The user chooses which seed goes in which flowerbed
+- [x] The mascot moves by itself and plants, waters and moves plants
+- [x] Every species and stage has a walk, sow and pour gesture
+- [x] Three plant kinds grow through four visible stages
+- [x] Tapping a plant shows its name, stage and waterings to go
+- [x] Works offline, with a screen reader and with reduced motion
+- [ ] Security rules deployed
 
 ---
 
 ## Dependencies
 
 ### External
-- SVG assets (generated or hand-drawn, ~46 files)
 - 50-365 curated eco-facts with scientific sources
 - ~50 Eco-Dex entry facts with sources
 
@@ -1394,12 +1313,11 @@ refinements. Ordered by priority:
 - Phase 4 complete (action logging, points, streaks, analytics)
 - User doc contains category counts, streak, level, SDG stats
 - Firestore `users/{uid}` doc for recent challenge IDs (`recentChallengeIds`)
-- Existing mascot SVG assets for garden rendering
+- Code-drawn mascots and their poses for the garden
 
 ### New Package Dependencies
 
 None required. Existing packages cover all needs:
-- `flutter_svg` for garden element rendering (already in project)
 - `share_plus` may be needed if fact sharing is added later
 
 ---
@@ -1421,8 +1339,8 @@ None required. Existing packages cover all needs:
 
 - Start with Daily Fact and Challenges for immediate engagement
   impact (both are zero-art features)
-- The garden is the crown jewel but ships last since it requires
-  art assets
+- The garden is the crown jewel but ships last, on the code-drawn
+  mascots
 - All 4 features reinforce each other through the coherent reward
   system -- no fake points, no currency inflation
 - Challenge difficulty should be accessible: most challenges
@@ -1430,8 +1348,6 @@ None required. Existing packages cover all needs:
   not frustration.
 - 365 facts is aspirational; 50-100 is a solid MVP that cycles
   every 2-3 months until the full set is written
-- The mascot-in-garden vision sets up beautifully for Rive
-  animations in future phases (mascot walking, reacting to plants)
 
 ---
 
