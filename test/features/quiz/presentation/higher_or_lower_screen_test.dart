@@ -193,11 +193,13 @@ void main() {
     });
 
     testWidgets('a right answer adds to the streak', (tester) async {
+      final haptics = recordHaptics(tester);
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
 
       expect(find.text('Streak: 0'), findsOneWidget);
       await answer(tester, correctly: true);
+      expect(haptics, ['HapticFeedbackType.mediumImpact']);
       expect(find.text('Right!'), findsOneWidget);
       expect(find.text('Streak: 1'), findsOneWidget);
 

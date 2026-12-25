@@ -14,12 +14,22 @@ import 'package:seed_app/features/mascot/data/models/egg_model.dart';
 import 'package:seed_app/features/mascot/data/models/evolution_stage_model.dart';
 import 'package:seed_app/features/mascot/data/models/mascot_model.dart';
 import 'package:seed_app/features/mascot/data/models/mascot_species_model.dart';
+import 'package:seed_app/features/mascot/data/repositories/mascot_repository.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
 import 'package:seed_app/shared/providers/analytics_providers.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
 import 'package:seed_app/shared/services/analytics_service.dart';
 
 import '../../../../helpers/test_helpers.dart';
+
+class _FailingRepository extends Fake implements MascotRepository {
+  @override
+  Future<void> updateLastSeenStage(
+    String userId,
+    String mascotId,
+    int stage,
+  ) async => throw StateError('write failed');
+}
 
 class _RecordingAnalytics extends Fake implements AnalyticsService {
   final events = <String>[];
@@ -489,6 +499,20 @@ void main() {
       expect((await storedMascot('m1'))[AppConstants.fieldLastSeenStage], 2);
       expect(analytics.events, ['evolved seed 2']);
       expect((await storedMascot('m2'))[AppConstants.fieldLastSeenStage], 1);
+    });
+
+    test('markEvolutionSeen sends no event when the write fails', () async {
+      final c = await notifierContainer(
+        signedIn: user.copyWith(activeMascotId: 'm1'),
+        overrides: [
+          mascotRepositoryProvider.overrideWithValue(_FailingRepository()),
+        ],
+      );
+
+      await c.read(mascotProvider.notifier).markEvolutionSeen();
+
+      expect(c.read(mascotProvider).error, isA<StateError>());
+      expect(analytics.events, isEmpty);
     });
 
     test(
