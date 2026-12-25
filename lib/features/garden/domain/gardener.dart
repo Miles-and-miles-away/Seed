@@ -4,23 +4,26 @@ import 'dart:ui' show Offset;
 import 'package:seed_app/features/garden/domain/garden_grid.dart';
 
 /// What the mascot is doing right now.
-enum GardenerActivity { rest, walk, admire, plant, water, lift, cheer }
+enum GardenerActivity { rest, walk, admire, plant, water, cheer }
 
 /// Strolling speed at each evolution stage of the mascot.
 const List<double> gardenerTilesPerSecond = [1.7, 2.0, 2.3, 2.6];
 
-/// The mascot hurries on a long way, so that no walk takes longer.
+/// The mascot hurries on a long way, to end the walk in about this time.
 const double maxWalkSeconds = 4;
+
+/// The legs cannot show a faster walk, so a long queue takes longer.
+const double maxTilesPerSecond = 8;
+const double _maxWorkPace = 5;
 const double cheerSeconds = 1.3;
 
-/// The mascot works faster on a long queue, to end it in about this time.
+/// The mascot works faster on a queue, to end a short one in this time.
 const double maxQueueSeconds = 18;
 
 /// Length of each task, and the share of it after which the bed changes.
 const Map<GardenerActivity, ({double seconds, double reveal})> taskTimings = {
   GardenerActivity.plant: (seconds: 2.4, reveal: 0.62),
   GardenerActivity.water: (seconds: 2.6, reveal: 0.95),
-  GardenerActivity.lift: (seconds: 1.2, reveal: 0.5),
 };
 
 const double _minRestSeconds = 1.2;
@@ -48,8 +51,8 @@ class Gardener {
        _tile = start,
        _world = world ?? GardenWorld();
 
-  /// A path of the meadow, which every garden has.
-  static const GardenTile _home = (x: 4, y: 6);
+  /// A path of the meadow, which every garden has, beside the beds.
+  static const GardenTile _home = (x: 3, y: 6);
 
   final math.Random _random;
   final List<GardenerTask> _tasks = [];
@@ -65,7 +68,7 @@ class Gardener {
   GardenTile _tile;
   double _speed = gardenerTilesPerSecond.first;
   GardenerTask? _pacedFor;
-  double _pace = 1;
+  double _workPace = 1;
   double _timeLeft = 0;
   double _stepShare = 0;
   double _restFor = 1;
@@ -120,9 +123,21 @@ class Gardener {
 
   double get _strollSpeed => gardenerTilesPerSecond[mascotStage - 1];
 
+  /// Tiles per second of the walk under way.
+  double get speed => _speed;
+
   void addTask(GardenerTask task) {
     _tasks.add(task);
     _timeLeft = maxQueueSeconds;
+  }
+
+  /// Forgets the tasks at [bed], bar one that has already changed it.
+  void dropTasks(GardenTile bed) {
+    final current = task;
+    _tasks.removeWhere(
+      (task) => task.bed == bed && !(_revealed && task == current),
+    );
+    if (task != current && activity != GardenerActivity.walk) _next();
   }
 
   /// Does every task at once, for people who prefer no motion.
@@ -141,11 +156,9 @@ class Gardener {
     _begin(GardenerActivity.rest);
   }
 
-  void update(double frameSeconds) {
-    _timeLeft -= frameSeconds;
-    if (_tasks.isEmpty) _pace = 1;
-    final dt = frameSeconds * _pace;
-    seconds += dt;
+  void update(double dt) {
+    _timeLeft -= dt;
+    seconds += taskTimings.containsKey(activity) ? dt * _workPace : dt;
     switch (activity) {
       case GardenerActivity.walk:
         _walk(dt);
@@ -153,9 +166,7 @@ class Gardener {
         if (_tasks.isNotEmpty || seconds >= _restFor) _next();
       case GardenerActivity.cheer:
         if (seconds >= cheerSeconds) _next();
-      case GardenerActivity.plant ||
-          GardenerActivity.water ||
-          GardenerActivity.lift:
+      case GardenerActivity.plant || GardenerActivity.water:
         _work();
     }
   }
@@ -196,10 +207,12 @@ class Gardener {
     final way = _wayTo(task.bed);
     if (!identical(task, _pacedFor)) {
       _pacedFor = task;
-      _speed = math.max(_strollSpeed, way.length / maxWalkSeconds);
-      final needed = way.length / _speed + taskTimings[task.activity]!.seconds;
+      final speed = math.max(_strollSpeed, way.length / maxWalkSeconds);
+      final needed = way.length / speed + taskTimings[task.activity]!.seconds;
       final share = math.max(_timeLeft, 1) / _tasks.length;
-      _pace = math.max(1, needed / share);
+      final pace = math.max(1, needed / share);
+      _speed = math.min(speed * pace, maxTilesPerSecond);
+      _workPace = math.min(pace.toDouble(), _maxWorkPace);
     }
     _route
       ..clear()

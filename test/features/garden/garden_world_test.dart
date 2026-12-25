@@ -136,16 +136,21 @@ void main() {
           ..mascotStage = stage
           ..addTask(GardenerTask(GardenerActivity.water, bed));
 
-    test('no errand on the largest world walks over 4 seconds', () {
+    test('an errand walks over 4 seconds only at the top speed', () {
       for (final start in const [
         (x: -10, y: 10),
         (x: 10, y: -10),
         (x: 10, y: 10),
       ]) {
         for (final bed in _largestWorld().beds) {
+          final gardener = at(start, bed);
+          final seconds = secondsToReach(gardener);
+          expect(gardener.speed, lessThanOrEqualTo(maxTilesPerSecond));
           expect(
-            secondsToReach(at(start, bed)),
-            lessThan(maxWalkSeconds + 0.1),
+            seconds < maxWalkSeconds + 0.1 ||
+                gardener.speed == maxTilesPerSecond && seconds < 6,
+            isTrue,
+            reason: '$start to $bed took $seconds s',
           );
         }
       }
@@ -195,6 +200,6 @@ void main() {
       ..world = GardenWorld();
     expect(done, isTrue);
     expect(gardener.task, isNull);
-    expect(gardener.position, const Offset(4, 6));
+    expect(gardener.position, const Offset(3, 6));
   });
 }

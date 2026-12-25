@@ -5,6 +5,18 @@ import 'package:flutter/rendering.dart';
 
 import 'package:seed_app/features/garden/domain/garden_grid.dart';
 
+/// The ground of one biome in tiles, or of the clearing behind the paths.
+typedef GardenGround = ({Biome? biome, Rect rect});
+
+/// The ground of the shop hut, which grows once both its neighbours exist.
+Rect _clearingOf(Map<Biome, BiomeSize> sizes) {
+  final (coast, forest) = (sizes[Biome.coast], sizes[Biome.forest]);
+  if (coast == null || forest == null) {
+    return const Rect.fromLTRB(-2, -2, 0, 0);
+  }
+  return Rect.fromLTRB(-2.0 * coast.cols, -2.0 * forest.rows, 0, 0);
+}
+
 /// Where the isometric garden lies on the screen.
 ///
 /// Tile centres are one unit apart. The beds take more than their unit and
@@ -12,11 +24,29 @@ import 'package:seed_app/features/garden/domain/garden_grid.dart';
 class GardenView {
   /// Fits the whole of [world] into [size].
   factory GardenView.fit(Size size, GardenWorld world) {
+    final grounds = <GardenGround>[
+      (biome: null, rect: _clearingOf(world.sizes)),
+      for (final MapEntry(key: biome, value: size) in world.sizes.entries)
+        (
+          biome: biome,
+          rect: Rect.fromPoints(
+            Offset.zero,
+            Offset(
+              biome.xSign * 2.0 * size.cols,
+              biome.ySign * 2.0 * size.rows,
+            ),
+          ),
+        ),
+    ];
     // Across the screen runs x - y, and down the screen x + y.
-    final across = [for (final tile in world.paths) tile.x - tile.y];
-    final down = [for (final tile in world.paths) tile.x + tile.y];
-    final (left, right) = (across.reduce(math.min), across.reduce(math.max));
-    final (back, front) = (down.reduce(math.min), down.reduce(math.max));
+    double furthest(
+      double Function(Rect rect) edge,
+      double Function(double, double) pick,
+    ) => grounds.map((ground) => edge(ground.rect)).reduce(pick);
+    final left = furthest((rect) => rect.left - rect.bottom, math.min);
+    final right = furthest((rect) => rect.right - rect.top, math.max);
+    final back = furthest((rect) => rect.left + rect.top, math.min);
+    final front = furthest((rect) => rect.right + rect.bottom, math.max);
     final width = (right - left) / 2 + 2 * lawnMargin;
     final height = (front - back) / 2 + 2 * lawnMargin;
     final heightInTiles = height * _flatness + _headroom + _footroom;
@@ -30,6 +60,7 @@ class GardenView {
     return GardenView._(
       size,
       world,
+      grounds,
       tileWidth,
       Offset(
         size.width / 2 - (left + right) / 2 * tileWidth / 2,
@@ -39,9 +70,10 @@ class GardenView {
     );
   }
 
-  const GardenView._(
+  GardenView._(
     this.size,
     this.world,
+    this.grounds,
     this.tileWidth,
     this._origin,
     this.top,
@@ -62,10 +94,13 @@ class GardenView {
 
   final Size size;
   final GardenWorld world;
+
+  /// The clearing first, then every biome.
+  final List<GardenGround> grounds;
   final double tileWidth;
   final Offset _origin;
 
-  /// Where the path farthest up the screen lies.
+  /// Where the ground farthest up the screen lies.
   final double top;
 
   double get tileHeight => tileWidth * _flatness;
@@ -86,6 +121,22 @@ class GardenView {
     _origin.dx + (tile.dx - tile.dy) * tileWidth / 2,
     _origin.dy + (tile.dx + tile.dy) * tileHeight / 2,
   );
+
+  Offset unproject(Offset point) {
+    final a = (point.dx - _origin.dx) / (tileWidth / 2);
+    final b = (point.dy - _origin.dy) / (tileHeight / 2);
+    return Offset((a + b) / 2, (b - a) / 2);
+  }
+
+  /// The ground of all biomes on the screen, with square corners.
+  late final Path floor = grounds
+      .map(
+        (ground) => onGround(Path()..addRect(ground.rect.inflate(lawnMargin))),
+      )
+      .reduce((all, part) => Path.combine(PathOperation.union, all, part));
+
+  /// Bounds of the ground on the screen, without what stands on it.
+  Rect get groundBounds => floor.getBounds();
 
   Offset bedCentre(GardenTile bed) =>
       project(Offset(bed.x.toDouble(), bed.y.toDouble()));
@@ -111,9 +162,7 @@ class GardenView {
     Iterable<GardenTile> beds, {
     double reach = _tapReach,
   }) {
-    final a = (point.dx - _origin.dx) / (tileWidth / 2);
-    final b = (point.dy - _origin.dy) / (tileHeight / 2);
-    final tile = Offset((a + b) / 2, (b - a) / 2);
+    final tile = unproject(point);
     GardenTile? nearest;
     var closest = reach;
     for (final bed in beds) {

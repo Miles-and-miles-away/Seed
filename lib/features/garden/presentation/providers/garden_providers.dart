@@ -66,18 +66,25 @@ class Waterings extends _$Waterings {
   void save() {
     _timer?.cancel();
     if (_unsaved.isEmpty) return;
-    final saved = _unsaved;
+    final doc = ref.read(gardenDocProvider).value ?? const {};
+    final garden = gardenOf(doc);
+    final saved = {
+      for (final MapEntry(key: bed, value: plant) in _unsaved.entries)
+        if (plant.isNewerThan(garden[bed])) bed: plant,
+    };
     _unsaved = {};
+    if (saved.isEmpty) return;
     final uid = ref.read(userIdProvider);
     // The rules refuse water for a user who has just signed out.
     if (uid == null || uid != _uid) return;
     unawaited(
-      ref.read(gardenRepositoryProvider).water(uid, saved).catchError((
-        Object error,
-      ) {
-        if (ref.mounted) _keep((bed, plant) => saved[bed] != plant);
-        _onError?.call(error);
-      }),
+      ref
+          .read(gardenRepositoryProvider)
+          .water(uid, saved, lastDay: wateredOnOf(doc))
+          .catchError((Object error) {
+            if (ref.mounted) _keep((bed, plant) => saved[bed] != plant);
+            _onError?.call(error);
+          }),
     );
   }
 
@@ -162,13 +169,26 @@ Set<PlantKind> unlockedSeeds(Ref ref) {
 @riverpod
 int birthdaySeeds(Ref ref) {
   final account = ref.watch(gardenAccountProvider).value;
-  final mascots = ref.watch(
-    currentUserProvider.select((user) => user.value?.mascots),
-  );
-  if (account == null || mascots == null) return 0;
+  final births = ref.watch(_mascotBirthsProvider);
+  if (account == null) return 0;
   return birthdaySeedsDue(
-    mascots.map((mascot) => mascot.createdAt),
+    births,
     DateTime.parse(ref.watch(dayChangeProvider)),
     claimed: account.birthdaySeeds,
   );
+}
+
+/// The day of the next golden lavender seed, or null without a mascot.
+@riverpod
+DateTime? nextBirthdaySeed(Ref ref) => nextBirthday(
+  ref.watch(_mascotBirthsProvider),
+  DateTime.parse(ref.watch(dayChangeProvider)),
+);
+
+@riverpod
+List<DateTime?> _mascotBirths(Ref ref) {
+  final mascots = ref.watch(
+    currentUserProvider.select((user) => user.value?.mascots),
+  );
+  return [...?mascots?.map((mascot) => mascot.createdAt)];
 }

@@ -65,11 +65,15 @@ void main() {
 
       final shimmers = tester
           .widgetList<WalkthroughShimmer>(find.byType(WalkthroughShimmer))
-          .map((s) => (s.item, s.orItem));
+          .map((s) => [s.item, ...s.orItems]);
       expect(shimmers, [
-        (WalkthroughItem.progress, null),
-        (WalkthroughItem.logAction, null),
-        (WalkthroughItem.calculators, WalkthroughItem.quiz),
+        [WalkthroughItem.progress],
+        [WalkthroughItem.logAction],
+        [
+          WalkthroughItem.calculators,
+          WalkthroughItem.quiz,
+          WalkthroughItem.garden,
+        ],
       ]);
       expect(find.byType(Animate), findsNWidgets(3));
       await flushOverlayTimers(tester);

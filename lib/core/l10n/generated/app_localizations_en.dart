@@ -3135,6 +3135,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkthroughItemQuiz => 'Play Higher or lower';
 
   @override
+  String get walkthroughItemGarden => 'Visit the garden';
+
+  @override
   String get walkthroughItemProgress => 'Track your progress';
 
   @override
@@ -3172,6 +3175,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get walkthroughQuiz1 =>
       'Two things, one question: which produces more carbon? Build a streak. No points, just bragging rights.';
+
+  @override
+  String get walkthroughGarden1 =>
+      'This is our garden. You\'ll always find it at the top of Explore.';
+
+  @override
+  String get walkthroughGarden2 =>
+      'I have a gift for you: a sunflower seed. It\'s in your seed bag.';
+
+  @override
+  String get walkthroughGarden3 =>
+      'Tap the seed, choose a flowerbed, and I\'ll plant it for you.';
+
+  @override
+  String get walkthroughGarden4 =>
+      'When a water drop shows, tap the plant and I\'ll water it. Come back each day and watch it grow.';
+
+  @override
+  String get walkthroughGarden5 =>
+      'The shop has more seeds, rain and new ground. You pay with points, and your level never goes down.';
 
   @override
   String get walkthroughProgress1 =>
@@ -3293,6 +3316,336 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gardenTitle => 'Garden';
 
   @override
+  String get gardenCardWelcome =>
+      'Come in! A sunflower seed is waiting for you.';
+
+  @override
+  String get gardenOffline =>
+      'The garden needs a connection for its first visit. Please try again when you are online.';
+
+  @override
+  String get gardenFirstSeed => 'Tap your seed to plant it';
+
+  @override
+  String get gardenNothingYet => 'Your flowerbeds are ready for a seed';
+
+  @override
+  String get gardenBagEmpty => 'Your seed bag is empty';
+
+  @override
+  String get gardenBuySeed => 'You have enough points for a new seed.';
+
+  @override
+  String get gardenEarnSeed => 'Log eco actions to earn points for a new seed.';
+
+  @override
+  String get gardenNoFreeBed =>
+      'Every flowerbed is planted. The shop has room for more.';
+
+  @override
+  String get gardenDormantAbout =>
+      'It is having a rest. One watering wakes it up.';
+
+  @override
+  String get gardenWiltingAbout =>
+      'It is a little thirsty. One watering perks it right up.';
+
+  @override
+  String get gardenFollow => 'Follow your mascot';
+
+  @override
+  String get gardenMapTitle => 'Garden map';
+
+  @override
+  String gardenMapBed(String biome, int row, int column, String content) {
+    return '$biome, row $row, column $column, $content';
+  }
+
+  @override
+  String get gardenMapBedFree => 'empty';
+
+  @override
+  String get gardenBiomeMeadow => 'Meadow';
+
+  @override
+  String get gardenBiomeCoast => 'Coast';
+
+  @override
+  String get gardenBiomeForest => 'Forest floor';
+
+  @override
+  String get gardenGiftWaits => 'A birthday present is waiting. Open it!';
+
+  @override
+  String gardenGiftOpened(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Happy birthday to your mascot! You found $count golden lavender seeds.',
+      one: 'Happy birthday to your mascot! You found a golden lavender seed.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gardenGiftLater => 'Keep it for later';
+
+  @override
+  String get gardenShopHut => 'Garden shop';
+
+  @override
+  String get gardenShopTitle => 'Shop';
+
+  @override
+  String get gardenShopOpen => 'Visit the shop';
+
+  @override
+  String gardenShopSeedName(String plant) {
+    return '$plant seed';
+  }
+
+  @override
+  String get gardenShopRain => 'Rain';
+
+  @override
+  String get gardenShopRainAbout => 'Waters every plant at once.';
+
+  @override
+  String gardenShopColumn(String biome) {
+    return '$biome: add a column';
+  }
+
+  @override
+  String gardenShopRow(String biome) {
+    return '$biome: add a row';
+  }
+
+  @override
+  String gardenShopConfirm(int price, int balance) {
+    final intl.NumberFormat priceNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String priceString = priceNumberFormat.format(price);
+    final intl.NumberFormat balanceNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String balanceString = balanceNumberFormat.format(balance);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      price,
+      locale: localeName,
+      other: 'This costs $priceString points.',
+      one: 'This costs 1 point.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      balance,
+      locale: localeName,
+      other: 'You will have $balanceString points left.',
+      one: 'You will have 1 point left.',
+    );
+    return '$_temp0 $_temp1';
+  }
+
+  @override
+  String get gardenShopBuy => 'Buy';
+
+  @override
+  String gardenShopBuyLabel(String item, int price) {
+    final intl.NumberFormat priceNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String priceString = priceNumberFormat.format(price);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      price,
+      locale: localeName,
+      other: 'Buy $item for $priceString points',
+      one: 'Buy $item for 1 point',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gardenShopChanged =>
+      'Something changed in the meantime, so nothing was bought. Please check the price and try again.';
+
+  @override
+  String get gardenShopOffline =>
+      'The shop needs a connection. Nothing was bought.';
+
+  @override
+  String get gardenShopLate =>
+      'This takes longer than usual. We\'ll finish it when the connection is back.';
+
+  @override
+  String gardenShopSeedBought(String plant) {
+    return 'Your $plant seed is in your bag!';
+  }
+
+  @override
+  String get gardenShopRained =>
+      'It\'s raining in your garden. Every plant has water.';
+
+  @override
+  String get gardenShopWaiting => 'Waiting for a connection';
+
+  @override
+  String gardenShopFreeBeds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count free flowerbeds',
+      one: '1 free flowerbed',
+      zero: 'Every flowerbed is planted',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gardenShopNoBed =>
+      'Every flowerbed is planted, so this seed waits in your bag until there is room.';
+
+  @override
+  String get gardenShopAddBeds => 'Add flowerbeds';
+
+  @override
+  String gardenThirstyAway(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count thirsty plants this way',
+      one: '1 thirsty plant this way',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gardenPlantGone =>
+      'That seed or flowerbed is no longer available. Please choose again.';
+
+  @override
+  String get gardenShopPlantNow => 'Plant it now';
+
+  @override
+  String get gardenShopStay => 'Stay in the shop';
+
+  @override
+  String get gardenShopLandBought => 'Your garden has grown!';
+
+  @override
+  String get gardenShopSeeGarden => 'See the garden';
+
+  @override
+  String gardenShopBalance(int points) {
+    final intl.NumberFormat pointsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String pointsString = pointsNumberFormat.format(points);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '$pointsString points to spend',
+      one: '1 point to spend',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gardenShopLevelSafe =>
+      'Spending never lowers your level. Every point you earned still counts.';
+
+  @override
+  String get gardenShopSeeds => 'Seeds';
+
+  @override
+  String get gardenShopLand => 'Garden size';
+
+  @override
+  String gardenShopMissing(int points) {
+    final intl.NumberFormat pointsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String pointsString = pointsNumberFormat.format(points);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '$pointsString more points needed',
+      one: '1 more point needed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gardenShopNoThirst => 'No plant is thirsty right now.';
+
+  @override
+  String get gardenShopLargest =>
+      'This part of the garden is as large as it gets.';
+
+  @override
+  String gardenShopLockedAbout(int goal, String category, int logged) {
+    return 'Log $goal $category actions to unlock this seed. You have logged $logged so far.';
+  }
+
+  @override
+  String gardenShopProgress(int done, int goal, String category) {
+    return '$done of $goal $category actions';
+  }
+
+  @override
+  String get gardenShopForEveryone => 'For everyone';
+
+  @override
+  String get gardenShopGift => 'A gift on your mascot\'s birthday';
+
+  @override
+  String gardenShopGiftDate(String date) {
+    return 'Next: $date';
+  }
+
+  @override
+  String gardenShopPlantOwned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Plant ($count in your bag)',
+      one: 'Plant (1 in your bag)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gardenShopSize(int beds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      beds,
+      locale: localeName,
+      other: '$beds flowerbeds now',
+      one: '1 flowerbed now',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gardenShopNewBeds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new flowerbeds',
+      one: '1 new flowerbed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gardenShopNewBiome(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'New ground with $count flowerbeds',
+      one: 'New ground with 1 flowerbed',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get gardenCardSubtitle =>
       'Plant seeds and watch them grow. A dry plant wilts, but it never dies.';
 
@@ -3354,6 +3707,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gardenPlantLavender => 'Golden lavender';
 
   @override
+  String get gardenPlantMystery => 'Mystery plant';
+
+  @override
+  String get gardenMysteryAbout => 'Update the app to see this plant';
+
+  @override
   String get gardenPlantStrawberry => 'Strawberry';
 
   @override
@@ -3396,6 +3755,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gardenStageDormant => 'Asleep. One watering wakes it.';
 
   @override
+  String gardenStageWilting(String stage) {
+    return '$stage, wilting';
+  }
+
+  @override
+  String gardenStageDry(String stage) {
+    return '$stage, very dry';
+  }
+
+  @override
   String gardenToGrow(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3436,12 +3805,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String gardenBedThirsty(String bed) {
-    return '$bed. Ready for water';
+  String gardenPlantWithState(String plant, String state) {
+    return '$plant, $state';
   }
 
   @override
-  String gardenBedPlanted(int number, String plant, String stage) {
-    return 'Flowerbed $number: $plant, $stage';
+  String gardenPlantThirsty(String plant) {
+    return '$plant. Ready for water';
+  }
+
+  @override
+  String gardenBedPlanted(int number, String content) {
+    return 'Flowerbed $number: $content';
   }
 }

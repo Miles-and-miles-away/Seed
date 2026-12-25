@@ -1,42 +1,61 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:seed_app/app/router.dart';
-import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/garden/garden.dart';
-import 'package:seed_app/features/garden/presentation/providers/garden_providers.dart';
+
+import '../../helpers/test_helpers.dart';
+import 'garden_test_support.dart';
 
 void main() {
-  testWidgets('the garden card opens the garden', (tester) async {
-    final router = GoRouter(
-      routes: [
-        GoRoute(
-          path: '/',
-          builder: (_, _) => const Scaffold(body: GardenCard()),
-        ),
-        GoRoute(
-          path: appRoutes.garden,
-          builder: (_, _) => const Text('the garden'),
-        ),
-      ],
+  late GardenHarness garden;
+
+  setUpAll(loadTestFonts);
+  setUp(() => garden = GardenHarness());
+
+  Finder onCard(String text) =>
+      find.descendant(of: find.byType(GardenCard), matching: find.text(text));
+
+  testWidgets('a new user is invited in', (tester) async {
+    await garden.pump(tester, route: appRoutes.explore, bag: const {});
+    expect(
+      onCard('Come in! A sunflower seed is waiting for you.'),
+      findsOneWidget,
     );
-    addTearDown(router.dispose);
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [gardenProvider.overrideWithValue(const AsyncData({}))],
-        child: MaterialApp.router(
-          routerConfig: router,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-        ),
-      ),
+    expect(await garden.bag(), isEmpty);
+    await closeGarden(tester);
+  });
+
+  testWidgets('it counts the plants that can get water', (tester) async {
+    await garden.haveBed('meadow_0_0', 'lavender');
+    await garden.haveBed('meadow_1_0', 'gourd');
+    await garden.haveBed('meadow_2_0', 'gourd', lastWatered: '2026-01-02');
+    await garden.pump(tester, route: appRoutes.explore);
+    expect(onCard('2 plants are ready for water'), findsOneWidget);
+    await closeGarden(tester);
+  });
+
+  testWidgets('a birthday present comes first', (tester) async {
+    await garden.haveBed('meadow_0_0', 'lavender');
+    await garden.pump(
+      tester,
+      route: appRoutes.explore,
+      birth: DateTime(2025, 1, 2),
     );
-    await tester.pump();
+    expect(onCard('A birthday present is waiting. Open it!'), findsOneWidget);
+    await closeGarden(tester);
+  });
+
+  testWidgets('it opens the garden, and back returns to Explore', (
+    tester,
+  ) async {
+    await garden.pump(tester, route: appRoutes.explore);
     await tester.tap(find.byType(GardenCard));
-    await tester.pumpAndSettle();
-    expect(find.text('the garden'), findsOneWidget);
-    await tester.pumpWidget(const SizedBox.shrink());
+    await settle(tester);
+    expect(find.byType(GardenScreen), findsOneWidget);
+    await tester.pageBack();
+    await settle(tester);
+    expect(find.byType(GardenScreen), findsNothing);
+    expect(find.byType(GardenCard), findsOneWidget);
+    await closeGarden(tester);
   });
 }

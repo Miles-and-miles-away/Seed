@@ -28,6 +28,9 @@ abstract class GardenAccount with _$GardenAccount {
     /// Whether the user has had the first seed.
     @Default(false) bool welcomed,
 
+    /// The day of the last water, or empty before the first.
+    @Default('') String wateredOn,
+
     /// Lifetime logged actions.
     @Default({}) Map<ActionCategory, int> actionCounts,
   }) = _GardenAccount;

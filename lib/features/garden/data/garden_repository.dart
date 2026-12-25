@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'package:seed_app/core/constants/app_constants.dart';
+import 'package:seed_app/core/utils/date_helpers.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/garden/domain/garden_account.dart';
 import 'package:seed_app/features/garden/domain/garden_grid.dart';
@@ -70,8 +71,9 @@ class GardenRepository {
   });
 
   /// Saves plants that just had water, as [GardenPlant.wateredOn] gives them.
-  Future<void> water(String uid, Garden watered) =>
-      _change(uid, _waterChange(watered));
+  /// [lastDay] is the stored day of the last water.
+  Future<void> water(String uid, Garden watered, {required String lastDay}) =>
+      _change(uid, _waterChange(watered, lastDay));
 
   Future<void> move(
     String uid,
@@ -98,7 +100,7 @@ class GardenRepository {
     () => _waterChange({
       for (final MapEntry(key: bed, value: plant) in garden.entries)
         if (plant.thirstyOn(today)) bed: plant.wateredOn(today),
-    }),
+    }, account.wateredOn),
     garden: garden,
     today: today,
   );
@@ -178,11 +180,11 @@ Map<String, Object> _sizeChange(
   };
 }
 
-// The day lets the rules refuse water older than what another device gave.
-Map<String, Object> _waterChange(Garden watered) => {
+// The latest day, since the rules refuse water older than the stored one.
+Map<String, Object> _waterChange(Garden watered, String lastDay) => {
   _fieldWateredOn: watered.values
       .map((plant) => plant.lastWatered)
-      .reduce((a, b) => a.compareTo(b) > 0 ? a : b),
+      .fold<String>(lastDay, (a, b) => a.compareTo(b) > 0 ? a : b),
   _fieldBeds: {
     // Without the kind, late water leaves no copy of a plant that has moved.
     for (final MapEntry(key: bed, value: plant) in watered.entries)
@@ -198,6 +200,12 @@ Garden gardenOf(Map<String, dynamic> doc) => {
       final plant?,
     ))
       tile: plant,
+};
+
+/// The day of the last water in the raw garden document.
+String wateredOnOf(Map<String, dynamic> doc) => switch (doc[_fieldWateredOn]) {
+  final String day => day,
+  _ => '',
 };
 
 /// Reads the raw user and garden documents. Skips what only a newer version
@@ -221,6 +229,7 @@ GardenAccount gardenAccountOf(
     },
     birthdaySeeds: _countOf(garden[_fieldBirthdaySeeds]),
     welcomed: garden[_fieldWelcomed] == true,
+    wateredOn: wateredOnOf(garden),
     actionCounts: _countsOf(
       user[AppConstants.fieldCategoryActionCounts],
       ActionCategory.values,
@@ -230,7 +239,15 @@ GardenAccount gardenAccountOf(
 
 Map<Object?, Object?> _mapOf(Object? value) => value is Map ? value : const {};
 
-int _countOf(Object? value) => value is num ? value.toInt() : 0;
+int _countOf(Object? value) =>
+    value is num && value.isFinite ? value.toInt() : 0;
+
+String _dayOf(Object? value) => switch (value) {
+  final String day
+      when formatDateKey(DateTime.tryParse(day) ?? DateTime(0)) == day =>
+    day,
+  _ => '',
+};
 
 Map<T, int> _countsOf<T extends Enum>(Object? value, List<T> keys) {
   final counts = _mapOf(value);
@@ -242,19 +259,21 @@ Map<T, int> _countsOf<T extends Enum>(Object? value, List<T> keys) {
 }
 
 Map<String, Object> _dataOf(GardenPlant plant) => {
-  _fieldKind: plant.kind.name,
+  _fieldKind: plant.kind!.name,
   _fieldWaterings: plant.waterings,
   _fieldLastWatered: plant.lastWatered,
 };
 
-// Null for a plant that only a newer version of the app knows.
+// Null for a bed without a kind, which late water leaves after a move.
 GardenPlant? _plantOf(Map<Object?, Object?> data) {
+  if (data[_fieldKind] == null) return null;
   final kind = PlantKind.values.asNameMap()[data[_fieldKind]];
-  final waterings = data[_fieldWaterings];
-  final lastWatered = data[_fieldLastWatered];
-  if (kind == null || waterings is! int || waterings < 0) return null;
-  if (lastWatered is! String || DateTime.tryParse(lastWatered) == null) {
-    return null;
-  }
-  return (kind: kind, waterings: waterings, lastWatered: lastWatered);
+  if (kind == null) return mysteryPlant;
+  return (
+    kind: kind,
+    waterings: _countOf(
+      data[_fieldWaterings],
+    ).clamp(0, plantStageWaterings.last),
+    lastWatered: _dayOf(data[_fieldLastWatered]),
+  );
 }

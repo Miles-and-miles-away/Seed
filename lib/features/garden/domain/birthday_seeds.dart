@@ -19,3 +19,15 @@ int _birthdays(DateTime birth, DateTime today) {
   final thisYear = DateTime(today.year, birth.month, birth.day);
   return math.max(0, today.isBefore(thisYear) ? years - 1 : years);
 }
+
+/// The next day after [today] on which one of these mascots has a birthday.
+DateTime? nextBirthday(Iterable<DateTime?> birthDates, DateTime today) {
+  final next = birthDates.nonNulls.map((birth) {
+    final local = birth.toLocal();
+    final thisYear = DateTime(today.year, local.month, local.day);
+    return thisYear.isAfter(today)
+        ? thisYear
+        : DateTime(today.year + 1, local.month, local.day);
+  });
+  return next.isEmpty ? null : next.reduce((a, b) => a.isBefore(b) ? a : b);
+}

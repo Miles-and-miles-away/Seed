@@ -32,7 +32,8 @@ void main() {
     expect(
       [for (final day in days) day.witherStep],
       [
-        for (var week = 0; week < 4; week++) ...[0, 0, 0, 1, 1, 2, 2],
+        ...[0, 0, 0, 1, 1, 2, 2],
+        for (var week = 1; week < 4; week++) ...[1, 1, 1, 1, 1, 2, 2],
         0,
         0,
       ],
@@ -52,8 +53,16 @@ void main() {
     expect(_plant(9).healthOn('2030-01-01').dormant, isTrue);
   });
 
+  test('a plant of an unknown day is fresh and thirsty', () {
+    final plant = _plant(5, '');
+    expect(plant.healthOn(_planted), fullHealth);
+    expect(plant.thirstyOn(_planted), isTrue);
+    expect(plant.wateredOn(_planted), _plant(5));
+  });
+
   test('water after a lost stage counts from that stage', () {
-    expect(_plant(9).wateredOn(_day(6)), _plant(10, _day(6)));
+    expect(_plant(5).wateredOn(_day(6)), _plant(5, _day(6)));
+    expect(_plant(4).wateredOn(_day(6)), _plant(5, _day(6)));
     expect(_plant(9).wateredOn(_day(7)), _plant(4, _day(7)));
     expect(_plant(9).wateredOn(_day(14)), _plant(2, _day(14)));
     expect(_plant(9).wateredOn(_day(21)), _plant(1, _day(21)));
@@ -83,7 +92,7 @@ void main() {
       expect(plant.healthOn(_planted), _plant(5).healthOn(_planted));
     }
     final watered = _plant(5, _day(400)).wateredOn(_planted);
-    expect(watered, _plant(6));
+    expect(watered, _plant(5));
     expect(watered.thirstyOn(_planted), isFalse);
   });
 

@@ -67,6 +67,10 @@ List<GardenTile> tendingTiles(GardenTile bed) => [
   (x: bed.x + 1, y: bed.y - 1),
 ];
 
+Biome biomeOf(GardenTile bed) => Biome.values.firstWhere(
+  (biome) => biome.xSign == bed.x.sign && biome.ySign == bed.y.sign,
+);
+
 /// The ground of the garden: biomes that share the paths along the axes.
 /// Odd rows cross odd columns in a flowerbed. Every other tile is path.
 class GardenWorld {

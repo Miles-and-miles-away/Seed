@@ -139,7 +139,7 @@ final class WateringsProvider extends $NotifierProvider<Waterings, Garden> {
   }
 }
 
-String _$wateringsHash() => r'e535ffd87926dac044fd60d043b19571300856c0';
+String _$wateringsHash() => r'ae12dfe2eadb90720fc06aa4e6c5a85b64b42eaf';
 
 /// Plants that just had water, until [gardenDoc] shows them. A round of taps
 /// becomes one write.
@@ -407,4 +407,92 @@ final class BirthdaySeedsProvider extends $FunctionalProvider<int, int, int>
   }
 }
 
-String _$birthdaySeedsHash() => r'e00eb2288bf5d615ba0574a02095b80804133385';
+String _$birthdaySeedsHash() => r'17fc715e58a62cce1162d5ec55ddde461521ee8e';
+
+/// The day of the next golden lavender seed, or null without a mascot.
+
+@ProviderFor(nextBirthdaySeed)
+final nextBirthdaySeedProvider = NextBirthdaySeedProvider._();
+
+/// The day of the next golden lavender seed, or null without a mascot.
+
+final class NextBirthdaySeedProvider
+    extends $FunctionalProvider<DateTime?, DateTime?, DateTime?>
+    with $Provider<DateTime?> {
+  /// The day of the next golden lavender seed, or null without a mascot.
+  NextBirthdaySeedProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'nextBirthdaySeedProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$nextBirthdaySeedHash();
+
+  @$internal
+  @override
+  $ProviderElement<DateTime?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  DateTime? create(Ref ref) {
+    return nextBirthdaySeed(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(DateTime? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<DateTime?>(value),
+    );
+  }
+}
+
+String _$nextBirthdaySeedHash() => r'409478183d052514f4d443bd2109f70a6306846a';
+
+@ProviderFor(_mascotBirths)
+final _mascotBirthsProvider = _MascotBirthsProvider._();
+
+final class _MascotBirthsProvider
+    extends
+        $FunctionalProvider<List<DateTime?>, List<DateTime?>, List<DateTime?>>
+    with $Provider<List<DateTime?>> {
+  _MascotBirthsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'_mascotBirthsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$_mascotBirthsHash();
+
+  @$internal
+  @override
+  $ProviderElement<List<DateTime?>> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  List<DateTime?> create(Ref ref) {
+    return _mascotBirths(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<DateTime?> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<List<DateTime?>>(value),
+    );
+  }
+}
+
+String _$_mascotBirthsHash() => r'8a90a315c06103000538e0e8f5bfa7e64d866e9f';

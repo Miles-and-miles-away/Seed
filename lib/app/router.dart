@@ -125,6 +125,10 @@ class AppRoutes {
   String get explore => '/explore';
   String get profile => '/profile';
 
+  // Nested under explore
+  String get garden => '/explore/garden';
+  String get gardenShop => '/explore/garden/shop';
+
   // Nested under home
   String get dailyFact => '/home/daily-fact';
   String get challenges => '/home/challenges';
@@ -133,8 +137,6 @@ class AppRoutes {
 
   /// Push, never go: a go leaves `/home` and resets the SDG carousel.
   String get mascot => '/home/mascot';
-
-  String get garden => '/home/mascot/garden';
 
   /// Exists in debug builds only.
   String get mascotLab => '/home/mascot/lab';
@@ -251,7 +253,6 @@ GoRouter router(Ref ref) {
                     'mascot',
                     const MascotScreen(),
                     routes: [
-                      _route('garden', const GardenScreen()),
                       if (kDebugMode)
                         _route(
                           'lab',
@@ -284,7 +285,25 @@ GoRouter router(Ref ref) {
 
           // Explore tab (index 2)
           StatefulShellBranch(
-            routes: [_route(appRoutes.explore, const ExploreScreen())],
+            routes: [
+              _route(
+                appRoutes.explore,
+                const ExploreScreen(),
+                routes: [
+                  _route(
+                    'garden',
+                    const GardenScreen(),
+                    routes: [
+                      _route(
+                        'shop',
+                        const GardenShopScreen(),
+                        name: 'garden-shop',
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
           ),
 
           // Profile tab (index 3)

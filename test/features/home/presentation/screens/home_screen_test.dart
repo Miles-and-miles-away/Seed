@@ -10,8 +10,6 @@ import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/theme/app_theme.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/eco_fact/presentation/widgets/mail_icon_button.dart';
-import 'package:seed_app/features/garden/domain/garden_plant.dart';
-import 'package:seed_app/features/garden/presentation/providers/garden_providers.dart';
 import 'package:seed_app/features/home/presentation/providers/home_providers.dart';
 import 'package:seed_app/features/home/presentation/screens/home_screen.dart';
 import 'package:seed_app/features/home/presentation/widgets/sync_icon_button.dart';
@@ -185,15 +183,6 @@ void main() {
             activeMascotAssetPathProvider.overrideWith(
               (_) => 'assets/images/mascot/seed_stage1.svg',
             ),
-            gardenProvider.overrideWithValue(
-              const AsyncData({
-                (x: 1, y: 1): (
-                  kind: PlantKind.lavender,
-                  waterings: 0,
-                  lastWatered: '2020-01-01',
-                ),
-              }),
-            ),
           ],
           child: MaterialApp.router(
             routerConfig: router,
@@ -205,8 +194,6 @@ void main() {
       );
       await tester.pump();
       await tester.pump();
-
-      expect(find.text('1 plant is ready for water'), findsOneWidget);
 
       final button = find.bySemanticsLabel('Your mascot');
       expect(button, findsOneWidget);

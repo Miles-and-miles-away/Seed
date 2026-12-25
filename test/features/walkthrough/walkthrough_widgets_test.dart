@@ -126,12 +126,12 @@ void main() {
       expect(find.byType(Animate), findsNothing);
     });
 
-    testWidgets('an orItem keeps the sweep while only it is pending', (
+    testWidgets('one of orItems keeps the sweep while only it is pending', (
       tester,
     ) async {
       const both = WalkthroughShimmer(
         item: WalkthroughItem.calculators,
-        orItem: WalkthroughItem.quiz,
+        orItems: [WalkthroughItem.quiz],
         child: Text('anchor'),
       );
       await tester.pumpWidget(shimmer(_allButQuiz, child: both));
@@ -338,9 +338,9 @@ void main() {
       await tapButton(tester, 'Next');
       expect(find.text('Got it'), findsOneWidget);
       expect(find.text('THINGS TO FIND'), findsOneWidget);
-      // sdg, ecoFact and the current item are ticked; four remain.
+      // sdg, ecoFact and the current item are ticked; five remain.
       expect(find.byIcon(Icons.check_circle), findsNWidgets(3));
-      expect(find.byIcon(Icons.radio_button_unchecked), findsNWidgets(4));
+      expect(find.byIcon(Icons.radio_button_unchecked), findsNWidgets(5));
       final label = tester.widget<Text>(find.text('Meet the calculators'));
       expect(label.style?.fontWeight, FontWeight.bold);
       expect(find.byType(TimedConfettiLayer), findsNothing);
@@ -352,14 +352,14 @@ void main() {
     testWidgets('the last item ends with confetti and a completed event', (
       tester,
     ) async {
-      await seedFound(_allButQuiz);
+      await seedFound([..._allButQuiz, WalkthroughItem.garden]);
       await pumpTrigger(tester, WalkthroughItem.quiz);
 
       expect(find.text('Next'), findsOneWidget);
       await tapButton(tester, 'Next');
       expect(find.textContaining("That's everything"), findsOneWidget);
       expect(find.byType(TimedConfettiLayer), findsOneWidget);
-      expect(find.byIcon(Icons.check_circle), findsNWidgets(7));
+      expect(find.byIcon(Icons.check_circle), findsNWidgets(8));
 
       await tapButton(tester, 'Got it');
       expect(find.byType(WalkthroughOverlay), findsNothing);
@@ -379,7 +379,7 @@ void main() {
       await tapButton(tester, 'Next');
       expect(find.text("Let's go"), findsOneWidget);
       expect(find.byIcon(Icons.check_circle), findsNothing);
-      expect(find.byIcon(Icons.radio_button_unchecked), findsNWidgets(7));
+      expect(find.byIcon(Icons.radio_button_unchecked), findsNWidgets(8));
 
       await tapButton(tester, "Let's go");
       expect(find.byType(WalkthroughOverlay), findsNothing);

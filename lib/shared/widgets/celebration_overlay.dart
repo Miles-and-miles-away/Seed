@@ -3,13 +3,19 @@ import 'package:flutter/material.dart' hide Durations;
 import 'package:flutter_animate/flutter_animate.dart';
 
 import 'package:seed_app/core/constants/ui_constants.dart';
+import 'package:seed_app/shared/widgets/phrase_text.dart';
 
 /// Full-screen scaffold shared by every celebration overlay: a transparent
 /// [Material], a dark fade-in backdrop, and a [Stack] for the caller's
 /// animated layers. The backdrop sits in its own [RepaintBoundary] so the
 /// fade does not invalidate the animated content above it (Impeller).
 class CelebrationOverlay extends StatelessWidget {
-  const CelebrationOverlay({required this.children, this.clearRect, super.key});
+  const CelebrationOverlay({
+    required this.children,
+    this.clearRect,
+    this.clearRadius,
+    super.key,
+  });
 
   /// Layers stacked above the backdrop, in paint order.
   final List<Widget> children;
@@ -17,6 +23,9 @@ class CelebrationOverlay extends StatelessWidget {
   /// Screen rect the backdrop leaves clear, full width, so the surface
   /// being explained stays visible. Null covers everything.
   final Rect? clearRect;
+
+  /// Leaves only [clearRect] itself clear, with these corners.
+  final BorderRadius? clearRadius;
 
   @override
   Widget build(BuildContext context) {
@@ -26,12 +35,15 @@ class CelebrationOverlay extends StatelessWidget {
       ).animate().fadeIn(duration: durationNormal),
     );
     final clear = clearRect;
+    final radius = clearRadius;
     return Material(
       color: Colors.transparent,
       child: Stack(
         children: [
           if (clear == null)
             backdrop
+          else if (radius != null)
+            ClipPath(clipper: _Around(radius.toRRect(clear)), child: backdrop)
           else ...[
             Positioned(
               top: 0,
@@ -55,17 +67,40 @@ class CelebrationOverlay extends StatelessWidget {
   }
 }
 
+class _Around extends CustomClipper<Path> {
+  const _Around(this.hole);
+
+  final RRect hole;
+
+  @override
+  Path getClip(Size size) => Path()
+    ..fillType = PathFillType.evenOdd
+    ..addRect(Offset.zero & size)
+    ..addRRect(hole);
+
+  @override
+  bool shouldReclip(_Around old) => old.hole != hole;
+}
+
 /// Bold white headline that fades in and drops into place after [delay].
+/// Its text scale is limited, so that a long word fits a narrow screen.
 class CelebrationTitle extends StatelessWidget {
   const CelebrationTitle(this.text, {this.delay = Duration.zero, super.key});
+
+  static const double _maxTextScale = 1.4;
+  static const double _minLineWidth = 240;
 
   final String text;
   final Duration delay;
 
   @override
   Widget build(BuildContext context) {
-    return Text(
+    return PhraseText(
           text,
+          minLineWidth: _minLineWidth,
+          textScaler: MediaQuery.textScalerOf(
+            context,
+          ).clamp(maxScaleFactor: _maxTextScale),
           style: Theme.of(context).textTheme.headlineMedium?.copyWith(
             color: Colors.white,
             fontWeight: FontWeight.bold,
@@ -103,7 +138,7 @@ class CelebrationButton extends StatelessWidget {
         ),
         shape: RoundedRectangleBorder(borderRadius: borderRadiusLg),
       ),
-      child: Text(label),
+      child: Text(label, textAlign: TextAlign.center),
     ).animate(delay: delay).fadeIn(duration: 400.ms).slideY(begin: 0.3, end: 0);
   }
 }

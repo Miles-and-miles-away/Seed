@@ -14,7 +14,7 @@ const double sparkleSeconds = 1.5;
 const double rainSeconds = 3;
 
 /// The plants as drawn, how each one looks today, and the beds that the
-/// mascot still has to plant or empty.
+/// mascot still has to plant.
 typedef GardenPicture = ({
   Garden garden,
   Map<GardenTile, PlantHealth> health,
@@ -31,6 +31,8 @@ class GardenAnimator extends ChangeNotifier {
   static const double _maxFrameSeconds = 0.1;
   static const double _blendSeconds = 0.22;
   static const double _spinsPerSecond = 4;
+  static const double _maxCadence = 2;
+  static const double _maxStride = 2.4;
 
   final math.Random _random;
   late final Gardener gardener;
@@ -40,20 +42,27 @@ class GardenAnimator extends ChangeNotifier {
     health: const {},
     pending: const {},
   ));
-  final Map<GardenTile, GardenPlant?> _before = {};
+  final Set<GardenTile> _unplanted = {};
 
   /// Watered plants that grow only when the mascot comes.
-  final Map<GardenTile, GardenPlant?> _ungrown = {};
+  final Map<GardenTile, GardenPlant> _ungrown = {};
   final Map<GardenTile, ({double at, bool sparkles})> _changes = {};
   Garden _stored = const {};
   String _today = '';
   bool _reduceMotion = false;
 
-  /// The plant on its way from one bed to another.
-  GardenPlant? carried;
-
   /// Seconds of motion so far.
   double seconds = 0;
+
+  /// How far the walk has come, in seconds of a stroll at the slowest speed.
+  double walkSeconds = 0;
+
+  /// Without motion a plant shows itself at rest.
+  bool get reduceMotion => _reduceMotion;
+
+  /// Length of a step against one at the slowest speed. Faster legs share
+  /// the hurry, so it grows less than the speed.
+  double stride = 1;
 
   /// 1 faces right and -1 left.
   double turn = 1;
@@ -88,16 +97,32 @@ class GardenAnimator extends ChangeNotifier {
     _refresh();
   }
 
-  void plant(GardenTile bed) => _do(GardenerActivity.plant, bed, null);
+  void plant(GardenTile bed) {
+    assert(!_unplanted.contains(bed), 'the bed waits for the mascot');
+    _unplanted.add(bed);
+    _do(GardenerActivity.plant, bed, () {
+      _unplanted.remove(bed);
+      return null;
+    });
+  }
 
   /// The plant is wet at once. It grows when the mascot comes.
-  void water(GardenTile bed) =>
-      _do(GardenerActivity.water, bed, _stored[bed], waiting: _ungrown);
+  void water(GardenTile bed) => _growLater(bed, _stored[bed]!);
 
+  void _growLater(GardenTile bed, GardenPlant before) {
+    _ungrown[bed] = before;
+    _do(GardenerActivity.water, bed, () => _ungrown.remove(bed));
+  }
+
+  /// The plant springs up in its new bed at once, and the mascot brings the
+  /// water that it still waits for.
   void move(GardenTile from, GardenTile to) {
-    final plant = _stored[from];
-    _do(GardenerActivity.lift, from, plant, lifts: true);
-    _do(GardenerActivity.plant, to, null);
+    _changes[to] = (at: seconds, sparkles: false);
+    if (_ungrown.remove(from) case final before?) {
+      gardener.dropTasks(from);
+      _growLater(to, before);
+    }
+    if (_reduceMotion) _settle();
   }
 
   /// Shows rain for [rainSeconds], without a visit of the mascot.
@@ -118,25 +143,14 @@ class GardenAnimator extends ChangeNotifier {
     _waveAt ??= seconds;
   }
 
+  /// [onReveal] gives the plant as it looked before, if there was one.
   void _do(
     GardenerActivity activity,
     GardenTile bed,
-    GardenPlant? before, {
-    bool lifts = false,
-    Map<GardenTile, GardenPlant?>? waiting,
-  }) {
-    assert(!_before.containsKey(bed), 'the bed waits for the mascot');
-    final waits = waiting ?? _before;
-    waits[bed] = before;
+    GardenPlant? Function() onReveal,
+  ) {
     gardener.addTask(
-      GardenerTask(
-        activity,
-        bed,
-        onReveal: () {
-          carried = lifts ? before : null;
-          _reveal(bed, waits.remove(bed));
-        },
-      ),
+      GardenerTask(activity, bed, onReveal: () => _reveal(bed, onReveal())),
     );
     _refresh();
     if (_reduceMotion) _settle();
@@ -146,7 +160,6 @@ class GardenAnimator extends ChangeNotifier {
     gardener.finishTasks();
     _changes.clear();
     _rainAt = null;
-    carried = null;
     turn = gardener.facingLeft ? -1 : 1;
     _away = false;
     _spin = 0;
@@ -168,14 +181,8 @@ class GardenAnimator extends ChangeNotifier {
   }
 
   void _refresh() {
-    final garden = {..._stored};
-    for (final MapEntry(key: bed, value: plant) in _before.entries) {
-      if (plant == null) {
-        garden.remove(bed);
-      } else {
-        garden[bed] = plant;
-      }
-    }
+    final garden = {..._stored}
+      ..removeWhere((bed, _) => _unplanted.contains(bed));
     gardener.planted = garden.keys.toSet();
     picture.value = (
       garden: garden,
@@ -183,7 +190,7 @@ class GardenAnimator extends ChangeNotifier {
         for (final MapEntry(key: bed, value: plant) in garden.entries)
           bed: (_ungrown[bed] ?? plant).healthOn(_today),
       },
-      pending: _before.keys.toSet(),
+      pending: {..._unplanted},
     );
     notifyListeners();
   }
@@ -221,6 +228,9 @@ class GardenAnimator extends ChangeNotifier {
       _activity = gardener.activity;
       _blendFrom = pose;
       _blendAt = seconds;
+      walkSeconds = 0;
+    } else if (gardener.activity == GardenerActivity.walk) {
+      _walk(dt);
     }
     final blend = (seconds - _blendAt) / _blendSeconds;
     final next = _poseNow();
@@ -228,8 +238,15 @@ class GardenAnimator extends ChangeNotifier {
     notifyListeners();
   }
 
-  // The body keeps its width and the face slides round it. Front and back
-  // swap when the face is edge on, and the mirror never swaps in between.
+  /// A faster mascot takes both longer and quicker steps.
+  void _walk(double dt) {
+    final hurry = gardener.speed / gardenerTilesPerSecond.first;
+    final cadence = math.min(math.sqrt(hurry), _maxCadence);
+    walkSeconds += dt * cadence;
+    stride = math.min(hurry / cadence, _maxStride);
+  }
+
+  // Front and back, and the mirror, swap only when the face is edge on.
   void _turn(double dt) {
     final target = gardener.facingAway && _waveAt == null ? 1.0 : 0.0;
     final step = dt * _spinsPerSecond;
@@ -258,13 +275,12 @@ class GardenAnimator extends ChangeNotifier {
     // Mirrored, the walk is one step on, so a corner does not swap the feet.
     final mirrorStep = turn < 0 ? 1 / strollStepsPerSecond : 0;
     var next = switch (gardener.activity) {
-      GardenerActivity.walk => stroll(rest, into + mirrorStep),
+      GardenerActivity.walk => stroll(rest, walkSeconds + mirrorStep),
       GardenerActivity.admire => breathe(
         rest.copyWith(smile: 1, gaze: const Offset(0.7, 0.1)),
         seconds,
       ),
-      GardenerActivity.plant ||
-      GardenerActivity.lift => sow(rest, taskProgress!),
+      GardenerActivity.plant => sow(rest, taskProgress!),
       GardenerActivity.water => pour(rest, taskProgress!),
       GardenerActivity.cheer => cheer(rest, into),
       GardenerActivity.rest => breathe(rest, seconds),

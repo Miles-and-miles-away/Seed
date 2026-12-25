@@ -33,10 +33,12 @@ has found a feature, its anchor carries a gold `WalkthroughShimmer`
 sweep, and the first time its surface opens a `WalkthroughTrigger` pops
 the mascot's explanation over it, with the checklist of things still to
 find under the last page. Anchors: the Progress, Log Action and Explore
-nav items (Explore sweeps while the calculators or the quiz is pending),
-the daily challenge card, the SDG carousel, the mail icon, and the quiz
-tile on the Explore screen; the Explore screen itself explains the
-calculators, with a spotlight on each tile in turn. Nothing is pending
+nav items (Explore sweeps while the calculators, the quiz or the garden is
+pending), the daily challenge card, the SDG carousel, the mail icon, and
+the Garden card and the quiz tile on the Explore screen. The Explore
+screen itself explains the calculators, with a spotlight on each tile in
+turn. The garden screen explains the garden in five pages with a Skip
+button, and gives the first seed. Nothing is pending
 until a mascot exists and any evolution or egg celebration has been
 shown; the intro then pops on Home, and only after it do the items
 shimmer. One explanation per tap: the challenge card explains itself
@@ -98,7 +100,6 @@ One-time species pick and naming after sign-up.
 Main hub with mascot summary, challenges, and SDG carousel.
 - Links:
   - `/home/mascot` (tap mascot display, a button labelled "Your mascot")
-  - `/home/mascot/garden` (Garden card under the mascot card)
   - `/mascot-selection` (if no mascot)
   - `/home/sdg/:goalNumber` (SDG carousel tap)
   - `/home/daily-fact` (mail icon in app bar)
@@ -109,8 +110,7 @@ Main hub with mascot summary, challenges, and SDG carousel.
     challenge card; `category` alone if the library lacks the action)
   - External: UN SDG page (`AppConstants.sdgGoalsUrl`)
 - Functionality: sync button, mail icon and settings gear in the app bar,
-  mascot card with streak/points, Garden card (how many plants are ready
-  for water; shown only with a mascot), daily challenge card in a tertiary
+  mascot card with streak/points, daily challenge card in a tertiary
   shade (names one action; any action in its category completes it;
   tap opens Log Action filtered to the category with that action
   first; once complete, the whole card opens today's eco-fact; a bell
@@ -170,7 +170,7 @@ Pushed (never `go`) so Home's SDG carousel keeps its place; the bottom
 nav stays visible and the tab it was opened from stays selected.
 - Reached from: tapping the mascot on Home; the Your mascot row on
   Profile.
-- Links: `/home/mascot/garden` (the Garden card)
+- Links: none (debug builds: `/home/mascot/lab`)
 - Functionality: rename (edit/check/cancel), switch-mascot dialog,
   mascot thumbnails (always shown, with the egg at the end when one
   exists), a line under them that gives the days left to hatch the egg
@@ -181,33 +181,6 @@ nav stays visible and the tab it was opened from stays selected.
   mascot loads the screen shows a spinner under a "Mascot" app bar with
   a back arrow.
 - Tapping the mascot makes it wave.
-- The Garden card says how many plants are ready for water.
-
-### Garden (`/home/mascot/garden`)
-An isometric garden of flowerbeds and paths. The mascot strolls on the
-paths by itself, and does the planting, watering and moving that the
-user asks for.
-- Reached from: the Garden card on Home and on Mascot.
-- Links: `/log-action` (Log Action button while every plant is watered,
-  no seed is left and no action is logged today)
-- Functionality: nine flowerbeds; a tray with the seeds that are not in
-  a bed (one each of sunflower, lavender and strawberry); choose a seed
-  then a bed, or a bed then a seed. A chosen seed and a move can be
-  cancelled. A drop marks each plant that can get water (once per plant
-  per day), and one tap on that plant waters it. Tapping any plant also
-  shows its growth stage, the waterings to the next stage, whether it
-  has its water, and Move, which keeps the growth. Watered soil is
-  darker until the day ends. Plants have four stages and never wilt. A
-  plant sparkles when it grows, and a full plant at every watering.
-  Tapping the mascot makes it wave.
-- Eco actions: a butterfly visits for each action logged today, up to
-  five. When every plant is watered and no seed is left, the panel names
-  a plant that grows with the next watering, and thanks the user for
-  today's actions or invites them to log one.
-- A tap saves at once. The picture changes when the mascot has done the
-  work, or at once under reduced motion.
-- A failed load shows an error with a retry. A failed save shows a
-  snackbar.
 
 ### Mascot Lab (`/home/mascot/lab`, debug builds only)
 Preview of the code-drawn (v3) mascots and their celebration routines
@@ -376,14 +349,22 @@ pins the contrast for every category on both themes (2026-09-02).
 
 ## Tab 2 -- Explore (`/explore`)
 
-Calculators and games as a top-level destination, each a labelled tile
-with a one-line description; every tile pushes its full-screen route.
+The garden, calculators and games as a top-level destination. The Garden
+card is at the top. Each calculator and game is a labelled tile with a
+one-line description. Every tile pushes its full-screen route.
 - Links:
+  - `/explore/garden` (Garden card)
   - Calculators: `/transport-calculator` (Transport),
     `/food-calculator` (Food), `/energy-calculator` (Home energy)
   - Learn and play: `/energy-explore` (Where your energy goes),
     `/quiz` (Higher or lower?), `/fact-pairs` (Fact pairs),
     `/fact-recall` (Fact recall)
+- Garden card: a still picture of the garden with one line of text. The
+  text is the first that applies: a birthday present, the first seed
+  that waits, the number of thirsty plants, or a subtitle. The card
+  shimmers until the garden is found. It is hidden without a mascot,
+  while the settings load and while the calculators walkthrough is
+  pending.
 - Functionality: two sections of `ExploreTile`s, each a tinted disc
   (category colour, icon in its readable tone; the quiz takes the
   scheme's primary, Fact pairs `categoryLearning` blue grey, Fact recall
@@ -402,6 +383,80 @@ with a one-line description; every tile pushes its full-screen route.
   found. No info icon: every tile carries its own subtitle. The fact
   game tiles dim with the others during the walkthrough but have no
   shimmer and no walkthrough item.
+
+### Garden (`/explore/garden`)
+An isometric garden of flowerbeds and paths in up to three biomes. The
+mascot strolls on the paths by itself, and does the planting, watering
+and moving that the user asks for.
+- Reached from: the Garden card on Explore.
+- Links:
+  - `/explore/garden/shop` (Shop button, the shop hut in the garden, and
+    the panel when the bag is empty and the balance pays for a seed)
+  - `/log-action` (panel, when the balance is too low for a seed, or when
+    nothing is thirsty, no seed is left and no action is logged today)
+  - `/mascot-selection` (if no mascot)
+- Planting: the panel shows a tray with the seeds in the bag and a count
+  per kind. Choose a seed and then a free bed on the garden map (a
+  sheet), or an empty bed and then a seed. A chosen seed and a move can
+  be cancelled. A sown bed shows a seed in turned soil until the mascot
+  comes.
+- Watering: a drop marks each thirsty plant (one watering per plant per
+  day), and one tap on that plant waters it. A hint explains the tap.
+  With no thirsty plant in view, the hint is a button that shows the
+  number and the direction, and moves the camera there.
+  The garden map also shows the drop, and its screen reader labels give
+  the same state as the garden.
+- Plant details: a tap on any plant shows its stage, the waterings to the
+  next stage, Water, and Move, which keeps the growth. A note explains a
+  withered or a dormant plant. A plant that this app does not know
+  asks for an app update and has no buttons.
+- Camera: shows the whole garden while it is small, else follows the
+  mascot. Drag to pan, pinch to zoom. The follow button or 10 seconds
+  with no touch returns to the mascot. The map button opens the garden
+  map.
+- Birthday present: a button at the top left while a golden lavender seed
+  waits. It opens a celebration with "plant now" or "keep it for later".
+- Eco actions: a butterfly visits for each action logged today, up to
+  five. When nothing is thirsty and no seed is left, the panel names a
+  plant that grows with the next watering, and thanks the user for
+  today's actions or invites them to log one.
+- Withering: a plant without water loses colour, then a stage, and at
+  last is dormant. It never dies. PLAN_PHASE_5.md section 5.4 has the
+  timing.
+- After a purchase the garden shows it: rain with a rainbow, or the
+  camera on the new land.
+- A watering shows at once and saves a few seconds after the last tap.
+  Under reduced motion the mascot's work is done at once and the camera
+  jumps. With a screen reader the camera shows the whole garden.
+- Tapping the mascot makes it wave.
+- A load over 5 seconds shows an offline message with a retry. A failed
+  load shows an error with a retry. A failed save shows a snackbar.
+
+### Garden shop (`/explore/garden/shop`)
+Sells seeds, rain and land for points. A purchase never lowers the level.
+- Reached from: the garden (Shop button, shop hut, empty bag panel).
+- Links: back to the garden (after a purchase, or "Plant" on an owned
+  seed)
+- Functionality, from the top:
+  - Balance card: points to spend, and the number of free beds. With no
+    free bed it leads to the land section.
+  - Seeds: one row per plant. A locked row shows the progress to 10
+    actions in its category, and a tap explains it. An open row has a buy
+    button, and Plant when the seed is in the bag.
+  - Golden lavender: a gift row with the next birthday. Never for sale.
+  - Rain: waters every thirsty plant. Only a line of text when no plant
+    is thirsty.
+  - Garden size: per owned biome a row or a column of new beds with a
+    small plan, and per missing biome a preview with a buy button.
+- Each purchase has a confirm dialog with the price and the points that
+  remain. For a seed, it warns when no bed is free. Too few points: the
+  button says how many more the user needs.
+- After a seed or land, a celebration offers the next step. Rain returns
+  to the garden at once.
+- Offline: the shop refuses the purchase. A slow purchase shows that it
+  waits for a connection.
+- A skeleton shows while the shop loads. A failed load shows an error
+  with a retry.
 
 ## Transport Calculator (`/transport-calculator`)
 
@@ -1035,7 +1090,8 @@ All values are full paths suitable for `context.push` / `context.go`.
 | `explore`                 | `/explore`                        |
 | `profile`                 | `/profile`                        |
 | `mascot`                  | `/home/mascot`                    |
-| `garden`                  | `/home/mascot/garden`             |
+| `garden`                  | `/explore/garden`                 |
+| `gardenShop`              | `/explore/garden/shop`            |
 | `mascotLab` (debug only)  | `/home/mascot/lab`                |
 | `dailyFact`               | `/home/daily-fact`                |
 | `challenges`              | `/home/challenges`                |

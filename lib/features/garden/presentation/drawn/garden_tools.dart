@@ -2,23 +2,21 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 
-import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_ink.dart';
-import 'package:seed_app/features/garden/presentation/drawn/plant_painter.dart';
 
 const Color _can = Color(0xFF5DB7C9);
 const Color _canLit = Color(0xFF8AD3DF);
 const Color _paper = Color(0xFFF7E3B5);
 const Color _paperFold = Color(0xFFE3C584);
 const Color _emblem = Color(0xFF6DB33F);
-const Color _pot = Color(0xFFD9794A);
-const Color _potRim = Color(0xFFE8925F);
 
 const double _canTip = 0.5;
 const Offset _canRaise = Offset(1, -12);
 const Offset _rose = Offset(17, 2);
 const double _pouchTip = 2.1;
-const double _pottedShare = 0.5;
+
+/// The drop with its glow, in units of [paintWaterDrop].
+const double waterDropHeight = 22;
 
 /// Where the water leaves a can held at [hand] and tipped by [tilt] 0..1.
 Offset canRose(Offset hand, double tilt) {
@@ -107,38 +105,34 @@ void paintSeedPouch(Canvas canvas, Offset hand, double tilt) {
     ..restore();
 }
 
-/// A plant in a small pot held at [hand], on its way to another bed.
-void paintPottedPlant(
-  Canvas canvas,
-  Offset hand,
-  PlantKind kind,
-  PlantHealth health,
-) {
-  canvas
-    ..save()
-    ..translate(hand.dx + 5, hand.dy + 2)
-    ..save()
-    ..scale(_pottedShare);
-  paintPlant(canvas, kind, health.stage);
-  canvas
-    ..restore()
-    ..inked(
-      Path()
-        ..moveTo(-6.5, 1)
-        ..lineTo(6.5, 1)
-        ..lineTo(4.8, 11)
-        ..lineTo(-4.8, 11)
-        ..close(),
-      _pot,
+/// The drop of a thirsty plant, around [at].
+void paintWaterDrop(Canvas canvas, Offset at, double unit) {
+  final drop = Path()
+    ..moveTo(at.dx, at.dy - 9 * unit)
+    ..cubicTo(
+      at.dx + 3 * unit,
+      at.dy - 4 * unit,
+      at.dx + 6 * unit,
+      at.dy - 1 * unit,
+      at.dx + 6 * unit,
+      at.dy + 2 * unit,
     )
-    ..inked(
-      Path()..addRRect(
-        RRect.fromRectAndRadius(
-          const Rect.fromLTRB(-8, -1.5, 8, 2.5),
-          const Radius.circular(1.5),
-        ),
-      ),
-      _potRim,
+    ..arcToPoint(
+      Offset(at.dx - 6 * unit, at.dy + 2 * unit),
+      radius: Radius.circular(6 * unit),
     )
-    ..restore();
+    ..cubicTo(
+      at.dx - 6 * unit,
+      at.dy - 1 * unit,
+      at.dx - 3 * unit,
+      at.dy - 4 * unit,
+      at.dx,
+      at.dy - 9 * unit,
+    )
+    ..close();
+  canvas
+    ..stroke(drop, glowColor, 5 * unit)
+    ..stroke(drop, toolOutline, 2.4 * unit)
+    ..drawPath(drop, Paint()..color = waterColor)
+    ..oval(at + Offset(-2, 2.4) * unit, 2.2 * unit, 3.4 * unit, waterLitColor);
 }

@@ -75,7 +75,7 @@ void main() {
     'beds': {
       for (final MapEntry(key: bed, value: plant) in garden.entries)
         bedId(bed): {
-          'kind': plant.kind.name,
+          'kind': plant.kind!.name,
           'waterings': plant.waterings,
           'lastWatered': plant.lastWatered,
         },
@@ -105,7 +105,7 @@ void main() {
       },
     });
     final watered = _plant(1, _today);
-    await repository.water(_uid, {_bed: watered});
+    await repository.water(_uid, {_bed: watered}, lastDay: '');
     expect(await garden(), {_bed: watered});
     expect(await stored(), containsPair('wateredOn', _today));
     await repository.move(_uid, _bed, _otherBed, watered);
@@ -117,10 +117,12 @@ void main() {
     // Both devices read the garden before either writes.
     final first = await garden();
     final second = await garden();
-    await repository.water(_uid, {_bed: first[_bed]!.wateredOn(_today)});
+    await repository.water(_uid, {
+      _bed: first[_bed]!.wateredOn(_today),
+    }, lastDay: '');
     await repository.water(_uid, {
       _otherBed: second[_otherBed]!.wateredOn(_today),
-    });
+    }, lastDay: '');
     expect(await garden(), {
       _bed: _plant(2, _today),
       _otherBed: _plant(5, _today),
@@ -130,8 +132,8 @@ void main() {
   test('two devices that water the same plant add one watering', () async {
     await have({}, bedsOf({_bed: _plant(1)}));
     final watered = {_bed: (await garden())[_bed]!.wateredOn(_today)};
-    await repository.water(_uid, watered);
-    await repository.water(_uid, watered);
+    await repository.water(_uid, watered, lastDay: '');
+    await repository.water(_uid, watered, lastDay: '');
     expect(await garden(), {_bed: _plant(2, _today)});
   });
 
@@ -140,14 +142,25 @@ void main() {
     await repository.water(_uid, {
       _bed: _plant(2, _today),
       _otherBed: _plant(2),
-    });
+    }, lastDay: '');
     expect(await stored(), containsPair('wateredOn', _today));
+  });
+
+  test('after a flight west, water keeps the later stored day', () async {
+    const tomorrow = '2026-02-01';
+    await have({}, {
+      ...bedsOf({_bed: _plant(1)}),
+      'wateredOn': tomorrow,
+    });
+    await repository.water(_uid, {_bed: _plant(2, _today)}, lastDay: tomorrow);
+    expect(await stored(), containsPair('wateredOn', tomorrow));
+    expect(await garden(), {_bed: _plant(2, _today)});
   });
 
   test('water for a plant that another device moved adds no plant', () async {
     await have({}, bedsOf({_bed: _plant(1)}));
     await repository.move(_uid, _bed, _otherBed, _plant(1));
-    await repository.water(_uid, {_bed: _plant(2, _today)});
+    await repository.water(_uid, {_bed: _plant(2, _today)}, lastDay: '');
     expect(await garden(), {_otherBed: _plant(1)});
   });
 
@@ -184,7 +197,7 @@ void main() {
     ]);
   });
 
-  test('skips beds it cannot read', () {
+  test('a plant it cannot read keeps its bed', () {
     const good = {
       'kind': 'lavender',
       'waterings': 2,
@@ -196,16 +209,79 @@ void main() {
         'beds': {
           'meadow_0_0': {...good, 'kind': 'triffid'},
           '9_9': good,
-          'meadow_1_0': {...good, 'waterings': 'two'},
-          'meadow_1_2': {...good, 'waterings': -1},
-          'meadow_2_0': {...good, 'lastWatered': null},
-          'meadow_0_1': {...good, 'lastWatered': 'soon'},
           'meadow_1_1': 7,
+          // Late water for a plant that has moved leaves no kind.
+          'meadow_2_1': {'waterings': 3, 'lastWatered': _yesterday},
           'forest_1_1': good,
         },
-      }).keys,
-      [bedTile(Biome.forest, 1, 1)],
+      }),
+      {
+        bedTile(Biome.meadow, 0, 0): mysteryPlant,
+        bedTile(Biome.forest, 1, 1): (
+          kind: PlantKind.lavender,
+          waterings: 2,
+          lastWatered: _yesterday,
+        ),
+      },
     );
+  });
+
+  group('a known plant stays itself', () {
+    GardenPlant read(Object? waterings, Object? lastWatered) => gardenOf({
+      'beds': {
+        'meadow_1_1': {
+          'kind': 'sunflower',
+          'waterings': waterings,
+          'lastWatered': lastWatered,
+        },
+      },
+    }).values.single;
+
+    for (final (stored, count) in const [
+      (0x7fffffffffffffff, 5),
+      (9999, 5),
+      (5, 5),
+      (-5, 0),
+      (3.0, 3),
+      (double.nan, 0),
+      (double.infinity, 0),
+      ('two', 0),
+      (null, 0),
+    ]) {
+      test('with $stored waterings', () {
+        final plant = read(stored, _yesterday);
+        expect(plant, _plant(count));
+        final watered = plant.wateredOn(_today);
+        expect(watered, _plant(count == 5 ? 5 : count + 1, _today));
+        expect(watered.healthOn(_today).wateringsToGrow, isNonNegative);
+      });
+    }
+
+    for (final day in const [
+      null,
+      7,
+      '',
+      'soon',
+      '2026-1-3',
+      '20260130',
+      '2026-01-30T10:00:00',
+      '2026-02-30',
+      '+012026-01-30',
+    ]) {
+      test('with the bad day $day, and is thirsty', () {
+        final plant = read(2, day);
+        expect(plant, _plant(2, ''));
+        expect(plant.thirstyOn(_today), isTrue);
+        expect(plant.wateredOn(_today), _plant(3, _today));
+      });
+    }
+  });
+
+  test('a day of the last water that is no text counts as none', () {
+    for (final day in const [null, 7, true, <String>[]]) {
+      expect(wateredOnOf({'wateredOn': day}), '');
+    }
+    expect(wateredOnOf(const {'wateredOn': _today}), _today);
   });
 
   test('reads an account, and an empty or odd one', () {
@@ -513,6 +589,50 @@ void main() {
       container.dispose();
     });
 
+    testWidgets('water leaves a plant of a newer app alone', (tester) async {
+      const newer = {'kind': 'moonflower', 'waterings': 4, 'petals': 7};
+      await have({'points': 100}, bedsOf({_otherBed: _plant(1)}));
+      Future<void> haveNewer(GardenTile bed) => gardenDoc().set({
+        'beds': {bedId(bed): newer},
+      }, SetOptions(merge: true));
+      Future<Object?> bedOf(GardenTile bed) async =>
+          ((await stored())['beds'] as Map)[bedId(bed)];
+
+      await haveNewer(_bed);
+      await open(tester);
+      water(_otherBed);
+      await tester.pump(Waterings.saveDelay);
+      await settle(tester);
+      expect((await garden())[_otherBed], _plant(2, _today));
+      expect(await bedOf(_bed), newer);
+
+      await repository.buyRain(
+        _uid,
+        await account(),
+        await garden(),
+        '2026-02-01',
+      );
+      expect((await garden())[_otherBed], _plant(3, '2026-02-01'));
+      expect(await bedOf(_bed), newer);
+      container.dispose();
+    });
+
+    testWidgets('late water skips a bed that has changed', (tester) async {
+      const newer = {'kind': 'moonflower', 'waterings': 4, 'petals': 7};
+      await have({}, bedsOf({_bed: _plant(1)}));
+      await open(tester);
+      water(_bed);
+      await settle(tester);
+      await gardenDoc().set({
+        'beds': {bedId(_bed): newer},
+      });
+      await settle(tester);
+      await tester.pump(Waterings.saveDelay);
+      await settle(tester);
+      expect(((await stored())['beds'] as Map)[bedId(_bed)], newer);
+      container.dispose();
+    });
+
     testWidgets('never shows a dry plant again', (tester) async {
       await have({}, bedsOf({_bed: _plant(1), _otherBed: _plant(1)}));
       await open(tester);
@@ -575,7 +695,7 @@ void main() {
       await have(
         {},
         bedsOf({
-          _bed: _plant(7, tomorrow),
+          _bed: _plant(4, tomorrow),
           _otherBed: gourd,
           (x: 1, y: 1): _plant(1, wrongClock),
         }),
@@ -587,7 +707,7 @@ void main() {
             .water(bed, _plant(2, _today), onError: errors.add);
       }
       expect(container.read(gardenProvider).requireValue, {
-        _bed: _plant(7, tomorrow),
+        _bed: _plant(4, tomorrow),
         _otherBed: gourd,
         (x: 1, y: 1): _plant(2, _today),
       });
@@ -656,7 +776,7 @@ void main() {
         (_) => Stream.value(bedsOf({_bed: _plant(1), _otherBed: _plant(1)})),
       );
       when(
-        () => mock.water(_uid, {_bed: _plant(2, _today)}),
+        () => mock.water(_uid, {_bed: _plant(2, _today)}, lastDay: ''),
       ).thenAnswer((_) => reply.future);
       await open(tester, mock);
       water(_bed);
@@ -677,7 +797,7 @@ void main() {
         () => mock.watch(_uid),
       ).thenAnswer((_) => Stream.value(bedsOf({_bed: _plant(1)})));
       when(
-        () => mock.water(_uid, {_bed: _plant(2, _today)}),
+        () => mock.water(_uid, {_bed: _plant(2, _today)}, lastDay: ''),
       ).thenAnswer((_) async => throw StateError('refused'));
       await open(tester, mock);
       water(_bed);

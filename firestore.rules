@@ -314,7 +314,7 @@ service cloud.firestore {
                 && userUpdateOk(d, old);
       }
 
-      // The payment changes no other field. Prices live in the app.
+      // The payment changes no other field. The garden checks the prices.
       function pointsSpentOk(d, old) {
         return isVerifiedUser()
             && d.pointsSpent is int
@@ -519,6 +519,11 @@ service cloud.firestore {
       // Subcollection: garden. Rules cannot loop over the plants in it.
       match /garden/{docId} {
 
+        // The prices of the shop in the app. A test compares them.
+        function seedPrice() { return 75; }
+        function bedPrice() { return 40; }
+        function biomePrice() { return 1200; }
+
         function validGarden(d, old) {
           return d.keys().hasOnly(
                  ['beds', 'seeds', 'biomes', 'birthdaySeeds', 'welcomed',
@@ -589,24 +594,49 @@ service cloud.firestore {
                  'sunflower', 'pinwheel', 'dandelion', 'strawberry',
                  'lantern', 'gourd', 'dewdrop', 'twinVine', 'trumpet',
                  'fiddlehead', 'lavender'])
-            && seedOk('sunflower', seeds, changed)
-            && seedOk('pinwheel', seeds, changed)
-            && seedOk('dandelion', seeds, changed)
-            && seedOk('strawberry', seeds, changed)
-            && seedOk('lantern', seeds, changed)
-            && seedOk('gourd', seeds, changed)
-            && seedOk('dewdrop', seeds, changed)
-            && seedOk('twinVine', seeds, changed)
-            && seedOk('trumpet', seeds, changed)
-            && seedOk('fiddlehead', seeds, changed)
-            && seedOk('lavender', seeds, changed)
+            && seedOk('sunflower', seeds, oldSeeds, changed, d, old)
+            && seedOk('pinwheel', seeds, oldSeeds, changed, d, old)
+            && seedOk('dandelion', seeds, oldSeeds, changed, d, old)
+            && seedOk('strawberry', seeds, oldSeeds, changed, d, old)
+            && seedOk('lantern', seeds, oldSeeds, changed, d, old)
+            && seedOk('gourd', seeds, oldSeeds, changed, d, old)
+            && seedOk('dewdrop', seeds, oldSeeds, changed, d, old)
+            && seedOk('twinVine', seeds, oldSeeds, changed, d, old)
+            && seedOk('trumpet', seeds, oldSeeds, changed, d, old)
+            && seedOk('fiddlehead', seeds, oldSeeds, changed, d, old)
+            && countOk('lavender', seeds, changed)
             // A golden lavender comes only as a birthday gift.
             && (!('lavender' in changed)
                 || seeds.lavender <= oldSeeds.get('lavender', 0) + newGifts);
         }
 
+        // More seeds come only with the welcome, or one kind for its price.
+        function seedOk(kind, seeds, oldSeeds, changed, d, old) {
+          return !(kind in changed)
+            || (countOk(kind, seeds, changed)
+                && (seeds[kind] < oldSeeds.get(kind, 0)
+                    || isWelcome(kind, seeds, oldSeeds, d, old)
+                    || (changed.size() == 1
+                        && d.get('biomes', {}) == old.get('biomes', {})
+                        && pays(seedPrice()
+                                * (seeds[kind] - oldSeeds.get(kind, 0))))));
+        }
+
+        function isWelcome(kind, seeds, oldSeeds, d, old) {
+          return kind == 'sunflower'
+            && seeds[kind] == oldSeeds.get(kind, 0) + 1
+            && d.get('welcomed', false)
+            && !old.get('welcomed', false);
+        }
+
+        function pays(price) {
+          let path = /databases/$(database)/documents/users/$(userId);
+          return getAfter(path).data.get('pointsSpent', 0)
+            >= get(path).data.get('pointsSpent', 0) + price;
+        }
+
         // No bag holds less than none, so the last seed plants once.
-        function seedOk(kind, seeds, changed) {
+        function countOk(kind, seeds, changed) {
           return !(kind in changed)
             || (seeds[kind] is int
                 && seeds[kind] >= 0
@@ -632,14 +662,16 @@ service cloud.firestore {
         function newOrGrown(name, biomes, oldBiomes) {
           return name in oldBiomes
             ? grownByOne(biomes[name], oldBiomes[name])
-            : biomes[name] == {'cols': 2, 'rows': 2};
+            : biomes[name] == {'cols': 2, 'rows': 2} && pays(biomePrice());
         }
 
         function grownByOne(size, was) {
           return size.keys().hasOnly(['cols', 'rows'])
             && size.cols is int && size.cols >= was.cols && size.cols <= 5
             && size.rows is int && size.rows >= was.rows && size.rows <= 5
-            && size.cols + size.rows == was.cols + was.rows + 1;
+            && size.cols + size.rows == was.cols + was.rows + 1
+            && pays(bedPrice()
+                    * (size.cols * size.rows - was.cols * was.rows));
         }
 
         allow read: if isOwner(userId);

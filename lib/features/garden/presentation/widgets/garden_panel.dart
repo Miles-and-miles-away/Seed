@@ -12,13 +12,12 @@ import 'package:seed_app/shared/widgets/phrase_text.dart';
 const double _portraitSize = 72;
 const double _seedSize = 56;
 
-/// The sheet under the garden that holds [SeedTray], [PlantDetails] or
-/// [GardenAtRest].
-/// Keeps its height when they swap, so that the garden stays put.
+/// The sheet under the garden that says what the user can do now.
+/// One height for everything it says, so that the garden stays put.
 class GardenPanel extends StatelessWidget {
   const GardenPanel({required this.maxHeight, required this.child, super.key});
 
-  static const double _minHeight = 212;
+  static const double _height = 244;
   static const double _maxWidth = 480;
   static const double _textSize = 16;
 
@@ -34,12 +33,9 @@ class GardenPanel extends StatelessWidget {
       shape: sheetShape,
       child: SafeArea(
         top: false,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: math.min(_minHeight * textScale, maxHeight),
-            maxHeight: maxHeight,
-            minWidth: double.infinity,
-          ),
+        child: SizedBox(
+          height: math.min(_height * textScale, maxHeight),
+          width: double.infinity,
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(spacingLg),
             child: Center(
@@ -60,46 +56,27 @@ class SeedTray extends StatelessWidget {
   const SeedTray({
     required this.hint,
     required this.seeds,
-    required this.chosen,
     required this.onSeed,
-    required this.onCancel,
     super.key,
   });
 
-  final String hint;
+  final Widget hint;
 
   /// How many of each kind to choose from.
   final Map<PlantKind, int> seeds;
-  final PlantKind? chosen;
   final ValueChanged<PlantKind> onSeed;
-
-  /// Null when there is nothing to cancel.
-  final VoidCallback? onCancel;
 
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      _PanelHint(
-        hint,
-        trailing: onCancel == null
-            ? null
-            : TextButton(
-                onPressed: onCancel,
-                child: Text(AppLocalizations.of(context).buttonCancel),
-              ),
-      ),
+      hint,
       const SizedBox(height: spacingSm),
       SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
             for (final MapEntry(key: kind, value: count) in seeds.entries)
-              _SeedTile(
-                kind: kind,
-                count: count,
-                chosen: kind == chosen,
-                onTap: () => onSeed(kind),
-              ),
+              _SeedTile(kind: kind, count: count, onTap: () => onSeed(kind)),
           ],
         ),
       ),
@@ -108,8 +85,8 @@ class SeedTray extends StatelessWidget {
 }
 
 /// The top line of the panel, as tall with a button as without.
-class _PanelHint extends StatelessWidget {
-  const _PanelHint(this.hint, {this.trailing});
+class PanelHint extends StatelessWidget {
+  const PanelHint(this.hint, {this.trailing, super.key});
 
   final String hint;
   final Widget? trailing;
@@ -142,6 +119,7 @@ class GardenAtRest extends StatelessWidget {
     required this.hint,
     required this.butterflies,
     required this.onLogAction,
+    this.onShop,
     super.key,
   });
 
@@ -151,6 +129,9 @@ class GardenAtRest extends StatelessWidget {
   final int? butterflies;
   final VoidCallback onLogAction;
 
+  /// Null while the points do not pay for a seed.
+  final VoidCallback? onShop;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -158,7 +139,7 @@ class GardenAtRest extends StatelessWidget {
     final butterflies = this.butterflies;
     return Column(
       children: [
-        _PanelHint(hint),
+        PanelHint(hint),
         if (butterflies != null) ...[
           const SizedBox(height: spacingXs),
           PhraseText(
@@ -171,14 +152,75 @@ class GardenAtRest extends StatelessWidget {
             ),
           ),
         ],
-        if (butterflies == 0) ...[
+        if (butterflies == 0 || onShop != null) ...[
           const SizedBox(height: spacingSm),
-          FilledButton.tonalIcon(
-            onPressed: onLogAction,
-            icon: const Icon(Icons.add),
-            label: Text(l10n.homeLogAction),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: spacingSm,
+            children: [
+              if (onShop != null)
+                FilledButton.icon(
+                  onPressed: onShop,
+                  icon: const Icon(Icons.storefront),
+                  label: Text(l10n.gardenShopOpen),
+                ),
+              FilledButton.tonalIcon(
+                onPressed: onLogAction,
+                icon: const Icon(Icons.add),
+                label: Text(l10n.homeLogAction),
+              ),
+            ],
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// Words for an empty garden or bag, with the one thing to do about it.
+class GardenNextStep extends StatelessWidget {
+  const GardenNextStep({
+    required this.hint,
+    required this.note,
+    required this.label,
+    required this.icon,
+    required this.onPressed,
+    required this.onClose,
+    super.key,
+  });
+
+  final String hint;
+  final String note;
+  final String label;
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  /// Null when there is nothing to close.
+  final VoidCallback? onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      children: [
+        PanelHint(
+          hint,
+          trailing: onClose == null ? null : CloseButton(onPressed: onClose),
+        ),
+        const SizedBox(height: spacingXs),
+        PhraseText(
+          note,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: spacingMd),
+        FilledButton.icon(
+          onPressed: onPressed,
+          icon: Icon(icon),
+          label: Text(label),
+        ),
       ],
     );
   }
@@ -188,7 +230,6 @@ class _SeedTile extends StatelessWidget {
   const _SeedTile({
     required this.kind,
     required this.count,
-    required this.chosen,
     required this.onTap,
   });
 
@@ -196,28 +237,20 @@ class _SeedTile extends StatelessWidget {
 
   final PlantKind kind;
   final int count;
-  final bool chosen;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
     final name = AppLocalizations.of(context).plantName(kind);
     return Semantics(
       button: true,
-      selected: chosen,
       label: AppLocalizations.of(context).gardenSeedLabel(name, count),
       excludeSemantics: true,
       onTap: onTap,
       child: Card(
-        color: chosen ? colors.primaryContainer : colors.surfaceContainerHigh,
-        shape: RoundedRectangleBorder(
-          borderRadius: borderRadiusLg,
-          side: chosen
-              ? BorderSide(color: colors.primary, width: ringWidth)
-              : BorderSide.none,
-        ),
+        color: theme.colorScheme.surfaceContainerHigh,
+        shape: RoundedRectangleBorder(borderRadius: borderRadiusLg),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -229,7 +262,7 @@ class _SeedTile extends StatelessWidget {
                 children: [
                   CustomPaint(
                     size: const Size.square(_seedSize),
-                    painter: PlantPortrait(kind, plantStageCount),
+                    painter: PlantPortrait(kind),
                   ),
                   const SizedBox(height: spacingXs),
                   FittedBox(
@@ -244,6 +277,53 @@ class _SeedTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The picture and name of the plant in the chosen bed. A plant that only a
+/// newer version of the app knows has nothing more than this.
+class PlantHeader extends StatelessWidget {
+  const PlantHeader({
+    required this.painter,
+    required this.about,
+    required this.onClose,
+    super.key,
+  });
+
+  final PlantPortrait painter;
+  final String about;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        CustomPaint(size: const Size.square(_portraitSize), painter: painter),
+        const SizedBox(width: spacingMd),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                AppLocalizations.of(context).plantName(painter.kind),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(
+                about,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+        CloseButton(onPressed: onClose),
+      ],
     );
   }
 }
@@ -275,42 +355,23 @@ class PlantDetails extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final stage = l10n.plantStageName(health);
+    final stage = l10n.plantStateName(health);
     return Column(
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            CustomPaint(
-              size: const Size.square(_portraitSize),
-              painter: PlantPortrait(kind, health.stage),
-            ),
-            const SizedBox(width: spacingMd),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.plantName(kind),
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  Text(
-                    health.fullGrown || health.dormant
-                        ? stage
-                        : '$stage\n'
-                              '${l10n.gardenToGrow(health.wateringsToGrow)}',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            CloseButton(onPressed: onClose),
-          ],
+        PlantHeader(
+          painter: PlantPortrait(kind, health),
+          about: health.fullGrown || health.dormant
+              ? stage
+              : '$stage\n${l10n.gardenToGrow(health.wateringsToGrow)}',
+          onClose: onClose,
         ),
+        if (!watered && health.witherStep > 0 || health.dormant) ...[
+          const SizedBox(height: spacingSm),
+          PhraseText(
+            health.dormant ? l10n.gardenDormantAbout : l10n.gardenWiltingAbout,
+            style: theme.textTheme.bodyMedium,
+          ),
+        ],
         const SizedBox(height: spacingMd),
         Row(
           children: [

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
@@ -73,6 +75,10 @@ void main() {
       _refusal(const RainItem(), _rich, {bed: gourd('2026-01-30')}),
       isNull,
     );
+    expect(
+      _refusal(const RainItem(), _rich, {bed: mysteryPlant}),
+      ShopRefusal.nothingThirsty,
+    );
   });
 
   test('every item has its price', () {
@@ -93,6 +99,16 @@ void main() {
       ],
       [75, 15, 1200, 120, 160],
     );
+  });
+
+  test('the security rules ask the same prices', () {
+    final rules = File('firestore.rules').readAsStringSync();
+    int priceIn(String name) => int.parse(
+      RegExp('function $name\\(\\) { return (\\d+); }').firstMatch(rules)![1]!,
+    );
+    expect(priceIn('seedPrice'), seedPrice);
+    expect(priceIn('bedPrice'), bedPrice);
+    expect(priceIn('biomePrice'), biomePrice);
   });
 
   test('an expansion costs by the bed and stops at the largest size', () {

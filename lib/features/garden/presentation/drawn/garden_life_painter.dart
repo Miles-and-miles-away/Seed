@@ -1,11 +1,15 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show kMinInteractiveDimension;
 import 'package:flutter/rendering.dart';
 
 import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/domain/gardener.dart';
+import 'package:seed_app/features/garden/presentation/drawn/garden_hut.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_ink.dart';
+import 'package:seed_app/features/garden/presentation/drawn/garden_rain.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_tools.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_view.dart';
 import 'package:seed_app/features/garden/presentation/drawn/plant_painter.dart';
@@ -14,12 +18,10 @@ import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot_painter.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/mascot_pose.dart';
 
-const Color _water = Color(0xFF58B9E8);
-const Color _waterLit = Color(0xFFC9EDFB);
 const Color _grain = Color(0xFF6B4A2B);
 const Color _sparkle = Color(0xFFFFE27A);
-const Color _glow = Color(0xFFFFF6C9);
 const Color _wetSoil = Color(0x8C24140A);
+const Color _seed = Color(0xFFE9C98A);
 const Color _badge = Color(0xFF4C9138);
 
 /// One butterfly for each colour.
@@ -43,8 +45,10 @@ class GardenLifePainter extends CustomPainter {
     required this.today,
     required this.openBeds,
     required this.selected,
+    required this.dark,
     this.butterflies = 0,
-  }) : super(repaint: animator);
+    this.visible,
+  }) : super(repaint: Listenable.merge([animator, visible]));
 
   final GardenView view;
   final GardenAnimator animator;
@@ -54,12 +58,16 @@ class GardenLifePainter extends CustomPainter {
   /// The day that decides which plants show a drop.
   final String today;
 
-  /// Beds the user can choose from right now.
+  /// Empty beds that ask for a seed.
   final Set<GardenTile> openBeds;
   final GardenTile? selected;
 
   /// How many butterflies visit, up to [maxButterflies].
   final int butterflies;
+  final bool dark;
+
+  /// The part of the scene on screen, or null when the whole scene shows.
+  final ValueListenable<Rect>? visible;
 
   static const double _bedRaise = 0.07;
   static const double _windLean = 0.035;
@@ -68,10 +76,24 @@ class GardenLifePainter extends CustomPainter {
   static const double _mascotReach = 24;
   static const List<double> _mascotHeights = [44, 66, 78, 88];
   static const double _dropScale = 1.25;
-  static const double _dropReach = 18;
   static const double _dropGap = 15;
+  static const Offset _dropAside = Offset(10, 12);
+  static const double _dropRisePerOverlap = 6;
+
+  /// How clear a plant before the mascot gets, and the overlap in design
+  /// units at which that begins and is complete.
+  static const double _fadedOpacity = 0.4;
+  static const double _fadeFrom = 5;
+  static const double _fadeUntil = 17;
   static const double _walkBounce = 2.6;
   static const double _hopBounce = 7;
+
+  /// Room round the soil for the largest plant with all that it lets fly.
+  static const double _plantClearance = 75;
+  static const double _plantHeadroom = 125;
+
+  /// Tiles between a plant and a mascot that is fully to one side of it.
+  static const double _sideTiles = 1.6;
 
   /// Where a mascot with no arms makes its tools float, from its side.
   static const Offset _float = Offset(9, -20);
@@ -83,29 +105,40 @@ class GardenLifePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final gardener = animator.gardener;
-    final (:garden, :health, pending: _) = animator.picture.value;
+    final (:garden, :health, :pending) = animator.picture.value;
     final pulse = 0.5 + 0.5 * math.sin(animator.seconds * 3.4);
-    for (final bed in view.world.beds) {
+    final raining = animator.raining;
+    for (final bed in view.world.beds.where(_shows)) {
       if (_isWet(garden[bed])) _paintWetSoil(canvas, bed);
-      if (openBeds.contains(bed)) {
-        _paintRing(canvas, bed, 0.6 + 0.4 * pulse);
-      } else if (bed == selected) {
-        _paintRing(canvas, bed, 1);
-      }
+      if (bed == selected) _paintRing(canvas, bed);
     }
     final depth = gardener.position.dx + gardener.position.dy;
-    final beds = garden.keys.toList()
+    final beds = garden.keys.where(_shows).toList()
       ..sort((a, b) => (a.x + a.y).compareTo(b.x + b.y));
+    for (final bed in pending.where(_shows)) {
+      if (!garden.containsKey(bed)) _paintSown(canvas, bed);
+    }
+    for (final bed in openBeds.where(_shows)) {
+      _paintPlus(canvas, bed, 1 + 0.12 * pulse);
+    }
     var mascotDue = true;
     for (final bed in beds) {
       if (mascotDue && bed.x + bed.y > depth) {
         _paintMascot(canvas);
         mascotDue = false;
       }
+      final opacity = opacityOf(bed);
+      if (opacity < 1) {
+        canvas.saveLayer(
+          null,
+          Paint()..color = plantOutline.withValues(alpha: opacity),
+        );
+      }
       _paintBedPlant(canvas, bed, garden[bed]!, health[bed]!);
-      if (_showsDrop(bed)) _paintThirst(canvas, bed);
+      if (opacity < 1) canvas.restore();
     }
     if (mascotDue) _paintMascot(canvas);
+    beds.where(_showsDrop).forEach((bed) => _paintThirst(canvas, bed));
     _paintPour(canvas);
     for (final bed in beds) {
       final sparkle = animator.sparkleOf(bed);
@@ -114,9 +147,60 @@ class GardenLifePainter extends CustomPainter {
     for (var i = 0; i < math.min(butterflies, maxButterflies); i++) {
       _paintButterfly(canvas, i);
     }
-    for (final bed in openBeds) {
-      _paintPlus(canvas, bed, 1 + 0.12 * pulse);
+    if (raining != null) {
+      paintRain(canvas, view, visible?.value ?? Offset.zero & size, raining);
     }
+  }
+
+  bool _shows(GardenTile bed) {
+    final soil = _soil(bed);
+    final unit = view.designScale;
+    return visible?.value.overlaps(
+          Rect.fromLTRB(
+            soil.dx - _plantClearance * unit,
+            soil.dy - _plantHeadroom * unit,
+            soil.dx + _plantClearance * unit,
+            soil.dy + view.tileHeight,
+          ),
+        ) ??
+        true;
+  }
+
+  Rect _standing(Offset foot, double halfWidth, double height) => Rect.fromLTRB(
+    foot.dx - halfWidth,
+    foot.dy - height,
+    foot.dx + halfWidth,
+    foot.dy,
+  );
+
+  Rect get _mascotRect {
+    final scale = view.designScale * _mascotScale;
+    return _standing(
+      view.project(animator.gardener.position),
+      _mascotReach * scale,
+      _mascotHeights[stage - 1] * scale,
+    );
+  }
+
+  Rect _plantRect(GardenTile bed) {
+    final (:garden, :health, pending: _) = animator.picture.value;
+    final top = _topOf(bed);
+    return _standing(
+      _soil(bed) + Offset(top.dx / 2, 0),
+      plantReach(garden[bed]!.kind, health[bed]!) * view.designScale,
+      -top.dy,
+    );
+  }
+
+  /// A plant that hides the mascot lets it show through.
+  @visibleForTesting
+  double opacityOf(GardenTile bed) {
+    final position = animator.gardener.position;
+    if (bed.x + bed.y <= position.dx + position.dy) return 1;
+    final shared = _plantRect(bed).intersect(_mascotRect);
+    final overlap = shared.isEmpty ? 0 : shared.shortestSide / view.designScale;
+    final hidden = (overlap - _fadeFrom) / (_fadeUntil - _fadeFrom);
+    return 1 - (1 - _fadedOpacity) * hidden.clamp(0.0, 1.0);
   }
 
   bool _isWet(GardenPlant? plant) => plant != null && !plant.thirstyOn(today);
@@ -131,6 +215,29 @@ class GardenLifePainter extends CustomPainter {
   Offset _soil(GardenTile bed) =>
       view.bedCentre(bed) - Offset(0, view.tileWidth * _bedRaise);
 
+  /// Turned soil with a seed, for a bed that the mascot still has to visit.
+  void _paintSown(Canvas canvas, GardenTile bed) {
+    final soil = _soil(bed);
+    canvas
+      ..save()
+      ..translate(soil.dx, soil.dy)
+      ..scale(view.designScale)
+      ..inked(
+        Path()..addOval(
+          Rect.fromCenter(center: Offset.zero, width: 30, height: 17),
+        ),
+        _wetSoil,
+      )
+      ..rotate(-0.5)
+      ..inked(
+        Path()..addOval(
+          Rect.fromCenter(center: const Offset(0, -1), width: 13, height: 8),
+        ),
+        _seed,
+      )
+      ..restore();
+  }
+
   void _paintPlus(Canvas canvas, GardenTile bed, double scale) {
     final unit = view.tileWidth * scale;
     final arm = unit * 0.09;
@@ -144,18 +251,18 @@ class GardenLifePainter extends CustomPainter {
           ..lineTo(centre.dx + arm, centre.dy)
           ..moveTo(centre.dx, centre.dy - arm)
           ..lineTo(centre.dx, centre.dy + arm),
-        _glow,
+        glowColor,
         unit * 0.055,
       );
   }
 
-  void _paintRing(Canvas canvas, GardenTile bed, double strength) {
+  void _paintRing(Canvas canvas, GardenTile bed) {
     final ring = view
         .bedOutline(bed)
         .shift(Offset(0, -view.tileWidth * _bedRaise));
     canvas
-      ..stroke(ring, plantOutline.withValues(alpha: 0.7 * strength), 6)
-      ..stroke(ring, _glow.withValues(alpha: strength), 3.5);
+      ..stroke(ring, plantOutline.withValues(alpha: 0.7), 6)
+      ..stroke(ring, glowColor, 3.5);
   }
 
   void _paintBedPlant(
@@ -165,7 +272,8 @@ class GardenLifePainter extends CustomPainter {
     PlantHealth health,
   ) {
     final soil = _soil(bed);
-    final phase = animator.seconds / _windPeriod * 2 * math.pi - bed.x - bed.y;
+    final seconds = animator.reduceMotion ? 0.0 : animator.seconds;
+    final phase = seconds / _windPeriod * 2 * math.pi - bed.x - bed.y;
     final pop = animator.popOf(bed);
     final width = math.min(pop, 2 - pop);
     canvas
@@ -173,7 +281,19 @@ class GardenLifePainter extends CustomPainter {
       ..translate(soil.dx, soil.dy)
       ..skew(_windLean * math.sin(phase), 0)
       ..scale(view.designScale * width, view.designScale * pop);
-    paintPlant(canvas, plant.kind, health.stage, wet: _isWet(plant));
+    final aside = view.project(animator.gardener.position).dx - soil.dx;
+    paintPlant(
+      canvas,
+      plant.kind,
+      health,
+      wet: _isWet(plant),
+      moment: (
+        // Neighbours of one kind must not move as one.
+        time: animator.reduceMotion ? 0 : seconds + bed.x * 1.7 + bed.y * 2.9,
+        dark: dark,
+        mascotSide: (aside / (view.tileWidth * _sideTiles)).clamp(-1.0, 1.0),
+      ),
+    );
     canvas.restore();
   }
 
@@ -189,7 +309,9 @@ class GardenLifePainter extends CustomPainter {
     final painter = drawnMascotPainter(speciesId, stage, animator.pose);
     final armless = _armless(painter);
     final bounce = armless ? _hopBounce : _walkBounce;
-    final lift = walking ? strollBounce(gardener.seconds) * bounce : 0.0;
+    final lift = walking
+        ? strollBounce(animator.walkSeconds) * bounce * animator.stride
+        : 0.0;
     final ground = view.project(gardener.position);
     final scale = view.designScale * _mascotScale;
     canvas
@@ -210,17 +332,12 @@ class GardenLifePainter extends CustomPainter {
 
   void _paintHeld(Canvas canvas, Offset hand) {
     final progress = animator.taskProgress;
-    final carried = animator.carried;
-    if (carried != null) {
-      paintPottedPlant(canvas, hand, carried.kind, carried.healthOn(today));
-    } else {
-      switch (animator.gardener.task?.activity) {
-        case GardenerActivity.plant:
-          paintSeedPouch(canvas, hand, pourTilt(progress ?? 0));
-        case GardenerActivity.water:
-          paintWateringCan(canvas, hand, pourTilt(progress ?? 0));
-        case _:
-      }
+    switch (animator.gardener.task?.activity) {
+      case GardenerActivity.plant:
+        paintSeedPouch(canvas, hand, pourTilt(progress ?? 0));
+      case GardenerActivity.water:
+        paintWateringCan(canvas, hand, pourTilt(progress ?? 0));
+      case _:
     }
   }
 
@@ -228,7 +345,7 @@ class GardenLifePainter extends CustomPainter {
   void _paintPour(Canvas canvas) {
     final gardener = animator.gardener;
     final progress = animator.taskProgress;
-    if (progress == null || animator.carried != null) return;
+    if (progress == null) return;
     final painter = drawnMascotPainter(speciesId, stage, animator.pose);
     final hand = _handOf(painter);
     final ground = view.project(gardener.position);
@@ -263,8 +380,13 @@ class GardenLifePainter extends CustomPainter {
       final spread = Offset((i % 4 - 1.5) * 5, (i % 3 - 1) * 2.5) * unit;
       final at = _arc(from, to + spread, t, 2 * unit);
       canvas
-        ..oval(at, 3.4 * unit, 4.8 * unit, _water)
-        ..oval(at - Offset(0.5, 0.8) * unit, 1.1 * unit, 1.6 * unit, _waterLit);
+        ..oval(at, 3.4 * unit, 4.8 * unit, waterColor)
+        ..oval(
+          at - Offset(0.5, 0.8) * unit,
+          1.1 * unit,
+          1.6 * unit,
+          waterLitColor,
+        );
     }
   }
 
@@ -283,72 +405,67 @@ class GardenLifePainter extends CustomPainter {
     }
   }
 
-  double _heightOf(GardenTile bed) {
+  /// From the soil of [bed] to the top of its plant.
+  Offset _topOf(GardenTile bed) {
     final (:garden, :health, pending: _) = animator.picture.value;
-    return plantLook(garden[bed]!.kind).heights[health[bed]!.stage - 1] *
-        view.designScale;
+    return plantTop(garden[bed]!.kind, health[bed]!) * view.designScale;
   }
 
   bool _showsDrop(GardenTile bed) {
     final (:garden, health: _, :pending) = animator.picture.value;
-    return openBeds.isEmpty &&
-        !pending.contains(bed) &&
-        garden[bed]!.thirstyOn(today);
+    return !pending.contains(bed) && garden[bed]!.thirstyOn(today);
   }
 
-  Offset _dropCentre(GardenTile bed) =>
-      _soil(bed) - Offset(0, _heightOf(bed) + _dropGap * view.designScale);
+  /// Over the plant, or beside its head where the shop hut stands.
+  @visibleForTesting
+  Offset dropCentre(GardenTile bed) {
+    final unit = view.designScale;
+    final top = _soil(bed) + _topOf(bed);
+    final over = top - Offset(0, _dropGap * unit);
+    final beside = _dropRect(over).overlaps(shopHutRect(view))
+        ? Offset(_plantRect(bed).right, top.dy) + _dropAside * unit
+        : over;
+    return beside - Offset(0, _riseOf(_dropRect(beside)));
+  }
+
+  /// How far [drop] rises to clear the mascot, without a jump as it passes.
+  double _riseOf(Rect drop) {
+    final shared = drop.intersect(_mascotRect);
+    return shared.isEmpty
+        ? 0
+        : math.min(
+            drop.bottom - _mascotRect.top,
+            shared.shortestSide * _dropRisePerOverlap,
+          );
+  }
+
+  Rect _dropRect(Offset centre) {
+    final unit = view.designScale * _dropScale;
+    return Rect.fromLTRB(
+      centre.dx - 6 * unit,
+      centre.dy - 9 * unit,
+      centre.dx + 6 * unit,
+      centre.dy + 8 * unit,
+    );
+  }
 
   void _paintThirst(Canvas canvas, GardenTile bed) {
     final unit = view.designScale * _dropScale;
     final bob = 1.5 * math.sin(animator.seconds * 2.6 + bed.x);
-    final at = _dropCentre(bed) - Offset(0, bob * unit);
-    final drop = Path()
-      ..moveTo(at.dx, at.dy - 9 * unit)
-      ..cubicTo(
-        at.dx + 3 * unit,
-        at.dy - 4 * unit,
-        at.dx + 6 * unit,
-        at.dy - 1 * unit,
-        at.dx + 6 * unit,
-        at.dy + 2 * unit,
-      )
-      ..arcToPoint(
-        Offset(at.dx - 6 * unit, at.dy + 2 * unit),
-        radius: Radius.circular(6 * unit),
-      )
-      ..cubicTo(
-        at.dx - 6 * unit,
-        at.dy - 1 * unit,
-        at.dx - 3 * unit,
-        at.dy - 4 * unit,
-        at.dx,
-        at.dy - 9 * unit,
-      )
-      ..close();
-    canvas
-      ..stroke(drop, _glow, 5 * unit)
-      ..stroke(drop, toolOutline, 2.4 * unit)
-      ..drawPath(drop, Paint()..color = _water)
-      ..oval(at + Offset(-2, 2.4) * unit, 2.2 * unit, 3.4 * unit, _waterLit);
+    final at = dropCentre(bed) - Offset(0, bob * unit);
+    paintWaterDrop(canvas, at, unit);
   }
 
   void _paintSparkles(Canvas canvas, GardenTile bed, double t) {
     final unit = view.designScale;
-    final centre = _soil(bed) - Offset(0, _heightOf(bed) * 0.55);
+    final centre = _soil(bed) + _topOf(bed) * 0.55;
     final reach = (20 + 32 * (1 - math.pow(1 - t, 3))) * unit;
     final size = 8.5 * unit * math.sin(math.pi * math.min(t * 1.2 + 0.1, 1));
     for (var i = 0; i < 8; i++) {
-      final at = along(centre, i * 2 * math.pi / 8 + 0.3, reach);
-      final star = Path()..moveTo(at.dx, at.dy - size);
-      for (final (dx, dy) in const [(1, 0), (0, 1), (-1, 0), (0, -1)]) {
-        star.quadraticBezierTo(
-          at.dx,
-          at.dy,
-          at.dx + dx * size,
-          at.dy + dy * size,
-        );
-      }
+      final star = starPath(
+        along(centre, i * 2 * math.pi / 8 + 0.3, reach),
+        size,
+      );
       canvas
         ..stroke(star, plantOutline.withValues(alpha: 0.55), 1.6 * unit)
         ..drawPath(star, Paint()..color = _sparkle);
@@ -388,40 +505,34 @@ class GardenLifePainter extends CustomPainter {
       ..oval(at, 2.6 * unit, 11 * unit, plantOutline);
   }
 
-  /// What a tap at [point] means. A drop or a plant goes before the mascot,
-  /// which often walks in front of them.
+  /// What a tap at [point] means: the drop, plant, soil or mascot under the
+  /// finger, and next to those the nearest drop.
   ({bool mascot, GardenTile? bed})? hits(Offset point) {
     final garden = animator.picture.value.garden;
-    final unit = view.designScale;
-    bool within(Offset foot, double halfWidth, double height) => Rect.fromLTRB(
-      foot.dx - halfWidth,
-      foot.dy - height,
-      foot.dx + halfWidth,
-      foot.dy,
-    ).contains(point);
-    final scale = unit * _mascotScale;
-    final onMascot = within(
-      view.project(animator.gardener.position),
-      _mascotReach * scale,
-      _mascotHeights[stage - 1] * scale,
-    );
-    double toDrop(GardenTile bed) => (_dropCentre(bed) - point).distance;
+    double toDrop(GardenTile bed) => (dropCentre(bed) - point).distance;
 
-    final drops = [
-      for (final bed in garden.keys)
-        if (_showsDrop(bed) && toDrop(bed) <= _dropReach * unit) bed,
-    ]..sort((a, b) => toDrop(a).compareTo(toDrop(b)));
-    if (drops.isNotEmpty) return (mascot: false, bed: drops.first);
-
+    final drops = garden.keys.where(_showsDrop).toList()
+      ..sort((a, b) => toDrop(a).compareTo(toDrop(b)));
+    final near = drops.firstOrNull;
+    if (near != null && _dropRect(dropCentre(near)).contains(point)) {
+      return (mascot: false, bed: near);
+    }
     final beds = garden.keys.toList()
       ..sort((a, b) => (b.x + b.y).compareTo(a.x + a.y));
     for (final bed in beds) {
-      final reach = plantLook(garden[bed]!.kind).reach * unit;
-      if (within(_soil(bed), reach, _heightOf(bed))) {
-        return (mascot: false, bed: bed);
-      }
+      if (_plantRect(bed).contains(point)) return (mascot: false, bed: bed);
     }
-    return onMascot ? (mascot: true, bed: null) : null;
+    if (_mascotRect.contains(point)) return (mascot: true, bed: null);
+    final onSoil = view.nearestBed(
+      point,
+      view.world.beds,
+      reach: GardenView.soilReach,
+    );
+    return near != null &&
+            onSoil == null &&
+            toDrop(near) <= kMinInteractiveDimension / 2
+        ? (mascot: false, bed: near)
+        : null;
   }
 
   @override

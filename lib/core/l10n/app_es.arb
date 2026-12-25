@@ -1321,6 +1321,7 @@
   "walkthroughItemEcoFact": "Tu eco-dato diario",
   "walkthroughItemCalculators": "Conoce las calculadoras",
   "walkthroughItemQuiz": "Juega a ¿Más o menos?",
+  "walkthroughItemGarden": "Visita el jardín",
   "walkthroughItemProgress": "Sigue tu progreso",
   "walkthroughLogAction1": "Este es el corazón de Seed. Elige algo que hayas hecho hoy y yo contaré el carbono que has ahorrado.",
   "walkthroughDailyChallenge1": "Un desafío nuevo cada día. Complétalo para desbloquear el eco-dato de hoy y mantener viva tu racha de desafíos.",
@@ -1331,6 +1332,11 @@
   "walkthroughCalculators3": "Energía del hogar: dos rutinas, de la ducha a la secadora. Enseña, pero nunca puntúa.",
   "walkthroughCalculators4": "Debajo, «A dónde va tu energía»: hábitos cotidianos ordenados, medidos en horas de LED, cargas de móvil, litros de hervidor u horas de ventilador.",
   "walkthroughQuiz1": "Dos cosas, una pregunta: ¿cuál emite más CO2? Encadena una racha. Sin puntos, solo para presumir.",
+  "walkthroughGarden1": "Este es nuestro jardín. Siempre lo encontrarás en la parte superior de Explorar.",
+  "walkthroughGarden2": "Tengo un regalo para ti: una semilla de girasol. Está en tu bolsa de semillas.",
+  "walkthroughGarden3": "Toca la semilla, elige un parterre y yo la planto por ti.",
+  "walkthroughGarden4": "Cuando aparezca una gota de agua, toca la planta y yo la riego. Vuelve cada día y mira cómo crece.",
+  "walkthroughGarden5": "En la tienda hay más semillas, lluvia y terreno nuevo. Pagas con puntos y tu nivel nunca baja.",
   "walkthroughProgress1": "Calendario: cada día en que has registrado algo, y tu meta diaria.",
   "walkthroughProgress2": "Impacto: el carbono que has ahorrado, convertido en árboles, kilómetros en coche, cargas de móvil y hamburguesas.",
   "walkthroughProgress3": "Eco-Dex: datos del planeta que descubres al usar Seed. Cada uno es un pedacito de conocimiento, nunca puntos.",
@@ -1379,6 +1385,68 @@
     }
   },
   "gardenTitle": "Jardín",
+  "gardenCardWelcome": "¡Entra! Te espera una semilla de girasol.",
+  "gardenOffline": "El jardín necesita conexión en la primera visita. Inténtalo de nuevo cuando tengas conexión.",
+  "gardenFirstSeed": "Toca tu semilla para plantarla",
+  "gardenNothingYet": "Tus parterres están listos para una semilla",
+  "gardenBagEmpty": "Tu bolsa de semillas está vacía",
+  "gardenBuySeed": "Tienes puntos suficientes para una semilla nueva.",
+  "gardenEarnSeed": "Registra acciones ecológicas y gana puntos para una semilla nueva.",
+  "gardenNoFreeBed": "Todos los parterres están plantados. En la tienda puedes añadir más.",
+  "gardenDormantAbout": "Está descansando. Con un riego se despierta.",
+  "gardenWiltingAbout": "Tiene un poco de sed. Un riego la reanima enseguida.",
+  "gardenFollow": "Seguir a tu mascota",
+  "gardenMapTitle": "Mapa del jardín",
+  "gardenMapBed": "{biome}, fila {row}, columna {column}, {content}",
+  "gardenMapBedFree": "vacío",
+  "gardenBiomeMeadow": "Pradera",
+  "gardenBiomeCoast": "Costa",
+  "gardenBiomeForest": "Suelo del bosque",
+  "gardenGiftWaits": "Te espera un regalo de cumpleaños. ¡Ábrelo!",
+  "gardenGiftOpened": "{count, plural, one{¡Feliz cumpleaños! Tienes una semilla de lavanda dorada.} other{¡Feliz cumpleaños! Tienes {count} semillas de lavanda dorada.}}",
+  "gardenGiftLater": "Guardarla para después",
+  "gardenShopHut": "Tienda del jardín",
+  "gardenShopTitle": "Tienda",
+  "gardenShopOpen": "Visitar la tienda",
+  "gardenShopSeedName": "Semilla: {plant}",
+  "gardenShopRain": "Lluvia",
+  "gardenShopRainAbout": "Riega todas las plantas a la vez.",
+  "gardenShopColumn": "{biome}: añadir una columna",
+  "gardenShopRow": "{biome}: añadir una fila",
+  "gardenShopConfirm": "{price, plural, one{Cuesta 1 punto.} other{Cuesta {price} puntos.}} {balance, plural, one{Te quedará 1 punto.} other{Te quedarán {balance} puntos.}}",
+  "gardenShopBuy": "Comprar",
+  "gardenShopBuyLabel": "{price, plural, one{Comprar {item} por 1 punto} other{Comprar {item} por {price} puntos}}",
+  "gardenShopChanged": "Algo ha cambiado entretanto y no se ha comprado nada. Comprueba el precio e inténtalo de nuevo.",
+  "gardenShopOffline": "La tienda necesita conexión. No se ha comprado nada.",
+  "gardenShopLate": "Está tardando más de lo habitual. La completaremos cuando vuelva la conexión.",
+  "gardenShopSeedBought": "¡Semilla en tu bolsa: {plant}!",
+  "gardenShopRained": "Llueve en tu jardín. Todas las plantas tienen agua.",
+  "gardenShopWaiting": "Esperando la conexión",
+  "gardenShopFreeBeds": "{count, plural, =0{Todos los parterres están plantados} one{1 parterre libre} other{{count} parterres libres}}",
+  "gardenShopNoBed": "Todos los parterres están plantados, así que esta semilla esperará en tu bolsa hasta que haya sitio.",
+  "gardenShopAddBeds": "Añadir parterres",
+  "gardenThirstyAway": "{count, plural, one{1 planta con sed por aquí} other{{count} plantas con sed por aquí}}",
+  "gardenPlantGone": "Esa semilla o ese parterre ya no está disponible. Vuelve a elegir.",
+  "gardenShopPlantNow": "Plantarla ahora",
+  "gardenShopStay": "Seguir en la tienda",
+  "gardenShopLandBought": "¡Tu jardín ha crecido!",
+  "gardenShopSeeGarden": "Ver el jardín",
+  "gardenShopBalance": "{points, plural, one{1 punto para gastar} other{{points} puntos para gastar}}",
+  "gardenShopLevelSafe": "Gastar nunca baja tu nivel. Cada punto que has ganado sigue contando.",
+  "gardenShopSeeds": "Semillas",
+  "gardenShopLand": "Tamaño del jardín",
+  "gardenShopMissing": "{points, plural, one{Te falta 1 punto} other{Te faltan {points} puntos}}",
+  "gardenShopNoThirst": "Ahora ninguna planta tiene sed.",
+  "gardenShopLargest": "Esta parte del jardín ya no puede crecer más.",
+  "gardenShopLockedAbout": "Registra {goal} acciones {category, select, recycling{de reciclaje} transport{de transporte} food{de alimentación} energy{de energía} consumption{de consumo} water{relacionadas con el agua} community{comunitarias} advocacy{de activismo} learning{de aprendizaje} other{de esta categoría}} para desbloquear esta semilla. Hasta ahora has registrado {logged}.",
+  "gardenShopProgress": "{done} de {goal} acciones {category, select, recycling{de reciclaje} transport{de transporte} food{de alimentación} energy{de energía} consumption{de consumo} water{relacionadas con el agua} community{comunitarias} advocacy{de activismo} learning{de aprendizaje} other{de esta categoría}}",
+  "gardenShopForEveryone": "Para todos",
+  "gardenShopGift": "Un regalo en el cumpleaños de tu mascota",
+  "gardenShopGiftDate": "Próximo: {date}",
+  "gardenShopPlantOwned": "{count, plural, one{Plantar (1 en tu bolsa)} other{Plantar ({count} en tu bolsa)}}",
+  "gardenShopSize": "{beds, plural, one{1 parterre ahora} other{{beds} parterres ahora}}",
+  "gardenShopNewBeds": "{count, plural, one{1 parterre nuevo} other{{count} parterres nuevos}}",
+  "gardenShopNewBiome": "{count, plural, one{Terreno nuevo con 1 parterre} other{Terreno nuevo con {count} parterres}}",
   "gardenCardSubtitle": "Planta semillas y mira cómo crecen. Sin agua se marchitan, pero nunca mueren.",
   "gardenCardThirsty": "{count, plural, one{1 planta lista para regar} other{{count} plantas listas para regar}}",
   "@gardenCardThirsty": {
@@ -1412,6 +1480,8 @@
   },
   "gardenPlantSunflower": "Girasol",
   "gardenPlantLavender": "Lavanda dorada",
+  "gardenPlantMystery": "Planta misteriosa",
+  "gardenMysteryAbout": "Actualiza la aplicación para ver esta planta",
   "gardenPlantStrawberry": "Fresa",
   "gardenPlantPinwheel": "Flor molinillo",
   "gardenPlantDandelion": "Diente de león",
@@ -1426,6 +1496,8 @@
   "gardenStageAlmost": "Casi adulta",
   "gardenStageFull": "Planta adulta",
   "gardenStageDormant": "Dormida. Un riego la despierta.",
+  "gardenStageWilting": "{stage}, marchitándose",
+  "gardenStageDry": "{stage}, muy seca",
   "gardenToGrow": "{count, plural, one{Crecerá tras 1 riego más} other{Crecerá tras {count} riegos más}}",
   "@gardenToGrow": {
     "placeholders": {
@@ -1449,18 +1521,24 @@
       "number": {"type": "int"}
     }
   },
-  "gardenBedThirsty": "{bed}. Lista para regar",
-  "@gardenBedThirsty": {
+  "gardenPlantWithState": "{plant}, {state}",
+  "@gardenPlantWithState": {
     "placeholders": {
-      "bed": {"type": "String"}
+      "plant": {"type": "String"},
+      "state": {"type": "String"}
     }
   },
-  "gardenBedPlanted": "Parterre {number}: {plant}, {stage}",
+  "gardenPlantThirsty": "{plant}. Lista para regar",
+  "@gardenPlantThirsty": {
+    "placeholders": {
+      "plant": {"type": "String"}
+    }
+  },
+  "gardenBedPlanted": "Parterre {number}: {content}",
   "@gardenBedPlanted": {
     "placeholders": {
       "number": {"type": "int"},
-      "plant": {"type": "String"},
-      "stage": {"type": "String"}
+      "content": {"type": "String"}
     }
   }
 }

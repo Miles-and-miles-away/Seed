@@ -1,12 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:seed_app/core/utils/date_helpers.dart';
 import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
-import 'package:seed_app/features/garden/domain/garden_plant.dart';
-import 'package:seed_app/features/garden/presentation/providers/garden_providers.dart';
 import 'package:seed_app/features/mascot/data/mascot_species_loader.dart';
 import 'package:seed_app/features/mascot/data/models/egg_model.dart';
 import 'package:seed_app/features/mascot/data/models/mascot_model.dart';
@@ -52,17 +48,12 @@ void main() {
   Future<void> pumpMascotScreen(
     WidgetTester tester, {
     AppUserModel user = _testUser,
-    Garden garden = const {},
   }) async {
     sizeViewport(tester);
     await warmSpeciesBundle(tester);
     await tester.pumpWidget(
       createTestWidget(
-        overrides: [
-          userOverride(user),
-          gardenProvider.overrideWithValue(AsyncData(garden)),
-          ...mascotOverrides,
-        ],
+        overrides: [userOverride(user), ...mascotOverrides],
         child: const MascotScreen(),
       ),
     );
@@ -126,32 +117,6 @@ void main() {
 
       expect(find.text('Our Journey'), findsOneWidget);
       expect(find.text('Sprouty'), findsNWidgets(2));
-
-      await disposeAndFlush(tester);
-    });
-
-    testWidgets('the garden card counts the plants that can get water', (
-      tester,
-    ) async {
-      const thirsty = (
-        kind: PlantKind.lavender,
-        waterings: 1,
-        lastWatered: '2020-01-01',
-      );
-      await pumpMascotScreen(
-        tester,
-        garden: {
-          (x: 1, y: 1): thirsty,
-          (x: 3, y: 1): thirsty,
-          (x: 5, y: 1): (
-            kind: PlantKind.sunflower,
-            waterings: 1,
-            lastWatered: formatDateKey(DateTime.now()),
-          ),
-        },
-      );
-      expect(find.text('Garden'), findsOneWidget);
-      expect(find.text('2 plants are ready for water'), findsOneWidget);
 
       await disposeAndFlush(tester);
     });

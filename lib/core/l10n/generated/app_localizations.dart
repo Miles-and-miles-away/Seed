@@ -4685,6 +4685,12 @@ abstract class AppLocalizations {
   /// **'Play Higher or lower'**
   String get walkthroughItemQuiz;
 
+  /// No description provided for @walkthroughItemGarden.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit the garden'**
+  String get walkthroughItemGarden;
+
   /// No description provided for @walkthroughItemProgress.
   ///
   /// In en, this message translates to:
@@ -4744,6 +4750,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Two things, one question: which produces more carbon? Build a streak. No points, just bragging rights.'**
   String get walkthroughQuiz1;
+
+  /// No description provided for @walkthroughGarden1.
+  ///
+  /// In en, this message translates to:
+  /// **'This is our garden. You\'ll always find it at the top of Explore.'**
+  String get walkthroughGarden1;
+
+  /// No description provided for @walkthroughGarden2.
+  ///
+  /// In en, this message translates to:
+  /// **'I have a gift for you: a sunflower seed. It\'s in your seed bag.'**
+  String get walkthroughGarden2;
+
+  /// No description provided for @walkthroughGarden3.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the seed, choose a flowerbed, and I\'ll plant it for you.'**
+  String get walkthroughGarden3;
+
+  /// No description provided for @walkthroughGarden4.
+  ///
+  /// In en, this message translates to:
+  /// **'When a water drop shows, tap the plant and I\'ll water it. Come back each day and watch it grow.'**
+  String get walkthroughGarden4;
+
+  /// No description provided for @walkthroughGarden5.
+  ///
+  /// In en, this message translates to:
+  /// **'The shop has more seeds, rain and new ground. You pay with points, and your level never goes down.'**
+  String get walkthroughGarden5;
 
   /// No description provided for @walkthroughProgress1.
   ///
@@ -4877,6 +4913,378 @@ abstract class AppLocalizations {
   /// **'Garden'**
   String get gardenTitle;
 
+  /// No description provided for @gardenCardWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Come in! A sunflower seed is waiting for you.'**
+  String get gardenCardWelcome;
+
+  /// No description provided for @gardenOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'The garden needs a connection for its first visit. Please try again when you are online.'**
+  String get gardenOffline;
+
+  /// No description provided for @gardenFirstSeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap your seed to plant it'**
+  String get gardenFirstSeed;
+
+  /// No description provided for @gardenNothingYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your flowerbeds are ready for a seed'**
+  String get gardenNothingYet;
+
+  /// No description provided for @gardenBagEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your seed bag is empty'**
+  String get gardenBagEmpty;
+
+  /// No description provided for @gardenBuySeed.
+  ///
+  /// In en, this message translates to:
+  /// **'You have enough points for a new seed.'**
+  String get gardenBuySeed;
+
+  /// No description provided for @gardenEarnSeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Log eco actions to earn points for a new seed.'**
+  String get gardenEarnSeed;
+
+  /// No description provided for @gardenNoFreeBed.
+  ///
+  /// In en, this message translates to:
+  /// **'Every flowerbed is planted. The shop has room for more.'**
+  String get gardenNoFreeBed;
+
+  /// No description provided for @gardenDormantAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'It is having a rest. One watering wakes it up.'**
+  String get gardenDormantAbout;
+
+  /// No description provided for @gardenWiltingAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'It is a little thirsty. One watering perks it right up.'**
+  String get gardenWiltingAbout;
+
+  /// No description provided for @gardenFollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow your mascot'**
+  String get gardenFollow;
+
+  /// No description provided for @gardenMapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Garden map'**
+  String get gardenMapTitle;
+
+  /// No description provided for @gardenMapBed.
+  ///
+  /// In en, this message translates to:
+  /// **'{biome}, row {row}, column {column}, {content}'**
+  String gardenMapBed(String biome, int row, int column, String content);
+
+  /// No description provided for @gardenMapBedFree.
+  ///
+  /// In en, this message translates to:
+  /// **'empty'**
+  String get gardenMapBedFree;
+
+  /// No description provided for @gardenBiomeMeadow.
+  ///
+  /// In en, this message translates to:
+  /// **'Meadow'**
+  String get gardenBiomeMeadow;
+
+  /// No description provided for @gardenBiomeCoast.
+  ///
+  /// In en, this message translates to:
+  /// **'Coast'**
+  String get gardenBiomeCoast;
+
+  /// No description provided for @gardenBiomeForest.
+  ///
+  /// In en, this message translates to:
+  /// **'Forest floor'**
+  String get gardenBiomeForest;
+
+  /// No description provided for @gardenGiftWaits.
+  ///
+  /// In en, this message translates to:
+  /// **'A birthday present is waiting. Open it!'**
+  String get gardenGiftWaits;
+
+  /// No description provided for @gardenGiftOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Happy birthday to your mascot! You found a golden lavender seed.} other{Happy birthday to your mascot! You found {count} golden lavender seeds.}}'**
+  String gardenGiftOpened(int count);
+
+  /// No description provided for @gardenGiftLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it for later'**
+  String get gardenGiftLater;
+
+  /// No description provided for @gardenShopHut.
+  ///
+  /// In en, this message translates to:
+  /// **'Garden shop'**
+  String get gardenShopHut;
+
+  /// No description provided for @gardenShopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop'**
+  String get gardenShopTitle;
+
+  /// No description provided for @gardenShopOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit the shop'**
+  String get gardenShopOpen;
+
+  /// No description provided for @gardenShopSeedName.
+  ///
+  /// In en, this message translates to:
+  /// **'{plant} seed'**
+  String gardenShopSeedName(String plant);
+
+  /// No description provided for @gardenShopRain.
+  ///
+  /// In en, this message translates to:
+  /// **'Rain'**
+  String get gardenShopRain;
+
+  /// No description provided for @gardenShopRainAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Waters every plant at once.'**
+  String get gardenShopRainAbout;
+
+  /// No description provided for @gardenShopColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'{biome}: add a column'**
+  String gardenShopColumn(String biome);
+
+  /// No description provided for @gardenShopRow.
+  ///
+  /// In en, this message translates to:
+  /// **'{biome}: add a row'**
+  String gardenShopRow(String biome);
+
+  /// No description provided for @gardenShopConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'{price, plural, one{This costs 1 point.} other{This costs {price} points.}} {balance, plural, one{You will have 1 point left.} other{You will have {balance} points left.}}'**
+  String gardenShopConfirm(int price, int balance);
+
+  /// No description provided for @gardenShopBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy'**
+  String get gardenShopBuy;
+
+  /// No description provided for @gardenShopBuyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{price, plural, one{Buy {item} for 1 point} other{Buy {item} for {price} points}}'**
+  String gardenShopBuyLabel(String item, int price);
+
+  /// No description provided for @gardenShopChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Something changed in the meantime, so nothing was bought. Please check the price and try again.'**
+  String get gardenShopChanged;
+
+  /// No description provided for @gardenShopOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'The shop needs a connection. Nothing was bought.'**
+  String get gardenShopOffline;
+
+  /// No description provided for @gardenShopLate.
+  ///
+  /// In en, this message translates to:
+  /// **'This takes longer than usual. We\'ll finish it when the connection is back.'**
+  String get gardenShopLate;
+
+  /// No description provided for @gardenShopSeedBought.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {plant} seed is in your bag!'**
+  String gardenShopSeedBought(String plant);
+
+  /// No description provided for @gardenShopRained.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s raining in your garden. Every plant has water.'**
+  String get gardenShopRained;
+
+  /// No description provided for @gardenShopWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a connection'**
+  String get gardenShopWaiting;
+
+  /// No description provided for @gardenShopFreeBeds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Every flowerbed is planted} one{1 free flowerbed} other{{count} free flowerbeds}}'**
+  String gardenShopFreeBeds(int count);
+
+  /// No description provided for @gardenShopNoBed.
+  ///
+  /// In en, this message translates to:
+  /// **'Every flowerbed is planted, so this seed waits in your bag until there is room.'**
+  String get gardenShopNoBed;
+
+  /// No description provided for @gardenShopAddBeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Add flowerbeds'**
+  String get gardenShopAddBeds;
+
+  /// No description provided for @gardenThirstyAway.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 thirsty plant this way} other{{count} thirsty plants this way}}'**
+  String gardenThirstyAway(int count);
+
+  /// No description provided for @gardenPlantGone.
+  ///
+  /// In en, this message translates to:
+  /// **'That seed or flowerbed is no longer available. Please choose again.'**
+  String get gardenPlantGone;
+
+  /// No description provided for @gardenShopPlantNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Plant it now'**
+  String get gardenShopPlantNow;
+
+  /// No description provided for @gardenShopStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay in the shop'**
+  String get gardenShopStay;
+
+  /// No description provided for @gardenShopLandBought.
+  ///
+  /// In en, this message translates to:
+  /// **'Your garden has grown!'**
+  String get gardenShopLandBought;
+
+  /// No description provided for @gardenShopSeeGarden.
+  ///
+  /// In en, this message translates to:
+  /// **'See the garden'**
+  String get gardenShopSeeGarden;
+
+  /// No description provided for @gardenShopBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'{points, plural, one{1 point to spend} other{{points} points to spend}}'**
+  String gardenShopBalance(int points);
+
+  /// No description provided for @gardenShopLevelSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending never lowers your level. Every point you earned still counts.'**
+  String get gardenShopLevelSafe;
+
+  /// No description provided for @gardenShopSeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Seeds'**
+  String get gardenShopSeeds;
+
+  /// No description provided for @gardenShopLand.
+  ///
+  /// In en, this message translates to:
+  /// **'Garden size'**
+  String get gardenShopLand;
+
+  /// No description provided for @gardenShopMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{points, plural, one{1 more point needed} other{{points} more points needed}}'**
+  String gardenShopMissing(int points);
+
+  /// No description provided for @gardenShopNoThirst.
+  ///
+  /// In en, this message translates to:
+  /// **'No plant is thirsty right now.'**
+  String get gardenShopNoThirst;
+
+  /// No description provided for @gardenShopLargest.
+  ///
+  /// In en, this message translates to:
+  /// **'This part of the garden is as large as it gets.'**
+  String get gardenShopLargest;
+
+  /// No description provided for @gardenShopLockedAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Log {goal} {category} actions to unlock this seed. You have logged {logged} so far.'**
+  String gardenShopLockedAbout(int goal, String category, int logged);
+
+  /// No description provided for @gardenShopProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {goal} {category} actions'**
+  String gardenShopProgress(int done, int goal, String category);
+
+  /// No description provided for @gardenShopForEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'For everyone'**
+  String get gardenShopForEveryone;
+
+  /// No description provided for @gardenShopGift.
+  ///
+  /// In en, this message translates to:
+  /// **'A gift on your mascot\'s birthday'**
+  String get gardenShopGift;
+
+  /// No description provided for @gardenShopGiftDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {date}'**
+  String gardenShopGiftDate(String date);
+
+  /// No description provided for @gardenShopPlantOwned.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Plant (1 in your bag)} other{Plant ({count} in your bag)}}'**
+  String gardenShopPlantOwned(int count);
+
+  /// No description provided for @gardenShopSize.
+  ///
+  /// In en, this message translates to:
+  /// **'{beds, plural, one{1 flowerbed now} other{{beds} flowerbeds now}}'**
+  String gardenShopSize(int beds);
+
+  /// No description provided for @gardenShopNewBeds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 new flowerbed} other{{count} new flowerbeds}}'**
+  String gardenShopNewBeds(int count);
+
+  /// No description provided for @gardenShopNewBiome.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{New ground with 1 flowerbed} other{New ground with {count} flowerbeds}}'**
+  String gardenShopNewBiome(int count);
+
   /// No description provided for @gardenCardSubtitle.
   ///
   /// In en, this message translates to:
@@ -4954,6 +5362,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Golden lavender'**
   String get gardenPlantLavender;
+
+  /// No description provided for @gardenPlantMystery.
+  ///
+  /// In en, this message translates to:
+  /// **'Mystery plant'**
+  String get gardenPlantMystery;
+
+  /// No description provided for @gardenMysteryAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Update the app to see this plant'**
+  String get gardenMysteryAbout;
 
   /// No description provided for @gardenPlantStrawberry.
   ///
@@ -5039,6 +5459,18 @@ abstract class AppLocalizations {
   /// **'Asleep. One watering wakes it.'**
   String get gardenStageDormant;
 
+  /// No description provided for @gardenStageWilting.
+  ///
+  /// In en, this message translates to:
+  /// **'{stage}, wilting'**
+  String gardenStageWilting(String stage);
+
+  /// No description provided for @gardenStageDry.
+  ///
+  /// In en, this message translates to:
+  /// **'{stage}, very dry'**
+  String gardenStageDry(String stage);
+
   /// No description provided for @gardenToGrow.
   ///
   /// In en, this message translates to:
@@ -5081,17 +5513,23 @@ abstract class AppLocalizations {
   /// **'Empty flowerbed {number}'**
   String gardenBedEmpty(int number);
 
-  /// No description provided for @gardenBedThirsty.
+  /// No description provided for @gardenPlantWithState.
   ///
   /// In en, this message translates to:
-  /// **'{bed}. Ready for water'**
-  String gardenBedThirsty(String bed);
+  /// **'{plant}, {state}'**
+  String gardenPlantWithState(String plant, String state);
+
+  /// No description provided for @gardenPlantThirsty.
+  ///
+  /// In en, this message translates to:
+  /// **'{plant}. Ready for water'**
+  String gardenPlantThirsty(String plant);
 
   /// No description provided for @gardenBedPlanted.
   ///
   /// In en, this message translates to:
-  /// **'Flowerbed {number}: {plant}, {stage}'**
-  String gardenBedPlanted(int number, String plant, String stage);
+  /// **'Flowerbed {number}: {content}'**
+  String gardenBedPlanted(int number, String content);
 }
 
 class _AppLocalizationsDelegate

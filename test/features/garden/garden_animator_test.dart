@@ -36,10 +36,10 @@ void main() {
   tearDown(() => animator.dispose());
 
   void runUntil(bool Function() done) {
-    for (var frame = 0; frame < 60 * 60 && !done(); frame++) {
+    for (var frame = 0; frame < 300 * 60 && !done(); frame++) {
       animator.tick(1 / 60);
     }
-    expect(done(), isTrue, reason: 'within a minute');
+    expect(done(), isTrue, reason: 'within five minutes');
   }
 
   Garden shown() => animator.picture.value.garden;
@@ -81,23 +81,57 @@ void main() {
       ..sync({_bed: _watered}, world: _world, today: _today)
       ..move(_bed, _other)
       ..sync({_other: _watered}, world: _world, today: _today);
-    expect(shown(), {_bed: _watered});
-    runUntil(() => pending().isEmpty);
+    int stage() => animator.picture.value.health[_other]!.stage;
     expect(shown(), {_other: _watered});
-    expect(animator.picture.value.health[_other]!.stage, 2);
+    expect(stage(), 1);
+    expect(animator.gardener.task!.bed, _other);
+
+    runUntil(() => animator.sparkleOf(_other) != null);
+    expect(stage(), 2);
+    runUntil(() => animator.gardener.task == null);
   });
 
-  for (final (count, world) in [
-    (9, _world),
+  test('a move calls the mascot away from the old bed', () {
+    animator
+      ..sync({_bed: _seedling}, world: _world, today: _today)
+      ..water(_bed)
+      ..sync({_bed: _watered}, world: _world, today: _today);
+    runUntil(() => animator.gardener.activity == GardenerActivity.water);
+    animator
+      ..move(_bed, _other)
+      ..sync({_other: _watered}, world: _world, today: _today);
+    expect(animator.gardener.activity, isNot(GardenerActivity.water));
+    runUntil(() => animator.gardener.activity == GardenerActivity.water);
+    expect(animator.gardener.focus, _other);
+    runUntil(() => animator.sparkleOf(_other) != null);
+  });
+
+  test('a move after the water leaves the mascot to finish', () {
+    animator
+      ..sync({_bed: _seedling}, world: _world, today: _today)
+      ..water(_bed)
+      ..sync({_bed: _watered}, world: _world, today: _today);
+    runUntil(() => animator.gardener.revealed);
+    animator
+      ..move(_bed, _other)
+      ..sync({_other: _watered}, world: _world, today: _today);
+    expect(animator.picture.value.health[_other]!.stage, 2);
+    runUntil(() => animator.gardener.activity == GardenerActivity.cheer);
+  });
+
+  for (final (count, most, world) in [
+    (9, 20, _world),
+    (25, 40, GardenWorld(const {Biome.meadow: (cols: 5, rows: 5)})),
     (
       75,
+      160,
       GardenWorld({
         for (final biome in Biome.values)
           biome: (cols: maxBiomeSide, rows: maxBiomeSide),
       }),
     ),
   ]) {
-    test('the mascot waters $count plants in about 20 seconds', () {
+    test('the mascot waters $count plants without a slide', () {
       final beds = [...world.beds]..shuffle(math.Random(2));
       expect(beds, hasLength(count));
       animator.sync(
@@ -111,8 +145,11 @@ void main() {
         world: world,
         today: _today,
       );
-      runUntil(() => animator.gardener.task == null);
-      expect(animator.seconds, inInclusiveRange(10, 20));
+      runUntil(() {
+        expect(animator.gardener.speed, lessThanOrEqualTo(maxTilesPerSecond));
+        return animator.gardener.task == null;
+      });
+      expect(animator.seconds, inInclusiveRange(10, most));
       expect(
         animator.picture.value.health.values.map((health) => health.stage),
         everyElement(2),
@@ -129,11 +166,37 @@ void main() {
       return animator.seconds - start;
     }
 
-    animator.sync({_bed: _seedling}, world: _world, today: _today);
+    animator.sync(
+      {for (final bed in _world.beds) bed: _seedling},
+      world: _world,
+      today: _today,
+    );
     expect(secondsOfWater(), closeTo(2.6, 0.05));
     _world.beds.forEach(animator.water);
     runUntil(() => animator.gardener.task == null);
     expect(secondsOfWater(), closeTo(2.6, 0.05));
+  });
+
+  test('the steps keep up with a fast walk', () {
+    double strideOver(int beds) {
+      animator.sync(
+        {for (final bed in _world.beds) bed: _seedling},
+        world: _world,
+        today: _today,
+      );
+      _world.beds.take(beds).forEach(animator.water);
+      runUntil(() => animator.walkSeconds > 0.1);
+      final hurry = animator.gardener.speed / gardenerTilesPerSecond.first;
+      final before = animator.walkSeconds;
+      animator.tick(1 / 60);
+      final cadence = (animator.walkSeconds - before) * 60;
+      expect(cadence * animator.stride, closeTo(hurry, 0.01));
+      return animator.stride;
+    }
+
+    final alone = strideOver(1);
+    runUntil(() => animator.gardener.task == null);
+    expect(strideOver(9), greaterThan(alone));
   });
 
   test('rain wets every plant at once without a visit', () {
@@ -158,20 +221,16 @@ void main() {
     expect(animator.raining, isNull);
   });
 
-  test('a moved plant is carried from its old bed to the new one', () {
+  test('a moved plant shows in its new bed at once', () {
     animator
       ..sync({_bed: _watered}, world: _world, today: _today)
       ..move(_bed, _other)
       ..sync({_other: _watered}, world: _world, today: _today);
-    expect(shown(), {_bed: _watered});
-
-    runUntil(() => animator.carried != null);
-    expect(shown(), isEmpty);
-    expect(animator.carried, _watered);
-
-    runUntil(() => pending().isEmpty);
     expect(shown(), {_other: _watered});
-    expect(animator.carried, isNull);
+    expect(pending(), isEmpty);
+    expect(animator.gardener.task, isNull);
+    expect(animator.popOf(_other), lessThan(1));
+    expect(animator.sparkleOf(_other), isNull);
   });
 
   test('the mascot turns to show its back and turns again to water', () {
@@ -328,6 +387,7 @@ void main() {
       ..move(_bed, _other)
       ..sync({_other: _watered}, world: _world, today: _today);
     expect(shown(), {_other: _watered});
+    expect(animator.popOf(_other), 1);
     final seconds = animator.seconds;
     animator.tick(1);
     expect(animator.seconds, seconds);

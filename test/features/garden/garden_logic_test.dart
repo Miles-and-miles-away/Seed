@@ -192,7 +192,7 @@ void main() {
       void add(GardenerActivity activity, GardenTile bed) => gardener.addTask(
         GardenerTask(activity, bed, onReveal: () => done.add(bed)),
       );
-      add(GardenerActivity.lift, _bed);
+      add(GardenerActivity.water, _bed);
       while (!gardener.revealed) {
         gardener.update(_frame);
       }

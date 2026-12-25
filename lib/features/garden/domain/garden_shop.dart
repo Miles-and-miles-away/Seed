@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import 'package:seed_app/features/garden/domain/garden_account.dart';
 import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
@@ -15,19 +17,34 @@ const int actionsToUnlockSeed = 10;
 /// Whether an expansion adds a column or a row to a biome.
 enum BedLine { column, row }
 
+@immutable
 sealed class ShopItem {
   const ShopItem();
+
+  Object get _key;
+
+  @override
+  bool operator ==(Object other) => other is ShopItem && other._key == _key;
+
+  @override
+  int get hashCode => _key.hashCode;
 }
 
 class SeedItem extends ShopItem {
   const SeedItem(this.kind);
 
   final PlantKind kind;
+
+  @override
+  Object get _key => kind;
 }
 
 /// Water for every thirsty plant at once.
 class RainItem extends ShopItem {
   const RainItem();
+
+  @override
+  Object get _key => RainItem;
 }
 
 class ExpansionItem extends ShopItem {
@@ -35,12 +52,18 @@ class ExpansionItem extends ShopItem {
 
   final Biome biome;
   final BedLine line;
+
+  @override
+  Object get _key => (biome, line);
 }
 
 class BiomeItem extends ShopItem {
   const BiomeItem(this.biome);
 
   final Biome biome;
+
+  @override
+  Object get _key => biome;
 }
 
 /// Why the shop does not sell an item right now.
