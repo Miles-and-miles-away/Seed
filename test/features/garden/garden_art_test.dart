@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:seed_app/features/garden/domain/garden_grid.dart';
@@ -18,30 +19,33 @@ import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot.dart';
 import '../../helpers/test_helpers.dart';
 
 const _today = '2026-01-02';
+const GardenDay _day = (date: _today, lastAction: '');
 const _yesterday = '2026-01-01';
 final _world = GardenWorld();
 
 const _sceneSize = Size(400, 520);
 const _cellSize = Size(220, 180);
 const _plantSize = Size(120, 130);
+const _seedCell = Size(150, 150);
+const double _tileSeed = 72;
 const _worldSize = Size(390, 430);
 const _night = Color(0xFF3B5A45);
 const GardenTile _emptyBed = (x: 3, y: 3);
 const GardenTile _thirstyBed = (x: 3, y: 5);
 const GardenTile _bushyBed = (x: 3, y: 1);
 const Garden _garden = {
-  (x: 1, y: 1): (kind: PlantKind.sunflower, waterings: 5, lastWatered: _today),
-  _bushyBed: (kind: PlantKind.lavender, waterings: 5, lastWatered: _yesterday),
-  (x: 5, y: 1): (kind: PlantKind.strawberry, waterings: 5, lastWatered: _today),
+  (x: 1, y: 1): (kind: PlantKind.sunflower, waterings: 6, lastWatered: _today),
+  _bushyBed: (kind: PlantKind.lavender, waterings: 6, lastWatered: _yesterday),
+  (x: 5, y: 1): (kind: PlantKind.strawberry, waterings: 6, lastWatered: _today),
   (x: 1, y: 3): (
     kind: PlantKind.sunflower,
-    waterings: 3,
+    waterings: 4,
     lastWatered: _yesterday,
   ),
-  (x: 5, y: 3): (kind: PlantKind.lavender, waterings: 1, lastWatered: _today),
+  (x: 5, y: 3): (kind: PlantKind.lavender, waterings: 2, lastWatered: _today),
   _thirstyBed: (
     kind: PlantKind.strawberry,
-    waterings: 1,
+    waterings: 2,
     lastWatered: _yesterday,
   ),
 };
@@ -64,7 +68,7 @@ Garden _mixedGarden(GardenWorld world) => {
     if (index % 7 != 5)
       bed: (
         kind: PlantKind.values[index * 4 % PlantKind.values.length],
-        waterings: plantStageWaterings[3 - index % 9 ~/ 6],
+        waterings: plantStageWaterings[4 - index % 9 ~/ 6],
         lastWatered: switch (index % 11) {
           4 => '2025-12-29',
           8 => '2025-12-28',
@@ -82,7 +86,7 @@ Widget _worldScene(
   double seconds = 1.6,
 }) {
   final animator = GardenAnimator(random: math.Random(1))
-    ..sync(_mixedGarden(world), world: world, today: _today);
+    ..sync(_mixedGarden(world), world: world, today: _day);
   addTearDown(animator.dispose);
   if (rain) animator.rain();
   for (var frame = 0; frame < seconds * 60; frame++) {
@@ -101,9 +105,9 @@ Widget _worldScene(
 void _water(GardenAnimator animator, GardenTile bed) => animator
   ..water(bed)
   ..sync(
-    {..._garden, bed: _garden[bed]!.wateredOn(_today)},
+    {..._garden, bed: _garden[bed]!.wateredOn(_day)},
     world: _world,
-    today: _today,
+    today: _day,
   );
 
 /// The garden at the moment the mascot is [share] of the way through
@@ -114,7 +118,7 @@ GardenAnimator _at(
   GardenTile bed = _thirstyBed,
 }) {
   final animator = GardenAnimator(random: math.Random(1))
-    ..sync(_garden, world: _world, today: _today);
+    ..sync(_garden, world: _world, today: _day);
   addTearDown(animator.dispose);
   if (activity == GardenerActivity.plant) animator.plant(_emptyBed);
   if (activity == GardenerActivity.water) _water(animator, bed);
@@ -134,7 +138,7 @@ GardenAnimator _at(
 /// The mascot on its way up the screen, with the can for an errand.
 GardenAnimator _away({required bool errand}) {
   final animator = GardenAnimator(random: math.Random(1))
-    ..sync(_garden, world: _world, today: _today);
+    ..sync(_garden, world: _world, today: _day);
   addTearDown(animator.dispose);
   if (errand) _water(animator, _thirstyBed);
   for (var frame = 0; frame < 60 * 60; frame++) {
@@ -164,7 +168,7 @@ Widget _scene(
       animator: animator,
       speciesId: speciesId,
       stage: stage,
-      today: _today,
+      today: _day,
       openBeds: openBeds,
       selected: null,
       butterflies: butterflies,
@@ -226,6 +230,12 @@ Future<void> _expectSheet(
 }
 
 void main() {
+  setUpAll(() async {
+    final icons = FontLoader('MaterialIcons')
+      ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
+    await icons.load();
+  });
+
   // Anti-aliasing differs per platform; the goldens are macOS renders.
   group('approved look', skip: !Platform.isMacOS, () {
     testWidgets('plants at every stage', (tester) async {
@@ -233,7 +243,7 @@ void main() {
         for (final kind in PlantKind.values)
           [
             for (final dark in const [false, true]) ...[
-              for (var stage = 1; stage <= plantStageCount; stage++)
+              for (var stage = 0; stage <= plantStageCount; stage++)
                 _portrait(kind, _health(stage), dark: dark),
               for (final health in [
                 _health(plantStageCount, witherStep: 1),
@@ -250,9 +260,33 @@ void main() {
                   _health(stage, witherStep: step),
               _health(1, dormant: true),
               _health(1, witherStep: 2),
+              _health(1, witherStep: 1),
             ])
               _portrait(PlantKind.sunflower, health, dark: dark),
         ],
+      ]);
+    });
+
+    testWidgets('the seed of every kind', (tester) async {
+      await loadTestFonts();
+      Widget seed(PlantKind kind, {required bool dark, bool marked = true}) =>
+          ColoredBox(
+            color: dark ? _night : Colors.transparent,
+            child: CustomPaint(painter: SeedPortrait(kind, marked: marked)),
+          );
+      Widget tile(PlantKind kind, {required bool marked}) => Center(
+        child: SizedBox.square(
+          dimension: _tileSeed,
+          child: seed(kind, dark: false, marked: marked),
+        ),
+      );
+      const kinds = PlantKind.values;
+      await _expectSheet(tester, 'seeds.png', _seedCell, [
+        [for (final kind in kinds) seed(kind, dark: false)],
+        [for (final kind in kinds) seed(kind, dark: true)],
+        [for (final kind in kinds) seed(kind, dark: false, marked: false)],
+        [for (final kind in kinds) tile(kind, marked: true)],
+        [for (final kind in kinds) tile(kind, marked: false)],
       ]);
     });
 

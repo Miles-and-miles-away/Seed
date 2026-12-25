@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import 'package:seed_app/core/utils/date_helpers.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/garden/data/garden_repository.dart';
 import 'package:seed_app/features/garden/domain/birthday_seeds.dart';
@@ -11,7 +12,9 @@ import 'package:seed_app/features/garden/domain/garden_account.dart';
 import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/domain/garden_shop.dart';
+import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/shared/providers/day_change_provider.dart';
+import 'package:seed_app/shared/services/streak_service.dart';
 
 part 'garden_providers.g.dart';
 
@@ -105,7 +108,26 @@ class Waterings extends _$Waterings {
 extension on GardenPlant {
   /// Whether this is [stored] after more water.
   bool isNewerThan(GardenPlant? stored) =>
-      stored != null && stored.kind == kind && stored.thirstyOn(lastWatered);
+      stored != null && stored.kind == kind && !stored.hadWaterOn(lastWatered);
+}
+
+/// The last action may still wait on this device for a connection.
+@riverpod
+GardenDay gardenDay(Ref ref) {
+  final lastAction = ref.watch(
+    currentUserProvider.select((data) {
+      final user = data.value;
+      final day = user == null
+          ? null
+          : lastLogDay(
+              lastActionDay: user.lastActionDay,
+              lastActionDate: user.lastActionDate,
+              lastActionUtcOffsetMinutes: user.lastActionUtcOffsetMinutes,
+            );
+      return day == null ? '' : formatDateKey(day);
+    }),
+  );
+  return (date: ref.watch(dayChangeProvider), lastAction: lastAction);
 }
 
 /// The planted beds of the user's [gardenWorld], with the water of the last
@@ -137,6 +159,11 @@ AsyncValue<GardenAccount?> gardenAccount(Ref ref) {
   };
 }
 
+/// Asks again for what a failed load of the garden needs.
+void reloadGarden(WidgetRef ref) => ref
+  ..invalidate(gardenDocProvider)
+  ..invalidate(currentUserDataProvider);
+
 /// The ground of the garden. A new one only when a biome changes size.
 @riverpod
 GardenWorld gardenWorld(Ref ref) {
@@ -165,6 +192,17 @@ Set<PlantKind> unlockedSeeds(Ref ref) {
   };
 }
 
+/// How many flowerbeds have no plant.
+@riverpod
+int freeBedCount(Ref ref) {
+  final garden = ref.watch(gardenProvider).value ?? const {};
+  return ref
+      .watch(gardenWorldProvider)
+      .beds
+      .where((bed) => !garden.containsKey(bed))
+      .length;
+}
+
 /// The golden lavender seeds that wait for the user.
 @riverpod
 int birthdaySeeds(Ref ref) {
@@ -176,6 +214,18 @@ int birthdaySeeds(Ref ref) {
     DateTime.parse(ref.watch(dayChangeProvider)),
     claimed: account.birthdaySeeds,
   );
+}
+
+/// Who brings the golden lavender seeds, or null when that is not clear.
+@riverpod
+String? birthdayMascotName(Ref ref) {
+  final mascots = ref.watch(
+    currentUserProvider.select((user) => user.value?.mascots),
+  );
+  return birthdayName([
+    for (final mascot in mascots ?? const <MascotModel>[])
+      (name: mascot.name, born: mascot.createdAt),
+  ], DateTime.parse(ref.watch(dayChangeProvider)));
 }
 
 /// The day of the next golden lavender seed, or null without a mascot.

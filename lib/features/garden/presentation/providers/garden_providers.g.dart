@@ -162,6 +162,52 @@ abstract class _$Waterings extends $Notifier<Garden> {
   }
 }
 
+/// The last action may still wait on this device for a connection.
+
+@ProviderFor(gardenDay)
+final gardenDayProvider = GardenDayProvider._();
+
+/// The last action may still wait on this device for a connection.
+
+final class GardenDayProvider
+    extends $FunctionalProvider<GardenDay, GardenDay, GardenDay>
+    with $Provider<GardenDay> {
+  /// The last action may still wait on this device for a connection.
+  GardenDayProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'gardenDayProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$gardenDayHash();
+
+  @$internal
+  @override
+  $ProviderElement<GardenDay> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  GardenDay create(Ref ref) {
+    return gardenDay(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(GardenDay value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<GardenDay>(value),
+    );
+  }
+}
+
+String _$gardenDayHash() => r'c03147419f5c1257ec72e29a1f718b30998cd0cc';
+
 /// The planted beds of the user's [gardenWorld], with the water of the last
 /// moments.
 
@@ -364,6 +410,51 @@ final class UnlockedSeedsProvider
 
 String _$unlockedSeedsHash() => r'867653e0e3c0891c80d2b1d7ad12f88e43ef29ce';
 
+/// How many flowerbeds have no plant.
+
+@ProviderFor(freeBedCount)
+final freeBedCountProvider = FreeBedCountProvider._();
+
+/// How many flowerbeds have no plant.
+
+final class FreeBedCountProvider extends $FunctionalProvider<int, int, int>
+    with $Provider<int> {
+  /// How many flowerbeds have no plant.
+  FreeBedCountProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'freeBedCountProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$freeBedCountHash();
+
+  @$internal
+  @override
+  $ProviderElement<int> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  int create(Ref ref) {
+    return freeBedCount(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(int value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int>(value),
+    );
+  }
+}
+
+String _$freeBedCountHash() => r'28bb3913081db1bcf7c36799fb9075e1d0693db4';
+
 /// The golden lavender seeds that wait for the user.
 
 @ProviderFor(birthdaySeeds)
@@ -408,6 +499,53 @@ final class BirthdaySeedsProvider extends $FunctionalProvider<int, int, int>
 }
 
 String _$birthdaySeedsHash() => r'17fc715e58a62cce1162d5ec55ddde461521ee8e';
+
+/// Who brings the golden lavender seeds, or null when that is not clear.
+
+@ProviderFor(birthdayMascotName)
+final birthdayMascotNameProvider = BirthdayMascotNameProvider._();
+
+/// Who brings the golden lavender seeds, or null when that is not clear.
+
+final class BirthdayMascotNameProvider
+    extends $FunctionalProvider<String?, String?, String?>
+    with $Provider<String?> {
+  /// Who brings the golden lavender seeds, or null when that is not clear.
+  BirthdayMascotNameProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'birthdayMascotNameProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$birthdayMascotNameHash();
+
+  @$internal
+  @override
+  $ProviderElement<String?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  String? create(Ref ref) {
+    return birthdayMascotName(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(String? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<String?>(value),
+    );
+  }
+}
+
+String _$birthdayMascotNameHash() =>
+    r'2d1c981daedfcfc7c63fdec095ca91985594f99f';
 
 /// The day of the next golden lavender seed, or null without a mascot.
 

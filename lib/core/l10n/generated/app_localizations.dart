@@ -4754,7 +4754,7 @@ abstract class AppLocalizations {
   /// No description provided for @walkthroughGarden1.
   ///
   /// In en, this message translates to:
-  /// **'This is our garden. You\'ll always find it at the top of Explore.'**
+  /// **'This is our garden. You\'ll always find it at the top of Explore. Slide a finger to look around, and pinch to zoom.'**
   String get walkthroughGarden1;
 
   /// No description provided for @walkthroughGarden2.
@@ -4772,7 +4772,7 @@ abstract class AppLocalizations {
   /// No description provided for @walkthroughGarden4.
   ///
   /// In en, this message translates to:
-  /// **'When a water drop shows, tap the plant and I\'ll water it. Come back each day and watch it grow.'**
+  /// **'A water drop shows that a seed or plant is thirsty. Tap it and I\'ll water it. With its first water, your seed sprouts!'**
   String get walkthroughGarden4;
 
   /// No description provided for @walkthroughGarden5.
@@ -4967,12 +4967,6 @@ abstract class AppLocalizations {
   /// **'It is having a rest. One watering wakes it up.'**
   String get gardenDormantAbout;
 
-  /// No description provided for @gardenWiltingAbout.
-  ///
-  /// In en, this message translates to:
-  /// **'It is a little thirsty. One watering perks it right up.'**
-  String get gardenWiltingAbout;
-
   /// No description provided for @gardenFollow.
   ///
   /// In en, this message translates to:
@@ -5012,7 +5006,7 @@ abstract class AppLocalizations {
   /// No description provided for @gardenBiomeForest.
   ///
   /// In en, this message translates to:
-  /// **'Forest floor'**
+  /// **'Forest'**
   String get gardenBiomeForest;
 
   /// No description provided for @gardenGiftWaits.
@@ -5024,8 +5018,8 @@ abstract class AppLocalizations {
   /// No description provided for @gardenGiftOpened.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{Happy birthday to your mascot! You found a golden lavender seed.} other{Happy birthday to your mascot! You found {count} golden lavender seeds.}}'**
-  String gardenGiftOpened(int count);
+  /// **'{count, plural, one{Happy birthday to {name}, who brought you a golden lavender seed!} other{Happy birthday to {name}, who brought you {count} golden lavender seeds!}}'**
+  String gardenGiftOpened(int count, String name);
 
   /// No description provided for @gardenGiftLater.
   ///
@@ -5066,7 +5060,7 @@ abstract class AppLocalizations {
   /// No description provided for @gardenShopRainAbout.
   ///
   /// In en, this message translates to:
-  /// **'Waters every plant at once.'**
+  /// **'Waters every thirsty plant at once.'**
   String get gardenShopRainAbout;
 
   /// No description provided for @gardenShopColumn.
@@ -5159,6 +5153,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{1 thirsty plant this way} other{{count} thirsty plants this way}}'**
   String gardenThirstyAway(int count);
 
+  /// No description provided for @gardenWaterNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your watering could not be saved. Check that the date on your device is right, then try again.'**
+  String get gardenWaterNotSaved;
+
   /// No description provided for @gardenPlantGone.
   ///
   /// In en, this message translates to:
@@ -5213,6 +5213,12 @@ abstract class AppLocalizations {
   /// **'Garden size'**
   String get gardenShopLand;
 
+  /// No description provided for @gardenShopOnTheWay.
+  ///
+  /// In en, this message translates to:
+  /// **'{points, plural, one{1 point from your latest action is on its way.} other{{points} points from your latest actions are on their way.}}'**
+  String gardenShopOnTheWay(int points);
+
   /// No description provided for @gardenShopMissing.
   ///
   /// In en, this message translates to:
@@ -5231,23 +5237,11 @@ abstract class AppLocalizations {
   /// **'This part of the garden is as large as it gets.'**
   String get gardenShopLargest;
 
-  /// No description provided for @gardenShopLockedAbout.
-  ///
-  /// In en, this message translates to:
-  /// **'Log {goal} {category} actions to unlock this seed. You have logged {logged} so far.'**
-  String gardenShopLockedAbout(int goal, String category, int logged);
-
   /// No description provided for @gardenShopProgress.
   ///
   /// In en, this message translates to:
   /// **'{done} of {goal} {category} actions'**
   String gardenShopProgress(int done, int goal, String category);
-
-  /// No description provided for @gardenShopForEveryone.
-  ///
-  /// In en, this message translates to:
-  /// **'For everyone'**
-  String get gardenShopForEveryone;
 
   /// No description provided for @gardenShopGift.
   ///
@@ -5282,13 +5276,13 @@ abstract class AppLocalizations {
   /// No description provided for @gardenShopNewBiome.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{New ground with 1 flowerbed} other{New ground with {count} flowerbeds}}'**
+  /// **'A new place with its own ground and {count, plural, one{1 flowerbed} other{{count} flowerbeds}} to start.'**
   String gardenShopNewBiome(int count);
 
   /// No description provided for @gardenCardSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Plant seeds and watch them grow. A dry plant wilts, but it never dies.'**
+  /// **'Plant seeds and watch them grow.'**
   String get gardenCardSubtitle;
 
   /// No description provided for @gardenCardThirsty.
@@ -5336,7 +5330,7 @@ abstract class AppLocalizations {
   /// No description provided for @gardenGrowsTomorrow.
   ///
   /// In en, this message translates to:
-  /// **'Everything is watered. Your {plant} grows with tomorrow\'s water!'**
+  /// **'Your {plant} grows with the next watering!'**
   String gardenGrowsTomorrow(String plant);
 
   /// No description provided for @gardenInviteButterfly.
@@ -5432,7 +5426,7 @@ abstract class AppLocalizations {
   /// No description provided for @gardenStageSeedling.
   ///
   /// In en, this message translates to:
-  /// **'Seedling'**
+  /// **'Sprout'**
   String get gardenStageSeedling;
 
   /// No description provided for @gardenStageYoung.
@@ -5462,7 +5456,7 @@ abstract class AppLocalizations {
   /// No description provided for @gardenStageWilting.
   ///
   /// In en, this message translates to:
-  /// **'{stage}, wilting'**
+  /// **'{stage}, thirsty'**
   String gardenStageWilting(String stage);
 
   /// No description provided for @gardenStageDry.
@@ -5524,6 +5518,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{plant}. Ready for water'**
   String gardenPlantThirsty(String plant);
+
+  /// No description provided for @gardenFreshByAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Your action today keeps the garden fresh.'**
+  String get gardenFreshByAction;
+
+  /// No description provided for @gardenHappy.
+  ///
+  /// In en, this message translates to:
+  /// **'Happy and well.'**
+  String get gardenHappy;
+
+  /// No description provided for @gardenNoWaterToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing needs water today. See you tomorrow!'**
+  String get gardenNoWaterToday;
+
+  /// No description provided for @gardenWelcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Good to see you. One watering perks things up.'**
+  String get gardenWelcomeBack;
+
+  /// No description provided for @gardenThirstyAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'It is a little thirsty.'**
+  String get gardenThirstyAbout;
+
+  /// No description provided for @gardenDryAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'It is very dry. A watering perks it up.'**
+  String get gardenDryAbout;
+
+  /// No description provided for @gardenLostGrowthAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'It lost some growth while dry. One watering brings it all back.'**
+  String get gardenLostGrowthAbout;
+
+  /// No description provided for @gardenLoggedActions.
+  ///
+  /// In en, this message translates to:
+  /// **'You have logged {count, plural, one{1 {category} action} other{{count} {category} actions}}.'**
+  String gardenLoggedActions(int count, String category);
+
+  /// No description provided for @gardenNearestUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 more {category} action unlocks the {plant}.} other{{count} more {category} actions unlock the {plant}.}}'**
+  String gardenNearestUnlock(int count, String category, String plant);
+
+  /// No description provided for @gardenStageSeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Seed'**
+  String get gardenStageSeed;
+
+  /// No description provided for @gardenSeedAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Water it and it sprouts.'**
+  String get gardenSeedAbout;
+
+  /// No description provided for @gardenSproutedAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'It sprouted! Hello, little one.'**
+  String get gardenSproutedAbout;
+
+  /// No description provided for @gardenRevivedAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh again, with all its growth!'**
+  String get gardenRevivedAbout;
+
+  /// No description provided for @gardenWokeAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'It woke up, happy to see you!'**
+  String get gardenWokeAbout;
+
+  /// No description provided for @gardenShopBuyFor.
+  ///
+  /// In en, this message translates to:
+  /// **'{price, plural, one{Buy for 1 point} other{Buy for {price} points}}'**
+  String gardenShopBuyFor(int price);
+
+  /// No description provided for @gardenShopBuyAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'{price, plural, one{Buy another for 1 point} other{Buy another for {price} points}}'**
+  String gardenShopBuyAnother(int price);
+
+  /// No description provided for @gardenShopLandLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{price, plural, one{{item} for 1 point} other{{item} for {price} points}}'**
+  String gardenShopLandLabel(String item, int price);
+
+  /// No description provided for @gardenShopInBag.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in your bag'**
+  String gardenShopInBag(int count);
+
+  /// No description provided for @gardenShopLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked. {progress}'**
+  String gardenShopLocked(String progress);
+
+  /// No description provided for @gardenShopBirthday.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday gift'**
+  String get gardenShopBirthday;
+
+  /// No description provided for @gardenShopGrowth.
+  ///
+  /// In en, this message translates to:
+  /// **'How it grows'**
+  String get gardenShopGrowth;
+
+  /// No description provided for @gardenShopWhatCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Any action in the {category} category counts.'**
+  String gardenShopWhatCounts(String category);
+
+  /// No description provided for @gardenYourMascot.
+  ///
+  /// In en, this message translates to:
+  /// **'your mascot'**
+  String get gardenYourMascot;
+
+  /// No description provided for @gardenStorySunflower.
+  ///
+  /// In en, this message translates to:
+  /// **'Every garden starts with it. Young sunflowers turn to follow the sun.'**
+  String get gardenStorySunflower;
+
+  /// No description provided for @gardenGrownSunflower.
+  ///
+  /// In en, this message translates to:
+  /// **'When full-grown, it opens into a big golden sun.'**
+  String get gardenGrownSunflower;
+
+  /// No description provided for @gardenStoryPinwheel.
+  ///
+  /// In en, this message translates to:
+  /// **'Its petals turn like the recycling arrows.'**
+  String get gardenStoryPinwheel;
+
+  /// No description provided for @gardenGrownPinwheel.
+  ///
+  /// In en, this message translates to:
+  /// **'When full-grown, its petals spin.'**
+  String get gardenGrownPinwheel;
+
+  /// No description provided for @gardenStoryDandelion.
+  ///
+  /// In en, this message translates to:
+  /// **'Round like a wheel, and its seeds travel without fuel.'**
+  String get gardenStoryDandelion;
+
+  /// No description provided for @gardenGrownDandelion.
+  ///
+  /// In en, this message translates to:
+  /// **'When full-grown, its seeds fly away on the wind.'**
+  String get gardenGrownDandelion;
+
+  /// No description provided for @gardenStoryStrawberry.
+  ///
+  /// In en, this message translates to:
+  /// **'Food that grows close to home has only a short way to your plate.'**
+  String get gardenStoryStrawberry;
+
+  /// No description provided for @gardenGrownStrawberry.
+  ///
+  /// In en, this message translates to:
+  /// **'When full-grown, its berries turn from pale to red.'**
+  String get gardenGrownStrawberry;
+
+  /// No description provided for @gardenStoryLantern.
+  ///
+  /// In en, this message translates to:
+  /// **'Its paper lanterns glow without any electricity.'**
+  String get gardenStoryLantern;
+
+  /// No description provided for @gardenGrownLantern.
+  ///
+  /// In en, this message translates to:
+  /// **'When full-grown, its lanterns light up.'**
+  String get gardenGrownLantern;
+
+  /// No description provided for @gardenStoryGourd.
+  ///
+  /// In en, this message translates to:
+  /// **'A dried gourd is a bottle that you can fill again and again.'**
+  String get gardenStoryGourd;
+
+  /// No description provided for @gardenGrownGourd.
+  ///
+  /// In en, this message translates to:
+  /// **'When full-grown, its cork pops up now and then.'**
+  String get gardenGrownGourd;
+
+  /// No description provided for @gardenStoryDewdrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Each flower holds a single drop, because every drop counts.'**
+  String get gardenStoryDewdrop;
+
+  /// No description provided for @gardenGrownDewdrop.
+  ///
+  /// In en, this message translates to:
+  /// **'When full-grown, its flowers let drops of water fall.'**
+  String get gardenGrownDewdrop;
+
+  /// No description provided for @gardenStoryTwinVine.
+  ///
+  /// In en, this message translates to:
+  /// **'Two vines hold each other up. Together they make a heart.'**
+  String get gardenStoryTwinVine;
+
+  /// No description provided for @gardenGrownTwinVine.
+  ///
+  /// In en, this message translates to:
+  /// **'When full-grown, its heart beats.'**
+  String get gardenGrownTwinVine;
+
+  /// No description provided for @gardenStoryTrumpet.
+  ///
+  /// In en, this message translates to:
+  /// **'This flower is a megaphone. It speaks up for nature.'**
+  String get gardenStoryTrumpet;
+
+  /// No description provided for @gardenGrownTrumpet.
+  ///
+  /// In en, this message translates to:
+  /// **'When full-grown, it turns to your mascot and plays a tune.'**
+  String get gardenGrownTrumpet;
+
+  /// No description provided for @gardenStoryFiddlehead.
+  ///
+  /// In en, this message translates to:
+  /// **'It unrolls into an open book. There is always more to learn.'**
+  String get gardenStoryFiddlehead;
+
+  /// No description provided for @gardenGrownFiddlehead.
+  ///
+  /// In en, this message translates to:
+  /// **'When full-grown, it turns its pages.'**
+  String get gardenGrownFiddlehead;
+
+  /// No description provided for @gardenStoryLavender.
+  ///
+  /// In en, this message translates to:
+  /// **'A golden birthday present from your mascot. No points can buy it.'**
+  String get gardenStoryLavender;
+
+  /// No description provided for @gardenGrownLavender.
+  ///
+  /// In en, this message translates to:
+  /// **'When full-grown, it glows and sparkles.'**
+  String get gardenGrownLavender;
+
+  /// No description provided for @gardenMapShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get gardenMapShort;
+
+  /// No description provided for @gardenFollowShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow'**
+  String get gardenFollowShort;
+
+  /// No description provided for @gardenShopPlantOwnedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Plant {plant}. {count} in your bag.'**
+  String gardenShopPlantOwnedLabel(String plant, int count);
 
   /// No description provided for @gardenBedPlanted.
   ///

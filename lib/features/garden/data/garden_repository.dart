@@ -58,17 +58,13 @@ class GardenRepository {
       _garden(uid).set(fields, SetOptions(merge: true));
 
   /// Takes a seed of [kind] from the bag and fills [bed] with it.
-  Future<void> plant(
-    String uid,
-    GardenTile bed,
-    PlantKind kind,
-    String today,
-  ) => _change(uid, {
-    ..._seedChange(kind, -1),
-    _fieldBeds: {
-      bedId(bed): _dataOf((kind: kind, waterings: 0, lastWatered: today)),
-    },
-  });
+  Future<void> plant(String uid, GardenTile bed, PlantKind kind) =>
+      _change(uid, {
+        ..._seedChange(kind, -1),
+        _fieldBeds: {
+          bedId(bed): _dataOf((kind: kind, waterings: 0, lastWatered: '')),
+        },
+      });
 
   /// Saves plants that just had water, as [GardenPlant.wateredOn] gives them.
   /// [lastDay] is the stored day of the last water.
@@ -92,7 +88,7 @@ class GardenRepository {
     String uid,
     GardenAccount account,
     Garden garden,
-    String today,
+    GardenDay today,
   ) => _buy(
     uid,
     account,
@@ -147,7 +143,7 @@ class GardenRepository {
     ShopItem item,
     Map<String, Object> Function() change, {
     Garden garden = const {},
-    String today = '',
+    GardenDay today = (date: '', lastAction: ''),
   }) async {
     final refusal = refusalOf(item, account, garden: garden, today: today);
     if (refusal != null) throw PurchaseRefused(refusal);
@@ -269,11 +265,14 @@ GardenPlant? _plantOf(Map<Object?, Object?> data) {
   if (data[_fieldKind] == null) return null;
   final kind = PlantKind.values.asNameMap()[data[_fieldKind]];
   if (kind == null) return mysteryPlant;
+  final lastWatered = _dayOf(data[_fieldLastWatered]);
+  // A plant that has had water is no seed.
+  final fewest = lastWatered.isEmpty ? 0 : 1;
   return (
     kind: kind,
     waterings: _countOf(
       data[_fieldWaterings],
-    ).clamp(0, plantStageWaterings.last),
-    lastWatered: _dayOf(data[_fieldLastWatered]),
+    ).clamp(fewest, plantStageWaterings.last),
+    lastWatered: lastWatered,
   );
 }

@@ -39,7 +39,9 @@ Future<bool> showGardenCelebration(
                         ),
                         child: Padding(
                           padding: const EdgeInsets.all(spacingMd),
-                          child: CelebrationTitle(title),
+                          child: MediaQuery.withNoTextScaling(
+                            child: CelebrationTitle(title),
+                          ),
                         ),
                       ),
                       art,

@@ -42,7 +42,7 @@ class GardenScene extends StatefulWidget {
 
   /// The plants as stored, which the picture may still have to reach.
   final Garden garden;
-  final String today;
+  final GardenDay today;
 
   /// The empty beds that ask for a seed.
   final Set<GardenTile> openBeds;
@@ -62,19 +62,26 @@ class GardenScene extends StatefulWidget {
 
 class _GardenSceneState extends State<GardenScene> {
   late double _seconds = widget.animator.seconds;
+  final GlobalKey _flow = GlobalKey();
   double _pinch = 1;
 
   @override
   void initState() {
     super.initState();
     widget.animator.addListener(_follow);
+    widget.camera.addListener(_moveLabels);
   }
 
   @override
   void dispose() {
     widget.animator.removeListener(_follow);
+    widget.camera.removeListener(_moveLabels);
     super.dispose();
   }
+
+  /// A paint alone leaves the labels of screen readers where they were.
+  void _moveLabels() =>
+      _flow.currentContext?.findRenderObject()?.markNeedsSemanticsUpdate();
 
   void _follow() {
     final GardenAnimator(:seconds, :gardener) = widget.animator;
@@ -90,7 +97,11 @@ class _GardenSceneState extends State<GardenScene> {
       builder: (context, constraints) {
         final size = constraints.biggest;
         final view = GardenView.fit(size, world);
-        camera.show(view, mascot: animator.gardener.position);
+        camera.show(
+          view,
+          mascot: animator.gardener.position,
+          thirsty: animator.gardener.thirsty,
+        );
         final life = GardenLifePainter(
           view: view,
           animator: animator,
@@ -130,21 +141,26 @@ class _GardenSceneState extends State<GardenScene> {
                 ])
                   RepaintBoundary(child: CustomPaint(painter: painter)),
                 ClipRect(
-                  child: AnimatedBuilder(
-                    animation: camera,
-                    builder: (context, scene) =>
-                        Transform(transform: camera.transform, child: scene),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        for (final painter in <CustomPainter>[
-                          GardenGroundPainter(view: view, dark: dark),
-                          life,
-                        ])
-                          RepaintBoundary(child: CustomPaint(painter: painter)),
-                        ..._labels(view),
-                      ],
-                    ),
+                  child: Flow.unwrapped(
+                    key: _flow,
+                    delegate: _CameraDelegate(camera),
+                    children: [
+                      RepaintBoundary(
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            for (final painter in <CustomPainter>[
+                              GardenGroundPainter(view: view, dark: dark),
+                              life,
+                            ])
+                              RepaintBoundary(
+                                child: CustomPaint(painter: painter),
+                              ),
+                            ..._labels(view),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -184,7 +200,7 @@ class _GardenSceneState extends State<GardenScene> {
 
   void _tap(Offset point, GardenView view, GardenLifePainter life) {
     final GardenScene(:liveBeds, :onBed) = widget;
-    final hit = life.hits(point);
+    final hit = life.hits(point, zoom: widget.camera.zoom);
     final soil = view.nearestBed(point, liveBeds, reach: GardenView.soilReach);
     if (hit != null && hit.mascot && soil == null) {
       widget.animator.greet();
@@ -193,7 +209,12 @@ class _GardenSceneState extends State<GardenScene> {
         _touchRect(shopHutRect(view)).contains(point)) {
       widget.onShop();
     } else {
-      onBed(hit?.bed ?? view.nearestBed(point, liveBeds));
+      onBed(
+        hit?.bed ??
+            soil ??
+            view.nearestBed(point, life.thirstyBeds) ??
+            view.nearestBed(point, liveBeds),
+      );
     }
   }
 
@@ -209,4 +230,23 @@ class _GardenSceneState extends State<GardenScene> {
         ? l10n.gardenBedEmpty(number)
         : l10n.gardenBedPlanted(number, l10n.plantLabel(plant, widget.today));
   }
+}
+
+/// Moves the scene under the camera by paint alone.
+class _CameraDelegate extends FlowDelegate {
+  _CameraDelegate(this.camera) : super(repaint: camera);
+
+  final GardenCamera camera;
+
+  @override
+  BoxConstraints getConstraintsForChild(int i, BoxConstraints constraints) =>
+      BoxConstraints.tight(constraints.biggest);
+
+  @override
+  void paintChildren(FlowPaintingContext context) =>
+      context.paintChild(0, transform: camera.transform);
+
+  @override
+  bool shouldRepaint(_CameraDelegate oldDelegate) =>
+      camera != oldDelegate.camera;
 }

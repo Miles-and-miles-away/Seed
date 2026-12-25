@@ -6,6 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/presentation/drawn/plant_painter.dart';
+import 'package:seed_app/features/garden/presentation/drawn/plants/seeds.dart';
+
+import '../../helpers/test_helpers.dart';
 
 const _side = 240;
 
@@ -73,6 +76,46 @@ Future<Rect> _inkOf(PlantKind kind, PlantHealth health) async {
 }
 
 void main() {
+  test('a marked seed paints its symbol on its disc, a bare one does not', () {
+    void Function(Canvas) paintOf(PlantKind kind, {required bool marked}) =>
+        (canvas) => SeedPortrait(
+          kind,
+          marked: marked,
+        ).paint(canvas, const Size.square(80));
+    for (final kind in PlantKind.values) {
+      final marked = paintOf(kind, marked: true);
+      expect(
+        marked,
+        paints
+          ..something(
+            (method, arguments) =>
+                method == #drawCircle &&
+                (arguments[2] as Paint).color.toARGB32() ==
+                    seedMark(kind).disc.toARGB32(),
+          )
+          ..paragraph(),
+        reason: kind.name,
+      );
+      expect(marked, paintsExactlyCountTimes(#drawParagraph, 1));
+      expect(
+        paintOf(kind, marked: false),
+        paintsExactlyCountTimes(#drawParagraph, 0),
+        reason: kind.name,
+      );
+    }
+  });
+
+  test('the symbol of every seed stands out on its disc', () {
+    for (final kind in PlantKind.values) {
+      final (:disc, :ink, icon: _) = seedMark(kind);
+      expect(
+        contrastRatio(ink, disc),
+        greaterThanOrEqualTo(3),
+        reason: kind.name,
+      );
+    }
+  });
+
   for (final kind in PlantKind.values) {
     test('${kind.name} fits its height and reach in every health', () async {
       for (final health in _healths) {

@@ -13,7 +13,6 @@ import 'package:seed_app/features/garden/presentation/drawn/garden_view.dart';
 import 'package:seed_app/features/garden/presentation/garden_animator.dart';
 import 'package:seed_app/features/garden/presentation/providers/garden_providers.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
-import 'package:seed_app/shared/providers/day_change_provider.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
 
 /// The way into the garden: a still picture of it, with a word on what waits
@@ -28,62 +27,66 @@ class GardenCard extends ConsumerWidget {
     if (mascot == null) return const SizedBox.shrink();
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
-    final today = ref.watch(dayChangeProvider);
+    final today = ref.watch(gardenDayProvider);
     final garden = ref.watch(gardenProvider).value ?? const {};
     final thirsty = garden.values.where((p) => p.thirstyOn(today)).length;
     final welcomed = ref.watch(
       gardenAccountProvider.select((account) => account.value?.welcomed),
     );
-    return Material(
-      color: theme.colorScheme.surfaceContainerLow,
-      borderRadius: borderRadiusLg,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => context.push(appRoutes.garden),
-        child: Column(
-          children: [
-            _GardenPicture(
-              mascot: mascot,
-              world: ref.watch(gardenWorldProvider),
-              garden: garden,
-              today: today,
-            ),
-            Padding(
-              padding: const EdgeInsets.all(spacingLg),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.gardenTitle,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        PhraseText(
-                          switch (null) {
-                            _ when ref.watch(birthdaySeedsProvider) > 0 =>
-                              l10n.gardenGiftWaits,
-                            _ when welcomed == false => l10n.gardenCardWelcome,
-                            _ when thirsty > 0 => l10n.gardenCardThirsty(
-                              thirsty,
-                            ),
-                            _ => l10n.gardenCardSubtitle,
-                          },
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Icon(Icons.chevron_right),
-                ],
+    return Semantics(
+      button: true,
+      child: Material(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: borderRadiusLg,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => context.push(appRoutes.garden),
+          child: Column(
+            children: [
+              _GardenPicture(
+                mascot: mascot,
+                world: ref.watch(gardenWorldProvider),
+                garden: garden,
+                today: today,
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.all(spacingLg),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.gardenTitle,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          PhraseText(
+                            switch (null) {
+                              _ when ref.watch(birthdaySeedsProvider) > 0 =>
+                                l10n.gardenGiftWaits,
+                              _ when welcomed == false =>
+                                l10n.gardenCardWelcome,
+                              _ when thirsty > 0 => l10n.gardenCardThirsty(
+                                thirsty,
+                              ),
+                              _ => l10n.gardenCardSubtitle,
+                            },
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -101,7 +104,7 @@ class _GardenPicture extends StatefulWidget {
   final ({String speciesId, int stage}) mascot;
   final GardenWorld world;
   final Garden garden;
-  final String today;
+  final GardenDay today;
 
   @override
   State<_GardenPicture> createState() => _GardenPictureState();

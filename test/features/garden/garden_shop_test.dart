@@ -10,13 +10,14 @@ import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/domain/garden_shop.dart';
 
 const _today = '2026-01-31';
+const GardenDay _day = (date: _today, lastAction: '');
 const _rich = GardenAccount(points: 100000);
 
 ShopRefusal? _refusal(
   ShopItem item, [
   GardenAccount account = _rich,
   Garden garden = const {},
-]) => refusalOf(item, account, garden: garden, today: _today);
+]) => refusalOf(item, account, garden: garden, today: _day);
 
 class _BirthAbroad extends Fake implements DateTime {
   @override
@@ -64,7 +65,7 @@ void main() {
 
   test('rain needs a thirsty plant', () {
     GardenPlant gourd(String day) =>
-        (kind: PlantKind.gourd, waterings: 1, lastWatered: day);
+        (kind: PlantKind.gourd, waterings: 2, lastWatered: day);
     const bed = (x: 1, y: 1);
     expect(_refusal(const RainItem()), ShopRefusal.nothingThirsty);
     expect(
@@ -97,7 +98,7 @@ void main() {
         ])
           priceOf(item, wide),
       ],
-      [75, 15, 1200, 120, 160],
+      [75, 15, 600, 120, 160],
     );
   });
 
@@ -146,7 +147,7 @@ void main() {
       final garden = {
         (x: 1, y: 1): (
           kind: PlantKind.gourd,
-          waterings: 1,
+          waterings: 2,
           lastWatered: '2026-01-30',
         ),
       };
@@ -161,6 +162,38 @@ void main() {
         ShopRefusal.balanceTooLow,
       );
     }
+  });
+
+  test('the nearest seed to open is the one with the fewest actions left', () {
+    PlantKind? next(Map<ActionCategory, int> counts) =>
+        nearestUnlock(GardenAccount(actionCounts: counts))?.kind;
+    expect(
+      nearestUnlock(
+        const GardenAccount(
+          actionCounts: {
+            ActionCategory.transport: 12,
+            ActionCategory.recycling: 6,
+            ActionCategory.food: 5,
+          },
+        ),
+      ),
+      (kind: PlantKind.pinwheel, missing: 4),
+    );
+    final last = PlantKind.values.lastWhere((kind) => kind.category != null);
+    expect(next({last.category!: 1}), last);
+    final first = PlantKind.values.firstWhere((kind) => kind.category != null);
+    expect(next(const {}), first);
+    expect(next({for (final open in ActionCategory.values) open: 10}), isNull);
+  });
+
+  test('a birthday has a name when it is the birthday of one mascot', () {
+    final today = DateTime(2026, 6, 5);
+    final pip = (name: 'Pip', born: DateTime(2025, 6, 5));
+    final young = (name: 'Bo', born: DateTime(2025, 6, 6));
+    expect(birthdayName([pip, young, (name: 'Al', born: null)], today), 'Pip');
+    expect(birthdayName([pip, pip], today), isNull);
+    expect(birthdayName([(name: '', born: pip.born)], today), isNull);
+    expect(birthdayName([young], today), isNull);
   });
 
   group('birthday seeds', () {

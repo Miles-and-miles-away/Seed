@@ -17,6 +17,14 @@ class GardenControls extends StatelessWidget {
   });
 
   static const Size _least = Size.square(kMinInteractiveDimension);
+  static final ButtonStyle _small = FilledButton.styleFrom(
+    minimumSize: _least,
+    padding: const EdgeInsets.symmetric(
+      horizontal: spacingMd,
+      vertical: spacingXs,
+    ),
+    shape: RoundedRectangleBorder(borderRadius: borderRadiusLg),
+  );
 
   final Key shopKey;
   final ValueListenable<bool> following;
@@ -42,21 +50,67 @@ class GardenControls extends StatelessWidget {
           valueListenable: following,
           builder: (_, isFollowing, button) =>
               isFollowing ? const SizedBox.shrink() : button!,
-          child: IconButton.filled(
+          child: FilledButton(
             onPressed: onFollow,
-            style: IconButton.styleFrom(minimumSize: _least),
-            tooltip: l10n.gardenFollow,
-            icon: const Icon(Icons.center_focus_strong),
+            style: _small,
+            child: _IconOverWord(
+              icon: Icons.center_focus_strong,
+              word: l10n.gardenFollowShort,
+              label: l10n.gardenFollow,
+            ),
           ),
         ),
         const SizedBox(width: spacingSm),
-        IconButton.filledTonal(
+        FilledButton.tonal(
           onPressed: onMap,
-          style: IconButton.styleFrom(minimumSize: _least),
-          tooltip: l10n.gardenMapTitle,
-          icon: const Icon(Icons.map_outlined),
+          style: _small,
+          child: _IconOverWord(
+            icon: Icons.map_outlined,
+            word: l10n.gardenMapShort,
+            label: l10n.gardenMapTitle,
+          ),
         ),
       ],
+    );
+  }
+}
+
+class _IconOverWord extends StatelessWidget {
+  const _IconOverWord({
+    required this.icon,
+    required this.word,
+    required this.label,
+  });
+
+  /// Beyond this text scale the words of a small phone do not fit in a row.
+  static const double _largestScale = 1.3;
+
+  final IconData icon;
+  final String word;
+
+  /// The full words for screen readers and long presses.
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.labelSmall;
+    final size = style!.fontSize!;
+    final scaled = MediaQuery.textScalerOf(context).scale(size);
+    return Tooltip(
+      message: label,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon),
+          if (scaled <= size * _largestScale)
+            ExcludeSemantics(
+              child: Text(
+                word,
+                style: style.copyWith(color: IconTheme.of(context).color),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

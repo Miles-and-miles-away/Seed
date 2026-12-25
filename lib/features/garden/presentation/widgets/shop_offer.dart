@@ -8,10 +8,10 @@ import 'package:seed_app/features/garden/domain/garden_shop.dart';
 import 'package:seed_app/features/garden/presentation/garden_labels.dart';
 import 'package:seed_app/features/garden/presentation/providers/garden_providers.dart';
 import 'package:seed_app/features/garden/presentation/providers/garden_purchase.dart';
-import 'package:seed_app/shared/providers/day_change_provider.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
 
-const double shopArtSize = 64;
+const double shopArtSize = 72;
+const IconData pointsIcon = Icons.star_outline;
 
 /// The frame of everything in the shop: a picture, words, and what the user
 /// can do with it.
@@ -20,59 +20,57 @@ class ShopCard extends StatelessWidget {
     required this.art,
     required this.title,
     required this.children,
-    this.onTap,
     super.key,
   });
 
   final Widget art;
   final String title;
   final List<Widget> children;
-  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => Card(
     margin: const EdgeInsets.only(bottom: spacingSm),
     clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(spacingMd),
-        child: Row(
-          children: [
-            ExcludeSemantics(child: art),
-            const SizedBox(width: spacingMd),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+    child: Padding(
+      padding: const EdgeInsets.all(spacingMd),
+      child: Row(
+        children: [
+          ExcludeSemantics(child: art),
+          const SizedBox(width: spacingMd),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
                   ),
-                  ...children,
-                ],
-              ),
+                ),
+                ...children,
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     ),
   );
 }
 
-/// The lesser words of a [ShopCard].
+/// The lesser words of the shop.
 class ShopNote extends StatelessWidget {
-  const ShopNote(this.text, {super.key});
+  const ShopNote(this.text, {this.centred = false, super.key});
 
   final String text;
+  final bool centred;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return PhraseText(
       text,
+      minLineWidth: centred ? gardenLineWidth : defaultPhraseMinLineWidth,
+      textAlign: centred ? TextAlign.center : null,
       style: theme.textTheme.bodyMedium?.copyWith(
         color: theme.colorScheme.onSurfaceVariant,
       ),
@@ -87,6 +85,7 @@ class ShopBuyButton extends ConsumerWidget {
     required this.item,
     required this.account,
     required this.onBuy,
+    this.main = false,
     super.key,
   });
 
@@ -96,8 +95,12 @@ class ShopBuyButton extends ConsumerWidget {
   final GardenAccount account;
   final ValueChanged<ShopItem> onBuy;
 
+  /// Whether it is the main button of its screen.
+  final bool main;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final item = this.item;
     final l10n = AppLocalizations.of(context);
     final purchase = ref.watch(gardenPurchaseProvider);
     final late = purchase?.outcome == PurchaseOutcome.late;
@@ -106,7 +109,7 @@ class ShopBuyButton extends ConsumerWidget {
       item,
       account,
       garden: ref.watch(gardenProvider).value ?? const {},
-      today: ref.watch(dayChangeProvider),
+      today: ref.watch(gardenDayProvider),
     );
     final price = priceOf(item, account);
     final buying = underWay && purchase.item == item;
@@ -115,12 +118,19 @@ class ShopBuyButton extends ConsumerWidget {
       ShopRefusal.balanceTooLow => l10n.gardenShopMissing(
         price - account.balance,
       ),
+      null when late => l10n.gardenShopWaiting,
       _ => null,
     };
+    final name = l10n.shopItemName(item);
+    final words = item is SeedItem && account.seedsOf(item.kind) > 0
+        ? l10n.gardenShopBuyAnother(price)
+        : l10n.gardenShopBuyFor(price);
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: main
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
       children: [
-        FilledButton.tonalIcon(
+        (main ? FilledButton.icon : FilledButton.tonalIcon)(
           onPressed: underWay || refusal != null ? null : () => onBuy(item),
           icon: buying
               ? const SizedBox.square(
@@ -128,12 +138,12 @@ class ShopBuyButton extends ConsumerWidget {
                   child: CircularProgressIndicator(strokeWidth: ringWidth),
                 )
               : const Icon(Icons.shopping_basket_outlined),
-          label: Text(
-            l10n.pointsLabel(price),
-            semanticsLabel: l10n.gardenShopBuyLabel(
-              l10n.shopItemName(item),
-              price,
-            ),
+          label: _ShortText(
+            words,
+            short: l10n.pointsLabel(price),
+            semanticsLabel: item is ExpansionItem
+                ? l10n.gardenShopLandLabel(name, price)
+                : l10n.gardenShopBuyLabel(name, price),
           ),
         ),
         if (reason != null) ShopNote(reason),
@@ -142,11 +152,35 @@ class ShopBuyButton extends ConsumerWidget {
   }
 }
 
+/// [text] on one line, or [short] where that does not fit.
+class _ShortText extends StatelessWidget {
+  const _ShortText(this.text, {required this.short, this.semanticsLabel});
+
+  final String text;
+  final String short;
+  final String? semanticsLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: DefaultTextStyle.of(context).style),
+      textScaler: MediaQuery.textScalerOf(context),
+      textDirection: Directionality.of(context),
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return LayoutBuilder(
+      builder: (_, constraints) => Text(
+        width <= constraints.maxWidth ? text : short,
+        semanticsLabel: semanticsLabel,
+      ),
+    );
+  }
+}
+
 /// Water for every plant at once. Only a line while no plant wants it.
 class ShopRain extends ConsumerWidget {
   const ShopRain({required this.account, required this.onBuy, super.key});
-
-  static const double _iconSize = 44;
 
   final GardenAccount account;
   final ValueChanged<ShopItem> onBuy;
@@ -158,7 +192,7 @@ class ShopRain extends ConsumerWidget {
       const RainItem(),
       account,
       garden: ref.watch(gardenProvider).value ?? const {},
-      today: ref.watch(dayChangeProvider),
+      today: ref.watch(gardenDayProvider),
     );
     final color = Theme.of(context).colorScheme.tertiary;
     if (refusal == ShopRefusal.nothingThirsty) {
@@ -166,19 +200,17 @@ class ShopRain extends ConsumerWidget {
         margin: EdgeInsets.zero,
         child: ListTile(
           leading: Icon(Icons.water_drop_rounded, color: color),
-          title: Text(l10n.gardenShopRain),
-          subtitle: ShopNote(l10n.gardenShopNoThirst),
+          title: ShopNote(l10n.gardenShopNoThirst),
         ),
       );
     }
     return ShopCard(
       art: SizedBox.square(
         dimension: shopArtSize,
-        child: Icon(Icons.water_drop_rounded, size: _iconSize, color: color),
+        child: Icon(Icons.water_drop_rounded, size: spacingHuge, color: color),
       ),
-      title: l10n.gardenShopRain,
+      title: l10n.gardenShopRainAbout,
       children: [
-        ShopNote(l10n.gardenShopRainAbout),
         const SizedBox(height: spacingSm),
         ShopBuyButton(item: const RainItem(), account: account, onBuy: onBuy),
       ],

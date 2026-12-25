@@ -14,6 +14,7 @@ import 'package:seed_app/features/garden/presentation/drawn/plants/lantern.dart'
 import 'package:seed_app/features/garden/presentation/drawn/plants/mystery_sprout.dart';
 import 'package:seed_app/features/garden/presentation/drawn/plants/pinwheel.dart';
 import 'package:seed_app/features/garden/presentation/drawn/plants/plant_brush.dart';
+import 'package:seed_app/features/garden/presentation/drawn/plants/seeds.dart';
 import 'package:seed_app/features/garden/presentation/drawn/plants/strawberry.dart';
 import 'package:seed_app/features/garden/presentation/drawn/plants/sunflower.dart';
 import 'package:seed_app/features/garden/presentation/drawn/plants/trumpet.dart';
@@ -21,6 +22,13 @@ import 'package:seed_app/features/garden/presentation/drawn/plants/twin_vine.dar
 
 const Color _mound = Color(0xFF7A5236);
 const Color _wetMound = Color(0xFF472C1C);
+
+const Color _hollow = Color(0xFF3B2416);
+
+/// A seed in turned soil, in design units.
+const double _sownHeight = 19;
+const double _sownReach = 14;
+const double _sownScale = 0.5;
 
 const PlantMoment _still = (time: 0, dark: false, mascotSide: 1);
 
@@ -42,11 +50,16 @@ PlantArt plantArt(PlantKind? kind) => switch (kind) {
 /// The top of a plant from where it leaves the soil, in design units.
 Offset plantTop(PlantKind? kind, PlantHealth health) => health.dormant
     ? const Offset(0, -dormantHeight)
+    : health.stage == 0
+    ? const Offset(0, -_sownHeight)
     : droopedTop(plantArt(kind).heights[health.stage - 1], health.witherStep);
 
 /// How far a plant reaches to each side, in design units.
-double plantReach(PlantKind? kind, PlantHealth health) =>
-    health.dormant ? dormantReach : plantArt(kind).reaches[health.stage - 1];
+double plantReach(PlantKind? kind, PlantHealth health) => health.dormant
+    ? dormantReach
+    : health.stage == 0
+    ? _sownReach
+    : plantArt(kind).reaches[health.stage - 1];
 
 final Map<(PlantKind?, int, int, bool), Picture> _stills = {};
 final Map<bool, Picture> _dormants = {};
@@ -78,6 +91,14 @@ void paintPlant(
     paintSnooze(brush, moment.time);
     return;
   }
+  if (stage == 0) {
+    canvas.drawPicture(
+      _stills[(kind, stage, witherStep, dark)] ??= recorded(
+        (brush) => _paintSown(brush, kind!),
+      ),
+    );
+    return;
+  }
   final art = plantArt(kind);
   canvas.save();
   brush.droop();
@@ -91,8 +112,46 @@ void paintPlant(
   canvas.restore();
 }
 
-/// A plant on its own, such as a seed's portrait in the tray. All stages
-/// of a kind share one scale, so that a portrait shows the growth.
+/// The seed of [kind] in a hollow of turned soil, ready for its first water.
+void _paintSown(PlantBrush brush, PlantKind kind) => brush
+  ..oval(Offset.zero, 22, 8, _hollow)
+  ..at(
+    const Offset(0, -7),
+    angle: 0.25,
+    scale: _sownScale,
+    () => paintSeed(brush, kind),
+  )
+  ..oval(const Offset(-8, 3), 9, 5, _mound)
+  ..oval(const Offset(1, 4), 12, 5.6, _mound)
+  ..oval(const Offset(9, 3), 8, 4.6, _mound);
+
+/// The seed of [kind], and if [marked] the symbol of its action category.
+class SeedPortrait extends CustomPainter {
+  const SeedPortrait(this.kind, {this.marked = true});
+
+  final PlantKind kind;
+  final bool marked;
+
+  static const double _margin = 2;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas
+      ..save()
+      ..translate(size.width / 2, size.height / 2)
+      ..scale(size.shortestSide / 2 / (seedReach.height + _margin));
+    final brush = PlantBrush(canvas);
+    paintSeed(brush, kind);
+    if (marked) paintSeedMark(brush, kind);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(SeedPortrait oldDelegate) =>
+      oldDelegate.kind != kind || oldDelegate.marked != marked;
+}
+
+/// A plant on its own. All stages of a kind share one scale.
 class PlantPortrait extends CustomPainter {
   const PlantPortrait(this.kind, [this.health = fullHealth]);
 

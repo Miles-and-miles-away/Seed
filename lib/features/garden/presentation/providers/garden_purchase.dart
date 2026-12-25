@@ -10,7 +10,6 @@ import 'package:seed_app/features/garden/domain/garden_account.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/domain/garden_shop.dart';
 import 'package:seed_app/features/garden/presentation/providers/garden_providers.dart';
-import 'package:seed_app/shared/providers/day_change_provider.dart';
 
 part 'garden_purchase.g.dart';
 
@@ -125,7 +124,7 @@ class GardenPurchase extends _$GardenPurchase {
           uid,
           before,
           garden,
-          ref.read(dayChangeProvider),
+          ref.read(gardenDayProvider),
         ),
         ExpansionItem(:final biome, :final line) => repository.buyExpansion(
           uid,

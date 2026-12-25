@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_hut.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_view.dart';
@@ -48,6 +49,7 @@ class GardenCamera extends ChangeNotifier implements ValueListenable<Rect> {
   double _eased = 0;
   Timer? _idle;
   int _fingers = 0;
+  bool _isDisposed = false;
 
   /// Whether to jump where the camera would glide.
   bool reduceMotion = false;
@@ -77,8 +79,12 @@ class GardenCamera extends ChangeNotifier implements ValueListenable<Rect> {
 
   Offset toScene(Offset point) => value.topLeft + point / zoom;
 
-  /// Takes a new picture without a notice, since the layout calls it.
-  void show(GardenView view, {required Offset mascot}) {
+  /// Does not notify, since the layout calls it.
+  void show(
+    GardenView view, {
+    required Offset mascot,
+    Set<GardenTile> thirsty = const {},
+  }) {
     final before = _view;
     if (before?.size == view.size && before?.world == view.world) return;
     _view = view;
@@ -91,10 +97,27 @@ class GardenCamera extends ChangeNotifier implements ValueListenable<Rect> {
       final (centre, tileWidth) = _goal;
       _centre = centre;
       _tileWidth = tileWidth;
+      _startAt(thirsty);
     } else {
       _tileWidth = _widthWithin(_tileWidth);
       _centre = _centreWithin(_centre, _tileWidth);
     }
+  }
+
+  void _startAt(Set<GardenTile> thirsty) {
+    final ways = {
+      for (final (:x, :y) in thirsty)
+        Offset(1.0 * x, 1.0 * y): wayTo(Offset(1.0 * x, 1.0 * y))?.distance,
+    };
+    if (ways.isEmpty || ways.containsValue(null)) return;
+    _lookedAt = ways.keys.reduce((a, b) => ways[b]! < ways[a]! ? b : a);
+    _centre = _goal.$1;
+    // The buttons that listen cannot change during a layout.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_lookedAt == null || _isDisposed) return;
+      _following.value = false;
+      _awaitIdle();
+    });
   }
 
   void advance(double seconds, {required Offset mascot}) {
@@ -228,6 +251,7 @@ class GardenCamera extends ChangeNotifier implements ValueListenable<Rect> {
 
   @override
   void dispose() {
+    _isDisposed = true;
     _idle?.cancel();
     _following.dispose();
     super.dispose();

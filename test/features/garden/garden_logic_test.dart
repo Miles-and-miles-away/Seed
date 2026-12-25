@@ -63,6 +63,23 @@ void main() {
     });
   });
 
+  test('whoever stands before a bed hides it, not whoever stands beside', () {
+    const bed = (x: 3, y: 3);
+    for (final (spot, hides) in const [
+      ((x: 4, y: 4), true),
+      ((x: 4, y: 3), true),
+      ((x: 4, y: 5), true),
+      ((x: 5, y: 5), false),
+      ((x: 5, y: 3), false),
+      ((x: 2, y: 2), false),
+    ]) {
+      expect(hidesBed(spot, bed), hides, reason: '$spot');
+    }
+    for (final spot in tendingTiles(bed)) {
+      expect(hidesBed(spot, bed), isFalse);
+    }
+  });
+
   group('gardener', () {
     test('strolls over the paths without a jump, and rests', () {
       for (var seed = 0; seed < 20; seed++) {
@@ -81,6 +98,22 @@ void main() {
           GardenerActivity.rest,
           GardenerActivity.walk,
           GardenerActivity.admire,
+        });
+      }
+    });
+
+    test('never rests in front of a thirsty plant', () {
+      for (var seed = 0; seed < 20; seed++) {
+        final gardener = Gardener(random: math.Random(seed))
+          ..planted = {_bed, _otherBed}
+          ..thirsty = {_bed, _otherBed};
+        // The first rest is wherever the garden opens.
+        _run(gardener, 3);
+        _run(gardener, 120, () {
+          if (gardener.activity == GardenerActivity.walk) return;
+          for (final bed in gardener.thirsty) {
+            expect(hidesBed(_tileOf(gardener), bed), isFalse);
+          }
         });
       }
     });

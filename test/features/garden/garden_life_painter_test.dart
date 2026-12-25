@@ -16,27 +16,28 @@ import 'package:seed_app/features/garden/presentation/drawn/plant_painter.dart';
 import 'package:seed_app/features/garden/presentation/garden_animator.dart';
 
 const String _today = '2026-01-02';
+const GardenDay _day = (date: _today, lastAction: '');
 const GardenTile _back = (x: 3, y: 3);
 const GardenTile _front = (x: 5, y: 5);
+const GardenTile _mascotBed = (x: 3, y: 5);
 const GardenPlant _sunflower = (
   kind: PlantKind.sunflower,
-  waterings: 5,
+  waterings: 6,
   lastWatered: _today,
 );
 const GardenPlant _strawberry = (
   kind: PlantKind.strawberry,
-  waterings: 5,
+  waterings: 6,
   lastWatered: _today,
 );
 const GardenPlant _thirsty = (
   kind: PlantKind.strawberry,
-  waterings: 0,
+  waterings: 1,
   lastWatered: '2026-01-01',
 );
 
 const Color _dropBlue = Color(0xFF58B9E8);
 const Color _rainBlue = Color(0xFF4FB2EA);
-const Color _seedBrown = Color(0xFFE9C98A);
 
 final _world = GardenWorld();
 const BiomeSize _largest = (cols: maxBiomeSide, rows: maxBiomeSide);
@@ -81,13 +82,13 @@ void main() {
       view.bedCentre(bed) - Offset(0, units * view.designScale);
 
   ({bool mascot, GardenTile? bed})? hit(Garden garden, Offset point) {
-    animator.sync(garden, world: _world, today: _today);
+    animator.sync(garden, world: _world, today: _day);
     return GardenLifePainter(
       view: view,
       animator: animator,
       speciesId: 'seed',
       stage: 2,
-      today: _today,
+      today: _day,
       openBeds: const {},
       selected: null,
       dark: false,
@@ -137,13 +138,13 @@ void main() {
   test('a full plant sparkles at every watering', () {
     const before = (
       kind: PlantKind.lavender,
-      waterings: 5,
+      waterings: 6,
       lastWatered: '2026-01-01',
     );
     animator
-      ..sync({_back: before}, world: _world, today: _today)
+      ..sync({_back: before}, world: _world, today: _day)
       ..water(_back)
-      ..sync({_back: before.wateredOn(_today)}, world: _world, today: _today);
+      ..sync({_back: before.wateredOn(_day)}, world: _world, today: _day);
     for (var i = 0; i < 3600 && animator.sparkleOf(_back) == null; i++) {
       animator.tick(1 / 60);
     }
@@ -159,7 +160,7 @@ void main() {
     animator: animator,
     speciesId: 'seed',
     stage: 2,
-    today: _today,
+    today: _day,
     openBeds: const {},
     selected: null,
     dark: dark,
@@ -171,33 +172,25 @@ void main() {
     for (final (index, bed) in _fullWorld.beds.indexed) {
       final kind = PlantKind.values[index % PlantKind.values.length];
       for (final day in const [_today, '2026-01-01', '2025-12-30']) {
-        final plant = (kind: kind, waterings: 5, lastWatered: day);
-        animator.sync({bed: plant}, world: _fullWorld, today: _today);
-        final top = plantTop(kind, plant.healthOn(_today));
+        final plant = (kind: kind, waterings: 6, lastWatered: day);
+        animator.sync({bed: plant}, world: _fullWorld, today: _day);
+        final top = plantTop(kind, plant.healthOn(_day));
         final soil = view.bedCentre(bed) - Offset(0, view.tileWidth * 0.07);
         final painter = fullPainter(view);
         final found = (mascot: false, bed: bed);
         expect(painter.hits(soil + top * 0.5 * view.designScale), found);
         final drop = painter.dropCentre(bed);
-        expect(painter.hits(drop) == found, day != _today, reason: '$plant');
+        final thirsty = plant.thirstyOn(_day);
+        expect(painter.hits(drop) == found, thirsty, reason: '$plant');
       }
     }
-  });
-
-  test('a new seed lies on the soil until the mascot comes', () async {
-    animator.sync(const {}, world: _world, today: _today);
-    const size = Size(390, 560);
-    final painter = fullPainter(view);
-    expect(_count(await _pixels(painter, size), _seedBrown), 0);
-    animator.plant(_front);
-    expect(_count(await _pixels(painter, size), _seedBrown), isPositive);
   });
 
   test('a plant takes the tap beside the drop of its neighbour', () {
     animator.sync(
       {_back: _thirsty, _front: _sunflower},
       world: _world,
-      today: _today,
+      today: _day,
     );
     final painter = fullPainter(view);
     final head = above(_front, 88);
@@ -209,13 +202,83 @@ void main() {
     expect(painter.hits(beside)?.bed, _back);
   });
 
+  test('a drop stays below the foot of the plant behind', () {
+    for (final kind in PlantKind.values) {
+      final plant = (kind: kind, waterings: 6, lastWatered: '2025-12-29');
+      animator.sync(
+        {_back: _sunflower, _front: plant},
+        world: _world,
+        today: _day,
+      );
+      final drop = fullPainter(view).dropCentre(_front);
+      final foot = above(_back, 0);
+      final head = above(_front, 0);
+      expect(drop.dy, greaterThan(foot.dy), reason: kind.name);
+      expect(drop.dy, lessThan(head.dy), reason: kind.name);
+      expect(drop.dx, closeTo(head.dx, 30), reason: kind.name);
+    }
+  });
+
+  test('a drop takes the taps within 24 pixels at every zoom', () {
+    animator.sync({_front: _thirsty}, world: _world, today: _day);
+    final painter = fullPainter(view);
+    final drop = painter.dropCentre(_front);
+    const found = (mascot: false, bed: _front);
+    expect(painter.hits(drop - const Offset(23, 0)), found);
+    expect(painter.hits(drop - const Offset(25, 0)), isNull);
+    expect(painter.hits(drop - const Offset(13, 0), zoom: 2), isNull);
+  });
+
+  test('a tap goes to the nearest of several drops', () {
+    const beds = [_back, _front, _mascotBed];
+    animator.sync(
+      {for (final bed in beds) bed: _thirsty},
+      world: _world,
+      today: _day,
+    );
+    final painter = fullPainter(view);
+    for (final bed in beds) {
+      expect(painter.hits(painter.dropCentre(bed))?.bed, bed);
+    }
+  });
+
+  test('a drop rises as the mascot passes, without a jump', () {
+    const beds = [_back, _front, _mascotBed];
+    animator.sync(
+      {for (final bed in beds) bed: _thirsty},
+      world: _world,
+      today: _day,
+    );
+    final painter = fullPainter(view);
+    final still = {for (final bed in beds) bed: painter.dropCentre(bed).dy};
+    var before = still;
+    var highest = 0.0;
+    for (var frame = 0; frame < 60 * 120; frame++) {
+      animator.tick(1 / 60);
+      final now = {for (final bed in beds) bed: painter.dropCentre(bed).dy};
+      for (final bed in beds) {
+        expect(now[bed], closeTo(before[bed]!, 5));
+        highest = math.max(highest, still[bed]! - now[bed]!);
+      }
+      before = now;
+    }
+    expect(highest, greaterThan(5));
+  });
+
+  test('a drop in front of the mascot wins the tap', () {
+    animator.sync({_mascotBed: _thirsty}, world: _world, today: _day);
+    final painter = fullPainter(view);
+    expect(hidesBed((x: 3, y: 6), _mascotBed), isTrue);
+    expect(painter.hits(painter.dropCentre(_mascotBed))?.bed, _mascotBed);
+  });
+
   test('no thirst drop lies on the shop hut', () {
     for (final kind in PlantKind.values) {
       final plant = (kind: kind, waterings: 9, lastWatered: '2026-01-01');
       animator.sync(
         {for (final bed in _world.beds) bed: plant},
         world: _world,
-        today: _today,
+        today: _day,
       );
       final painter = fullPainter(view);
       for (final bed in _world.beds) {
@@ -236,7 +299,7 @@ void main() {
         ),
     };
     final view = GardenView.fit(const Size(1200, 1200), _fullWorld);
-    animator.sync(garden, world: _fullWorld, today: _today);
+    animator.sync(garden, world: _fullWorld, today: _day);
     final painter = fullPainter(view);
     var before = {for (final bed in beds) bed: painter.opacityOf(bed)};
     var least = 1.0;
@@ -254,7 +317,7 @@ void main() {
   });
 
   test('a tall plant shows while its bed is just out of view', () async {
-    animator.sync({_front: _sunflower}, world: _world, today: _today);
+    animator.sync({_front: _sunflower}, world: _world, today: _day);
     final soil = view.bedCentre(_front).dy;
     final visible = Rect.fromLTRB(
       0,
@@ -273,10 +336,10 @@ void main() {
     Future<int> drops(String lastWatered) async {
       final plant = (
         kind: PlantKind.strawberry,
-        waterings: 0,
+        waterings: 1,
         lastWatered: lastWatered,
       );
-      animator.sync({_back: plant}, world: _world, today: _today);
+      animator.sync({_back: plant}, world: _world, today: _day);
       final bytes = await _pixels(fullPainter(view), view.size);
       return _count(bytes, _dropBlue);
     }
@@ -287,7 +350,7 @@ void main() {
 
   test('rain draws drops and ends with a rainbow', () async {
     animator
-      ..sync(const {}, world: _world, today: _today)
+      ..sync(const {}, world: _world, today: _day)
       ..rain();
     Future<(int, bool)> at(double share) async {
       while (animator.raining! < share) {
@@ -311,7 +374,7 @@ void main() {
   });
 
   test('night changes the sky, the ground and the plants', () async {
-    animator.sync({_back: _sunflower}, world: _world, today: _today);
+    animator.sync({_back: _sunflower}, world: _world, today: _day);
     for (final painter in <CustomPainter Function({required bool dark})>[
       ({required dark}) => GardenSkyPainter(view: view, dark: dark),
       ({required dark}) => GardenGroundPainter(view: view, dark: dark),
@@ -330,7 +393,7 @@ void main() {
       lastWatered: _today,
     );
     const left = (x: 1, y: 5);
-    animator.sync({left: dewdrop}, world: _world, today: _today);
+    animator.sync({left: dewdrop}, world: _world, today: _day);
     final frames = <Uint8List>[];
     for (var i = 0; i < 4; i++) {
       animator
@@ -354,10 +417,10 @@ void main() {
     animator.sync(
       {
         for (final bed in _fullWorld.beds)
-          bed: (kind: PlantKind.gourd, waterings: 5, lastWatered: _today),
+          bed: (kind: PlantKind.gourd, waterings: 6, lastWatered: _today),
       },
       world: _fullWorld,
-      today: _today,
+      today: _day,
     );
     int bytesOf(Rect? visible) {
       final recorder = PictureRecorder();

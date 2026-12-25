@@ -5,6 +5,7 @@ import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/presentation/garden_camera.dart';
 import 'package:seed_app/features/garden/presentation/widgets/garden_panel.dart';
+import 'package:seed_app/shared/widgets/phrase_text.dart';
 
 /// Asks for a tap on a thirsty plant, or shows the way to the nearest one
 /// while the camera has none in view.
@@ -12,6 +13,7 @@ class ThirstHint extends StatefulWidget {
   const ThirstHint({
     required this.camera,
     required this.thirsty,
+    required this.welcomeBack,
     required this.onGo,
     super.key,
   });
@@ -20,6 +22,9 @@ class ThirstHint extends StatefulWidget {
 
   /// Never empty.
   final List<GardenTile> thirsty;
+
+  /// Whether to greet a user who comes back after some days.
+  final bool welcomeBack;
   final ValueChanged<GardenTile> onGo;
 
   @override
@@ -77,7 +82,20 @@ class _ThirstHintState extends State<ThirstHint> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => widget.welcomeBack
+      ? Column(
+          children: [
+            PhraseText(
+              AppLocalizations.of(context).gardenWelcomeBack,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            _buildHint(context),
+          ],
+        )
+      : _buildHint(context);
+
+  Widget _buildHint(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final way = _way;
     if (way == null) return PanelHint(l10n.gardenTapThirsty);

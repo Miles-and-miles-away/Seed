@@ -38,7 +38,12 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: ThirstHint(camera: camera, thirsty: thirsty, onGo: asked.add),
+          body: ThirstHint(
+            camera: camera,
+            thirsty: thirsty,
+            welcomeBack: false,
+            onGo: asked.add,
+          ),
         ),
       ),
     );

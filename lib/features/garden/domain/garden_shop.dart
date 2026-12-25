@@ -9,7 +9,7 @@ const int rainPrice = 15;
 
 /// Price of one bed; an expansion pays for each bed that it adds.
 const int bedPrice = 40;
-const int biomePrice = 1200;
+const int biomePrice = 600;
 
 /// Lifetime actions in a category that open its seed.
 const int actionsToUnlockSeed = 10;
@@ -121,12 +121,26 @@ bool isSeedUnlocked(PlantKind kind, GardenAccount account) =>
     kind.category == null ||
     (account.actionCounts[kind.category] ?? 0) >= actionsToUnlockSeed;
 
+/// The locked seed that needs the fewest further actions, if any.
+({PlantKind kind, int missing})? nearestUnlock(GardenAccount account) {
+  ({PlantKind kind, int missing})? nearest;
+  for (final kind in PlantKind.values) {
+    if (isSeedUnlocked(kind, account)) continue;
+    final missing =
+        actionsToUnlockSeed - (account.actionCounts[kind.category] ?? 0);
+    if (nearest == null || missing < nearest.missing) {
+      nearest = (kind: kind, missing: missing);
+    }
+  }
+  return nearest;
+}
+
 /// Why [account] cannot buy [item] on [today], or null when it can.
 ShopRefusal? refusalOf(
   ShopItem item,
   GardenAccount account, {
   required Garden garden,
-  required String today,
+  required GardenDay today,
 }) {
   final size = switch (item) {
     ExpansionItem(:final biome) ||

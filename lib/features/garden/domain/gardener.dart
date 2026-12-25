@@ -61,6 +61,9 @@ class Gardener {
   /// Beds worth a stop, kept current by the owner.
   Set<GardenTile> planted = const {};
 
+  /// Beds that ask for water, which a stroll does not end in front of.
+  Set<GardenTile> thirsty = const {};
+
   /// The evolution stage of the mascot, from 1.
   int mascotStage = 1;
 
@@ -183,10 +186,13 @@ class Gardener {
       _headFor(task);
       return;
     }
-    final spots = [for (final bed in planted) ...tendingTiles(bed)];
+    final spots = [
+      for (final bed in planted) ...tendingTiles(bed).where(_isClear),
+    ];
+    final paths = _world.paths.where(_isClear).toList();
     final stops = spots.isNotEmpty && _random.nextDouble() < _admireChance
         ? spots
-        : _world.paths;
+        : paths;
     final target = stops[_random.nextInt(stops.length)];
     _speed = _strollSpeed;
     _route
@@ -196,12 +202,17 @@ class Gardener {
             .route(_tile, target, _random)
             .take((_speed * maxWalkSeconds).floor()),
       );
+    while (_route.isNotEmpty && !_isClear(_route.last)) {
+      _route.removeLast();
+    }
     if (_route.isEmpty) {
       _arrive();
     } else {
       _step();
     }
   }
+
+  bool _isClear(GardenTile spot) => !thirsty.any((bed) => hidesBed(spot, bed));
 
   void _headFor(GardenerTask task) {
     final way = _wayTo(task.bed);

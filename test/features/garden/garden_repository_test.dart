@@ -1,6 +1,7 @@
 // ignore_for_file: subtype_of_sealed_class, avoid_implementing_value_types
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
@@ -8,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import 'package:seed_app/core/utils/date_helpers.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
@@ -39,6 +41,7 @@ class _MockGardenRepository extends Mock implements GardenRepository {}
 
 const _uid = 'alice';
 const _today = '2026-01-31';
+const GardenDay _day = (date: _today, lastAction: '');
 const _yesterday = '2026-01-30';
 const _bed = (x: 1, y: 3);
 const _otherBed = (x: 5, y: 5);
@@ -89,7 +92,7 @@ void main() {
     await have({}, {
       'seeds': {'sunflower': 2, 'gourd': 1},
     });
-    await repository.plant(_uid, _bed, PlantKind.sunflower, _yesterday);
+    await repository.plant(_uid, _bed, PlantKind.sunflower);
     expect((await account()).seeds, {
       PlantKind.sunflower: 1,
       PlantKind.gourd: 1,
@@ -97,11 +100,7 @@ void main() {
     expect((await gardenDoc().get()).data(), {
       'seeds': {'sunflower': 1, 'gourd': 1},
       'beds': {
-        'meadow_0_1': {
-          'kind': 'sunflower',
-          'waterings': 0,
-          'lastWatered': _yesterday,
-        },
+        'meadow_0_1': {'kind': 'sunflower', 'waterings': 0, 'lastWatered': ''},
       },
     });
     final watered = _plant(1, _today);
@@ -118,10 +117,10 @@ void main() {
     final first = await garden();
     final second = await garden();
     await repository.water(_uid, {
-      _bed: first[_bed]!.wateredOn(_today),
+      _bed: first[_bed]!.wateredOn(_day),
     }, lastDay: '');
     await repository.water(_uid, {
-      _otherBed: second[_otherBed]!.wateredOn(_today),
+      _otherBed: second[_otherBed]!.wateredOn(_day),
     }, lastDay: '');
     expect(await garden(), {
       _bed: _plant(2, _today),
@@ -131,7 +130,7 @@ void main() {
 
   test('two devices that water the same plant add one watering', () async {
     await have({}, bedsOf({_bed: _plant(1)}));
-    final watered = {_bed: (await garden())[_bed]!.wateredOn(_today)};
+    final watered = {_bed: (await garden())[_bed]!.wateredOn(_day)};
     await repository.water(_uid, watered, lastDay: '');
     await repository.water(_uid, watered, lastDay: '');
     expect(await garden(), {_bed: _plant(2, _today)});
@@ -200,7 +199,7 @@ void main() {
   test('a plant it cannot read keeps its bed', () {
     const good = {
       'kind': 'lavender',
-      'waterings': 2,
+      'waterings': 3,
       'lastWatered': _yesterday,
     };
     expect(gardenOf(const {'beds': 'none'}), isEmpty);
@@ -211,7 +210,7 @@ void main() {
           '9_9': good,
           'meadow_1_1': 7,
           // Late water for a plant that has moved leaves no kind.
-          'meadow_2_1': {'waterings': 3, 'lastWatered': _yesterday},
+          'meadow_2_1': {'waterings': 4, 'lastWatered': _yesterday},
           'forest_1_1': good,
         },
       }),
@@ -219,7 +218,7 @@ void main() {
         bedTile(Biome.meadow, 0, 0): mysteryPlant,
         bedTile(Biome.forest, 1, 1): (
           kind: PlantKind.lavender,
-          waterings: 2,
+          waterings: 3,
           lastWatered: _yesterday,
         ),
       },
@@ -238,22 +237,22 @@ void main() {
     }).values.single;
 
     for (final (stored, count) in const [
-      (0x7fffffffffffffff, 5),
-      (9999, 5),
+      (0x7fffffffffffffff, 6),
+      (9999, 6),
       (5, 5),
-      (-5, 0),
+      (-5, 1),
       (3.0, 3),
-      (double.nan, 0),
-      (double.infinity, 0),
-      ('two', 0),
-      (null, 0),
+      (double.nan, 1),
+      (double.infinity, 1),
+      ('two', 1),
+      (null, 1),
     ]) {
       test('with $stored waterings', () {
         final plant = read(stored, _yesterday);
         expect(plant, _plant(count));
-        final watered = plant.wateredOn(_today);
-        expect(watered, _plant(count == 5 ? 5 : count + 1, _today));
-        expect(watered.healthOn(_today).wateringsToGrow, isNonNegative);
+        final watered = plant.wateredOn(_day);
+        expect(watered, _plant(count == 6 ? 6 : count + 1, _today));
+        expect(watered.healthOn(_day).wateringsToGrow, isNonNegative);
       });
     }
 
@@ -271,8 +270,9 @@ void main() {
       test('with the bad day $day, and is thirsty', () {
         final plant = read(2, day);
         expect(plant, _plant(2, ''));
-        expect(plant.thirstyOn(_today), isTrue);
-        expect(plant.wateredOn(_today), _plant(3, _today));
+        expect(plant.thirstyOn(_day), isTrue);
+        expect(read(6, day).thirstyOn(_day), isTrue);
+        expect(plant.wateredOn(_day), _plant(3, _today));
       });
     }
   });
@@ -353,15 +353,56 @@ void main() {
         (x: 1, y: 1): _plant(9, '2026-01-20'),
       };
       await have({'points': rainPrice}, bedsOf(before));
-      await repository.buyRain(_uid, await account(), before, _today);
+      await repository.buyRain(_uid, await account(), before, _day);
       expect(await garden(), {
         _bed: _plant(2, _today),
         _otherBed: _plant(2, _today),
-        (x: 1, y: 1): _plant(4, _today),
+        (x: 1, y: 1): _plant(6, _today),
       });
       expect((await account()).balance, 0);
       expect(await stored(), containsPair('wateredOn', _today));
     });
+
+    for (final days in const [7, 14, 21, 28, 60]) {
+      test('rain after $days dry days, before or after an action', () async {
+        final date = DateTime(2026, 1, 31 - days);
+        final before = {
+          for (var i = 1; i <= 6; i++)
+            bedTile(Biome.meadow, i % 3, i ~/ 3): _plant(
+              i,
+              formatDateKey(date),
+            ),
+        };
+        final results = <Garden>[];
+        for (final lastAction in const ['', _today]) {
+          await have({'points': rainPrice}, bedsOf(before));
+          await repository.buyRain(_uid, await account(), before, (
+            date: _today,
+            lastAction: lastAction,
+          ));
+          results.add(await garden());
+          await have({'pointsSpent': 0});
+        }
+        for (final later in const [0, 1, 4, 7, 15]) {
+          final day = (
+            date: formatDateKey(DateTime(2026, 1, 31 + later)),
+            lastAction: _today,
+          );
+          for (final after in results) {
+            expect(
+              {for (final bed in after.keys) bed: after[bed]!.healthOn(day)},
+              {
+                for (final bed in before.keys)
+                  bed: _plant(
+                    math.min(before[bed]!.waterings + 1, 6),
+                    _today,
+                  ).healthOn(day),
+              },
+            );
+          }
+        }
+      });
+    }
 
     test('a biome comes 2x2 and grows, as does the meadow', () async {
       await have({'points': 5000});
@@ -401,7 +442,7 @@ void main() {
           ShopRefusal.notForSale,
         ),
         (
-          repository.buyRain(_uid, poor, {_bed: _plant(1)}, _today),
+          repository.buyRain(_uid, poor, {_bed: _plant(1)}, _day),
           ShopRefusal.balanceTooLow,
         ),
         (
@@ -521,7 +562,7 @@ void main() {
         .read(wateringsProvider.notifier)
         .water(
           bed,
-          container.read(gardenProvider).requireValue[bed]!.wateredOn(_today),
+          container.read(gardenProvider).requireValue[bed]!.wateredOn(_day),
           onError: errors.add,
         );
 
@@ -563,12 +604,10 @@ void main() {
       await expectWrites(1, 0);
       expect((await garden()).values, everyElement(_plant(2, _today)));
 
-      await repository.buyRain(
-        _uid,
-        await account(),
-        await garden(),
-        '2026-02-01',
-      );
+      await repository.buyRain(_uid, await account(), await garden(), (
+        date: '2026-02-01',
+        lastAction: '',
+      ));
       await expectWrites(1, 1);
       await repository.buySeed(_uid, await account(), PlantKind.strawberry);
       await expectWrites(1, 1);
@@ -583,7 +622,6 @@ void main() {
         _uid,
         bedTile(Biome.meadow, 0, 3),
         PlantKind.strawberry,
-        _today,
       );
       await expectWrites(1, 0);
       container.dispose();
@@ -606,12 +644,10 @@ void main() {
       expect((await garden())[_otherBed], _plant(2, _today));
       expect(await bedOf(_bed), newer);
 
-      await repository.buyRain(
-        _uid,
-        await account(),
-        await garden(),
-        '2026-02-01',
-      );
+      await repository.buyRain(_uid, await account(), await garden(), (
+        date: '2026-02-01',
+        lastAction: '',
+      ));
       expect((await garden())[_otherBed], _plant(3, '2026-02-01'));
       expect(await bedOf(_bed), newer);
       container.dispose();
@@ -689,7 +725,7 @@ void main() {
       const wrongClock = '2027-01-31';
       const gourd = (
         kind: PlantKind.gourd,
-        waterings: 1,
+        waterings: 2,
         lastWatered: _yesterday,
       );
       await have(

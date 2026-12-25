@@ -30,11 +30,11 @@ const List<_Wither> _withers = [
     squash: 0.95,
   ),
   (
-    dark: Color(0xFF5B3A1E),
-    light: Color(0xFFD2AE7E),
-    share: 0.88,
-    lean: 0.26,
-    squash: 0.82,
+    dark: Color(0xFF5E5A24),
+    light: Color(0xFFDDCB8C),
+    share: 0.7,
+    lean: 0.18,
+    squash: 0.88,
   ),
 ];
 

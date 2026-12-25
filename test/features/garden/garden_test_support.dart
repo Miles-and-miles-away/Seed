@@ -53,7 +53,7 @@ class GardenHarness {
   Future<void> haveBed(
     String id,
     String kind, {
-    int waterings = 0,
+    int waterings = 1,
     String lastWatered = '2026-01-01',
   }) => haveGarden({
     'beds': {
@@ -83,12 +83,15 @@ class GardenHarness {
     bool screenReader = false,
     GardenRepository? repository,
     int logged = 0,
+    String lastActionDay = '',
     int points = 0,
     Map<String, int> actionCounts = const {},
     Map<String, Object> bag = const {'welcomed': true, 'seeds': threeSeeds},
     List<WalkthroughItem> toFind = const [],
+    int onDevice = 0,
     List<String> discovered = const [],
     DateTime? birth,
+    Stream<Map<String, dynamic>?> Function()? userData,
     List<Override> overrides = const [],
   }) async {
     await user.set({
@@ -106,11 +109,24 @@ class GardenHarness {
           routes: [
             GoRoute(
               path: 'garden',
-              builder: (_, _) => const GardenScreen(),
+              builder: (_, state) => GardenScreen(
+                seed: PlantKind.values
+                    .asNameMap()[state.uri.queryParameters['plant']],
+              ),
               routes: [
                 GoRoute(
                   path: 'shop',
                   builder: (_, _) => const GardenShopScreen(),
+                  routes: [
+                    GoRoute(
+                      path: 'seed/:kind',
+                      builder: (_, state) => GardenSeedScreen(
+                        kind: PlantKind.values.byName(
+                          state.pathParameters['kind']!,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -118,7 +134,12 @@ class GardenHarness {
         ),
         GoRoute(
           path: appRoutes.actionLog,
-          builder: (_, _) => const Text('the action log'),
+          builder: (_, state) => Text(
+            [
+              'the action log',
+              ?state.uri.queryParameters['category'],
+            ].join(': '),
+          ),
         ),
         GoRoute(
           path: appRoutes.mascotSelection,
@@ -146,11 +167,15 @@ class GardenHarness {
               mascots: [mascot],
               activeMascotId: mascot.id,
               ecodexDiscovered: discovered,
+              lastActionDay: lastActionDay,
+              points: onDevice,
             ),
           ),
           userIdProvider.overrideWithValue(gardenTestUid),
           currentUserDataProvider.overrideWith(
-            (_) => user.snapshots().map((doc) => doc.data()),
+            (_) => userData == null
+                ? user.snapshots().map((doc) => doc.data())
+                : userData(),
           ),
           if (repository != null)
             gardenRepositoryProvider.overrideWithValue(repository),

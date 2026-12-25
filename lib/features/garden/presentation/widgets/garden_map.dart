@@ -20,7 +20,7 @@ Future<GardenTile?> showGardenMap(
   required String title,
   required GardenWorld world,
   required Garden garden,
-  required String today,
+  required GardenDay today,
   required Set<GardenTile> liveBeds,
   required String mascotPath,
   required Offset mascotAt,
@@ -44,11 +44,14 @@ Future<GardenTile?> showGardenMap(
           Row(
             children: [
               Expanded(
-                child: PhraseText(
-                  title,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                child: Semantics(
+                  header: true,
+                  child: PhraseText(
+                    title,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
               ),
               const CloseButton(),
@@ -98,7 +101,7 @@ class GardenMap extends StatefulWidget {
 
   final GardenWorld world;
   final Garden garden;
-  final String today;
+  final GardenDay today;
   final Set<GardenTile> liveBeds;
   final String mascotPath;
 
@@ -115,7 +118,7 @@ class _GardenMapState extends State<GardenMap> {
   static const double _largestCell = 72;
   static const double _nameSize = 16;
   static const double _groundInset = 2;
-  static const double _mascotShare = 0.62;
+  static const double _mascotShare = 0.5;
   static const double _closest = 2;
 
   TransformationController? _place;
@@ -200,8 +203,16 @@ class _GardenMapState extends State<GardenMap> {
       );
     }
 
-    final mascot = place(widget.mascotAt / 2 & Size.zero).center;
+    // A crossing between the beds, clear of the signs in the beds.
+    final crossing = Offset(
+      (widget.mascotAt.dx / 2).roundToDouble(),
+      (widget.mascotAt.dy / 2).roundToDouble(),
+    );
+    final mascot = place(crossing & Size.zero).center;
     final mascotSize = cell * _mascotShare;
+    final width = _cells.width * cell;
+    final atSide = mascot.dx <= 0 || mascot.dx >= width;
+    final top = mascot.dy - mascotSize / 2;
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -247,17 +258,29 @@ class _GardenMapState extends State<GardenMap> {
             ),
           ),
         Positioned(
-          left: mascot.dx - mascotSize / 2,
-          top: (mascot.dy - mascotSize / 2).clamp(
-            nameHeight,
-            nameHeight + _cells.height * cell - mascotSize,
-          ),
+          left: (mascot.dx - mascotSize / 2).clamp(0, width - mascotSize),
+          top: atSide
+              ? top
+              : top.clamp(
+                  nameHeight,
+                  nameHeight + _cells.height * cell - mascotSize,
+                ),
           child: IgnorePointer(
             child: ExcludeSemantics(
-              child: MascotAvatar(
-                assetPath: widget.mascotPath,
-                size: mascotSize,
-                animate: false,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surface,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Theme.of(context).colorScheme.primary,
+                    width: ringWidth,
+                  ),
+                ),
+                child: MascotAvatar(
+                  assetPath: widget.mascotPath,
+                  size: mascotSize,
+                  animate: false,
+                ),
               ),
             ),
           ),
@@ -291,7 +314,7 @@ class _MapBed extends StatelessWidget {
 
   final String label;
   final GardenPlant? plant;
-  final String today;
+  final GardenDay today;
   final VoidCallback? onTap;
 
   @override

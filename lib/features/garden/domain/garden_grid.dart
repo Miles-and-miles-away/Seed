@@ -67,6 +67,16 @@ List<GardenTile> tendingTiles(GardenTile bed) => [
   (x: bed.x + 1, y: bed.y - 1),
 ];
 
+/// How far in front of a bed whoever stands there still hides its plant.
+const int _hidingTiles = 3;
+
+/// Whether someone at [spot] stands in front of the plant in [bed].
+bool hidesBed(GardenTile spot, GardenTile bed) {
+  final dx = spot.x - bed.x;
+  final dy = spot.y - bed.y;
+  return dx >= 0 && dy >= 0 && dx + dy <= _hidingTiles && (dx - dy).abs() <= 1;
+}
+
 Biome biomeOf(GardenTile bed) => Biome.values.firstWhere(
   (biome) => biome.xSign == bed.x.sign && biome.ySign == bed.y.sign,
 );

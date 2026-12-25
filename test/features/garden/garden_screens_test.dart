@@ -9,16 +9,20 @@ import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/domain/garden_shop.dart';
+import 'package:seed_app/features/garden/presentation/drawn/plant_painter.dart';
 import 'package:seed_app/features/garden/presentation/garden_animator.dart';
 import 'package:seed_app/features/garden/presentation/garden_camera.dart';
 import 'package:seed_app/features/garden/presentation/widgets/birthday_gift.dart';
 import 'package:seed_app/features/garden/presentation/widgets/garden_scene.dart';
+import 'package:seed_app/features/garden/presentation/widgets/shop_offer.dart';
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
+import 'package:seed_app/shared/widgets/celebration_overlay.dart';
 
 import '../../helpers/test_helpers.dart';
 import 'garden_test_support.dart';
 
 const _today = '2026-01-02';
+const GardenDay _day = (date: _today, lastAction: '');
 const Map<String, Object> _threeBiomes = {
   'biomes': {
     'meadow': {'cols': 4, 'rows': 3},
@@ -55,7 +59,7 @@ void main() {
       await garden.haveBed(
         'meadow_${index % 3}_${index ~/ 3}',
         kind,
-        waterings: 5,
+        waterings: 6,
         lastWatered: _today,
       );
     }
@@ -70,7 +74,7 @@ void main() {
       ('meadow_1_1', 'lavender', '2025-12-29'),
       ('meadow_2_1', 'strawberry', '2026-01-02'),
     ]) {
-      await garden.haveBed(bed, kind, waterings: 5, lastWatered: day);
+      await garden.haveBed(bed, kind, waterings: 6, lastWatered: day);
     }
   }
 
@@ -119,11 +123,11 @@ void main() {
       await tester.tap(find.text('Next'));
       await settle(tester);
       await _expectScreen('walkthrough_gift');
-      for (var page = 0; page < 3; page++) {
+      for (final page in ['plant', 'water', 'shop']) {
         await tester.tap(find.text('Next'));
         await settle(tester);
+        await _expectScreen('walkthrough_$page');
       }
-      await _expectScreen('walkthrough_shop');
       await closeGarden(tester);
     });
 
@@ -181,25 +185,44 @@ void main() {
       await closeGarden(tester);
     });
 
-    testWidgets('a locked seed and a purchase', (tester) async {
+    for (final (name, kind) in const [
+      ('buyable', PlantKind.sunflower),
+      ('owned', PlantKind.strawberry),
+      ('locked', PlantKind.pinwheel),
+      ('gift', PlantKind.lavender),
+    ]) {
+      testWidgets('the detail of a seed: $name', (tester) async {
+        await garden.pump(
+          tester,
+          route: appRoutes.gardenSeed(kind),
+          still: true,
+          points: 300,
+          bag: const {
+            'welcomed': true,
+            'seeds': {'strawberry': 2},
+          },
+          actionCounts: const {'recycling': 6, 'transport': 12, 'food': 11},
+          birth: DateTime(2025, 3, 14),
+        );
+        await _expectScreen('seed_$name');
+        await closeGarden(tester);
+      });
+    }
+
+    testWidgets('a purchase', (tester) async {
       await garden.pump(
         tester,
-        route: appRoutes.gardenShop,
+        route: appRoutes.gardenSeed(PlantKind.sunflower),
         still: true,
         points: 300,
-        actionCounts: const {'recycling': 6},
       );
-      await tester.tap(find.textContaining('6 of 10'));
-      await settle(tester);
-      await _expectScreen('shop_locked');
-      await tester.tapAt(const Offset(10, 10));
-      await settle(tester);
-      await tester.tap(find.text('75 points'));
+      final buy = find.byType(ShopBuyButton);
+      await tester.ensureVisible(buy);
+      await tester.tap(buy);
       await settle(tester);
       await _expectScreen('shop_confirm');
       await tester.tap(find.text('Buy'));
-      await settle(tester);
-      await settle(tester, 20);
+      await settle(tester, 26);
       await _expectScreen('shop_bought');
       await closeGarden(tester);
     });
@@ -238,8 +261,12 @@ void main() {
             Map<String, Object> bag = const {},
             List<WalkthroughItem> toFind = const [],
             DateTime? birth,
+            String? route,
           }) => garden.pump(
             tester,
+            route: route,
+            points: 130,
+            actionCounts: const {'recycling': 6},
             still: true,
             locale: locale,
             size: const Size(320, 568),
@@ -260,8 +287,35 @@ void main() {
           await _expectScreen('${name}_birthday');
           await tester.tap(find.byType(BirthdayGift));
           await settle(tester);
+          final seed = tester.getRect(
+            find.descendant(
+              of: find.byType(CelebrationOverlay),
+              matching: find.byWidgetPredicate(
+                (widget) =>
+                    widget is CustomPaint && widget.painter is SeedPortrait,
+              ),
+            ),
+          );
+          final title = tester.getRect(find.byType(CelebrationTitle));
+          expect(title.bottom, lessThanOrEqualTo(seed.top));
+          final button = tester.getRect(find.byType(CelebrationButton));
+          expect(seed.bottom, lessThanOrEqualTo(button.top));
           await _expectScreen('${name}_birthday_open');
           await closeGarden(tester);
+
+          await pump();
+          await tapBed(tester, (x: 5, y: 3));
+          await _expectScreen('${name}_panel');
+          await closeGarden(tester);
+
+          for (final (screen, route) in [
+            ('shop', appRoutes.gardenShop),
+            ('seed_locked', appRoutes.gardenSeed(PlantKind.pinwheel)),
+          ]) {
+            await pump(route: route);
+            await _expectScreen('${name}_$screen');
+            await closeGarden(tester);
+          }
         });
       }
     }
@@ -269,7 +323,7 @@ void main() {
     testWidgets('three biomes', (tester) async {
       await garden.haveGarden(_threeBiomes);
       await haveGrown();
-      await garden.haveBed('coast_1_0', 'gourd', waterings: 5);
+      await garden.haveBed('coast_1_0', 'gourd', waterings: 6);
       await garden.pump(tester, still: true);
       await _expectScreen('world_zoomed');
       tester
@@ -306,17 +360,17 @@ void main() {
       const plants = {
         (x: 1, y: 1): (
           kind: PlantKind.sunflower,
-          waterings: 5,
+          waterings: 6,
           lastWatered: _today,
         ),
         (x: 3, y: 3): (
           kind: PlantKind.strawberry,
-          waterings: 5,
+          waterings: 6,
           lastWatered: _today,
         ),
       };
       animator
-        ..sync(plants, world: world, today: _today)
+        ..sync(plants, world: world, today: _day)
         ..rain();
       await tester.pumpWidget(
         createTestWidget(
@@ -326,7 +380,7 @@ void main() {
             mascot: (speciesId: 'seed', stage: 2),
             world: world,
             garden: plants,
-            today: _today,
+            today: _day,
             openBeds: const {},
             liveBeds: plants.keys.toSet(),
             selected: null,

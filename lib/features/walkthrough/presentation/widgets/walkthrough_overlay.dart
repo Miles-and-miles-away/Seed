@@ -35,9 +35,13 @@ const _bubbleChrome =
 /// Name, two lines of page text and the button label at text scale 1.
 const _bubbleMinText = 92.0;
 
+/// From this scale on, text scrolls so that the band keeps its spotlight.
+const _maxBandTextScale = 1.5;
+
 /// A band shorter than this gets the full scrim and a centred bubble.
 double _minBandHeight(TextScaler scaler) =>
-    _bubbleChrome + scaler.scale(_bubbleMinText);
+    _bubbleChrome +
+    scaler.clamp(maxScaleFactor: _maxBandTextScale).scale(_bubbleMinText);
 
 /// A band shorter than this puts the mascot beside its name.
 double _roomyBandHeight(TextScaler scaler) =>

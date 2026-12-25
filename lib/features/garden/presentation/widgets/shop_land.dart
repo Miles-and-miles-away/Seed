@@ -166,7 +166,17 @@ class ShopBiomeCard extends StatelessWidget {
         ShopNote(
           l10n.gardenShopNewBiome(newBiomeSize.cols * newBiomeSize.rows),
         ),
-        const SizedBox(height: spacingXs),
+        const SizedBox(height: spacingSm),
+        if (account.balance < biomePrice) ...[
+          ExcludeSemantics(
+            child: LinearProgressIndicator(
+              value: account.balance / biomePrice,
+              minHeight: spacingSm,
+              borderRadius: borderRadiusSm,
+            ),
+          ),
+          const SizedBox(height: spacingXs),
+        ],
         ShopBuyButton(item: BiomeItem(biome), account: account, onBuy: onBuy),
       ],
     );

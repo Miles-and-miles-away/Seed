@@ -2,7 +2,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:seed_app/features/garden/data/garden_repository.dart';
 import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
@@ -10,9 +9,14 @@ import 'package:seed_app/features/garden/domain/garden_shop.dart';
 import 'package:seed_app/features/garden/garden.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_ground_painter.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_hut.dart';
+import 'package:seed_app/features/garden/presentation/drawn/garden_view.dart';
+import 'package:seed_app/features/garden/presentation/drawn/plant_painter.dart';
 import 'package:seed_app/features/garden/presentation/garden_camera.dart';
+import 'package:seed_app/features/garden/presentation/providers/garden_providers.dart';
 import 'package:seed_app/features/garden/presentation/widgets/birthday_gift.dart';
+import 'package:seed_app/features/garden/presentation/widgets/garden_panel.dart';
 import 'package:seed_app/features/garden/presentation/widgets/garden_scene.dart';
+import 'package:seed_app/features/mascot/presentation/widgets/mascot_display.dart';
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
 
 import 'garden_test_support.dart';
@@ -31,11 +35,17 @@ final _full = {
       for (var col = 0; col < 3; col++)
         'meadow_${col}_$row': {
           'kind': 'lavender',
-          'waterings': 5,
+          'waterings': 6,
           'lastWatered': '2026-01-02',
         },
   },
 };
+
+Matrix4 _toScreen(SemanticsNode node) {
+  final own = node.transform ?? Matrix4.identity();
+  final parent = node.parent;
+  return parent == null ? own : _toScreen(parent).multiplied(own);
+}
 
 /// Shows a write at once, then takes it back, like a refusal of the rules.
 class _Refusing extends GardenRepository {
@@ -57,6 +67,10 @@ class _Refusing extends GardenRepository {
   Future<void> water(String uid, Garden watered, {required String lastDay}) =>
       Future.error(StateError('refused'));
 }
+
+final _seedArt = find.byWidgetPredicate(
+  (widget) => widget is CustomPaint && widget.painter is SeedPortrait,
+);
 
 void main() {
   late GardenHarness garden;
@@ -347,6 +361,19 @@ void main() {
       expect(find.text('Skip'), findsNothing);
       await closeGarden(tester);
     });
+
+    testWidgets('no seed is for sale while it still waits', (tester) async {
+      await garden.pump(
+        tester,
+        still: true,
+        points: 100,
+        bag: const {},
+        toFind: const [WalkthroughItem.intro, ..._garden],
+      );
+      expect(find.text('Skip'), findsNothing);
+      expect(find.text('Visit the shop'), findsNothing);
+      await closeGarden(tester);
+    });
   });
 
   group('the birthday present', () {
@@ -360,7 +387,9 @@ void main() {
       await tester.tap(find.byType(BirthdayGift));
       await settle(tester);
       expect(
-        find.textContaining('You found a golden lavender seed'),
+        find.textContaining(
+          'Happy birthday to Pip, who brought you a golden lavender seed!',
+        ),
         findsOneWidget,
       );
       await tester.tap(find.text('Keep it for later'));
@@ -390,6 +419,61 @@ void main() {
     });
   });
 
+  for (final (waterings, lastWatered, after, before) in const [
+    (0, '', 'It sprouted! Hello, little one.', 'Water it and it sprouts.'),
+    (
+      6,
+      '2025-12-30',
+      'Fresh again, with all its growth!',
+      'It is a little thirsty.',
+    ),
+    (
+      6,
+      '2025-12-28',
+      'Fresh again, with all its growth!',
+      'It is very dry. A watering perks it up.',
+    ),
+    (
+      6,
+      '2025-12-24',
+      'Fresh again, with all its growth!',
+      'It lost some growth while dry. One watering brings it all back.',
+    ),
+    (
+      6,
+      '2025-12-01',
+      'It woke up, happy to see you!',
+      'It is having a rest. One watering wakes it up.',
+    ),
+  ]) {
+    testWidgets('a tap says "$after", and after a refused save "$before"', (
+      tester,
+    ) async {
+      await garden.haveBed(
+        'meadow_1_1',
+        'gourd',
+        waterings: waterings,
+        lastWatered: lastWatered,
+      );
+      await garden.pump(tester, repository: _Refusing(garden));
+      await tapBed(tester, (x: 3, y: 3));
+      expect(find.text(after), findsOneWidget);
+      expect(find.text(before), findsNothing);
+      expect(find.text('Watered today'), findsOneWidget);
+      await tester.pump(Waterings.saveDelay);
+      await settle(tester);
+      expect(find.text(after), findsNothing);
+      expect(find.text(before), findsOneWidget);
+      await settle(tester, 60);
+      expect(find.byType(SnackBar), findsNothing);
+      await tester.tap(find.text('Water'));
+      await settle(tester);
+      expect(find.text(after), findsOneWidget);
+      await tester.pump(Waterings.saveDelay);
+      await closeGarden(tester);
+    });
+  }
+
   group('a refused write', () {
     testWidgets('of the first seed is not sent again', (tester) async {
       final repository = _Refusing(garden);
@@ -400,15 +484,37 @@ void main() {
         bag: const {},
         repository: repository,
       );
-      await settle(tester, 100);
+      await settle(tester, 10);
+      expect(find.textContaining('Something went wrong'), findsOneWidget);
+      await settle(tester, 90);
       expect(repository.claims, 1);
+      await closeGarden(tester);
+    });
+
+    testWidgets('of the first seed is sent again with the next visit', (
+      tester,
+    ) async {
+      final repository = _Refusing(garden);
+      await garden.haveGarden({'welcomed': false});
+      await garden.pump(
+        tester,
+        still: true,
+        bag: const {},
+        repository: repository,
+      );
+      await settle(tester, 100);
+      await tester.tap(find.text('Shop'));
+      await settle(tester, 10);
+      await tester.pageBack();
+      await settle(tester, 100);
+      expect(repository.claims, 2);
       await closeGarden(tester);
     });
 
     testWidgets('of a watering is reported after the garden closed', (
       tester,
     ) async {
-      await garden.haveBed('meadow_1_1', 'sunflower', waterings: 1);
+      await garden.haveBed('meadow_1_1', 'sunflower', waterings: 2);
       await garden.pump(
         tester,
         still: true,
@@ -423,7 +529,10 @@ void main() {
       await tester.pageBack();
       await settle(tester, 10);
       expect(find.byType(GardenScreen), findsNothing);
-      expect(find.byType(SnackBar), findsOneWidget);
+      expect(
+        find.textContaining('Check that the date on your device is right'),
+        findsOneWidget,
+      );
       await closeGarden(tester);
     });
   });
@@ -553,8 +662,10 @@ void main() {
 
   testWidgets('the hint shows the way to a thirsty plant', (tester) async {
     await garden.haveGarden(_large);
-    await garden.haveBed('forest_4_4', 'sunflower', waterings: 5);
+    await garden.haveBed('forest_4_4', 'sunflower', waterings: 4);
     await garden.pump(tester, still: true);
+    cameraOf(tester).follow();
+    await settle(tester);
     expect(find.textContaining('Tap a plant with a water drop'), findsNothing);
     await tester.tap(find.text('1 thirsty plant this way'));
     await settle(tester);
@@ -562,6 +673,67 @@ void main() {
       find.textContaining('Tap a plant with a water drop'),
       findsOneWidget,
     );
+    await closeGarden(tester);
+  });
+
+  testWidgets('the garden opens on a thirsty plant out of view', (
+    tester,
+  ) async {
+    await garden.haveGarden(_large);
+    await garden.haveBed('forest_4_4', 'sunflower', waterings: 4);
+    await garden.pump(tester);
+    expect(
+      find.textContaining('Tap a plant with a water drop'),
+      findsOneWidget,
+    );
+    await closeGarden(tester);
+  });
+
+  testWidgets('the camera moves without a repaint of the page', (tester) async {
+    await garden.haveGarden(_large);
+    await garden.pump(tester, still: true);
+    final page = {
+      tester.renderObject(find.text('Garden')),
+      tester.renderObject(find.byType(GardenPanel)),
+    };
+    var paints = 0;
+    debugOnProfilePaint = (painted) => paints += page.contains(painted) ? 1 : 0;
+    addTearDown(() => debugOnProfilePaint = null);
+    // The first drag shows the button that leads back.
+    for (var i = 0; i < 10; i++) {
+      if (i == 1) paints = 0;
+      cameraOf(tester).drag(const Offset(-8, -5), at: const Offset(195, 200));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    debugOnProfilePaint = null;
+    expect(paints, 0);
+    await closeGarden(tester);
+  });
+
+  testWidgets('a screen reader finds each bed where the camera shows it', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await garden.haveGarden(_large);
+    await garden.pump(tester, still: true);
+    for (var i = 0; i < 2; i++) {
+      final node = tester.getSemantics(
+        find.bySemanticsLabel(RegExp(r'flowerbed 12\b')),
+      );
+      final bed = tester
+          .widget<GardenScene>(find.byType(GardenScene))
+          .world
+          .beds[11];
+      final centre = MatrixUtils.transformRect(
+        _toScreen(node),
+        node.rect,
+      ).center;
+      final shown = onScreen(tester, (view) => view.bedCentre(bed));
+      expect((centre - shown).distance, lessThan(2));
+      cameraOf(tester).drag(const Offset(-60, -40), at: const Offset(195, 200));
+      await settle(tester);
+    }
+    semantics.dispose();
     await closeGarden(tester);
   });
 
@@ -613,6 +785,64 @@ void main() {
     await closeGarden(tester);
   });
 
+  testWidgets('a tap that misses goes to the thirsty plant near it', (
+    tester,
+  ) async {
+    const fresh = (x: 5, y: 5);
+    await garden.haveBed('meadow_2_2', 'strawberry', lastWatered: '2026-01-02');
+    await garden.haveBed(
+      'meadow_2_1',
+      'strawberry',
+      waterings: 6,
+      lastWatered: '2025-12-28',
+    );
+    await garden.pump(tester);
+    await tester.tapAt(
+      onScreen(tester, (view) {
+        final beds = view.world.beds;
+        final at = Offset.lerp(
+          view.bedCentre(fresh),
+          view.bedCentre((x: 5, y: 3)),
+          0.46,
+        )!;
+        expect(view.nearestBed(at, beds, reach: GardenView.soilReach), isNull);
+        expect(view.nearestBed(at, beds), fresh);
+        return at;
+      }),
+    );
+    await settle(tester);
+    await letMascotWork(tester);
+    expect(
+      (await garden.beds())['meadow_2_1'],
+      containsPair('lastWatered', '2026-01-02'),
+    );
+    await closeGarden(tester);
+  });
+
+  testWidgets('the mascot on the map covers no sign in a bed', (tester) async {
+    await garden.pump(tester, still: true);
+    await tester.tap(find.byTooltip('Garden map'));
+    await settle(tester);
+    final mascot = tester.getRect(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.byType(MascotAvatar),
+      ),
+    );
+    final signs = find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.byIcon(Icons.add),
+    );
+    expect(signs, findsNWidgets(9));
+    for (final sign in signs.evaluate()) {
+      final box = sign.renderObject! as RenderBox;
+      final centre = box.localToGlobal(box.size.center(Offset.zero));
+      final rect = Rect.fromCircle(center: centre, radius: 12);
+      expect(rect.overlaps(mascot), isFalse);
+    }
+    await closeGarden(tester);
+  });
+
   group('a small phone', () {
     testWidgets('keeps the garden still when a panel changes', (tester) async {
       await garden.haveBed('meadow_1_1', 'sunflower');
@@ -644,6 +874,26 @@ void main() {
         }
         await closeGarden(tester);
       }
+    });
+
+    testWidgets('never covers the first seed with large text', (tester) async {
+      await garden.pump(
+        tester,
+        still: true,
+        size: _smallPhone,
+        textScale: 2,
+        bag: const {},
+        toFind: _garden,
+      );
+      await tester.tap(find.text('Next'));
+      await settle(tester);
+      expect(find.text('Tap your seed to plant it'), findsNothing);
+      final seed = tester.getRect(_seedArt);
+      expect(
+        tester.getRect(find.text('Skip')).bottom,
+        lessThanOrEqualTo(seed.top),
+      );
+      await closeGarden(tester);
     });
 
     testWidgets('shows every word of the walkthrough', (tester) async {

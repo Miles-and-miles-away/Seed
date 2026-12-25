@@ -3070,7 +3070,8 @@ class AppLocalizationsJa extends AppLocalizations {
       '2つのもの、1つの問い：どちらがCO2を多く出す？連続正解を伸ばしましょう。ポイントはなし、自慢できるだけです。';
 
   @override
-  String get walkthroughGarden1 => 'ここはわたしたちのガーデンです。いつでも「探索」の一番上から来られます。';
+  String get walkthroughGarden1 =>
+      'ここはわたしたちのガーデンです。いつでも「探索」の一番上から来られます。指でなぞると見回せて、つまむと拡大・縮小できます。';
 
   @override
   String get walkthroughGarden2 => 'あなたへの贈り物があります。ひまわりの種です。種袋に入れておきました。';
@@ -3080,7 +3081,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkthroughGarden4 =>
-      'しずくマークが出たら植物をタップしてください。わたしが水をあげます。毎日来て、成長を見守りましょう。';
+      'しずくマークは、のどが渇いたしるしです。タップしてくれれば、わたしが水をあげます。種は、最初の水で芽を出しますよ！';
 
   @override
   String get walkthroughGarden5 =>
@@ -3170,13 +3171,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gardenCardWelcome => 'ようこそ！ひまわりの種があなたを待っています。';
 
   @override
-  String get gardenOffline => 'ガーデンを初めて開くには接続が必要です。オンラインのときにもう一度お試しください。';
+  String get gardenOffline =>
+      'はじめてガーデンに入るときは、インターネットにつないでください。オンラインになったら、もう一度お試しください。';
 
   @override
   String get gardenFirstSeed => '種をタップして植えましょう';
 
   @override
-  String get gardenNothingYet => '花壇は種を植える準備ができています';
+  String get gardenNothingYet => '花壇が種を待っています';
 
   @override
   String get gardenBagEmpty => '種袋は空です';
@@ -3188,13 +3190,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gardenEarnSeed => 'エコアクションを記録してポイントを貯めると、新しい種と交換できます。';
 
   @override
-  String get gardenNoFreeBed => '花壇はすべて植わっています。ショップで花壇を増やせます。';
+  String get gardenNoFreeBed => '花壇はいっぱいです。ショップで増やせます。';
 
   @override
   String get gardenDormantAbout => 'ひと休みしています。一度の水やりで目を覚まします。';
-
-  @override
-  String get gardenWiltingAbout => '少しのどが渇いています。一度の水やりで元気になります。';
 
   @override
   String get gardenFollow => 'マスコットを追いかける';
@@ -3217,23 +3216,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gardenBiomeCoast => '海辺';
 
   @override
-  String get gardenBiomeForest => '森の地面';
+  String get gardenBiomeForest => '森';
 
   @override
   String get gardenGiftWaits => '誕生日プレゼントが届いています。開けてみましょう！';
 
   @override
-  String gardenGiftOpened(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'マスコットの誕生日おめでとう！金色のラベンダーの種を$count個見つけました。',
-    );
-    return '$_temp0';
+  String gardenGiftOpened(int count, String name) {
+    return '今日は$nameのお誕生日！金色のラベンダーの種を$count⁠個くれました。';
   }
 
   @override
-  String get gardenGiftLater => 'あとで植える';
+  String get gardenGiftLater => 'とっておく';
 
   @override
   String get gardenShopHut => 'ガーデンショップ';
@@ -3253,7 +3247,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gardenShopRain => '雨';
 
   @override
-  String get gardenShopRainAbout => 'すべての植物に一度に水をあげます。';
+  String get gardenShopRainAbout => '水が必要なすべての植物に一度に水をあげます。';
 
   @override
   String gardenShopColumn(String biome) {
@@ -3294,10 +3288,10 @@ class AppLocalizationsJa extends AppLocalizations {
       '途中で状態が変わったため、交換されませんでした。ポイント数を確認してもう一度お試しください。';
 
   @override
-  String get gardenShopOffline => 'ショップの利用には接続が必要です。交換は行われていません。';
+  String get gardenShopOffline => 'ショップはオンラインのときに使えます。ポイントは減っていません。';
 
   @override
-  String get gardenShopLate => '通常より時間がかかっています。接続が戻りしだい、手続きを続けます。';
+  String get gardenShopLate => 'いつもより時間がかかっています。つながったら、交換を済ませておきますね。';
 
   @override
   String gardenShopSeedBought(String plant) {
@@ -3308,7 +3302,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gardenShopRained => 'ガーデンに雨が降っています。すべての植物に水が届きました。';
 
   @override
-  String get gardenShopWaiting => '接続を待っています';
+  String get gardenShopWaiting => 'つながるのを待っています';
 
   @override
   String gardenShopFreeBeds(int count) {
@@ -3316,13 +3310,13 @@ class AppLocalizationsJa extends AppLocalizations {
       count,
       locale: localeName,
       other: '空いている花壇：$countつ',
-      zero: '空いている花壇はありません',
+      zero: '花壇はいっぱいです',
     );
     return '$_temp0';
   }
 
   @override
-  String get gardenShopNoBed => '花壇はすべて植わっているので、この種は場所が空くまで種袋で待ちます。';
+  String get gardenShopNoBed => '花壇がいっぱいなので、この種は場所が空くまで種袋で待っています。';
 
   @override
   String get gardenShopAddBeds => '花壇を増やす';
@@ -3336,6 +3330,10 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get gardenWaterNotSaved =>
+      '水やりを保存できませんでした。端末の日付が正しいか確認して、もう一度お試しください。';
 
   @override
   String get gardenPlantGone => 'その種または花壇は使えなくなりました。もう一度選んでください。';
@@ -3358,7 +3356,7 @@ class AppLocalizationsJa extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String pointsString = pointsNumberFormat.format(points);
 
-    return '使えるポイント：$pointsString';
+    return '$pointsStringポイント使えます';
   }
 
   @override
@@ -3369,6 +3367,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get gardenShopLand => 'ガーデンの広さ';
+
+  @override
+  String gardenShopOnTheWay(int points) {
+    final intl.NumberFormat pointsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String pointsString = pointsNumberFormat.format(points);
+
+    return '最近のアクションの$pointsStringポイントは、これから届きます。';
+  }
 
   @override
   String gardenShopMissing(int points) {
@@ -3386,23 +3393,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gardenShopLargest => 'この場所はこれ以上広げられません。';
 
   @override
-  String gardenShopLockedAbout(int goal, String category, int logged) {
-    String _temp0 = intl.Intl.selectLogic(category, {
-      'recycling': '「リサイクル」',
-      'transport': '「移動」',
-      'food': '「食事」',
-      'energy': '「エネルギー」',
-      'consumption': '「消費」',
-      'water': '「水」',
-      'community': '「コミュニティ」',
-      'advocacy': '「働きかけ」',
-      'learning': '「学習」',
-      'other': '「このカテゴリ」',
-    });
-    return '$_temp0のアクションを$goal回記録すると、この種が解放されます。これまでの記録は$logged回です。';
-  }
-
-  @override
   String gardenShopProgress(int done, int goal, String category) {
     String _temp0 = intl.Intl.selectLogic(category, {
       'recycling': '「リサイクル」',
@@ -3418,9 +3408,6 @@ class AppLocalizationsJa extends AppLocalizations {
     });
     return '$_temp0のアクション $done/$goal回';
   }
-
-  @override
-  String get gardenShopForEveryone => 'だれでも交換できます';
 
   @override
   String get gardenShopGift => 'マスコットの誕生日の贈り物';
@@ -3462,16 +3449,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String gardenShopNewBiome(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '花壇が$countつある新しい土地',
-    );
-    return '$_temp0';
+    return '地面の色が違う、新しい場所です。最初から花壇が$countつあります。';
   }
 
   @override
-  String get gardenCardSubtitle => '種を植えて、成長を見守ろう。水が足りないとしおれますが、枯れることはありません。';
+  String get gardenCardSubtitle => '種を植えて、成長を見守ろう。';
 
   @override
   String gardenCardThirsty(int count) {
@@ -3505,7 +3487,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String gardenGrowsTomorrow(String plant) {
-    return '水やりが全部終わりました。$plantは明日の水やりで成長します！';
+    return '$plantは次の水やりで成長します！';
   }
 
   @override
@@ -3567,17 +3549,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gardenStageYoung => '若い株';
 
   @override
-  String get gardenStageAlmost => 'もう少しで成長完了';
+  String get gardenStageAlmost => 'あと少しで大人の株';
 
   @override
-  String get gardenStageFull => 'りっぱに成長';
+  String get gardenStageFull => '大人の株';
 
   @override
-  String get gardenStageDormant => '休眠中。一度水をあげると目を覚まします。';
+  String get gardenStageDormant => 'おやすみ中。一度水をあげると目を覚まします。';
 
   @override
   String gardenStageWilting(String stage) {
-    return '$stage（しおれ気味）';
+    return '$stage（のどが渇き気味）';
   }
 
   @override
@@ -3630,6 +3612,205 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String gardenPlantThirsty(String plant) {
     return '$plant。水やりできます';
+  }
+
+  @override
+  String get gardenFreshByAction => '今日のアクションのおかげで、ガーデンは元気です。';
+
+  @override
+  String get gardenHappy => '元気いっぱいです。';
+
+  @override
+  String get gardenNoWaterToday => '今日は水やりをお休みできます。また明日！';
+
+  @override
+  String get gardenWelcomeBack => 'おかえりなさい。一度の水やりで、みんな元気になります。';
+
+  @override
+  String get gardenThirstyAbout => '少しのどが渇いています。';
+
+  @override
+  String get gardenDryAbout => 'からからに乾いています。水をあげると元気になります。';
+
+  @override
+  String get gardenLostGrowthAbout => '水が足りず、少し小さくなりました。一度の水やりで、元の大きさに戻ります。';
+
+  @override
+  String gardenLoggedActions(int count, String category) {
+    String _temp0 = intl.Intl.selectLogic(category, {
+      'recycling': '「リサイクル」',
+      'transport': '「移動」',
+      'food': '「食事」',
+      'energy': '「エネルギー」',
+      'consumption': '「消費」',
+      'water': '「水」',
+      'community': '「コミュニティ」',
+      'advocacy': '「働きかけ」',
+      'learning': '「学習」',
+      'other': '「このカテゴリ」',
+    });
+    return '$_temp0のアクションを、これまでに$count回記録しました。';
+  }
+
+  @override
+  String gardenNearestUnlock(int count, String category, String plant) {
+    String _temp0 = intl.Intl.selectLogic(category, {
+      'recycling': '「リサイクル」',
+      'transport': '「移動」',
+      'food': '「食事」',
+      'energy': '「エネルギー」',
+      'consumption': '「消費」',
+      'water': '「水」',
+      'community': '「コミュニティ」',
+      'advocacy': '「働きかけ」',
+      'learning': '「学習」',
+      'other': '「このカテゴリ」',
+    });
+    return '$_temp0のアクションをあと$count回記録すると、$plantの種と交換できるようになります。';
+  }
+
+  @override
+  String get gardenStageSeed => 'たね';
+
+  @override
+  String get gardenSeedAbout => '水をあげると芽が出ます。';
+
+  @override
+  String get gardenSproutedAbout => '芽が出ました！こんにちは、小さな芽さん。';
+
+  @override
+  String get gardenRevivedAbout => 'また元気になりました！育った分も、元どおりです。';
+
+  @override
+  String get gardenWokeAbout => '目を覚ましました！会えてうれしそうです。';
+
+  @override
+  String gardenShopBuyFor(int price) {
+    final intl.NumberFormat priceNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String priceString = priceNumberFormat.format(price);
+
+    return '$priceStringポイントで交換';
+  }
+
+  @override
+  String gardenShopBuyAnother(int price) {
+    final intl.NumberFormat priceNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String priceString = priceNumberFormat.format(price);
+
+    return 'もう1つ$priceStringポイントで交換';
+  }
+
+  @override
+  String gardenShopLandLabel(String item, int price) {
+    final intl.NumberFormat priceNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String priceString = priceNumberFormat.format(price);
+
+    return '$item（$priceStringポイント）';
+  }
+
+  @override
+  String gardenShopInBag(int count) {
+    return '種袋に$count個';
+  }
+
+  @override
+  String gardenShopLocked(String progress) {
+    return 'ロック中。$progress';
+  }
+
+  @override
+  String get gardenShopBirthday => '誕生日の贈り物';
+
+  @override
+  String get gardenShopGrowth => '育ち方';
+
+  @override
+  String gardenShopWhatCounts(String category) {
+    return '「$category」カテゴリのアクションなら、どれでも数えます。';
+  }
+
+  @override
+  String get gardenYourMascot => 'マスコット';
+
+  @override
+  String get gardenStorySunflower =>
+      'どのガーデンも、この花から始まります。若いひまわりは、太陽を追って向きを変えます。';
+
+  @override
+  String get gardenGrownSunflower => '大きく育つと、金色の太陽のような花が開きます。';
+
+  @override
+  String get gardenStoryPinwheel => '花びらが、リサイクルマークの矢印のように回ります。';
+
+  @override
+  String get gardenGrownPinwheel => '大きく育つと、花びらがくるくる回ります。';
+
+  @override
+  String get gardenStoryDandelion => '車輪のように丸く、種は燃料なしで旅をします。';
+
+  @override
+  String get gardenGrownDandelion => '大きく育つと、種が風に乗って飛んでいきます。';
+
+  @override
+  String get gardenStoryStrawberry => '家の近くで育つ食べものは、お皿に届くまでの道のりが短くてすみます。';
+
+  @override
+  String get gardenGrownStrawberry => '大きく育つと、実が白から赤へと色づきます。';
+
+  @override
+  String get gardenStoryLantern => '紙のちょうちんのような実は、電気がなくても光ります。';
+
+  @override
+  String get gardenGrownLantern => '大きく育つと、ちょうちんに明かりがともります。';
+
+  @override
+  String get gardenStoryGourd => '乾かしたひょうたんは、何度でも使える水筒になります。';
+
+  @override
+  String get gardenGrownGourd => '大きく育つと、ときどき栓がぽんと跳ねます。';
+
+  @override
+  String get gardenStoryDewdrop => '花の一つひとつに、しずくが一滴。どの一滴も大切だからです。';
+
+  @override
+  String get gardenGrownDewdrop => '大きく育つと、花からしずくが落ちます。';
+
+  @override
+  String get gardenStoryTwinVine => '2本のつるが支え合い、いっしょにハートを作ります。';
+
+  @override
+  String get gardenGrownTwinVine => '大きく育つと、ハートがとくとくと脈打ちます。';
+
+  @override
+  String get gardenStoryTrumpet => 'この花はメガホンです。自然のために声を上げます。';
+
+  @override
+  String get gardenGrownTrumpet => '大きく育つと、マスコットのほうを向いて音楽を奏でます。';
+
+  @override
+  String get gardenStoryFiddlehead => 'くるくるほどけて、開いた本になります。学ぶことは、いつでもまだあります。';
+
+  @override
+  String get gardenGrownFiddlehead => '大きく育つと、ページがめくれます。';
+
+  @override
+  String get gardenStoryLavender => 'マスコットからの、金色の誕生日プレゼントです。ポイントでは交換できません。';
+
+  @override
+  String get gardenGrownLavender => '大きく育つと、光ってきらきら輝きます。';
+
+  @override
+  String get gardenMapShort => '地図';
+
+  @override
+  String get gardenFollowShort => '追いかける';
+
+  @override
+  String gardenShopPlantOwnedLabel(String plant, int count) {
+    return '$plantを植える。種袋に$count個。';
   }
 
   @override

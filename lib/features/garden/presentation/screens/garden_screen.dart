@@ -15,6 +15,7 @@ import 'package:seed_app/core/utils/reduce_motion.dart';
 import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/garden/data/garden_repository.dart';
+import 'package:seed_app/features/garden/domain/garden_account.dart';
 import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/domain/garden_shop.dart';
@@ -35,13 +36,15 @@ import 'package:seed_app/features/garden/presentation/widgets/thirst_hint.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
-import 'package:seed_app/shared/providers/day_change_provider.dart';
 import 'package:seed_app/shared/widgets/error_display.dart';
 
 /// The garden, where the mascot strolls and tends the plants that the
 /// user puts in the beds.
 class GardenScreen extends ConsumerStatefulWidget {
-  const GardenScreen({super.key});
+  const GardenScreen({this.seed, super.key});
+
+  /// A seed to plant. The garden takes it only when it changes.
+  final PlantKind? seed;
 
   @override
   ConsumerState<GardenScreen> createState() => _GardenScreenState();
@@ -49,7 +52,11 @@ class GardenScreen extends ConsumerStatefulWidget {
 
 class _GardenScreenState extends ConsumerState<GardenScreen>
     with SingleTickerProviderStateMixin {
-  static const double _maxPanelShare = 0.5;
+  /// The garden keeps this share of the screen, whatever the panel says.
+  static const double _sceneShare = 0.55;
+
+  /// Days without a watering after which the garden greets the user.
+  static const int _daysAway = 3;
 
   static const int _giftPage = 1;
   static const int _plantPage = 2;
@@ -65,6 +72,9 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
   /// The plants in the user's beds, with water that is still to be saved.
   Garden _garden = const {};
   GardenTile? _selected;
+
+  /// The selected plant before its last water, or null without one.
+  PlantHealth? _beforeWater;
   bool _welcomeAsked = false;
   bool _onScreen = true;
   late final Waterings _waterings;
@@ -78,11 +88,12 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     ref
       ..listenManual(gardenProvider, (_, _) => _sync())
       ..listenManual(gardenWorldProvider, (_, _) => _sync())
-      ..listenManual(dayChangeProvider, (_, _) => _sync())
+      ..listenManual(gardenDayProvider, (_, _) => _sync())
       ..listenManual(gardenAccountProvider, (_, _) => _welcome())
       ..listenManual(gardenPurchaseProvider, (_, purchase) {
         if (purchase case (item: RainItem(), outcome: PurchaseOutcome.bought)) {
           _animator.rain();
+          if (_animator.reduceMotion) _tell(_l10n.gardenShopRained);
         }
       })
       ..listenManual(
@@ -98,16 +109,18 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     _animator.sync(
       _garden,
       world: ref.read(gardenWorldProvider),
-      today: ref.read(dayChangeProvider),
+      today: ref.read(gardenDayProvider),
     );
   }
 
   /// Once the walkthrough that hands it over has passed, the first seed
   /// just arrives.
   void _welcome() {
-    final found = ref.read(walkthroughFoundProvider) ?? const <String>{};
-    if (found.contains(WalkthroughItem.garden.name)) _giveFirstSeed();
+    if (_hasPassed(ref.read(walkthroughFoundProvider))) _giveFirstSeed();
   }
+
+  bool _hasPassed(Set<String>? found) =>
+      found?.contains(WalkthroughItem.garden.name) ?? false;
 
   void _giveFirstSeed() {
     final uid = ref.read(userIdProvider);
@@ -117,11 +130,10 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     }
     _welcomeAsked = true;
     unawaited(
-      ref.read(gardenRepositoryProvider).claimWelcomeSeed(uid).catchError((
-        Object error,
-      ) {
-        appLogger.warning('No first seed: $error');
-      }),
+      ref
+          .read(gardenRepositoryProvider)
+          .claimWelcomeSeed(uid)
+          .catchError(_onSaveFailed),
     );
   }
 
@@ -147,6 +159,11 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
       ..showsAll = MediaQuery.accessibleNavigationOf(context);
     final onScreen = TickerMode.valuesOf(context).enabled;
     if (!onScreen && _onScreen) _camera.follow();
+    // A refused first seed gets one more try with each visit.
+    if (onScreen && !_onScreen) {
+      _welcomeAsked = false;
+      _welcome();
+    }
     _onScreen = onScreen;
     if (still) {
       _ticker.stop();
@@ -154,6 +171,17 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
       _lastTick = Duration.zero;
       unawaited(_ticker.start());
     }
+  }
+
+  @override
+  void didUpdateWidget(GardenScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final seed = widget.seed;
+    if (seed == null || seed == oldWidget.seed) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
+      unawaited(_plantSeed(seed));
+    });
   }
 
   @override
@@ -171,9 +199,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     _animator.tick(frame.inMicroseconds / Duration.microsecondsPerSecond);
   }
 
-  void _reload() => ref
-    ..invalidate(gardenDocProvider)
-    ..invalidate(currentUserDataProvider);
+  void _reload() => reloadGarden(ref);
 
   void _clear() => setState(() => _selected = null);
 
@@ -192,6 +218,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     if (bed == null || bed == _selected && !_garden.containsKey(bed)) {
       _clear();
     } else {
+      if (bed != _selected) _beforeWater = null;
       _water(bed);
       setState(() => _selected = bed);
     }
@@ -199,6 +226,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
 
   /// Plants in the chosen bed, or in one that the user picks on the map.
   Future<void> _plantSeed(PlantKind kind) async {
+    if (!_seeds.containsKey(kind)) return;
     final chosen = _selected;
     if (chosen != null && _isFree(chosen)) return _plant(chosen, kind);
     final free = _freeBeds;
@@ -211,9 +239,8 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
 
   void _plant(GardenTile bed, PlantKind kind) {
     if (_isFree(bed) && _seeds.containsKey(kind)) {
-      final today = ref.read(dayChangeProvider);
       _animator.plant(bed);
-      _save((garden, uid) => garden.plant(uid, bed, kind, today));
+      _save((garden, uid) => garden.plant(uid, bed, kind));
       _camera.follow();
     } else {
       _tell(_l10n.gardenPlantGone);
@@ -232,7 +259,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
       title: title,
       world: ref.read(gardenWorldProvider),
       garden: _garden,
-      today: ref.read(dayChangeProvider),
+      today: ref.read(gardenDayProvider),
       liveBeds: liveBeds,
       mascotPath: mascotPath,
       mascotAt: _animator.gardener.position,
@@ -278,10 +305,13 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     _save((garden, uid) => garden.claimBirthdaySeeds(uid, account, due));
     final plants = await showGardenCelebration(
       context,
-      title: _l10n.gardenGiftOpened(due),
+      title: _l10n.gardenGiftOpened(
+        due,
+        ref.read(birthdayMascotNameProvider) ?? _l10n.gardenYourMascot,
+      ),
       art: const CustomPaint(
         size: Size.square(celebrationArtSize),
-        painter: PlantPortrait(PlantKind.lavender),
+        painter: SeedPortrait(PlantKind.lavender),
       ),
       actionLabel: _l10n.gardenShopPlantNow,
       laterLabel: _l10n.gardenGiftLater,
@@ -289,19 +319,20 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     if (plants && mounted) await _plantSeed(PlantKind.lavender);
   }
 
-  /// Waters the plant in [bed], if there is one and it wants water.
+  /// Waters the plant in the selected [bed], if it wants water.
   void _water(GardenTile bed) {
     final plant = _garden[bed];
-    final today = ref.read(dayChangeProvider);
-    if (plant == null || !plant.thirstyOn(today) || _isPending(bed)) return;
+    final today = ref.read(gardenDayProvider);
+    if (plant == null || !plant.thirstyOn(today)) return;
+    _beforeWater = plant.healthOn(today);
     _animator.water(bed);
     unawaited(HapticFeedback.lightImpact());
-    _waterings.water(bed, plant.wateredOn(today), onError: _onSaveFailed);
+    _waterings.water(bed, plant.wateredOn(today), onError: _onWaterFailed);
   }
 
   Future<void> _move(GardenTile from) async {
     final kind = _garden[from]?.kind;
-    if (kind == null || _isPending(from)) return;
+    if (kind == null) return;
     final free = _freeBeds;
     final to = await _openMap(
       title: free.isEmpty
@@ -311,14 +342,13 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     );
     if (to == null || !mounted) return;
     final plant = _garden[from];
-    if (plant != null &&
-        plant.kind == kind &&
-        !_isPending(from) &&
-        _isFree(to)) {
+    if (plant != null && plant.kind == kind && _isFree(to)) {
       _animator.move(from, to);
       _waterings.save();
       _save((garden, uid) => garden.move(uid, from, to, plant));
       _camera.follow();
+    } else {
+      _tell(_l10n.gardenPlantGone);
     }
     _clear();
   }
@@ -340,13 +370,18 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     _tell(_l10n.errorGeneric);
   }
 
+  void _onWaterFailed(Object error) {
+    appLogger.warning('Garden water failed: $error');
+    _tell(_l10n.gardenWaterNotSaved);
+  }
+
   void _tell(String message) => _messenger
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(message)));
 
   @override
   Widget build(BuildContext context) {
-    final today = ref.watch(dayChangeProvider);
+    final today = ref.watch(gardenDayProvider);
     final stored = ref.watch(gardenProvider);
     final account = ref.watch(gardenAccountProvider);
     final world = ref.watch(gardenWorldProvider);
@@ -388,7 +423,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
   }
 
   Widget _buildGarden(
-    String today,
+    GardenDay today,
     GardenWorld world,
     GardenPicture picture,
     ({String speciesId, int stage}) mascot,
@@ -437,7 +472,9 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
           ),
           GardenPanel(
             key: _panelKey,
-            maxHeight: constraints.maxHeight * _maxPanelShare,
+            maxHeight:
+                constraints.maxHeight -
+                MediaQuery.heightOf(context) * _sceneShare,
             child: _buildPanel(today, picture, logged),
           ),
         ],
@@ -445,8 +482,9 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     );
   }
 
-  Widget _buildPanel(String today, GardenPicture picture, int? logged) {
+  Widget _buildPanel(GardenDay today, GardenPicture picture, int? logged) {
     final garden = _garden;
+    final account = ref.read(gardenAccountProvider).value;
     final seeds = _seeds;
     final selected = _selected;
     final plant = garden[selected];
@@ -463,11 +501,11 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
       }
       return PlantDetails(
         kind: kind,
-        health: shown.healthOn(today),
-        watered: !shown.thirstyOn(today),
-        onWater: plant.thirstyOn(today) && !pending
-            ? () => _water(selected)
-            : null,
+        plant: shown,
+        beforeWater: _beforeWater,
+        today: today,
+        logged: account?.actionCounts[kind.category] ?? 0,
+        onWater: plant.thirstyOn(today) ? () => _water(selected) : null,
         onMove: pending ? null : () => _move(selected),
         onClose: _clear,
       );
@@ -476,9 +514,21 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
       for (final MapEntry(key: bed, value: plant) in garden.entries)
         if (plant.thirstyOn(today)) bed,
     ];
+    ThirstHint thirstHint() => ThirstHint(
+      camera: _camera,
+      thirsty: thirsty,
+      welcomeBack: _wasAway(today),
+      onGo: _lookAt,
+    );
     // The sunflower has no lock, so the price alone decides.
-    final affordable =
-        (ref.read(gardenAccountProvider).value?.balance ?? 0) >= seedPrice;
+    final affordable = (account?.balance ?? 0) >= seedPrice;
+    // Offers no seed to buy while the walkthrough still brings the first.
+    if (seeds.isEmpty &&
+        garden.isEmpty &&
+        account?.welcomed == false &&
+        !_hasPassed(ref.watch(walkthroughFoundProvider))) {
+      return const SizedBox.shrink();
+    }
     if (seeds.isEmpty && (garden.isEmpty || selected != null)) {
       return GardenNextStep(
         hint: garden.isEmpty ? _l10n.gardenNothingYet : _l10n.gardenBagEmpty,
@@ -491,18 +541,21 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
         onClose: selected == null ? null : _clear,
       );
     }
-    if (seeds.isEmpty && thirsty.isEmpty) {
-      final nextToGrow = garden.values
-          .where((plant) => plant.healthOn(today).wateringsToGrow == 1)
-          .firstOrNull;
+    if (seeds.isEmpty) {
+      final plants = garden.values.where((plant) => plant.kind != null);
       return GardenAtRest(
-        hint: nextToGrow == null
-            ? _l10n.gardenAllWatered
-            : _l10n.gardenGrowsTomorrow(
-                _l10n.plantName(nextToGrow.kind).toLowerCase(),
+        hint: thirsty.isNotEmpty
+            ? thirstHint()
+            : PanelHint(
+                plants.any((plant) => plant.hadWaterOn(today.date))
+                    ? _l10n.gardenAllWatered
+                    : _l10n.gardenNoWaterToday,
               ),
-        butterflies: logged == null ? null : math.min(logged, maxButterflies),
-        onLogAction: () => context.push(appRoutes.actionLog),
+        notes: _restNotes(plants, today, logged, account),
+        shopFirst: affordable && (logged ?? 0) > 0,
+        onLogAction: logged == 0 || affordable
+            ? () => context.push(appRoutes.actionLog)
+            : null,
         onShop: affordable ? _openShop : null,
       );
     }
@@ -515,11 +568,11 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
             child: Text(_l10n.buttonCancel),
           ),
         ),
-        _ when thirsty.isNotEmpty => ThirstHint(
-          camera: _camera,
-          thirsty: thirsty,
-          onGo: _lookAt,
-        ),
+        _ when thirsty.isNotEmpty => thirstHint(),
+        _
+            when garden.isEmpty &&
+                !_hasPassed(ref.watch(walkthroughFoundProvider)) =>
+          const SizedBox.shrink(),
         _ when garden.isEmpty => PanelHint(_l10n.gardenFirstSeed),
         _ when _freeBeds.isEmpty => PanelHint(_l10n.gardenNoFreeBed),
         _ => PanelHint(_l10n.gardenChooseSeed),
@@ -527,6 +580,41 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
       seeds: seeds,
       onSeed: _plantSeed,
     );
+  }
+
+  /// Whether the garden has had no water and no action for some days.
+  bool _wasAway(GardenDay today) {
+    final days = _garden.values.map((plant) => plant.lastWatered);
+    final last = days.fold('', (a, b) => a.compareTo(b) > 0 ? a : b);
+    return last.isNotEmpty && today.daysSinceCare(last) >= _daysAway;
+  }
+
+  List<String> _restNotes(
+    Iterable<GardenPlant> plants,
+    GardenDay today,
+    int? logged,
+    GardenAccount? account,
+  ) {
+    final growing = plants
+        .where((plant) => plant.healthOn(today).wateringsToGrow == 1)
+        .firstOrNull;
+    final next = account == null ? null : nearestUnlock(account);
+    return [
+      if (growing != null)
+        _l10n.gardenGrowsTomorrow(_l10n.plantName(growing.kind).toLowerCase()),
+      if (plants.any((plant) => plant.keptFreshOn(today)))
+        _l10n.gardenFreshByAction
+      else if (logged == 0)
+        _l10n.gardenInviteButterfly
+      else if (logged != null)
+        _l10n.gardenButterflies(math.min(logged, maxButterflies)),
+      if (next != null)
+        _l10n.gardenNearestUnlock(
+          next.missing,
+          next.kind.category!.name,
+          _l10n.plantName(next.kind).toLowerCase(),
+        ),
+    ];
   }
 }
 

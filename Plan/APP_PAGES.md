@@ -38,7 +38,8 @@ pending), the daily challenge card, the SDG carousel, the mail icon, and
 the Garden card and the quiz tile on the Explore screen. The Explore
 screen itself explains the calculators, with a spotlight on each tile in
 turn. The garden screen explains the garden in five pages with a Skip
-button, and gives the first seed. Nothing is pending
+button, and gives the first seed. A user who already has that seed does
+not see the gift page and the planting page. Nothing is pending
 until a mascot exists and any evolution or egg celebration has been
 shown; the intro then pops on Home, and only after it do the items
 shimmer. One explanation per tap: the challenge card explains itself
@@ -388,41 +389,67 @@ one-line description. Every tile pushes its full-screen route.
 An isometric garden of flowerbeds and paths in up to three biomes. The
 mascot strolls on the paths by itself, and does the planting, watering
 and moving that the user asks for.
-- Reached from: the Garden card on Explore.
+- Reached from: the Garden card on Explore, and "Plant" on a seed page
+  that a deep link opened.
+- Parameter: `/explore/garden?plant={kind}` hands a seed to the garden.
+  The garden map opens to choose a bed for it. The garden reads a new
+  value only while it is already open, so a first open at this address
+  does not open the map. An unknown kind, a kind that the user
+  does not own, a garden that still loads, or an open map or dialog: no
+  effect.
 - Links:
-  - `/explore/garden/shop` (Shop button, the shop hut in the garden, and
-    the panel when the bag is empty and the balance pays for a seed)
-  - `/log-action` (panel, when the balance is too low for a seed, or when
-    nothing is thirsty, no seed is left and no action is logged today)
+  - `/explore/garden/shop` (Shop button, the shop hut in the garden, the
+    garden map when no bed is free, and the panel when the bag is empty
+    and the balance pays for a seed)
+  - `/log-action` (panel at rest while no action is logged today, and an
+    empty garden or a chosen empty bed when the bag is empty and the
+    balance is too low for a seed)
   - `/mascot-selection` (if no mascot)
 - Planting: the panel shows a tray with the seeds in the bag and a count
   per kind. Choose a seed and then a free bed on the garden map (a
   sheet), or an empty bed and then a seed. A chosen seed and a move can
-  be cancelled. A sown bed shows a seed in turned soil until the mascot
-  comes.
-- Watering: a drop marks each thirsty plant (one watering per plant per
-  day), and one tap on that plant waters it. A hint explains the tap.
+  be cancelled. A planted seed lies in the soil and stays a seed until its
+  first watering. Then it is a sprout.
+- Watering: a drop above each thirsty plant marks it (one watering per
+  plant per day), and one tap on that plant waters it. A full-grown plant
+  is thirsty only when it is dry. A hint explains the tap. The hint
+  welcomes the user back after 3 or more days. The days count from the
+  newest watering or the last day with a logged action, whichever is
+  later.
   With no thirsty plant in view, the hint is a button that shows the
   number and the direction, and moves the camera there.
   The garden map also shows the drop, and its screen reader labels give
   the same state as the garden.
 - Plant details: a tap on any plant shows its stage, the waterings to the
-  next stage, Water, and Move, which keeps the growth. A note explains a
-  withered or a dormant plant. A plant that this app does not know
-  asks for an app update and has no buttons.
+  next stage, Water, and Move, which keeps the growth. After a tap that
+  waters, a note says what the water did: the seed sprouted, the growth
+  is back, or the plant woke. The story of the plant
+  follows, with the number of actions that the user logged in its
+  category. A plant that this app does not know asks for an app update
+  and has no buttons.
 - Camera: shows the whole garden while it is small, else follows the
-  mascot. Drag to pan, pinch to zoom. The follow button or 10 seconds
-  with no touch returns to the mascot. The map button opens the garden
-  map.
+  mascot. When it shows only a part and no thirsty plant is in view, the
+  garden opens on the nearest thirsty plant. Drag to pan, pinch to zoom.
+  The Follow button or 10 seconds with no touch returns to the mascot.
+- Garden map: the Map button opens it. It marks the place of the mascot
+  and the thirsty plants. The Shop, Map and Follow buttons carry words
+  up to text scale 1.3, then only icons.
 - Birthday present: a button at the top left while a golden lavender seed
   waits. It opens a celebration with "plant now" or "keep it for later".
 - Eco actions: a butterfly visits for each action logged today, up to
-  five. When nothing is thirsty and no seed is left, the panel names a
-  plant that grows with the next watering, and thanks the user for
-  today's actions or invites them to log one.
-- Withering: a plant without water loses colour, then a stage, and at
-  last is dormant. It never dies. PLAN_PHASE_5.md section 5.4 has the
-  timing.
+  five.
+- Panel at rest (nothing is thirsty and no seed is left): it names a plant
+  that grows with the next watering, and thanks the user for today's
+  actions or invites them to log one. It also names the locked seed that
+  needs the fewest actions. Buttons:
+  - No action logged today: Log Action first, then Visit the shop when
+    the balance pays for a seed.
+  - An action logged today: Visit the shop first, then Log Action. With
+    too few points for a seed there is no button.
+- Withering: a plant without water loses colour, then shows a lower
+  stage, and at last is dormant. It never dies, and a seed never withers.
+  The loss is temporary. One watering or one logged action brings back
+  the full stage. PLAN_PHASE_5.md section 5.4 has the timing.
 - After a purchase the garden shows it: rain with a rainbow, or the
   camera on the new land.
 - A watering shows at once and saves a few seconds after the last tap.
@@ -434,20 +461,24 @@ and moving that the user asks for.
 
 ### Garden shop (`/explore/garden/shop`)
 Sells seeds, rain and land for points. A purchase never lowers the level.
-- Reached from: the garden (Shop button, shop hut, empty bag panel).
-- Links: back to the garden (after a purchase, or "Plant" on an owned
-  seed)
+- Reached from: the garden (Shop button, shop hut, panel, garden map).
+- Links:
+  - `/explore/garden/shop/seed/{kind}` (seed tile)
+  - Back to the garden (after a purchase, or "Plant" on the seed page)
 - Functionality, from the top:
   - Balance card: points to spend, and the number of free beds. With no
     free bed it leads to the land section.
-  - Seeds: one row per plant. A locked row shows the progress to 10
-    actions in its category, and a tap explains it. An open row has a buy
-    button, and Plant when the seed is in the bag.
-  - Golden lavender: a gift row with the next birthday. Never for sale.
+  - Seeds: a grid with one tile per plant kind, at least two in a row. A
+    tile shows the drawn seed, with no soil under it, and the price only.
+    The golden lavender is never for sale, so its tile has no price. A
+    tap opens the seed page, which shows the state. A screen reader hears
+    the state on the tile.
   - Rain: waters every thirsty plant. Only a line of text when no plant
     is thirsty.
   - Garden size: per owned biome a row or a column of new beds with a
-    small plan, and per missing biome a preview with a buy button.
+    small plan, and per missing biome a preview with a buy button. A
+    progress bar shows how much of the biome price the balance covers,
+    until it covers all of it.
 - Each purchase has a confirm dialog with the price and the points that
   remain. For a seed, it warns when no bed is free. Too few points: the
   button says how many more the user needs.
@@ -456,6 +487,30 @@ Sells seeds, rain and land for points. A purchase never lowers the level.
 - Offline: the shop refuses the purchase. A slow purchase shows that it
   waits for a connection.
 - A skeleton shows while the shop loads. A failed load shows an error
+  with a retry.
+
+### Garden seed (`/explore/garden/shop/seed/{kind}`)
+Everything about one seed. An unknown kind opens the sunflower.
+- Reached from: a seed tile in the garden shop.
+- Links:
+  - `/log-action?category={category}` (Log Action, on a locked seed)
+  - Back to the garden with the seed ("Plant"). After a deep link it
+    opens `/explore/garden?plant={kind}`.
+  - Back to the land section of the shop ("Add flowerbeds")
+- Functionality, from the top:
+  - The drawn seed, the plant name, the action category and the story of
+    the plant. The sunflower and the golden lavender have no category.
+  - How it grows: the seed and the four growth stages in order, and a
+    line about the full-grown plant. The "Seed" step shows the seed with
+    no soil and no symbol.
+  - State of the seed:
+    - Buyable: a buy button with the price. The confirm dialog and the
+      celebration are those of the shop.
+    - In the bag: Plant with the count, then a button to buy another.
+    - Locked: a lock, the progress to 10 actions in the category
+      ("6/10") with a bar, and Log Action.
+    - Golden lavender: "Birthday gift" and the next birthday.
+- A spinner shows while the account loads. A failed load shows an error
   with a retry.
 
 ## Transport Calculator (`/transport-calculator`)
@@ -1091,7 +1146,9 @@ All values are full paths suitable for `context.push` / `context.go`.
 | `profile`                 | `/profile`                        |
 | `mascot`                  | `/home/mascot`                    |
 | `garden`                  | `/explore/garden`                 |
+| `gardenPlanting(kind)`    | `/explore/garden?plant={kind}`    |
 | `gardenShop`              | `/explore/garden/shop`            |
+| `gardenSeed(kind)`        | `/explore/garden/shop/seed/{kind}` |
 | `mascotLab` (debug only)  | `/home/mascot/lab`                |
 | `dailyFact`               | `/home/daily-fact`                |
 | `challenges`              | `/home/challenges`                |

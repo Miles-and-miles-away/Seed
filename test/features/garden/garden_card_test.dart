@@ -34,6 +34,17 @@ void main() {
     await closeGarden(tester);
   });
 
+  testWidgets('it is a button for a screen reader', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await garden.pump(tester, route: appRoutes.explore);
+    expect(
+      tester.getSemantics(onCard('Plant seeds and watch them grow.')),
+      isSemantics(isButton: true, hasTapAction: true),
+    );
+    semantics.dispose();
+    await closeGarden(tester);
+  });
+
   testWidgets('a birthday present comes first', (tester) async {
     await garden.haveBed('meadow_0_0', 'lavender');
     await garden.pump(

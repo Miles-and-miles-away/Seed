@@ -14,6 +14,18 @@ int birthdaySeedsDue(
   return math.max(0, passed - claimed);
 }
 
+/// The name of the only mascot that brings seeds, or null.
+String? birthdayName(
+  Iterable<({String name, DateTime? born})> mascots,
+  DateTime today,
+) {
+  final names = [
+    for (final (:name, :born) in mascots)
+      if (born != null && _birthdays(born.toLocal(), today) > 0) name,
+  ];
+  return names.length == 1 && names.single.isNotEmpty ? names.single : null;
+}
+
 int _birthdays(DateTime birth, DateTime today) {
   final years = today.year - birth.year;
   final thisYear = DateTime(today.year, birth.month, birth.day);

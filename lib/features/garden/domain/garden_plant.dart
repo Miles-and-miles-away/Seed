@@ -27,9 +27,7 @@ enum PlantKind {
   final ActionCategory? category;
 }
 
-/// [lastWatered] is a yyyy-MM-dd day. The day of planting counts as one.
-/// An empty day is unknown: the plant is fresh and thirsty. Without a [kind]
-/// it is a [mysteryPlant].
+/// [lastWatered] is a yyyy-MM-dd day, or empty before the first water.
 typedef GardenPlant = ({PlantKind? kind, int waterings, String lastWatered});
 
 /// A plant that only a newer version of the app knows. It holds its bed, and
@@ -47,10 +45,11 @@ typedef PlantHealth = ({
   int wateringsToGrow,
 });
 
-/// Waterings each growth stage needs, from the seedling to the full plant.
-const List<int> plantStageWaterings = [0, 1, 3, 5];
+/// Waterings each growth stage needs, from the seed at stage 0.
+const List<int> plantStageWaterings = [0, 1, 2, 4, 6];
 
-final int plantStageCount = plantStageWaterings.length;
+/// The stage of a full-grown plant.
+final int plantStageCount = plantStageWaterings.length - 1;
 
 const PlantHealth fullHealth = (
   stage: 4,
@@ -69,80 +68,96 @@ const PlantHealth _mysteryHealth = (
 /// Days without water until each wither step.
 const List<int> witherStepDays = [3, 5];
 
-/// Days without water that cost one growth stage, again and again.
+/// Days without water that hide one more growth stage, until the next water.
 const int daysPerStageLost = 7;
 
-extension PlantGrowth on GardenPlant {
-  /// A stored day after [today] counts as today.
-  int _dryDays(String today) => lastWatered.isEmpty
-      ? 0
-      : math.max(
-          0,
-          calendarDaysBetween(
-            DateTime.parse(lastWatered),
-            DateTime.parse(today),
-          ),
-        );
+/// A yyyy-MM-dd day, and the last one with a logged action, or empty.
+typedef GardenDay = ({String date, String lastAction});
 
-  /// The waterings that count on [today], or null for a dormant plant.
-  int? _wateringsLeft(String today) {
-    final lost = _dryDays(today) ~/ daysPerStageLost;
-    if (lost == 0) return waterings;
-    final stage = _stageOf(waterings) - lost;
-    return stage < 1 ? null : plantStageWaterings[stage - 1];
+extension GardenDayCare on GardenDay {
+  /// Days since the later of [watered] and the last action, or 0 from today on.
+  int daysSinceCare(String watered) {
+    final care = lastAction.compareTo(watered) > 0 ? lastAction : watered;
+    return math.max(
+      0,
+      calendarDaysBetween(DateTime.parse(care), DateTime.parse(date)),
+    );
   }
+}
 
-  static int _stageOf(int waterings) =>
-      plantStageWaterings.lastIndexWhere((needed) => waterings >= needed) + 1;
+extension PlantGrowth on GardenPlant {
+  int _dryDays(GardenDay today) =>
+      lastWatered.isEmpty ? 0 : today.daysSinceCare(lastWatered);
 
-  PlantHealth healthOn(String today) {
+  int get _storedStage =>
+      plantStageWaterings.lastIndexWhere((needed) => waterings >= needed);
+
+  /// Dryness only shows: it never lowers [waterings].
+  PlantHealth healthOn(GardenDay today) {
     if (kind == null) return _mysteryHealth;
-    final left = _wateringsLeft(today);
-    // The first watering only wakes a dormant plant.
-    if (left == null) {
+    final days = _dryDays(today);
+    final lost = days ~/ daysPerStageLost;
+    final stage = _storedStage - lost;
+    if (lost > 0 && stage < 1) {
       return (
         stage: 1,
         witherStep: 0,
         dormant: true,
-        wateringsToGrow: 1 + plantStageWaterings[1],
+        wateringsToGrow: _wateringsToGrow(1),
       );
     }
-    final stage = _stageOf(left);
-    final days = _dryDays(today);
     final dry = days % daysPerStageLost;
     final step = witherStepDays.where((days) => dry >= days).length;
     return (
       stage: stage,
-      witherStep: days < daysPerStageLost ? step : math.max(1, step),
+      witherStep: lost == 0 ? step : math.max(1, step),
       dormant: false,
-      wateringsToGrow: stage == plantStageCount
-          ? 0
-          : plantStageWaterings[stage] - left,
+      wateringsToGrow: _wateringsToGrow(stage),
     );
   }
 
-  /// One watering counts per calendar day. A flight west can put the last
-  /// one a day ahead of [today]. Only a wrong clock puts it further.
-  bool thirstyOn(String today) {
-    if (kind == null) return false;
-    final order = lastWatered.compareTo(today);
-    return order < 0 ||
+  /// Waterings until the plant shows a higher stage than [stage].
+  int _wateringsToGrow(int stage) {
+    if (stage == plantStageCount) return 0;
+    return math.max(1, plantStageWaterings[stage + 1] - waterings);
+  }
+
+  /// A flight west can put the last water a day ahead of [date].
+  bool hadWaterOn(String date) {
+    final order = lastWatered.compareTo(date);
+    return order == 0 ||
         order > 0 &&
             calendarDaysBetween(
-                  DateTime.parse(today),
+                  DateTime.parse(date),
                   DateTime.parse(lastWatered),
-                ) >
+                ) <=
                 1;
   }
 
+  /// A growing plant wants water every day, a full-grown one only when dry.
+  bool thirstyOn(GardenDay today) {
+    if (kind == null || hadWaterOn(today.date)) return false;
+    if (lastWatered.isEmpty) return true;
+    final health = healthOn(today);
+    return !health.fullGrown || health.witherStep > 0;
+  }
+
+  /// Whether the action of [today] spares the plant a dry look.
+  bool keptFreshOn(GardenDay today) =>
+      today.lastAction == today.date &&
+      healthOn(today) != healthOn((date: today.date, lastAction: ''));
+
+  /// Whether the plant is smaller than it was, for want of water.
+  bool lostGrowthOn(GardenDay today) {
+    final health = healthOn(today);
+    return kind != null && !health.dormant && health.stage < _storedStage;
+  }
+
   /// The plant after its watering on [today].
-  GardenPlant wateredOn(String today) => (
+  GardenPlant wateredOn(GardenDay today) => (
     kind: kind,
-    waterings: math.min(
-      (_wateringsLeft(today) ?? -1) + 1,
-      plantStageWaterings.last,
-    ),
-    lastWatered: today,
+    waterings: math.min(waterings + 1, plantStageWaterings.last),
+    lastWatered: today.date,
   );
 }
 

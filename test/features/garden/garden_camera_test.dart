@@ -257,4 +257,54 @@ void main() {
       expect(camera.following.value, isTrue);
     });
   });
+
+  group('the first picture', () {
+    void start(Set<GardenTile> thirsty) => camera.show(
+      view = GardenView.fit(_size, _large),
+      mascot: _near,
+      thirsty: thirsty,
+    );
+    const far = (x: 7, y: 7);
+    const farther = (x: 7, y: -7);
+
+    testWidgets('starts at the nearest thirsty plant', (tester) async {
+      start({farther, far});
+      expect(camera.wayTo(const Offset(7, 7)), isNull);
+      expect(camera.wayTo(const Offset(7, -7)), isNotNull);
+      tester.binding.scheduleFrame();
+      await tester.pump();
+      expect(camera.following.value, isFalse);
+      run(2);
+      expect(camera.wayTo(const Offset(7, 7)), isNull);
+      await tester.pump(GardenCamera.idleTime);
+      expect(camera.following.value, isTrue);
+    });
+
+    testWidgets('stays with the mascot when a thirsty plant shows', (
+      tester,
+    ) async {
+      start({far, (x: 1, y: 3)});
+      tester.binding.scheduleFrame();
+      await tester.pump();
+      expect(camera.following.value, isTrue);
+      expect(camera.wayTo(_near), isNull);
+    });
+
+    testWidgets('may go before its first frame ends', (tester) async {
+      final gone = GardenCamera()
+        ..show(view, mascot: _near, thirsty: {far, farther})
+        ..dispose();
+      tester.binding.scheduleFrame();
+      await tester.pump(GardenCamera.idleTime * 2);
+      expect(tester.takeException(), isNull);
+      expect(() => gone.addListener(() {}), throwsFlutterError);
+    });
+
+    testWidgets('stays with the mascot when none is thirsty', (tester) async {
+      start(const {});
+      tester.binding.scheduleFrame();
+      await tester.pump();
+      expect(camera.following.value, isTrue);
+    });
+  });
 }

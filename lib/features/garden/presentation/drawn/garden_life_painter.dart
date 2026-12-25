@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' show kMinInteractiveDimension;
 import 'package:flutter/rendering.dart';
 
+import 'package:seed_app/core/constants/ui_constants.dart';
+import 'package:seed_app/core/theme/app_colors.dart';
 import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/domain/gardener.dart';
@@ -17,12 +19,11 @@ import 'package:seed_app/features/garden/presentation/garden_animator.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot_painter.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/mascot_pose.dart';
+import 'package:seed_app/features/walkthrough/walkthrough.dart';
 
 const Color _grain = Color(0xFF6B4A2B);
 const Color _sparkle = Color(0xFFFFE27A);
 const Color _wetSoil = Color(0x8C24140A);
-const Color _seed = Color(0xFFE9C98A);
-const Color _badge = Color(0xFF4C9138);
 
 /// One butterfly for each colour.
 const List<(Color, Color)> _wings = [
@@ -56,7 +57,7 @@ class GardenLifePainter extends CustomPainter {
   final int stage;
 
   /// The day that decides which plants show a drop.
-  final String today;
+  final GardenDay today;
 
   /// Empty beds that ask for a seed.
   final Set<GardenTile> openBeds;
@@ -77,8 +78,20 @@ class GardenLifePainter extends CustomPainter {
   static const List<double> _mascotHeights = [44, 66, 78, 88];
   static const double _dropScale = 1.25;
   static const double _dropGap = 15;
+  static const double _dropRadius = 9 * _dropScale;
   static const Offset _dropAside = Offset(10, 12);
   static const double _dropRisePerOverlap = 6;
+  static const double _openLine = 1.5;
+
+  /// The width of the gold sweep, as a share of the soil that it crosses.
+  static const double _sweepShare = 0.5;
+  static final LinearGradient _sweepLight = LinearGradient(
+    colors: [
+      AppColors.gold.withValues(alpha: 0),
+      AppColors.gold.withValues(alpha: opacityModerate),
+      AppColors.gold.withValues(alpha: 0),
+    ],
+  );
 
   /// How clear a plant before the mascot gets, and the overlap in design
   /// units at which that begins and is complete.
@@ -105,8 +118,7 @@ class GardenLifePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final gardener = animator.gardener;
-    final (:garden, :health, :pending) = animator.picture.value;
-    final pulse = 0.5 + 0.5 * math.sin(animator.seconds * 3.4);
+    final (:garden, :health, pending: _) = animator.picture.value;
     final raining = animator.raining;
     for (final bed in view.world.beds.where(_shows)) {
       if (_isWet(garden[bed])) _paintWetSoil(canvas, bed);
@@ -115,12 +127,7 @@ class GardenLifePainter extends CustomPainter {
     final depth = gardener.position.dx + gardener.position.dy;
     final beds = garden.keys.where(_shows).toList()
       ..sort((a, b) => (a.x + a.y).compareTo(b.x + b.y));
-    for (final bed in pending.where(_shows)) {
-      if (!garden.containsKey(bed)) _paintSown(canvas, bed);
-    }
-    for (final bed in openBeds.where(_shows)) {
-      _paintPlus(canvas, bed, 1 + 0.12 * pulse);
-    }
+    openBeds.where(_shows).forEach((bed) => _paintOpen(canvas, bed));
     var mascotDue = true;
     for (final bed in beds) {
       if (mascotDue && bed.x + bed.y > depth) {
@@ -130,7 +137,7 @@ class GardenLifePainter extends CustomPainter {
       final opacity = opacityOf(bed);
       if (opacity < 1) {
         canvas.saveLayer(
-          null,
+          _roomOf(bed),
           Paint()..color = plantOutline.withValues(alpha: opacity),
         );
       }
@@ -152,18 +159,18 @@ class GardenLifePainter extends CustomPainter {
     }
   }
 
-  bool _shows(GardenTile bed) {
+  bool _shows(GardenTile bed) => visible?.value.overlaps(_roomOf(bed)) ?? true;
+
+  /// The soil and all that a plant on it may paint.
+  Rect _roomOf(GardenTile bed) {
     final soil = _soil(bed);
     final unit = view.designScale;
-    return visible?.value.overlaps(
-          Rect.fromLTRB(
-            soil.dx - _plantClearance * unit,
-            soil.dy - _plantHeadroom * unit,
-            soil.dx + _plantClearance * unit,
-            soil.dy + view.tileHeight,
-          ),
-        ) ??
-        true;
+    return Rect.fromLTRB(
+      soil.dx - _plantClearance * unit,
+      soil.dy - _plantHeadroom * unit,
+      soil.dx + _plantClearance * unit,
+      soil.dy + view.tileHeight,
+    );
   }
 
   Rect _standing(Offset foot, double halfWidth, double height) => Rect.fromLTRB(
@@ -203,57 +210,38 @@ class GardenLifePainter extends CustomPainter {
     return 1 - (1 - _fadedOpacity) * hidden.clamp(0.0, 1.0);
   }
 
-  bool _isWet(GardenPlant? plant) => plant != null && !plant.thirstyOn(today);
+  bool _isWet(GardenPlant? plant) =>
+      plant != null && (plant.kind == null || plant.hadWaterOn(today.date));
 
-  void _paintWetSoil(Canvas canvas, GardenTile bed) => canvas.drawPath(
-    view
-        .bedOutline(bed, inset: 0.1)
-        .shift(Offset(0, -view.tileWidth * _bedRaise)),
-    Paint()..color = _wetSoil,
-  );
+  Path _soilOutline(GardenTile bed) => view
+      .bedOutline(bed, inset: 0.1)
+      .shift(Offset(0, -view.tileWidth * _bedRaise));
+
+  void _paintWetSoil(Canvas canvas, GardenTile bed) =>
+      canvas.drawPath(_soilOutline(bed), Paint()..color = _wetSoil);
 
   Offset _soil(GardenTile bed) =>
       view.bedCentre(bed) - Offset(0, view.tileWidth * _bedRaise);
 
-  /// Turned soil with a seed, for a bed that the mascot still has to visit.
-  void _paintSown(Canvas canvas, GardenTile bed) {
-    final soil = _soil(bed);
-    canvas
-      ..save()
-      ..translate(soil.dx, soil.dy)
-      ..scale(view.designScale)
-      ..inked(
-        Path()..addOval(
-          Rect.fromCenter(center: Offset.zero, width: 30, height: 17),
+  /// A gold line round free soil, and the walkthrough's sweep across it.
+  void _paintOpen(Canvas canvas, GardenTile bed) {
+    final soil = _soilOutline(bed);
+    canvas.stroke(soil, AppColors.gold, _openLine);
+    if (animator.reduceMotion) return;
+    final sweep = shimmerSweepDuration.inMilliseconds / 1000;
+    final rest = shimmerSweepGap.inMilliseconds / 1000;
+    final t = animator.seconds % (sweep + rest) / sweep;
+    if (t >= 1) return;
+    final bounds = soil.getBounds();
+    final band = bounds.width * _sweepShare;
+    final left = bounds.left - band + (bounds.width + band) * t;
+    canvas.drawPath(
+      soil,
+      Paint()
+        ..shader = _sweepLight.createShader(
+          Rect.fromLTWH(left, bounds.top, band, bounds.height),
         ),
-        _wetSoil,
-      )
-      ..rotate(-0.5)
-      ..inked(
-        Path()..addOval(
-          Rect.fromCenter(center: const Offset(0, -1), width: 13, height: 8),
-        ),
-        _seed,
-      )
-      ..restore();
-  }
-
-  void _paintPlus(Canvas canvas, GardenTile bed, double scale) {
-    final unit = view.tileWidth * scale;
-    final arm = unit * 0.09;
-    final centre = _soil(bed);
-    canvas
-      ..drawCircle(centre, unit * 0.2, Paint()..color = plantOutline)
-      ..drawCircle(centre, unit * 0.175, Paint()..color = _badge)
-      ..stroke(
-        Path()
-          ..moveTo(centre.dx - arm, centre.dy)
-          ..lineTo(centre.dx + arm, centre.dy)
-          ..moveTo(centre.dx, centre.dy - arm)
-          ..lineTo(centre.dx, centre.dy + arm),
-        glowColor,
-        unit * 0.055,
-      );
+    );
   }
 
   void _paintRing(Canvas canvas, GardenTile bed) {
@@ -411,10 +399,11 @@ class GardenLifePainter extends CustomPainter {
     return plantTop(garden[bed]!.kind, health[bed]!) * view.designScale;
   }
 
-  bool _showsDrop(GardenTile bed) {
-    final (:garden, health: _, :pending) = animator.picture.value;
-    return !pending.contains(bed) && garden[bed]!.thirstyOn(today);
-  }
+  bool _showsDrop(GardenTile bed) =>
+      animator.picture.value.garden[bed]!.thirstyOn(today);
+
+  Iterable<GardenTile> get thirstyBeds =>
+      animator.picture.value.garden.keys.where(_showsDrop);
 
   /// Over the plant, or beside its head where the shop hut stands.
   @visibleForTesting
@@ -425,7 +414,12 @@ class GardenLifePainter extends CustomPainter {
     final beside = _dropRect(over).overlaps(shopHutRect(view))
         ? Offset(_plantRect(bed).right, top.dy) + _dropAside * unit
         : over;
-    return beside - Offset(0, _riseOf(_dropRect(beside)));
+    final behind = (x: bed.x - 2, y: bed.y - 2);
+    final foot = _soil(behind).dy + _dropRadius * unit;
+    final low = animator.picture.value.garden.containsKey(behind)
+        ? Offset(beside.dx, math.max(beside.dy, foot))
+        : beside;
+    return low - Offset(0, _riseOf(_dropRect(low)));
   }
 
   /// How far [drop] rises to clear the mascot, without a jump as it passes.
@@ -505,16 +499,22 @@ class GardenLifePainter extends CustomPainter {
       ..oval(at, 2.6 * unit, 11 * unit, plantOutline);
   }
 
-  /// What a tap at [point] means: the drop, plant, soil or mascot under the
-  /// finger, and next to those the nearest drop.
-  ({bool mascot, GardenTile? bed})? hits(Offset point) {
+  /// What a tap at [point] means. A drop also takes the taps close to it.
+  ({bool mascot, GardenTile? bed})? hits(Offset point, {double zoom = 1}) {
     final garden = animator.picture.value.garden;
     double toDrop(GardenTile bed) => (dropCentre(bed) - point).distance;
 
-    final drops = garden.keys.where(_showsDrop).toList()
-      ..sort((a, b) => toDrop(a).compareTo(toDrop(b)));
-    final near = drops.firstOrNull;
-    if (near != null && _dropRect(dropCentre(near)).contains(point)) {
+    final near =
+        (thirstyBeds.toList()..sort((a, b) => toDrop(a).compareTo(toDrop(b))))
+            .firstOrNull;
+    final onSoil = view.nearestBed(
+      point,
+      view.world.beds,
+      reach: GardenView.soilReach,
+    );
+    if (near != null &&
+        toDrop(near) <= kMinInteractiveDimension / 2 / zoom &&
+        (onSoil == null || toDrop(near) <= (_soil(onSoil) - point).distance)) {
       return (mascot: false, bed: near);
     }
     final beds = garden.keys.toList()
@@ -522,17 +522,7 @@ class GardenLifePainter extends CustomPainter {
     for (final bed in beds) {
       if (_plantRect(bed).contains(point)) return (mascot: false, bed: bed);
     }
-    if (_mascotRect.contains(point)) return (mascot: true, bed: null);
-    final onSoil = view.nearestBed(
-      point,
-      view.world.beds,
-      reach: GardenView.soilReach,
-    );
-    return near != null &&
-            onSoil == null &&
-            toDrop(near) <= kMinInteractiveDimension / 2
-        ? (mascot: false, bed: near)
-        : null;
+    return _mascotRect.contains(point) ? (mascot: true, bed: null) : null;
   }
 
   @override

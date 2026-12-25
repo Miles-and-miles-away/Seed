@@ -522,7 +522,7 @@ service cloud.firestore {
         // The prices of the shop in the app. A test compares them.
         function seedPrice() { return 75; }
         function bedPrice() { return 40; }
-        function biomePrice() { return 1200; }
+        function biomePrice() { return 600; }
 
         function validGarden(d, old) {
           return d.keys().hasOnly(

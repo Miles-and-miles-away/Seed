@@ -65,6 +65,8 @@ GoRoute _route(
   routes: routes,
 );
 
+PlantKind? _plantKind(String? name) => PlantKind.values.asNameMap()[name];
+
 /// Full-path routes for use at navigation call sites via [appRoutes].
 ///
 /// Nested `GoRoute` declarations in this file still use relative path
@@ -127,7 +129,9 @@ class AppRoutes {
 
   // Nested under explore
   String get garden => '/explore/garden';
+  String gardenPlanting(PlantKind kind) => '$garden?plant=${kind.name}';
   String get gardenShop => '/explore/garden/shop';
+  String gardenSeed(PlantKind kind) => '$gardenShop/seed/${kind.name}';
 
   // Nested under home
   String get dailyFact => '/home/daily-fact';
@@ -290,14 +294,28 @@ GoRouter router(Ref ref) {
                 appRoutes.explore,
                 const ExploreScreen(),
                 routes: [
-                  _route(
-                    'garden',
-                    const GardenScreen(),
+                  GoRoute(
+                    path: 'garden',
+                    name: 'garden',
+                    builder: (_, state) => GardenScreen(
+                      seed: _plantKind(state.uri.queryParameters['plant']),
+                    ),
                     routes: [
                       _route(
                         'shop',
                         const GardenShopScreen(),
                         name: 'garden-shop',
+                        routes: [
+                          GoRoute(
+                            path: 'seed/:kind',
+                            name: 'garden-seed',
+                            builder: (_, state) => GardenSeedScreen(
+                              kind:
+                                  _plantKind(state.pathParameters['kind']) ??
+                                  PlantKind.sunflower,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),

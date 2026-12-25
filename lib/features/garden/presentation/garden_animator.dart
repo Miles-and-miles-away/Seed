@@ -13,8 +13,7 @@ const double plantPopSeconds = 0.7;
 const double sparkleSeconds = 1.5;
 const double rainSeconds = 3;
 
-/// The plants as drawn, how each one looks today, and the beds that the
-/// mascot still has to plant.
+/// The [pending] beds wait for the mascot to cover their seed.
 typedef GardenPicture = ({
   Garden garden,
   Map<GardenTile, PlantHealth> health,
@@ -48,7 +47,7 @@ class GardenAnimator extends ChangeNotifier {
   final Map<GardenTile, GardenPlant> _ungrown = {};
   final Map<GardenTile, ({double at, bool sparkles})> _changes = {};
   Garden _stored = const {};
-  String _today = '';
+  GardenDay _today = (date: '', lastAction: '');
   bool _reduceMotion = false;
 
   /// Seconds of motion so far.
@@ -89,7 +88,7 @@ class GardenAnimator extends ChangeNotifier {
   void sync(
     Garden garden, {
     required GardenWorld world,
-    required String today,
+    required GardenDay today,
   }) {
     gardener.world = world;
     _today = today;
@@ -181,9 +180,13 @@ class GardenAnimator extends ChangeNotifier {
   }
 
   void _refresh() {
-    final garden = {..._stored}
-      ..removeWhere((bed, _) => _unplanted.contains(bed));
-    gardener.planted = garden.keys.toSet();
+    final garden = _stored;
+    gardener
+      ..planted = garden.keys.toSet()
+      ..thirsty = {
+        for (final MapEntry(key: bed, value: plant) in garden.entries)
+          if (plant.thirstyOn(_today)) bed,
+      };
     picture.value = (
       garden: garden,
       health: {
