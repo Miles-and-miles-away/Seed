@@ -101,24 +101,26 @@
     {
       "id": "md_vegan_week",
       "category": "food",
+      "actionIds": ["vegan_day", "skip_high_impact_food", "skip_medium_impact_food", "skip_fish", "plant_milk"],
       "targetDays": 7,
-      "titleEn": "Food Week",
-      "titleEs": "Semana de la alimentación",
-      "titleJa": "食事ウィーク",
-      "descriptionEn": "Log a Food action every day for 7 days.",
-      "descriptionEs": "Registra una acción de alimentación cada día durante 7 días.",
-      "descriptionJa": "7日間毎日食事のアクションを記録しよう。"
+      "titleEn": "Vegan Week",
+      "titleEs": "Semana vegana",
+      "titleJa": "ヴィーガンウィーク",
+      "descriptionEn": "Skip meat or fish, choose plant milk or log a vegan day, every day for 7 days.",
+      "descriptionEs": "Evita la carne o el pescado, elige bebida vegetal o registra un día vegano, cada día durante 7 días.",
+      "descriptionJa": "7日間毎日、肉や魚の料理をスキップするか、植物性ミルクを選ぶか、1日ヴィーガンで過ごそう。"
     },
     {
       "id": "md_veganuary",
       "category": "food",
+      "actionIds": ["vegan_day", "skip_high_impact_food", "skip_medium_impact_food", "skip_fish", "plant_milk"],
       "targetDays": 30,
-      "titleEn": "Food Month",
-      "titleEs": "Mes de la alimentación",
-      "titleJa": "食事の30日",
-      "descriptionEn": "Log a Food action every day for 30 days.",
-      "descriptionEs": "Registra una acción de alimentación cada día durante 30 días.",
-      "descriptionJa": "30日間毎日食事のアクションを記録しよう。"
+      "titleEn": "Veganuary",
+      "titleEs": "Veganuary",
+      "titleJa": "ヴィーガニュアリー",
+      "descriptionEn": "Skip meat or fish, choose plant milk or log a vegan day, every day for 30 days.",
+      "descriptionEs": "Evita la carne o el pescado, elige bebida vegetal o registra un día vegano, cada día durante 30 días.",
+      "descriptionJa": "30日間毎日、肉や魚の料理をスキップするか、植物性ミルクを選ぶか、1日ヴィーガンで過ごそう。"
     },
     {
       "id": "md_zero_waste_week",

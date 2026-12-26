@@ -794,9 +794,9 @@
         "type": "multiDayChallenge",
         "templateId": "md_vegan_week"
       },
-      "hintEn": "Complete the Food Week challenge",
-      "hintJa": "食事ウィークチャレンジを達成しましょう",
-      "hintEs": "Completa el desafío «Semana de la alimentación»"
+      "hintEn": "Complete the Vegan Week challenge",
+      "hintJa": "ヴィーガンウィークチャレンジを達成しましょう",
+      "hintEs": "Completa el desafío «Semana vegana»"
     },
     {
       "id": "food_06",
@@ -910,9 +910,9 @@
         "type": "multiDayChallenge",
         "templateId": "md_veganuary"
       },
-      "hintEn": "Complete the Food Month challenge",
-      "hintJa": "「食事の30日」チャレンジを達成しましょう",
-      "hintEs": "Completa el desafío «Mes de la alimentación»"
+      "hintEn": "Complete the Veganuary challenge",
+      "hintJa": "ヴィーガニュアリーチャレンジを達成しましょう",
+      "hintEs": "Completa el desafío «Veganuary»"
     },
     {
       "id": "food_10",

@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/features/challenge/domain/models/active_multi_day_challenge.dart';
 import 'package:seed_app/features/challenge/domain/models/challenge_templates.dart';
@@ -50,6 +53,32 @@ void main() {
       });
 
       expect(t.category, isNull);
+    });
+
+    test('actionIds limit which actions count, bundled vegan list', () {
+      final json =
+          jsonDecode(
+                File('data/app/challenge_templates.json').readAsStringSync(),
+              )
+              as Map<String, dynamic>;
+      final vegan = (json['multiDay'] as List<dynamic>)
+          .cast<Map<String, dynamic>>()
+          .map(MultiDayChallengeTemplate.fromJson)
+          .where((t) => t.id.startsWith('md_vegan'))
+          .toList();
+
+      expect(vegan, hasLength(2));
+      for (final t in vegan) {
+        expect(t.actionIds, {
+          'vegan_day',
+          'skip_high_impact_food',
+          'skip_medium_impact_food',
+          'skip_fish',
+          'plant_milk',
+        });
+        expect(t.counts('plant_milk', 'food'), isTrue);
+        expect(t.counts('bring_lunch', 'food'), isFalse);
+      }
     });
 
     test('title/description fall back to English for unknown locale', () {

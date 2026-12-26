@@ -75,7 +75,7 @@ void main() {
 
       expect(find.byType(Card), findsOneWidget);
       // Shows template title
-      expect(find.text('Food Week'), findsOneWidget);
+      expect(find.text('Vegan Week'), findsOneWidget);
       // Shows progress indicator
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
       // Shows chevron

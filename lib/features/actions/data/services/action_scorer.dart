@@ -390,7 +390,7 @@ class ActionScorer {
         updates[AppConstants.fieldActiveMultiDayChallenge] =
             <String, dynamic>{};
       } else if (dayKey.compareTo(lastDate) > 0 &&
-          (template.category == null || template.category == action.category)) {
+          template.counts(action.id, action.category)) {
         final currentDay =
             (multiDay[AppConstants.fieldCurrentDay] as int?) ?? 0;
         if (lastDate == '' || lastDate == yesterdayKey) {

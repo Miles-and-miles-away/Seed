@@ -80,7 +80,7 @@ DAILY ENGAGEMENT (knowledge reward, not points)
   Challenge streak tracked (consecutive days completing)
 
 MULTI-DAY CHALLENGES (special achievements)
-  User-initiated extended challenges (Food Month, Recycling Week)
+  User-initiated extended challenges (Veganuary, Recycling Week)
   Completion -> special Eco-Dex entries
 
 META-COLLECTION (completionist hook)
@@ -382,7 +382,7 @@ eco-fact. No bonus points awarded -- the reward is knowledge, not
 currency inflation.
 
 Includes a multi-day challenge framework for extended challenges
-like Food Month or Recycling Week.
+like Veganuary or Recycling Week.
 
 #### Design
 
@@ -401,7 +401,7 @@ Home Screen:
 |  +----------------------------------------+ |
 |                                              |
 |  +----------------------------------------+ |
-|  |  Active: Food Month (Day 12/30)       | |
+|  |  Active: Veganuary (Day 12/30)        | |
 |  |  =================>........  12/30    | |
 |  +----------------------------------------+ |
 |                                              |
@@ -470,8 +470,8 @@ a challenges detail screen.
 
 | ID | Template | Duration | Eco-Dex Reward |
 |----|----------|----------|----------------|
-| `md_vegan_week` | Log vegan_day for 7 consecutive days | 7 days | "Plant Pioneer" entry |
-| `md_veganuary` | Log vegan_day for 30 consecutive days | 30 days | "Veganuary Champion" entry |
+| `md_vegan_week` | Log one of 5 meat-free, fish-free or plant-milk actions each day for 7 days | 7 days | "Plant Pioneer" entry |
+| `md_veganuary` | Log one of 5 meat-free, fish-free or plant-milk actions each day for 30 days | 30 days | "Veganuary Champion" entry |
 | `md_zero_waste_week` | Log refuse_disposables + reusable actions daily | 7 days | "Zero Waste Warrior" entry |
 | `md_transport_week` | Log only non-car transport for 7 days | 7 days | "Green Commuter" entry |
 | `md_streak_14` | Log any action for 14 consecutive days | 14 days | "Fortnight Force" entry |
@@ -745,8 +745,8 @@ Tapping a locked entry (bottom sheet):
 | ID | Name | Unlock Criteria | Fact |
 |----|------|----------------|------|
 | `chal_01` | Steady Hand | 7-day challenge streak | Consistency beats intensity: small daily actions compound to massive impact over time. |
-| `chal_02` | Plant Pioneer | Complete Food Week | A plant-based diet reduces food-related emissions by up to 73%. (Poore & Nemecek, 2018) |
-| `chal_03` | Veganuary Champion | Complete Food Month (30 days) | If everyone went plant-based, global farmland use would drop 75%. |
+| `chal_02` | Plant Pioneer | Complete Vegan Week | A plant-based diet reduces food-related emissions by up to 73%. (Poore & Nemecek, 2018) |
+| `chal_03` | Veganuary Champion | Complete Veganuary (30 days) | If everyone went plant-based, global farmland use would drop 75%. |
 
 **Garden (unlocked by garden growth):**
 
