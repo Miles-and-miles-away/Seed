@@ -113,6 +113,29 @@ Stream<List<ActionLogModel>> userActionLogs(Ref ref) async* {
       .map((logs) => mergeWaitingLogs(logs, waiting));
 }
 
+const _recentLogsRead = 30;
+const _maxRecentActions = 4;
+
+/// The library actions behind the latest logs, newest first. Read once per
+/// visit, so a log does not move the tiles under the user's finger.
+@riverpod
+Future<List<ActionModel>> recentActions(Ref ref) async {
+  final userId = ref.watch(userIdProvider);
+  if (userId == null) return const [];
+  final waiting = ref.read(waitingLogsProvider);
+  final (library, repo) = await (
+    ref.watch(actionLibraryProvider.future),
+    ref.watch(actionLogRepositoryProvider.future),
+  ).wait;
+  final logs = await repo
+      .watchUserActionLogs(userId, limit: _recentLogsRead)
+      .first;
+  final byId = {for (final action in library) action.id: action};
+  return {
+    for (final log in mergeWaitingLogs(logs, waiting)) ?byId[log.actionId],
+  }.take(_maxRecentActions).toList();
+}
+
 // =============================================================================
 // State Providers
 // =============================================================================
@@ -148,6 +171,7 @@ class ActionSearchQuery extends _$ActionSearchQuery {
 
 const _shuffleSeedRange = 1 << 32;
 const _templateTimeout = Duration(seconds: 5);
+const _goalCountTimeout = Duration(seconds: 2);
 
 /// One shuffle per Log Action visit, redrawn when Shuffle is picked.
 @riverpod
@@ -168,7 +192,7 @@ class SelectedSortOption extends _$SelectedSortOption {
   @override
   ActionSortOption build() {
     ref.watch(userIdProvider);
-    return ActionSortOption.random;
+    return ActionSortOption.alphabeticalAsc;
   }
 
   void select(ActionSortOption option) {
@@ -187,6 +211,8 @@ class PinnedActionId extends _$PinnedActionId {
 
   // ignore: use_setters_to_change_properties
   void pin(String id) => state = id;
+
+  void clear() => state = null;
 }
 
 /// Selected SDG for filtering actions.
@@ -449,10 +475,12 @@ class ActionLogNotifier extends _$ActionLogNotifier {
         countsAsUnique: countsAsUnique,
         uniqueKey: uniqueKey,
         customAction: customAction,
+        mascotId: user.activeMascotId,
       );
+      final goalCountBefore = _goalCountToday(user.uid);
       Future<ActionLogResult> queue({required bool offline}) => outbox.enqueue(
         entry,
-        goalCountBefore: ref.read(todaySummaryProvider).value?.goalCount ?? 0,
+        goalCountBefore: goalCountBefore,
         offline: offline,
       );
       final offline = await offlineProbe;
@@ -515,6 +543,7 @@ class ActionLogNotifier extends _$ActionLogNotifier {
           ..invalidate(trendWindowSummariesProvider)
           ..invalidate(co2TrendDataProvider)
           ..invalidate(co2CategoryDataProvider)
+          ..invalidate(calendarMonthProvider)
           ..invalidate(monthCalendarDataProvider);
         if (result.value?.eggStreakReset ?? false) {
           ref.read(eggStreakResetSignalProvider.notifier).fire();
@@ -530,6 +559,23 @@ class ActionLogNotifier extends _$ActionLogNotifier {
     // A failure always lands: its caller reads the error from the state.
     if (result.hasError || _pending.length == 1) state = result;
     return result.asData?.value;
+  }
+
+  /// Reads the summary itself: [todaySummaryProvider] pauses while no
+  /// visible screen shows it.
+  Future<int> _goalCountToday(String userId) async {
+    final shown = ref.read(todaySummaryProvider).value?.goalCount ?? 0;
+    try {
+      final summary = await ref
+          .read(progressRepositoryProvider)
+          .watchTodaySummary(userId)
+          .first
+          .timeout(_goalCountTimeout);
+      return summary?.goalCount ?? 0;
+    } on Object catch (e) {
+      appLogger.warning('ActionLog: goal count not read: $e');
+      return shown;
+    }
   }
 
   Future<void> _logAnalytics(

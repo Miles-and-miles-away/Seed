@@ -111,6 +111,22 @@ void main() {
       await flushOverlayTimers(tester);
     });
 
+    testWidgets('rests for good after ten sweeps', (tester) async {
+      await tester.pumpWidget(shimmer([WalkthroughItem.intro]));
+      await tester.pump();
+      var sweeps = 0;
+      for (var second = 0; second < 40; second++) {
+        await tester.pump(const Duration(milliseconds: 1100));
+        await tester.pump();
+        final resting = !tester.binding.hasScheduledFrame;
+        await tester.pump(const Duration(seconds: 1));
+        if (resting && tester.binding.hasScheduledFrame) sweeps++;
+      }
+      expect(sweeps, 9);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      await flushOverlayTimers(tester);
+    });
+
     testWidgets('is the identity once found, and before the intro', (
       tester,
     ) async {
@@ -188,7 +204,6 @@ void main() {
         ),
       );
       await pumpUntilFound(tester, find.byType(WalkthroughOverlay));
-      expect(find.text('THINGS TO FIND'), findsOneWidget);
       expect(haptics, isEmpty);
 
       rebuild(() {});
@@ -323,9 +338,7 @@ void main() {
   });
 
   group('WalkthroughOverlay', () {
-    testWidgets('steps through pages and shows the checklist last', (
-      tester,
-    ) async {
+    testWidgets('steps through pages without the checklist', (tester) async {
       await seedFound([
         WalkthroughItem.intro,
         WalkthroughItem.sdg,
@@ -334,17 +347,11 @@ void main() {
       await pumpTrigger(tester, WalkthroughItem.calculators);
 
       expect(find.text('Next'), findsOneWidget);
-      expect(find.text('THINGS TO FIND'), findsNothing);
       await tapButton(tester, 'Next');
       await tapButton(tester, 'Next');
       await tapButton(tester, 'Next');
       expect(find.text('Got it'), findsOneWidget);
-      expect(find.text('THINGS TO FIND'), findsOneWidget);
-      // sdg, ecoFact and the current item are ticked; four remain.
-      expect(find.byIcon(Icons.check_circle), findsNWidgets(3));
-      expect(find.byIcon(Icons.radio_button_unchecked), findsNWidgets(4));
-      final label = tester.widget<Text>(find.text('Meet the calculators'));
-      expect(label.style?.fontWeight, FontWeight.bold);
+      expect(find.text('THINGS TO FIND'), findsNothing);
       expect(find.byType(TimedConfettiLayer), findsNothing);
 
       await tapButton(tester, 'Got it');
@@ -361,7 +368,8 @@ void main() {
       await tapButton(tester, 'Next');
       expect(find.textContaining("That's everything"), findsOneWidget);
       expect(find.byType(TimedConfettiLayer), findsOneWidget);
-      expect(find.byIcon(Icons.check_circle), findsNWidgets(7));
+      expect(find.text('THINGS TO FIND'), findsNothing);
+      expect(find.text('Skip the tour'), findsNothing);
 
       await tapButton(tester, 'Got it');
       expect(find.byType(WalkthroughOverlay), findsNothing);
@@ -387,6 +395,33 @@ void main() {
       expect(find.byType(WalkthroughOverlay), findsNothing);
       await settleWrites(tester);
       expect(await foundInFirestore(firestore, _uid), ['intro']);
+      await flushOverlayTimers(tester);
+    });
+
+    testWidgets('skip ends the tour, and finds nothing', (tester) async {
+      final pages = <int?>[];
+      sizeViewport(tester);
+      await tester.pumpWidget(
+        wrap(
+          WalkthroughTrigger(
+            item: WalkthroughItem.intro,
+            onPage: pages.add,
+            child: const WalkthroughTrigger(
+              item: WalkthroughItem.quiz,
+              child: Text('screen'),
+            ),
+          ),
+        ),
+      );
+      await pumpUntilFound(tester, find.byType(WalkthroughOverlay));
+
+      await tapButton(tester, 'Skip the tour');
+      await settleWrites(tester);
+
+      expect(find.byType(WalkthroughOverlay), findsNothing);
+      expect(pages.last, isNull);
+      expect(await foundInFirestore(firestore, _uid), [walkthroughSkipped]);
+      expect(analytics.events, isEmpty);
       await flushOverlayTimers(tester);
     });
 

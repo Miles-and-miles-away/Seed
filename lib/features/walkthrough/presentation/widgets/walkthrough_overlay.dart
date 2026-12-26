@@ -3,7 +3,6 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
-import 'package:seed_app/core/theme/app_colors.dart';
 import 'package:seed_app/core/theme/text_styles.dart';
 import 'package:seed_app/core/utils/reduce_motion.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
@@ -26,7 +25,11 @@ const _compactMascotSize = 80.0;
 
 /// Compact bubble height that does not scale with text.
 const _bubbleChrome =
-    8 * spacingLg + _compactMascotSize + spacingSm + 2 * cardMargin;
+    8 * spacingLg +
+    _compactMascotSize +
+    spacingSm +
+    2 * cardMargin +
+    kMinInteractiveDimension;
 
 /// Name, two lines of page text and the button label at text scale 1.
 const _bubbleMinText = 92.0;
@@ -39,7 +42,7 @@ double _minBandHeight(TextScaler scaler) =>
 const _slideOffset = 0.1;
 
 /// The mascot explaining one walkthrough item over a dark scrim: short
-/// pages tapped through in order, with the checklist under the last one.
+/// pages tapped through in order. The intro ends on the checklist.
 /// Finding the final checklist entry appends a confetti completion page.
 class WalkthroughOverlay extends ConsumerStatefulWidget {
   const WalkthroughOverlay({
@@ -100,7 +103,6 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay> {
     final mascotName =
         ref.watch(activeMascotProvider.select((m) => m.value?.name)) ?? '';
     final assetPath = ref.watch(activeMascotAssetPathProvider);
-    final found = {...?ref.watch(walkthroughFoundProvider), item.name};
     final pages = [
       ...item.pages(l10n, mascotName: mascotName),
       if (_completes) l10n.walkthroughComplete,
@@ -170,9 +172,9 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay> {
             ),
           ),
         ).animate(key: ValueKey(_page)).fadeIn(duration: durationNormal),
-        if (isLast) ...[
+        if (isLast && item == WalkthroughItem.intro) ...[
           const SizedBox(height: spacingXl),
-          _Checklist(found: found, current: item),
+          const _Checklist(),
         ],
       ],
     );
@@ -215,6 +217,14 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay> {
                             label: buttonLabel,
                             onPressed: () => _advance(isLast: isLast),
                           ),
+                          if (!_completes)
+                            TextButton(
+                              onPressed: _skip,
+                              style: TextButton.styleFrom(
+                                foregroundColor: Colors.white,
+                              ),
+                              child: Text(l10n.walkthroughSkip),
+                            ),
                         ],
                       ).animate().slideY(
                         begin: slide,
@@ -246,13 +256,20 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay> {
     if (_completes) analytics.logWalkthroughCompleted();
     widget.onDismiss();
   }
+
+  void _skip() {
+    if (_done) return;
+    _done = true;
+    widget.onPage?.call(null);
+    ref
+        .read(settingsProvider.notifier)
+        .markWalkthroughFound(walkthroughSkipped);
+    widget.onDismiss();
+  }
 }
 
 class _Checklist extends StatelessWidget {
-  const _Checklist({required this.found, required this.current});
-
-  final Set<String> found;
-  final WalkthroughItem current;
+  const _Checklist();
 
   @override
   Widget build(BuildContext context) {
@@ -275,12 +292,8 @@ class _Checklist extends StatelessWidget {
             child: Row(
               children: [
                 Icon(
-                  found.contains(item.name)
-                      ? Icons.check_circle
-                      : Icons.radio_button_unchecked,
-                  color: found.contains(item.name)
-                      ? AppColors.gold
-                      : Colors.white.withValues(alpha: opacityMedium),
+                  Icons.radio_button_unchecked,
+                  color: Colors.white.withValues(alpha: opacityMedium),
                   size: 20,
                 ),
                 const SizedBox(width: spacingSm),
@@ -289,9 +302,6 @@ class _Checklist extends StatelessWidget {
                     item.label(l10n),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: Colors.white,
-                      fontWeight: item == current
-                          ? FontWeight.bold
-                          : FontWeight.normal,
                     ),
                   ),
                 ),

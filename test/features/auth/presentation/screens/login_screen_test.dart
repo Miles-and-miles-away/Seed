@@ -279,4 +279,19 @@ void main() {
     final link = tester.getRect(find.widgetWithText(TextButton, '新規登録'));
     expect(link.top, greaterThanOrEqualTo(prompt.bottom));
   });
+
+  testWidgets('offers the saved email and password together', (tester) async {
+    await pumpLogin(tester);
+
+    expect(find.byType(AutofillGroup), findsOneWidget);
+    final hints = tester
+        .widgetList<EditableText>(find.byType(EditableText))
+        .map((field) => field.autofillHints);
+    expect(hints, [
+      [AutofillHints.username, AutofillHints.email],
+      [AutofillHints.password],
+    ]);
+    // Only sign-up explains the rule: a sign-in password already exists.
+    expect(find.text('Password must be at least 6 characters'), findsNothing);
+  });
 }

@@ -11,6 +11,7 @@ import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
+import 'package:seed_app/features/mascot/data/models/egg_model.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot_painter.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/mascot_gesture.dart';
@@ -211,12 +212,12 @@ void main() {
         ),
         clockProvider.overrideWithValue(() => now),
       ];
-      final overrides = greetingOverrides(now, DateTime(2026, 3, 9));
 
       Widget display({
         bool tickerOn = true,
         bool reduce = false,
         Widget hero = _greeter,
+        List<Override>? overrides,
       }) => MediaQuery(
         data: MediaQueryData(disableAnimations: reduce),
         child: TickerMode(
@@ -233,7 +234,8 @@ void main() {
               ],
             ),
             assetPath: drawnMascotPath('seed', 2),
-            overrides: overrides,
+            overrides:
+                overrides ?? greetingOverrides(now, DateTime(2026, 3, 9)),
           ),
         ),
       );
@@ -360,6 +362,52 @@ void main() {
         });
       }
 
+      testWidgets('the message follows the streak and the egg', (tester) async {
+        const noStreak = 'Log an action to start a new streak.';
+        const broken = "Don't worry! Start a new streak today.";
+        const kept = '6-day streak! Log an action to keep it.';
+        final yesterday = DateTime(2026, 3, 9);
+        final twoDaysAgo = DateTime(2026, 3, 8);
+        EggModel egg(int days, [DateTime? last]) => EggModel(
+          receivedAt: yesterday,
+          hatchingStreakDays: days,
+          lastHatchingActivityDate: last ?? yesterday,
+        );
+        final cases = <(int, DateTime?, EggModel?, String)>[
+          (1, twoDaysAgo, null, noStreak),
+          (6, twoDaysAgo, null, broken),
+          (6, yesterday, egg(4), '$kept\nYour egg hatches in 3 more days.'),
+          (6, yesterday, egg(6), '$kept\nYour egg hatches in 1 more day.'),
+          (
+            6,
+            twoDaysAgo,
+            egg(4, twoDaysAgo),
+            '$broken\nYour egg hatches in 7 more days.',
+          ),
+        ];
+        for (final (streak, last, egg, message) in cases) {
+          final user = AppUserModel(
+            uid: 'u',
+            email: 'e',
+            currentStreak: streak,
+            lastActionDate: last,
+            egg: egg,
+          );
+          await tester.pumpWidget(
+            display(
+              overrides: [
+                firestoreProvider.overrideWith((_) => firestore),
+                userOverride(user),
+                clockProvider.overrideWithValue(() => now),
+              ],
+            ),
+          );
+          await frames(tester, 30);
+          expect(find.text(message), findsOneWidget, reason: message);
+          await tearDownTree(tester);
+        }
+      });
+
       testWidgets('waits while a celebration is showing or queued', (
         tester,
       ) async {
@@ -462,6 +510,32 @@ void main() {
         await tester.pump(const Duration(seconds: 5));
         await tearDownTree(tester);
       });
+    });
+
+    testWidgets('the glow loop does not repaint the blur', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const MascotDisplay(size: 100),
+          assetPath: drawnMascotPath('seed', 2),
+        ),
+      );
+      final blurred = find.byWidgetPredicate(
+        (w) =>
+            w is Container &&
+            w.decoration is BoxDecoration &&
+            (w.decoration! as BoxDecoration).boxShadow != null,
+      );
+      expect(
+        find.ancestor(
+          of: blurred,
+          matching: find.descendant(
+            of: find.byType(Animate),
+            matching: find.byType(RepaintBoundary),
+          ),
+        ),
+        findsOneWidget,
+      );
+      await tearDownTree(tester);
     });
 
     testWidgets('reduced motion drops the glow and float loops', (

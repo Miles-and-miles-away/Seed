@@ -54,17 +54,20 @@ class MascotCheer extends ConsumerStatefulWidget {
     : _onDone = null,
       _bottomClearance = 0,
       _streakDays = null,
-      _text = null;
+      _text = null,
+      _hatched = false;
 
   const MascotCheer._jump({
     required VoidCallback onDone,
     required double bottomClearance,
     required int? streakDays,
+    required bool hatched,
     required this.gesture,
     required String? text,
   }) : _onDone = onDone,
        _bottomClearance = bottomClearance,
        _streakDays = streakDays,
+       _hatched = hatched,
        _text = text;
 
   final MascotGesture? gesture;
@@ -72,6 +75,7 @@ class MascotCheer extends ConsumerStatefulWidget {
   final double _bottomClearance;
   final int? _streakDays;
   final String? _text;
+  final bool _hatched;
 
   bool get _isJump => _onDone != null;
 
@@ -80,8 +84,9 @@ class MascotCheer extends ConsumerStatefulWidget {
   /// Shows the jump cheer in the root overlay, [bottomClearance] above the
   /// bottom safe area (the bottom nav's height on screens that have it).
   /// With [streakDays] the mascot dances and says the streak instead, and
-  /// with [gesture] it plays that and says [text]. The result completes
-  /// when the mascot is gone.
+  /// the days left for an egg unless this log [hatched] it. With [gesture]
+  /// it plays that and says [text]. The result completes when the mascot is
+  /// gone.
   ///
   /// Returns null and shows nothing while one is showing, while a
   /// celebration is pending, showing or queued, or without a mascot asset.
@@ -89,6 +94,7 @@ class MascotCheer extends ConsumerStatefulWidget {
     BuildContext context, {
     double bottomClearance = 0,
     int? streakDays,
+    bool hatched = false,
     MascotGesture? gesture,
     String? text,
   }) {
@@ -116,6 +122,7 @@ class MascotCheer extends ConsumerStatefulWidget {
         onDone: finish,
         bottomClearance: bottomClearance,
         streakDays: streakDays,
+        hatched: hatched,
         gesture: gesture,
         text: text,
       ),
@@ -209,7 +216,7 @@ class _MascotCheerState extends ConsumerState<MascotCheer>
     final streakDays = widget._streakDays;
     final words = streakDays == null
         ? widget._text
-        : AppLocalizations.of(context).mascotCheerStreak(streakDays);
+        : _streakWords(AppLocalizations.of(context), streakDays);
     // A celebration that lands after the cheer started takes the stage.
     if (jump && ref.watch(mascotCelebrationPendingProvider)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -248,6 +255,12 @@ class _MascotCheerState extends ConsumerState<MascotCheer>
       ),
     );
   }
+
+  String _streakWords(AppLocalizations l10n, int streakDays) => withEggDays(
+    l10n,
+    l10n.mascotCheerStreak(streakDays),
+    widget._hatched ? null : ref.watch(eggDaysLeftProvider),
+  );
 
   Widget _withWords(Widget mascot, String asset, String? words) {
     if (words == null) return mascot;

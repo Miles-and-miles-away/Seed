@@ -287,34 +287,30 @@ class _EnergyExploreSheetState extends State<EnergyExploreSheet> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         LayoutBuilder(
-          builder: (context, constraints) => TweenAnimationBuilder<double>(
-            tween: Tween(end: multiple),
-            duration: durationNormal,
-            builder: (context, filled, _) {
-              final size = _wallIconSizeFor(filled, constraints.maxWidth);
-              return Text(
-                // Under one baseline there is one icon, drawn at that
-                // fraction of its size: half a phone charge is half an
-                // icon, not a rounded-away zero or a whole one.
-                _glyphs(filled < 1 ? (filled > 0 ? 1 : 0) : filled.round()),
-                key: wallKey,
-                style: TextStyle(
-                  fontFamily: widget.anchorIcon.fontFamily,
-                  package: widget.anchorIcon.fontPackage,
-                  fontSize: filled > 0 && filled < 1
-                      ? (size * filled).clamp(_wallMinFractionSize, size)
-                      : size,
-                  // A glyph is one em wide, so this spacing is exactly
-                  // the gap the row width was solved for.
-                  letterSpacing: size * (_wallGapFactor - 1),
-                  height: 1.3,
-                  // Raw category colour: a graphic repeating a figure
-                  // already stated in words above it.
-                  color: ActionCategory.energy.color,
-                ),
-              );
-            },
-          ),
+          builder: (context, constraints) {
+            final size = _wallIconSizeFor(multiple, constraints.maxWidth);
+            return Text(
+              // Under one baseline there is one icon, drawn at that
+              // fraction of its size: half a phone charge is half an
+              // icon, not a rounded-away zero or a whole one.
+              _glyphs(multiple < 1 ? (multiple > 0 ? 1 : 0) : multiple.round()),
+              key: wallKey,
+              style: TextStyle(
+                fontFamily: widget.anchorIcon.fontFamily,
+                package: widget.anchorIcon.fontPackage,
+                fontSize: multiple > 0 && multiple < 1
+                    ? (size * multiple).clamp(_wallMinFractionSize, size)
+                    : size,
+                // A glyph is one em wide, so this spacing is exactly
+                // the gap the row width was solved for.
+                letterSpacing: size * (_wallGapFactor - 1),
+                height: 1.3,
+                // Raw category colour: a graphic repeating a figure
+                // already stated in words above it.
+                color: ActionCategory.energy.color,
+              ),
+            );
+          },
         ),
         const SizedBox(height: spacingSm),
         Text(

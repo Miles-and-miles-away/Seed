@@ -5,6 +5,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
+import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/actions/presentation/widgets/action_log_confirmation_dialog.dart';
 import 'package:seed_app/features/actions/presentation/widgets/action_science_bottom_sheet.dart';
 import 'package:seed_app/features/actions/presentation/widgets/sdg_badge.dart';
@@ -69,6 +70,33 @@ void main() {
     final result = await future;
     expect(result?.confirmed, isTrue);
     expect(result?.note?.length, AppConstants.maxNoteLength);
+  });
+
+  testWidgets('tells the user when a saving counts for the lifetime only', (
+    tester,
+  ) async {
+    const note =
+        'This saving covers a year or more. It counts in your lifetime total, '
+        "not in today's saving.";
+    for (final (id, matcher) in [
+      ('install_led_bulb', findsOneWidget),
+      ('transport-bike', findsNothing),
+    ]) {
+      await tester.pumpWidget(
+        createTestWidget(scaffold: true, child: const SizedBox()),
+      );
+      unawaited(
+        ActionLogConfirmationDialog.show(
+          tester.element(find.byType(Scaffold)),
+          action: _action.copyWith(id: id, co2Grams: 1000),
+          languageCode: 'en',
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(note), matcher);
+      Navigator.of(tester.element(find.byType(FilledButton))).pop();
+      await tester.pumpAndSettle();
+    }
   });
 
   testWidgets('shows a badge for each goal of the action', (tester) async {
@@ -183,4 +211,31 @@ void main() {
       expect(find.byType(InfoIconButton), findsOneWidget);
     },
   );
+
+  for (final category in ActionCategory.values) {
+    for (final readOnly in [false, true]) {
+      testWidgets('the ${category.name} button label reads on its fill'
+          '${readOnly ? ' when it only closes' : ''}', (tester) async {
+        await tester.pumpWidget(
+          createTestWidget(scaffold: true, child: const SizedBox()),
+        );
+        unawaited(
+          ActionLogConfirmationDialog.show(
+            tester.element(find.byType(Scaffold)),
+            action: _action.copyWith(category: category.name),
+            languageCode: 'en',
+            readOnly: readOnly,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final style = tester
+            .widget<FilledButton>(find.byType(FilledButton))
+            .style!;
+        final fill = style.backgroundColor!.resolve({})!;
+        final ink = style.foregroundColor!.resolve({})!;
+        expect(contrastRatio(ink, fill), greaterThanOrEqualTo(4.5));
+      });
+    }
+  }
 }

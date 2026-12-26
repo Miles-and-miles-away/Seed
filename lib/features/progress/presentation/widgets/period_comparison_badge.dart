@@ -9,7 +9,7 @@ import 'package:seed_app/features/progress/domain/entities/time_period.dart';
 /// Renders the period-over-period comparison line below the headline
 /// total: an arrow, a percent, and a terse "vs. previous period"
 /// reference. Returns an empty widget when no comparison is available
-/// (all-time view, or previous total of 0).
+/// (all-time view, previous total of 0, or a day behind yesterday).
 class PeriodComparisonBadge extends StatelessWidget {
   const PeriodComparisonBadge({required this.stats, super.key});
 
@@ -17,13 +17,18 @@ class PeriodComparisonBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!stats.hasComparison) return const SizedBox.shrink();
+    final isUp = stats.percentChange >= 0;
+    // Today is not over, so a drop against all of yesterday says nothing.
+    if (!stats.hasComparison || (!isUp && stats.period == TimePeriod.today)) {
+      return const SizedBox.shrink();
+    }
 
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
 
-    final isUp = stats.percentChange >= 0;
-    final color = isUp ? theme.colorScheme.primary : theme.colorScheme.error;
+    final color = isUp
+        ? theme.colorScheme.primary
+        : theme.colorScheme.onSurfaceVariant;
     final icon = isUp ? Icons.arrow_upward : Icons.arrow_downward;
 
     final percent = formatDecimal(

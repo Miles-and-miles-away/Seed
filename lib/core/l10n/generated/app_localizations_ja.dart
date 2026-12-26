@@ -45,6 +45,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authLogout => 'ログアウト';
 
   @override
+  String get authLogoutConfirm => 'Seedからログアウトしますか？アプリを使うには、もう一度ログインする必要があります。';
+
+  @override
   String get authEmail => 'メールアドレス';
 
   @override
@@ -107,6 +110,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get noActionsFound => 'アクションが見つかりません';
 
   @override
+  String get clearFilters => '絞り込みを解除';
+
+  @override
+  String get actionLogAllActions => 'すべてのアクション';
+
+  @override
   String get actionHistoryTitle => 'アクション履歴';
 
   @override
@@ -145,6 +154,15 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String levelReached(int level) {
+    final intl.NumberFormat levelNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String levelString = levelNumberFormat.format(level);
+
+    return 'レベル$levelStringに到達しました！';
+  }
+
+  @override
   String stageWithLevel(String stage, int level) {
     final intl.NumberFormat levelNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -155,8 +173,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String co2Saved(String amount) {
-    return '$amount CO₂削減';
+    return '$amount CO2e削減';
   }
+
+  @override
+  String co2LifetimeAmount(String amount) {
+    return '$amount（累計のみ）';
+  }
+
+  @override
+  String get co2LifetimeNote => 'この削減量は1年以上にわたる分です。今日の削減量ではなく、累計にだけ加算されます。';
 
   @override
   String mascotName(String name) {
@@ -230,7 +256,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get profileTotalActions => 'アクション総数';
 
   @override
-  String get profileTotalCO2 => 'CO₂削減量の合計';
+  String get profileTotalCO2 => 'CO2e削減量の合計';
 
   @override
   String get profileMemberSince => '登録日';
@@ -410,6 +436,12 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get errorAuthInvalidCredentials =>
       'メールアドレスまたはパスワードが正しくありません。もう一度お試しください。';
+
+  @override
+  String get errorAuthUserMismatch => '別のアカウントが選ばれました。Seedで使っているアカウントを選んでください。';
+
+  @override
+  String get errorAuthRecentLogin => '安全のため、一度ログアウトしてログインし直してから、もう一度お試しください。';
 
   @override
   String get errorAuthTooManyRequests => '試行回数が多すぎます。しばらく待ってからもう一度お試しください。';
@@ -713,10 +745,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sortAlphabeticalZA => '名前（逆順）';
 
   @override
-  String get sortCo2HighToLow => 'CO₂（多い順）';
+  String get sortCo2HighToLow => 'CO2e（多い順）';
 
   @override
-  String get sortCo2LowToHigh => 'CO₂（少ない順）';
+  String get sortCo2LowToHigh => 'CO2e（少ない順）';
 
   @override
   String get sortPointsHighToLow => 'ポイント（多い順）';
@@ -749,7 +781,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String sdgCo2SavedForGoal(String amount) {
-    return 'この目標で$amountのCO₂を削減';
+    return 'この目標で$amountのCO2eを削減';
   }
 
   @override
@@ -788,7 +820,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get learnOnlyDismiss => '了解';
 
   @override
-  String get settingsAnalytics => 'プライバシー';
+  String get settingsAnalytics => '使用データの共有';
+
+  @override
+  String get settingsPrivacySection => 'プライバシー';
 
   @override
   String get settingsAnalyticsSubtitle => '匿名の使用データを共有してSeedの改善にご協力ください';
@@ -813,7 +848,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get eggDiscoverySubtitle => '30日間毎日アクションを記録して孵化させよう。';
+  String get eggDiscoverySubtitle => '7日間毎日アクションを記録して孵化させよう。';
 
   @override
   String eggDaysLeftHint(int count) {
@@ -823,6 +858,11 @@ class AppLocalizationsJa extends AppLocalizations {
       other: 'あと$count日アクションを記録するとタマゴが孵化します。',
     );
     return '${_temp0}1日でも空くと、カウントは最初からやり直しです。';
+  }
+
+  @override
+  String eggHatchesIn(int count) {
+    return 'あと$count日でタマゴが孵化します。';
   }
 
   @override
@@ -882,6 +922,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get maxEvolutionEggHint => 'タマゴを育てて新しい相棒を見つけよう！';
+
+  @override
+  String get maxEvolutionSwitchHint => '相棒は最終形態です。「マイマスコット」から別の相棒を選んで育てよう！';
 
   @override
   String get sdgAboutGoal => 'この目標について';
@@ -1137,7 +1180,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mascotStatDaysTogether => '一緒に過ごした日数';
 
   @override
-  String get mascotStatCo2Together => '一緒に削減したCO₂';
+  String get mascotStatCo2Together => '一緒に削減したCO2e';
 
   @override
   String mascotLevelShort(int level) {
@@ -1266,6 +1309,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authWelcomeBack => 'おかえりなさい';
 
   @override
+  String get authWelcomeNew => 'Seedへようこそ';
+
+  @override
   String get authSignInSubtitle => 'サステナビリティの旅を続けましょう';
 
   @override
@@ -1322,7 +1368,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get authVerifyInstructions =>
-      'メール内のリンクを開いてアカウントを認証したら、ここに戻って下のボタンをタップしてください。';
+      'メール内のリンクを開いてアカウントを認証したら、ここに戻って下のボタンをタップしてください。メールが届かない場合は、迷惑メールフォルダを確認してください。';
 
   @override
   String get authChecking => '確認中…';
@@ -1403,7 +1449,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ecoFactSource => '出典';
 
   @override
-  String get sourcesPageLink => '出典ページで見る';
+  String get sourcesPageLink => '引用と出典を当サイトで見る';
+
+  @override
+  String get sourceNotesPageLink => '出典についての説明を当サイトで見る';
 
   @override
   String get ecoFactSourceSays => '出典の記述';
@@ -1425,6 +1474,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ecoFactLocked => '今日のチャレンジを完了してファクトを解除しよう！';
+
+  @override
+  String get ecoFactLockedAction => '今日のチャレンジへ';
 
   @override
   String get ecoFactInboxTitle => '受信トレイ';
@@ -1585,6 +1637,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get progressCalendarTab => 'カレンダー';
 
   @override
+  String calendarDayLabel(String date, int count, int target) {
+    return '$date。アクション$count件を記録。1日の目標は$target件。';
+  }
+
+  @override
   String get ecoDexTab => 'エコ図鑑';
 
   @override
@@ -1603,19 +1660,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get periodAllTime => '累計';
 
   @override
-  String get co2SavedToday => '今日のCO2削減量';
+  String get co2SavedToday => '今日のCO2e削減量';
 
   @override
-  String get co2SavedThisWeek => '今週のCO2削減量';
+  String get co2SavedThisWeek => '今週のCO2e削減量';
 
   @override
-  String get co2SavedThisMonth => '今月のCO2削減量';
+  String get co2SavedThisMonth => '今月のCO2e削減量';
 
   @override
-  String get co2SavedAllTime => '累計のCO2削減量';
-
-  @override
-  String get kgUnit => 'kg';
+  String get co2SavedAllTime => '累計のCO2e削減量';
 
   @override
   String comparisonVsYesterday(String percent) {
@@ -1633,7 +1687,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get trendChartTitle => '日々の推移';
+  String trendChartTitle(int days) {
+    return '日ごとの推移（直近$days日間）';
+  }
 
   @override
   String get trendChartAverageLabel => '平均';
@@ -1642,12 +1698,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trendChartTrendLabel => '傾向';
 
   @override
+  String get trendChartAxisNote =>
+      '1日あたりのkg CO2e。目盛りは10倍ごとに上がり、10 g未満の日は一番下に表示します。';
+
+  @override
   String trendChartSemantics(int days, String average, String peak) {
-    return '$days日間の1日ごとのCO2削減量。1日平均$average、最大$peak。';
+    return '$days日間の1日ごとのCO2e削減量。1日平均$average、最大$peak。';
   }
 
   @override
-  String get categoryChartTitle => 'カテゴリ別';
+  String categoryChartTitle(int days) {
+    return 'カテゴリ別（直近$days日間）';
+  }
 
   @override
   String get categoryOther => 'その他';
@@ -1675,7 +1737,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get impactInfoIntro =>
-      '削減した CO2 を身近な例に換算しています。世界・英国・米国の平均値を使い、CO2 と CO2 換算（メタン、電力、食料ライフサイクル）を併用しているため、あくまで目安です。実際の効果は地域の電源構成や供給網によって変わります。一部のアクションは重なります。たとえば、同じ日に「1日ヴィーガンで過ごす」と「牛肉料理をスキップ」を記録すると、同じ削減を2回数えることがあります。記録を簡単にするためにこれを受け入れているので、合計は実際の削減より大きくなることがあります。';
+      '削減した CO2e を身近な例に換算しています。世界・英国・米国の平均値を使い、CO2 と CO2 換算（メタン、電力、食料ライフサイクル）を併用しているため、あくまで目安です。実際の効果は地域の電源構成や供給網によって変わります。一部のアクションは重なります。たとえば、同じ日に「1日ヴィーガンで過ごす」と「牛肉料理をスキップ」を記録すると、同じ削減を2回数えることがあります。記録を簡単にするためにこれを受け入れているので、合計は実際の削減より大きくなることがあります。';
 
   @override
   String get impactInfoFormulaLabel => '計算式';
@@ -1767,7 +1829,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ecoDexInfoBody =>
-      'エコ図鑑は地球に関する事実を集めた百科事典です。アクションの記録、CO2の削減、連続記録の継続、チャレンジの達成、エコファクトを読むことなど、Seedを使ううちに自動で解放されます。ロック中のカードをタップすると発見のヒントが、発見済みのエントリーをタップすると詳しい事実が見られます。発見でポイントは増えません。発見した知識そのものがごほうびです。';
+      'エコ図鑑は地球に関する事実を集めた百科事典です。アクションの記録、CO2eの削減、連続記録の継続、チャレンジの達成、エコファクトを読むことなど、Seedを使ううちに自動で解放されます。ロック中のカードをタップすると発見のヒントが、発見済みのエントリーをタップすると詳しい事実が見られます。発見でポイントは増えません。発見した知識そのものがごほうびです。';
 
   @override
   String get transportCalculatorTitle => '移動のCO2計算';
@@ -1797,7 +1859,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get exploreEnergyRankedSubtitle => '日々の習慣をエネルギーでランキング';
 
   @override
-  String get exploreQuizSubtitle => 'どちらがCO2を多く出す？';
+  String get exploreQuizSubtitle => 'どちらがCO2eを多く出す？';
 
   @override
   String get mascotLinkTitle => 'あなたのマスコット';
@@ -1821,7 +1883,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get transportDistanceLabel => '距離（km）';
 
   @override
-  String get transportDistanceInvalid => '0km以上の距離を入力してください';
+  String get transportDistanceInvalid => '0kmより大きい距離を入力してください';
 
   @override
   String get transportDistanceEstimateNote =>
@@ -1832,7 +1894,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String transportFlightBandNote(String band) {
-    return 'この距離では「$band」の係数を使用します。短距離を長距離便の係数で計算することはありません。';
+    return 'この路線は「$band」として扱います。短距離を長距離便の係数で計算することはありません。';
   }
 
   @override
@@ -1947,6 +2009,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get transportBasisJetRf => '飛行機と同じCO2以外の影響（放射強制力）の上乗せを含みます';
 
   @override
+  String get transportBasisHelicopter =>
+      '飛行機と同じCO2以外の影響（放射強制力）の上乗せを含みますが、燃料供給の排出は含みません';
+
+  @override
+  String get transportBasisShinkansen => '新幹線：運行会社の公表値。CO2のみで、燃料供給の排出は含みません';
+
+  @override
   String get transportBasisZeroDirect => '直接排出ゼロ';
 
   @override
@@ -1983,6 +2052,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get calculatorOptionB => '選択肢 B';
 
   @override
+  String calculatorOptionNamed(String option, String item) {
+    return '$option（$item）';
+  }
+
+  @override
   String get calculatorDropHint => '下の項目をドラッグまたはタップして追加';
 
   @override
@@ -2002,6 +2076,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get calculatorSameEmissions => 'どちらの選択肢も排出量が同じため、記録できる削減量はありません';
+
+  @override
+  String get calculatorNoVerdict => '優劣はつけられません';
 
   @override
   String get calculatorRemoveEntry => '削除';
@@ -2051,6 +2128,19 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String transportVerdictTooClose(int percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return 'この2つの移動の差は$percentString%未満です。係数は移動手段ごとの平均値なので、これほど小さな差は実際の移動では消えることがあります。合計値は上に表示していますが、優劣は判定しません。';
+  }
+
+  @override
+  String get transportDifferentLengthsNote =>
+      '片方の移動距離は、もう片方の2倍を超えています。両方の行き先が同じ場合にだけ、この結果は参考になります。';
+
+  @override
   String transportComparisonTreesEquiv(String count) {
     return 'これは都市に植えた苗木約$count本が最初の10年間に吸収するCO2の量に相当します';
   }
@@ -2065,7 +2155,7 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     final String gridString = gridNumberFormat.format(grid);
 
-    return 'このツールの数値はすべて学習用の推定値であり、下記の出典にたどれます。\n\n### 対象となる排出\n燃料とエネルギーをライフサイクルで対象とします。エンジンが燃やす燃料に、その燃料の生産と輸送による排出（Well-to-Tank）を加えます。電気自動車・電動自転車・電動キックボード・地下鉄・路面電車・国際鉄道は、使う電力を本ツールのライフサイクルの電力係数で計算します。在来線・国内鉄道も電車の分は同じ係数で計算し、ディーゼル車両の分はWell-to-Tank分も含めて計算します。ヘリコプターと新幹線は、基にした数値に燃料供給分が含まれないため、直接排出のみです。車両の製造やインフラ建設は除外します。徒歩と自転車は慣例上ゼロとします（消費カロリーは通常の食事に上乗せされない可能性があるため除外）。\n\n### 乗車人数\n自動車とタクシーは車両単位で測定し、乗車人数で割ります。バス・鉄道・飛行機は既に一般的な乗車率での旅客単位です。\n\n### 飛行機と放射強制力\n航空機は飛行機雲や高高度の影響により、CO2以外でも気候を温暖化させます。DESNZ 2026に従い、飛行機、プライベートジェット、ヘリコプターの係数には、燃料の燃焼によるCO2へ1.7倍（中央値）の上乗せを含みます。燃料供給分には上乗せしません。プライベートジェットとヘリコプターも同じ上乗せを含むため、比較は対等です。\n\n### 電動モードと電源構成\n電気自動車・電動自転車・電動キックボード・電車は走行時の排気ガスはゼロで、排出は発電に由来します。本ツールは世界平均の電源構成として1kWhあたり${gridString}g CO2eを用います。これは国や時間帯で大きく変動するため、実際の値はこれより高くも低くもなります。\n\n### 平均値であり、あなたの旅程そのものではありません\n係数はカテゴリの平均であり、あなたの具体的な車両・経路・運転の仕方ではありません。選択肢の比較には使えますが、厳密な炭素計算には向きません。\n\n### 僅差の場合\n在来線・国内鉄道と地下鉄のように、差が2グラムもない非常に近い手段もあり、その順位は年ごとの係数改定で入れ替わることがあります。小さな差は明確な勝者ではなく引き分けとみなしてください。';
+    return 'このツールの数値はすべて学習用の推定値であり、下記の出典にたどれます。\n\n### 対象となる排出\n燃料とエネルギーをライフサイクルで対象とします。エンジンが燃やす燃料に、その燃料の生産と輸送による排出（Well-to-Tank）を加えます。電気自動車・電動自転車・電動キックボード・地下鉄・路面電車・国際鉄道は、使う電力を本ツールのライフサイクルの電力係数で計算します。在来線・国内鉄道も電車の分は同じ係数で計算し、ディーゼル車両の分はWell-to-Tank分も含めて計算します。ヘリコプターと新幹線は、基にした数値に燃料供給分が含まれないため、直接排出のみです。車両の製造やインフラ建設は除外します。徒歩と自転車は慣例上ゼロとします（消費カロリーは通常の食事に上乗せされない可能性があるため除外）。\n\n### 乗車人数\n自動車とタクシーは車両単位で測定し、乗車人数で割ります。バス・鉄道・飛行機は既に一般的な乗車率での旅客単位です。\n\n### 飛行機と放射強制力\n航空機は飛行機雲や高高度の影響により、CO2以外でも気候を温暖化させます。DESNZ 2026に従い、飛行機、プライベートジェット、ヘリコプターの係数には、燃料の燃焼によるCO2へ1.7倍（中央値）の上乗せを含みます。燃料供給分には上乗せしません。プライベートジェットとヘリコプターも同じ上乗せを含みます。ヘリコプターの係数には燃料供給分がないため、プライベートジェットと比べると低めです。\n\n### 電動モードと電源構成\n電気自動車・電動自転車・電動キックボード・電車は走行時の排気ガスはゼロで、排出は発電に由来します。本ツールは世界平均の電源構成として1kWhあたり${gridString}g CO2eを用います。これは国や時間帯で大きく変動するため、実際の値はこれより高くも低くもなります。\n\n### 平均値であり、あなたの旅程そのものではありません\n係数はカテゴリの平均であり、あなたの具体的な車両・経路・運転の仕方ではありません。選択肢の比較には使えますが、厳密な炭素計算には向きません。\n\n### 僅差の場合\n在来線・国内鉄道と地下鉄のように、差が2グラムもない非常に近い手段もあり、その順位は年ごとの係数改定で入れ替わることがあります。異なる移動手段どうしの差が20%未満のとき、本ツールは優劣を判定しません。\n\n### どの飛行機の係数を使うか\nDESNZは飛行機の係数を英国の地理で定義しています。本ツールは、どの国でも距離によって係数を選びます。飛行機は、434kmまでは国内線の数値、1,484kmからは短距離国際線の数値を使います。これらはDESNZによる国内線と短距離国際線の平均飛行距離です。その間は、距離に応じて2つの数値の間を直線的に変えます。3,700kmを超える便は長距離国際線の数値を使います。';
   }
 
   @override
@@ -2082,8 +2172,12 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String transportChoiceLoggedMessage(String amount) {
-    return '記録しました。$amountのCO2eを貯めました。';
+  String transportChoiceLoggedMessage(String amount, int points) {
+    final intl.NumberFormat pointsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String pointsString = pointsNumberFormat.format(points);
+
+    return '記録しました。$amountのCO2eを貯めて、$pointsStringポイント獲得しました。';
   }
 
   @override
@@ -2372,8 +2466,12 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String foodChoiceLoggedMessage(String amount) {
-    return '記録しました。$amountのCO2eを貯めました。';
+  String foodChoiceLoggedMessage(String amount, int points) {
+    final intl.NumberFormat pointsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String pointsString = pointsNumberFormat.format(points);
+
+    return '記録しました。$amountのCO2eを貯めて、$pointsStringポイント獲得しました。';
   }
 
   @override
@@ -2386,7 +2484,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get foodMethodologyBody =>
-      'このツールの数値はすべて学習用の推計値で、下記の出典をたどれます。\n\n### 対象範囲\n各係数は、Our World in Dataが公開するPoore & Nemecekの2018年メタ分析（約3万8,000農場）に基づき、土地利用の変化・農業・飼料・加工・輸送・包装を含む「ゆりかごから小売まで」の全ライフサイクルを対象とします。家庭での調理エネルギーと家庭の食品廃棄は含みません。これは交通の計算機（燃料とエネルギーのみ）より広い範囲なので、2つのツールの数値を合算しないでください。係数は中央値ではなく、サプライチェーン損失を含む生産量加重平均です。平均値の方が世界全体の影響をよく表すためです。\n\n### 1つの数値、大きなばらつき\nこれらは世界的なカテゴリ平均です。同じ食品でも生産者によって10〜50倍変わります。牛肉はたんぱく質100gあたり約9〜105 kg CO2e、トマトは露地の旬なら0.45 kg CO2e/kg、加温温室なら2.20です。特定の農場を判断するためではなく、食品どうしの比較に使ってください。\n\n### 勝ち負けを断定しない理由\nここに掲載する数値はすべて、数千の農場の平均です。そして農場はその平均の周りに均等に分布しているわけではありません。排出量が極端に大きい少数の生産者が平均を押し上げるため、平均は「典型的な農場」より高い位置にきます。だからこそ元の研究は中央値（世界の生産量の半分がその上、半分が下にある値）も併せて公表しています。多くの食品では平均と中央値は近い値です。しかし一部ではそうではありません。ダークチョコレートは平均46.65 kg CO2e/kgに対し中央値4.95、コーヒーは28.53に対し8.15です。どちらの値も研究自体が公表したデータで、平均と同じくサプライチェーン損失をふくむ、同じ範囲の値です。\n\n本アプリは平均を採用しています。典型的な農場ではなく、世界全体への影響量を表す数値だからです。その結果として、値が近い2つの食品は、どちらの統計値を見るかで順位が入れ替わることがあります。そこで本アプリは、差が20%以上ある場合にのみ「こちらの方が少ない」と表示します。20%未満の場合は両方の合計値だけを示し、判断はお任せします。\n\nただし、20%だけでは十分ではありません。食品の組み合わせによっては、差が20%を超えていても中央値で見ると順位が逆になることがあります。そこで本アプリは、中央値が公表されている食品については両方の食事を中央値でも合計し、そこでも勝つ場合にのみ優劣を表示します。特に差が大きいのは、その食品自身の平均が、自身の中央値の2倍を超える3つの食品です。ダークチョコレート、コーヒー、トマトです。また、異なる基準で測られた値どうしの比較の場合（一部の食品は異なる基準で算出されており、その食品にはそう表示しています）、片方が他方の半分未満でなければ判定しません。それより小さい差は、それぞれの値が何を計算に含めたかの違いにすぎない可能性があるからです。\n\n### 「有機」と「地産」\nここには有機・地産による割引はなく、これは意図的です。輸送は通常、食品のフットプリントの10%未満なので、「地産の牛肉」のフットプリントは「輸入した豆」よりはるかに大きいままで、有機はkgあたりで同程度かむしろ高いことも多いです。何を食べるかは、どこから来たか・どう育てられたかよりはるかに重要です。';
+      'このツールの数値はすべて学習用の推計値で、下記の出典をたどれます。\n\n### 対象範囲\nほとんどの係数は、Our World in Dataが公開するPoore & Nemecekの2018年メタ分析（約3万8,000農場）に基づき、土地利用の変化・農業・飼料・加工・輸送・包装を含む「ゆりかごから小売まで」の全ライフサイクルを対象とします。家庭での調理エネルギーと家庭の食品廃棄は含みません。別の基準で測られた食品は、その食品の説明にそう書いています。これは交通の計算機（燃料とエネルギーのみ）より広い範囲なので、2つのツールの数値を合算しないでください。係数は中央値ではなく、サプライチェーン損失を含む生産量加重平均です。平均値の方が世界全体の影響をよく表すためです。\n\n### 1つの数値、大きなばらつき\nこれらは世界的なカテゴリ平均です。同じ食品でも生産者によって10〜50倍変わります。牛肉はたんぱく質100gあたり約9〜105 kg CO2e、トマトは露地の旬なら0.45 kg CO2e/kg、加温温室なら2.20です。特定の農場を判断するためではなく、食品どうしの比較に使ってください。\n\n### 勝ち負けを断定しない理由\nここに掲載する数値はすべて、数千の農場の平均です。そして農場はその平均の周りに均等に分布しているわけではありません。排出量が極端に大きい少数の生産者が平均を押し上げるため、平均は「典型的な農場」より高い位置にきます。だからこそ元の研究は中央値（世界の生産量の半分がその上、半分が下にある値）も併せて公表しています。多くの食品では平均と中央値は近い値です。しかし一部ではそうではありません。ダークチョコレートは平均46.65 kg CO2e/kgに対し中央値4.95、コーヒーは28.53に対し8.15です。どちらの値も研究自体が公表したデータで、平均と同じくサプライチェーン損失をふくむ、同じ範囲の値です。\n\n本アプリは平均を採用しています。典型的な農場ではなく、世界全体への影響量を表す数値だからです。その結果として、値が近い2つの食品は、どちらの統計値を見るかで順位が入れ替わることがあります。そこで本アプリは、差が20%以上ある場合にのみ「こちらの方が少ない」と表示します。20%未満の場合は両方の合計値だけを示し、判断はお任せします。\n\nただし、20%だけでは十分ではありません。食品の組み合わせによっては、差が20%を超えていても中央値で見ると順位が逆になることがあります。そこで本アプリは、中央値が公表されている食品については両方の食事を中央値でも合計し、そこでも勝つ場合にのみ優劣を表示します。特に差が大きいのは、その食品自身の平均が、自身の中央値の2倍を超える9つの食品です。チョコレート、コーヒー、トマトと、それらから作られる製品です。また、異なる基準で測られた値どうしの比較の場合（一部の食品は異なる基準で算出されており、その食品にはそう表示しています）、片方が他方の半分未満でなければ判定しません。それより小さい差は、それぞれの値が何を計算に含めたかの違いにすぎない可能性があるからです。\n\n### 「有機」と「地産」\nここには有機・地産による割引はなく、これは意図的です。輸送は通常、食品のフットプリントの10%未満なので、「地産の牛肉」のフットプリントは「輸入した豆」よりはるかに大きいままで、有機はkgあたりで同程度かむしろ高いことも多いです。何を食べるかは、どこから来たか・どう育てられたかよりはるかに重要です。';
 
   @override
   String get energyGroupHotWater => 'お湯';
@@ -2526,12 +2624,12 @@ class AppLocalizationsJa extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String chargesString = chargesNumberFormat.format(charges);
 
-    return '$amountの削減です。スマホ充電およそ$chargesString回分の電力にあたります';
+    return '$amount少なくなります。スマホ充電およそ$chargesString回分の電力にあたります';
   }
 
   @override
   String energyComparisonSavesOnly(String amount) {
-    return '$amountの削減です';
+    return '$amount少なくなります';
   }
 
   @override
@@ -2573,7 +2671,7 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     final String gridString = gridNumberFormat.format(grid);
 
-    return 'このツールの数値はすべて学びのための概算で、末尾の出典まで遡れます。\n\n### 何を数えているか\n家庭で使うときに消費する電気・ガスを、ライフサイクルで数えます。電気はライフサイクルの電力係数を使い、ガスには採掘・処理・輸送による上流分（約+17%）を含めます。移動計算機と同じ流儀です。食事計算機は食品そのもののライフサイクル全体を数えます。3つの計算機の結果を足し合わせないでください。ここではポイントは付きません。エネルギー習慣の記録はアクションログで行います。\n\n### なぜ世界共通の1つの係数なのか\n電気のクリーンさは国によって大きく違います。同じ乾燥機1回分でも、英国では約0.6 kg、日本では約2.0 kg、インドでは約3.2 kgのCO2eと、同じ行動で5倍の開きです。太陽光・風力・原子力か、石炭か。電気がどこから来るかは、何をするかと同じくらい効きます。\n\n国ごとの係数も検討しましたが、採用しませんでした。正確を期すには国、地域や電力会社（米国の平均1つの中に26地域分の幅が隠れています）、さらには時間帯まで必要になります。昼の太陽光が豊富な時間帯は、同じ電力網でも夕方のピークよりずっとクリーンだからです。しかもこれらの数値は動きます。英国の公式係数は1回の年次改定で26%下がりました。それぞれ勝手に古びる100個の数値を抱えるより、1つの数値で正直に概算する方が誠実だと考えました。\n\n代わりに、3つのことをしています。\n\n**出典と年次を明記した世界平均を1つ。** Emberが公表する2025年の世界平均、$gridString g CO2e/kWhを使います。英国やフランスには高すぎ、インドやポーランドには低すぎる値で、そのことも明記しています。\n\n**誰にとっても正しい比較。** この計算機の比較のほとんどは、同じ種類のエネルギーで動くもの同士です。湯船とシャワー、乾燥機と外干し、温水洗濯と冷水洗濯。そこでは電力係数が完全に打ち消し合います。湯船は10分のシャワーの約2.3倍。グラスゴーでも東京でもデリーでも同じです。絶対値は電力網で変わりますが、倍率は変わりません。\n\n**電力網次第で答えが変わる比較には、判定を出しません。** ガスと電気の比較だけは本当に逆転します。約280 g CO2e/kWhを下回る電力網では電気温水が、上回る電力網ではガスが有利です。英国はすでにこの線を下回り、日本は大きく上回っています。だから両方の数値を並べ、勝者は宣言しません。正直な答えはあなたの行動ではなく、住む場所で決まるからです。\n\n自分の電力網を確かめたい場合は、電力会社や政府のエネルギー統計が公表する係数を上の$gridStringと見比べてください。この計算機の数値がどちらに傾くか分かります。\n\n### 熱がかかわるところ\n熱を作る・運ぶ行動（シャワー、湯船、乾燥、冷暖房）は、光や計算しかしない行動の最大で約670倍のCO2eを排出します。これは下のランキングで確認できます。扇風機は冷房グループの例外で、熱ではなく空気を動かすため、エアコン1時間の約10分の1しか使いません。冷蔵庫は1日中動いていますが、シャワーのように「短く使う」ことができないため一覧には入れていません。効くのは買い替え時の省エネ性能です。\n\n暖房4方式の1時間あたりの排出です。エアコン、ガス、石油は資源エネルギー庁の1日1時間の平均値、電気ストーブは「強」の定格1.2 kWです：\n\n- エアコン暖房（ヒートポンプ）：97 g CO2e\n- ガスファンヒーター：209 g\n- 石油ファンヒーター：300 g\n- 電気ストーブ（抵抗加熱）：550 g\n\nエアコン暖房の排出は電気ストーブの約5.7分の1、ガスの約2.2分の1、灯油の約3.1分の1です。電気ストーブはサーモスタットで入り切りすると消費が減るため、この倍率は上限です。灯油は電気ストーブには勝ちますが、ヒートポンプには大きく負けます。だからこの4つは必ず並べて示します。\n\n### 定格ではなく平均的な使用\nエアコンの数値は、東京の木造モデル住宅（JIS C9612）での1時間の使用の平均（資源エネルギー庁）です。カタログの定格は決まった試験条件で定格能力を出したときの値のため、約2倍大きくなります。こたつは1機種の「強」設定での、メーカーによるサーモスタット平均の測定値で、電気ストーブの約7分の1です。資源エネルギー庁は1°Cあたりの省エネの1日の使用時間を示していないため、設定温度のプリセットは用意していません。一般的な目安は1°Cあたり冷房約13%・暖房約10%（環境省）です。1°Cあたりの節約は線形ではなく、概算として扱ってください。\n\n### 待機電力の本当のところ\n機器1台あたりの待機電力は1〜3Wから約0.5Wまで下がりましたが、機器の数がそれ以上に増えました。ローレンス・バークレー国立研究所によれば、家庭の待機電力は「ほぼ同じ量のまま、より多くの製品に分散した」状態です。\n\n### 照明\n消灯の数値は8.5WのLED電球（4時間で約16 g）を前提にしています。白熱電球なら同じ4時間で約110 g。そして電球の交換は、消灯よりはるかに大きな削減になります。\n\n### 回避排出について\nアクションログの中古系アクション（中古車、古着、図書館）は「新品を買わない」という選択への評価です。2人が同じ回避製造を各自の記録に付けるのは矛盾しませんが、その2つを合算することはできません。製造は1回しか起きていないからです。';
+    return 'このツールの数値はすべて学びのための概算で、末尾の出典まで遡れます。\n\n### 何を数えているか\n家庭で使うときに消費する電気・ガスを、ライフサイクルで数えます。電気はライフサイクルの電力係数を使い、ガスには採掘・処理・輸送による上流分（約+17%）を含めます。移動計算機と同じ流儀です。食事計算機は食品そのもののライフサイクル全体を数えます。3つの計算機の結果を足し合わせないでください。ここではポイントは付きません。エネルギー習慣の記録はアクションログで行います。\n\n### なぜ世界共通の1つの係数なのか\n電気のクリーンさは国によって大きく違います。同じ乾燥機1回分でも、英国では約0.6 kg、日本では約2.0 kg、インドでは約3.2 kgのCO2eと、同じ行動で5倍の開きです。太陽光・風力・原子力か、石炭か。電気がどこから来るかは、何をするかと同じくらい効きます。\n\n国ごとの係数も検討しましたが、採用しませんでした。正確を期すには国、地域や電力会社（米国の平均1つの中に26地域分の幅が隠れています）、さらには時間帯まで必要になります。昼の太陽光が豊富な時間帯は、同じ電力網でも夕方のピークよりずっとクリーンだからです。しかもこれらの数値は動きます。英国の公式係数は1回の年次改定で26%下がりました。それぞれ勝手に古びる100個の数値を抱えるより、1つの数値で正直に概算する方が誠実だと考えました。\n\n代わりに、3つのことをしています。\n\n**出典と年次を明記した世界平均を1つ。** Emberが公表する2025年の世界平均、$gridString g CO2e/kWhを使います。英国やフランスには高すぎ、インドやポーランドには低すぎる値で、そのことも明記しています。\n\n**誰にとっても正しい比較。** この計算機の比較のほとんどは、同じ種類のエネルギーで動くもの同士です。湯船とシャワー、乾燥機と外干し、温水洗濯と冷水洗濯。そこでは電力係数が完全に打ち消し合います。湯船は10分のシャワーの約2.3倍。グラスゴーでも東京でもデリーでも同じです。絶対値は電力網で変わりますが、倍率は変わりません。\n\n**電力網次第で答えが変わる比較には、判定を出しません。** ガスと電気の比較だけは本当に逆転します。約280 g CO2e/kWhを下回る電力網では抵抗加熱の電気温水器が、上回る電力網ではガスが有利です。ヒートポンプ給湯機に必要な電力はその約4分の1なので、ここで使う世界平均でもすでにガスより有利です。英国はすでにこの線を下回り、日本は大きく上回っています。だから両方の数値を並べ、勝者は宣言しません。正直な答えはあなたの行動ではなく、住む場所で決まるからです。\n\n自分の電力網を確かめたい場合は、電力会社や政府のエネルギー統計が公表する係数を上の$gridStringと見比べてください。この計算機の数値がどちらに傾くか分かります。\n\n### 熱がかかわるところ\n熱を作る・運ぶ行動（シャワー、湯船、乾燥、冷暖房）は、LED照明1時間の最大で約670倍のCO2eを排出します。ランキングはエネルギーの量を比べているため、倍率は異なります。扇風機は冷房グループの例外で、熱ではなく空気を動かすため、エアコン1時間の約10分の1しか使いません。冷蔵庫は1日中動いていますが、シャワーのように「短く使う」ことができないため一覧には入れていません。効くのは買い替え時の省エネ性能です。\n\n暖房4方式の1時間あたりの排出です。エアコン、ガス、石油は資源エネルギー庁の1日1時間の平均値、電気ストーブは「強」の定格1.2 kWです：\n\n- エアコン暖房（ヒートポンプ）：97 g CO2e\n- ガスファンヒーター：209 g\n- 石油ファンヒーター：300 g\n- 電気ストーブ（抵抗加熱）：550 g\n\nエアコン暖房の排出は電気ストーブの約5.7分の1、ガスの約2.2分の1、灯油の約3.1分の1です。電気ストーブはサーモスタットで入り切りすると消費が減るため、この倍率は上限です。灯油は電気ストーブには勝ちますが、ヒートポンプには大きく負けます。だからこの4つは必ず並べて示します。\n\n### 定格ではなく平均的な使用\nエアコンの数値は、東京の木造モデル住宅（JIS C9612）での1時間の使用の平均（資源エネルギー庁）です。カタログの定格は決まった試験条件で定格能力を出したときの値のため、約2倍大きくなります。こたつは1機種の「強」設定での、メーカーによるサーモスタット平均の測定値で、電気ストーブの約7分の1です。資源エネルギー庁は1°Cあたりの省エネの1日の使用時間を示していないため、設定温度のプリセットは用意していません。一般的な目安は1°Cあたり冷房約13%・暖房約10%（環境省）です。1°Cあたりの節約は線形ではなく、概算として扱ってください。\n\n### 待機電力の本当のところ\n機器1台あたりの待機電力は1〜3Wから約0.5Wまで下がりましたが、機器の数がそれ以上に増えました。ローレンス・バークレー国立研究所によれば、家庭の待機電力は「ほぼ同じ量のまま、より多くの製品に分散した」状態です。\n\n### 照明\n消灯の数値は8.5WのLED電球（4時間で約16 g）を前提にしています。白熱電球なら同じ4時間で約110 g。そして電球の交換は、消灯よりはるかに大きな削減になります。\n\n### 回避排出について\nアクションログの中古系アクション（中古車、古着、図書館）は「新品を買わない」という選択への評価です。2人が同じ回避製造を各自の記録に付けるのは矛盾しませんが、その2つを合算することはできません。製造は1回しか起きていないからです。';
   }
 
   @override
@@ -2585,15 +2683,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get energyRankedGasNote =>
-      'ガス機器も同じ並びに入れています。ここで比べているのはエネルギーの量だからです。一つ注意点があります。同じ湯船でも、ガス給湯は電気給湯よりエネルギーを多く使いますが、現在の世界平均の電力係数では排出量はガスの方が少なくなります。電力が約280 g CO2e/kWhを下回ると逆転し、電気が有利になります。エネルギーの量は自分で選べる部分、電力のクリーンさは国によって違い、年々改善していく部分です。';
+      'ガス機器も同じ並びに入れています。ここで比べているのはエネルギーの量だからです。一つ注意点があります。同じ湯船でも、ガス給湯は電気給湯よりエネルギーを多く使いますが、現在の世界平均の電力係数では排出量はガスの方が少なくなります。電力が約280 g CO2e/kWhを下回ると逆転し、電気が有利になります。ヒートポンプ給湯機なら、すでにガスより有利です。エネルギーの量は自分で選べる部分、電力のクリーンさは国によって違い、年々改善していく部分です。';
 
   @override
   String energyRankedMultiple(String multiple) {
     return '$multiple倍';
   }
-
-  @override
-  String get energyComparisonNoVerdict => '優劣はつけられません';
 
   @override
   String get energyVerdictDifferentGroup =>
@@ -2726,7 +2821,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get quizNoteFood =>
-      '食べ物の数値は生産から小売までのライフサイクル平均（Poore & Nemecek, 2018）の1食分です。';
+      '食べ物の数値のほとんどは生産から小売までのライフサイクル平均（Poore & Nemecek, 2018）の1食分です。';
 
   @override
   String get quizNoteTransport => '移動の数値は平均乗車率での1人・1kmあたりです。徒歩と自転車はゼロとして扱います。';
@@ -2737,10 +2832,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get quizFlightDomesticNote => '英国内、平均約430km';
+  String get quizFlightDomesticNote => '同じ国の中の便、434kmまで';
 
   @override
-  String get quizFlightShortHaulNote => '国際線、平均約1,500km';
+  String get quizFlightShortHaulNote => '1,484kmから3,700kmまで';
 
   @override
   String get quizFlightLongHaulNote => '大陸間、平均約6,800km';
@@ -2976,7 +3071,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String factRecallFlightShinkansen(String figure) {
-    return '乗客1人・1kmあたりで比べると、国内線のCO2eは新幹線の約$figureです。';
+    return '乗客1人・1kmあたりで比べると、国内線のCO2eは新幹線の約$figureです。国内線の値には燃料の製造と高高度での影響も含みますが、新幹線の値は走行によるCO2だけです。';
   }
 
   @override
@@ -3125,6 +3220,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkthroughNext => '次へ';
 
   @override
+  String get walkthroughSkip => '案内をスキップ';
+
+  @override
   String get walkthroughGotIt => 'わかった';
 
   @override
@@ -3147,12 +3245,34 @@ class AppLocalizationsJa extends AppLocalizations {
   String get routeNotFound => 'このページは見つかりませんでした。';
 
   @override
+  String get routeNotFoundAction => 'ホームへ';
+
+  @override
   String get actionSavedOffline => 'この端末に保存しました。自動で同期されます。';
 
   @override
   String offlineSyncRejected(int count) {
     return 'アクション$count件を同期できませんでした。';
   }
+
+  @override
+  String offlineSyncRejectedItem(String action, String reason) {
+    return '$action：$reason';
+  }
+
+  @override
+  String offlineSyncReasonExpired(int days) {
+    return '$days日を超えて待機していました';
+  }
+
+  @override
+  String get offlineSyncReasonMismatch => 'アクションが変更されたか、存在しなくなりました';
+
+  @override
+  String get offlineSyncReasonLimit => '1日の上限を超えています';
+
+  @override
+  String get offlineSyncReasonOther => 'サーバーが受け付けませんでした';
 
   @override
   String offlineSyncExpiry(int days, int count) {

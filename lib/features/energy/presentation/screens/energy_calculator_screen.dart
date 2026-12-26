@@ -234,45 +234,24 @@ class _EnergyCalculatorScreenState
     ComparisonSummary? summary,
     EnergyVerdictCheck? check,
   ) {
-    final theme = Theme.of(context);
     if (summary == null || check == null) {
-      return CalculatorHint(l10n.calculatorNeedBothOptions);
+      return CalculatorHint(
+        '${l10n.calculatorNeedBothOptions}\n${l10n.energyNoPointsNote}',
+      );
     }
 
     if (check.block != EnergyVerdictBlock.none) {
-      // The reason is stated here rather than behind a "Why not?"
-      // dialog. A refusal the user has to tap to understand reads as a
-      // dead end, and the three reasons are not interchangeable.
-      return Container(
-        padding: const EdgeInsets.all(spacingLg),
-        decoration: BoxDecoration(
-          color: ActionCategory.energy.color.withValues(
-            alpha: opacityVeryFaint,
-          ),
-          borderRadius: borderRadiusLg,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              l10n.energyComparisonNoVerdict,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: ActionCategory.energy.textColorOn(
-                  theme.brightness,
-                  large: true,
-                ),
-              ),
-            ),
-            const SizedBox(height: spacingSm),
-            CalculatorHint(_noVerdictReason(l10n, check)),
-          ],
-        ),
+      return NoVerdictPanel(
+        accentColor: ActionCategory.energy.color,
+        title: l10n.calculatorNoVerdict,
+        reason: _noVerdictReason(l10n, check),
       );
     }
-    final bestLabel = optionLabel(l10n, summary.bestIndex);
-    final worstLabel = optionLabel(l10n, summary.worstIndex);
+    String label(int option) => namedOptionLabel(l10n, option, {
+      for (final usage in options[option]) byId[usage.behaviorId]!.name(locale),
+    });
+    final bestLabel = label(summary.bestIndex);
+    final worstLabel = label(summary.worstIndex);
     final bestKwh = EnergyCalculator.routineKwh(
       byId,
       options[summary.bestIndex],

@@ -11,17 +11,24 @@ import 'package:seed_app/features/progress/domain/entities/co2_chart_data.dart';
 ///
 /// Slices come pre-sorted from [Co2CategoryData], with everything
 /// outside the top 5 already rolled into a single "Other" wedge.
-/// The center of the donut shows the total kg the donut represents;
+/// The center of the donut shows the total the donut represents;
 /// the legend below lists each slice with its localized name, color,
 /// and share percentage.
 class Co2CategoryChart extends StatelessWidget {
-  const Co2CategoryChart({required this.data, super.key});
+  const Co2CategoryChart({
+    required this.data,
+    required this.windowDays,
+    super.key,
+  });
 
   static const double _donutHeight = 180;
   static const double _centerSpaceRadius = 52;
   static const double _sectionRadius = 30;
 
   final Co2CategoryData data;
+
+  /// Length of the rolling window that [data] covers.
+  final int windowDays;
 
   @override
   Widget build(BuildContext context) {
@@ -30,8 +37,6 @@ class Co2CategoryChart extends StatelessWidget {
     final otherColor = theme.colorScheme.outlineVariant.withValues(
       alpha: opacityHeavy,
     );
-
-    final totalKg = data.totalGrams / 1000.0;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(
@@ -48,7 +53,7 @@ class Co2CategoryChart extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            l10n.categoryChartTitle,
+            l10n.categoryChartTitle(windowDays),
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
             ),
@@ -74,27 +79,11 @@ class Co2CategoryChart extends StatelessWidget {
                     ],
                   ),
                 ),
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      formatDecimal(
-                        totalKg,
-                        l10n.localeName,
-                        minDigits: 1,
-                        maxDigits: 1,
-                      ),
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Text(
-                      l10n.kgUnit,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+                Text(
+                  formatCO2Compact(data.totalGrams, l10n.localeName),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ],
             ),

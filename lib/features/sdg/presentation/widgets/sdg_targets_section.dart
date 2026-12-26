@@ -50,19 +50,23 @@ class _SdgTargetsSectionState extends ConsumerState<SdgTargetsSection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          GestureDetector(
-            onTap: () => setState(() => _expanded = !_expanded),
-            behavior: HitTestBehavior.opaque,
-            child: SdgSectionHeader(
-              icon: Icons.article_outlined,
-              title: l10n.sdgAboutGoal,
-              color: goal.color,
-              trailing: AnimatedRotation(
-                turns: _expanded ? 0.5 : 0,
-                duration: durationNormal,
-                child: Icon(
-                  Icons.expand_more,
-                  color: theme.colorScheme.onSurfaceVariant,
+          Semantics(
+            button: true,
+            expanded: _expanded,
+            child: GestureDetector(
+              onTap: () => setState(() => _expanded = !_expanded),
+              behavior: HitTestBehavior.opaque,
+              child: SdgSectionHeader(
+                icon: Icons.article_outlined,
+                title: l10n.sdgAboutGoal,
+                color: goal.color,
+                trailing: AnimatedRotation(
+                  turns: _expanded ? 0.5 : 0,
+                  duration: durationNormal,
+                  child: Icon(
+                    Icons.expand_more,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             ),
@@ -158,8 +162,8 @@ class _TargetRow extends StatelessWidget {
             ),
             child: Text(
               target.code,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: goalColor,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: theme.colorScheme.onSurface,
                 fontWeight: FontWeight.bold,
               ),
             ),

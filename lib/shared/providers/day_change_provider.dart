@@ -69,10 +69,13 @@ class DayChangeNotifier extends _$DayChangeNotifier {
       ..invalidate(isTodayFactViewedProvider)
       ..invalidate(isEcoFactLockedProvider)
       ..invalidate(hasUnreadFactProvider)
+      ..invalidate(ecoFactInboxProvider)
+      ..invalidate(activeMultiDayChallengeProvider)
       ..invalidate(shouldShowChallengeDialogProvider)
       ..invalidate(challengeDialogShownProvider)
       ..invalidate(todayActionsProvider)
       ..invalidate(todaySummaryProvider)
+      ..invalidate(calendarMonthProvider)
       ..invalidate(monthCalendarDataProvider)
       ..invalidate(co2StatsProvider)
       ..invalidate(trendWindowSummariesProvider)
@@ -80,7 +83,8 @@ class DayChangeNotifier extends _$DayChangeNotifier {
       ..invalidate(co2CategoryDataProvider)
       ..invalidate(actionRemindersProvider)
       ..invalidate(dailyGreetingDueProvider)
-      ..invalidate(eggStreakDaysProvider);
+      ..invalidate(eggStreakDaysProvider)
+      ..invalidate(shouldShowEggDiscoveryProvider);
 
     // Update state and reschedule
     state = formatDateKey(_now);

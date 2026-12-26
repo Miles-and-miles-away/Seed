@@ -101,7 +101,7 @@ final class TrendWindowSummariesProvider
 }
 
 String _$trendWindowSummariesHash() =>
-    r'8d4fe1aa17f433f32175c6c4811d587e64e50932';
+    r'41a4cf3c224363cdad2c64ce98c346767e542772';
 
 /// Daily-points + average for the trend scatter chart.
 ///

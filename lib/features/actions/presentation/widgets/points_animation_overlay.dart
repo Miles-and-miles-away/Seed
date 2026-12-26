@@ -24,7 +24,9 @@ class PointsAnimationOverlay extends StatefulWidget {
       builder: (context) => PointsAnimationOverlay(
         points: points,
         color: color,
-        onDismiss: () => entry.remove(),
+        onDismiss: () => entry
+          ..remove()
+          ..dispose(),
       ),
     );
 

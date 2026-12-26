@@ -40,9 +40,6 @@ class _RainbowSunWidgetState extends State<RainbowSunWidget>
   late AnimationController _controller;
   late Animation<double> _animation;
 
-  double _previousCompletionRatio = 0;
-  List<int> _previousCompletedSdgs = [];
-
   @override
   void initState() {
     super.initState();
@@ -60,23 +57,16 @@ class _RainbowSunWidgetState extends State<RainbowSunWidget>
   void didUpdateWidget(RainbowSunWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    final newCompletionRatio = _calculateCompletionRatio();
-    final hasNewSdgs = !listEquals(
-      widget.completedSdgs,
-      _previousCompletedSdgs,
-    );
-
     // Animate when completion changes or new SDGs are completed
-    if (newCompletionRatio != _previousCompletionRatio || hasNewSdgs) {
-      _previousCompletionRatio = newCompletionRatio;
-      _previousCompletedSdgs = List.from(widget.completedSdgs);
+    if (_completionRatio(widget) != _completionRatio(oldWidget) ||
+        !listEquals(widget.completedSdgs, oldWidget.completedSdgs)) {
       _controller.forward(from: 0);
     }
   }
 
-  double _calculateCompletionRatio() {
-    if (widget.goalTarget <= 0) return 0;
-    return (widget.goalCount / widget.goalTarget).clamp(0, 1);
+  static double _completionRatio(RainbowSunWidget sun) {
+    if (sun.goalTarget <= 0) return 0;
+    return (sun.goalCount / sun.goalTarget).clamp(0, 1);
   }
 
   @override
@@ -93,7 +83,7 @@ class _RainbowSunWidgetState extends State<RainbowSunWidget>
         builder: (context, child) {
           return CustomPaint(
             painter: RainbowSunPainter(
-              completionRatio: _calculateCompletionRatio(),
+              completionRatio: _completionRatio(widget),
               completedSdgs: widget.completedSdgs,
               animationValue: _animation.value,
               sdgColors: widget.sdgColors,

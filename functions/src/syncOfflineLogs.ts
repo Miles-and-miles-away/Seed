@@ -53,12 +53,23 @@ const USER_KEYS = [
 // Score fields that never decrease (userUpdateOk).
 const MONOTONIC: Record<string, number> = {
   points: 0,
-  level: 1,
   longestStreak: 0,
   totalCo2Grams: 0,
   totalActionsCount: 0,
   challengesCompleted: 0,
 };
+
+/**
+ * Actions whose CO2 value covers a year or more. Mirrors
+ * lifetimeSavingActionIds in the app: no CO2 in the daily summary.
+ */
+const LIFETIME_SAVING_ACTION_IDS = new Set([
+  'electric_car_purchase',
+  'used_car_purchase',
+  'install_led_bulb',
+  'fix_leak',
+  'install_rain_collector',
+]);
 
 type Data = Record<string, unknown>;
 
@@ -241,6 +252,29 @@ function userFieldOk(key: string, v: unknown): boolean {
   }
 }
 
+/** The stored levels where [user] sends lower ones, from an older curve. */
+function keptLevels(old: Data, user: Data): Data {
+  const higher = (stored: unknown, sent: unknown) =>
+    typeof stored === 'number' && !((sent as number) >= stored) ? stored : sent;
+  const kept: Data = {};
+  if ('level' in user) kept.level = higher(old.level, user.level);
+  if ('mascots' in user) {
+    const stored = ((old.mascots as unknown[]) ?? []).filter(isMap);
+    kept.mascots = (user.mascots as unknown[]).map((m) => {
+      const was = isMap(m) ? stored.find((s) => s.id === m.id) : undefined;
+      if (!isMap(m) || was === undefined) return m;
+      return {
+        ...m,
+        ...(typeof was.mascotLevel === 'number'
+          ? { mascotLevel: higher(was.mascotLevel, m.mascotLevel) }
+          : {}),
+        ...(was.isFullyEvolved === true ? { isFullyEvolved: true } : {}),
+      };
+    });
+  }
+  return kept;
+}
+
 function invalid(message: string): never {
   throw new HttpsError('invalid-argument', message);
 }
@@ -258,24 +292,32 @@ function summaryFor(
   let goalCount = (base?.goalCount as number) ?? 0;
   let totalPoints = (base?.totalPoints as number) ?? 0;
   let totalCo2Grams = (base?.totalCo2Grams as number) ?? 0;
+  const over: SyncLog[] = [];
   for (const log of logs) {
+    const co2Grams =
+      LIFETIME_SAVING_ACTION_IDS.has(log.actionId) ? 0 : log.co2Grams;
+    if (goalCount + 1 > MAX_SUMMARY_GOALS ||
+        totalPoints + log.points > MAX_SUMMARY_POINTS ||
+        totalCo2Grams + co2Grams > MAX_SUMMARY_CO2) {
+      over.push(log);
+      continue;
+    }
     goalCount += 1;
     totalPoints += log.points;
-    totalCo2Grams += log.co2Grams;
+    totalCo2Grams += co2Grams;
     categories.set(
       log.category,
-      (categories.get(log.category) ?? 0) + log.co2Grams,
+      (categories.get(log.category) ?? 0) + co2Grams,
     );
     for (const sdg of log.relatedSdgs ?? []) {
       const n = Number.parseInt(sdg, 10);
       if (!Number.isNaN(n)) sdgs.add(n);
     }
   }
-  if (goalCount > MAX_SUMMARY_GOALS || totalPoints > MAX_SUMMARY_POINTS ||
-      totalCo2Grams > MAX_SUMMARY_CO2) {
+  if (over.length > 0) {
     const message = `Summary of ${day} is over its limit.`;
     throw new HttpsError('invalid-argument', message, {
-      rejected: logs.map((l) => ({ id: l.id, reason: 'summary-limit' })),
+      rejected: over.map((l) => ({ id: l.id, reason: 'summary-limit' })),
     });
   }
   return {
@@ -529,6 +571,7 @@ export async function handleSyncOfflineLogs(
     });
     tx.update(userRef, {
       ...user,
+      ...keptLevels(old, user),
       ...(user.egg === null ? { egg: FieldValue.delete() } : {}),
       lastActionDate: Timestamp.fromMillis(Math.max(oldAt, newestAt)),
     });

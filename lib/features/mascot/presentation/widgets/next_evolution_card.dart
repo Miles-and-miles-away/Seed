@@ -2,21 +2,24 @@ import 'package:flutter/material.dart';
 
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
+import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/features/mascot/data/models/evolution_stage_model.dart';
 import 'package:seed_app/features/mascot/data/models/mascot_species_model.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_image.dart';
 
 /// Preview card for the next evolution stage: darkened art, levels to go,
-/// and a progress bar toward the required mascot level.
+/// and a bar of the points toward the level it needs.
 class NextEvolutionCard extends StatelessWidget {
   const NextEvolutionCard({
     required this.nextStage,
     required this.mascotLevel,
+    required this.mascotPoints,
     super.key,
   });
 
   final EvolutionStageModel nextStage;
   final int mascotLevel;
+  final int mascotPoints;
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +29,7 @@ class NextEvolutionCard extends StatelessWidget {
     final locale = Localizations.localeOf(context).languageCode;
     final stageName = nextStage.name(locale);
     final levelsNeeded = nextStage.level - mascotLevel;
-    final progress = mascotLevel / nextStage.level;
+    final progress = mascotPoints / calculatePointsForLevel(nextStage.level);
 
     return Container(
       padding: const EdgeInsets.all(spacingXl),

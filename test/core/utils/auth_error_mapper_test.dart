@@ -25,6 +25,17 @@ void main() {
   });
 
   group('mapAuthErrorToMessage', () {
+    test('explains the re-authentication errors', () {
+      expect(
+        mapAuthErrorToMessage(errorWithCode('user-mismatch'), l10n),
+        l10n.errorAuthUserMismatch,
+      );
+      expect(
+        mapAuthErrorToMessage(errorWithCode('requires-recent-login'), l10n),
+        l10n.errorAuthRecentLogin,
+      );
+    });
+
     group('sign up errors', () {
       test('maps email-already-in-use', () {
         expect(

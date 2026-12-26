@@ -46,29 +46,30 @@ class LastLogReaction extends _$LastLogReaction {
 
 /// Shows how the mascot reacts to one log, for its biggest event only.
 ///
-/// The result completes when the mascot is gone. It is null when nothing
-/// shows: the milestone has its own celebration, and an ordinary log stays
-/// quiet right after another reaction.
-Future<void>? showLogReaction(
+/// Nothing shows for a milestone, which has its own celebration. An ordinary
+/// log stays quiet right after another reaction, and with [alwaysCheer] it
+/// gets the jump cheer instead.
+void showLogReaction(
   BuildContext context,
   WidgetRef ref,
   ActionLogResult result, {
+  bool alwaysCheer = false,
   double bottomClearance = 0,
 }) {
   final last = ref.read(lastLogReactionProvider.notifier);
-  Future<void>? show({MascotGesture? gesture, String? text, int? streakDays}) {
+  void show({MascotGesture? gesture, String? text, int? streakDays}) {
     final shown = MascotCheer.show(
       context,
       bottomClearance: bottomClearance,
       gesture: gesture,
       text: text,
       streakDays: streakDays,
+      hatched: result.hatchedMascotId != null,
     );
     if (shown != null) last.remember(gesture);
-    return shown;
   }
 
-  if (result.shouldShowMilestone) return null;
+  if (result.shouldShowMilestone) return;
 
   final l10n = AppLocalizations.of(context);
   final firstLogStreakDays = result.firstLogStreakDays;
@@ -83,17 +84,18 @@ Future<void>? showLogReaction(
       text: l10n.mascotCheerLongestStreak(firstLogStreakDays),
     );
   }
-  if (result.challengeCompleted) return show(gesture: MascotGesture.nod);
   if (firstLogStreakDays != null) return show(streakDays: firstLogStreakDays);
-  if (result.newGoalCount == ref.read(effectiveDailyGoalTargetProvider)) {
+  if (result.challengeCompleted) return show(gesture: MascotGesture.nod);
+  if (alwaysCheer ||
+      result.newGoalCount == ref.read(effectiveDailyGoalTargetProvider)) {
     return show();
   }
-  if (last.isRecent) return null;
+  if (last.isRecent) return;
 
   final assetPath = ref.read(activeMascotAssetPathProvider);
   final drawn = assetPath == null ? null : drawnMascotStage(assetPath);
-  if (drawn == null) return null;
-  return show(
+  if (drawn == null) return;
+  show(
     gesture: pickGesture(
       _everydayReactions,
       speciesId: drawn.speciesId,

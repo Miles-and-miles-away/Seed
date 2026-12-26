@@ -578,9 +578,14 @@ void main() {
       ),
     );
 
-    Rect bubble(WidgetTester tester) => bubbleText(
-      tester,
-    ).expandToInclude(tester.getRect(find.byType(CelebrationButton)));
+    Rect bubble(WidgetTester tester) => bubbleText(tester).expandToInclude(
+      tester.getRect(
+        find.descendant(
+          of: find.byType(WalkthroughOverlay),
+          matching: find.byType(TextButton),
+        ),
+      ),
+    );
 
     /// Wholly on screen, tappable, and in the text's band beside the tile.
     void expectButtonReachable(WidgetTester tester, {double top = 0}) {

@@ -270,4 +270,52 @@ void main() {
       expect(find.text('15'), findsOneWidget);
     });
   });
+
+  testWidgets('a past day reads as a button with its date and result', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    CalendarDayData day(int day, {bool isFuture = false}) => CalendarDayData(
+      date: DateTime(2024, 1, day),
+      goalCount: day,
+      goalTarget: 5,
+      completedSdgs: const [],
+      isToday: false,
+      isFuture: isFuture,
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          selectedMonthProvider.overrideWith(
+            () => TestSelectedMonth(DateTime(2024)),
+          ),
+          monthCalendarDataProvider.overrideWith(
+            (ref) async => [day(1), day(2), day(3, isFuture: true)],
+          ),
+        ],
+        child: const MaterialApp(
+          locale: Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: appSupportedLocales,
+          home: Scaffold(body: ProgressCalendar()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getSemantics(find.bySemanticsLabel(RegExp('January 2, 2024'))),
+      isSemantics(
+        label: 'Tuesday, January 2, 2024. 2 actions logged. Daily goal: 5.',
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
+    expect(find.bySemanticsLabel(RegExp('1 action logged')), findsOneWidget);
+    expect(
+      tester.getSemantics(find.text('3')),
+      isSemantics(label: '3', isButton: false),
+    );
+    semantics.dispose();
+  });
 }

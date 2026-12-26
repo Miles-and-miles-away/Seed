@@ -42,6 +42,10 @@ const goalTextHeight = 184.0;
 const _textLineHeight = 20.0;
 const _goalOdds = 3;
 
+/// [speech], with a line for the days left for an egg while there is one.
+String withEggDays(AppLocalizations l10n, String speech, int? daysLeft) =>
+    daysLeft == null ? speech : '$speech\n${l10n.eggHatchesIn(daysLeft)}';
+
 /// The mascot's speech: a comic oval with a [tail] at its lower left.
 class SpeechBubble extends StatelessWidget {
   const SpeechBubble({
@@ -425,18 +429,21 @@ class _MascotGreetingBubbleState extends ConsumerState<MascotGreetingBubble> {
       now: ref.read(clockProvider)(),
     );
     final goal = _goal;
+    final greeting = streak > 0
+        ? l10n.mascotGreetingStreak(streak)
+        : ref.read(returningAfterBreakProvider)
+        ? l10n.mascotGreetingReturn
+        : (user?.currentStreak ?? 0) > 1
+        ? l10n.streakBrokenMessage
+        : l10n.mascotGreetingNoStreak;
     return SpeechBubble(
       key: const ValueKey('greeting'),
       tail: tail,
       title: l10n.mascotGreetingWelcome,
       maxTextHeight: goal == null ? null : goalTextHeight,
-      text: goal != null
-          ? l10n.mascotRemembersGoal(localizedPersonalGoal(goal, l10n))
-          : streak > 0
-          ? l10n.mascotGreetingStreak(streak)
-          : ref.read(returningAfterBreakProvider)
-          ? l10n.mascotGreetingReturn
-          : l10n.mascotGreetingNoStreak,
+      text: goal == null
+          ? withEggDays(l10n, greeting, ref.read(eggDaysLeftProvider))
+          : l10n.mascotRemembersGoal(localizedPersonalGoal(goal, l10n)),
     );
   }
 }

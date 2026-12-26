@@ -23,6 +23,7 @@ import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/eco_dex/presentation/providers/eco_dex_providers.dart';
 import 'package:seed_app/features/eco_dex/presentation/screens/eco_dex_celebration_screen.dart';
+import 'package:seed_app/features/mascot/data/models/egg_model.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/mascot_gesture.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_cheer.dart';
@@ -139,6 +140,8 @@ ActionLogResult _result({
   int newStreakDays = 7,
   int? newMascotLevel,
   bool isLongestStreak = false,
+  int? newLevel,
+  String? hatchedMascotId,
 }) => ActionLogResult(
   actionLog: ActionLogModel(
     id: 'log-1',
@@ -157,6 +160,8 @@ ActionLogResult _result({
   newTotalActionsCount: newTotalActionsCount,
   newGoalCount: newGoalCount,
   queuedOffline: queuedOffline,
+  newLevel: newLevel,
+  hatchedMascotId: hatchedMascotId,
 );
 
 void main() {
@@ -348,6 +353,52 @@ void main() {
     await drain(tester);
   });
 
+  testWidgets('a level-up is said once the celebration closes', (tester) async {
+    log.result = _result(newLevel: 4);
+    discovery.newIds = ['forests_01'];
+    await pumpHost(tester);
+    final reached = find.text('You reached Level 4!');
+
+    await tapAndConfirm(tester, until: find.byType(EcoDexCelebrationScreen));
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(reached, findsNothing);
+    }
+    await tester.tap(find.text('Awesome!'));
+    for (var i = 0; i < 20 && reached.evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+
+    expect(reached, findsOneWidget);
+    await drain(tester);
+  });
+
+  testWidgets('quick logs share one level message with the newest level', (
+    tester,
+  ) async {
+    await pumpHost(tester);
+    for (final level in [4, 5, 6]) {
+      log.result = _result(newLevel: level, newGoalCount: 9);
+      await tester.tap(find.text('tap'));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(find.text('Confirm'));
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    final reached = <String>[];
+    for (var i = 0; i < 300; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      for (final text in tester.widgetList<Text>(
+        find.textContaining('You reached Level'),
+      )) {
+        if (reached.lastOrNull != text.data) reached.add(text.data!);
+      }
+    }
+
+    expect(reached, ['You reached Level 6!']);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
   testWidgets('a completed daily challenge queues a second snackbar', (
     tester,
   ) async {
@@ -387,19 +438,22 @@ void main() {
   ) async {
     log.result = _result();
     discovery.newIds = ['forests_01', 'unknown-id'];
-    await pumpHost(tester);
+    await pumpHost(tester, mascotAsset: _svg);
 
     await tapAndConfirm(tester, until: find.byType(EcoDexCelebrationScreen));
 
     expect(find.byType(EcoDexCelebrationScreen), findsOneWidget);
     expect(find.text('Eco-Dex: forests_01'), findsOneWidget);
     await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(MascotCheer), findsNothing);
     await tester.tap(find.text('Awesome!'));
     await tester.pump();
     await tester.pump();
 
     // The unknown id has no entry, so only one celebration was queued.
     expect(find.byType(EcoDexCelebrationScreen), findsNothing);
+    await tester.pump();
+    expect(find.byType(MascotCheer), findsOneWidget);
     await drain(tester);
   });
 
@@ -489,6 +543,51 @@ void main() {
       await drain(tester);
     });
 
+    testWidgets('while there is an egg the cheer says the days left', (
+      tester,
+    ) async {
+      final user = AppUserModel(
+        uid: _uid,
+        email: 'e',
+        egg: EggModel(receivedAt: DateTime(2026), hatchingStreakDays: 4),
+      );
+      await logWith(tester, _result(), user: user);
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(
+        find.text('7-day streak!\nYour egg hatches in 3 more days.'),
+        findsOneWidget,
+      );
+      await drain(tester);
+    });
+
+    testWidgets('the log that hatches the egg says no days left', (
+      tester,
+    ) async {
+      final user = AppUserModel(
+        uid: _uid,
+        email: 'e',
+        egg: EggModel(receivedAt: DateTime(2026), hatchingStreakDays: 6),
+      );
+      await logWith(tester, _result(hatchedMascotId: 'm2'), user: user);
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.text('7-day streak!'), findsOneWidget);
+      expect(find.textContaining('Your egg hatches'), findsNothing);
+      await drain(tester);
+    });
+
+    testWidgets('a first log that completes the challenge says the streak', (
+      tester,
+    ) async {
+      await logWith(tester, _result(challengeCompleted: true));
+
+      expect(cheer(tester).gesture, isNull);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('7-day streak!'), findsOneWidget);
+      await drain(tester);
+    });
+
     testWidgets('an ordinary log has no gesture without a drawn mascot', (
       tester,
     ) async {
@@ -524,7 +623,7 @@ void main() {
       await drain(tester);
     });
 
-    testWidgets('a completed challenge gets a nod, then opens the inbox', (
+    testWidgets('a completed challenge gets a nod and offers the inbox', (
       tester,
     ) async {
       await logWith(
@@ -533,9 +632,14 @@ void main() {
       );
       expect(cheer(tester).gesture, MascotGesture.nod);
       expect(find.text(_inbox), findsNothing);
-      await drain(tester);
 
-      expect(find.byType(MascotCheer), findsNothing);
+      final seeFact = find.text("See today's eco-fact");
+      for (var i = 0; i < 20 && seeFact.evaluate().isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      await tester.pumpAndSettle();
+      await tester.tap(seeFact);
+      await tester.pumpAndSettle();
       expect(find.text(_inbox), findsOneWidget);
       await drain(tester);
     });
@@ -560,7 +664,7 @@ void main() {
       await drain(tester);
     });
 
-    testWidgets('a pending celebration holds back the cheer and inbox', (
+    testWidgets('a pending celebration holds back the cheer and question', (
       tester,
     ) async {
       await logWith(
@@ -577,7 +681,7 @@ void main() {
         celebrationPending: true,
       );
       await tester.pumpAndSettle();
-      expect(find.text(_inbox), findsNothing);
+      verifyNever(fcm.requestPermissions);
       await drain(tester);
     });
   });

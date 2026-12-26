@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/theme/app_colors.dart';
+import 'package:seed_app/core/theme/app_theme.dart';
+import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/features/sdg/data/sdg_data.dart';
 
 /// A horizontally scrolling carousel of SDG goal
@@ -21,6 +23,10 @@ class SdgCarousel extends StatefulWidget {
   /// Re-centers the carousel on the first goal whenever this value changes,
   /// so each fresh visit to the host screen starts there.
   final int resetSignal;
+
+  /// Height that fits a card: the icon and a label of two lines.
+  static double heightFor(TextScaler scaler) =>
+      scaledTextHeight(scaler, chrome: 108, text: 32, textSize: fontSizeSmall);
 
   @override
   State<SdgCarousel> createState() => _SdgCarouselState();
@@ -95,45 +101,48 @@ class SdgCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: width,
-        decoration: BoxDecoration(
-          color: goal.color,
-          borderRadius: borderRadiusLg,
-          boxShadow: [
-            BoxShadow(
-              color: goal.color.withValues(alpha: opacityMedium),
-              blurRadius: 8,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Image.asset(
-              goal.iconAsset(locale),
-              width: 80,
-              height: 80,
-              excludeFromSemantics: true,
-            ),
-            const SizedBox(height: spacingSm),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: spacingSm),
-              child: Text(
-                goal.shortTitle(locale),
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: inkOnFill(goal.color),
-                  fontWeight: FontWeight.w600,
-                ),
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: width,
+          decoration: BoxDecoration(
+            color: goal.color,
+            borderRadius: borderRadiusLg,
+            boxShadow: [
+              BoxShadow(
+                color: goal.color.withValues(alpha: opacityMedium),
+                blurRadius: 8,
+                offset: const Offset(0, 4),
               ),
-            ),
-          ],
+            ],
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Image.asset(
+                goal.iconAsset(locale),
+                width: 80,
+                height: 80,
+                excludeFromSemantics: true,
+              ),
+              const SizedBox(height: spacingSm),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: spacingSm),
+                child: Text(
+                  goal.shortTitle(locale),
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: inkOnFill(goal.color),
+                    fontWeight: FontWeight.w600,
+                  ),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

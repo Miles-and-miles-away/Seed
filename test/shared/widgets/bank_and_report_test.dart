@@ -20,7 +20,7 @@ void main() {
             onPressed: () => bankAndReport(
               context,
               log: () async => outcomes.removeAt(0),
-              successMessage: 'Banked',
+              successMessage: () => 'Banked',
               onSuccess: onSuccess,
             ),
             child: const Text('bank'),
@@ -86,7 +86,7 @@ void main() {
                             StackTrace.empty,
                           );
                         },
-                        successMessage: 'Banked',
+                        successMessage: () => 'Banked',
                         onSuccess: () {},
                       ),
                       child: const Text('bank'),

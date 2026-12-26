@@ -276,6 +276,7 @@ class _GoalNavButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.onSurface;
     return Material(
       color: goal.color.withValues(alpha: opacityFaint),
       borderRadius: borderRadiusMd,
@@ -291,26 +292,22 @@ class _GoalNavButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (isPrevious)
-                Icon(
-                  Icons.arrow_circle_left_rounded,
-                  color: goal.color,
-                  size: 22,
-                ),
+                Icon(Icons.arrow_circle_left_rounded, color: color, size: 22),
               if (isPrevious) const SizedBox(width: 6),
               Text(
                 '${goal.number}',
+                semanticsLabel: AppLocalizations.of(context).sdgGoalNumberTitle(
+                  goal.number,
+                  goal.shortTitle(Localizations.localeOf(context).languageCode),
+                ),
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: goal.color,
+                  color: color,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               if (!isPrevious) const SizedBox(width: 6),
               if (!isPrevious)
-                Icon(
-                  Icons.arrow_circle_right_rounded,
-                  color: goal.color,
-                  size: 22,
-                ),
+                Icon(Icons.arrow_circle_right_rounded, color: color, size: 22),
             ],
           ),
         ),

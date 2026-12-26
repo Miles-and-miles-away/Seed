@@ -9,6 +9,7 @@ import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/utils/app_logger.dart';
+import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
@@ -22,6 +23,12 @@ import '../widgets/action_sort_dropdown.dart';
 import '../widgets/sdg_filter_chips.dart';
 
 const _skeletonTileCount = 8;
+const _gridPadding = EdgeInsets.fromLTRB(
+  spacingLg,
+  spacingSm,
+  spacingLg,
+  spacingLg,
+);
 
 /// Screen for browsing and logging eco-friendly actions.
 class ActionLogScreen extends ConsumerStatefulWidget {
@@ -64,9 +71,12 @@ class ActionLogScreen extends ConsumerStatefulWidget {
 
   /// Height of one action tile at [scaler]. Public so a test can put a
   /// tile in exactly the box the grid gives it.
-  static double tileHeightFor(TextScaler scaler) =>
-      _tileChromeHeight +
-      _tileTextHeight * scaler.scale(_tileTextFontSize) / _tileTextFontSize;
+  static double tileHeightFor(TextScaler scaler) => scaledTextHeight(
+    scaler,
+    chrome: _tileChromeHeight,
+    text: _tileTextHeight,
+    textSize: _tileTextFontSize,
+  );
 
   @override
   ConsumerState<ActionLogScreen> createState() => _ActionLogScreenState();
@@ -137,6 +147,19 @@ class _ActionLogScreenState extends ConsumerState<ActionLogScreen> {
     super.dispose();
   }
 
+  void _clearSearch() {
+    _searchController.clear();
+    _debounceTimer?.cancel();
+    ref.read(actionSearchQueryProvider.notifier).clear();
+  }
+
+  void _clearFilters() {
+    ref.read(selectedCategoryProvider.notifier).select(null);
+    ref.read(selectedSdgFilterProvider.notifier).clear();
+    ref.read(pinnedActionIdProvider.notifier).clear();
+    _clearSearch();
+  }
+
   void _onSearchChanged() {
     _showClear.value = _searchController.text.isNotEmpty;
 
@@ -155,6 +178,16 @@ class _ActionLogScreenState extends ConsumerState<ActionLogScreen> {
     final selectedCategory = ref.watch(selectedCategoryProvider);
     final filteredActionsAsync = ref.watch(filteredActionsProvider);
     final languageCode = ref.watch(userLanguageCodeProvider);
+    final selectedSdg = ref.watch(selectedSdgFilterProvider);
+    final searchQuery = ref.watch(actionSearchQueryProvider);
+    final hasFilter =
+        selectedCategory != null ||
+        selectedSdg != null ||
+        searchQuery.isNotEmpty ||
+        ref.watch(pinnedActionIdProvider) != null;
+    // Watched under a filter too, so the section returns with no new read.
+    final recentActions = ref.watch(recentActionsProvider).value ?? const [];
+    final recent = hasFilter ? const <ActionModel>[] : recentActions;
 
     return WalkthroughTrigger(
       item: WalkthroughItem.logAction,
@@ -195,15 +228,7 @@ class _ActionLogScreenState extends ConsumerState<ActionLogScreen> {
                                   tooltip: MaterialLocalizations.of(
                                     context,
                                   ).clearButtonTooltip,
-                                  onPressed: () {
-                                    _searchController.clear();
-                                    _debounceTimer?.cancel();
-                                    ref
-                                        .read(
-                                          actionSearchQueryProvider.notifier,
-                                        )
-                                        .clear();
-                                  },
+                                  onPressed: _clearSearch,
                                 )
                               : null,
                           filled: true,
@@ -238,21 +263,51 @@ class _ActionLogScreenState extends ConsumerState<ActionLogScreen> {
               },
             ),
             const SizedBox(height: spacingSm),
-            // SDG filter chips
-            const SdgFilterChips(),
-            const SizedBox(height: spacingSm),
-            // Actions grid
             Expanded(
-              child: filteredActionsAsync.when(
-                data: (actions) => _buildActionsGrid(actions, languageCode),
-                loading: () => SkeletonGrid(
-                  padding: const EdgeInsets.all(spacingLg),
-                  gridDelegate: _gridDelegate(),
-                  itemCount: _skeletonTileCount,
-                ),
-                error: (error, _) => Center(
-                  child: ErrorDisplay(
-                    onRetry: () => ref.invalidate(actionLibraryProvider),
+              child: NestedScrollView(
+                headerSliverBuilder: (context, _) => [
+                  const SliverToBoxAdapter(child: SdgFilterChips()),
+                  if (hasFilter)
+                    SliverToBoxAdapter(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: TextButton(
+                          onPressed: _clearFilters,
+                          child: Text(l10n.clearFilters),
+                        ),
+                      ),
+                    ),
+                  if (recent.isNotEmpty) ...[
+                    _sectionHeader(l10n.homeRecentActions),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(
+                        spacingLg,
+                        spacingSm,
+                        spacingLg,
+                        0,
+                      ),
+                      sliver: SliverGrid.list(
+                        gridDelegate: _gridDelegate(),
+                        children: [
+                          for (final action in recent)
+                            _buildActionCard(action, languageCode),
+                        ],
+                      ),
+                    ),
+                    _sectionHeader(l10n.actionLogAllActions),
+                  ],
+                ],
+                body: filteredActionsAsync.when(
+                  data: (actions) => _buildActionsGrid(actions, languageCode),
+                  loading: () => SkeletonGrid(
+                    padding: _gridPadding,
+                    gridDelegate: _gridDelegate(),
+                    itemCount: _skeletonTileCount,
+                  ),
+                  error: (error, _) => Center(
+                    child: ErrorDisplay(
+                      onRetry: () => ref.invalidate(actionLibraryProvider),
+                    ),
                   ),
                 ),
               ),
@@ -282,6 +337,21 @@ class _ActionLogScreenState extends ConsumerState<ActionLogScreen> {
     };
     context.go(route);
   }
+
+  Widget _sectionHeader(String title) => SliverPadding(
+    padding: const EdgeInsets.fromLTRB(spacingLg, spacingLg, spacingLg, 0),
+    sliver: SliverToBoxAdapter(
+      child: Semantics(
+        header: true,
+        child: Text(
+          title,
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+        ),
+      ),
+    ),
+  );
 
   SliverGridDelegate _gridDelegate() {
     return SliverGridDelegateWithFixedCrossAxisCount(
@@ -317,7 +387,7 @@ class _ActionLogScreenState extends ConsumerState<ActionLogScreen> {
     // The challenge's own action leads; the calculator entry follows it.
     final entryIndex = filteredActions.first.id == pinned ? 1 : 0;
     return GridView.builder(
-      padding: const EdgeInsets.all(spacingLg),
+      padding: _gridPadding,
       gridDelegate: _gridDelegate(),
       itemCount: filteredActions.length + (entry == null ? 0 : 1),
       itemBuilder: (context, index) {
@@ -326,20 +396,30 @@ class _ActionLogScreenState extends ConsumerState<ActionLogScreen> {
             filteredActions[entry == null || index < entryIndex
                 ? index
                 : index - 1];
-        return ActionCard(
-          action: action,
-          languageCode: languageCode,
+        return _buildActionCard(
+          action,
+          languageCode,
           highlighted: action.id == pinned,
-          onTap: () => handleActionTap(
-            context,
-            ref,
-            action: action,
-            languageCode: languageCode,
-          ),
         );
       },
     );
   }
+
+  Widget _buildActionCard(
+    ActionModel action,
+    String languageCode, {
+    bool highlighted = false,
+  }) => ActionCard(
+    action: action,
+    languageCode: languageCode,
+    highlighted: highlighted,
+    onTap: () => handleActionTap(
+      context,
+      ref,
+      action: action,
+      languageCode: languageCode,
+    ),
+  );
 
   /// Custom-action entry for the transport (Phase 8.6) and food (Phase
   /// 8.12) calculators, shown as the first tile of their own category so

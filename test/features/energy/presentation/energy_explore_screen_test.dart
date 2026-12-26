@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -440,6 +442,9 @@ void main() {
 
       // Far right of a 1-10 use range: 10 x 4.5 kWh.
       await tester.drag(find.byType(Slider), const Offset(500, 0));
+      await tester.pump();
+      // One layout per change: no tween lays out the counts between.
+      expect(wallCount(), 5294);
       await tester.pumpAndSettle();
 
       // 45 / 0.0085 = 5,294x; 45 kWh x 458 g = 20.6kg.
@@ -479,5 +484,25 @@ void main() {
         findsOneWidget,
       );
     });
+  });
+
+  testWidgets('a screen reader hears which baseline is on', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    final selected = find.semantics.byPredicate(
+      (node) =>
+          node.flagsCollection.isButton &&
+          node.flagsCollection.isSelected == Tristate.isTrue,
+    );
+    final unselected = find.semantics.byPredicate(
+      (node) =>
+          node.flagsCollection.isButton &&
+          node.flagsCollection.isSelected == Tristate.isFalse,
+    );
+    expect(selected, findsOne);
+    expect(unselected, findsExactly(3));
+    semantics.dispose();
   });
 }
