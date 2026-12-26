@@ -1,0 +1,278 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import 'package:seed_app/core/constants/app_constants.dart';
+import 'package:seed_app/core/utils/date_helpers.dart';
+import 'package:seed_app/features/actions/domain/enums/action_category.dart';
+import 'package:seed_app/features/garden/domain/garden_account.dart';
+import 'package:seed_app/features/garden/domain/garden_grid.dart';
+import 'package:seed_app/features/garden/domain/garden_plant.dart';
+import 'package:seed_app/features/garden/domain/garden_shop.dart';
+
+/// The one document in the user's garden collection.
+const _gardenDoc = 'state';
+
+const _fieldBeds = 'beds';
+const _fieldKind = 'kind';
+const _fieldWaterings = 'waterings';
+const _fieldLastWatered = 'lastWatered';
+const _fieldWateredOn = 'wateredOn';
+
+const _fieldSeeds = 'seeds';
+const _fieldBiomes = 'biomes';
+const _fieldCols = 'cols';
+const _fieldRows = 'rows';
+const _fieldBirthdaySeeds = 'birthdaySeeds';
+const _fieldWelcomed = 'welcomed';
+
+/// A purchase that the shop refuses before any write.
+class PurchaseRefused implements Exception {
+  const PurchaseRefused(this.reason);
+
+  final ShopRefusal reason;
+
+  @override
+  String toString() => 'PurchaseRefused: ${reason.name}';
+}
+
+/// The garden in Firestore: one document for each user. A write completes
+/// on the server's reply, so do not wait for it, but handle its error.
+class GardenRepository {
+  const GardenRepository(this._firestore);
+
+  final FirebaseFirestore _firestore;
+
+  DocumentReference<Map<String, dynamic>> _user(String uid) =>
+      _firestore.collection(AppConstants.collectionUsers).doc(uid);
+
+  DocumentReference<Map<String, dynamic>> _garden(String uid) =>
+      _user(uid).collection(AppConstants.collectionGarden).doc(_gardenDoc);
+
+  /// The raw document, empty before the first write. Silent while only the
+  /// server knows it: a false empty garden loses plants to the next seed.
+  Stream<Map<String, dynamic>> watch(String uid) => _garden(uid)
+      .snapshots(includeMetadataChanges: true)
+      .where((doc) => doc.exists || !doc.metadata.isFromCache)
+      .map((doc) => doc.data() ?? const {});
+
+  Future<void> _change(String uid, Map<String, Object> fields) =>
+      _garden(uid).set(fields, SetOptions(merge: true));
+
+  /// Takes a seed of [kind] from the bag and fills [bed] with it.
+  Future<void> plant(String uid, GardenTile bed, PlantKind kind) =>
+      _change(uid, {
+        ..._seedChange(kind, -1),
+        _fieldBeds: {
+          bedId(bed): _dataOf((kind: kind, waterings: 0, lastWatered: '')),
+        },
+      });
+
+  /// Saves plants that just had water, as [GardenPlant.wateredOn] gives them.
+  /// [lastDay] is the stored day of the last water.
+  Future<void> water(String uid, Garden watered, {required String lastDay}) =>
+      _change(uid, _waterChange(watered, lastDay));
+
+  Future<void> move(
+    String uid,
+    GardenTile from,
+    GardenTile to,
+    GardenPlant plant,
+  ) => _change(uid, {
+    _fieldBeds: {bedId(from): FieldValue.delete(), bedId(to): _dataOf(plant)},
+  });
+
+  Future<void> buySeed(String uid, GardenAccount account, PlantKind kind) =>
+      _buy(uid, account, SeedItem(kind), () => _seedChange(kind, 1));
+
+  /// Waters every thirsty plant of [garden].
+  Future<void> buyRain(
+    String uid,
+    GardenAccount account,
+    Garden garden,
+    GardenDay today,
+  ) => _buy(
+    uid,
+    account,
+    const RainItem(),
+    () => _waterChange({
+      for (final MapEntry(key: bed, value: plant) in garden.entries)
+        if (plant.thirstyOn(today)) bed: plant.wateredOn(today),
+    }, account.wateredOn),
+    garden: garden,
+    today: today,
+  );
+
+  Future<void> buyExpansion(
+    String uid,
+    GardenAccount account,
+    Biome biome,
+    BedLine line,
+  ) => _buy(
+    uid,
+    account,
+    ExpansionItem(biome, line),
+    () =>
+        _sizeChange(account, biome, expandedSize(account.sizes[biome]!, line)!),
+  );
+
+  Future<void> buyBiome(String uid, GardenAccount account, Biome biome) => _buy(
+    uid,
+    account,
+    BiomeItem(biome),
+    () => _sizeChange(account, biome, newBiomeSize),
+  );
+
+  /// Puts [due] golden lavender seeds in the bag and counts them as given.
+  Future<void> claimBirthdaySeeds(String uid, GardenAccount account, int due) =>
+      _change(uid, {
+        // The total, so that the rules refuse the seeds of a repeat.
+        _fieldBirthdaySeeds: account.birthdaySeeds + due,
+        ..._seedChange(PlantKind.lavender, due),
+      });
+
+  /// Puts the first sunflower seed in the bag. Only for an account that is
+  /// not welcomed yet.
+  Future<void> claimWelcomeSeed(String uid) => _change(uid, {
+    _fieldWelcomed: true,
+    ..._seedChange(PlantKind.sunflower, 1),
+  });
+
+  /// One batch of two writes: [change] in the garden, and its price.
+  Future<void> _buy(
+    String uid,
+    GardenAccount account,
+    ShopItem item,
+    Map<String, Object> Function() change, {
+    Garden garden = const {},
+    GardenDay today = (date: '', lastAction: ''),
+  }) async {
+    final refusal = refusalOf(item, account, garden: garden, today: today);
+    if (refusal != null) throw PurchaseRefused(refusal);
+    final price = FieldValue.increment(priceOf(item, account));
+    final batch = _firestore.batch()
+      ..set(_garden(uid), change(), SetOptions(merge: true))
+      ..update(_user(uid), {AppConstants.fieldPointsSpent: price});
+    await batch.commit();
+  }
+}
+
+Map<String, Object> _seedChange(PlantKind kind, int count) => {
+  _fieldSeeds: {kind.name: FieldValue.increment(count)},
+};
+
+// Increments, so that the rules refuse a biome that two devices buy.
+Map<String, Object> _sizeChange(
+  GardenAccount account,
+  Biome biome,
+  BiomeSize next,
+) {
+  final stored = account.biomes[biome] ?? (cols: 0, rows: 0);
+  return {
+    _fieldBiomes: {
+      biome.name: {
+        _fieldCols: FieldValue.increment(next.cols - stored.cols),
+        _fieldRows: FieldValue.increment(next.rows - stored.rows),
+      },
+    },
+  };
+}
+
+// The latest day, since the rules refuse water older than the stored one.
+Map<String, Object> _waterChange(Garden watered, String lastDay) => {
+  _fieldWateredOn: watered.values
+      .map((plant) => plant.lastWatered)
+      .fold<String>(lastDay, (a, b) => a.compareTo(b) > 0 ? a : b),
+  _fieldBeds: {
+    // Without the kind, late water leaves no copy of a plant that has moved.
+    for (final MapEntry(key: bed, value: plant) in watered.entries)
+      bedId(bed): _dataOf(plant)..remove(_fieldKind),
+  },
+};
+
+/// The planted beds in the raw garden document.
+Garden gardenOf(Map<String, dynamic> doc) => {
+  for (final MapEntry(:key, :value) in _mapOf(doc[_fieldBeds]).entries)
+    if ((bedOfId('$key'), _plantOf(_mapOf(value))) case (
+      final tile?,
+      final plant?,
+    ))
+      tile: plant,
+};
+
+/// The day of the last water in the raw garden document.
+String wateredOnOf(Map<String, dynamic> doc) => switch (doc[_fieldWateredOn]) {
+  final String day => day,
+  _ => '',
+};
+
+/// Reads the raw user and garden documents. Skips what only a newer version
+/// of the app knows.
+GardenAccount gardenAccountOf(
+  Map<String, dynamic> user,
+  Map<String, dynamic> garden,
+) {
+  final biomes = _mapOf(garden[_fieldBiomes]);
+  return GardenAccount(
+    points: _countOf(user[AppConstants.fieldPoints]),
+    pointsSpent: _countOf(user[AppConstants.fieldPointsSpent]),
+    seeds: _countsOf(garden[_fieldSeeds], PlantKind.values),
+    biomes: {
+      for (final biome in Biome.values)
+        if (biomes[biome.name] case {
+          _fieldCols: final int cols,
+          _fieldRows: final int rows,
+        })
+          biome: (cols: cols, rows: rows),
+    },
+    birthdaySeeds: _countOf(garden[_fieldBirthdaySeeds]),
+    welcomed: garden[_fieldWelcomed] == true,
+    wateredOn: wateredOnOf(garden),
+    actionCounts: _countsOf(
+      user[AppConstants.fieldCategoryActionCounts],
+      ActionCategory.values,
+    ),
+  );
+}
+
+Map<Object?, Object?> _mapOf(Object? value) => value is Map ? value : const {};
+
+int _countOf(Object? value) =>
+    value is num && value.isFinite ? value.toInt() : 0;
+
+String _dayOf(Object? value) => switch (value) {
+  final String day
+      when formatDateKey(DateTime.tryParse(day) ?? DateTime(0)) == day =>
+    day,
+  _ => '',
+};
+
+Map<T, int> _countsOf<T extends Enum>(Object? value, List<T> keys) {
+  final counts = _mapOf(value);
+  return {
+    for (final key in keys)
+      if (_countOf(counts[key.name]) case final count when count > 0)
+        key: count,
+  };
+}
+
+Map<String, Object> _dataOf(GardenPlant plant) => {
+  _fieldKind: plant.kind!.name,
+  _fieldWaterings: plant.waterings,
+  _fieldLastWatered: plant.lastWatered,
+};
+
+// Null for a bed without a kind, which late water leaves after a move.
+GardenPlant? _plantOf(Map<Object?, Object?> data) {
+  if (data[_fieldKind] == null) return null;
+  final kind = PlantKind.values.asNameMap()[data[_fieldKind]];
+  if (kind == null) return mysteryPlant;
+  final lastWatered = _dayOf(data[_fieldLastWatered]);
+  // A plant that has had water is no seed.
+  final fewest = lastWatered.isEmpty ? 0 : 1;
+  return (
+    kind: kind,
+    waterings: _countOf(
+      data[_fieldWaterings],
+    ).clamp(fewest, plantStageWaterings.last),
+    lastWatered: lastWatered,
+  );
+}

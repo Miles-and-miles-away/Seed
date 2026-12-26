@@ -1,0 +1,274 @@
+import 'dart:math' as math;
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:seed_app/core/utils/date_helpers.dart';
+import 'package:seed_app/features/garden/domain/garden_plant.dart';
+
+const _planted = '2026-01-31';
+
+GardenPlant _plant(int waterings, [String lastWatered = _planted]) =>
+    (kind: PlantKind.sunflower, waterings: waterings, lastWatered: lastWatered);
+
+/// The day [days] after [_planted].
+String _day(int days) => formatDateKey(DateTime(2026, 1, 31 + days));
+
+GardenDay _on(String date, {String lastAction = ''}) =>
+    (date: date, lastAction: lastAction);
+
+void main() {
+  test('waterings lead from the seed through the four stages', () {
+    final health = [
+      for (var i = 0; i <= 7; i++) _plant(i).healthOn(_on(_planted)),
+    ];
+    expect([for (final plant in health) plant.stage], [0, 1, 2, 2, 3, 3, 4, 4]);
+    expect(
+      [for (final plant in health) plant.wateringsToGrow],
+      [1, 1, 2, 1, 2, 1, 0, 0],
+    );
+  });
+
+  test('a seed in the ground is thirsty at once and sprouts with water', () {
+    final seed = _plant(0, '');
+    expect(seed.thirstyOn(_on(_planted)), isTrue);
+    expect(seed.wateredOn(_on(_planted)), _plant(1));
+    expect(_plant(1).healthOn(_on(_planted)).stage, 1);
+    expect(_plant(1).thirstyOn(_on(_planted)), isFalse);
+  });
+
+  test('a seed in the ground waits for its water for ever', () {
+    final seed = _plant(0, '').healthOn(_on('2030-01-01', lastAction: _day(1)));
+    expect(seed, (stage: 0, witherStep: 0, dormant: false, wateringsToGrow: 1));
+  });
+
+  test('a plant never falls back to a seed', () {
+    for (var waterings = 1; waterings <= 6; waterings++) {
+      for (var days = 0; days < 60; days++) {
+        final health = _plant(waterings).healthOn(_on(_day(days)));
+        expect(health.stage, greaterThan(0), reason: '$waterings, $days');
+      }
+    }
+  });
+
+  test('a plant drinks once per day', () {
+    expect(_plant(1).thirstyOn(_on(_planted)), isFalse);
+    expect(_plant(1).thirstyOn(_on(_day(1))), isTrue);
+    expect(_plant(2, _day(1)).thirstyOn(_on(_planted)), isFalse);
+  });
+
+  test('a full plant withers day by day until it sleeps', () {
+    final days = [
+      for (var i = 0; i <= 29; i++) _plant(9).healthOn(_on(_day(i))),
+    ];
+    expect(
+      [for (final day in days) day.witherStep],
+      [
+        ...[0, 0, 0, 1, 1, 2, 2],
+        for (var week = 1; week < 4; week++) ...[1, 1, 1, 1, 1, 2, 2],
+        0,
+        0,
+      ],
+    );
+    expect(
+      [for (final day in days) day.stage],
+      [
+        for (final stage in [4, 3, 2, 1]) ...List.filled(7, stage),
+        1,
+        1,
+      ],
+    );
+    expect(
+      [for (final day in days) day.dormant],
+      [...List.filled(28, false), true, true],
+    );
+    expect(_plant(9).healthOn(_on('2030-01-01')).dormant, isTrue);
+  });
+
+  test('dry days count from the last water or the last action', () {
+    final plant = _plant(6);
+    for (final (action, step) in [('', 2), (_day(1), 1), (_day(3), 0)]) {
+      final today = _on(_day(5), lastAction: action);
+      expect(plant.healthOn(today).witherStep, step, reason: action);
+    }
+    final watered = _plant(6, _day(4));
+    final earlier = _on(_day(8), lastAction: _day(1));
+    expect(watered.healthOn(earlier).witherStep, 1);
+    expect(watered.healthOn(earlier).fullGrown, isTrue);
+  });
+
+  test('an action of today keeps a dry plant fresh, and no other plant', () {
+    final today = _on(_day(3), lastAction: _day(3));
+    expect(_plant(6).keptFreshOn(today), isTrue);
+    expect(_plant(6, _day(2)).keptFreshOn(today), isFalse);
+    expect(_plant(0, '').keptFreshOn(today), isFalse);
+    expect(mysteryPlant.keptFreshOn(today), isFalse);
+    expect(
+      _plant(6).keptFreshOn(_on(_day(4), lastAction: _day(3))),
+      isFalse,
+      reason: 'the action was yesterday',
+    );
+  });
+
+  test('a plant that lost a stage knows it until its water', () {
+    final smaller = [
+      for (var day = 0; day <= 40; day++)
+        if (_plant(6).lostGrowthOn(_on(_day(day)))) day,
+    ];
+    expect(smaller, isNotEmpty);
+    final dry = _on(_day(smaller.first));
+    expect(_plant(6).healthOn(dry).stage, plantStageCount - 1);
+    expect(_plant(6).wateredOn(dry).lostGrowthOn(dry), isFalse);
+    expect(_plant(6).lostGrowthOn(_on(_day(40))), isFalse);
+    expect(mysteryPlant.lostGrowthOn(dry), isFalse);
+  });
+
+  test('a plant of an unknown kind promises no growth and wants nothing', () {
+    for (var day = 0; day <= 40; day++) {
+      final today = _on(_day(day));
+      expect(mysteryPlant.healthOn(today).wateringsToGrow, 0);
+      expect(mysteryPlant.thirstyOn(today), isFalse);
+    }
+  });
+
+  test('actions alone keep a plant awake, and its next water grows it', () {
+    final today = _on(_day(40), lastAction: _day(40));
+    expect(_plant(4).healthOn(today).stage, 3);
+    expect(_plant(4).healthOn(today).wateringsToGrow, 2);
+    expect(_plant(4).thirstyOn(today), isTrue);
+    expect(_plant(4).wateredOn(today), _plant(5, _day(40)));
+  });
+
+  test('an action on a later day than today counts as today', () {
+    final today = _on(_planted, lastAction: _day(1));
+    expect(_plant(6).healthOn(today), fullHealth);
+  });
+
+  test('a full plant is thirsty only once it withers', () {
+    expect(
+      [for (var i = 0; i <= 6; i++) _plant(6).thirstyOn(_on(_day(i)))],
+      [false, false, false, true, true, true, true],
+    );
+    expect(_plant(6).thirstyOn(_on(_day(7))), isTrue);
+    expect(_plant(6).thirstyOn(_on(_day(40))), isTrue);
+    expect(_plant(6).hadWaterOn(_day(1)), isFalse);
+  });
+
+  test('a full plant of an unknown day is thirsty until its water', () {
+    final today = _on(_planted, lastAction: _planted);
+    final plant = _plant(6, '');
+    expect(plant.healthOn(today), fullHealth);
+    expect(plant.thirstyOn(today), isTrue);
+    expect(plant.wateredOn(today), _plant(6));
+    expect(plant.wateredOn(today).thirstyOn(today), isFalse);
+  });
+
+  test('a growing plant of an unknown day is fresh and thirsty', () {
+    final plant = _plant(4, '');
+    expect(plant.healthOn(_on(_planted)).witherStep, 0);
+    expect(plant.thirstyOn(_on(_planted)), isTrue);
+    expect(plant.wateredOn(_on(_planted)), _plant(5));
+  });
+
+  for (final gap in const [1, 7, 8, 14, 60]) {
+    test('water every $gap days grows a seed to a full plant', () {
+      var plant = _plant(0, '');
+      final stages = <int>[];
+      for (var i = 0; i < plantStageWaterings.last; i++) {
+        final today = _on(_day(i * gap));
+        expect(plant.thirstyOn(today), isTrue);
+        plant = plant.wateredOn(today);
+        stages.add(plant.healthOn(today).stage);
+      }
+      expect(stages, [1, 2, 2, 3, 3, 4]);
+    });
+  }
+
+  for (final days in const [7, 14, 21, 28, 60]) {
+    test('after $days dry days, one water restores and grows', () {
+      final dry = _on(_day(days));
+      final logged = _on(_day(days), lastAction: _day(days));
+      for (var waterings = 1; waterings <= 6; waterings++) {
+        final plant = _plant(waterings);
+        final waterFirst = plant.wateredOn(dry);
+        expect(waterFirst, _plant(math.min(waterings + 1, 6), _day(days)));
+        expect(plant.wateredOn(logged), waterFirst);
+        final health = waterFirst.healthOn(dry);
+        expect((health.witherStep, health.dormant), (0, false));
+        expect(
+          health.stage,
+          greaterThanOrEqualTo(plant.healthOn(_on(_planted)).stage),
+        );
+        expect(waterFirst.healthOn(logged), health);
+      }
+    });
+  }
+
+  test('the waterings that a plant still wants are true at any rhythm', () {
+    for (var waterings = 0; waterings <= 6; waterings++) {
+      for (final (days, action, gap) in [
+        for (var day = 0; day <= 60; day++)
+          for (final action in ['', _day(day)])
+            for (final gap in const [1, 6, 7, 8, 14, 60]) (day, action, gap),
+      ]) {
+        var plant = _plant(waterings, waterings == 0 ? '' : _planted);
+        var today = _on(_day(days), lastAction: action);
+        final (:stage, wateringsToGrow: promised, witherStep: _, dormant: _) =
+            plant.healthOn(today);
+        if (stage == plantStageCount) {
+          expect(promised, 0);
+          continue;
+        }
+        var count = 0;
+        do {
+          today = _on(_day(days + count * gap), lastAction: action);
+          plant = plant.wateredOn(today);
+          count++;
+        } while (count < 7 && plant.healthOn(today).stage <= stage);
+        expect(count, promised, reason: '$waterings, $days, $action, $gap');
+      }
+    }
+  });
+
+  test('one watering wakes a sleeping plant and lets it grow', () {
+    final asleep = _plant(1).healthOn(_on(_day(7)));
+    expect((asleep.dormant, asleep.stage, asleep.witherStep), (true, 1, 0));
+    expect(asleep.wateringsToGrow, 1);
+
+    final awake = _plant(1).wateredOn(_on(_day(7)));
+    expect(awake, _plant(2, _day(7)));
+    expect(awake.healthOn(_on(_day(7))).dormant, isFalse);
+    expect(awake.healthOn(_on(_day(7))).stage, 2);
+  });
+
+  test('a stored day ahead of today counts as today', () {
+    final plant = _plant(6, _day(1));
+    expect(plant.healthOn(_on(_planted)), _plant(6).healthOn(_on(_planted)));
+  });
+
+  test('a stored day that only a wrong clock gives wants water', () {
+    for (final (ahead, thirsty) in [(1, false), (2, true), (400, true)]) {
+      final plant = _plant(4, _day(ahead));
+      expect(
+        plant.thirstyOn(_on(_planted)),
+        thirsty,
+        reason: '$ahead days ahead',
+      );
+      expect(plant.healthOn(_on(_planted)), _plant(4).healthOn(_on(_planted)));
+    }
+    final watered = _plant(4, _day(400)).wateredOn(_on(_planted));
+    expect(watered, _plant(5));
+    expect(watered.thirstyOn(_on(_planted)), isFalse);
+  });
+
+  test('a clock change does not move the days', () {
+    // Both European and American changes lie in these spans.
+    for (final (from, to) in [
+      ('2026-03-07', '2026-03-10'),
+      ('2026-03-28', '2026-03-31'),
+      ('2026-10-24', '2026-10-27'),
+      ('2026-10-31', '2026-11-03'),
+    ]) {
+      expect(_plant(6, from).healthOn(_on(to)).witherStep, 1);
+    }
+  });
+}

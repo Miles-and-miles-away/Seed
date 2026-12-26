@@ -2338,6 +2338,7 @@
   "walkthroughItemEcoFact": "Your daily eco-fact",
   "walkthroughItemCalculators": "Meet the calculators",
   "walkthroughItemQuiz": "Play Higher or lower",
+  "walkthroughItemGarden": "Visit the garden",
   "walkthroughItemProgress": "Track your progress",
   "walkthroughLogAction1": "This is the heart of Seed. Pick something you did today and I'll count the carbon it saved.",
   "walkthroughDailyChallenge1": "One fresh challenge every day. Complete it to unlock today's eco-fact and keep your challenge streak alive.",
@@ -2348,6 +2349,11 @@
   "walkthroughCalculators3": "Home energy: two routines, from showers to tumble drying. It teaches but never scores.",
   "walkthroughCalculators4": "Below them, Where your energy goes: everyday habits ranked, measured in LED hours, phone charges, kettle litres or fan hours.",
   "walkthroughQuiz1": "Two things, one question: which produces more carbon? Build a streak. No points, just bragging rights.",
+  "walkthroughGarden1": "This is our garden. You'll always find it at the top of Explore. Slide a finger to look around, and pinch to zoom.",
+  "walkthroughGarden2": "I have a gift for you: a sunflower seed. It's in your seed bag.",
+  "walkthroughGarden3": "Tap the seed, choose a flowerbed, and I'll plant it for you.",
+  "walkthroughGarden4": "A water drop shows that a seed or plant is thirsty. Tap it and I'll water it. With its first water, your seed sprouts!",
+  "walkthroughGarden5": "The shop has more seeds, rain and new ground. You pay with the points your eco actions earn, and your level never goes down.",
   "walkthroughProgress1": "Calendar: every day you logged something, and your daily goal.",
   "walkthroughProgress2": "Impact: the carbon you've saved, translated into trees, car kilometres, phone charges and burgers.",
   "walkthroughProgress3": "Eco-Dex: planet facts you discover as you use Seed. Each one is a small piece of knowledge, never points.",
@@ -2411,6 +2417,431 @@
   "@offlineSyncWaiting": {
     "placeholders": {
       "count": {"type": "int"}
+    }
+  },
+  "gardenTitle": "Garden",
+  "gardenCardWelcome": "Come in! A sunflower seed is waiting for you.",
+  "gardenOffline": "The garden needs a connection for its first visit. Please try again when you are online.",
+  "gardenFirstSeed": "Tap your seed to plant it",
+  "gardenNothingYet": "Your flowerbeds are ready for a seed",
+  "gardenBagEmpty": "Your seed bag is empty",
+  "gardenBuySeed": "You have enough points for a new seed.",
+  "gardenEarnSeed": "Log eco actions to earn points for a new seed.",
+  "gardenNoFreeBed": "Every flowerbed is planted. The shop has room for more.",
+  "gardenDormantAbout": "It is having a rest. One watering wakes it up.",
+  "gardenFollow": "Follow your mascot",
+  "gardenMapTitle": "Garden map",
+  "gardenMapBed": "{biome}, row {row}, column {column}, {content}",
+  "@gardenMapBed": {
+    "placeholders": {
+      "biome": {"type": "String"},
+      "row": {"type": "int"},
+      "column": {"type": "int"},
+      "content": {"type": "String"}
+    }
+  },
+  "gardenMapBedFree": "empty",
+  "gardenBiomeMeadow": "Meadow",
+  "gardenBiomeCoast": "Coast",
+  "gardenBiomeForest": "Forest",
+  "gardenGiftWaits": "A birthday present is waiting. Open it!",
+  "gardenGiftOpened": "{count, plural, one{Happy birthday to {name}, who brought you a golden lavender seed!} other{Happy birthday to {name}, who brought you {count} golden lavender seeds!}}",
+  "@gardenGiftOpened": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "name": {"type": "String"}
+    }
+  },
+  "gardenGiftLater": "Keep it for later",
+  "gardenShopHut": "Garden shop",
+  "gardenShopTitle": "Shop",
+  "gardenShopOpen": "Visit the shop",
+  "gardenShopSeedName": "{plant} seed",
+  "@gardenShopSeedName": {
+    "placeholders": {
+      "plant": {"type": "String"}
+    }
+  },
+  "gardenShopRain": "Rain",
+  "gardenShopRainAbout": "Waters every thirsty plant at once.",
+  "gardenShopColumn": "{biome}: add a column",
+  "@gardenShopColumn": {
+    "placeholders": {
+      "biome": {"type": "String"}
+    }
+  },
+  "gardenShopRow": "{biome}: add a row",
+  "@gardenShopRow": {
+    "placeholders": {
+      "biome": {"type": "String"}
+    }
+  },
+  "gardenShopConfirm": "{price, plural, one{This costs 1 point.} other{This costs {price} points.}} {balance, plural, one{You will have 1 point left.} other{You will have {balance} points left.}}",
+  "@gardenShopConfirm": {
+    "placeholders": {
+      "price": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "balance": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "gardenShopBuy": "Buy",
+  "gardenShopBuyLabel": "{price, plural, one{Buy {item} for 1 point} other{Buy {item} for {price} points}}",
+  "@gardenShopBuyLabel": {
+    "placeholders": {
+      "item": {"type": "String"},
+      "price": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "gardenShopChanged": "Something changed in the meantime, so nothing was bought. Please check the price and try again.",
+  "gardenShopOffline": "The shop needs a connection. Nothing was bought.",
+  "gardenShopLate": "This takes longer than usual. We'll finish it when the connection is back.",
+  "gardenShopSeedBought": "Your {plant} seed is in your bag!",
+  "@gardenShopSeedBought": {
+    "placeholders": {
+      "plant": {"type": "String"}
+    }
+  },
+  "gardenShopRained": "It's raining in your garden. Every plant has water.",
+  "gardenShopWaiting": "Waiting for a connection",
+  "gardenShopFreeBeds": "{count, plural, =0{Every flowerbed is planted} one{1 free flowerbed} other{{count} free flowerbeds}}",
+  "@gardenShopFreeBeds": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "gardenShopNoBed": "Every flowerbed is planted, so this seed waits in your bag until there is room.",
+  "gardenShopAddBeds": "Add flowerbeds",
+  "gardenThirstyAway": "{count, plural, one{1 thirsty plant this way} other{{count} thirsty plants this way}}",
+  "@gardenThirstyAway": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "gardenWaterNotSaved": "Your watering could not be saved. Check that the date on your device is right, then try again.",
+  "gardenPlantGone": "That seed or flowerbed is no longer available. Please choose again.",
+  "gardenShopPlantNow": "Plant it now",
+  "gardenShopStay": "Stay in the shop",
+  "gardenShopLandBought": "Your garden has grown!",
+  "gardenShopSeeGarden": "See the garden",
+  "gardenShopBalance": "{points, plural, one{1 point to spend} other{{points} points to spend}}",
+  "@gardenShopBalance": {
+    "placeholders": {
+      "points": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "gardenShopLevelSafe": "Spending never lowers your level. Every point you earned still counts.",
+  "gardenShopSeeds": "Seeds",
+  "gardenShopLand": "Garden size",
+  "gardenShopOnTheWay": "{points, plural, one{1 point from your latest action is on its way.} other{{points} points from your latest actions are on their way.}}",
+  "@gardenShopOnTheWay": {
+    "placeholders": {
+      "points": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "gardenShopMissing": "{points, plural, one{1 more point needed} other{{points} more points needed}}",
+  "@gardenShopMissing": {
+    "placeholders": {
+      "points": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "gardenShopNoThirst": "No plant is thirsty right now.",
+  "gardenShopLargest": "This part of the garden is as large as it gets.",
+  "gardenShopProgress": "{done} of {goal} {category} actions",
+  "@gardenShopProgress": {
+    "placeholders": {
+      "done": {"type": "int"},
+      "goal": {"type": "int"},
+      "category": {"type": "String"}
+    }
+  },
+  "gardenShopGift": "A gift on your mascot's birthday",
+  "gardenShopGiftDate": "Next: {date}",
+  "@gardenShopGiftDate": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "gardenShopPlantOwned": "{count, plural, one{Plant (1 in your bag)} other{Plant ({count} in your bag)}}",
+  "@gardenShopPlantOwned": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "gardenShopSize": "{beds, plural, one{1 flowerbed now} other{{beds} flowerbeds now}}",
+  "@gardenShopSize": {
+    "placeholders": {
+      "beds": {"type": "int"}
+    }
+  },
+  "gardenShopNewBeds": "{count, plural, one{1 new flowerbed} other{{count} new flowerbeds}}",
+  "@gardenShopNewBeds": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "gardenShopNewBiome": "A new place with its own ground and {count, plural, one{1 flowerbed} other{{count} flowerbeds}} to start.",
+  "@gardenShopNewBiome": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "gardenCardSubtitle": "Plant seeds and watch them grow.",
+  "gardenCardThirsty": "{count, plural, one{1 plant is ready for water} other{{count} plants are ready for water}}",
+  "@gardenCardThirsty": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "gardenChooseSeed": "Choose a seed to plant",
+  "gardenChooseSeedForBed": "Choose a seed for this flowerbed",
+  "gardenChooseBed": "Tap a flowerbed to plant it there",
+  "gardenChooseMoveBed": "Tap a flowerbed to move your {plant} there. It keeps its growth.",
+  "@gardenChooseMoveBed": {
+    "placeholders": {
+      "plant": {"type": "String"}
+    }
+  },
+  "gardenTapThirsty": "Tap a plant with a water drop to water it",
+  "gardenAllWatered": "Everything is watered for today.",
+  "gardenGrowsTomorrow": "Your {plant} grows with the next watering!",
+  "@gardenGrowsTomorrow": {
+    "placeholders": {
+      "plant": {"type": "String"}
+    }
+  },
+  "gardenInviteButterfly": "Log an eco action and a butterfly visits your garden today.",
+  "gardenButterflies": "{count, plural, one{A butterfly came to thank you for today's eco action} other{{count} butterflies came to thank you for today's eco actions}}",
+  "@gardenButterflies": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "gardenPlantSunflower": "Sunflower",
+  "gardenPlantLavender": "Golden lavender",
+  "gardenPlantMystery": "Mystery plant",
+  "gardenMysteryAbout": "Update the app to see this plant",
+  "gardenPlantStrawberry": "Strawberry",
+  "gardenPlantPinwheel": "Pinwheel flower",
+  "gardenPlantDandelion": "Dandelion",
+  "gardenPlantLantern": "Lantern plant",
+  "gardenPlantGourd": "Bottle gourd",
+  "gardenPlantDewdrop": "Dewdrop",
+  "gardenPlantTwinVine": "Twin vine",
+  "gardenPlantTrumpet": "Trumpet flower",
+  "gardenPlantFiddlehead": "Fiddlehead fern",
+  "gardenStageSeedling": "Sprout",
+  "gardenStageYoung": "Young plant",
+  "gardenStageAlmost": "Almost grown",
+  "gardenStageFull": "Fully grown",
+  "gardenStageDormant": "Asleep. One watering wakes it.",
+  "gardenStageWilting": "{stage}, thirsty",
+  "@gardenStageWilting": {
+    "placeholders": {
+      "stage": {"type": "String"}
+    }
+  },
+  "gardenStageDry": "{stage}, very dry",
+  "@gardenStageDry": {
+    "placeholders": {
+      "stage": {"type": "String"}
+    }
+  },
+  "gardenToGrow": "{count, plural, one{Grows after 1 more watering} other{Grows after {count} more waterings}}",
+  "@gardenToGrow": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "gardenWater": "Water",
+  "gardenWatered": "Watered today",
+  "gardenMove": "Move",
+  "gardenSeedLabel": "{count, plural, one{{plant} seed} other{{plant} seed, {count} in your bag}}",
+  "@gardenSeedLabel": {
+    "placeholders": {
+      "plant": {"type": "String"},
+      "count": {"type": "int"}
+    }
+  },
+  "gardenSceneLabel": "Your mascot walks around the garden and looks after the plants",
+  "gardenBedEmpty": "Empty flowerbed {number}",
+  "@gardenBedEmpty": {
+    "placeholders": {
+      "number": {"type": "int"}
+    }
+  },
+  "gardenPlantWithState": "{plant}, {state}",
+  "@gardenPlantWithState": {
+    "placeholders": {
+      "plant": {"type": "String"},
+      "state": {"type": "String"}
+    }
+  },
+  "gardenPlantThirsty": "{plant}. Ready for water",
+  "@gardenPlantThirsty": {
+    "placeholders": {
+      "plant": {"type": "String"}
+    }
+  },
+  "gardenFreshByAction": "Your action today keeps the garden fresh.",
+  "gardenHappy": "Happy and well.",
+  "gardenNoWaterToday": "Nothing needs water today.",
+  "gardenWelcomeBack": "Good to see you. One watering perks things up.",
+  "gardenDryHint": "Log one eco action to freshen every dry plant.",
+  "gardenThirstyAbout": "It is a little thirsty.",
+  "gardenDryAbout": "It is very dry. A watering perks it up.",
+  "gardenLostGrowthAbout": "It lost some growth while dry. One watering brings it all back.",
+  "gardenLoggedActions": "You have logged {count, plural, one{1 {category} action} other{{count} {category} actions}}.",
+  "@gardenLoggedActions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "gardenNearestUnlock": "{count, plural, one{1 more {category} action unlocks the {plant}.} other{{count} more {category} actions unlock the {plant}.}}",
+  "@gardenNearestUnlock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "category": {
+        "type": "String"
+      },
+      "plant": {
+        "type": "String"
+      }
+    }
+  },
+  "gardenStageSeed": "Seed",
+  "gardenSeedAbout": "Water it and it sprouts.",
+  "gardenSproutedAbout": "It sprouted! Hello, little one.",
+  "gardenRevivedAbout": "Fresh again, with all its growth!",
+  "gardenWokeAbout": "It woke up, happy to see you!",
+  "gardenShopBuyFor": "{price, plural, one{Buy for 1 point} other{Buy for {price} points}}",
+  "@gardenShopBuyFor": {
+    "placeholders": {
+      "price": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "gardenShopBuyAnother": "{price, plural, one{Buy another for 1 point} other{Buy another for {price} points}}",
+  "@gardenShopBuyAnother": {
+    "placeholders": {
+      "price": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "gardenShopLandLabel": "{price, plural, one{{item} for 1 point} other{{item} for {price} points}}",
+  "@gardenShopLandLabel": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "price": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "gardenShopInBag": "{count} in your bag",
+  "@gardenShopInBag": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gardenShopLocked": "Locked. {progress}",
+  "@gardenShopLocked": {
+    "placeholders": {
+      "progress": {
+        "type": "String"
+      }
+    }
+  },
+  "gardenShopBirthday": "Birthday gift",
+  "gardenShopGrowth": "How it grows",
+  "gardenShopGrowthEffort": "{count, plural, one{Fully grown after 1 watering, one a day at most.} other{Fully grown after {count} waterings, one a day at most.}}",
+  "@gardenShopGrowthEffort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gardenShopWhatCounts": "Any action in the {category} category counts.",
+  "@gardenShopWhatCounts": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "gardenYourMascot": "your mascot",
+  "gardenStorySunflower": "Every garden starts with it. Young sunflowers turn to follow the sun.",
+  "gardenGrownSunflower": "When full-grown, it opens into a big golden sun.",
+  "gardenStoryPinwheel": "Its petals turn like the recycling arrows.",
+  "gardenGrownPinwheel": "When full-grown, its petals spin.",
+  "gardenStoryDandelion": "Round like a wheel, and its seeds travel without fuel.",
+  "gardenGrownDandelion": "When full-grown, its seeds fly away on the wind.",
+  "gardenStoryStrawberry": "Food that grows close to home has only a short way to your plate.",
+  "gardenGrownStrawberry": "When full-grown, its berries turn from pale to red.",
+  "gardenStoryLantern": "Its paper lanterns glow without any electricity.",
+  "gardenGrownLantern": "When full-grown, its lanterns light up.",
+  "gardenStoryGourd": "A dried gourd is a bottle that you can fill again and again.",
+  "gardenGrownGourd": "When full-grown, its cork pops up now and then.",
+  "gardenStoryDewdrop": "Each flower holds a single drop, because every drop counts.",
+  "gardenGrownDewdrop": "When full-grown, its flowers let drops of water fall.",
+  "gardenStoryTwinVine": "Two vines hold each other up. Together they make a heart.",
+  "gardenGrownTwinVine": "When full-grown, its heart beats.",
+  "gardenStoryTrumpet": "This flower is a megaphone. It speaks up for nature.",
+  "gardenGrownTrumpet": "When full-grown, it turns to your mascot and plays a tune.",
+  "gardenStoryFiddlehead": "It unrolls into an open book. There is always more to learn.",
+  "gardenGrownFiddlehead": "When full-grown, it turns its pages.",
+  "gardenStoryLavender": "A golden birthday present from your mascot. No points can buy it.",
+  "gardenGrownLavender": "When full-grown, it glows and sparkles.",
+  "gardenMapShort": "Map",
+  "gardenFollowShort": "Follow",
+  "gardenShopPlantOwnedLabel": "Plant {plant}. {count} in your bag.",
+  "@gardenShopPlantOwnedLabel": {
+    "placeholders": {
+      "plant": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gardenBedPlanted": "Flowerbed {number}: {content}",
+  "@gardenBedPlanted": {
+    "placeholders": {
+      "number": {"type": "int"},
+      "content": {"type": "String"}
     }
   }
 }

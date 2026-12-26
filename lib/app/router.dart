@@ -22,6 +22,7 @@ import '../features/energy/energy.dart';
 import '../features/explore/explore.dart';
 import '../features/fact_games/fact_games.dart';
 import '../features/food/food.dart';
+import '../features/garden/garden.dart';
 import '../features/home/home.dart';
 import '../features/mascot/mascot.dart';
 import '../features/profile/profile.dart';
@@ -64,6 +65,8 @@ GoRoute _route(
   builder: (_, _) => child,
   routes: routes,
 );
+
+PlantKind? _plantKind(String? name) => PlantKind.values.asNameMap()[name];
 
 /// Full-path routes for use at navigation call sites via [appRoutes].
 ///
@@ -124,6 +127,12 @@ class AppRoutes {
   String get progress => '/progress';
   String get explore => '/explore';
   String get profile => '/profile';
+
+  // Nested under explore
+  String get garden => '/explore/garden';
+  String gardenPlanting(PlantKind kind) => '$garden?plant=${kind.name}';
+  String get gardenShop => '/explore/garden/shop';
+  String gardenSeed(PlantKind kind) => '$gardenShop/seed/${kind.name}';
 
   // Nested under home
   String get dailyFact => '/home/daily-fact';
@@ -281,7 +290,39 @@ GoRouter router(Ref ref) {
 
           // Explore tab (index 2)
           StatefulShellBranch(
-            routes: [_route(appRoutes.explore, const ExploreScreen())],
+            routes: [
+              _route(
+                appRoutes.explore,
+                const ExploreScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'garden',
+                    name: 'garden',
+                    builder: (_, state) => GardenScreen(
+                      seed: _plantKind(state.uri.queryParameters['plant']),
+                    ),
+                    routes: [
+                      _route(
+                        'shop',
+                        const GardenShopScreen(),
+                        name: 'garden-shop',
+                        routes: [
+                          GoRoute(
+                            path: 'seed/:kind',
+                            name: 'garden-seed',
+                            builder: (_, state) => GardenSeedScreen(
+                              kind:
+                                  _plantKind(state.pathParameters['kind']) ??
+                                  PlantKind.sunflower,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
           ),
 
           // Profile tab (index 3)

@@ -1,23 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/theme/text_styles.dart';
+import 'package:seed_app/core/utils/reduce_motion.dart';
 import 'package:seed_app/features/explore/presentation/explore_entries.dart';
 import 'package:seed_app/features/explore/presentation/widgets/explore_tile.dart';
 import 'package:seed_app/features/fact_games/fact_games.dart';
+import 'package:seed_app/features/garden/garden.dart';
+import 'package:seed_app/features/mascot/mascot.dart';
+import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
 
-/// The Explore tab: the three calculators, then the surfaces that teach
-/// and play over the same data.
-class ExploreScreen extends StatefulWidget {
+/// The Explore tab: the garden, the three calculators, then the surfaces that
+/// teach and play over the same data.
+class ExploreScreen extends ConsumerStatefulWidget {
   const ExploreScreen({super.key});
 
   @override
-  State<ExploreScreen> createState() => _ExploreScreenState();
+  ConsumerState<ExploreScreen> createState() => _ExploreScreenState();
 }
 
-class _ExploreScreenState extends State<ExploreScreen> {
+class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   final _listKey = GlobalKey();
 
   /// The tiles the calculators walkthrough explains, in page order: the
@@ -64,6 +69,21 @@ class _ExploreScreenState extends State<ExploreScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    // Under the card, a short screen cuts off the tiles being explained.
+    final showsGarden =
+        ref.watch(hasMascotProvider) &&
+        !ref.watch(userSettingsProvider).isLoading &&
+        !ref.watch(walkthroughPendingProvider(WalkthroughItem.calculators));
+    final garden = showsGarden
+        ? Padding(
+            padding: const EdgeInsets.only(bottom: spacingXxl),
+            child: WalkthroughShimmer(
+              item: WalkthroughItem.garden,
+              borderRadius: borderRadiusLg,
+              child: const GardenCard(),
+            ),
+          )
+        : const SizedBox(width: double.infinity);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.exploreTitle)),
       body: WalkthroughTrigger(
@@ -76,6 +96,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
             key: _listKey,
             padding: const EdgeInsets.all(spacingLg),
             children: [
+              if (reduceMotionOf(context))
+                garden
+              else
+                AnimatedSize(duration: durationNormal, child: garden),
               _SectionHeader(l10n.calculatorsSheetTitle),
               for (final (i, entry) in calculatorEntries.indexed) ...[
                 if (i > 0) const SizedBox(height: spacingSm),

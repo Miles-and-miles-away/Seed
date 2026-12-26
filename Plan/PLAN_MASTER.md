@@ -15,7 +15,7 @@
 ✅ **Phase 2 complete!** (Mascot selection, display, evolution, animations, naming)
 ✅ **Phase 3 complete!** (Settings, Notifications, Streak tracking)
 ✅ **Phase 4 complete!** (Action library expansion, UI enhancements, Cloud Functions, Analytics, Legal)
-⏳ **Phase 5 in progress** (5.1-5.3 done; 5.4 Growing Ecosystem awaiting garden art)
+⏳ **Phase 5 in progress** (5.1-5.3 done; 5.4 Growing Ecosystem built, rules not deployed)
 ✅ **Phase 6 complete!** (CO₂ dashboard, impact comparisons, trends, feedback)
 ⏳ **Phase 7 in progress** (all 3 species drawn in code, species unlocking shipped; shop planned)
 ✅ **Phase 8 complete!** (transport, food and home energy calculators shipped)
@@ -597,7 +597,8 @@ users/
 │   ├── email: string
 │   ├── displayName: string
 │   ├── createdAt: timestamp
-│   ├── points: number
+│   ├── points: number                    # Lifetime total, sets the level
+│   ├── pointsSpent: number               # Garden shop, only rises
 │   ├── level: number
 │   ├── currentStreak: number
 │   ├── longestStreak: number
@@ -623,6 +624,14 @@ users/{userId}/actionLog/
 │   ├── pointsEarned: number
 │   ├── co2Saved: number (grams)
 │   └── sdgCategory: string
+
+users/{userId}/garden/state           # One document per user
+├── beds: map                         # {bedId}: { kind, waterings, lastWatered }
+├── seeds: map                        # {kind}: count
+├── biomes: map                       # {biome}: { cols, rows }
+├── birthdaySeeds: number
+├── welcomed: boolean
+└── wateredOn: string (yyyy-MM-dd)
 
 actionLibrary/                    # Read-only, admin-managed
 ├── {actionId}/
@@ -758,6 +767,9 @@ field, and a queued log has no function to go to.
 ## Security Best Practices
 
 ### Firestore Security Rules
+
+`firestore.rules` is the authority. The block below is an early outline.
+PLAN_PHASE_5.md section 5.4 lists what the rules hold for the garden.
 
 ```javascript
 rules_version = '2';
@@ -1104,9 +1116,9 @@ See [PLAN_PHASE_5.md](./PLAN_PHASE_5.md) for detailed implementation plan.
 | Daily Eco-Fact | 365 facts, mail icon, gated behind daily challenge | P0 | Done |
 | Daily Challenges | 1 pseudorandom challenge/day + multi-day framework | P0 | Done |
 | Eco-Dex | Collection album with 108 milestone-driven entries | P0 | Done (art: 106 of 108, `gem_10` and `gem_11` missing) |
-| Growing Ecosystem | Personal garden with mascot, ~15 plants x 3 stages | P0 | Awaiting garden art |
+| Growing Ecosystem | Garden that the mascot tends, 11 plants x 4 stages, 3 biomes, shop | P0 | Done (rules not deployed) |
 
-**Deliverable:** Four interlocking engagement systems with a coherent reward model (no fake points -- challenges unlock facts, milestones unlock Eco-Dex, actions grow garden).
+**Deliverable:** Four interlocking engagement systems with a coherent reward model (no fake points -- challenges unlock facts, milestones unlock Eco-Dex, actions earn points for the garden shop and unlock its seeds).
 
 ### Phase 6: CO₂ Dashboard & Impact
 **Goal:** Visualize environmental impact, add user feedback channel
@@ -1409,7 +1421,7 @@ See [PLAN_PHASE_5.md](./PLAN_PHASE_5.md) for full details.
 1. ~~Daily Eco-Fact~~ -- Done (365 facts, mail icon, calendar, tests)
 2. ~~Daily Challenges~~ -- Done (data + presentation + gating + tests; multi-day Eco-Dex unlocks live via condition evaluator)
 3. ~~Eco-Dex~~ -- Done (108 entries across 9 categories after absorbing the Phase 6 achievements; condition evaluator + discovery notifier + progress tests). Remaining: art for `gem_10` and `gem_11` via Recraft pipeline (non-blocking; missing icons render as white placeholders).
-4. Growing Ecosystem -- Awaiting garden art from designer. Code/data scaffolding planned but not started.
+4. ~~Growing Ecosystem~~ -- Done (11 plants, withering, shop, 3 biomes, camera and map, walkthrough, tests). Remaining: deploy the security rules and the index exemption before a release with the garden, and the open decisions in section 5.4.
 
 ### Development Commands
 ```bash

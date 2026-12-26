@@ -35,10 +35,15 @@ the mascot's explanation over it. The last page of the intro on Home
 lists the things to find, and no other page repeats that list. Every
 page except the final confetti page has "Skip the tour", which ends the
 walkthrough and finds nothing. Anchors: the Progress, Log Action and Explore
-nav items (Explore sweeps while the calculators or the quiz is pending),
-the daily challenge card, the SDG carousel, the mail icon, and the quiz
-tile on the Explore screen; the Explore screen itself explains the
-calculators, with a spotlight on each tile in turn. Nothing is pending
+nav items (Explore sweeps while the calculators, the quiz or the garden is
+pending), the daily challenge card, the SDG carousel, the mail icon, and
+the Garden card and the quiz tile on the Explore screen. The Explore
+screen itself explains the calculators, with a spotlight on each tile in
+turn. The garden screen explains the garden in five pages and gives the
+first seed. Its pages before the last have a Skip button that goes to
+the last page, in place of "Skip the tour". A user who already has that
+seed does not see the gift page and the planting page. A user who skips
+the tour still gets the first seed in the garden. Nothing is pending
 until a mascot exists and any evolution or egg celebration has been
 shown; the intro then pops on Home, and only after it do the items
 shimmer. One explanation per tap: the challenge card explains itself
@@ -182,7 +187,7 @@ Pushed (never `go`) so Home's SDG carousel keeps its place; the bottom
 nav stays visible and the tab it was opened from stays selected.
 - Reached from: tapping the mascot on Home; the Your mascot row on
   Profile.
-- Links: none
+- Links: none (debug builds: `/home/mascot/lab`)
 - Functionality: rename (edit/check/cancel), switch-mascot dialog,
   mascot thumbnails (always shown, with the egg at the end when one
   exists), a line under them that gives the days left to hatch the egg
@@ -205,7 +210,7 @@ release builds.
 - Functionality: the selected code-drawn hero (breathes, blinks,
   follows the pointer, waves when tapped) beside its 48 dp static
   twin, chips that play a routine on the hero from its start (idle,
-  dance, cheer, evolve, hatch), a static cast of every code-drawn stage
+  dance, cheer, evolve, hatch, stroll, sow, pour), a static cast of every code-drawn stage
   (tap one to select it), and an app bar button that fires the smile
   trigger. The hatch chip hatches stage 1 of the selected species from
   an egg, as the real egg hatch does. The evolve chip plays the smoke
@@ -382,14 +387,22 @@ pins the contrast for every category on both themes (2026-09-02).
 
 ## Tab 2 -- Explore (`/explore`)
 
-Calculators and games as a top-level destination, each a labelled tile
-with a one-line description; every tile pushes its full-screen route.
+The garden, calculators and games as a top-level destination. The Garden
+card is at the top. Each calculator and game is a labelled tile with a
+one-line description. Every tile pushes its full-screen route.
 - Links:
+  - `/explore/garden` (Garden card)
   - Calculators: `/transport-calculator` (Transport),
     `/food-calculator` (Food), `/energy-calculator` (Home energy)
   - Learn and play: `/energy-explore` (Where your energy goes),
     `/quiz` (Higher or lower?), `/fact-pairs` (Fact pairs),
     `/fact-recall` (Fact recall)
+- Garden card: a still picture of the garden with one line of text. The
+  text is the first that applies: a birthday present, the first seed
+  that waits, the number of thirsty plants, or a subtitle. The card
+  shimmers until the garden is found. It is hidden without a mascot,
+  while the settings load and while the calculators walkthrough is
+  pending.
 - Functionality: two sections of `ExploreTile`s, each a tinted disc
   (category colour, icon in its readable tone; the quiz takes the
   scheme's primary, Fact pairs `categoryLearning` blue grey, Fact recall
@@ -408,6 +421,134 @@ with a one-line description; every tile pushes its full-screen route.
   found. No info icon: every tile carries its own subtitle. The fact
   game tiles dim with the others during the walkthrough but have no
   shimmer and no walkthrough item.
+
+### Garden (`/explore/garden`)
+An isometric garden of flowerbeds and paths in up to three biomes. Each
+biome has its own ground: grass in the meadow, yellow sand with shells on
+the coast, and leaf litter in the forest. The grounds blend at their
+edges, with leaves, sand and grass that drift across. The mascot strolls
+on the paths by itself, and does the planting, watering and moving that
+the user asks for.
+- Reached from: the Garden card on Explore, and "Plant" on a seed page
+  that a deep link opened.
+- Parameter: `/explore/garden?plant={kind}` hands a seed to the garden.
+  The garden map opens to choose a bed for it. The garden reads a new
+  value only while it is already open, so a first open at this address
+  does not open the map. An unknown kind, a kind that the user
+  does not own, a garden that still loads, or an open map or dialog: no
+  effect.
+- Links:
+  - `/explore/garden/shop` (the shop hut in the garden, the Shop button
+    while the hut is not fully in view, and "Visit the shop" on the
+    garden map)
+  - `/mascot-selection` (if no mascot)
+- Planting: the panel shows a tray with the seeds in the bag and a count
+  per kind. Choose a seed and then a free bed on the garden map (a
+  sheet), or an empty bed and then a seed. A chosen seed and a move can
+  be cancelled. A planted seed lies in the soil and stays a seed until its
+  first watering. Then it is a sprout.
+- Watering: a drop above each thirsty plant marks it (one watering per
+  plant per day), and one tap on that plant waters it. A full-grown plant
+  is thirsty only when it is dry. A hint explains the tap. The hint
+  welcomes the user back after 3 or more days. The days count from the
+  newest watering or the last day with a logged action, whichever is
+  later.
+  With no thirsty plant in view, the hint is a button that shows the
+  number and the direction, and moves the camera there.
+  The garden map also shows the drop, and its screen reader labels give
+  the same state as the garden.
+- Plant details: a tap on any plant shows its stage, the waterings to the
+  next stage, Water, and Move, which keeps the growth. After a tap that
+  waters, a note says what the water did: the seed sprouted, the growth
+  is back, or the plant woke. The story of the plant
+  follows, with the number of actions that the user logged in its
+  category. A plant that this app does not know asks for an app update
+  and has no buttons.
+- Camera: shows the whole garden while it is small, else follows the
+  mascot. When it shows only a part and no thirsty plant is in view, the
+  garden opens on the nearest thirsty plant. Drag to pan, pinch to zoom.
+  The Follow button or 10 seconds with no touch returns to the mascot.
+- Garden map: the Map button opens it. It marks the place of the mascot
+  and the thirsty plants. A tap on a bed moves the camera there at once
+  and sends the mascot there for a look. The camera shows the flowerbed
+  while the mascot is busy, and follows the mascot when it starts to walk
+  there. It does not follow if the user looks somewhere else first. The
+  Map and Follow buttons carry words up to text scale 1.3, then only
+  icons. The Shop button always carries its word.
+- Birthday present: a button at the top left while a golden lavender seed
+  waits. It opens a celebration with "plant now" or "keep it for later".
+- Eco actions: a butterfly visits for each action logged today, up to
+  five.
+- Panel at rest (nothing is thirsty and no seed is left): it names a plant
+  that grows with the next watering, and thanks the user for today's
+  actions or invites them to log one. It also names the locked seed that
+  needs the fewest actions. It has no buttons.
+- Withering: a plant without water loses colour, then shows a lower
+  stage, and at last is dormant. It never dies, and a seed never withers.
+  The loss is temporary. One watering or one logged action brings back
+  the full stage. PLAN_PHASE_5.md section 5.4 has the timing.
+- After a purchase the garden shows it: rain with a rainbow, or the
+  camera on the new land.
+- A watering shows at once and saves a few seconds after the last tap.
+  Under reduced motion the mascot's work is done at once and the camera
+  jumps. With a screen reader the camera shows the whole garden.
+- Tapping the mascot makes it wave.
+- A load over 5 seconds shows an offline message with a retry. A failed
+  load shows an error with a retry. A failed save shows a snackbar.
+
+### Garden shop (`/explore/garden/shop`)
+Sells seeds, rain and land for points. A purchase never lowers the level.
+- Reached from: the garden (shop hut, Shop button, garden map).
+- Links:
+  - `/explore/garden/shop/seed/{kind}` (seed tile)
+  - Back to the garden (after a purchase, or "Plant" on the seed page)
+- Functionality, from the top:
+  - Balance card: points to spend, and the number of free beds. With no
+    free bed it leads to the land section.
+  - Seeds: a grid with one tile per plant kind, at least two in a row. A
+    tile shows the drawn seed, with no soil under it, and the price only.
+    The golden lavender is never for sale, so its tile has no price. A
+    tap opens the seed page, which shows the state. A screen reader hears
+    the state on the tile.
+  - Rain: waters every thirsty plant. Only a line of text when no plant
+    is thirsty.
+  - Garden size: per owned biome a row or a column of new beds with a
+    small plan, and per missing biome a preview with a buy button. A
+    progress bar shows how much of the biome price the balance covers,
+    until it covers all of it.
+- Each purchase has a confirm dialog with the price and the points that
+  remain. For a seed, it warns when no bed is free. Too few points: the
+  button says how many more the user needs.
+- After a seed or land, a celebration offers the next step. Rain returns
+  to the garden at once.
+- Offline: the shop refuses the purchase. A slow purchase shows that it
+  waits for a connection.
+- A skeleton shows while the shop loads. A failed load shows an error
+  with a retry.
+
+### Garden seed (`/explore/garden/shop/seed/{kind}`)
+Everything about one seed. An unknown kind opens the sunflower.
+- Reached from: a seed tile in the garden shop.
+- Links:
+  - `/log-action?category={category}` (Log Action, on a locked seed)
+  - Back to the garden with the seed ("Plant"). After a deep link it
+    opens `/explore/garden?plant={kind}`.
+  - Back to the land section of the shop ("Add flowerbeds")
+- Functionality, from the top:
+  - The drawn seed, the plant name, the action category and the story of
+    the plant. The sunflower and the golden lavender have no category.
+  - How it grows: the seed and the four growth stages in order, and a
+    line about the full-grown plant. The "Seed" step shows the seed with
+    no soil and no symbol.
+  - State of the seed:
+    - Buyable: a buy button with the price. The confirm dialog and the
+      celebration are those of the shop.
+    - In the bag: Plant with the count, then a button to buy another.
+    - Locked: a lock, the progress to 10 actions in the category
+      ("6/10") with a bar, and Log Action.
+    - Golden lavender: "Birthday gift" and the next birthday.
+- A spinner shows while the account loads. A failed load shows an error
+  with a retry.
 
 ## Transport Calculator (`/transport-calculator`)
 
@@ -1066,6 +1207,10 @@ All values are full paths suitable for `context.push` / `context.go`.
 | `explore`                 | `/explore`                        |
 | `profile`                 | `/profile`                        |
 | `mascot`                  | `/home/mascot`                    |
+| `garden`                  | `/explore/garden`                 |
+| `gardenPlanting(kind)`    | `/explore/garden?plant={kind}`    |
+| `gardenShop`              | `/explore/garden/shop`            |
+| `gardenSeed(kind)`        | `/explore/garden/shop/seed/{kind}` |
 | `mascotLab` (debug only)  | `/home/mascot/lab`                |
 | `dailyFact`               | `/home/daily-fact`                |
 | `challenges`              | `/home/challenges`                |

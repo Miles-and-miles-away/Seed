@@ -281,11 +281,12 @@ class SproutPainter extends DrawnMascotPainter {
     ),
   );
 
-  static const List<Offset> _blossoms = [
-    Offset(24, 33),
-    Offset(42, 14),
-    Offset(62, 26),
-    Offset(77, 35),
+  // From the middle, with the half width of the canopy at that height.
+  static const List<({double x, double y, double reach})> _blossoms = [
+    (x: -26, y: 33, reach: 38),
+    (x: -8, y: 14, reach: 27),
+    (x: 12, y: 26, reach: 37),
+    (x: 27, y: 35, reach: 38),
   ];
 
   static final Path _foot = Path()
@@ -315,6 +316,18 @@ class SproutPainter extends DrawnMascotPainter {
 
   @override
   FacePalette get facePalette => _facePalette;
+
+  @override
+  MascotBack get back => const (
+    color: _bodyShade,
+    width: 1.8,
+    marks: [
+      (-0.34, 0.08, 0.36),
+      (0.02, -0.1, 0.5),
+      (0.36, 0.16, 0.3),
+      (0.04, 0.5, 0.2),
+    ],
+  );
 
   @override
   void paintGround(Canvas canvas) {
@@ -349,6 +362,15 @@ class SproutPainter extends DrawnMascotPainter {
       math.sin(pose.quirk * math.pi) *
       math.sin(pose.quirk * 2 * math.pi * rustleShakes);
 
+  ({Offset centre, double narrow}) _blossomAt(int index) {
+    final (x: home, :y, :reach) = _blossoms[index];
+    final (:x, :narrow) = roundDome(home, reach);
+    return (
+      centre: Offset(DrawnMascotPainter.designSize / 2 + x, y),
+      narrow: narrow,
+    );
+  }
+
   // Only the tree lets petals go: a small sprout would seem to lose leaves.
   @override
   void paintFront(Canvas canvas) {
@@ -357,10 +379,12 @@ class SproutPainter extends DrawnMascotPainter {
       canvas,
       _blossoms.length,
       pose.quirk,
-      at: (i, t) =>
-          _blossoms[i] +
-          _petalFall.scale(_blossoms[i].dx < 50 ? -t : t, t) +
-          Offset(_petalSwing * math.sin(t * 2 * math.pi), 0),
+      at: (i, t) {
+        final from = _blossomAt(i).centre;
+        return from +
+            _petalFall.scale(from.dx < 50 ? -t : t, t) +
+            Offset(_petalSwing * math.sin(t * 2 * math.pi), 0);
+      },
       draw: (i, t) {
         canvas.rotate(math.sin(t * 2 * math.pi) + i);
         part(canvas, Path()..addOval(oval(Offset.zero, 6.4, 4.2)), _petal);
@@ -394,17 +418,27 @@ class SproutPainter extends DrawnMascotPainter {
   }
 
   void _paintStem(Canvas canvas) {
-    final tip = _stemTips[stage - 1];
-    if (tip == null) return;
+    final rest = _stemTips[stage - 1];
+    if (rest == null) return;
+    // The sapling's leaves grow all round, so a turn does not change them.
+    final side = stage == 3 ? mirror : swivel;
+    final tip = DrawnMascotPainter.swivelled(rest, side);
     final top = rig.top;
+    final bend = top.dx - 0.6 * side;
     final stem = Path()
       ..moveTo(top.dx, top.dy + 1.5)
-      ..quadraticBezierTo(top.dx - 0.6, (top.dy + tip.dy) / 2, tip.dx, tip.dy);
+      ..quadraticBezierTo(bend, (top.dy + tip.dy) / 2, tip.dx, tip.dy);
     const around = _stemWidth + DrawnMascotPainter.outlineWidth * 2;
     weigh(canvas, stem, around);
     canvas.drawPath(stem, ink(_leafShade, around));
-    for (final (i, leaf) in _leaves[stage - 1].indexed) {
-      _paintLeaf(canvas, tip, leaf, _leafFlutter * _flutter(i));
+    for (final (i, (:angle, :length, :width)) in _leaves[stage - 1].indexed) {
+      final blade = Offset.fromDirection(angle, length).scale(side, 1);
+      final leaf = (
+        angle: blade.direction,
+        length: blade.distance,
+        width: width,
+      );
+      _paintLeaf(canvas, tip, leaf, _leafFlutter * _flutter(i) * side);
     }
     canvas.drawPath(stem, line(_leafShade, _stemWidth));
   }
@@ -445,10 +479,13 @@ class SproutPainter extends DrawnMascotPainter {
       ..drawPath(_canopy, fill(_leaf))
       ..drawPath(_canopyShade, fill(_leafShade))
       ..drawPath(_canopy, ink(_leaf));
-    for (final (i, rest) in _blossoms.indexed) {
-      final blossom = rest + Offset(0, _blossomJiggle * _flutter(i));
-      part(canvas, _flower.shift(blossom), _petal);
-      canvas.drawCircle(blossom, 1.1, fill(_pollen));
+    for (var i = 0; i < _blossoms.length; i++) {
+      final (:centre, :narrow) = _blossomAt(i);
+      final spot = centre + Offset(0, _blossomJiggle * _flutter(i));
+      final turned = Matrix4.translationValues(spot.dx, spot.dy, 0)
+        ..scaleByDouble(narrow, 1, 1, 1);
+      part(canvas, _flower.transform(turned.storage), _petal);
+      canvas.drawOval(oval(spot, 2.2 * narrow, 2.2), fill(_pollen));
     }
     if (flying) _paintBird(canvas);
   }
@@ -463,9 +500,10 @@ class SproutPainter extends DrawnMascotPainter {
   bool get _birdFlying => _birdCross > 0 || _birdUp > 0;
 
   // The grown tree is a home: a small bird sits at one side of the canopy,
-  // then crosses to the other side.
+  // then crosses to the other side. A turn of the tree does not move it.
   void _paintBird(Canvas canvas) {
-    final from = (pose.swim / _birdCycle).floor().isEven ? 1.0 : -1.0;
+    final from =
+        ((pose.swim / _birdCycle).floor().isEven ? 1.0 : -1.0) * mirror;
     final cross = Curves.easeInOut.transform(_birdCross.clamp(0.0, 1.0));
     final side = from * (1 - 2 * cross);
     final bob = _birdFlying ? 0 : math.sin(pose.swim * 2.4).abs() * 0.9;

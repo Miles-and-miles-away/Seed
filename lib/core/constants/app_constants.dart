@@ -32,6 +32,7 @@ abstract class AppConstants {
   static const maxOfflineLogsPerSync = 200;
   static const collectionActionLog = 'actionLog';
   static const collectionCustomActions = 'customActions';
+  static const collectionGarden = 'garden';
   static const collectionActionLibrary = 'actionLibrary';
   // NOTE(planned): unreferenced until the Phase 7 shop lands --
   // cosmetic items are seeded to Firestore then (PLAN_PHASE_7.md);
@@ -83,6 +84,7 @@ abstract class AppConstants {
   static const fieldDisplayName = 'displayName';
   static const fieldPersonalGoal = 'personalGoal';
   static const fieldPoints = 'points';
+  static const fieldPointsSpent = 'pointsSpent';
   static const fieldLevel = 'level';
   static const fieldCurrentStreak = 'currentStreak';
   static const fieldLongestStreak = 'longestStreak';

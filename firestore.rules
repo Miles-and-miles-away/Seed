@@ -9,7 +9,7 @@ service cloud.firestore {
     // Password accounts must verify their email before gameplay writes.
     // Social providers arrive pre-verified. The user document itself is
     // created at registration (before verification), so this gate is
-    // applied to actionLog, customActions and dailySummaries only.
+    // applied to the subcollections only.
     function isVerifiedUser() {
       return !('firebase' in request.auth.token)
           || request.auth.token.firebase.sign_in_provider
@@ -305,11 +305,21 @@ service cloud.firestore {
       // the changed fields are type-checked (cost scales with the diff,
       // not the document size).
       function validUserUpdate(d, old, changed) {
-        return scoringFieldsOk(d, changed)
-            && (changed.hasOnly(scoringKeys())
-                || (changed.hasOnly(userKeys())
-                    && profileFieldsOk(d, changed)))
-            && userUpdateOk(d, old);
+        return 'pointsSpent' in changed
+            ? changed.hasOnly(['pointsSpent']) && pointsSpentOk(d, old)
+            : scoringFieldsOk(d, changed)
+                && (changed.hasOnly(scoringKeys())
+                    || (changed.hasOnly(userKeys())
+                        && profileFieldsOk(d, changed)))
+                && userUpdateOk(d, old);
+      }
+
+      // The payment changes no other field. The garden checks the prices.
+      function pointsSpentOk(d, old) {
+        return isVerifiedUser()
+            && d.pointsSpent is int
+            && d.pointsSpent >= old.get('pointsSpent', 0)
+            && d.pointsSpent <= d.get('points', 0);
       }
 
       // Created once at registration with zeroed gameplay state.
@@ -504,6 +514,174 @@ service cloud.firestore {
         // past log's fingerprint change. Recreate instead of edit.
         allow update: if false;
         allow delete: if isOwner(userId);
+      }
+
+      // Subcollection: garden. Rules cannot loop over the plants in it.
+      match /garden/{docId} {
+
+        // The prices of the shop in the app. A test compares them.
+        function seedPrice() { return 75; }
+        function bedPrice() { return 40; }
+        function biomePrice() { return 600; }
+
+        function validGarden(d, old) {
+          return d.keys().hasOnly(
+                 ['beds', 'seeds', 'biomes', 'birthdaySeeds', 'welcomed',
+                  'wateredOn'])
+            && d.diff(old).removedKeys().size() == 0
+            && d.get('welcomed', false) is bool
+            && (d.get('welcomed', false) || !old.get('welcomed', false))
+            && wateredOnOk(d.get('wateredOn', ''), old.get('wateredOn', ''))
+            && bedsOk(d.get('beds', {}), old.get('beds', {}),
+                      d.get('biomes', {}))
+            && biomesOk(d.get('biomes', {}), old.get('biomes', {}))
+            && seedsOk(d, old);
+        }
+
+        // Water that syncs late must not replace newer water.
+        function wateredOnOk(day, was) {
+          return day == was
+            || (day is string
+                && day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+                && day >= was
+                && timestamp.date(
+                     int(day[0:4]), int(day[5:7]), int(day[8:10]))
+                   <= request.time + duration.value(1, 'd'));
+        }
+
+        // Sizes never shrink, so only new beds need the check.
+        function bedsOk(beds, oldBeds, biomes) {
+          let ids = beds.keys().join(',');
+          return beds.size() <= 75
+            && ids.matches('^((meadow|coast|forest)_[0-4]_[0-4](,|$))*$')
+            && (beds.diff(oldBeds).addedKeys().size() == 0
+                || bedsFit(ids, biomes));
+        }
+
+        function bedsFit(ids, biomes) {
+          let meadow = biomes.get('meadow', {'cols': 3, 'rows': 3});
+          let coast = biomes.get('coast', {'cols': 0, 'rows': 0});
+          let forest = biomes.get('forest', {'cols': 0, 'rows': 0});
+          return ('coast' in biomes || !ids.matches('.*coast.*'))
+            && ('forest' in biomes || !ids.matches('.*forest.*'))
+            && (meadow.cols > 3 || !ids.matches('.*meadow_3.*'))
+            && (meadow.cols > 4 || !ids.matches('.*meadow_4.*'))
+            && (meadow.rows > 3 || !ids.matches('.*meadow_._3.*'))
+            && (meadow.rows > 4 || !ids.matches('.*meadow_._4.*'))
+            && (coast.cols > 2 || !ids.matches('.*coast_2.*'))
+            && (coast.cols > 3 || !ids.matches('.*coast_3.*'))
+            && (coast.cols > 4 || !ids.matches('.*coast_4.*'))
+            && (coast.rows > 2 || !ids.matches('.*coast_._2.*'))
+            && (coast.rows > 3 || !ids.matches('.*coast_._3.*'))
+            && (coast.rows > 4 || !ids.matches('.*coast_._4.*'))
+            && (forest.cols > 2 || !ids.matches('.*forest_2.*'))
+            && (forest.cols > 3 || !ids.matches('.*forest_3.*'))
+            && (forest.cols > 4 || !ids.matches('.*forest_4.*'))
+            && (forest.rows > 2 || !ids.matches('.*forest_._2.*'))
+            && (forest.rows > 3 || !ids.matches('.*forest_._3.*'))
+            && (forest.rows > 4 || !ids.matches('.*forest_._4.*'));
+        }
+
+        function seedsOk(d, old) {
+          let seeds = d.get('seeds', {});
+          let oldSeeds = old.get('seeds', {});
+          let changed = seeds.diff(oldSeeds).affectedKeys();
+          let gifts = d.get('birthdaySeeds', 0);
+          let newGifts = gifts - old.get('birthdaySeeds', 0);
+          return gifts is int && newGifts >= 0 && gifts <= 1000
+            && seeds.diff(oldSeeds).removedKeys().size() == 0
+            && changed.hasOnly([
+                 'sunflower', 'pinwheel', 'dandelion', 'strawberry',
+                 'lantern', 'gourd', 'dewdrop', 'twinVine', 'trumpet',
+                 'fiddlehead', 'lavender'])
+            && seedOk('sunflower', seeds, oldSeeds, changed, d, old)
+            && seedOk('pinwheel', seeds, oldSeeds, changed, d, old)
+            && seedOk('dandelion', seeds, oldSeeds, changed, d, old)
+            && seedOk('strawberry', seeds, oldSeeds, changed, d, old)
+            && seedOk('lantern', seeds, oldSeeds, changed, d, old)
+            && seedOk('gourd', seeds, oldSeeds, changed, d, old)
+            && seedOk('dewdrop', seeds, oldSeeds, changed, d, old)
+            && seedOk('twinVine', seeds, oldSeeds, changed, d, old)
+            && seedOk('trumpet', seeds, oldSeeds, changed, d, old)
+            && seedOk('fiddlehead', seeds, oldSeeds, changed, d, old)
+            && countOk('lavender', seeds, changed)
+            // A golden lavender comes only as a birthday gift.
+            && (!('lavender' in changed)
+                || seeds.lavender <= oldSeeds.get('lavender', 0) + newGifts);
+        }
+
+        // More seeds come only with the welcome, or one kind for its price.
+        function seedOk(kind, seeds, oldSeeds, changed, d, old) {
+          return !(kind in changed)
+            || (countOk(kind, seeds, changed)
+                && (seeds[kind] < oldSeeds.get(kind, 0)
+                    || isWelcome(kind, seeds, oldSeeds, d, old)
+                    || (changed.size() == 1
+                        && d.get('biomes', {}) == old.get('biomes', {})
+                        && pays(seedPrice()
+                                * (seeds[kind] - oldSeeds.get(kind, 0))))));
+        }
+
+        function isWelcome(kind, seeds, oldSeeds, d, old) {
+          return kind == 'sunflower'
+            && seeds[kind] == oldSeeds.get(kind, 0) + 1
+            && d.get('welcomed', false)
+            && !old.get('welcomed', false);
+        }
+
+        function pays(price) {
+          let path = /databases/$(database)/documents/users/$(userId);
+          return getAfter(path).data.get('pointsSpent', 0)
+            >= get(path).data.get('pointsSpent', 0) + price;
+        }
+
+        // No bag holds less than none, so the last seed plants once.
+        function countOk(kind, seeds, changed) {
+          return !(kind in changed)
+            || (seeds[kind] is int
+                && seeds[kind] >= 0
+                && seeds[kind] <= 9999);
+        }
+
+        // One biome grows by one line, or a new one comes, in each write.
+        function biomesOk(biomes, oldBiomes) {
+          let changed = biomes.diff(oldBiomes).affectedKeys();
+          return changed.size() == 0
+            || (changed.size() == 1
+                && biomes.diff(oldBiomes).removedKeys().size() == 0
+                && changed.hasOnly(['meadow', 'coast', 'forest'])
+                && (!('meadow' in changed)
+                    || grownByOne(biomes.meadow, oldBiomes.get(
+                         'meadow', {'cols': 3, 'rows': 3})))
+                && (!('coast' in changed)
+                    || newOrGrown('coast', biomes, oldBiomes))
+                && (!('forest' in changed)
+                    || newOrGrown('forest', biomes, oldBiomes)));
+        }
+
+        function newOrGrown(name, biomes, oldBiomes) {
+          return name in oldBiomes
+            ? grownByOne(biomes[name], oldBiomes[name])
+            : biomes[name] == {'cols': 2, 'rows': 2} && pays(biomePrice());
+        }
+
+        function grownByOne(size, was) {
+          return size.keys().hasOnly(['cols', 'rows'])
+            && size.cols is int && size.cols >= was.cols && size.cols <= 5
+            && size.rows is int && size.rows >= was.rows && size.rows <= 5
+            && size.cols + size.rows == was.cols + was.rows + 1
+            && pays(bedPrice()
+                    * (size.cols * size.rows - was.cols * was.rows));
+        }
+
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId)
+            && isVerifiedUser()
+            && docId == 'state'
+            && validGarden(request.resource.data, {});
+        allow update: if isOwner(userId)
+            && isVerifiedUser()
+            && validGarden(request.resource.data, resource.data);
       }
 
       // Subcollection: daily summaries

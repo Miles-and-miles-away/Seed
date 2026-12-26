@@ -1,0 +1,166 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:seed_app/app/router.dart';
+import 'package:seed_app/core/constants/ui_constants.dart';
+import 'package:seed_app/core/l10n/generated/app_localizations.dart';
+import 'package:seed_app/features/garden/domain/garden_grid.dart';
+import 'package:seed_app/features/garden/domain/garden_plant.dart';
+import 'package:seed_app/features/garden/presentation/drawn/garden_ground_painter.dart';
+import 'package:seed_app/features/garden/presentation/drawn/garden_life_painter.dart';
+import 'package:seed_app/features/garden/presentation/drawn/garden_view.dart';
+import 'package:seed_app/features/garden/presentation/garden_animator.dart';
+import 'package:seed_app/features/garden/presentation/providers/garden_providers.dart';
+import 'package:seed_app/features/mascot/mascot.dart';
+import 'package:seed_app/shared/widgets/phrase_text.dart';
+
+/// The way into the garden: a still picture of it, with a word on what waits
+/// there. Nothing before there is a mascot to live in it.
+class GardenCard extends ConsumerWidget {
+  const GardenCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final assetPath = ref.watch(activeMascotAssetPathProvider);
+    final mascot = assetPath == null ? null : drawnMascotStage(assetPath);
+    if (mascot == null) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final today = ref.watch(gardenDayProvider);
+    final garden = ref.watch(gardenProvider).value ?? const {};
+    final thirsty = garden.values.where((p) => p.thirstyOn(today)).length;
+    final welcomed = ref.watch(
+      gardenAccountProvider.select((account) => account.value?.welcomed),
+    );
+    return Semantics(
+      button: true,
+      child: Material(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: borderRadiusLg,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => context.push(appRoutes.garden),
+          child: Column(
+            children: [
+              _GardenPicture(
+                mascot: mascot,
+                world: ref.watch(gardenWorldProvider),
+                garden: garden,
+                today: today,
+              ),
+              Padding(
+                padding: const EdgeInsets.all(spacingLg),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.gardenTitle,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          PhraseText(
+                            switch (null) {
+                              _ when ref.watch(birthdaySeedsProvider) > 0 =>
+                                l10n.gardenGiftWaits,
+                              _ when welcomed == false =>
+                                l10n.gardenCardWelcome,
+                              _ when thirsty > 0 => l10n.gardenCardThirsty(
+                                thirsty,
+                              ),
+                              _ => l10n.gardenCardSubtitle,
+                            },
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GardenPicture extends StatefulWidget {
+  const _GardenPicture({
+    required this.mascot,
+    required this.world,
+    required this.garden,
+    required this.today,
+  });
+
+  final ({String speciesId, int stage}) mascot;
+  final GardenWorld world;
+  final Garden garden;
+  final GardenDay today;
+
+  @override
+  State<_GardenPicture> createState() => _GardenPictureState();
+}
+
+class _GardenPictureState extends State<_GardenPicture> {
+  static const double _height = 208;
+
+  final GardenAnimator _animator = GardenAnimator();
+
+  @override
+  void dispose() {
+    _animator.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final _GardenPicture(:mascot, :world, :garden, :today) = widget;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    _animator
+      ..gardener.mascotStage = mascot.stage
+      ..sync(garden, world: world, today: today);
+    return ExcludeSemantics(
+      child: SizedBox(
+        height: _height,
+        child: LayoutBuilder(
+          builder: (_, constraints) {
+            final size = constraints.biggest;
+            final view = GardenView.fit(size, world);
+            return ClipRect(
+              child: RepaintBoundary(
+                child: Stack(
+                  children: [
+                    for (final painter in <CustomPainter>[
+                      GardenSkyPainter(view: view, dark: dark),
+                      GardenGroundPainter(view: view, dark: dark),
+                      GardenLifePainter(
+                        view: view,
+                        animator: _animator,
+                        speciesId: mascot.speciesId,
+                        stage: mascot.stage,
+                        today: today,
+                        openBeds: const {},
+                        selected: null,
+                        dark: dark,
+                      ),
+                    ])
+                      CustomPaint(size: size, painter: painter),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}

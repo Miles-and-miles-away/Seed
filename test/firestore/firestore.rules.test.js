@@ -34,6 +34,33 @@ const BOB = 'bob';
 
 let testEnv;
 
+const SEED_KINDS = [
+  'sunflower', 'pinwheel', 'dandelion', 'strawberry', 'lantern', 'gourd',
+  'dewdrop', 'twinVine', 'trumpet', 'fiddlehead', 'lavender',
+];
+
+const GARDEN_PATH = `users/${ALICE}/garden/state`;
+
+// Every bed of the largest garden with a plant in it.
+const allBeds = (waterings, lastWatered) => Object.fromEntries(
+  ['meadow', 'coast', 'forest'].flatMap((biome) =>
+    Array.from({length: 25}, (_, bed) => [
+      `${biome}_${bed % 5}_${Math.floor(bed / 5)}`,
+      {kind: 'gourd', waterings, lastWatered},
+    ]),
+  ),
+);
+
+const changeGarden = (db, change) =>
+  setDoc(doc(db, GARDEN_PATH), change, {merge: true});
+
+function buyInGarden(db, change, price) {
+  const batch = writeBatch(db);
+  batch.set(doc(db, GARDEN_PATH), change, {merge: true});
+  batch.update(doc(db, `users/${ALICE}`), {pointsSpent: increment(price)});
+  return batch.commit();
+}
+
 // A minimal valid user document. Individual tests spread overrides on top.
 const baseUserDoc = {email: 'alice@example.com', points: 0, level: 1};
 
@@ -799,6 +826,30 @@ describe('users/{userId} update — large established document', () => {
       await paddedEnv.clearFirestore();
     });
 
+    test('a purchase in the largest garden keeps headroom', async () => {
+      const size = {cols: 4, rows: 5};
+      await paddedEnv.withSecurityRulesDisabled(async (context) => {
+        const db = context.firestore();
+        await setDoc(doc(db, `users/${ALICE}`), {
+          ...establishedUserDoc, points: 5000, pointsSpent: 10,
+        });
+        await setDoc(doc(db, GARDEN_PATH), {
+          welcomed: true,
+          birthdaySeeds: 2,
+          beds: allBeds(9, '2026-01-30'),
+          seeds: Object.fromEntries(SEED_KINDS.map((kind) => [kind, 3])),
+          biomes: {meadow: size, coast: size, forest: size},
+        });
+      });
+      const db = paddedDb();
+      await assertSucceeds(buyInGarden(
+        db, {seeds: {fiddlehead: increment(1)}}, 75,
+      ));
+      await assertSucceeds(buyInGarden(
+        db, {biomes: {forest: {cols: increment(1), rows: increment(0)}}}, 200,
+      ));
+    });
+
     test('a log with egg, challenge and multi-day progress keeps headroom',
       async () => {
         const today = new Date().toISOString().slice(0, 10);
@@ -1220,6 +1271,463 @@ describe('users/{userId}/actionLog/{logId}', () => {
       await seed(customPath, {...template, points: 1585, co2Grams: 100000001});
       await assertFails(logLargeBatch(aliceDb(), 100000001));
     });
+  });
+});
+
+describe('users/{userId}/garden/state', () => {
+  const garden = {
+    welcomed: true,
+    birthdaySeeds: 1,
+    seeds: {sunflower: 2, lavender: 1, gourd: 0},
+    biomes: {coast: {cols: 2, rows: 2}},
+    beds: {
+      meadow_0_1: {kind: 'gourd', waterings: 1, lastWatered: '2026-01-30'},
+    },
+  };
+  const plant = {kind: 'sunflower', waterings: 0, lastWatered: ''};
+  const change = (fields, db = aliceDb()) => changeGarden(db, fields);
+  const stored = async () => (await getDoc(doc(aliceDb(), GARDEN_PATH))).data();
+
+  test('the first write creates the garden', async () => {
+    await assertSucceeds(getDoc(doc(aliceDb(), GARDEN_PATH)));
+    await assertSucceeds(
+      change({welcomed: true, seeds: {sunflower: increment(1)}}),
+    );
+    await assertFails(change({welcomed: false}));
+    await assertFails(change({welcomed: deleteField()}));
+    await assertFails(change({welcomed: 'yes'}));
+  });
+
+  test('owner can plant, water and move', async () => {
+    await seed(GARDEN_PATH, garden);
+    await assertSucceeds(change({
+      seeds: {sunflower: increment(-1)}, beds: {meadow_1_1: plant},
+    }));
+    const watered = {waterings: 1, lastWatered: '2026-02-01'};
+    await assertSucceeds(change({beds: {meadow_1_1: watered}}));
+    await assertSucceeds(change({
+      beds: {meadow_1_1: deleteField(), coast_1_1: {...plant, ...watered}},
+    }));
+    expect((await stored()).beds)
+      .toEqual({...garden.beds, coast_1_1: {...plant, ...watered}});
+  });
+
+  test('a watering may keep the count, as for a full-grown plant', async () => {
+    await seed(GARDEN_PATH, garden);
+    const watered = {waterings: 1, lastWatered: '2026-04-01'};
+    await assertSucceeds(change({beds: {meadow_0_1: watered}}));
+    expect((await stored()).beds.meadow_0_1).toEqual({kind: 'gourd', ...watered});
+  });
+
+  test('a seed in the ground needs no day of water', async () => {
+    await seed(GARDEN_PATH, garden);
+    const {lastWatered: _, ...bare} = plant;
+    for (const [bed, sown] of [['meadow_0_0', plant], ['meadow_1_0', bare]]) {
+      await assertSucceeds(change({
+        seeds: {sunflower: increment(-1)}, beds: {[bed]: sown},
+      }));
+      await assertSucceeds(change({
+        beds: {[bed]: {waterings: 1, lastWatered: '2026-01-31'}},
+      }));
+    }
+  });
+
+  test('planting stops at the last seed', async () => {
+    await seed(GARDEN_PATH, garden);
+    const plantIn = (bed, kind = 'sunflower') => change({
+      seeds: {[kind]: increment(-1)}, beds: {[bed]: {...plant, kind}},
+    });
+    await assertSucceeds(plantIn('meadow_0_0'));
+    await assertSucceeds(plantIn('meadow_1_0'));
+    await assertFails(plantIn('meadow_2_0'));
+    await assertFails(plantIn('meadow_2_0', 'gourd'));
+    expect(Object.keys((await stored()).beds)).not.toContain('meadow_2_0');
+  });
+
+  test('devices that water other beds keep the water of both', async () => {
+    await seed(GARDEN_PATH, {
+      ...garden, beds: {...garden.beds, meadow_1_1: plant},
+    });
+    // Each device computed its values before it saw the other's write.
+    const day = '2026-02-02';
+    await assertSucceeds(change(
+      {beds: {meadow_0_1: {waterings: 2, lastWatered: day}}}, aliceDb(),
+    ));
+    await assertSucceeds(change(
+      {beds: {meadow_1_1: {waterings: 1, lastWatered: day}}}, aliceDb(),
+    ));
+    expect((await stored()).beds).toEqual({
+      meadow_0_1: {kind: 'gourd', waterings: 2, lastWatered: day},
+      meadow_1_1: {kind: 'sunflower', waterings: 1, lastWatered: day},
+    });
+  });
+
+  const water = (waterings, day) => change({
+    wateredOn: day,
+    beds: {meadow_0_1: {waterings, lastWatered: day}},
+  });
+
+  test('water that syncs late never replaces newer water', async () => {
+    await seed(GARDEN_PATH, garden);
+    for (let day = 5; day <= 12; day++) {
+      const date = `2026-02-${String(day).padStart(2, '0')}`;
+      await assertSucceeds(water(day - 3, date));
+    }
+    const before = await stored();
+    await assertFails(water(3, '2026-02-05'));
+    expect(await stored()).toEqual(before);
+    expect(before.beds.meadow_0_1).toEqual({
+      kind: 'gourd', waterings: 9, lastWatered: '2026-02-12',
+    });
+    // Another bed on the same day.
+    await assertSucceeds(water(9, '2026-02-12'));
+  });
+
+  test('late rain is refused with its payment', async () => {
+    const userPath = `users/${ALICE}`;
+    await seed(GARDEN_PATH, {...garden, wateredOn: '2026-02-12'});
+    await seed(userPath, {...SIGN_UP_DOC, ...baseUserDoc, points: 30});
+    const rain = (day) => buyInGarden(aliceDb(), {
+      wateredOn: day, beds: {meadow_0_1: {waterings: 2, lastWatered: day}},
+    }, 15);
+    await assertFails(rain('2026-02-05'));
+    expect((await getDoc(doc(aliceDb(), userPath))).data())
+      .not.toHaveProperty('pointsSpent');
+    await assertSucceeds(rain('2026-02-13'));
+  });
+
+  test('the day of water is at most one day ahead', async () => {
+    const day = (ahead) => new Date(Date.now() + ahead * 86400000)
+      .toISOString().slice(0, 10);
+    await seed(GARDEN_PATH, garden);
+    await assertFails(change({wateredOn: day(2)}));
+    await assertSucceeds(change({wateredOn: day(0)}));
+    await assertSucceeds(change({wateredOn: day(1)}));
+    await assertFails(change({wateredOn: day(0)}));
+    await assertFails(change({wateredOn: deleteField()}));
+    await assertSucceeds(change({seeds: {sunflower: increment(-1)}}));
+  });
+
+  test('after a flight west, water keeps the later stored day', async () => {
+    const day = (ahead) => new Date(Date.now() + ahead * 86400000)
+      .toISOString().slice(0, 10);
+    await seed(GARDEN_PATH, {...garden, wateredOn: day(1)});
+    const west = (wateredOn) => change({
+      wateredOn, beds: {meadow_0_1: {waterings: 2, lastWatered: day(0)}},
+    });
+    await assertFails(west(day(0)));
+    await assertSucceeds(west(day(1)));
+  });
+
+  test.each([
+    20260212, 'today', '2026-2-12', '2026-02-12T00', '2026-13-01',
+    Timestamp.now(), null,
+  ])('rejects %s as the day of water', async (wateredOn) => {
+    await seed(GARDEN_PATH, garden);
+    await assertFails(change({wateredOn}));
+  });
+
+  test('rain waters the largest garden in one write', async () => {
+    await seed(GARDEN_PATH, {
+      ...garden,
+      biomes: Object.fromEntries(
+        ['meadow', 'coast', 'forest'].map((it) => [it, {cols: 5, rows: 5}]),
+      ),
+      beds: allBeds(9, '2026-01-30'),
+    });
+    await seed(`users/${ALICE}`, {...SIGN_UP_DOC, ...baseUserDoc, points: 15});
+    await assertSucceeds(
+      buyInGarden(aliceDb(), {
+        wateredOn: '2026-01-31', beds: allBeds(10, '2026-01-31'),
+      }, 15),
+    );
+    await assertFails(change({beds: {meadow_5_0: plant}}));
+    await assertSucceeds(change({beds: {forest_4_4: deleteField()}}));
+    await assertSucceeds(change({beds: {
+      forest_4_4: plant, forest_4_3: deleteField(),
+    }}));
+  });
+
+  test.each([
+    'flood', '1_3', 'meadow_5_0', 'meadow_0_5', 'desert_0_0', 'coast_0_0x',
+    'coast_00_0', 'forest_0_0', 'meadow_3_0', 'meadow_0_3', 'coast_2_0',
+    'coast_0_2',
+  ])('rejects a plant in %s', async (bed) => {
+    await assertFails(change({beds: {[bed]: plant}}));
+    await seed(GARDEN_PATH, garden);
+    await assertFails(change({beds: {[bed]: plant}}));
+  });
+
+  test('plants go only in the beds of the bought size', async () => {
+    const sides = [0, 1, 2, 3, 4];
+    const lists = (bed, {cols, rows}) => bed.col < cols && bed.row < rows;
+    for (const biome of ['meadow', 'coast', 'forest']) {
+      for (const size of [{cols: 3, rows: 4}, {cols: 4, rows: 3}]) {
+        await seed(GARDEN_PATH, {...garden, biomes: {[biome]: size}, beds: {}});
+        for (const col of sides) {
+          for (const row of sides) {
+            const write = change({beds: {[`${biome}_${col}_${row}`]: plant}});
+            await (lists({col, row}, size)
+              ? assertSucceeds(write) : assertFails(write));
+          }
+        }
+      }
+    }
+  });
+
+  test.each([
+    ['an unknown seed', {seeds: {cactus: 1}}],
+    ['a golden lavender without a birthday',
+      {seeds: {lavender: increment(1)}}],
+    ['a fraction of a seed', {seeds: {gourd: 0.5}}],
+    ['a text', {seeds: {gourd: '1'}}],
+    ['less than no seeds', {seeds: {gourd: -1}}],
+    ['too many seeds', {seeds: {gourd: 10000}}],
+    ['an emptied bag', {seeds: {}}],
+    ['a lost seed kind', {seeds: {gourd: deleteField()}}],
+    ['an unknown field', {bonus: 1}],
+    ['beds that are no map', {beds: 'big'}],
+    ['beds that are a list', {beds: ['meadow_0_0']}],
+    ['seeds that are no map', {seeds: [1]}],
+    ['biomes that are no map', {biomes: 5}],
+    ['no beds', {beds: deleteField()}],
+    ['an unknown biome', {biomes: {desert: {cols: 2, rows: 2}}}],
+    ['a large new biome', {biomes: {forest: {cols: 3, rows: 2}}}],
+    ['two lines at once', {biomes: {coast: {cols: 3, rows: 3}}}],
+    ['one line for another', {biomes: {coast: {cols: 1, rows: 4}}}],
+    ['a smaller biome', {biomes: {coast: {cols: 2, rows: 1}}}],
+    ['a lost biome', {biomes: {coast: deleteField()}}],
+    ['an odd size', {biomes: {coast: {cols: 2.5, rows: 2.5}}}],
+    ['a size with more', {biomes: {coast: {cols: 3, x: 1}}}],
+    ['a large meadow', {biomes: {meadow: {cols: 4, rows: 4}}}],
+    ['a small meadow', {biomes: {meadow: {cols: 2, rows: 2}}}],
+    ['two biomes at once', {
+      biomes: {forest: {cols: 2, rows: 2}, coast: {cols: 3}},
+    }],
+  ])('rejects %s', async (_, fields) => {
+    await seed(GARDEN_PATH, garden);
+    await assertFails(change(fields));
+  });
+
+  const rich = {...SIGN_UP_DOC, ...baseUserDoc, points: 5000, pointsSpent: 10};
+  const buy = (fields, price) => buyInGarden(aliceDb(), fields, price);
+  const grow = (biome, cols, rows) => ({
+    biomes: {[biome]: {cols: increment(cols), rows: increment(rows)}},
+  });
+
+  test('a biome comes 2x2 and grows a line at a time to 5x5', async () => {
+    await seed(`users/${ALICE}`, rich);
+    await seed(GARDEN_PATH, garden);
+    await assertSucceeds(buy(grow('forest', 2, 2), 600));
+    // The same purchase from a second device.
+    await assertFails(buy(grow('forest', 2, 2), 600));
+    for (const [cols, rows, price] of
+      [[1, 0, 80], [0, 1, 120], [1, 0, 120], [1, 0, 120]]) {
+      await assertSucceeds(buy(grow('forest', cols, rows), price));
+    }
+    await assertFails(buy(grow('forest', 1, 0), 1000));
+  });
+
+  test.each([
+    ['a seed', {seeds: {gourd: increment(1)}}, 75],
+    ['the second sunflower', {seeds: {sunflower: increment(1)}}, 75],
+    ['three seeds', {seeds: {gourd: increment(3)}}, 225],
+    ['a new biome', grow('forest', 2, 2), 600],
+    ['a column', grow('coast', 1, 0), 80],
+    ['a row', grow('coast', 0, 1), 80],
+    // The free meadow is not stored before its first line.
+    ['the first meadow column', grow('meadow', 4, 3), 120],
+    ['the first meadow row', grow('meadow', 3, 4), 120],
+  ])('%s comes only for its price', async (_, fields, price) => {
+    await seed(`users/${ALICE}`, rich);
+    await seed(GARDEN_PATH, garden);
+    await assertFails(change(fields));
+    await assertFails(buy(fields, 0));
+    await assertFails(buy(fields, price - 1));
+    await assertSucceeds(buy(fields, price));
+  });
+
+  test('a line of a grown biome costs by its beds', async () => {
+    await seed(`users/${ALICE}`, rich);
+    await seed(GARDEN_PATH, {
+      ...garden, biomes: {meadow: {cols: 4, rows: 3}},
+    });
+    await assertFails(buy(grow('meadow', 0, 1), 120));
+    await assertSucceeds(buy(grow('meadow', 0, 1), 160));
+  });
+
+  test('one payment buys one thing', async () => {
+    await seed(`users/${ALICE}`, rich);
+    await seed(GARDEN_PATH, garden);
+    const seeds = {gourd: increment(1)};
+    await assertFails(
+      buy({seeds: {...seeds, trumpet: increment(1)}}, 75),
+    );
+    await assertFails(buy({seeds, ...grow('forest', 2, 2)}, 600));
+    // A birthday gift does not pay for another seed.
+    await assertFails(buy(
+      {birthdaySeeds: 2, seeds: {...seeds, lavender: increment(1)}}, 0,
+    ));
+    const db = aliceDb();
+    const twice = writeBatch(db);
+    for (const kind of ['gourd', 'trumpet']) {
+      twice.set(
+        doc(db, GARDEN_PATH),
+        {seeds: {[kind]: increment(1)}},
+        {merge: true},
+      );
+    }
+    twice.update(doc(db, `users/${ALICE}`), {pointsSpent: increment(75)});
+    await assertFails(twice.commit());
+  });
+
+  test('a rain is water, which is free by hand', async () => {
+    await seed(`users/${ALICE}`, rich);
+    await seed(GARDEN_PATH, garden);
+    const rain = {
+      wateredOn: '2026-01-31',
+      beds: {meadow_0_1: {waterings: 2, lastWatered: '2026-01-31'}},
+    };
+    await assertSucceeds(buy(rain, 15));
+    await seed(GARDEN_PATH, garden);
+    await assertSucceeds(change(rain));
+  });
+
+  test('water keeps the kind that only a newer app knows', async () => {
+    const newer = {kind: 'moonflower', petals: 7};
+    await seed(GARDEN_PATH, {
+      ...garden, beds: {...garden.beds, meadow_2_2: newer},
+    });
+    await assertSucceeds(change({
+      wateredOn: '2026-01-31',
+      beds: {meadow_0_1: {waterings: 2, lastWatered: '2026-01-31'}},
+    }));
+    expect((await stored()).beds.meadow_2_2).toEqual(newer);
+  });
+
+  test('the first seed comes once, and more only for points', async () => {
+    const more = (kind, count, fields = {}) =>
+      change({...fields, seeds: {[kind]: increment(count)}});
+    await seed(`users/${ALICE}`, {...SIGN_UP_DOC, ...baseUserDoc, points: 90});
+    await assertFails(more('sunflower', 1));
+    await assertFails(more('sunflower', 2, {welcomed: true}));
+    await assertFails(more('gourd', 1, {welcomed: true}));
+    await assertSucceeds(more('sunflower', 1, {welcomed: true}));
+    await assertFails(more('sunflower', 1, {welcomed: true}));
+    await assertFails(more('sunflower', 1));
+    await assertFails(more('gourd', 1));
+    const seeds = {gourd: increment(1)};
+    await assertFails(buyInGarden(aliceDb(), {seeds}, 0));
+    await assertSucceeds(buyInGarden(aliceDb(), {seeds}, 75));
+  });
+
+  test('a birthday seed comes with its claim, once', async () => {
+    const claim = (birthdaySeeds, seeds) =>
+      change({birthdaySeeds, seeds: {lavender: increment(seeds)}});
+    await seed(GARDEN_PATH, garden);
+    await assertFails(claim(2, 2));
+    await assertSucceeds(claim(3, 2));
+    await assertFails(claim(3, 2));
+    await assertFails(claim(2, 0));
+    await assertFails(claim(1001, 998));
+    await assertFails(change({birthdaySeeds: 3.5}));
+    await assertFails(change({birthdaySeeds: deleteField()}));
+  });
+
+  test('only the verified owner reads and writes, and only here', async () => {
+    const fields = {seeds: {sunflower: increment(-1)}};
+    await seed(GARDEN_PATH, garden);
+    for (const db of [bobDb(), anonDb()]) {
+      await assertFails(getDoc(doc(db, GARDEN_PATH)));
+      await assertFails(change(fields, db));
+    }
+    await assertFails(change(fields, alicePasswordDb(false)));
+    await assertSucceeds(change(fields, alicePasswordDb(true)));
+    await assertFails(deleteDoc(doc(aliceDb(), GARDEN_PATH)));
+    await assertFails(
+      setDoc(doc(aliceDb(), `users/${ALICE}/garden/second`), {welcomed: true}),
+    );
+  });
+});
+
+describe('users/{userId} pointsSpent', () => {
+  const userPath = `users/${ALICE}`;
+  const rich = {
+    ...SIGN_UP_DOC, ...baseUserDoc, points: 5000, level: 9, pointsSpent: 100,
+  };
+  const update = (data, db = aliceDb()) => updateDoc(doc(db, userPath), data);
+
+  test('rises and stays within the points', async () => {
+    await seed(userPath, rich);
+    for (const pointsSpent of [99, deleteField(), 100.5, '200', 5001]) {
+      await assertFails(update({pointsSpent}));
+    }
+    await assertSucceeds(update({pointsSpent: 5000}));
+  });
+
+  test('starts with the first purchase', async () => {
+    await seed(userPath, {...SIGN_UP_DOC, ...baseUserDoc, points: 80});
+    await assertSucceeds(update({pointsSpent: increment(75)}));
+    await assertFails(update({pointsSpent: increment(75)}));
+  });
+
+  test.each([
+    ['points', {points: 6000}],
+    ['a level', {level: 10}],
+    ['a profile field', {language: 'ja'}],
+  ])('a payment never changes %s', async (_, change) => {
+    await seed(userPath, rich);
+    await assertFails(update({...change, pointsSpent: increment(75)}));
+  });
+
+  test('a second device cannot spend the same balance', async () => {
+    await seed(userPath, {...rich, pointsSpent: 4900});
+    await assertSucceeds(
+      buyInGarden(aliceDb(), {seeds: {gourd: increment(1)}}, 75),
+    );
+    // Nothing of the refused batch stays, in either document.
+    await assertFails(
+      buyInGarden(aliceDb(), {seeds: {trumpet: increment(1)}}, 75),
+    );
+    const garden = (await getDoc(doc(aliceDb(), GARDEN_PATH))).data();
+    const user = (await getDoc(doc(aliceDb(), userPath))).data();
+    expect(garden).toEqual({seeds: {gourd: 1}});
+    expect(user.pointsSpent).toBe(4975);
+  });
+
+  test('a lost user document brings no balance back', async () => {
+    await seed(GARDEN_PATH, {seeds: {sunflower: 40}});
+    await assertFails(writeUser({points: 5000}));
+    await assertSucceeds(writeUser({}));
+    await assertFails(
+      buyInGarden(aliceDb(), {seeds: {sunflower: increment(1)}}, 75),
+    );
+  });
+
+  test('a new account cannot bring points spent', async () => {
+    await assertFails(writeUser({pointsSpent: 0}));
+    await assertFails(writeUser({garden: {}}));
+    await assertSucceeds(writeUser({}));
+  });
+
+  test('only the verified owner pays', async () => {
+    const pay = {pointsSpent: increment(75)};
+    await seed(userPath, rich);
+    await assertFails(update(pay, bobDb()));
+    await assertFails(update(pay, anonDb()));
+    await assertFails(update(pay, alicePasswordDb(false)));
+    await assertSucceeds(update(pay, alicePasswordDb(true)));
+  });
+
+  test('a scoring write still works after a purchase', async () => {
+    await seed(userPath, {
+      ...rich, totalActionsCount: 3, lastActionDate: secondsAgo(60),
+    });
+    await assertSucceeds(update({
+      points: 5010,
+      totalActionsCount: 4,
+      lastActionDate: serverTimestamp(),
+    }));
   });
 });
 

@@ -59,6 +59,7 @@ void main() {
       ...['idle', 'dance', 'cheer', 'sleep', 'yawn'],
       ...['look around', 'nuzzle', 'nod', 'proud', 'sparkle'],
       ...['smile', 'greet', 'first log', 'jump'],
+      ...['stroll', 'sow', 'pour'],
     ];
     const second = ['evolve', 'giggle', 'hum'];
     const third = [...second, 'wink'];

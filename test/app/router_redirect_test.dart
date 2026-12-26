@@ -19,6 +19,7 @@ import 'package:seed_app/features/auth/presentation/screens/email_verification_s
 import 'package:seed_app/features/auth/presentation/screens/login_screen.dart';
 import 'package:seed_app/features/eco_fact/presentation/screens/eco_fact_screen.dart';
 import 'package:seed_app/features/explore/explore.dart';
+import 'package:seed_app/features/garden/garden.dart';
 import 'package:seed_app/features/home/presentation/screens/home_screen.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/features/profile/presentation/screens/profile_screen.dart';
@@ -190,6 +191,27 @@ void main() {
 
       expect(locationOf(tester), appRoutes.home);
       expect(find.byType(MainShell), findsOneWidget);
+
+      await disposeAndFlush(tester);
+    });
+
+    testWidgets('a link to a seed that no version knows opens the sunflower', (
+      tester,
+    ) async {
+      setLargeScreenSize(tester);
+      await tester.pumpWidget(
+        buildApp(authReturning(createMockUser()), withMascot: true),
+      );
+      await pumpRedirects(tester);
+      containerOf(
+        tester,
+      ).read(routerProvider).go('${appRoutes.gardenShop}/seed/triffid');
+      await pumpRedirects(tester);
+      final page = tester.widget<GardenSeedScreen>(
+        find.byType(GardenSeedScreen),
+      );
+      expect(page.kind, PlantKind.sunflower);
+      expect(tester.takeException(), isNull);
 
       await disposeAndFlush(tester);
     });

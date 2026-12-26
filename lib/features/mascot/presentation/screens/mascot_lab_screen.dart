@@ -65,6 +65,9 @@ class _MascotLabScreenState extends State<MascotLabScreen> {
     'cheer': cheer,
     'evolve': evolve,
     'hatch': hatch,
+    'stroll': stroll,
+    'sow': (pose, seconds) => sow(pose, seconds / _taskSeconds % 1),
+    'pour': (pose, seconds) => pour(pose, seconds / _taskSeconds % 1),
     'sleep': sleep,
     'nuzzle': _nuzzleRight,
     for (final MapEntry(key: name, value: gesture) in _gestures.entries)
@@ -72,6 +75,7 @@ class _MascotLabScreenState extends State<MascotLabScreen> {
   };
   static const List<String> _scenes = ['smile', 'greet', 'first log', 'jump'];
   static const Set<String> _bubbleScenes = {'greet', 'first log'};
+  static const double _taskSeconds = 2.5;
   static const double _castSize = 72;
   static const double _thumbSize = 48;
 
