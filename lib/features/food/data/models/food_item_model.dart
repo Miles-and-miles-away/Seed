@@ -29,8 +29,8 @@ abstract class FoodItem with _$FoodItem {
     @Default([]) List<String> searchTermsJa,
     @Default([]) List<String> searchTermsEs,
 
-    /// What a less familiar food is and where it comes from. Empty for
-    /// foods that need no introduction.
+    /// What the food is or where it comes from. Every food in the quiz
+    /// has one.
     @Default('') String about,
     @Default('') String aboutJa,
     @Default('') String aboutEs,

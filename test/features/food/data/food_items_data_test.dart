@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:seed_app/features/food/data/models/food_item_model.dart';
+import 'package:seed_app/features/quiz/presentation/quiz_cards.dart';
 
 import '../../../helpers/dataset_helpers.dart';
 
@@ -135,7 +137,8 @@ void main() {
 
     test('an introduction comes in all three languages, before any figure', () {
       final introduced = items.where((i) => i.containsKey('about'));
-      expect(introduced, isNotEmpty);
+      final quizFoods = items.where((i) => isQuizFood(FoodItem.fromJson(i)));
+      expect(introduced.toSet(), containsAll(quizFoods));
       for (final item in introduced) {
         for (final key in ['about', 'about_ja', 'about_es']) {
           final text = item[key] as String;

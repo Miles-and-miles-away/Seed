@@ -16,8 +16,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$FoodItem {
 
- String get id; String get group; String get nameEn; String get nameJa; String get nameEs; double get kgCo2ePerKg; List<ServingPreset> get servings; List<String> get searchTermsEn; List<String> get searchTermsJa; List<String> get searchTermsEs;/// What a less familiar food is and where it comes from. Empty for
-/// foods that need no introduction.
+ String get id; String get group; String get nameEn; String get nameJa; String get nameEs; double get kgCo2ePerKg; List<ServingPreset> get servings; List<String> get searchTermsEn; List<String> get searchTermsJa; List<String> get searchTermsEs;/// What the food is or where it comes from. Every food in the quiz
+/// has one.
  String get about; String get aboutJa; String get aboutEs; String get calculationNotes; String get calculationNotesJa; String get calculationNotesEs; List<EmissionSource> get sources; String get weightBasis; String get entryMode; String get defaultServingId;/// System boundary of the value: 1 is the dataset's cradle-to-retail
 /// boundary, including values derived from it; 2 is any other.
  int get sourceTier; String? get tieGroup;/// This item's mean over its median, from the source or derived from
@@ -286,8 +286,8 @@ class _FoodItem extends FoodItem {
   return EqualUnmodifiableListView(_searchTermsEs);
 }
 
-/// What a less familiar food is and where it comes from. Empty for
-/// foods that need no introduction.
+/// What the food is or where it comes from. Every food in the quiz
+/// has one.
 @override@JsonKey() final  String about;
 @override@JsonKey() final  String aboutJa;
 @override@JsonKey() final  String aboutEs;

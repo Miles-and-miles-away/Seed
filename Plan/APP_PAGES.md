@@ -671,9 +671,8 @@ drag up the one you think produces more carbon.
   instruction's place, a "Keep going" button pinned to the foot of the
   screen, a "Ladder so far" list of the cards revealed in the current
   run, and the basis plus no-points footnotes.
-- Info sheet (`QuizItemSheet`): the item's name, for a less familiar
-  food one or two sentences on what it is and, where sourced, where it
-  comes from (`about` in `food_items.json`, also on the food's science
+- Info sheet (`QuizItemSheet`): the item's name, for a food one
+  or two sentences on what it is or where it comes from (`about` in `food_items.json`, also on the food's science
   sheet and the site's calculator sources page), its type (the
   dataset's group label), the amount compared (the token's subtitle, or
   the basis line when it has none) and the round's basis note. No

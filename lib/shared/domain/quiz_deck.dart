@@ -37,8 +37,8 @@ class QuizCard {
   /// The dataset group the card belongs to, e.g. "Vegetables".
   final String groupLabel;
 
-  /// What the item is, for one a player may not know. Shown before the
-  /// answer, so it never hints at the figure.
+  /// What the item is or where it comes from. Shown before the answer,
+  /// so it never hints at the figure.
   final String about;
 }
 
