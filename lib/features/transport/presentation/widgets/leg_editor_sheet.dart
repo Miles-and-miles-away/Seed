@@ -106,6 +106,7 @@ class _LegEditorSheetState extends ConsumerState<LegEditorSheet> {
   City? _from;
   City? _to;
   bool _distanceIsEstimate = false;
+  bool _distanceEdited = false;
   bool _distanceInvalid = false;
 
   @override
@@ -184,7 +185,8 @@ class _LegEditorSheetState extends ConsumerState<LegEditorSheet> {
   /// their own value -- an unedited estimate is fair game to replace.
   void _applyEstimate(double? km) {
     final canPrefill =
-        _distanceController.text.trim().isEmpty || _distanceIsEstimate;
+        !_distanceEdited &&
+        (_distanceController.text.trim().isEmpty || _distanceIsEstimate);
     if (km == null || !canPrefill) return;
     final text = km.round().toString();
     if (_distanceController.text == text) return;
@@ -196,7 +198,7 @@ class _LegEditorSheetState extends ConsumerState<LegEditorSheet> {
   JourneyLeg? get _draftLeg {
     final km = parseDecimalInput(_distanceController.text, _locale);
     final mode = _effectiveMode;
-    return km == null
+    return km == null || km == 0
         ? null
         : JourneyLeg(
             modeId: mode.id,
@@ -283,6 +285,9 @@ class _LegEditorSheetState extends ConsumerState<LegEditorSheet> {
                   // A new pair supersedes the old estimate, never a
                   // distance the user typed themselves.
                   if (_distanceIsEstimate) _distanceController.clear();
+                  if (_distanceController.text.trim().isEmpty) {
+                    _distanceEdited = false;
+                  }
                 }),
               ),
               const SizedBox(height: spacingSm),
@@ -319,6 +324,7 @@ class _LegEditorSheetState extends ConsumerState<LegEditorSheet> {
                 onChanged: (_) => setState(() {
                   _distanceInvalid = false;
                   _distanceIsEstimate = false;
+                  _distanceEdited = true;
                 }),
               ),
               if (mode.perVehicle) ...[

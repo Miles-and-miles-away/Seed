@@ -38,6 +38,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   bool _isCooldown = false;
   SocialProvider? _pendingSocial;
   Timer? _cooldownTimer;
+  late final _termsTap = TapGestureRecognizer()
+    ..onTap = () => context.push(appRoutes.terms);
+  late final _privacyTap = TapGestureRecognizer()
+    ..onTap = () => context.push(appRoutes.privacy);
 
   @override
   void dispose() {
@@ -45,6 +49,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     _emailController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
+    _termsTap.dispose();
+    _privacyTap.dispose();
     super.dispose();
   }
 
@@ -171,8 +177,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                   fontWeight: FontWeight.w500,
                                   decoration: TextDecoration.underline,
                                 ),
-                                recognizer: TapGestureRecognizer()
-                                  ..onTap = () => context.push(appRoutes.terms),
+                                recognizer: _termsTap,
                               ),
                               TextSpan(text: l10n.authAgreeAnd),
                               TextSpan(
@@ -182,9 +187,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                   fontWeight: FontWeight.w500,
                                   decoration: TextDecoration.underline,
                                 ),
-                                recognizer: TapGestureRecognizer()
-                                  ..onTap = () =>
-                                      context.push(appRoutes.privacy),
+                                recognizer: _privacyTap,
                               ),
                             ],
                           ),

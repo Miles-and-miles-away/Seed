@@ -13,9 +13,8 @@ import 'package:seed_app/shared/domain/option_lists.dart';
 
 part 'transport_providers.g.dart';
 
-// Pure data loads stay autoDispose: the cities loader memoizes its
-// decoded root, and the modes asset is small, so re-parsing on a
-// screen revisit is cheaper than pinning it for the app's lifetime.
+// Pure data loads stay autoDispose: the loaders memoize their decoded
+// roots, so a screen revisit only maps them again.
 
 /// All transport modes from the bundled dataset.
 @riverpod

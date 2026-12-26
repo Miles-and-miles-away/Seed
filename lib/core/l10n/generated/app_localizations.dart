@@ -2098,6 +2098,12 @@ abstract class AppLocalizations {
   /// **'Welcome Back'**
   String get authWelcomeBack;
 
+  /// No description provided for @authWelcomeNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Seed'**
+  String get authWelcomeNew;
+
   /// No description provided for @authSignInSubtitle.
   ///
   /// In en, this message translates to:
@@ -2977,7 +2983,7 @@ abstract class AppLocalizations {
   /// No description provided for @transportDistanceInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Enter a distance of 0 km or more'**
+  /// **'Enter a distance of more than 0 km'**
   String get transportDistanceInvalid;
 
   /// No description provided for @transportDistanceEstimateNote.
@@ -4852,6 +4858,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{1 action could not be synced.} other{{count} actions could not be synced.}}'**
   String offlineSyncRejected(int count);
+
+  /// No description provided for @offlineSyncRejectedItem.
+  ///
+  /// In en, this message translates to:
+  /// **'{action}: {reason}'**
+  String offlineSyncRejectedItem(String action, String reason);
+
+  /// No description provided for @offlineSyncReasonExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'waited more than {days} days'**
+  String offlineSyncReasonExpired(int days);
+
+  /// No description provided for @offlineSyncReasonMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'the action has changed or no longer exists'**
+  String get offlineSyncReasonMismatch;
+
+  /// No description provided for @offlineSyncReasonLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'over the limit for one day'**
+  String get offlineSyncReasonLimit;
+
+  /// No description provided for @offlineSyncReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'the server did not accept it'**
+  String get offlineSyncReasonOther;
 
   /// No description provided for @offlineSyncExpiry.
   ///

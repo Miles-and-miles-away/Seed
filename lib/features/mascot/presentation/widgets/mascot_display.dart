@@ -168,7 +168,7 @@ class _MascotDisplayState extends ConsumerState<MascotDisplay> {
                           curve: Curves.easeInOut,
                         ),
                       ],
-                      child: glow,
+                      child: RepaintBoundary(child: glow),
                     ),
             ),
           _buildAnimatedMascot(assetPath, reduceMotion),

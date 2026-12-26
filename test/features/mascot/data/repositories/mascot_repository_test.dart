@@ -118,6 +118,32 @@ void main() {
         expect(data['egg'], isNotNull);
         expect(data['eggPendingDiscovery'], false);
       });
+
+      test('keeps an egg that another device already started', () async {
+        final started = EggModel(
+          receivedAt: DateTime(2024, 6),
+          hatchingStreakDays: 4,
+        ).toJson();
+        for (final pending in [true, false]) {
+          await createUserWithMascots(
+            'user1',
+            [],
+            extra: {'egg': started, 'eggPendingDiscovery': pending},
+          );
+
+          await repository.createEgg(
+            'user1',
+            EggModel(receivedAt: DateTime(2024, 6, 15)),
+          );
+
+          final doc = await fakeFirestore
+              .collection('users')
+              .doc('user1')
+              .get();
+          expect((doc.data()!['egg'] as Map)['hatchingStreakDays'], 4);
+          expect(doc.data()!['eggPendingDiscovery'], false);
+        }
+      });
     });
 
     group('selectMascot', () {

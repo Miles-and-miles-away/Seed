@@ -50,6 +50,7 @@ class ScoringInput {
     this.note,
     this.countsAsUnique = true,
     this.uniqueKey,
+    this.mascotId,
   });
 
   final ActionModel action;
@@ -60,6 +61,10 @@ class ScoringInput {
   final String? note;
   final bool countsAsUnique;
   final String? uniqueKey;
+
+  /// The mascot that earns the points; the user's active one when null
+  /// or gone.
+  final String? mascotId;
 
   ActionLogModel get log => ActionLogModel(
     id: logId,
@@ -250,9 +255,10 @@ class ActionScorer {
         .toList();
 
     if (activeMascotId != null && mascots.isNotEmpty) {
-      final idx = mascots.indexWhere(
-        (m) => m[AppConstants.fieldId] == activeMascotId,
-      );
+      int indexOf(String? id) =>
+          mascots.indexWhere((m) => m[AppConstants.fieldId] == id);
+      var idx = indexOf(input.mascotId);
+      if (idx == -1) idx = indexOf(activeMascotId);
       if (idx != -1) {
         // CO2 collected together accrues for the active mascot's whole
         // life, even after it is fully evolved.
@@ -382,6 +388,7 @@ class ActionScorer {
       );
       final lastDate =
           multiDay[AppConstants.fieldLastCompletionDate] as String? ?? '';
+      final startDate = _parseDate(multiDay[AppConstants.fieldStartDate]);
 
       if (template == null) {
         // Template removed in an app update, or no id stored: clear the
@@ -389,6 +396,7 @@ class ActionScorer {
         updates[AppConstants.fieldActiveMultiDayChallenge] =
             <String, dynamic>{};
       } else if (dayKey.compareTo(lastDate) > 0 &&
+          (startDate == null || !instant.isBefore(startDate)) &&
           (template.category == null || template.category == action.category)) {
         final currentDay =
             (multiDay[AppConstants.fieldCurrentDay] as int?) ?? 0;

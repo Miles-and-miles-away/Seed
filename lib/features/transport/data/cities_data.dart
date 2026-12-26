@@ -7,7 +7,7 @@ const _ASSET_PATH = 'data/app/cities.json';
 
 /// Loads the city list (sorted by population, descending).
 Future<List<City>> loadCities() async {
-  final root = await _loadRoot();
+  final root = await loadJsonRootOnce(_ASSET_PATH);
   return (root['cities'] as List<dynamic>)
       .map((e) => City.fromJson(e as Map<String, dynamic>))
       .toList();
@@ -15,7 +15,7 @@ Future<List<City>> loadCities() async {
 
 /// Loads the fixed landmass crossings (tunnels, ferry corridors).
 Future<List<CityLink>> loadCityLinks() async {
-  final root = await _loadRoot();
+  final root = await loadJsonRootOnce(_ASSET_PATH);
   final metadata = root['metadata'] as Map<String, dynamic>;
   return (metadata['links'] as List<dynamic>)
       .map((e) => CityLink.fromJson(e as Map<String, dynamic>))
@@ -28,7 +28,7 @@ Future<List<CityLink>> loadCityLinks() async {
 /// as index pairs into the cities array). Keys match
 /// `cityPairKey`; pass to `suggestedDistancesKm`.
 Future<Set<String>> loadWaterBlockedPairs() async {
-  final root = await _loadRoot();
+  final root = await loadJsonRootOnce(_ASSET_PATH);
   final metadata = root['metadata'] as Map<String, dynamic>;
   final blocked = metadata['water_blocked'] as List<dynamic>? ?? const [];
   if (blocked.isEmpty) return const {};
@@ -45,15 +45,3 @@ Future<Set<String>> loadWaterBlockedPairs() async {
     return ka.compareTo(kb) <= 0 ? '$ka||$kb' : '$kb||$ka';
   }).toSet();
 }
-
-Future<Map<String, dynamic>>? _rootFuture;
-
-// The asset is static, so decode the 136 KB JSON once and share it
-// across loadCities/loadCityLinks and repeated screen opens.
-Future<Map<String, dynamic>> _loadRoot() =>
-    _rootFuture ??= loadJsonRoot(_ASSET_PATH).onError((error, stackTrace) {
-      // Never memoize a rejected future: a transient first-load
-      // failure would otherwise rethrow until app restart.
-      _rootFuture = null;
-      Error.throwWithStackTrace(error!, stackTrace);
-    });

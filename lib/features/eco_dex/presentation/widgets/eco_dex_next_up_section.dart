@@ -31,6 +31,7 @@ class EcoDexNextUpSection extends ConsumerWidget {
     final entries = entriesAsync.value;
 
     if (user == null || entries == null) return const SizedBox.shrink();
+    final zeroCo2Ids = ref.watch(zeroCo2ActionIdsProvider);
     final discoveredCount = entries.where((e) => e.isDiscovered).length;
 
     final candidates =
@@ -43,6 +44,7 @@ class EcoDexNextUpSection extends ConsumerWidget {
                   e.entry.condition,
                   user,
                   discoveredCount: discoveredCount,
+                  zeroCo2Ids: zeroCo2Ids,
                 ),
               ),
             )
