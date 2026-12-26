@@ -12,7 +12,8 @@ import 'package:flutter/services.dart';
 ///
 /// Over-long edits are truncated rather than rejected wholesale, and the
 /// truncation never splits a surrogate pair, so the result is always valid
-/// text no longer than [maxUnits] units.
+/// text no longer than [maxUnits] units. Text inserted into a value already at
+/// the limit is ignored, so that it does not push the end out.
 class Utf16LengthLimitingTextInputFormatter extends TextInputFormatter {
   Utf16LengthLimitingTextInputFormatter(this.maxUnits)
     : assert(maxUnits > 0, 'maxUnits must be positive');
@@ -27,6 +28,9 @@ class Utf16LengthLimitingTextInputFormatter extends TextInputFormatter {
   ) {
     final text = newValue.text;
     if (text.length <= maxUnits) return newValue;
+    if (oldValue.text.length == maxUnits && oldValue.selection.isCollapsed) {
+      return oldValue;
+    }
 
     // Back off one unit if the cut would land inside a surrogate pair (a high
     // surrogate at the boundary whose low surrogate is beyond the limit).
