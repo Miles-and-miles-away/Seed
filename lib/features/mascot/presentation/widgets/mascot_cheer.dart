@@ -7,10 +7,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/utils/reduce_motion.dart';
+import 'package:seed_app/features/mascot/presentation/drawn/mascot_gesture.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/mascot_pose.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_display.dart';
-import 'package:seed_app/features/mascot/presentation/widgets/mascot_image.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_speech_bubble.dart';
 import 'package:seed_app/shared/widgets/celebration_overlay.dart';
 import 'package:seed_app/shared/widgets/confetti_painter.dart';
@@ -18,6 +18,7 @@ import 'package:seed_app/shared/widgets/confetti_painter.dart';
 const _mascotSize = 160.0;
 const _jumpMascotSize = 200.0;
 const _stay = Duration(seconds: 3);
+const _gestureRest = Duration(milliseconds: 400);
 
 // A jump at 60 fps: 46 frames of crouch, 12 up, 12 down.
 const mascotHopDuration = Duration(microseconds: 70 * 1000000 ~/ 60);
@@ -43,27 +44,34 @@ final mascotHopLift = TweenSequence<double>([
 /// Plays once when built and lies over the screen without taking taps.
 ///
 /// The default is the game win: confetti and a smile; key it to the round
-/// so a new round can play it again. [show] puts the jump cheer over any
-/// screen: no confetti, a larger mascot that rises to the bottom third
-/// of the free space and jumps to its middle once loaded. With a streak
-/// it dances there instead and says the streak in a speech bubble.
+/// so a new round can play it again. With a [gesture] it plays that and
+/// brings no confetti. [show] puts the jump cheer over any screen: no
+/// confetti, a larger mascot that rises to the bottom third of the free
+/// space and jumps to its middle once loaded. With a streak it dances
+/// there instead and says the streak in a speech bubble.
 class MascotCheer extends ConsumerStatefulWidget {
-  const MascotCheer({super.key})
+  const MascotCheer({this.gesture, super.key})
     : _onDone = null,
       _bottomClearance = 0,
-      _streakDays = null;
+      _streakDays = null,
+      _text = null;
 
   const MascotCheer._jump({
     required VoidCallback onDone,
     required double bottomClearance,
     required int? streakDays,
+    required this.gesture,
+    required String? text,
   }) : _onDone = onDone,
        _bottomClearance = bottomClearance,
-       _streakDays = streakDays;
+       _streakDays = streakDays,
+       _text = text;
 
+  final MascotGesture? gesture;
   final VoidCallback? _onDone;
   final double _bottomClearance;
   final int? _streakDays;
+  final String? _text;
 
   bool get _isJump => _onDone != null;
 
@@ -71,27 +79,32 @@ class MascotCheer extends ConsumerStatefulWidget {
 
   /// Shows the jump cheer in the root overlay, [bottomClearance] above the
   /// bottom safe area (the bottom nav's height on screens that have it).
-  /// With [streakDays] the mascot dances and says the streak instead.
-  /// A no-op while one is showing, while a celebration is pending, showing
-  /// or queued, or without a mascot asset.
-  static void show(
+  /// With [streakDays] the mascot dances and says the streak instead, and
+  /// with [gesture] it plays that and says [text]. The result completes
+  /// when the mascot is gone.
+  ///
+  /// Returns null and shows nothing while one is showing, while a
+  /// celebration is pending, showing or queued, or without a mascot asset.
+  static Future<void>? show(
     BuildContext context, {
     double bottomClearance = 0,
     int? streakDays,
+    MascotGesture? gesture,
+    String? text,
   }) {
-    if (_showing) return;
+    if (_showing) return null;
     final container = ProviderScope.containerOf(context, listen: false);
     if (container.read(activeMascotAssetPathProvider) == null ||
         container.read(mascotCelebrationPendingProvider) ||
         celebrationsPending(context).value > 0) {
-      return;
+      return null;
     }
     _showing = true;
     late final OverlayEntry entry;
-    var done = false;
+    final done = Completer<void>();
     void finish() {
-      if (done) return;
-      done = true;
+      if (done.isCompleted) return;
+      done.complete();
       _showing = false;
       entry
         ..remove()
@@ -103,9 +116,12 @@ class MascotCheer extends ConsumerStatefulWidget {
         onDone: finish,
         bottomClearance: bottomClearance,
         streakDays: streakDays,
+        gesture: gesture,
+        text: text,
       ),
     );
     Overlay.of(context, rootOverlay: true).insert(entry);
+    return done.future;
   }
 
   @override
@@ -122,6 +138,8 @@ class _MascotCheerState extends ConsumerState<MascotCheer>
   );
   late bool _reduceMotion;
   bool _speaking = false;
+  bool _gone = false;
+  List<MascotGesture>? _play;
   Timer? _stayTimer;
   ValueListenable<int>? _celebrations;
 
@@ -152,16 +170,24 @@ class _MascotCheerState extends ConsumerState<MascotCheer>
 
   void _cheer() {
     if (!mounted) return;
-    if (!widget._isJump) {
+    final gesture = widget.gesture;
+    if (!widget._isJump && gesture == null) {
       ref
           .read(mascotSmileTriggerProvider.notifier)
           .triggerSmile(hold: durationCelebration);
     }
-    setState(() => _speaking = true);
-    _stayTimer = Timer(_stay, () {
+    setState(() {
+      _speaking = true;
+      if (gesture != null) _play = [gesture];
+    });
+    final stay = gesture == null ? _stay : gesture.duration + _gestureRest;
+    _stayTimer = Timer(stay, () {
       if (!mounted) return;
       setState(() => _speaking = false);
-      _rise!.reverse().then((_) => widget._onDone?.call());
+      _rise!.reverse().then((_) {
+        if (mounted) setState(() => _gone = true);
+        widget._onDone?.call();
+      });
     });
   }
 
@@ -181,6 +207,9 @@ class _MascotCheerState extends ConsumerState<MascotCheer>
     final asset = ref.watch(activeMascotAssetPathProvider);
     final jump = widget._isJump;
     final streakDays = widget._streakDays;
+    final words = streakDays == null
+        ? widget._text
+        : AppLocalizations.of(context).mascotCheerStreak(streakDays);
     // A celebration that lands after the cheer started takes the stage.
     if (jump && ref.watch(mascotCelebrationPendingProvider)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -191,18 +220,19 @@ class _MascotCheerState extends ConsumerState<MascotCheer>
     final mascot = MascotDisplay(
       size: jump ? _jumpMascotSize : _mascotSize,
       showGlow: false,
-      jumpOnLoad: jump && streakDays == null,
+      jumpOnLoad: jump && streakDays == null && widget.gesture == null,
       onJump: _hop.forward,
+      play: _play,
       routine: streakDays == null ? null : dance,
     );
     return IgnorePointer(
       child: Stack(
         children: [
-          if (!_reduceMotion && !jump)
+          if (!_reduceMotion && !jump && widget.gesture == null)
             const Positioned.fill(child: TimedConfettiLayer()),
-          if (asset != null)
+          if (asset != null && !_gone)
             if (jump)
-              _centred(_withStreak(mascot, asset, streakDays), _curve)
+              _centred(_withWords(mascot, asset, words), _curve)
             else
               Align(
                 alignment: Alignment.bottomCenter,
@@ -219,31 +249,18 @@ class _MascotCheerState extends ConsumerState<MascotCheer>
     );
   }
 
-  Widget _withStreak(Widget mascot, String asset, int? streakDays) {
-    if (streakDays == null) return mascot;
-    final stage = drawnMascotStage(asset)?.stage;
-    final headTop = stage == null ? 0.0 : drawnMascotHeadTops[stage - 1];
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        mascot,
-        Positioned(
-          left: -_jumpMascotSize / 4,
-          right: -_jumpMascotSize / 4,
-          bottom: _jumpMascotSize * (1 - headTop) + spacingXs,
-          child: Center(
-            child: AnimatedOpacity(
-              opacity: _speaking ? 1 : 0,
-              duration: _reduceMotion ? Duration.zero : durationMedium,
-              child: SpeechBubble(
-                text: AppLocalizations.of(
-                  context,
-                ).mascotCheerStreak(streakDays),
-              ),
-            ),
-          ),
-        ),
-      ],
+  Widget _withWords(Widget mascot, String asset, String? words) {
+    if (words == null) return mascot;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: spacingLg),
+      child: MascotWithBubble(
+        assetPath: asset,
+        size: _jumpMascotSize,
+        mascot: mascot,
+        bubble: _speaking
+            ? (tail) => SpeechBubble(text: words, tail: tail)
+            : null,
+      ),
     );
   }
 
