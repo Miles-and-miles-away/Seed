@@ -139,6 +139,37 @@ void main() {
           .widget<ListView>(find.byType(ListView))
           .controller!;
       expect(controller.offset, closeTo(centred, 0.5));
+
+      final firstGoalCentres = tester
+          .widgetList<SdgCard>(find.byType(SdgCard))
+          .where((card) => card.goal.number == 1)
+          .map((card) => tester.getCenter(find.byWidget(card)).dx);
+      expect(firstGoalCentres, contains(closeTo(200, 0.5)));
+    });
+
+    testWidgets('builds only the cards near the viewport on cold start', (
+      tester,
+    ) async {
+      Widget build(List<SdgGoal> goals) => MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            height: 200,
+            width: 400,
+            child: SdgCarousel(goals: goals, onGoalTap: (_) {}),
+          ),
+        ),
+      );
+
+      var cardBuilds = 0;
+      debugOnRebuildDirtyWidget = (element, _) {
+        if (element.widget is SdgCard) cardBuilds++;
+      };
+      await tester.pumpWidget(build(const []));
+      await tester.pumpWidget(build(testGoals));
+      await tester.pump();
+      debugOnRebuildDirtyWidget = null;
+
+      expect(cardBuilds, inInclusiveRange(1, 50));
     });
 
     testWidgets('calls onGoalTap when card is tapped', (tester) async {
