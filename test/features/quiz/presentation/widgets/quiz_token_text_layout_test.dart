@@ -94,7 +94,7 @@ void main() {
             child: QuizTokenCard(
               card: card,
               domain: domain,
-              revealed: true,
+              face: QuizTokenFace.full,
               width: tokenWidth,
               onInfo: () {},
             ),
@@ -113,80 +113,89 @@ void main() {
       for (final scale in [1.0, 1.3, 2.0]) {
         final at = '${screen.round()}pt in $language at text scale $scale';
 
-        testWidgets('token text keeps its size and its words at $at', (
-          tester,
-        ) async {
-          final width = screen;
-          final tokenWidth = (width - 2 * spacingXxl - spacingMd) / 2;
-          final textWidth = quizTokenTextWidth(tokenWidth);
-          sizeViewport(tester, size: Size(width, 2400));
-          tester.platformDispatcher.textScaleFactorTestValue = scale;
-          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-          final cards = _cards(language);
-          expect(cards.length, greaterThan(150));
+        for (final face in QuizTokenFace.values) {
+          testWidgets('${face.name} text keeps its size and its words at $at', (
+            tester,
+          ) async {
+            final width = screen;
+            final revealed = face == QuizTokenFace.revealed;
+            final page = width - 2 * spacingXxl;
+            final tokenWidth = revealed ? page : (page - spacingMd) / 2;
+            final textWidth = quizTokenTextWidth(
+              tokenWidth,
+              revealed: revealed,
+            );
+            sizeViewport(tester, size: Size(width, 2400));
+            tester.platformDispatcher.textScaleFactorTestValue = scale;
+            addTearDown(
+              tester.platformDispatcher.clearTextScaleFactorTestValue,
+            );
+            final cards = _cards(language);
+            expect(cards.length, greaterThan(150));
 
-          await tester.pumpWidget(
-            _app(
-              language,
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final (domain, card) in cards)
-                    SizedBox(
-                      key: ValueKey(card.id),
-                      width: tokenWidth,
-                      child: QuizTokenCard(
-                        card: card,
-                        domain: domain,
-                        revealed: true,
-                        width: tokenWidth,
-                        onInfo: () {},
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          );
-          await tester.pumpAndSettle();
-          expect(tester.takeException(), isNull);
-
-          final tokens = tester
-              .renderObjectList(find.byType(QuizTokenCard))
-              .toList();
-          expect(tokens, hasLength(cards.length));
-          final scaler = MediaQuery.textScalerOf(
-            tester.element(find.byType(QuizTokenCard).first),
-          );
-          final bad = <String>[];
-          for (final (i, (_, card)) in cards.indexed) {
-            final token = tokens[i];
-            for (final (text, shrink, needed) in noWordBreakScales(
-              token,
-              language: language,
-            )) {
-              // A long run may shrink as far as it needs to, but the
-              // phrase joins must not shrink it further; their letter
-              // spacing may cost a pixel.
-              if (shrink < needed - 0.015) {
-                bad.add('${card.id}: "$text" shrinks to $shrink');
-              }
-            }
-            for (final paragraph in renderObjectsIn<RenderParagraph>(token)) {
-              final lines = paragraphLines(paragraph);
-              final style = paragraph.text.style!;
-              final glyph =
-                  scaler.scale(style.fontSize!) + (style.letterSpacing ?? 0);
-              for (final b in breaksInsideWords(
-                lines,
+            await tester.pumpWidget(
+              _app(
                 language,
-                maxPhrase: phraseCap(textWidth, glyph),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final (domain, card) in cards)
+                      SizedBox(
+                        key: ValueKey(card.id),
+                        width: tokenWidth,
+                        child: QuizTokenCard(
+                          card: card,
+                          domain: domain,
+                          face: face,
+                          width: tokenWidth,
+                          onInfo: () {},
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            );
+            await tester.pumpAndSettle();
+            expect(tester.takeException(), isNull);
+
+            final tokens = tester
+                .renderObjectList(find.byType(QuizTokenCard))
+                .toList();
+            expect(tokens, hasLength(cards.length));
+            final scaler = MediaQuery.textScalerOf(
+              tester.element(find.byType(QuizTokenCard).first),
+            );
+            final bad = <String>[];
+            for (final (i, (_, card)) in cards.indexed) {
+              final token = tokens[i];
+              for (final (text, shrink, needed) in noWordBreakScales(
+                token,
+                language: language,
               )) {
-                bad.add('${card.id}: $b');
+                // A long run may shrink as far as it needs to, but the
+                // phrase joins must not shrink it further; their letter
+                // spacing may cost a pixel.
+                if (shrink < needed - 0.015) {
+                  bad.add('${card.id}: "$text" shrinks to $shrink');
+                }
+              }
+              for (final paragraph in renderObjectsIn<RenderParagraph>(token)) {
+                final lines = paragraphLines(paragraph);
+                final style = paragraph.text.style!;
+                final glyph =
+                    scaler.scale(style.fontSize!) + (style.letterSpacing ?? 0);
+                for (final b in breaksInsideWords(
+                  lines,
+                  language,
+                  maxPhrase: phraseCap(textWidth, glyph),
+                )) {
+                  bad.add('${card.id}: $b');
+                }
               }
             }
-          }
-          expect(bad, isEmpty);
-        });
+            expect(bad, isEmpty);
+          });
+        }
 
         testWidgets('paired tokens reserve exactly the taller one at $at', (
           tester,
@@ -198,12 +207,12 @@ void main() {
           addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
           final cards = _cards(language);
 
-          for (final revealed in [false, true]) {
+          for (final face in [QuizTokenFace.full, QuizTokenFace.name]) {
             Widget token((QuizDomain, QuizCard) entry) => QuizTokenCard(
               key: ValueKey(entry.$2.id),
               card: entry.$2,
               domain: entry.$1,
-              revealed: revealed,
+              face: face,
               width: tokenWidth,
               onInfo: () {},
             );
@@ -260,7 +269,7 @@ void main() {
                 bad.add('${a.$2.id} | ${b.$2.id}: $row, not $taller');
               }
             }
-            expect(bad, isEmpty, reason: 'revealed: $revealed');
+            expect(bad, isEmpty, reason: face.name);
           }
         });
       }

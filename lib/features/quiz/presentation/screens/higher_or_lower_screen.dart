@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -34,23 +36,21 @@ import 'package:seed_app/shared/widgets/confetti_painter.dart';
 import 'package:seed_app/shared/widgets/widgets.dart';
 
 /// The two tokens ride opposite ends of one diameter, so lifting either
-/// spins the other down and both swing inward as the wheel turns.
+/// spins the other down and both swing inward as the wheel turns. A
+/// finger on either shrinks both to their names, so they turn in the
+/// space they already take.
 ///
 /// A quarter turn is the whole travel: at 90 degrees both tokens sit on
 /// the vertical centre line, one directly above the other. Angles in
 /// radians.
 const _wheelQuarterTurn = pi / 2;
-const _wheelCommitThreshold = 0.3;
+const _wheelCommitThreshold = 0.5;
 
 /// Radians per pixel of finger travel: slow enough that the wheel feels
 /// weighted rather than skittish.
-const _dragToTurn = 0.01;
+const _dragToTurn = 0.02;
 
 const _bestBurstDuration = Duration(seconds: 1);
-
-/// Height assumed until the tokens have been laid out once.
-const _tokenHeightFallback = 140.0;
-const ({int? index, double turn}) _noDrag = (index: null, turn: 0);
 
 /// The transport calculator states no verdict bar of its own, so the
 /// transport deck uses the one energy and food share.
@@ -66,9 +66,6 @@ const _hintBobs = 3;
 
 /// The page's text width on a [phraseNarrowestScreenWidth] phone.
 const _pageMinLineWidth = phraseNarrowestScreenWidth - 2 * spacingXxl;
-
-/// The hint row and the gap under it, inside the swing room.
-const _hintHeight = _hintIconSize + spacingXs;
 
 /// "Higher or lower?" across all three datasets (decision E8).
 ///
@@ -119,9 +116,20 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
   bool _wasCorrect = false;
   List<QuizCard> _ladder = const [];
 
-  /// Index of the token being dragged, and how far it has turned the
+  /// Keys each round's tokens, so new ones appear rather than swing in.
+  int _round = 0;
+
+  /// Index of the token under the finger, and how far it has turned the
   /// wheel. Positive means the right-hand token has come up.
-  final _drag = ValueNotifier<({int? index, double turn})>(_noDrag);
+  int? _heldIndex;
+
+  /// The current touch is on an info button, which must stay put for it.
+  bool _infoDown = false;
+
+  /// The press outlasted a tap: letting go puts the tokens back unanswered.
+  bool _heldLong = false;
+  Timer? _holdTimer;
+  double _dragTurn = 0;
 
   /// The card the user claims is the bigger user, once they commit.
   int? _higherIndex;
@@ -140,30 +148,16 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
   /// a whole run reproducible.
   late final Random _random = widget.random ?? Random();
 
-  /// Measured off the laid-out tokens: the wheel's vertical radius is
-  /// half a token plus a gap, so a committed quarter turn stacks them
-  /// clear of each other however tall the reveal makes them.
-  final _tokenKey = GlobalKey();
-  double _tokenHeight = _tokenHeightFallback;
-
-  @override
-  void dispose() {
-    _drag.dispose();
-    super.dispose();
-  }
-
-  double get _verticalRadius => (_tokenHeight + spacingMd) / 2;
-
-  void _measureTokens() {
-    final height = _tokenKey.currentContext?.size?.height;
-    if (height == null || (height - _tokenHeight).abs() < 0.5) return;
-    setState(() => _tokenHeight = height);
-  }
-
   @override
   void initState() {
     super.initState();
     ref.read(analyticsServiceProvider).logQuizOpened();
+  }
+
+  @override
+  void dispose() {
+    _holdTimer?.cancel();
+    super.dispose();
   }
 
   @override
@@ -288,6 +282,7 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
   /// Deals a pair from a randomly chosen domain, or empties the pair
   /// when no domain can produce one.
   void _deal() {
+    _round += 1;
     final domains = _decks.keys.toList()..shuffle(_random);
     for (final domain in domains) {
       final deck = _decks[domain]!;
@@ -313,29 +308,49 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
     _pair[1] = null;
   }
 
+  void _onDragDown(int index) {
+    if (_infoDown) return;
+    _heldLong = false;
+    _holdTimer?.cancel();
+    _holdTimer = Timer(kLongPressTimeout, () => _heldLong = true);
+    setState(() => _heldIndex = index);
+  }
+
+  void _onDragCancel() {
+    _holdTimer?.cancel();
+    if (_heldIndex == null) return;
+    setState(() {
+      _heldIndex = null;
+      _dragTurn = 0;
+    });
+  }
+
   /// Dragging either token turns the one wheel: up on the right and
   /// down on the left are the same motion.
   void _onDragUpdate(int index, DragUpdateDetails details) {
     if (_revealed) return;
-    final push = details.delta.dy * _dragToTurn * (index == 0 ? 1 : -1);
-    _drag.value = (
-      index: index,
-      turn: (_drag.value.turn + push).clamp(
+    setState(() {
+      _heldIndex = index;
+      final push = details.delta.dy * _dragToTurn * (index == 0 ? 1 : -1);
+      _dragTurn = (_dragTurn + push).clamp(
         -_wheelQuarterTurn,
         _wheelQuarterTurn,
-      ),
-    );
+      );
+    });
   }
 
   void _onDragEnd() {
+    _holdTimer?.cancel();
     if (_revealed) return;
-    final turn = _drag.value.turn;
-    if (turn.abs() < _wheelCommitThreshold) {
-      _drag.value = _noDrag;
+    if (_dragTurn.abs() < _wheelCommitThreshold) {
+      setState(() {
+        _heldIndex = null;
+        _dragTurn = 0;
+      });
       return;
     }
     // Whichever token the turn has lifted is the claim.
-    _answer(turn > 0 ? 1 : 0);
+    _answer(_dragTurn > 0 ? 1 : 0);
   }
 
   void _answer(int higherIndex) {
@@ -355,7 +370,8 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
     setState(() {
       _hintVisible = false;
       _higherIndex = higherIndex;
-      _drag.value = _noDrag;
+      _heldIndex = null;
+      _dragTurn = 0;
       _revealed = true;
       _wasCorrect = correct;
       if (newBest) _bestBursts += 1;
@@ -393,11 +409,17 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
     _ladder = const [];
   });
 
+  QuizTokenFace get _face => _revealed
+      ? QuizTokenFace.revealed
+      : _heldIndex != null
+      ? QuizTokenFace.name
+      : QuizTokenFace.full;
+
   /// The wheel's current turn: the committed answer once it is in,
   /// otherwise wherever the finger has left it.
   double get _turn {
     final higher = _higherIndex;
-    if (higher == null) return _drag.value.turn;
+    if (higher == null) return _dragTurn;
     return higher == 1 ? _wheelQuarterTurn : -_wheelQuarterTurn;
   }
 
@@ -419,9 +441,6 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
     }
     final theme = Theme.of(context);
     final reduceMotion = reduceMotionOf(context);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _measureTokens();
-    });
     final best = ref.watch(quizBestStreakProvider);
     final walkthroughOpen = ref.watch(
       walkthroughPendingProvider(WalkthroughItem.quiz),
@@ -433,10 +452,16 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
     final zoneStyle = theme.overline;
 
     final list = ListView(
-      padding: const EdgeInsets.all(spacingXxl),
+      padding: const EdgeInsets.fromLTRB(
+        spacingXxl,
+        spacingSm,
+        spacingXxl,
+        spacingXxl,
+      ),
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(
               l10n.quizStreakLabel(_streak),
@@ -456,7 +481,7 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
             ),
           )
         else ...[
-          const SizedBox(height: spacingLg),
+          const SizedBox(height: spacingSm),
           PhraseText(
             l10n.quizSubtitle,
             minLineWidth: _pageMinLineWidth,
@@ -466,7 +491,7 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
               color: theme.colorScheme.onSurface,
             ),
           ),
-          const SizedBox(height: spacingSm),
+          const SizedBox(height: spacingXs),
           // Which dataset this round came from, and what one card of it
           // measures: the user is comparing servings, or uses, or
           // passenger-kilometres, and never two of those at once.
@@ -479,87 +504,64 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: spacingSm),
+          const SizedBox(height: spacingXs),
           // Above the tokens, so a small phone shows it without a scroll.
           PhraseText(
-            l10n.quizQuestion,
+            !_revealed
+                ? l10n.quizQuestion
+                : _wasCorrect
+                ? l10n.quizCorrect
+                : l10n.quizWrong,
             minLineWidth: _pageMinLineWidth,
             textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium,
+            style: !_revealed
+                ? theme.textTheme.bodyMedium
+                : theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: _wasCorrect
+                        ? domain.ink(theme.brightness)
+                        : theme.colorScheme.error,
+                  ),
           ),
-          const SizedBox(height: spacingLg),
-          Center(child: Text(l10n.quizHigher.toUpperCase(), style: zoneStyle)),
+          const SizedBox(height: spacingSm),
+          // The hint shares the label's row, so nothing moves when it goes.
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: _hintIconSize),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Text(l10n.quizHigher.toUpperCase(), style: zoneStyle),
+                if (_hintVisible)
+                  // Keyed so the bob starts once the walkthrough goes.
+                  _SwipeHint(
+                    key: ValueKey(walkthroughOpen),
+                    color: domain.ink(theme.brightness),
+                    still: walkthroughOpen,
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: spacingXs),
           LayoutBuilder(
             builder: (context, constraints) {
-              // Two tokens at opposite ends of one diameter: the radius
-              // is half the gap between their centres.
-              final radius = (constraints.maxWidth + spacingMd) / 4;
-              final width = (constraints.maxWidth - spacingMd) / 2;
-              // Both at the taller one's height, whatever their names do.
-              final row = ValueListenableBuilder(
-                valueListenable: _drag,
-                builder: (_, _, _) => QuizTokenPair(
-                  gap: spacingMd,
-                  left: _token(
-                    l10n,
-                    0,
-                    first,
-                    domain,
-                    factors,
-                    radius: radius,
-                    width: width,
-                  ),
-                  right: _token(
-                    l10n,
-                    1,
-                    second,
-                    domain,
-                    factors,
-                    radius: radius,
-                    width: width,
-                  ),
-                ),
-              );
-              // The hint sits in the swing room, so nothing moves when it
-              // goes, and the row keeps its place so a drag survives it.
-              return Stack(
-                children: [
-                  row,
-                  if (_hintVisible)
-                    Positioned(
-                      top: max(0, _verticalRadius - _hintHeight),
-                      left: 0,
-                      right: 0,
-                      child: IgnorePointer(
-                        // Keyed so the bob starts once the walkthrough goes.
-                        child: _SwipeHint(
-                          key: ValueKey(walkthroughOpen),
-                          color: domain.ink(theme.brightness),
-                          still: walkthroughOpen,
-                        ),
-                      ),
-                    ),
-                ],
+              final width = _revealed
+                  ? constraints.maxWidth
+                  : (constraints.maxWidth - spacingMd) / 2;
+              Widget token(int index, QuizCard card) =>
+                  _token(l10n, index, card, domain, factors, width: width);
+              return QuizTokenPair(
+                key: ValueKey(_round),
+                gap: spacingMd,
+                face: _face,
+                turn: _turn,
+                heldIndex: _heldIndex,
+                left: token(0, first),
+                right: token(1, second),
               );
             },
           ),
+          const SizedBox(height: spacingXs),
           Center(child: Text(l10n.quizLower.toUpperCase(), style: zoneStyle)),
-          if (_revealed) ...[
-            const SizedBox(height: spacingLg),
-            PhraseText(
-              _wasCorrect ? l10n.quizCorrect : l10n.quizWrong,
-              minLineWidth: _pageMinLineWidth,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: _wasCorrect
-                    ? domain.ink(theme.brightness)
-                    : theme.colorScheme.error,
-              ),
-            ),
-            const SizedBox(height: spacingMd),
-            FilledButton(onPressed: _advance, child: Text(l10n.quizContinue)),
-          ],
         ],
         if (_ladder.isNotEmpty) ...[
           const SizedBox(height: spacingXxl),
@@ -596,10 +598,33 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
         ),
       ],
     );
-    if (_bestBursts == 0 || reduceMotion) return list;
+    final page = Column(
+      children: [
+        Expanded(child: list),
+        // Pinned, so the next round never needs a scroll.
+        if (_revealed)
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: spacingXxl,
+                vertical: spacingSm,
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: _advance,
+                  child: Text(l10n.quizContinue),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+    if (_bestBursts == 0 || reduceMotion) return page;
     return Stack(
       children: [
-        list,
+        page,
         Positioned.fill(
           child: IgnorePointer(
             child: TimedConfettiLayer(
@@ -626,68 +651,49 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
     QuizCard card,
     QuizDomain domain,
     CarrierFactors factors, {
-    required double radius,
     required double width,
   }) {
-    final dragging = _drag.value.index == index && !_revealed;
-    // Left token rides the near end of the diameter, right the far end,
-    // so the same turn moves them oppositely and both swing inward.
-    final sign = index == 0 ? 1.0 : -1.0;
-    final turn = _turn;
     final choose = _revealed ? null : () => _answer(index);
-    // Outermost, so the token takes taps wherever the swing carries it.
-    return AnimatedContainer(
-      duration: dragging ? Duration.zero : durationEmphasis,
-      curve: Curves.elasticOut,
-      // Horizontal radius from the layout, vertical from the token
-      // height: a true circle would end the quarter turn with the two
-      // tokens overlapping, since each is far taller than the gap
-      // between their centres. The tokens never rotate -- they hang
-      // upright like the cabins of a wheel, so their text stays level.
-      transform: Matrix4.translationValues(
-        sign * radius * (1 - cos(turn)),
-        sign * _verticalRadius * sin(turn),
-        0,
-      ),
-      transformAlignment: Alignment.center,
-      // The swing room, inside the row so the row takes taps there.
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: _verticalRadius),
-        child: Semantics(
-          key: index == 0 ? _tokenKey : null,
-          container: true,
-          button: !_revealed,
-          label: _tokenLabel(l10n, card),
-          hint: _revealed ? null : l10n.quizChooseHint,
-          onTap: choose,
-          child: GestureDetector(
-            excludeFromSemantics: true,
-            onTap: choose,
-            // None once revealed, so a drag on a token scrolls the page.
-            onVerticalDragStart: _revealed
-                ? null
-                : (_) {
-                    if (_hintVisible) setState(() => _hintVisible = false);
-                  },
-            onVerticalDragUpdate: _revealed
-                ? null
-                : (details) => _onDragUpdate(index, details),
-            onVerticalDragEnd: _revealed ? null : (_) => _onDragEnd(),
-            child: QuizTokenCard(
-              card: card,
-              domain: domain,
-              revealed: _revealed,
-              width: width,
-              lifted: dragging,
-              onInfo: () => QuizItemSheet.show(
-                context,
-                card: card,
-                domain: domain,
-                revealed: _revealed,
-                note: _note(l10n, domain, factors),
-                onScience: () => _science[card.id]?.call(context),
-              ),
-            ),
+    return Semantics(
+      container: true,
+      button: !_revealed,
+      label: _tokenLabel(l10n, card),
+      hint: _revealed ? null : l10n.quizChooseHint,
+      onTap: choose,
+      child: GestureDetector(
+        excludeFromSemantics: true,
+        onTap: _revealed
+            ? null
+            : () {
+                if (!_heldLong) _answer(index);
+              },
+        // None once revealed, so a drag on a token scrolls the page.
+        onVerticalDragDown: _revealed ? null : (_) => _onDragDown(index),
+        onVerticalDragCancel: _revealed ? null : _onDragCancel,
+        onVerticalDragStart: _revealed
+            ? null
+            : (_) => setState(() {
+                _heldIndex = index;
+                _hintVisible = false;
+              }),
+        onVerticalDragUpdate: _revealed
+            ? null
+            : (details) => _onDragUpdate(index, details),
+        onVerticalDragEnd: _revealed ? null : (_) => _onDragEnd(),
+        child: QuizTokenCard(
+          card: card,
+          domain: domain,
+          face: _face,
+          width: width,
+          lifted: _heldIndex == index,
+          onInfoHeld: _revealed ? null : (held) => _infoDown = held,
+          onInfo: () => QuizItemSheet.show(
+            context,
+            card: card,
+            domain: domain,
+            revealed: _revealed,
+            note: _note(l10n, domain, factors),
+            onScience: () => _science[card.id]?.call(context),
           ),
         ),
       ),
