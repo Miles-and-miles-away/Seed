@@ -256,6 +256,24 @@ void main() {
       expect(result.isLongestStreak, isTrue);
     });
 
+    test('equalling the old record is not a longest streak', () async {
+      final yesterday = _now.subtract(const Duration(days: 1));
+      await seedUser({
+        AppConstants.fieldLastActionDate: Timestamp.fromDate(yesterday),
+        AppConstants.fieldCurrentStreak: 34,
+        AppConstants.fieldLongestStreak: 35,
+      });
+
+      final result = await repository.logAction(
+        userId: _uid,
+        action: _action,
+        languageCode: 'en',
+      );
+
+      expect(result.newStreakDays, 35);
+      expect(result.isLongestStreak, isFalse);
+    });
+
     test('crossing week-one milestone surfaces in result', () async {
       final yesterday = _now.subtract(const Duration(days: 1));
       await seedUser({

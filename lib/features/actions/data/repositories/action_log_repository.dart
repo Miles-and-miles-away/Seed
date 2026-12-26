@@ -189,7 +189,7 @@ class ActionLogResult {
   /// The level the active mascot reached, or null when it did not rise.
   final int? newMascotLevel;
 
-  /// Whether the streak is the user's longest so far.
+  /// Whether this log took the streak past the user's old record.
   final bool isLongestStreak;
 
   /// The streak a missed day ended with this log, or null.

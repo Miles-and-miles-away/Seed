@@ -145,6 +145,23 @@ void main() {
       expect(find.text('a' * limit), findsOneWidget);
     });
 
+    testWidgets('editing a stored goal over the limit keeps its end', (
+      tester,
+    ) async {
+      final limit = maxCustomGoalTextLength(AppLocalizationsEn());
+      final stored = 'dry ${'a' * limit} end';
+      final edited = stored.replaceFirst('dry', 'wet');
+      await tester.pumpWidget(
+        wrap(initialGoal: '$personalGoalCustomPrefix$stored'),
+      );
+      await openSheet(tester);
+
+      await tester.enterText(find.byType(TextField), edited);
+      await tester.pumpAndSettle();
+
+      expect(find.text(edited), findsOneWidget);
+    });
+
     testWidgets('empty custom text keeps save disabled', (tester) async {
       await tester.pumpWidget(wrap());
       await openSheet(tester);
