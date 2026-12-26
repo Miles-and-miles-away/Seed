@@ -8,7 +8,6 @@ import 'package:seed_app/features/garden/domain/garden_account.dart';
 import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_shop.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_ground_painter.dart';
-import 'package:seed_app/features/garden/presentation/drawn/garden_ink.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_view.dart';
 import 'package:seed_app/features/garden/presentation/garden_labels.dart';
 import 'package:seed_app/features/garden/presentation/widgets/shop_offer.dart';
@@ -204,7 +203,7 @@ class _GrowthPainter extends CustomPainter {
   final Color added;
   final bool dark;
 
-  Color _lit(Color color) => dark ? color.shadedBy(moonlight) : color;
+  Color _lit(Color color) => groundColor(color, dark: dark);
 
   @override
   void paint(Canvas canvas, Size area) {

@@ -127,7 +127,7 @@ const Terrain _nightCoast = (
   ),
   open: AppColors.gold,
   sweep: AppColors.gold,
-  paving: _paveNightTide,
+  paving: _paveTide,
 );
 
 const Color _humus = Color(0xFF5A3D2E);
@@ -168,7 +168,7 @@ const Terrain _nightForest = (
 );
 
 /// The clearing is lawn, like the meadow.
-Terrain terrainOf(Biome? biome, {bool dark = false}) => switch (biome) {
+Terrain terrainOf(Biome? biome, {required bool dark}) => switch (biome) {
   Biome.coast => dark ? _nightCoast : _coast,
   Biome.forest => dark ? _nightForest : _forest,
   Biome.meadow || null => _meadow,
@@ -191,30 +191,15 @@ bool _underBed(GardenWorld world, List<Offset> outline) =>
 /// Where the sea starts, past the path at the clearing.
 const double _shoreStart = 1.4;
 
+/// Sand with ripples, and the tide coming in from the open side.
 void _paveTide(
   Canvas canvas,
   GardenView view,
   _Land land,
   Path path,
-  _Litter _,
-) => _paintTide(canvas, view, land, path, _dayTide);
-
-void _paveNightTide(
-  Canvas canvas,
-  GardenView view,
-  _Land land,
-  Path path,
-  _Litter _,
-) => _paintTide(canvas, view, land, path, _nightTide);
-
-/// Sand with ripples, and the tide coming in from the open side.
-void _paintTide(
-  Canvas canvas,
-  GardenView view,
-  _Land land,
-  Path path,
-  _Tide tide,
+  _Litter litter,
 ) {
+  final tide = litter.dark ? _nightTide : _dayTide;
   final rect = land.paved;
   Path shore(double reach, double wave) {
     final line = Path()
@@ -392,7 +377,11 @@ const Color _moon = Color(0xFFF4F0D8);
 const Color _cloud = Color(0xB3FFFFFF);
 
 /// The light of the night on the ground.
-const Color moonlight = Color(0xFF7A80C6);
+const Color _moonlight = Color(0xFF7A80C6);
+
+/// [color] of the ground as the garden shows it.
+Color groundColor(Color color, {required bool dark}) =>
+    dark ? color.shadedBy(_moonlight) : color;
 
 const double _pathHalf = 0.4;
 const double _pathEdgeWidth = 1.5;
@@ -905,7 +894,10 @@ class GardenGroundPainter extends _StillPainter {
       canvas.saveLayer(
         Offset.zero & size,
         Paint()
-          ..colorFilter = const ColorFilter.mode(moonlight, BlendMode.modulate),
+          ..colorFilter = const ColorFilter.mode(
+            _moonlight,
+            BlendMode.modulate,
+          ),
       );
     }
     final lands = _lands;

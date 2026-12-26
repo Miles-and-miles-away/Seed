@@ -194,6 +194,7 @@ class _GardenMapState extends State<GardenMap> {
 
   Widget _buildGrounds(double cell, double nameHeight) {
     final l10n = AppLocalizations.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
     Rect place(Rect cells) {
       final at = cells.shift(-_cells.topLeft);
       return Rect.fromLTRB(
@@ -222,7 +223,10 @@ class _GardenMapState extends State<GardenMap> {
             rect: place(_cellsOf(biome)).deflate(_groundInset),
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: terrainOf(biome).top,
+                color: groundColor(
+                  terrainOf(biome, dark: dark).top,
+                  dark: dark,
+                ),
                 borderRadius: borderRadiusMd,
               ),
             ),
@@ -252,7 +256,8 @@ class _GardenMapState extends State<GardenMap> {
             child: _MapBed(
               label: _labelOf(l10n, bed),
               plant: widget.garden[bed],
-              terrain: terrainOf(biomeOf(bed)),
+              terrain: terrainOf(biomeOf(bed), dark: dark),
+              dark: dark,
               today: widget.today,
               onTap: widget.liveBeds.contains(bed)
                   ? () => widget.onBed(bed)
@@ -309,6 +314,7 @@ class _MapBed extends StatelessWidget {
     required this.label,
     required this.plant,
     required this.terrain,
+    required this.dark,
     required this.today,
     required this.onTap,
   });
@@ -318,6 +324,7 @@ class _MapBed extends StatelessWidget {
   final String label;
   final GardenPlant? plant;
   final Terrain terrain;
+  final bool dark;
   final GardenDay today;
   final VoidCallback? onTap;
 
@@ -325,7 +332,8 @@ class _MapBed extends StatelessWidget {
   Widget build(BuildContext context) {
     final plant = this.plant;
     final free = plant == null && onTap != null;
-    final ink = switch (ThemeData.estimateBrightnessForColor(terrain.soil)) {
+    final soil = groundColor(terrain.soil, dark: dark);
+    final ink = switch (ThemeData.estimateBrightnessForColor(soil)) {
       Brightness.light => plantOutline,
       Brightness.dark => Colors.white,
     };
@@ -344,10 +352,10 @@ class _MapBed extends StatelessWidget {
             padding: const EdgeInsets.all(_inset),
             child: Ink(
               decoration: BoxDecoration(
-                color: terrain.soil,
+                color: soil,
                 borderRadius: borderRadiusSm,
                 border: Border.all(
-                  color: free ? ink : bedRim,
+                  color: free ? ink : groundColor(bedRim, dark: dark),
                   width: ringWidth,
                 ),
               ),
@@ -357,6 +365,7 @@ class _MapBed extends StatelessWidget {
                         plant.kind,
                         plant.healthOn(today),
                         terrain.plantSoil,
+                        dark,
                       ),
                       child: plant.thirstyOn(today) ? const ThirstSign() : null,
                     )

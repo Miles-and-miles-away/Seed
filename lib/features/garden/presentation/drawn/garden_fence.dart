@@ -25,7 +25,7 @@ void paintFence(
   required Offset from,
   required Offset to,
   required double unit,
-  bool dark = false,
+  required bool dark,
 }) {
   final gap = switch (biome) {
     Biome.coast || Biome.forest => _postGap,

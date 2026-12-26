@@ -39,11 +39,13 @@ const Map<String, Map<Biome, BiomeSize>> _worlds = {
   },
 };
 
-GardenGroundPainter _painterOf(Map<Biome, BiomeSize> sizes) =>
-    GardenGroundPainter(
-      view: GardenView.fit(const Size(900, 760), GardenWorld(sizes)),
-      dark: false,
-    );
+GardenGroundPainter _painterOf(
+  Map<Biome, BiomeSize> sizes, {
+  bool dark = false,
+}) => GardenGroundPainter(
+  view: GardenView.fit(const Size(900, 760), GardenWorld(sizes)),
+  dark: dark,
+);
 
 void main() {
   group('things on the ground', () {
@@ -104,9 +106,13 @@ void main() {
     });
   });
 
-  test('the ground paints again only for another world', () {
+  test('the ground paints again only for another world or theme', () {
     final painter = _painterOf({Biome.meadow: _small});
     expect(painter.shouldRepaint(_painterOf({Biome.meadow: _small})), isFalse);
     expect(painter.shouldRepaint(_painterOf({Biome.meadow: _large})), isTrue);
+    expect(
+      painter.shouldRepaint(_painterOf({Biome.meadow: _small}, dark: true)),
+      isTrue,
+    );
   });
 }

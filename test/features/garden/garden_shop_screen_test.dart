@@ -1,18 +1,23 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:seed_app/app/router.dart';
+import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/explore/explore.dart';
 import 'package:seed_app/features/garden/data/garden_repository.dart';
 import 'package:seed_app/features/garden/domain/garden_account.dart';
+import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/domain/garden_shop.dart';
 import 'package:seed_app/features/garden/garden.dart';
 import 'package:seed_app/features/garden/presentation/drawn/plant_painter.dart';
 import 'package:seed_app/features/garden/presentation/widgets/garden_scene.dart';
+import 'package:seed_app/features/garden/presentation/widgets/shop_land.dart';
+import 'package:seed_app/features/garden/presentation/widgets/shop_offer.dart';
 import 'package:seed_app/features/garden/presentation/widgets/shop_seeds.dart';
 
 import 'garden_test_support.dart';
@@ -683,6 +688,44 @@ void main() {
     expect(find.text('Meadow: add a row'), findsNothing);
     expect(find.textContaining('as large as it gets'), findsOneWidget);
     await closeGarden(tester);
+  });
+
+  testWidgets('a size card paints again for another theme', (tester) async {
+    Future<CustomPainter> painterIn(Brightness brightness) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            home: Theme(
+              data: ThemeData(
+                colorScheme: const ColorScheme.light().copyWith(
+                  brightness: brightness,
+                ),
+              ),
+              child: ShopSizeCard(
+                biome: Biome.coast,
+                size: newBiomeSize,
+                account: const GardenAccount(),
+                onBuy: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+      return tester
+          .widgetList<CustomPaint>(
+            find.descendant(
+              of: find.byType(ShopSizeCard),
+              matching: find.byType(CustomPaint),
+            ),
+          )
+          .firstWhere((paint) => paint.size.width == shopArtSize)
+          .painter!;
+    }
+
+    final day = await painterIn(Brightness.light);
+    expect(day.shouldRepaint(await painterIn(Brightness.light)), isFalse);
+    expect(day.shouldRepaint(await painterIn(Brightness.dark)), isTrue);
   });
 
   testWidgets('the golden lavender is a gift, never for sale', (tester) async {

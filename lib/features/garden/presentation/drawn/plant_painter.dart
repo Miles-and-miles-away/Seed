@@ -106,8 +106,10 @@ void paintPlant(
   final dark = moment.dark;
   final light = dark ? plantMoonlight : null;
   final (:stage, :witherStep, :dormant, wateringsToGrow: _) = health;
-  final brush = PlantBrush(canvas, witherStep: witherStep, light: light)
-    ..oval(const Offset(0, 1), 24, 9, Color.alphaBlend(wet, soil.foot));
+  final brush = PlantBrush(canvas, witherStep: witherStep, light: light);
+  if (soil.foot.a > 0) {
+    brush.oval(const Offset(0, 1), 24, 9, Color.alphaBlend(wet, soil.foot));
+  }
   Picture recorded(void Function(PlantBrush brush) paint) => _record(
     (canvas) => paint(PlantBrush(canvas, witherStep: witherStep, light: light)),
   );
@@ -186,11 +188,13 @@ class PlantPortrait extends CustomPainter {
     this.kind, [
     this.health = fullHealth,
     this.soil = plantEarth,
+    this.dark = false,
   ]);
 
   final PlantKind? kind;
   final PlantHealth health;
   final PlantSoil soil;
+  final bool dark;
 
   static const double _margin = 6;
 
@@ -207,7 +211,13 @@ class PlantPortrait extends CustomPainter {
       ..clipRect(Offset.zero & size)
       ..translate(size.width / 2 - leans * scale, size.height - _margin * scale)
       ..scale(scale);
-    paintPlant(canvas, kind, health, soil: soil);
+    paintPlant(
+      canvas,
+      kind,
+      health,
+      soil: soil,
+      moment: (time: _still.time, dark: dark, mascotSide: _still.mascotSide),
+    );
     canvas.restore();
   }
 
@@ -215,5 +225,6 @@ class PlantPortrait extends CustomPainter {
   bool shouldRepaint(PlantPortrait oldDelegate) =>
       oldDelegate.kind != kind ||
       oldDelegate.health != health ||
-      oldDelegate.soil != soil;
+      oldDelegate.soil != soil ||
+      oldDelegate.dark != dark;
 }

@@ -5,6 +5,7 @@ import 'dart:ui' show PictureRecorder;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:seed_app/core/theme/app_colors.dart';
 import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_ground_painter.dart';
@@ -57,13 +58,14 @@ Future<Uint8List> _pixels(CustomPainter painter, Size size) async {
   return bytes;
 }
 
-int _count(Uint8List bytes, Color color) {
+/// Pixels of [color], each channel within [slack].
+int _count(Uint8List bytes, Color color, {int slack = 0}) {
   final argb = color.toARGB32();
   var count = 0;
   for (var i = 0; i < bytes.length; i += 4) {
-    if (bytes[i] == (argb >> 16 & 0xFF) &&
-        bytes[i + 1] == (argb >> 8 & 0xFF) &&
-        bytes[i + 2] == (argb & 0xFF) &&
+    if ((bytes[i] - (argb >> 16 & 0xFF)).abs() <= slack &&
+        (bytes[i + 1] - (argb >> 8 & 0xFF)).abs() <= slack &&
+        (bytes[i + 2] - (argb & 0xFF)).abs() <= slack &&
         bytes[i + 3] == 0xFF) {
       count++;
     }
@@ -155,13 +157,14 @@ void main() {
     GardenView view, {
     Rect? visible,
     bool dark = false,
+    Set<GardenTile> openBeds = const {},
   }) => GardenLifePainter(
     view: view,
     animator: animator,
     speciesId: 'seed',
     stage: 2,
     today: _day,
-    openBeds: const {},
+    openBeds: openBeds,
     selected: null,
     dark: dark,
     visible: visible == null ? null : AlwaysStoppedAnimation(visible),
@@ -355,6 +358,46 @@ void main() {
       final night = await _pixels(painter(dark: true), view.size);
       expect(night, isNot(day));
     }
+  });
+
+  test('the coast and the forest have their own ground at night', () async {
+    final view = GardenView.fit(const Size(900, 760), _fullWorld);
+    final night = await _pixels(
+      GardenGroundPainter(view: view, dark: true),
+      view.size,
+    );
+    for (final biome in const [Biome.coast, Biome.forest]) {
+      final day = terrainOf(biome, dark: false);
+      final dark = terrainOf(biome, dark: true);
+      for (final (byDay, byNight) in [
+        (day.soil, dark.soil),
+        (day.path, dark.path),
+        (day.top, dark.top),
+      ]) {
+        int seen(Color color) =>
+            _count(night, groundColor(color, dark: true), slack: 1);
+        expect(seen(byNight), greaterThan(500), reason: '$biome $byNight');
+        expect(seen(byDay), lessThan(50), reason: '$biome $byDay');
+      }
+    }
+  });
+
+  test('a free bed on the coast has a gold line at night', () async {
+    final view = GardenView.fit(const Size(900, 760), _fullWorld);
+    animator
+      ..setReduceMotion(enabled: true)
+      ..sync(const {}, world: _fullWorld, today: _day);
+    final open = {
+      for (final bed in _fullWorld.beds)
+        if (biomeOf(bed) == Biome.coast) bed,
+    };
+    Future<int> gold({required bool dark}) async => _count(
+      await _pixels(fullPainter(view, dark: dark, openBeds: open), view.size),
+      AppColors.gold,
+      slack: 1,
+    );
+    expect(await gold(dark: false), 0);
+    expect(await gold(dark: true), greaterThan(100));
   });
 
   test('without motion a plant rests, whenever motion ended', () async {

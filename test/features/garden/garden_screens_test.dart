@@ -163,6 +163,14 @@ void main() {
           birth: DateTime(2025, 3, 14),
         );
         await _expectScreen('shop_${brightness.name}');
+        if (brightness == Brightness.dark) {
+          await garden.haveGarden(const {
+            'biomes': {
+              'coast': {'cols': 3, 'rows': 2},
+            },
+          });
+          await settle(tester);
+        }
         await tester.drag(
           find.byType(SingleChildScrollView).first,
           const Offset(0, -2000),
@@ -335,6 +343,31 @@ void main() {
       await tester.tap(find.byTooltip('Garden map'));
       await settle(tester);
       await _expectScreen('world_map');
+      await closeGarden(tester);
+    });
+
+    testWidgets('the map of three biomes, dark', (tester) async {
+      await garden.haveGarden(_threeBiomes);
+      for (final biome in Biome.values) {
+        for (final (bed, kind, waterings, day) in const [
+          ('0_0', 'sunflower', 6, _today),
+          ('1_0', 'lantern', 6, '2026-01-01'),
+          ('0_1', 'gourd', 6, '2025-12-28'),
+          ('1_1', 'strawberry', 0, ''),
+          ('0_2', 'trumpet', 6, '2025-06-01'),
+        ]) {
+          await garden.haveBed(
+            '${biome.name}_$bed',
+            kind,
+            waterings: waterings,
+            lastWatered: day,
+          );
+        }
+      }
+      await garden.pump(tester, still: true, brightness: Brightness.dark);
+      await tester.tap(find.byTooltip('Garden map'));
+      await settle(tester);
+      await _expectScreen('world_map_dark');
       await closeGarden(tester);
     });
 
