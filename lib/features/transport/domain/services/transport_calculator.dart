@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:seed_app/features/transport/data/models/journey_leg_model.dart';
 import 'package:seed_app/features/transport/data/models/transport_mode_model.dart';
+import 'package:seed_app/features/transport/domain/services/flight_band.dart';
 import 'package:seed_app/shared/domain/carbon_comparison.dart';
 
 /// Pure CO2e arithmetic for transport journeys.
@@ -27,6 +28,26 @@ class TransportCalculator {
     return mode.gCo2ePerKm * leg.distanceKm / occupants;
   }
 
+  /// The mode that prices [leg], or null for an unknown mode id.
+  ///
+  /// A domestic flight moves from the domestic factor to the short-haul
+  /// factor as it gets longer (see [flightShortHaulShare]).
+  static TransportMode? pricedMode(
+    Map<String, TransportMode> modesById,
+    JourneyLeg leg,
+  ) {
+    final mode = modesById[leg.modeId];
+    final shortHaul = modesById[flightModeShortHaul];
+    if (mode == null || mode.id != flightModeDomestic || shortHaul == null) {
+      return mode;
+    }
+    final share = flightShortHaulShare(leg.distanceKm);
+    return mode.copyWith(
+      gCo2ePerKm:
+          mode.gCo2ePerKm + (shortHaul.gCo2ePerKm - mode.gCo2ePerKm) * share,
+    );
+  }
+
   /// Total CO2e grams for a journey.
   ///
   /// Throws [ArgumentError] if a leg references an unknown mode
@@ -37,7 +58,7 @@ class TransportCalculator {
   ) {
     var total = 0.0;
     for (final leg in legs) {
-      final mode = modesById[leg.modeId];
+      final mode = pricedMode(modesById, leg);
       if (mode == null) {
         throw ArgumentError.value(
           leg.modeId,

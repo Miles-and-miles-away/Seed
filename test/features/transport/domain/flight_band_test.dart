@@ -39,12 +39,11 @@ void main() {
       }
     });
 
-    test('a long same-country leg is short-haul in every country', () {
-      expect(flightDomesticMaxKm, 959);
+    test('a same-country leg is domestic up to the short-haul average', () {
       for (final cc in ['JP', 'ES', 'US', 'GB']) {
         expect(
           flightBandModeId(
-            straightLineKm: flightDomesticMaxKm,
+            straightLineKm: flightShortHaulAvgKm,
             fromCc: cc,
             toCc: cc,
           ),
@@ -53,7 +52,7 @@ void main() {
         );
         expect(
           flightBandModeId(
-            straightLineKm: flightDomesticMaxKm + 1,
+            straightLineKm: flightShortHaulAvgKm + 1,
             fromCc: cc,
             toCc: cc,
           ),
@@ -61,6 +60,14 @@ void main() {
           reason: cc,
         );
       }
+    });
+
+    test('the short-haul share grows in a straight line', () {
+      expect(flightShortHaulShare(0), 0);
+      expect(flightShortHaulShare(434), 0);
+      expect(flightShortHaulShare(959), 0.5);
+      expect(flightShortHaulShare(1484), 1);
+      expect(flightShortHaulShare(3000), 1);
     });
 
     test('different country under the boundary is short-haul', () {

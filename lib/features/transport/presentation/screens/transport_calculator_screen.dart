@@ -281,7 +281,7 @@ class _TransportCalculatorScreenState
       icon: transportGroupIcon(mode.group),
       name: mode.name(locale),
       detail: details,
-      grams: TransportCalculator.legCo2eGrams(mode, leg),
+      grams: TransportCalculator.journeyCo2eGrams(modesById, [leg]),
       removeTooltip: l10n.calculatorRemoveEntry,
       onTap: () => _editLeg(mode, option, index, leg),
       onRemove: () => _removeLeg(option, index),

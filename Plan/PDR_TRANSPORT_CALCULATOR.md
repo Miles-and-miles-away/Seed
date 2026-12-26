@@ -305,13 +305,17 @@ The comparison view picks the honest flight band from leg distance
 rather than letting a short leg be overstated at the long-haul
 rate: **> 3,700 km = long-haul** (the DEFRA boundary,
 RESEARCH_TRANSPORT.md section 4), then **both ends in one country and
-<= 959 km = domestic**, then **any other pair = short-haul**. The rule
+<= 1,484 km = domestic**, then **any other pair = short-haul**. The rule
 is the same in every country. The UK, Isle of Man and Channel Islands
 count as one country.
-959 km is `flightDomesticMaxKm`, the midpoint of the average domestic
-flight (434 km) and the average short-haul flight (1,484 km) in the
+A domestic leg blends two factors by its distance. It uses the domestic
+factor up to 434 km (`flightDomesticAvgKm`) and the short-haul factor
+from 1,484 km (`flightShortHaulAvgKm`). Between them the factor moves in
+a straight line (`flightShortHaulShare`, applied by
+`TransportCalculator.pricedMode`). The two lengths are the average
+domestic and short-haul flights in the
 [DESNZ 2026 methodology paper](https://assets.publishing.service.gov.uk/media/6a2940543b15d05a7ce3202e/2026-GHG-conversion-factors-methodology-report.pdf),
-Table 33. The midpoint is an app choice: DESNZ defines domestic as a UK
+Table 33. The blend is an app choice: DESNZ defines domestic as a UK
 flight with no distance limit (para 8.8) and publishes no cut-off. No
 invented medium-haul cutoff -- DEFRA publishes no medium-haul
 factor, so the three bands stand (owner Q&A). The

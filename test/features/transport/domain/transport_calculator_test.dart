@@ -76,6 +76,33 @@ void main() {
     });
   });
 
+  group('pricedMode', () {
+    final modes = {
+      'flight_domestic': _mode(id: 'flight_domestic', gCo2ePerKm: 260),
+      'flight_shorthaul': _mode(id: 'flight_shorthaul', gCo2ePerKm: 150),
+    };
+    double factor(String id, double km) => TransportCalculator.pricedMode(
+      modes,
+      JourneyLeg(modeId: id, distanceKm: km),
+    )!.gCo2ePerKm;
+
+    test('a domestic flight blends towards the short-haul factor', () {
+      expect(factor('flight_domestic', 300), 260);
+      expect(factor('flight_domestic', 959), closeTo(205, 1e-9));
+      expect(factor('flight_domestic', 2000), 150);
+      expect(
+        TransportCalculator.journeyCo2eGrams(modes, const [
+          JourneyLeg(modeId: 'flight_domestic', distanceKm: 959),
+        ]),
+        closeTo(205 * 959, 1e-6),
+      );
+    });
+
+    test('other modes keep their own factor', () {
+      expect(factor('flight_shorthaul', 300), 150);
+    });
+  });
+
   group('journeyCo2eGrams', () {
     test('sums legs across modes', () {
       final modes = TransportCalculator.byId([

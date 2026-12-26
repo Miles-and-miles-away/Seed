@@ -10,8 +10,15 @@ const flightModeLongHaul = 'flight_longhaul';
 /// DEFRA's pre-2025 short-haul vs long-haul boundary (straight-line km).
 const flightLongHaulMinKm = 3700.0;
 
-/// Midpoint of the DESNZ average domestic and short-haul lengths (km).
-const flightDomesticMaxKm = (434.0 + 1484.0) / 2;
+/// DESNZ average domestic and short-haul flight lengths (km).
+const flightDomesticAvgKm = 434.0;
+const flightShortHaulAvgKm = 1484.0;
+
+/// Share of the short-haul factor in a domestic flight of [km]: none up
+/// to [flightDomesticAvgKm], all of it from [flightShortHaulAvgKm].
+double flightShortHaulShare(double km) =>
+    ((km - flightDomesticAvgKm) / (flightShortHaulAvgKm - flightDomesticAvgKm))
+        .clamp(0, 1);
 
 /// DESNZ counts the UK, Isle of Man and Channel Islands as one country.
 const _ukCountryCodes = {'GB', 'IM', 'JE', 'GG'};
@@ -23,7 +30,8 @@ const _ukCountryCodes = {'GB', 'IM', 'JE', 'GG'};
 /// - Beyond [flightLongHaulMinKm]: long-haul regardless of country
 ///   -- a long within-country flight is cruise-dominated, not the
 ///   takeoff-dominated profile the domestic factor describes.
-/// - Same country, up to [flightDomesticMaxKm]: domestic.
+/// - Same country, up to [flightShortHaulAvgKm]: domestic, priced by
+///   `TransportCalculator.pricedMode` with [flightShortHaulShare].
 /// - Otherwise (longer, cross-border or unknown country): short-haul.
 String flightBandModeId({
   required double straightLineKm,
@@ -35,7 +43,7 @@ String flightBandModeId({
       fromCc != null &&
       (fromCc == toCc ||
           _ukCountryCodes.contains(fromCc) && _ukCountryCodes.contains(toCc));
-  return sameCountry && straightLineKm <= flightDomesticMaxKm
+  return sameCountry && straightLineKm <= flightShortHaulAvgKm
       ? flightModeDomestic
       : flightModeShortHaul;
 }
