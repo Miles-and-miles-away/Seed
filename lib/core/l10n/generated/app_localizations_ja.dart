@@ -203,6 +203,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get evolutionSubtitle => '相棒がさらに強くなりました！';
 
   @override
+  String evolutionLearnedGiggle(String name) {
+    return '$nameはくすくす笑えるようになりました！';
+  }
+
+  @override
+  String evolutionLearnedSpores(String name) {
+    return '$nameはくすくす笑ったり、胞子をふわっと飛ばしたりできるようになりました！';
+  }
+
+  @override
+  String evolutionLearnedFish(String name) {
+    return '$nameの魚がすばやく泳ぎ回れるようになりました！';
+  }
+
+  @override
   String get evolutionContinue => 'すごい！';
 
   @override
@@ -655,6 +670,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get mascotGreetingNoStreak => 'アクションを記録して、新しい連続記録を始めましょう。';
+
+  @override
+  String get mascotGreetingReturn => '来てくれてうれしいです！';
+
+  @override
+  String mascotRemembersGoal(String goal) {
+    return '「$goal」という目標、覚えていますよ！';
+  }
+
+  @override
+  String mascotCheerLongestStreak(int count) {
+    return '$count日連続！これまでで最長の記録です！';
+  }
 
   @override
   String mascotCheerStreak(int count) {

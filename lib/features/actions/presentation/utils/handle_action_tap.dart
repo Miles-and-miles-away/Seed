@@ -13,13 +13,13 @@ import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/eco_dex/eco_dex.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
-import 'package:seed_app/features/progress/presentation/providers/progress_providers.dart';
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/shared/widgets/celebration_overlay.dart';
 import '../providers/actions_providers.dart';
 import '../widgets/action_log_confirmation_dialog.dart';
 import '../widgets/learn_only_info_dialog.dart';
 import '../widgets/points_animation_overlay.dart';
+import 'log_reaction.dart';
 
 const _maxLogWait = Duration(seconds: 30);
 
@@ -198,32 +198,34 @@ Future<void> _logAndReport(
     );
     if (!context.mounted) return;
 
-    // The day's first log dances and the goal-crossing log jumps, but not
-    // when a dialog or the inbox follows: the overlay would float over it.
-    final firstLogStreakDays = logResult.firstLogStreakDays;
-    final goalReached =
-        logResult.newGoalCount == ref.read(effectiveDailyGoalTargetProvider);
-    if ((firstLogStreakDays != null || goalReached) &&
-        newIds.isEmpty &&
-        !logResult.shouldShowMilestone &&
-        !logResult.challengeCompleted) {
-      MascotCheer.show(
-        context,
-        bottomClearance: appBottomNavHeight(context),
-        streakDays: firstLogStreakDays,
-      );
-    }
+    // A discovery has its own celebration, which the mascot is part of.
+    final reaction = newIds.isEmpty
+        ? showLogReaction(
+            context,
+            ref,
+            logResult,
+            bottomClearance: appBottomNavHeight(context),
+          )
+        : null;
 
     if (!logResult.challengeCompleted ||
         ref.read(mascotCelebrationPendingProvider)) {
       return;
     }
+    // The overlay would float over the fact.
+    await reaction;
+    if (!context.mounted) return;
     // The shell queues this route's celebrations at a frame's end; go drops them.
     await WidgetsBinding.instance.endOfFrame;
     if (!context.mounted) return;
     await celebrationsDone(context);
     if (!context.mounted) return;
     unawaited(ref.read(settingsProvider.notifier).confirmDailyReminder());
+    final leftDuringReaction =
+        reaction != null &&
+        (!TickerMode.valuesOf(context).enabled ||
+            !(ModalRoute.isCurrentOf(context) ?? true));
+    if (leftDuringReaction) return;
     // Pushing a Home-branch page from a root route duplicates the shell.
     if (StatefulNavigationShell.maybeOf(context) != null) {
       unawaited(context.push(appRoutes.dailyFact));

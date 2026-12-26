@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,6 +9,7 @@ import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
+import 'package:seed_app/features/actions/presentation/utils/log_reaction.dart';
 import 'package:seed_app/features/food/data/models/food_item_model.dart';
 import 'package:seed_app/features/food/data/models/meal_ingredient_model.dart';
 import 'package:seed_app/features/food/domain/services/food_calculator.dart';
@@ -17,7 +20,6 @@ import 'package:seed_app/features/food/presentation/widgets/food_display.dart';
 import 'package:seed_app/features/food/presentation/widgets/food_item_picker.dart';
 import 'package:seed_app/features/food/presentation/widgets/food_science_sheet.dart';
 import 'package:seed_app/features/food/presentation/widgets/ingredient_editor_sheet.dart';
-import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/features/progress/domain/entities/impact_equivalency.dart';
 import 'package:seed_app/features/progress/domain/services/impact_equivalencies.dart';
 import 'package:seed_app/features/progress/presentation/providers/progress_providers.dart';
@@ -365,10 +367,10 @@ class _FoodCalculatorScreenState extends ConsumerState<FoodCalculatorScreen> {
       formatCO2Compact(deltaGrams.round(), l10n.localeName),
     ),
     onSuccess: () {
-      MascotCheer.show(
-        context,
-        streakDays: ref.read(actionLogProvider).value?.firstLogStreakDays,
-      );
+      final result = ref.read(actionLogProvider).value;
+      if (result != null) {
+        unawaited(showLogReaction(context, ref, result));
+      }
       ref.read(mealOptionsProvider.notifier).clear();
     },
   );

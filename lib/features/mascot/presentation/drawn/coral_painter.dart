@@ -260,8 +260,11 @@ class CoralPainter extends DrawnMascotPainter {
   Path get bodyOutline => _bodyPaths[stage - 1];
 
   @override
-  double get headRight =>
-      stage == 4 ? _bubbles.getBounds().right : super.headRight;
+  double get headRight => _shoals[stage - 1].fold(
+    super.headRight,
+    (edge, fish) =>
+        math.max(edge, fish.centre.dx + _fishTail.getBounds().right),
+  );
 
   @override
   Color get outline => const Color(0xFF262058);

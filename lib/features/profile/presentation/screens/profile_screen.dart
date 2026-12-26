@@ -20,6 +20,7 @@ import 'package:seed_app/shared/services/streak_service.dart';
 import 'package:seed_app/shared/widgets/stage_badge.dart';
 import 'package:seed_app/shared/widgets/widgets.dart';
 import '../providers/profile_providers.dart';
+import '../widgets/my_goal_card.dart';
 
 const _listIconSize = 24.0;
 
@@ -64,6 +65,9 @@ class ProfileScreen extends ConsumerWidget {
 
                 // Level progress
                 _buildLevelSection(ref, theme, colorScheme, user, l10n),
+
+                const SizedBox(height: spacingXxl),
+                const MyGoalCard(),
 
                 if (ref.watch(hasMascotProvider)) ...[
                   const SizedBox(height: spacingXxl),
@@ -380,12 +384,13 @@ class ProfileScreen extends ConsumerWidget {
   }
 }
 
-/// Approximates the header, level card, mascot row and stat cards.
+/// Approximates the header, level card, goal and mascot rows, and stat cards.
 class _ProfileSkeleton extends StatelessWidget {
   const _ProfileSkeleton();
 
   static const double _headerHeight = 120;
   static const double _levelHeight = 181;
+  static const double _goalRowHeight = 80;
   static const double _mascotRowHeight = 72;
   static const double _statCardHeight = 121;
   static const _statCardCount = 5;
@@ -401,6 +406,8 @@ class _ProfileSkeleton extends StatelessWidget {
           SkeletonLine(width: double.infinity, height: _headerHeight),
           SizedBox(height: spacingXxl),
           SkeletonLine(width: double.infinity, height: _levelHeight),
+          SizedBox(height: spacingXxl),
+          SkeletonLine(width: double.infinity, height: _goalRowHeight),
           SizedBox(height: spacingXxl),
           SkeletonLine(width: double.infinity, height: _mascotRowHeight),
           SizedBox(height: spacingXxl),

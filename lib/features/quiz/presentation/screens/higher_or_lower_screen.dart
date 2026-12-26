@@ -21,6 +21,7 @@ import 'package:seed_app/features/food/data/models/food_item_model.dart';
 import 'package:seed_app/features/food/domain/services/food_calculator.dart';
 import 'package:seed_app/features/food/presentation/providers/food_providers.dart';
 import 'package:seed_app/features/food/presentation/widgets/food_science_sheet.dart';
+import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/features/quiz/presentation/providers/quiz_providers.dart';
 import 'package:seed_app/features/quiz/presentation/quiz_cards.dart';
 import 'package:seed_app/features/quiz/presentation/widgets/quiz_item_sheet.dart';
@@ -112,6 +113,10 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
 
   /// Counts personal bests this visit; keys a fresh confetti burst.
   int _bestBursts = 0;
+
+  /// Runs that beat an earlier best; the mascot giggles once in each.
+  int _giggles = 0;
+  bool _beatBest = false;
   bool _revealed = false;
   bool _wasCorrect = false;
   List<QuizCard> _ladder = const [];
@@ -360,8 +365,11 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
     final actual = first.magnitude > second.magnitude ? 0 : 1;
     final correct = higherIndex == actual;
     var newBest = false;
+    var beatsEarlierRun = false;
     if (correct) {
-      newBest = _streak + 1 > ref.read(quizBestStreakProvider);
+      final best = ref.read(quizBestStreakProvider);
+      newBest = _streak + 1 > best;
+      beatsEarlierRun = newBest && best > 0 && !_beatBest;
       ref.read(quizBestStreakProvider.notifier).record(_streak + 1);
     } else {
       ref.read(analyticsServiceProvider).logQuizStreakEnded(streak: _streak);
@@ -374,12 +382,17 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
       _dragTurn = 0;
       _revealed = true;
       _wasCorrect = correct;
-      if (newBest) _bestBursts += 1;
+      if (newBest) {
+        _bestBursts += 1;
+        _beatBest = true;
+      }
+      if (beatsEarlierRun) _giggles += 1;
       if (correct) {
         _streak += 1;
         _ladder = [_pair[higherIndex]!, _pair[1 - higherIndex]!, ..._ladder];
       } else {
         _streak = 0;
+        _beatBest = false;
         _ladder = const [];
       }
     });
@@ -406,6 +419,7 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
     _revealed = false;
     _higherIndex = null;
     _streak = 0;
+    _beatBest = false;
     _ladder = const [];
   });
 
@@ -600,7 +614,20 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
     );
     final page = Column(
       children: [
-        Expanded(child: list),
+        Expanded(
+          child: Stack(
+            children: [
+              list,
+              if (_giggles > 0)
+                ClipRect(
+                  child: MascotCheer(
+                    key: ValueKey(_giggles),
+                    gesture: MascotGesture.giggle,
+                  ),
+                ),
+            ],
+          ),
+        ),
         // Pinned, so the next round never needs a scroll.
         if (_revealed)
           SafeArea(

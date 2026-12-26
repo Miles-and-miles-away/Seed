@@ -173,7 +173,7 @@ abstract class DrawnMascotPainter extends CustomPainter {
     return Offset(edge.getBounds().right + _speechGap, _mouthLine);
   }
 
-  /// The right edge of the head or the body, in design units.
+  /// The right edge of the head and its companions, in design units.
   double get headRight => bodyOutline.getBounds().right;
 
   MascotBody get body;

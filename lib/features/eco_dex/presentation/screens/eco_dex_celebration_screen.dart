@@ -8,10 +8,13 @@ import 'package:seed_app/core/utils/app_logger.dart';
 import 'package:seed_app/features/eco_dex/data/models/eco_dex_entry_model.dart';
 import 'package:seed_app/features/eco_dex/presentation/providers/eco_dex_providers.dart';
 import 'package:seed_app/features/eco_dex/presentation/widgets/eco_dex_entry_image.dart';
+import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/shared/widgets/balanced_text.dart';
 import 'package:seed_app/shared/widgets/celebration_overlay.dart';
 import 'package:seed_app/shared/widgets/confetti_painter.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
+
+const _mascotSize = 120.0;
 
 /// Full-screen celebration shown when the user discovers an Eco-Dex
 /// entry. The fact itself is the reward, so it takes center stage.
@@ -21,7 +24,7 @@ import 'package:seed_app/shared/widgets/phrase_text.dart';
 /// Use [showEcoDexCelebrations] (below) rather than instantiating
 /// this widget directly; that helper handles the sequential queue
 /// and "+N more" hint.
-class EcoDexCelebrationScreen extends StatelessWidget {
+class EcoDexCelebrationScreen extends ConsumerWidget {
   const EcoDexCelebrationScreen({
     required this.entry,
     required this.onDismiss,
@@ -37,7 +40,8 @@ class EcoDexCelebrationScreen extends StatelessWidget {
   final int remainingInQueue;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mascot = ref.watch(activeMascotAssetPathProvider);
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
@@ -64,29 +68,42 @@ class EcoDexCelebrationScreen extends StatelessWidget {
                     textAlign: TextAlign.center,
                   ).animate().fadeIn(delay: 200.ms, duration: 400.ms),
                   const SizedBox(height: spacingXxl),
-                  Container(
-                        width: 140,
-                        height: 140,
-                        padding: const EdgeInsets.all(spacingLg),
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                        ),
-                        child: ClipOval(
-                          child: EcoDexEntryImage(
-                            iconName: entry.iconName,
-                            size: 96,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                            width: 140,
+                            height: 140,
+                            padding: const EdgeInsets.all(spacingLg),
+                            decoration: const BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                            ),
+                            child: ClipOval(
+                              child: EcoDexEntryImage(
+                                iconName: entry.iconName,
+                                size: 96,
+                              ),
+                            ),
+                          )
+                          .animate()
+                          .fadeIn(duration: durationFast)
+                          .scale(
+                            begin: const Offset(0.3, 0.3),
+                            end: const Offset(1, 1),
+                            curve: Curves.elasticOut,
+                            duration: 800.ms,
                           ),
-                        ),
-                      )
-                      .animate()
-                      .fadeIn(duration: durationFast)
-                      .scale(
-                        begin: const Offset(0.3, 0.3),
-                        end: const Offset(1, 1),
-                        curve: Curves.elasticOut,
-                        duration: 800.ms,
-                      ),
+                      if (mascot != null)
+                        MascotImage(
+                          assetPath: mascot,
+                          width: _mascotSize,
+                          height: _mascotSize,
+                          hero: true,
+                          play: const [MascotGesture.sparkle],
+                        ).animate().fadeIn(duration: durationFast),
+                    ],
+                  ),
                   const SizedBox(height: spacingXxl),
                   Text(
                     l10n.ecoDexEntryTitle(entry.name(locale)),

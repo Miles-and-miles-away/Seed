@@ -406,6 +406,24 @@ abstract class AppLocalizations {
   /// **'Your companion has grown stronger!'**
   String get evolutionSubtitle;
 
+  /// New ability of every species at the second stage
+  ///
+  /// In en, this message translates to:
+  /// **'{name} can now giggle!'**
+  String evolutionLearnedGiggle(String name);
+
+  /// New abilities of the mushroom at the second stage
+  ///
+  /// In en, this message translates to:
+  /// **'{name} can now giggle and puff out spores!'**
+  String evolutionLearnedSpores(String name);
+
+  /// New ability of the coral at the third stage
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s fish can now dart around!'**
+  String evolutionLearnedFish(String name);
+
   /// No description provided for @evolutionContinue.
   ///
   /// In en, this message translates to:
@@ -1203,6 +1221,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Log an action to start a new streak.'**
   String get mascotGreetingNoStreak;
+
+  /// No description provided for @mascotGreetingReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m glad you\'re here.'**
+  String get mascotGreetingReturn;
+
+  /// Home mascot's daily greeting when it recalls the personal goal
+  ///
+  /// In en, this message translates to:
+  /// **'I remember your goal: “{goal}”'**
+  String mascotRemembersGoal(String goal);
+
+  /// Mascot's speech bubble when a streak becomes the longest so far
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days: your longest streak yet!'**
+  String mascotCheerLongestStreak(int count);
 
   /// Mascot's speech bubble after the first log of the day
   ///

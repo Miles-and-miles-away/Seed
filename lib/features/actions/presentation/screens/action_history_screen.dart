@@ -5,6 +5,7 @@ import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/utils/date_helpers.dart';
 import 'package:seed_app/features/actions/data/models/action_log_model.dart';
+import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
 import 'package:seed_app/shared/widgets/widgets.dart';
 import '../providers/actions_providers.dart';
@@ -29,7 +30,10 @@ class ActionHistoryScreen extends ConsumerWidget {
         skipLoadingOnReload: true,
         data: (logs) {
           if (logs.isEmpty) {
-            return EmptyState(icon: Icons.history, message: l10n.homeNoActions);
+            return MascotEmptyState(
+              icon: Icons.history,
+              message: l10n.homeNoActions,
+            );
           }
 
           // Group logs by date

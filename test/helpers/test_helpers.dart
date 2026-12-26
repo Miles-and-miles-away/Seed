@@ -36,6 +36,16 @@ class MockUserCredential extends Mock implements UserCredential {}
 
 class MockUserInfo extends Mock implements UserInfo {}
 
+/// A [Random] whose [nextInt] always gives [value].
+class FixedRandom extends Fake implements Random {
+  FixedRandom(this.value);
+
+  final int value;
+
+  @override
+  int nextInt(int max) => value;
+}
+
 // =============================================================================
 // Test Wrapper Widget
 // =============================================================================

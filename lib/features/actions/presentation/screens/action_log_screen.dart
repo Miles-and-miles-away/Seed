@@ -11,6 +11,7 @@ import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/utils/app_logger.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
+import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
 import 'package:seed_app/shared/widgets/widgets.dart';
 import '../providers/actions_providers.dart';
@@ -305,7 +306,10 @@ class _ActionLogScreenState extends ConsumerState<ActionLogScreen> {
     final l10n = AppLocalizations.of(context);
 
     if (filteredActions.isEmpty) {
-      return EmptyState(icon: Icons.search_off, message: l10n.noActionsFound);
+      return MascotEmptyState(
+        icon: Icons.search_off,
+        message: l10n.noActionsFound,
+      );
     }
 
     final entry = _buildCalculatorEntry(l10n);

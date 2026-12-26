@@ -254,6 +254,7 @@ void main() {
       expect(data[AppConstants.fieldCurrentStreak], 6);
       expect(data[AppConstants.fieldLongestStreak], 6);
       expect(result.newStreakDays, 6);
+      expect(result.isLongestStreak, isTrue);
     });
 
     test('crossing week-one milestone surfaces in result', () async {
@@ -294,6 +295,7 @@ void main() {
       // Longest preserved through reset
       expect(data[AppConstants.fieldLongestStreak], 10);
       expect(result.newStreakDays, 1);
+      expect(result.isLongestStreak, isFalse);
     });
   });
 
@@ -496,15 +498,18 @@ void main() {
         AppConstants.fieldMascots: [mascot(id: 'm1', points: 90)],
       });
 
-      await repository.logAction(
+      Future<ActionLogResult> log() => repository.logAction(
         userId: _uid,
         action: _action,
         languageCode: 'en',
       );
+      final result = await log();
 
       final mascots =
           (await getUser()).data()![AppConstants.fieldMascots] as List<dynamic>;
       final updated = mascots.first as Map<String, dynamic>;
+      expect(result.newMascotLevel, 2);
+      expect((await log()).newMascotLevel, isNull);
       expect(updated[AppConstants.fieldMascotPoints], 110);
       expect(updated[AppConstants.fieldMascotLevel], 2);
       expect(updated[AppConstants.fieldIsFullyEvolved], isFalse);

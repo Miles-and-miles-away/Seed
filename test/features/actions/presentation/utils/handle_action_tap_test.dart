@@ -23,8 +23,10 @@ import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/eco_dex/presentation/providers/eco_dex_providers.dart';
 import 'package:seed_app/features/eco_dex/presentation/screens/eco_dex_celebration_screen.dart';
+import 'package:seed_app/features/mascot/presentation/drawn/mascot_gesture.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_cheer.dart';
+import 'package:seed_app/features/mascot/presentation/widgets/mascot_image.dart';
 import 'package:seed_app/features/progress/presentation/providers/progress_providers.dart';
 import 'package:seed_app/features/sdg/data/sdg_goals_loader.dart';
 import 'package:seed_app/features/sdg/presentation/providers/sdg_providers.dart';
@@ -134,6 +136,9 @@ ActionLogResult _result({
   int newTotalActionsCount = 1,
   int newGoalCount = 1,
   bool queuedOffline = false,
+  int newStreakDays = 7,
+  int? newMascotLevel,
+  bool isLongestStreak = false,
 }) => ActionLogResult(
   actionLog: ActionLogModel(
     id: 'log-1',
@@ -144,7 +149,9 @@ ActionLogResult _result({
     co2Grams: 500,
     loggedAt: DateTime(2026, 6),
   ),
-  newStreakDays: 7,
+  newStreakDays: newStreakDays,
+  newMascotLevel: newMascotLevel,
+  isLongestStreak: isLongestStreak,
   crossedMilestoneWeek: milestoneWeek,
   challengeCompleted: challengeCompleted,
   newTotalActionsCount: newTotalActionsCount,
@@ -402,12 +409,13 @@ void main() {
       ActionLogResult result, {
       AppUserModel user = const AppUserModel(uid: _uid, email: 'e'),
       bool celebrationPending = false,
+      String mascotAsset = _svg,
     }) async {
       log.result = result;
       await pumpHost(
         tester,
         user: user,
-        mascotAsset: _svg,
+        mascotAsset: mascotAsset,
         celebrationPending: celebrationPending,
       );
       await tapAndConfirm(
@@ -438,7 +446,50 @@ void main() {
       expect(find.byType(MascotCheer), findsNothing);
     });
 
-    testWidgets('logs between the first and the goal do not cheer', (
+    MascotCheer cheer(WidgetTester tester) =>
+        tester.widget<MascotCheer>(find.byType(MascotCheer));
+
+    // At stage 1 the everyday nod is one of few gestures, so any will do.
+    testWidgets('an ordinary log gets a gesture, unless one just played', (
+      tester,
+    ) async {
+      final drawn = drawnMascotPath('coral', 1);
+      final ordinary = _result(newGoalCount: defaultDailyGoalTarget + 1);
+      await logWith(tester, ordinary, mascotAsset: drawn);
+      expect(cheer(tester).gesture, isNotNull);
+      await drain(tester);
+
+      await tapAndConfirm(tester);
+      expect(find.byType(MascotCheer), findsNothing);
+      await drain(tester);
+    });
+
+    testWidgets('a new mascot level makes it proud, before the streak', (
+      tester,
+    ) async {
+      await logWith(tester, _result(newMascotLevel: 9, isLongestStreak: true));
+      expect(cheer(tester).gesture, MascotGesture.proud);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Level 9'), findsOneWidget);
+      await drain(tester);
+    });
+
+    testWidgets('the longest streak is said once a week', (tester) async {
+      const words = '35 days: your longest streak yet!';
+      await logWith(tester, _result(newStreakDays: 35, isLongestStreak: true));
+      expect(cheer(tester).gesture, MascotGesture.proud);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(words), findsOneWidget);
+      await drain(tester);
+
+      await logWith(tester, _result(newStreakDays: 36, isLongestStreak: true));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(words), findsNothing);
+      expect(find.text('36-day streak!'), findsOneWidget);
+      await drain(tester);
+    });
+
+    testWidgets('an ordinary log has no gesture without a drawn mascot', (
       tester,
     ) async {
       for (final count in [
@@ -473,14 +524,16 @@ void main() {
       await drain(tester);
     });
 
-    testWidgets('a completed challenge opens the inbox instead of cheering', (
+    testWidgets('a completed challenge gets a nod, then opens the inbox', (
       tester,
     ) async {
       await logWith(
         tester,
         _result(newGoalCount: defaultDailyGoalTarget, challengeCompleted: true),
       );
-      await tester.pumpAndSettle();
+      expect(cheer(tester).gesture, MascotGesture.nod);
+      expect(find.text(_inbox), findsNothing);
+      await drain(tester);
 
       expect(find.byType(MascotCheer), findsNothing);
       expect(find.text(_inbox), findsOneWidget);
@@ -491,7 +544,7 @@ void main() {
       tester,
     ) async {
       await logWith(tester, _result(challengeCompleted: true));
-      await tester.pumpAndSettle();
+      await drain(tester);
 
       verify(fcm.requestPermissions).called(1);
       await drain(tester);

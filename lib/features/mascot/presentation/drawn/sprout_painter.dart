@@ -308,7 +308,7 @@ class SproutPainter extends DrawnMascotPainter {
 
   @override
   double get headRight =>
-      stage == 4 ? _canopy.getBounds().right : super.headRight;
+      stage == 4 ? _perch.dx + _birdTail.getBounds().right : super.headRight;
 
   @override
   Color get outline => const Color(0xFF3A1408);

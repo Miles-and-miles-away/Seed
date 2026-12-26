@@ -337,6 +337,8 @@ class ActionOutbox extends _$ActionOutbox {
       queuedOffline: queued,
       newPoints: result.newPoints,
       newLevel: result.newLevel,
+      newMascotLevel: result.newMascotLevel,
+      isLongestStreak: result.isLongestStreak,
       brokenStreak: result.brokenStreak,
     );
   }

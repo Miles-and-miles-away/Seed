@@ -16,6 +16,7 @@ import 'package:seed_app/features/food/data/models/meal_ingredient_model.dart';
 import 'package:seed_app/features/food/data/models/serving_preset_model.dart';
 import 'package:seed_app/features/food/domain/services/food_calculator.dart';
 import 'package:seed_app/features/food/presentation/providers/food_providers.dart';
+import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/features/quiz/quiz.dart';
 import 'package:seed_app/features/settings/data/models/user_settings_model.dart';
 import 'package:seed_app/features/transport/data/models/transport_mode_model.dart';
@@ -110,10 +111,12 @@ void main() {
     int seed = 1,
     Locale? locale,
     ThemeData? theme,
+    String? mascotAsset,
   }) => createTestWidget(
     locale: locale,
     theme: theme,
     overrides: [
+      activeMascotAssetPathProvider.overrideWith((_) => mascotAsset),
       energyBehaviorsProvider.overrideWith((_) async => behaviors ?? _pair),
       energyCarrierFactorsProvider.overrideWith(
         (_) async => const CarrierFactors(grid: 458, gas: 182),
@@ -269,6 +272,37 @@ void main() {
       await answer(tester, correctly: true);
       expect(find.text('Streak: 1'), findsOneWidget);
       expect(burstKey(), const ValueKey(2));
+    });
+
+    testWidgets('the mascot giggles once in a run that beats an old best', (
+      tester,
+    ) async {
+      final giggles = find.byType(MascotCheer);
+
+      Future<void> next() async {
+        await tester.tap(find.text('Keep going'));
+        await tester.pumpAndSettle();
+      }
+
+      await tester.pumpWidget(
+        buildApp(mascotAsset: 'assets/eco_dex/climate_02.svg'),
+      );
+      await tester.pumpAndSettle();
+      await answer(tester, correctly: true);
+      await next();
+      await answer(tester, correctly: false);
+      await next();
+      await answer(tester, correctly: true);
+      expect(giggles, findsNothing);
+      await next();
+      await answer(tester, correctly: true);
+      expect(giggles, findsOneWidget);
+      final key = tester.widget(giggles).key;
+      await next();
+      await answer(tester, correctly: true);
+      expect(tester.widget(giggles).key, key);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
     });
 
     testWidgets('an exhausted deck offers a restart, not an error', (

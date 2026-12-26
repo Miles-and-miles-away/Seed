@@ -302,17 +302,6 @@ void main() {
       await disposeAndFlush(tester);
     });
 
-    testWidgets('displays my goal prompt card when no goal set', (
-      tester,
-    ) async {
-      await pumpHomeScreen(tester);
-
-      expect(find.text('MY GOAL'), findsOneWidget);
-      expect(find.text('Tap to set your sustainability goal'), findsOneWidget);
-
-      await disposeAndFlush(tester);
-    });
-
     testWidgets('displays SDG carousel', (tester) async {
       // Tall viewport: the carousel sits below the fold of a phone frame.
       sizeViewport(tester);
