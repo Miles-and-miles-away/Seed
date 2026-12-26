@@ -189,11 +189,7 @@ class FungiPainter extends DrawnMascotPainter {
     null,
     Path()
       ..moveTo(4, -3)
-      ..quadraticBezierTo(16, -6, 31, -3)
-      ..moveTo(8, -4.4)
-      ..quadraticBezierTo(8.5, -8.5, 12, -11)
-      ..moveTo(22, -4.6)
-      ..quadraticBezierTo(23, -8, 26.5, -10),
+      ..quadraticBezierTo(16, -6, 31, -3),
   ];
 
   static final Path _foot = Path()
@@ -272,11 +268,10 @@ class FungiPainter extends DrawnMascotPainter {
 
   void _paintGills(Canvas canvas, _Cap cap) {
     final centre = Offset(_x, cap.rim + cap.lip / 2);
-    final open = stage > 2;
     final gills = Path()
       ..addOval(oval(centre, (cap.halfWidth - _gillInset) * 2, cap.gills * 2));
     canvas
-      ..drawPath(gills, fill(open ? _pale : _capShade))
+      ..drawPath(gills, fill(_pale))
       ..save()
       ..clipPath(gills);
     for (final reach in _gillLines) {
@@ -284,7 +279,7 @@ class FungiPainter extends DrawnMascotPainter {
         canvas.drawLine(
           centre - Offset(0, cap.gills),
           centre + Offset(side * cap.halfWidth * reach, cap.gills),
-          line(open ? _paleShade : _cap, _gillLineWidth),
+          line(_paleShade, _gillLineWidth),
         );
       }
     }
