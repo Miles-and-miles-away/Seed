@@ -33,6 +33,9 @@ _FoodItem _$FoodItemFromJson(Map<String, dynamic> json) => _FoodItem(
           ?.map((e) => e as String)
           .toList() ??
       const [],
+  about: json['about'] as String? ?? '',
+  aboutJa: json['about_ja'] as String? ?? '',
+  aboutEs: json['about_es'] as String? ?? '',
   calculationNotes: json['calculation_notes'] as String? ?? '',
   calculationNotesJa: json['calculation_notes_ja'] as String? ?? '',
   calculationNotesEs: json['calculation_notes_es'] as String? ?? '',
@@ -61,6 +64,9 @@ Map<String, dynamic> _$FoodItemToJson(_FoodItem instance) => <String, dynamic>{
   'search_terms_en': instance.searchTermsEn,
   'search_terms_ja': instance.searchTermsJa,
   'search_terms_es': instance.searchTermsEs,
+  'about': instance.about,
+  'about_ja': instance.aboutJa,
+  'about_es': instance.aboutEs,
   'calculation_notes': instance.calculationNotes,
   'calculation_notes_ja': instance.calculationNotesJa,
   'calculation_notes_es': instance.calculationNotesEs,

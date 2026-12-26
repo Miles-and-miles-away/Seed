@@ -72,6 +72,11 @@ class QuizItemSheet extends StatelessWidget {
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (card.about.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: spacingLg),
+              child: text(card.about, valueStyle),
+            ),
           field(l10n.quizItemInfoType, card.groupLabel),
           field(
             l10n.quizItemInfoAmount,

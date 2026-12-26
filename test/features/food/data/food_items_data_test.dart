@@ -1,6 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:seed_app/features/food/data/models/food_item_model.dart';
+import 'package:seed_app/features/quiz/presentation/quiz_cards.dart';
 
 import '../../../helpers/dataset_helpers.dart';
 
@@ -12,6 +15,11 @@ import '../../../helpers/dataset_helpers.dart';
 /// as cwd) instead of through a loader.
 void main() {
   const itemCount = 166;
+  final answerHint = RegExp(
+    'co2|co₂|carbon|emission|footprint|greenhouse|'
+    '炭素|排出|温室|カーボン|'
+    'carbono|emisi|huella|invernadero',
+  );
   const validGroups = {
     'meat',
     'seafood',
@@ -130,6 +138,44 @@ void main() {
           isNotEmpty,
           reason: item['id'] as String,
         );
+      }
+    });
+
+    test('an introduction comes in all three languages, before any figure', () {
+      final introduced = items.where((i) => i.containsKey('about'));
+      final quizFoods = items.where((i) => isQuizFood(FoodItem.fromJson(i)));
+      expect(introduced.toSet(), containsAll(quizFoods));
+      for (final item in introduced) {
+        for (final key in ['about', 'about_ja', 'about_es']) {
+          final text = item[key] as String;
+          expect(text, isNotEmpty, reason: '${item['id']} $key');
+          // The quiz shows it before the answer.
+          expect(
+            text.toLowerCase(),
+            isNot(matches(answerHint)),
+            reason: '${item['id']} $key',
+          );
+        }
+      }
+    });
+
+    test('the sources page carries every introduction', () {
+      final page = File('public/calculator-sources.html').readAsStringSync();
+      // Escaped as Python's html.escape does in scripts/site/build_site.py.
+      String escaped(String text) => text
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('>', '&gt;')
+          .replaceAll('"', '&quot;')
+          .replaceAll("'", '&#x27;');
+      for (final item in items.where((i) => i.containsKey('about'))) {
+        for (final key in ['about', 'about_ja', 'about_es']) {
+          expect(
+            page,
+            contains(escaped(item[key] as String)),
+            reason: '${item['id']} $key: run scripts/site/build_site.py',
+          );
+        }
       }
     });
 
