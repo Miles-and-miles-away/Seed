@@ -99,6 +99,9 @@ abstract class DrawnMascotPainter extends CustomPainter {
   static const double _speechGap = 2;
   static const Offset _kickReach = Offset(2.5, -5);
   static const double _kickTurn = 0.5;
+  static const double _stride = 7;
+  static const double _nearSide = 0.2;
+  static const double _groundTilt = 0.07;
   static const double _pieceLife = 0.6;
   static const double _pieceEdge = 0.2;
   static const Color _zColor = Color(0xFFFFFBF5);
@@ -218,13 +221,52 @@ abstract class DrawnMascotPainter extends CustomPainter {
 
   double get mirror => pose.mirrored ? -1 : 1;
 
+  /// How wide a pair beside the middle stands: 1 facing us, 0 edge on.
+  double get across => math.sqrt(1 - pose.slide * pose.slide);
+
+  // The way the face points along the canvas, -1..1.
+  double get _forwards => pose.away ? -pose.slide : pose.slide;
+
+  /// Whether a turn has brought the arm on [side] in front of the body.
+  bool isNear(double side) => -side * pose.slide > _nearSide;
+
+  // The swings of a pair meet edge on, where left and right change places.
+  ({Offset shoulder, double angle}) _arm(double side) {
+    final middle = (pose.armL + pose.armR) / 2;
+    final raise = middle + side * (pose.armR - pose.armL) / 2 * across;
+    final out = math.sin(rig.armRest + raise) * across;
+    return (
+      shoulder: _shoulder(side * across),
+      angle: math.atan2(
+        out + side * math.sin(raise) * _forwards,
+        math.cos(rig.armRest * across + raise),
+      ),
+    );
+  }
+
   /// Where the parts beside the middle stand round the body: 1 is as drawn
   /// and -1 is the other side.
-  double get swivel =>
-      math.sqrt(1 - pose.slide * pose.slide) * (pose.away ? -mirror : mirror);
+  double get swivel => across * (pose.away ? -mirror : mirror);
 
   static Offset swivelled(Offset point, double swivel) =>
       Offset(designSize / 2 + (point.dx - designSize / 2) * swivel, point.dy);
+
+  /// Takes [reach] round with the body, from [depth] towards the viewer.
+  Offset turnedReach(Offset reach, double depth) =>
+      Offset(reach.dx * swivel + depth * _forwards, reach.dy);
+
+  /// As [turnedReach] for a point of the design box.
+  Offset turned(Offset point, [double depth = 0]) =>
+      swivelled(point, swivel) + Offset(depth * _forwards, 0);
+
+  // How near a part drawn on [side] has come: -1 far, 0 beside, 1 near.
+  double _nearness(double side) => -side * mirror * _forwards;
+
+  /// A part on [side] is behind the body (-1), beside it (0) or in front (1).
+  int layerOf(double side) {
+    final nearness = _nearness(side);
+    return nearness.abs() < _nearSide ? 0 : nearness.sign.toInt();
+  }
 
   /// Takes a mark on a dome round with the body. [x] is its rest place from
   /// the middle and [reach] the half width of the dome at that height. The
@@ -258,25 +300,26 @@ abstract class DrawnMascotPainter extends CustomPainter {
   MascotJoints get joints {
     final transform = bodyTransform;
     Offset inBody(Offset point) => MatrixUtils.transformPoint(transform, point);
-    Offset hand(double side, double raise) {
-      final angle = rig.armRest + raise;
+    Offset hand(double side) {
+      final (:shoulder, :angle) = _arm(side);
       final direction = Offset(side * math.sin(angle), math.cos(angle));
-      return inBody(_shoulder(side) + direction * rig.armLength);
+      return inBody(shoulder + direction * rig.armLength);
     }
 
     return (
       faceAnchor: inBody(rig.face),
       topAnchor: inBody(rig.top),
-      handL: hand(-1, pose.armL),
-      handR: hand(1, pose.armR),
+      handL: hand(-1),
+      handR: hand(1),
       footL: _foot(-1, pose.kickL),
       footR: _foot(1, pose.kickR),
     );
   }
 
   Offset _foot(double side, double kick) =>
-      Offset(designSize / 2 + side * rig.footX, groundY) +
-      _kickReach.scale(side * kick, kick);
+      Offset(designSize / 2 + side * rig.footX * across, groundY) +
+      _kickReach.scale(side * kick * across, kick) +
+      Offset(kick * _stride * _forwards, 0);
 
   /// The outer bounds of both eyes for [pose], before the body transform.
   List<Rect> get eyeBounds {
@@ -375,36 +418,71 @@ abstract class DrawnMascotPainter extends CustomPainter {
     color,
   );
 
-  /// Runs [draw] once per foot, mirrored, with the origin on the ground.
-  /// With [kick] the pose can lift each foot up and out.
-  void paintFeet(Canvas canvas, VoidCallback draw, {bool kick = false}) {
-    for (final (side, amount) in [(-1.0, pose.kickL), (1.0, pose.kickR)]) {
-      final k = kick ? amount : 0.0;
-      final foot = _foot(side, k);
+  /// Runs [draw] once per foot, mirrored, with the origin on the ground. The
+  /// pose can lift each foot up and out; the far foot comes first.
+  void paintFeet(Canvas canvas, VoidCallback draw) {
+    final kicks = [(-1.0, pose.kickL), (1.0, pose.kickR)];
+    for (final (side, kick) in isNear(-1) ? kicks.reversed : kicks) {
+      final foot = _foot(side, kick);
       canvas
         ..save()
         ..translate(foot.dx, foot.dy)
         ..scale(side, 1)
-        ..rotate(-_kickTurn * k);
+        ..rotate(-_kickTurn * kick);
       draw();
       canvas.restore();
     }
   }
 
+  /// Runs [draw] from the foot of each side; `place` turns a point with depth.
+  void paintSides(
+    Canvas canvas,
+    void Function(double side, Offset Function(Offset, double) place) draw, {
+    required bool inFront,
+  }) {
+    for (final side in const [-1.0, 1.0]) {
+      if ((layerOf(side) == 1) != inFront) continue;
+      canvas
+        ..save()
+        ..translate(designSize / 2 + side * rig.footX, groundY)
+        ..scale(side, 1);
+      draw(side, (point, depth) {
+        final x = rig.footX + point.dx;
+        // A nearer point is lower on the screen.
+        final drop = x * _nearness(side) * _groundTilt;
+        final reach = turnedReach(Offset(side * x, point.dy), side * depth);
+        return Offset(side * reach.dx - rig.footX, reach.dy + drop);
+      });
+      canvas.restore();
+    }
+  }
+
   /// Runs [draw] once per arm, mirrored, with the origin on the shoulder
-  /// and the arm along +y.
-  void paintArms(Canvas canvas, VoidCallback draw) {
+  /// and the arm along +y, for the arms behind the body or [inFront] of it.
+  void paintArms(Canvas canvas, VoidCallback draw, {bool inFront = false}) {
     if (rig.armLength == 0) return;
-    for (final (side, raise) in [(-1.0, pose.armL), (1.0, pose.armR)]) {
-      final shoulder = _shoulder(side);
+    for (final side in const [-1.0, 1.0]) {
+      if (isNear(side) != inFront) continue;
+      final (:shoulder, :angle) = _arm(side);
       canvas
         ..save()
         ..translate(shoulder.dx, shoulder.dy)
         ..scale(side, 1)
-        ..rotate(-(rig.armRest + raise));
+        ..rotate(-angle);
       draw();
       canvas.restore();
     }
+  }
+
+  /// Keeps the light of a symmetric shape on one side when the scene flips.
+  void paintLight(Canvas canvas, VoidCallback draw) {
+    canvas
+      ..save()
+      ..translate(designSize / 2, 0)
+      ..scale(mirror, 1)
+      ..translate(-designSize / 2, 0);
+    draw();
+    canvas.restore();
   }
 
   /// Runs [draw] rotated by [share] of the pose's sway about [root], which
@@ -571,7 +649,7 @@ abstract class DrawnMascotPainter extends CustomPainter {
     canvas
       ..clipPath(bodyOutline)
       ..translate(x + pose.slide * body.halfWidth, 0)
-      ..scale(math.sqrt(1 - pose.slide * pose.slide), 1)
+      ..scale(across, 1)
       ..translate(-x, 0);
   }
 

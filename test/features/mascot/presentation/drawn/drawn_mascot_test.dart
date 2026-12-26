@@ -147,6 +147,12 @@ class _Raster {
   final int side;
   final ByteData rgba;
 
+  int colourAt(Offset unit) {
+    final x = (unit.dx * _pixelsPerUnit).round();
+    final y = (unit.dy * _pixelsPerUnit).round();
+    return rgba.getUint32((y * side + x) * 4);
+  }
+
   bool opaque(int x, int y) => rgba.getUint8((y * side + x) * 4 + 3) >= _opaque;
 
   Iterable<int> get _range => Iterable.generate(side);
@@ -366,6 +372,54 @@ void main() {
   });
 
   // A flat translucent fill shows a doubled or a missed strip at the split.
+  test('the front view keeps its hands and feet', () {
+    const pose = MascotPose(armL: 0.3, armR: -0.2, kickL: 0.5);
+    final joints = drawnMascotPainter('coral', 3, pose).joints;
+    for (final (joint, place) in [
+      (joints.handL, const Offset(11.3, 70.3)),
+      (joints.handR, const Offset(85.8, 76.1)),
+      (joints.footL, const Offset(37.3, 93.5)),
+      (joints.footR, const Offset(61.5, 96)),
+    ]) {
+      expect((joint - place).distance, lessThan(0.1));
+    }
+  });
+
+  testWidgets('a turn brings the near arm in front and hides the far one', (
+    tester,
+  ) async {
+    const arm = Offset(15, 73);
+    const limb = 0x9F8EEAFF;
+    const body = 0xB3A4F5FF;
+    for (final slide in [-0.9, 0.9]) {
+      final raster = await _rasterise(
+        tester,
+        drawnMascotPainter('coral', 3, MascotPose(slide: slide)),
+      );
+      final near = Offset(50 - arm.dx * slide.sign, arm.dy);
+      final far = Offset(50 + arm.dx * slide.sign, arm.dy);
+      expect(raster.colourAt(near), limb);
+      expect(raster.colourAt(far), body);
+    }
+  });
+
+  testWidgets('the shine stays on its side when the scene flips', (
+    tester,
+  ) async {
+    const shine = Offset(40.7, 52.3);
+    final (left, right) = (
+      await _rasterise(tester, drawnMascotPainter('coral', 3)),
+      await _rasterise(
+        tester,
+        drawnMascotPainter('coral', 3, const MascotPose(mirrored: true)),
+      ),
+    );
+    final opposite = Offset(100 - shine.dx, shine.dy);
+    expect(right.colourAt(opposite), left.colourAt(shine));
+    expect(right.colourAt(shine), left.colourAt(opposite));
+    expect(left.colourAt(shine), isNot(left.colourAt(opposite)));
+  });
+
   testWidgets('the two wiggle passes meet with no seam', (tester) async {
     for (final lean in const [0.0, 0.1]) {
       final raster = await _rasterise(

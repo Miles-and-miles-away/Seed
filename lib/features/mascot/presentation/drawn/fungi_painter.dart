@@ -15,7 +15,7 @@ typedef _Cap = ({
   double lip,
   double gills,
 });
-typedef _Baby = ({double x, double size});
+typedef _Baby = ({double x, double depth, double size});
 
 /// Fungi: Spore, Cap, Colony, Network.
 class FungiPainter extends DrawnMascotPainter {
@@ -164,11 +164,9 @@ class FungiPainter extends DrawnMascotPainter {
   static const double _babyCapHeight = 6.75;
 
   // Offsets from a foot, towards the outside.
-  static const List<List<_Baby>> _babies = [
-    [],
-    [],
-    [],
-    [(x: 29.5, size: 0.8), (x: 17, size: 1.25)],
+  static const List<_Baby> _babies = [
+    (x: 29.5, depth: 10, size: 0.8),
+    (x: 17, depth: -8, size: 1.25),
   ];
 
   static final List<Path> _stemPaths = [
@@ -213,18 +211,14 @@ class FungiPainter extends DrawnMascotPainter {
   }
 
   // The spore's first thread; the network of stage 4 grows from it.
-  static final Path _hypha = Path()
-    ..moveTo(50, 65)
-    ..cubicTo(49, 58, 53, 54.5, 56, 56.5)
-    ..cubicTo(58, 58, 56.5, 60.5, 54.8, 59.3);
-
-  static final List<Path?> _threads = [
-    null,
-    null,
-    null,
-    Path()
-      ..moveTo(4, -3)
-      ..quadraticBezierTo(16, -6, 31, -3),
+  static const List<(Offset point, double depth)> _hypha = [
+    (Offset(50, 65), 0),
+    (Offset(49, 58), 3),
+    (Offset(53, 54.5), 5),
+    (Offset(56, 56.5), 3),
+    (Offset(58, 58), 1.5),
+    (Offset(56.5, 60.5), -1),
+    (Offset(54.8, 59.3), 0),
   ];
 
   static final Path _foot = Path()
@@ -265,14 +259,36 @@ class FungiPainter extends DrawnMascotPainter {
   @override
   void paintGround(Canvas canvas) {
     if (stage == 1) return;
-    final threads = _threads[stage - 1];
-    paintFeet(canvas, () {
-      if (threads != null) branch(canvas, threads, _pale, _threadWidth);
-      for (final baby in _babies[stage - 1]) {
-        _paintBaby(canvas, baby);
+    _paintYoung(canvas, inFront: false);
+    paintFeet(canvas, () => part(canvas, _foot, _limb));
+  }
+
+  // The network goes round with the body: one side passes in front of it.
+  void _paintYoung(Canvas canvas, {required bool inFront}) {
+    if (stage < 4) return;
+    paintSides(canvas, inFront: inFront, (side, place) {
+      final root = place(const Offset(4, -3), 0);
+      final bend = place(const Offset(16, -6), -21);
+      final end = place(const Offset(31, -3), 10);
+      final thread = Path()
+        ..moveTo(root.dx, root.dy)
+        ..quadraticBezierTo(bend.dx, bend.dy, end.dx, end.dy);
+      branch(canvas, thread, _pale, _threadWidth);
+      for (final (:x, :depth, :size) in _babies) {
+        _paintBaby(canvas, place(Offset(x, 0), depth), size, side);
       }
     });
-    paintFeet(canvas, () => part(canvas, _foot, _limb), kick: true);
+  }
+
+  void _paintHypha(Canvas canvas) {
+    final [a, b, c, d, e, f, g] = [
+      for (final (point, depth) in _hypha) turned(point, depth),
+    ];
+    final curl = Path()
+      ..moveTo(a.dx, a.dy)
+      ..cubicTo(b.dx, b.dy, c.dx, c.dy, d.dx, d.dy)
+      ..cubicTo(e.dx, e.dy, f.dx, f.dy, g.dx, g.dy);
+    branch(canvas, curl, _capLight, _hyphaWidth);
   }
 
   @override
@@ -281,34 +297,21 @@ class FungiPainter extends DrawnMascotPainter {
     final stem = _stemPaths[index];
     final cap = _caps[index];
     final length = rig.armLength;
-    paintArms(
+    void arm() => part(
       canvas,
-      () => part(
-        canvas,
-        Path()..addOval(oval(Offset(0, length / 2), _armWidths[index], length)),
-        _limb,
-      ),
+      Path()..addOval(oval(Offset(0, length / 2), _armWidths[index], length)),
+      _limb,
     );
-    paintTop(canvas, () {
-      if (cap == null) {
-        final turned = Matrix4.translationValues(_x, 0, 0)
-          ..scaleByDouble(swivel, 1, 1, 1)
-          ..translateByDouble(-_x, 0, 0, 1);
-        branch(
-          canvas,
-          _hypha.transform(turned.storage),
-          _capLight,
-          _hyphaWidth,
-        );
-      } else {
-        _paintGills(canvas, cap);
-      }
-    });
+    paintArms(canvas, arm);
+    paintTop(
+      canvas,
+      () => cap == null ? _paintHypha(canvas) : _paintGills(canvas, cap),
+    );
     weigh(canvas, stem);
-    canvas
-      ..drawPath(stem, fill(_stem))
+    canvas.drawPath(stem, fill(_stem));
+    paintLight(canvas, () {
       // The spore shows a trace of the cap colour along its lower rim.
-      ..drawPath(
+      canvas.drawPath(
         _stemShades[index],
         fill(
           cap == null
@@ -316,8 +319,10 @@ class FungiPainter extends DrawnMascotPainter {
               : _stemShade,
         ),
       );
-    if (cap == null) paintBodyHighlight(canvas, _stemLight);
+      if (cap == null) paintBodyHighlight(canvas, _stemLight);
+    });
     canvas.drawPath(stem, ink(_stem));
+    paintArms(canvas, arm, inFront: true);
     if (cap != null) paintTop(canvas, () => _paintCap(canvas, cap));
   }
 
@@ -326,6 +331,7 @@ class FungiPainter extends DrawnMascotPainter {
   void paintFront(Canvas canvas) {
     final cap = _caps[stage - 1];
     if (cap == null) return;
+    if (grounded) _paintYoung(canvas, inFront: true);
     paintPieces(
       canvas,
       _spores.length,
@@ -357,9 +363,10 @@ class FungiPainter extends DrawnMascotPainter {
       ..clipPath(gills);
     for (final reach in _gillLines) {
       for (final side in const [-1.0, 1.0]) {
+        final end = roundDome(side * reach, _gillLines.last).x;
         canvas.drawLine(
           centre - Offset(0, cap.gills),
-          centre + Offset(side * cap.halfWidth * reach, cap.gills),
+          centre + Offset(cap.halfWidth * end, cap.gills),
           line(_paleShade, _gillLineWidth),
         );
       }
@@ -373,7 +380,10 @@ class FungiPainter extends DrawnMascotPainter {
     final index = stage - 1;
     final path = _capPaths[index]!;
     weigh(canvas, path);
-    canvas.drawPath(path, fill(_cap));
+    canvas
+      ..drawPath(path, fill(_cap))
+      ..save();
+    if (pose.slide != 0) canvas.clipPath(path);
     // A spot flattens towards the edge of the dome, which gives the cap depth.
     final height = cap.rim - cap.top;
     for (final (home, y, r) in _spots) {
@@ -397,13 +407,19 @@ class FungiPainter extends DrawnMascotPainter {
         )
         ..restore();
     }
-    canvas
-      ..drawPath(_capShades[index]!, fill(_capShade))
-      ..drawPath(path, ink(_cap));
+    canvas.restore();
+    paintLight(
+      canvas,
+      () => canvas.drawPath(_capShades[index]!, fill(_capShade)),
+    );
+    canvas.drawPath(path, ink(_cap));
   }
 
-  void _paintBaby(Canvas canvas, _Baby baby) {
-    final (:x, size: s) = baby;
+  void _paintBaby(Canvas canvas, Offset spot, double s, double side) {
+    final x = spot.dx;
+    canvas
+      ..save()
+      ..translate(0, spot.dy);
     part(
       canvas,
       Path()..addRRect(
@@ -433,20 +449,25 @@ class FungiPainter extends DrawnMascotPainter {
     for (final (home, dy, r) in _babySpots) {
       final up = (-dy - _babyRim) / _babyCapHeight;
       final reach = _babyCapHalf * math.sqrt(1 - up * up);
-      final (x: dx, :narrow) = roundDome(home, reach);
+      final (x: dx, :narrow) = roundDome(side * home, reach);
       canvas.drawOval(
-        oval(Offset(x + dx * s, dy * s), r * 2 * s * narrow, r * 2 * s),
+        oval(Offset(x + side * dx * s, dy * s), r * 2 * s * narrow, r * 2 * s),
         fill(_pale),
       );
     }
-    if (pose.away) return;
-    final narrow = math.sqrt(1 - pose.slide * pose.slide);
-    for (final side in const [-1.0, 1.0]) {
-      final eye = x + (side * 1.5 * narrow + pose.slide * _babySlide) * s;
-      canvas.drawOval(
-        oval(Offset(eye, -3.4 * s), _babyEye * 2 * narrow, _babyEye * 2),
-        fill(outline),
-      );
+    if (!pose.away) {
+      final slide = side * pose.slide * _babySlide;
+      for (final home in const [-1.5, 1.5]) {
+        canvas.drawOval(
+          oval(
+            Offset(x + (home * across + slide) * s, -3.4 * s),
+            _babyEye * 2 * across,
+            _babyEye * 2,
+          ),
+          fill(outline),
+        );
+      }
     }
+    canvas.restore();
   }
 }
