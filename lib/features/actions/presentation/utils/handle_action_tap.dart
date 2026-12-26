@@ -16,6 +16,7 @@ import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/features/progress/presentation/providers/progress_providers.dart';
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/shared/widgets/celebration_overlay.dart';
+import 'package:seed_app/shared/widgets/level_message.dart';
 import '../providers/actions_providers.dart';
 import '../widgets/action_log_confirmation_dialog.dart';
 import '../widgets/learn_only_info_dialog.dart';
@@ -67,9 +68,8 @@ Future<ActionLogResult?> logActionWithWaitMessage(
     eggResetCleared = _eggReset[messenger] != null;
     _eggReset[messenger] = null;
     // Emptied first: a queued message would show after the wait is over.
-    messenger
-      ..clearSnackBars()
-      ..removeCurrentSnackBar();
+    clearMessages(messenger);
+    messenger.removeCurrentSnackBar();
     final waiting = _waiting[messenger] = messenger.showSnackBar(
       SnackBar(
         content: Text(l10n.actionLogging),
@@ -141,15 +141,7 @@ Future<void> reportLogNews(
     );
   }
 
-  if (result.newLevel case final level?) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(AppLocalizations.of(context).levelReached(level)),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: Theme.of(context).colorScheme.primary,
-      ),
-    );
-  }
+  if (result.newLevel case final level?) showLevelReached(context, level);
 
   if (!result.challengeCompleted) return;
   _showChallengeCompleted(context);

@@ -366,6 +366,32 @@ void main() {
     await drain(tester);
   });
 
+  testWidgets('quick logs share one level message with the newest level', (
+    tester,
+  ) async {
+    await pumpHost(tester);
+    for (final level in [4, 5, 6]) {
+      log.result = _result(newLevel: level, newGoalCount: 9);
+      await tester.tap(find.text('tap'));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(find.text('Confirm'));
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    final reached = <String>[];
+    for (var i = 0; i < 300; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      for (final text in tester.widgetList<Text>(
+        find.textContaining('You reached Level'),
+      )) {
+        if (reached.lastOrNull != text.data) reached.add(text.data!);
+      }
+    }
+
+    expect(reached, ['You reached Level 6!']);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
   testWidgets('a completed daily challenge queues a second snackbar', (
     tester,
   ) async {

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/utils/haptics.dart';
 import 'package:seed_app/core/utils/log_error_message.dart';
+import 'package:seed_app/shared/widgets/level_message.dart';
 
 /// Runs [log] and reports the outcome on [context]'s messenger: on
 /// success [successMessage] then [onSuccess], otherwise the matching
@@ -18,7 +19,8 @@ Future<void> bankAndReport(
   required VoidCallback onSuccess,
 }) async {
   // A stale Retry would bank the same saving again.
-  final messenger = ScaffoldMessenger.of(context)..clearSnackBars();
+  final messenger = ScaffoldMessenger.of(context);
+  clearMessages(messenger);
   final result = await log();
   if (result != null && !result.hasError) hapticLight();
   if (result == null || !context.mounted) return;
