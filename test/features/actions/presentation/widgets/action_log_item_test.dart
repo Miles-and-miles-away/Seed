@@ -5,6 +5,8 @@ import 'package:seed_app/features/actions/data/models/action_log_model.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/presentation/widgets/action_log_item.dart';
 
+import '../../../../helpers/test_helpers.dart';
+
 void main() {
   Widget wrap(Widget child) => MaterialApp(home: Scaffold(body: child));
 
@@ -13,10 +15,11 @@ void main() {
     String category = 'transport',
     int points = 20,
     int co2 = 500,
+    String actionId = 'walk',
     String? note,
   }) => ActionLogModel(
     id: 'l1',
-    actionId: 'walk',
+    actionId: actionId,
     actionName: name,
     category: category,
     points: points,
@@ -54,6 +57,22 @@ void main() {
 
     await tester.pumpWidget(wrap(ActionLogItem(actionLog: log(co2: 0))));
     expect(find.textContaining('g', findRichText: true), findsNothing);
+  });
+
+  testWidgets('says that a lifetime saving is not a saving of the day', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      createTestWidget(
+        scaffold: true,
+        child: ActionLogItem(actionLog: log(actionId: 'fix_leak', co2: 25000)),
+      ),
+    );
+
+    expect(
+      find.text('25.0${unitSpace}kg, lifetime total only'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('renders note when provided', (tester) async {

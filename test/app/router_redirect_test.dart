@@ -194,6 +194,22 @@ void main() {
       await disposeAndFlush(tester);
     });
 
+    testWidgets('an unknown route offers a way back to Home', (tester) async {
+      setLargeScreenSize(tester);
+
+      await tester.pumpWidget(buildApp(authReturning(createMockUser())));
+      await pumpRedirects(tester);
+      containerOf(tester).read(routerProvider).go('/no-such-page');
+      await pumpRedirects(tester);
+
+      await tester.tap(find.text('Go to Home'));
+      await pumpRedirects(tester);
+      expect(locationOf(tester), appRoutes.home);
+      expect(find.byType(MainShell), findsOneWidget);
+
+      await disposeAndFlush(tester);
+    });
+
     testWidgets('unverified password user is sent to verify-email', (
       tester,
     ) async {

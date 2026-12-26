@@ -14,7 +14,7 @@ void main() {
       );
     });
 
-    test('a UK leg under the boundary is domestic', () {
+    test('a short UK leg is domestic, Crown dependencies included', () {
       expect(
         flightBandModeId(straightLineKm: 400, fromCc: 'GB', toCc: 'GB'),
         flightModeDomestic,
@@ -23,13 +23,51 @@ void main() {
         flightBandModeId(straightLineKm: 300, fromCc: 'GB', toCc: 'JE'),
         flightModeDomestic,
       );
+      expect(
+        flightBandModeId(straightLineKm: 300, fromCc: 'IM', toCc: 'GG'),
+        flightModeDomestic,
+      );
     });
 
-    test('a same-country leg outside the UK is short-haul', () {
-      expect(
-        flightBandModeId(straightLineKm: 832, fromCc: 'JP', toCc: 'JP'),
-        flightModeShortHaul,
-      );
+    test('a short same-country leg is domestic in every country', () {
+      for (final cc in ['JP', 'ES', 'US', 'GB']) {
+        expect(
+          flightBandModeId(straightLineKm: 832, fromCc: cc, toCc: cc),
+          flightModeDomestic,
+          reason: cc,
+        );
+      }
+    });
+
+    test('a same-country leg is domestic up to the short-haul average', () {
+      for (final cc in ['JP', 'ES', 'US', 'GB']) {
+        expect(
+          flightBandModeId(
+            straightLineKm: flightShortHaulAvgKm,
+            fromCc: cc,
+            toCc: cc,
+          ),
+          flightModeDomestic,
+          reason: cc,
+        );
+        expect(
+          flightBandModeId(
+            straightLineKm: flightShortHaulAvgKm + 1,
+            fromCc: cc,
+            toCc: cc,
+          ),
+          flightModeShortHaul,
+          reason: cc,
+        );
+      }
+    });
+
+    test('the short-haul share grows in a straight line', () {
+      expect(flightShortHaulShare(0), 0);
+      expect(flightShortHaulShare(434), 0);
+      expect(flightShortHaulShare(959), 0.5);
+      expect(flightShortHaulShare(1484), 1);
+      expect(flightShortHaulShare(3000), 1);
     });
 
     test('different country under the boundary is short-haul', () {

@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:seed_app/core/utils/helpers.dart';
+import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/progress/data/impact_equivalencies_data.dart';
 import 'package:seed_app/features/progress/domain/entities/co2_chart_data.dart';
 import 'package:seed_app/features/progress/domain/entities/co2_stats.dart';
@@ -125,7 +128,7 @@ void main() {
 
       // 1500g -> 1.5 kg
       expect(find.text('1.5${unitSpace}kg'), findsOneWidget);
-      expect(find.text('CO2 saved today'), findsOneWidget);
+      expect(find.text('CO2e saved today'), findsOneWidget);
     });
 
     testWidgets('switching to This Week updates the displayed total', (
@@ -141,7 +144,7 @@ void main() {
 
       // 7200g -> 7.2 kg
       expect(find.text('7.2${unitSpace}kg'), findsOneWidget);
-      expect(find.text('CO2 saved this week'), findsOneWidget);
+      expect(find.text('CO2e saved this week'), findsOneWidget);
       // Previous selection no longer rendered.
       expect(find.text('1.5${unitSpace}kg'), findsNothing);
     });
@@ -156,7 +159,7 @@ void main() {
 
       // 30500g -> 30.5 kg
       expect(find.text('30.5${unitSpace}kg'), findsOneWidget);
-      expect(find.text('CO2 saved this month'), findsOneWidget);
+      expect(find.text('CO2e saved this month'), findsOneWidget);
     });
 
     testWidgets('switching to All Time updates the displayed total', (
@@ -169,7 +172,7 @@ void main() {
 
       // 184000g -> 184.0 kg
       expect(find.text('184.0${unitSpace}kg'), findsOneWidget);
-      expect(find.text('CO2 saved all time'), findsOneWidget);
+      expect(find.text('CO2e saved all time'), findsOneWidget);
     });
 
     testWidgets('hides equivalencies section when total is zero', (
@@ -202,9 +205,57 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('0.0${unitSpace}kg'), findsOneWidget);
+      expect(find.text('0${unitSpace}g'), findsOneWidget);
       expect(find.text('EQUIVALENT TO'), findsNothing);
       expect(find.byType(EquivalencyRow), findsNothing);
+    });
+
+    testWidgets('the category title keeps its days while a period loads', (
+      tester,
+    ) async {
+      const category = Co2CategoryData(
+        slices: [
+          Co2CategorySlice(
+            category: ActionCategory.food,
+            grams: 1000,
+            percentage: 100,
+          ),
+        ],
+        totalGrams: 1000,
+      );
+      final month = Completer<Co2CategoryData>();
+      await tester.pumpWidget(
+        createTestWidget(
+          scaffold: true,
+          overrides: [
+            co2StatsProvider.overrideWith(
+              (ref, period) async => _statsFor(period),
+            ),
+            impactEquivalenciesDataProvider.overrideWith(
+              (_) async => _equivalencyFixture,
+            ),
+            co2TrendDataProvider.overrideWith(
+              (ref, period) async => _emptyTrend(period),
+            ),
+            co2CategoryDataProvider.overrideWith(
+              (ref, period) => period == TimePeriod.thisMonth
+                  ? month.future
+                  : Future.value(category),
+            ),
+          ],
+          child: const ImpactDashboard(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('By category, last 7 days'), findsOneWidget);
+
+      await tester.tap(find.text('This Month'));
+      await tester.pumpAndSettle();
+      expect(find.text('By category, last 7 days'), findsOneWidget);
+
+      month.complete(category);
+      await tester.pumpAndSettle();
+      expect(find.text('By category, last 30 days'), findsOneWidget);
     });
 
     for (final (part, target) in [

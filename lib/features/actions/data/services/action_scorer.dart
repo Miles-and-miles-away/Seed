@@ -8,6 +8,7 @@ import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/features/actions/data/models/action_log_model.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/data/repositories/action_log_repository.dart';
+import 'package:seed_app/features/actions/domain/constants/lifetime_savings.dart';
 import 'package:seed_app/features/challenge/domain/models/challenge_templates.dart';
 import 'package:seed_app/features/challenge/domain/services/challenge_selection_service.dart';
 import 'package:seed_app/features/mascot/data/models/egg_model.dart';
@@ -397,7 +398,7 @@ class ActionScorer {
             <String, dynamic>{};
       } else if (dayKey.compareTo(lastDate) > 0 &&
           (startDate == null || !instant.isBefore(startDate)) &&
-          (template.category == null || template.category == action.category)) {
+          template.counts(action.id, action.category)) {
         final currentDay =
             (multiDay[AppConstants.fieldCurrentDay] as int?) ?? 0;
         if (lastDate == '' || lastDate == yesterdayKey) {
@@ -469,6 +470,7 @@ class ActionScorer {
 }
 
 /// [existing] (the summary of [dayKey]) with one log of [action] added.
+/// A lifetime saving adds no CO2 to the day.
 DailySummaryModel addLogToSummary(
   DailySummaryModel? existing,
   ActionModel action,
@@ -479,15 +481,15 @@ DailySummaryModel addLogToSummary(
       .map(int.tryParse)
       .whereType<int>()
       .toSet();
+  final co2Grams = dailyCo2Grams(action.id, action.co2Grams);
   final categoryCo2 = {...?existing?.categoryCo2Grams};
-  categoryCo2[action.category] =
-      (categoryCo2[action.category] ?? 0) + action.co2Grams;
+  categoryCo2[action.category] = (categoryCo2[action.category] ?? 0) + co2Grams;
   return DailySummaryModel(
     date: dayKey,
     goalCount: (existing?.goalCount ?? 0) + 1,
     completedSdgs: {...?existing?.completedSdgs, ...sdgNumbers}.toList(),
     totalPoints: (existing?.totalPoints ?? 0) + action.points,
-    totalCo2Grams: (existing?.totalCo2Grams ?? 0) + action.co2Grams,
+    totalCo2Grams: (existing?.totalCo2Grams ?? 0) + co2Grams,
     categoryCo2Grams: categoryCo2,
     createdAt: existing?.createdAt ?? instant,
     updatedAt: instant,

@@ -238,8 +238,6 @@ class _TransportCalculatorScreenState
       for (final legs in options)
         TransportCalculator.journeyCo2eGrams(modesById, legs),
     ];
-    // Transport names the lowest column outright: it has no verdict
-    // gate, because a shorter drive is not a statistical tie.
     final summary = options.every((legs) => legs.isNotEmpty)
         ? compareTotals(totals)
         : null;
@@ -257,7 +255,12 @@ class _TransportCalculatorScreenState
       emptyHint: l10n.transportColumnEmptyHint,
       addLabel: l10n.transportAddLeg,
       onAdd: (option) => _browseAll(modes, option),
-      bestIndex: summary?.bestIndex,
+      bestIndex:
+          summary == null ||
+              summary.deltaGrams.round() <= 0 ||
+              TransportCalculator.isTooClose(summary, options)
+          ? null
+          : summary.bestIndex,
       result: _buildResult(l10n, locale, modesById, options, summary),
     );
   }
@@ -280,7 +283,7 @@ class _TransportCalculatorScreenState
       icon: transportGroupIcon(mode.group),
       name: mode.name(locale),
       detail: details,
-      grams: TransportCalculator.legCo2eGrams(mode, leg),
+      grams: TransportCalculator.journeyCo2eGrams(modesById, [leg]),
       removeTooltip: l10n.calculatorRemoveEntry,
       onTap: () => _editLeg(mode, option, index, leg),
       onRemove: () => _removeLeg(option, index),
@@ -302,11 +305,30 @@ class _TransportCalculatorScreenState
     if (summary.deltaGrams.round() <= 0) {
       return CalculatorHint(l10n.calculatorSameEmissions);
     }
-    // On screen the options are the column names; naming a single
-    // leg read as an arbitrary pick from the list. The banked action
-    // still gets the full journey description.
-    final bestLabel = optionLabel(l10n, summary.bestIndex);
-    final worstLabel = optionLabel(l10n, summary.worstIndex);
+    if (TransportCalculator.isTooClose(summary, options)) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          NoVerdictPanel(
+            accentColor: ActionCategory.transport.color,
+            title: l10n.calculatorNoVerdict,
+            reason: l10n.transportVerdictTooClose(
+              TransportCalculator.verdictMinPercent.round(),
+            ),
+          ),
+          if (_differentLengths(options)) ...[
+            const SizedBox(height: spacingSm),
+            CalculatorHint(l10n.transportDifferentLengthsNote),
+          ],
+        ],
+      );
+    }
+    String label(int option) => namedOptionLabel(l10n, option, {
+      for (final leg in options[option]) modesById[leg.modeId]!.name(locale),
+    });
+    final bestLabel = label(summary.bestIndex);
+    final worstLabel = label(summary.worstIndex);
     final trees = ref
         .watch(impactEquivalenciesDataProvider)
         .whenOrNull(
@@ -369,6 +391,10 @@ class _TransportCalculatorScreenState
     );
   }
 
+  bool _differentLengths(List<List<JourneyLeg>> options) =>
+      TransportCalculator.lengthRatio(options) >
+      TransportCalculator.sameTripMaxRatio;
+
   /// Distinct data-honesty sublabels across both options' modes.
   List<String> _basisNotes(
     AppLocalizations l10n,
@@ -383,6 +409,9 @@ class _TransportCalculatorScreenState
         final note = transportModeBasisNote(l10n, mode);
         if (note != null) notes.add(note);
       }
+    }
+    if (_differentLengths(options)) {
+      notes.add(l10n.transportDifferentLengthsNote);
     }
     return notes.toList();
   }

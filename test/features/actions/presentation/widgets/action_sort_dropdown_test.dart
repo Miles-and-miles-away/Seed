@@ -134,8 +134,8 @@ void main() {
       expect(find.text('Shuffle'), findsOneWidget);
       expect(find.text('Name (A-Z)'), findsOneWidget);
       expect(find.text('Name (Z-A)'), findsOneWidget);
-      expect(find.text('CO\u2082 (High to Low)'), findsOneWidget);
-      expect(find.text('CO\u2082 (Low to High)'), findsOneWidget);
+      expect(find.text('CO2e (High to Low)'), findsOneWidget);
+      expect(find.text('CO2e (Low to High)'), findsOneWidget);
       expect(find.text('Points (High to Low)'), findsOneWidget);
       expect(find.text('Points (Low to High)'), findsOneWidget);
     });

@@ -151,9 +151,7 @@ QuizCard foodQuizCard(AppLocalizations l10n, String locale, FoodItem item) {
   );
 }
 
-/// Flight bands carry DEFRA's average route length, because "domestic"
-/// is a jurisdiction, not a distance, and a player has no other way
-/// to rank it against short-haul.
+/// Flight bands carry the distance rule the transport calculator uses.
 QuizCard transportQuizCard(
   AppLocalizations l10n,
   String locale,

@@ -104,9 +104,9 @@
     "headlineEn": "In a test, jet air dryers spread over 1,300 times more of a model virus than paper towels.",
     "headlineJa": "ある試験で、ジェット式エアドライヤーはペーパータオルの1,300倍以上のモデルウイルスをまき散らしました。",
     "headlineEs": "En una prueba, los secadores de chorro de aire propagaron más de 1.300 veces más virus modelo que las toallas de papel.",
-    "factEn": "A 2016 study in the Journal of Applied Microbiology used the virus MS2 and measured its spread at heights of 0.15 to 1.65 m. Jet dryers also spread over 60 times more than warm air dryers.",
-    "factEs": "Un estudio de 2016 publicado en el Journal of Applied Microbiology usó el virus MS2 y midió su dispersión a alturas de 0,15 a 1,65 m. Los secadores de chorro también propagaron más de 60 veces más que los de aire caliente.",
-    "factJa": "2016年にJournal of Applied Microbiologyに掲載された研究は、ウイルスMS2を使い、高さ0.15〜1.65 mの範囲での広がりを測定しました。ジェット式は、温風ドライヤーと比べても60倍以上のウイルスをまき散らしました。",
+    "factEn": "A 2016 study in the Journal of Applied Microbiology measured the spread of the virus MS2 at heights of 0.15 to 1.65 m. Jet dryers also spread over 60 times more than warm air dryers. The university paid for the study, and one author has received fees from a European tissue paper trade body.",
+    "factEs": "Un estudio de 2016 publicado en el Journal of Applied Microbiology midió la dispersión del virus MS2 a alturas de 0,15 a 1,65 m. Los secadores de chorro también propagaron más de 60 veces más que los de aire caliente. La universidad pagó el estudio, y uno de los autores ha recibido honorarios de una asociación europea del sector del papel tisú.",
+    "factJa": "2016年にJournal of Applied Microbiologyに掲載された研究は、高さ0.15〜1.65 mの範囲でウイルスMS2の広がりを測定しました。ジェット式は、温風ドライヤーと比べても60倍以上のウイルスをまき散らしました。研究費は大学が負担しましたが、著者の1人は欧州のティッシュペーパー業界団体から謝礼を受け取ったことがあります。",
     "sourceEn": "Journal of Applied Microbiology (Kimmitt & Redway, 2016)",
     "sourceEs": "Journal of Applied Microbiology (Kimmitt & Redway, 2016)",
     "sourceJa": "Journal of Applied Microbiology (Kimmitt & Redway, 2016)",
@@ -126,7 +126,15 @@
     "clueJa": "ペーパータオルと比べたジェット式ドライヤーのウイルス拡散量の倍率",
     "clueEs": "Cuánto más virus esparce un secador de manos de chorro de aire que las toallas de papel",
     "sourceQuote": "To use a MS2 bacteriophage model to compare three hand-drying methods, paper towels (PT), a warm air dryer (WAD) and a jet air dryer (JAD), for their potential to disperse viruses and contaminate the immediate environment during use. ... Over a height range of 0·15-1·65 m, the JAD dispersed an average of >60 and >1300-fold more plaque-forming units (PFU) compared to the WAD and PT (P < 0·0001), respectively.",
-    "sourceAccessed": "2026-12-06"
+    "sourceAccessed": "2026-12-06",
+    "additionalSources": [
+      {
+        "name": "Kimmitt & Redway, full text (University of Westminster repository)",
+        "url": "https://westminsterresearch.westminster.ac.uk/id/eprint/14757/1/jam13014.pdf",
+        "quote": "This study was independently funded in full from a University of Westminster research reserve account. Keith Redway has received honoraria from the European Tissue Symposium for microbiological advice and travel expenses to attend meetings and conferences.",
+        "accessed": "2026-12-26"
+      }
+    ]
   },
   {
     "dayOfYear": 5,
@@ -483,9 +491,9 @@
     "headlineEn": "Frozen Arctic soils store twice as much carbon as is now in the atmosphere.",
     "headlineJa": "北極の凍った土壌には、いま大気中にある炭素の2倍が蓄えられています。",
     "headlineEs": "Los suelos helados del Ártico almacenan el doble de carbono del que hay hoy en la atmósfera.",
-    "factEn": "NASA reported this in 2024. Microbes can break the carbon down into CO2 and methane when the soil thaws, says NOAA's 2024 Arctic Report Card. Methane is 82.5 times as potent as CO2 over 20 years, the European Commission notes.",
-    "factEs": "Así lo informó la NASA en 2024. Los microbios pueden descomponer ese carbono y liberarlo como CO2 y metano cuando el suelo se descongela, según el Arctic Report Card 2024 de la NOAA. El metano es 82,5 veces más potente que el CO2 en 20 años, señala la Comisión Europea.",
-    "factJa": "2024年にNASAが報告しました。NOAAの2024年版Arctic Report Cardによると、土壌が融けると微生物がその炭素を分解し、CO2やメタンとして放出することがあります。欧州委員会によると、20年間で見るとメタンの温室効果はCO2の82.5倍です。",
+    "factEn": "NASA reported this in 2024. Microbes can break the carbon down into CO2 and methane when the soil thaws, says NOAA's 2024 Arctic Report Card. Methane warms the climate far more than the same mass of CO2, the European Commission notes.",
+    "factEs": "Así lo informó la NASA en 2024. Los microbios pueden descomponer ese carbono y liberarlo como CO2 y metano cuando el suelo se descongela, según el Arctic Report Card 2024 de la NOAA. El metano calienta el clima mucho más que la misma masa de CO2, señala la Comisión Europea.",
+    "factJa": "2024年にNASAが報告しました。NOAAの2024年版Arctic Report Cardによると、土壌が融けると微生物がその炭素を分解し、CO2やメタンとして放出することがあります。欧州委員会によると、メタンは同じ質量のCO2よりはるかに強く気候を温暖化させます。",
     "sourceEn": "NASA, Thawing permafrost adds to near-term global warming (2024)",
     "sourceEs": "NASA, Thawing permafrost adds to near-term global warming (2024)",
     "sourceJa": "NASA, Thawing permafrost adds to near-term global warming (2024)",
@@ -1339,9 +1347,9 @@
     "headlineEn": "FAO says a kilogram of lentils needs only 1,250 litres of water, against 13,000 for beef.",
     "headlineJa": "国連食糧農業機関（FAO）によると、レンズ豆1 kgに必要な水はわずか1,250リットルで、牛肉の1万3,000リットルを大きく下回ります。",
     "headlineEs": "Según la FAO, un kilo de lentejas solo necesita 1.250 litros de agua, frente a los 13.000 de la carne de vacuno.",
-    "factEn": "Pulses such as lentils host nitrogen-fixing bacteria in their roots, it explains. These enrich the soil and reduce the need for external inputs.",
-    "factEs": "Las legumbres, como las lentejas, albergan en sus raíces bacterias fijadoras de nitrógeno, explica. Estas bacterias enriquecen el suelo y reducen la necesidad de insumos externos.",
-    "factJa": "FAOによると、レンズ豆などの豆類の根には窒素を固定する細菌がすみついています。この細菌が土壌を肥沃にし、外部からの投入資材の必要性を減らします。",
+    "factEn": "Pulses such as lentils host nitrogen-fixing bacteria in their roots, it explains. These enrich the soil and reduce the need for external inputs. The Water Footprint Network, which also counts water to dilute pollution, puts lentils at 5,874 litres and beef at 15,400.",
+    "factEs": "Las legumbres, como las lentejas, albergan en sus raíces bacterias fijadoras de nitrógeno, explica. Estas bacterias enriquecen el suelo y reducen la necesidad de insumos externos. La Water Footprint Network, que también cuenta el agua para diluir la contaminación, da 5.874 litros para las lentejas y 15.400 para la carne de vacuno.",
+    "factJa": "FAOによると、レンズ豆などの豆類の根には窒素を固定する細菌がすみついています。この細菌が土壌を肥沃にし、外部からの投入資材の必要性を減らします。汚染を薄める水も数えるWater Footprint Networkは、レンズ豆を5,874リットル、牛肉を1万5,400リットルとしています。",
     "sourceEn": "FAO / UN World Pulses Day",
     "sourceEs": "FAO / UN World Pulses Day",
     "sourceJa": "FAO / UN World Pulses Day",
@@ -1355,7 +1363,21 @@
     "unWorldDay": "World Pulses Day",
     "nameEn": "Pulses Feed the Soil",
     "nameEs": "Legumbres que nutren",
-    "nameJa": "豆類が土を育てる"
+    "nameJa": "豆類が土を育てる",
+    "additionalSources": [
+      {
+        "name": "Water Footprint Network, Report 47 (Mekonnen & Hoekstra, 2010)",
+        "url": "https://www.waterfootprint.org/resources/Report47-WaterFootprintCrops-Vol1.pdf",
+        "quote": "Lentils 4324 489 1060 5874",
+        "accessed": "2026-12-26"
+      },
+      {
+        "name": "Water Footprint Network, product gallery: beef",
+        "url": "https://tools.waterfootprint.org/product-gallery/details.php?product=3",
+        "quote": "The global average water footprint of beef is 15400 litre/kg.",
+        "accessed": "2026-12-05"
+      }
+    ]
   },
   {
     "dayOfYear": 42,
@@ -2118,9 +2140,9 @@
     "headlineEn": "One millilitre of seawater holds about 1 million bacteria.",
     "headlineJa": "海水1ミリリットルには約100万個の細菌がいます。",
     "headlineEs": "Un mililitro de agua de mar contiene aproximadamente 1 millón de bacterias.",
-    "factEn": "It also holds about ten million viruses, a 2023 paper in Marine Drugs notes. Marine microbes such as phytoplankton produce about half of the oxygen we breathe, says a 2024 paper in Trends in Microbiology.",
-    "factEs": "También contiene unos diez millones de virus, señala un artículo de 2023 en Marine Drugs. Los microbios marinos como el fitoplancton producen aproximadamente la mitad del oxígeno que respiramos, según un artículo de 2024 en Trends in Microbiology.",
-    "factJa": "Marine Drugsに掲載された2023年の論文によると、ウイルスも約1,000万個含まれています。Trends in Microbiologyに掲載された2024年の論文によると、植物プランクトンなどの海洋微生物は私たちが吸う酸素の約半分を作り出しています。",
+    "factEn": "It also holds about ten million viruses, a 2023 paper in Marine Drugs notes. Marine microbes such as phytoplankton make about half of the oxygen produced on Earth, but marine life uses about the same amount, NOAA says.",
+    "factEs": "También contiene unos diez millones de virus, señala un artículo de 2023 en Marine Drugs. Los microbios marinos como el fitoplancton generan aproximadamente la mitad del oxígeno que se produce en la Tierra, pero la vida marina consume más o menos la misma cantidad, según la NOAA.",
+    "factJa": "Marine Drugsに掲載された2023年の論文によると、ウイルスも約1,000万個含まれています。NOAAによると、植物プランクトンなどの海洋微生物は地球で作られる酸素の約半分を生み出していますが、海の生き物がほぼ同じ量を消費しています。",
     "sourceEn": "Guryanova et al., Marine Drugs 2023",
     "sourceEs": "Guryanova et al., Marine Drugs 2023",
     "sourceJa": "Guryanova et al., Marine Drugs 2023",
@@ -2142,10 +2164,10 @@
     "sourceAccessed": "2026-12-06",
     "additionalSources": [
       {
-        "name": "Filatov et al., Trends in Microbiology 2024",
-        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7618509/",
-        "quote": "The importance of superabundant microbes, such as marine phytoplankton, is difficult to underestimate - they form the basis of the food chain and are responsible for about half of newly produced organic matter on the planet and half of the oxygen that we breathe [ 1 ].",
-        "accessed": "2026-12-06"
+        "name": "NOAA, How much oxygen comes from the ocean?",
+        "url": "https://oceanservice.noaa.gov/facts/ocean-oxygen.html",
+        "quote": "About half of Earth's oxygen comes from the ocean; about the same amount is consumed by marine life. ... The majority of this production is from oceanic plankton",
+        "accessed": "2026-12-26"
       }
     ]
   },
@@ -4551,9 +4573,9 @@
     "keyFigureEn": "90%",
     "keyFigureEs": "90%",
     "keyFigureJa": "90%",
-    "clueEn": "Share of wild flowering plants that need animal pollinators",
-    "clueJa": "動物の受粉に頼る野生の顕花植物の割合",
-    "clueEs": "Proporción de plantas silvestres con flores que dependen de polinizadores animales"
+    "clueEn": "Wild flowering plants at least partly dependent on animal pollination",
+    "clueJa": "少なくとも部分的に動物の受粉に頼る野生の顕花植物の割合",
+    "clueEs": "Proporción de plantas silvestres con flores que dependen al menos en parte de polinizadores animales"
   },
   {
     "dayOfYear": 141,
@@ -7514,9 +7536,9 @@
     "headlineEn": "Crickets turn feed into meat 12 times more efficiently than cattle, the FAO says.",
     "headlineJa": "国連食糧農業機関（FAO）によると、コオロギは牛の12倍効率よく飼料を肉に変えます。",
     "headlineEs": "Los grillos convierten el pienso en carne 12 veces más eficientemente que el ganado vacuno, según la FAO.",
-    "factEn": "They are also twice as efficient as chicken and at least four times as efficient as pigs. Crickets need only 2 kg of feed for each 1 kg of weight gain, the FAO's Edible insects report says.",
-    "factEs": "También son el doble de eficientes que el pollo y al menos cuatro veces más que el cerdo. Los grillos solo necesitan 2 kg de pienso por cada 1 kg de peso ganado, según el informe Edible insects de la FAO.",
-    "factJa": "FAOの報告書「Edible insects」によると、鶏の2倍、豚の少なくとも4倍も効率的です。コオロギは体重を1 kg増やすのに、2 kgの飼料しか必要としません。",
+    "factEn": "They are also twice as efficient as chicken, the FAO's 2013 Edible insects report says. Yet a 2015 study in PLOS ONE found that crickets given poultry feed did little better than industrial chickens at converting protein.",
+    "factEs": "También son el doble de eficientes que el pollo, según el informe Edible insects de la FAO de 2013. Sin embargo, un estudio de 2015 en PLOS ONE halló que los grillos alimentados con pienso para aves apenas superaban a los pollos de producción industrial al convertir proteína.",
+    "factJa": "FAOの2013年の報告書「Edible insects」によると、鶏の2倍も効率的です。一方、PLOS ONEに掲載された2015年の研究では、養鶏用の飼料を与えたコオロギのタンパク質の変換効率は、工業的に生産された鶏とほとんど変わりませんでした。",
     "sourceEn": "FAO, Edible insects: future prospects for food and feed security (2013)",
     "sourceEs": "FAO, Edible insects: future prospects for food and feed security (2013)",
     "sourceJa": "FAO, Edible insects: future prospects for food and feed security (2013)",
@@ -7535,7 +7557,15 @@
     "keyFigureJa": "12倍",
     "clueEn": "Feed efficiency of crickets versus cattle",
     "clueJa": "牛と比べたコオロギの飼料効率",
-    "clueEs": "Eficiencia del pienso de los grillos frente al ganado vacuno"
+    "clueEs": "Eficiencia del pienso de los grillos frente al ganado vacuno",
+    "additionalSources": [
+      {
+        "name": "Lundy & Parrella, PLOS ONE 2015",
+        "url": "https://doi.org/10.1371/journal.pone.0118785",
+        "quote": "Compared to the industrial-scale production of chickens, crickets fed a poultry feed diet showed little improvement in protein conversion efficiency",
+        "accessed": "2026-12-26"
+      }
+    ]
   },
   {
     "dayOfYear": 235,
@@ -8254,9 +8284,9 @@
     "headlineEn": "Leaving your camera off during a video call can cut its footprint by 96%.",
     "headlineJa": "ビデオ通話中にカメラをオフにすると、その環境フットプリントを96%減らせます。",
     "headlineEs": "Apagar la cámara en una videollamada puede reducir su huella un 96%.",
-    "factEn": "One hour of videoconferencing emits 150-1,000 grams of CO2, a 2021 study by researchers from Purdue, Yale and MIT estimated. Streaming in standard rather than high definition could cut the footprint by 86%.",
-    "factEs": "Una hora de videoconferencia emite entre 150 y 1.000 gramos de CO2, según un estudio de 2021 de investigadores de Purdue, Yale y el MIT. Ver contenido en definición estándar en lugar de alta definición podría reducir la huella un 86%.",
-    "factJa": "Purdue、Yale、MITの研究者による2021年の研究によると、1時間のビデオ会議は150〜1,000グラムのCO2を排出します。高画質ではなく標準画質で視聴すると、フットプリントを86%減らせる可能性があります。",
+    "factEn": "One hour of videoconferencing emits 150-1,000 grams of CO2, a 2021 study by researchers from Purdue, Yale and MIT estimated. The IEA's 2019 estimate, published by Carbon Brief, for an hour of streaming video is far lower, at 36 grams. Streaming in standard rather than high definition could cut the footprint by 86%.",
+    "factEs": "Una hora de videoconferencia emite entre 150 y 1.000 gramos de CO2, según un estudio de 2021 de investigadores de Purdue, Yale y el MIT. La estimación de la AIE para 2019, publicada por Carbon Brief, para una hora de vídeo en streaming es mucho menor: 36 gramos. Ver contenido en definición estándar en lugar de alta definición podría reducir la huella un 86%.",
+    "factJa": "Purdue、Yale、MITの研究者による2021年の研究によると、1時間のビデオ会議は150〜1,000グラムのCO2を排出します。一方、Carbon Briefが掲載した国際エネルギー機関（IEA）の2019年の推計では、動画配信1時間あたり36グラムと、はるかに低い値です。高画質ではなく標準画質で視聴すると、フットプリントを86%減らせる可能性があります。",
     "sourceEn": "Purdue University (2021): Turn off that camera during virtual meetings, environmental study says",
     "sourceEs": "Purdue University (2021): Turn off that camera during virtual meetings, environmental study says",
     "sourceJa": "Purdue University (2021): Turn off that camera during virtual meetings, environmental study says",
@@ -8276,7 +8306,15 @@
     "keyFigureJa": "96%",
     "clueEn": "Footprint saved by switching off your video call camera",
     "clueJa": "ビデオ通話でカメラを切るとフットプリントが減る割合",
-    "clueEs": "Reducción de huella al apagar la cámara en una videollamada"
+    "clueEs": "Reducción de huella al apagar la cámara en una videollamada",
+    "additionalSources": [
+      {
+        "name": "Carbon Brief / IEA",
+        "url": "https://www.carbonbrief.org/factcheck-what-is-the-carbon-footprint-of-streaming-video-on-netflix/",
+        "quote": "the central IEA estimate for one hour of streaming video in 2019 is now 36gCO2",
+        "accessed": "2026-12-26"
+      }
+    ]
   },
   {
     "dayOfYear": 257,
@@ -8879,15 +8917,15 @@
   {
     "dayOfYear": 276,
     "category": "natureWonder",
-    "teaserEn": "Which plant can hold a big share of ocean carbon on a tiny bit of seabed?",
-    "teaserJa": "海底のごく一部で、海洋炭素の大きな割合を蓄えうる植物は何でしょうか？",
-    "teaserEs": "¿Qué planta puede guardar mucho carbono oceánico en un trocito del fondo marino?",
-    "headlineEn": "Seagrass meadows cover only 0.1% of the ocean floor but store up to 18% of oceanic carbon.",
-    "headlineJa": "海草藻場は海底のわずか0.1%を覆うだけですが、海洋炭素の最大18%を蓄えています。",
-    "headlineEs": "Las praderas marinas cubren solo el 0,1% del fondo oceánico, pero almacenan hasta el 18% del carbono oceánico.",
-    "factEn": "That makes them highly efficient carbon sinks, says a 2020 report by UNEP and its partners. Yet a 2009 census cited in the report estimated that 7% of seagrass was being lost worldwide each year.",
-    "factEs": "Eso las convierte en sumideros de carbono muy eficientes, según un informe de 2020 del PNUMA y sus socios. Sin embargo, un censo de 2009 citado en el informe estimó que cada año se perdía el 7% de las praderas marinas en todo el mundo.",
-    "factJa": "海草藻場はそのため、非常に効率の良い炭素吸収源だと、国連環境計画（UNEP）などによる2020年の報告書は述べています。しかし、報告書が引用した2009年の調査では、海草藻場の7%が世界で毎年失われていると推定されました。",
+    "teaserEn": "Which plant may bury a big share of ocean carbon on a tiny bit of seabed?",
+    "teaserJa": "海底のごく一部で、海に埋まる炭素の多くを担いうる植物は何でしょうか？",
+    "teaserEs": "¿Qué planta puede enterrar mucho carbono oceánico en un trocito del fondo marino?",
+    "headlineEn": "Seagrass covers 0.1% of the ocean floor but may make up to 18% of ocean carbon burial.",
+    "headlineJa": "海草藻場は海底のわずか0.1%を覆うだけですが、海で埋没する炭素の最大18%を担う可能性があります。",
+    "headlineEs": "Las praderas marinas cubren solo el 0,1% del fondo oceánico, pero podrían suponer hasta el 18% del carbono que se entierra en el océano.",
+    "factEn": "A 2016 paper in Environmental Research Letters reports the burial figure but argues that such estimates run too high. A 2009 census cited by UNEP and its partners in 2020 estimated that 7% of seagrass was being lost worldwide each year.",
+    "factEs": "Un artículo de 2016 en Environmental Research Letters recoge la cifra de enterramiento, pero sostiene que esas estimaciones son demasiado altas. Un censo de 2009 citado por el PNUMA y sus socios en 2020 estimó que cada año se perdía el 7% de las praderas marinas en todo el mundo.",
+    "factJa": "Environmental Research Lettersに掲載された2016年の論文は、この埋没の数値を紹介しつつ、こうした推定は高すぎると論じています。国連環境計画（UNEP）などが2020年に引用した2009年の調査では、海草藻場の7%が世界で毎年失われていると推定されました。",
     "sourceEn": "UNEP, GRID-Arendal and UNEP-WCMC (2020), Out of the Blue: The Value of Seagrasses to the Environment and to People",
     "sourceEs": "UNEP, GRID-Arendal and UNEP-WCMC (2020), Out of the Blue: The Value of Seagrasses to the Environment and to People",
     "sourceJa": "UNEP, GRID-Arendal and UNEP-WCMC (2020), Out of the Blue: The Value of Seagrasses to the Environment and to People",
@@ -8906,7 +8944,7 @@
     "clueEn": "Share of ocean floor covered by seagrass",
     "clueJa": "海草藻場が覆う海底の割合",
     "clueEs": "Proporción del fondo marino cubierta por praderas marinas",
-    "sourceQuote": "Despite covering only 0.1 per cent of ... the ocean floor, these meadows are highly efficient carbon ... sinks, storing up to 18 per cent of the world's oceanic carbon.",
+    "sourceQuote": "Despite covering only 0.1 per cent of ... the ocean floor, these meadows are highly efficient carbon ... sinks",
     "sourceAccessed": "2026-12-06",
     "additionalSources": [
       {
@@ -8914,6 +8952,12 @@
         "url": "https://research.csiro.au/iora-blue-carbon-hub/wp-content/uploads/sites/321/2022/02/seagrass_out-of-the-blue-compressed.pdf",
         "quote": "with the most recent census estimating that 7 per cent of seagrass is being lost worldwide per year, which is equivalent to a football field of seagrass every 30 minutes (Waycott et al. 2009)",
         "accessed": "2026-12-09"
+      },
+      {
+        "name": "Johannessen & Macdonald, Environmental Research Letters 2016",
+        "url": "https://iopscience.iop.org/article/10.1088/1748-9326/11/11/113001",
+        "quote": "Seagrasses are reported to account for up to 18% of the carbon burial in the world's oceans ... these protocols do not adequately account for post-depositional processes in marine sediment, they significantly overestimate carbon capture by seagrass beds",
+        "accessed": "2026-12-26"
       }
     ]
   },
@@ -9088,15 +9132,15 @@
     "headlineEn": "The fashion industry uses some 93 billion cubic metres of water a year, says UNCTAD.",
     "headlineJa": "UNCTADによると、ファッション産業は年間約930億立方メートルの水を使っています。",
     "headlineEs": "La industria de la moda usa unos 93.000 millones de metros cúbicos de agua al año, según la UNCTAD.",
-    "factEn": "The industry also produces 20% of global wastewater, UN News reported in 2019.",
-    "factEs": "La industria también produce el 20% de las aguas residuales del mundo, según publicó UN News en 2019.",
-    "factJa": "UN Newsが2019年に報じたところでは、この産業は世界の排水の20%も生み出しています。",
+    "factEn": "Clothing production doubled between 2000 and 2014, UN News reported in 2019.",
+    "factEs": "La producción de ropa se duplicó entre 2000 y 2014, según publicó UN News en 2019.",
+    "factJa": "UN Newsが2019年に報じたところでは、衣類の生産量は2000年から2014年の間に2倍になりました。",
     "sourceEn": "UNCTAD / UN News",
     "sourceEs": "UNCTAD / UN News",
     "sourceJa": "UNCTAD / UN News",
     "sourceUrl": "https://news.un.org/en/story/2019/03/1035161",
-    "sourceQuote": "According to UNCTAD , some 93 billion cubic metres of water ... is used by the fashion industry annually ... Fashion industry produces 20 per cent of global wastewater",
-    "sourceAccessed": "2026-11-23",
+    "sourceQuote": "According to UNCTAD , some 93 billion cubic metres of water ... is used by the fashion industry annually ... Clothing production doubled between 2000 and 2014",
+    "sourceAccessed": "2026-12-26",
     "relatedSdgs": [
       6,
       12

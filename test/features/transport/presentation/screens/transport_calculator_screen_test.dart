@@ -323,7 +323,9 @@ void main() {
       await addLeg(tester, modeName: 'Test Car', distance: '100', column: 1);
 
       const delta = 12500;
-      final log = find.text('Log Option A as a choice I took today');
+      final log = find.text(
+        'Log Option A (Test Rail) as a choice I took today',
+      );
       await tester.ensureVisible(log);
       await tester.tap(log);
       late VoidCallback closeCelebration;
@@ -372,12 +374,14 @@ void main() {
       await addLeg(tester, modeName: 'Test Car', distance: '100', column: 1);
 
       // Rail 3.5kg vs car 16kg -> rail emits 12.5kg less (78% lower).
-      // The summary names the columns, not one leg from inside them.
       expect(find.text('Build both options to compare them'), findsNothing);
       expect(find.textContaining('emits'), findsOneWidget);
-      expect(find.textContaining('less than Option B'), findsOneWidget);
       expect(
-        find.text('Log Option A as a choice I took today'),
+        find.textContaining('less than Option B (Test Car)'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Log Option A (Test Rail) as a choice I took today'),
         findsOneWidget,
       );
       expect(find.textContaining('less than Test Car'), findsNothing);
@@ -393,6 +397,80 @@ void main() {
 
       expect(find.textContaining('same emissions'), findsOneWidget);
       expect(find.textContaining('as a choice I took today'), findsNothing);
+    });
+
+    testWidgets('a small gap between two modes gets no winner', (tester) async {
+      await tester.pumpWidget(buildApp());
+      await tester.pumpAndSettle();
+      // 160 g x 10 km = 1600 g against 35 g x 50 km = 1750 g: 8.6% apart.
+      await addLeg(tester, modeName: 'Test Car', distance: '10');
+      await addLeg(tester, modeName: 'Test Rail', distance: '50', column: 1);
+
+      expect(find.byType(NoVerdictPanel), findsOneWidget);
+      expect(
+        tester
+            .widget<ComparisonScaffold>(find.byType(ComparisonScaffold))
+            .bestIndex,
+        isNull,
+      );
+      expect(
+        find.text(
+          lookupAppLocalizations(
+            const Locale('en'),
+          ).transportDifferentLengthsNote,
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('less than'), findsNothing);
+      expect(find.textContaining('as a choice I took today'), findsNothing);
+    });
+
+    testWidgets('two identical journeys get no crown', (tester) async {
+      await tester.pumpWidget(buildApp());
+      await tester.pumpAndSettle();
+      await addLeg(tester, modeName: 'Test Rail', distance: '100');
+      await addLeg(tester, modeName: 'Test Rail', distance: '100', column: 1);
+
+      expect(
+        tester
+            .widget<ComparisonScaffold>(find.byType(ComparisonScaffold))
+            .bestIndex,
+        isNull,
+      );
+    });
+
+    testWidgets('a small gap on one mode still names the winner', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildApp());
+      await tester.pumpAndSettle();
+      await addLeg(tester, modeName: 'Test Rail', distance: '100');
+      await addLeg(tester, modeName: 'Test Rail', distance: '110', column: 1);
+
+      expect(find.byType(NoVerdictPanel), findsNothing);
+      expect(
+        find.text('Log Option A (Test Rail) as a choice I took today'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('journeys of very different length get a note', (tester) async {
+      final note = lookupAppLocalizations(
+        const Locale('en'),
+      ).transportDifferentLengthsNote;
+      await tester.pumpWidget(buildApp());
+      await tester.pumpAndSettle();
+      await addLeg(tester, modeName: 'Test Rail', distance: '10');
+      await addLeg(tester, modeName: 'Test Car', distance: '20', column: 1);
+      expect(find.text(note), findsNothing);
+
+      await tester.tap(find.byType(OptionEntryCard).last);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, '30');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.text(note), findsOneWidget);
     });
 
     testWidgets('a CO2e total links to a definition of the unit', (

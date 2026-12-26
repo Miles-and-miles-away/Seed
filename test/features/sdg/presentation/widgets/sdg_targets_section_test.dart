@@ -73,7 +73,9 @@ void main() {
       );
       await tester.pumpWidget(buildTestWidget(goal: goal));
       await tester.pump();
-      await tester.tap(find.textContaining('See on the sources page'));
+      await tester.tap(
+        find.textContaining('See quote and source on our website'),
+      );
       await tester.pump();
       expect(
         launched,
@@ -82,7 +84,10 @@ void main() {
 
       await tester.pumpWidget(buildTestWidget());
       await tester.pump();
-      expect(find.textContaining('See on the sources page'), findsNothing);
+      expect(
+        find.textContaining('See quote and source on our website'),
+        findsNothing,
+      );
     });
 
     testWidgets('displays "About this Goal" header', (tester) async {

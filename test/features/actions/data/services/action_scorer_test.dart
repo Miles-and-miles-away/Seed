@@ -381,6 +381,40 @@ void main() {
     expect(scoringKeys, containsAll(fold.userUpdates.keys));
   });
 
+  for (final id in const [
+    'electric_car_purchase',
+    'used_car_purchase',
+    'install_led_bulb',
+    'fix_leak',
+    'install_rain_collector',
+  ]) {
+    test('the saving of $id counts in the lifetime total only', () {
+      final scored = _scorer.score(
+        userId: _uid,
+        user: const {},
+        summary: null,
+        input: ScoringInput(
+          action: ActionModel(
+            id: id,
+            nameEn: id,
+            nameJa: '',
+            category: 'transport',
+            points: 100,
+            co2Grams: 7200000,
+          ),
+          logId: 'log-car',
+          instant: _noonJst(10),
+          utcOffsetMinutes: _jst,
+          languageCode: 'en',
+        ),
+      );
+
+      expect(scored.userUpdates[AppConstants.fieldTotalCo2Grams], 7200000);
+      expect(scored.summaryData['totalCo2Grams'], 0);
+      expect(scored.summaryData['totalPoints'], greaterThan(0));
+    });
+  }
+
   test('arrays are full merged lists, not field transforms', () {
     final scored = _scorer.score(
       userId: _uid,

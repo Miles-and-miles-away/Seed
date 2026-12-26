@@ -203,6 +203,10 @@ Future<Co2Stats> co2Stats(Ref ref, TimePeriod period) async {
   start of the previous month, cut at that month's end.
 - `allTime` -> `user.totalCo2Grams`; previous = 0 -> badge hidden.
 
+One-time actions with a saving of a year or more count only in `allTime`.
+Daily summaries written before this rule keep the lifetime grams, so period
+totals of old days can differ from the day sheet.
+
 Date math lives in a pure helper (`time_period_range.dart`) for
 unit-test clarity; it must respect device timezone (matches
 the existing streak_service.dart convention).

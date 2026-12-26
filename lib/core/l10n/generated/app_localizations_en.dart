@@ -45,6 +45,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authLogout => 'Log Out';
 
   @override
+  String get authLogoutConfirm =>
+      'Log out of Seed? You need to log in again to use the app.';
+
+  @override
   String get authEmail => 'Email';
 
   @override
@@ -177,8 +181,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String co2Saved(String amount) {
-    return '$amount CO₂ saved';
+    return '$amount CO2e saved';
   }
+
+  @override
+  String co2LifetimeAmount(String amount) {
+    return '$amount, lifetime total only';
+  }
+
+  @override
+  String get co2LifetimeNote =>
+      'This saving covers a year or more. It counts in your lifetime total, not in today\'s saving.';
 
   @override
   String mascotName(String name) {
@@ -238,7 +251,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileTotalActions => 'Total Actions';
 
   @override
-  String get profileTotalCO2 => 'Total CO₂ Saved';
+  String get profileTotalCO2 => 'Total CO2e Saved';
 
   @override
   String get profileMemberSince => 'Member Since';
@@ -425,6 +438,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Invalid email or password. Please try again.';
 
   @override
+  String get errorAuthUserMismatch =>
+      'That is a different account. Choose the account you use for Seed.';
+
+  @override
+  String get errorAuthRecentLogin =>
+      'For your security, log out, log in again, and then retry.';
+
+  @override
   String get errorAuthTooManyRequests =>
       'Too many attempts. Please wait a moment and try again.';
 
@@ -493,11 +514,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get progressTargetDescriptionEasy =>
-      'A gentle start — perfect for beginners!';
+      'A gentle start, perfect for beginners!';
 
   @override
   String get progressTargetDescriptionModerate =>
-      'A balanced challenge — recommended for most users.';
+      'A balanced challenge, recommended for most users.';
 
   @override
   String get progressTargetDescriptionChallenge =>
@@ -505,7 +526,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get progressTargetDescriptionExpert =>
-      'Expert level — you\'re a sustainability champion!';
+      'Expert level: you\'re a sustainability champion!';
 
   @override
   String get languageSettingsTitle => 'Language';
@@ -728,10 +749,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sortAlphabeticalZA => 'Name (Z-A)';
 
   @override
-  String get sortCo2HighToLow => 'CO₂ (High to Low)';
+  String get sortCo2HighToLow => 'CO2e (High to Low)';
 
   @override
-  String get sortCo2LowToHigh => 'CO₂ (Low to High)';
+  String get sortCo2LowToHigh => 'CO2e (Low to High)';
 
   @override
   String get sortPointsHighToLow => 'Points (High to Low)';
@@ -765,7 +786,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String sdgCo2SavedForGoal(String amount) {
-    return '$amount CO₂ saved for this goal';
+    return '$amount CO2e saved for this goal';
   }
 
   @override
@@ -804,7 +825,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get learnOnlyDismiss => 'Got It';
 
   @override
-  String get settingsAnalytics => 'Privacy';
+  String get settingsAnalytics => 'Share usage data';
+
+  @override
+  String get settingsPrivacySection => 'Privacy';
 
   @override
   String get settingsAnalyticsSubtitle =>
@@ -1183,7 +1207,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mascotStatDaysTogether => 'Days together';
 
   @override
-  String get mascotStatCo2Together => 'CO₂ saved together';
+  String get mascotStatCo2Together => 'CO2e saved together';
 
   @override
   String mascotLevelShort(int level) {
@@ -1376,7 +1400,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authVerifyInstructions =>
-      'Click the link in the email to verify your account, then return here and tap the button below.';
+      'Click the link in the email to verify your account, then return here and tap the button below. No email? Check your spam folder.';
 
   @override
   String get authChecking => 'Checking...';
@@ -1459,7 +1483,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ecoFactSource => 'Source';
 
   @override
-  String get sourcesPageLink => 'See on the sources page';
+  String get sourcesPageLink => 'See quote and source on our website';
+
+  @override
+  String get sourceNotesPageLink => 'See the source notes on our website';
 
   @override
   String get ecoFactSourceSays => 'The source says';
@@ -1482,6 +1509,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ecoFactLocked =>
       'Complete today\'s challenge to unlock this fact!';
+
+  @override
+  String get ecoFactLockedAction => 'Go to today\'s challenge';
 
   @override
   String get ecoFactInboxTitle => 'Inbox';
@@ -1675,19 +1705,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get periodAllTime => 'All Time';
 
   @override
-  String get co2SavedToday => 'CO2 saved today';
+  String get co2SavedToday => 'CO2e saved today';
 
   @override
-  String get co2SavedThisWeek => 'CO2 saved this week';
+  String get co2SavedThisWeek => 'CO2e saved this week';
 
   @override
-  String get co2SavedThisMonth => 'CO2 saved this month';
+  String get co2SavedThisMonth => 'CO2e saved this month';
 
   @override
-  String get co2SavedAllTime => 'CO2 saved all time';
-
-  @override
-  String get kgUnit => 'kg';
+  String get co2SavedAllTime => 'CO2e saved all time';
 
   @override
   String comparisonVsYesterday(String percent) {
@@ -1705,7 +1732,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get trendChartTitle => 'Daily trend';
+  String trendChartTitle(int days) {
+    return 'Daily trend, last $days days';
+  }
 
   @override
   String get trendChartAverageLabel => 'average';
@@ -1714,18 +1743,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trendChartTrendLabel => 'trend';
 
   @override
+  String get trendChartAxisNote =>
+      'kg CO2e per day. Each step up is 10 times more, and days under 10 g sit at the bottom.';
+
+  @override
   String trendChartSemantics(int days, String average, String peak) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: 'CO2 saved per day over $days days',
-      one: 'CO2 saved over 1 day',
+      other: 'CO2e saved per day over $days days',
+      one: 'CO2e saved over 1 day',
     );
     return '$_temp0. Average $average a day, highest $peak.';
   }
 
   @override
-  String get categoryChartTitle => 'By category';
+  String categoryChartTitle(int days) {
+    return 'By category, last $days days';
+  }
 
   @override
   String get categoryOther => 'Other';
@@ -1753,7 +1788,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get impactInfoIntro =>
-      'We translate the CO2 you\'ve saved into everyday comparisons. The figures are illustrative -- we use world, UK and US averages and mix CO2 with CO2-equivalent (methane, grid electricity, food lifecycle), so your real impact will vary with local grid mix and supply chain. Some actions overlap: for example, a Full Vegan Day and a Skip a Beef Meal on the same day can count the same saving twice. We accept this to keep logging simple, so your total can be higher than your real saving.';
+      'We translate the CO2e you\'ve saved into everyday comparisons. The figures are illustrative -- we use world, UK and US averages and mix CO2 with CO2-equivalent (methane, grid electricity, food lifecycle), so your real impact will vary with local grid mix and supply chain. Some actions overlap: for example, a Full Vegan Day and a Skip a Beef Meal on the same day can count the same saving twice. We accept this to keep logging simple, so your total can be higher than your real saving.';
 
   @override
   String get impactInfoFormulaLabel => 'Formula';
@@ -1846,7 +1881,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ecoDexInfoBody =>
-      'The Eco-Dex is your encyclopedia of facts about our planet. Entries unlock automatically as you use Seed: logging actions, saving CO2, keeping up streaks, completing challenges, and reading eco facts. Tap a locked card for a hint on how to discover it, and tap a discovered entry to read its full fact. Discoveries do not award points: each one rewards you with knowledge.';
+      'The Eco-Dex is your encyclopedia of facts about our planet. Entries unlock automatically as you use Seed: logging actions, saving CO2e, keeping up streaks, completing challenges, and reading eco facts. Tap a locked card for a hint on how to discover it, and tap a discovered entry to read its full fact. Discoveries do not award points: each one rewards you with knowledge.';
 
   @override
   String get transportCalculatorTitle => 'Transport Calculator';
@@ -1913,7 +1948,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String transportFlightBandNote(String band) {
-    return 'This distance uses the $band factor, so a short hop is never priced as a long-haul flight.';
+    return 'This route counts as $band, so a short hop is never priced as a long-haul flight.';
   }
 
   @override
@@ -2032,6 +2067,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Includes the same non-CO2 (radiative forcing) uplift as flights';
 
   @override
+  String get transportBasisHelicopter =>
+      'Includes the same non-CO2 (radiative forcing) uplift as flights, but no fuel-supply emissions';
+
+  @override
+  String get transportBasisShinkansen =>
+      'Shinkansen: operator figure, CO2 only, with no fuel-supply emissions';
+
+  @override
   String get transportBasisZeroDirect => '0 direct emissions';
 
   @override
@@ -2068,6 +2111,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calculatorOptionB => 'Option B';
 
   @override
+  String calculatorOptionNamed(String option, String item) {
+    return '$option ($item)';
+  }
+
+  @override
   String get calculatorDropHint => 'Drag or tap an item below to add it here';
 
   @override
@@ -2088,6 +2136,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get calculatorSameEmissions =>
       'Both options have the same emissions, so there is no saving to log';
+
+  @override
+  String get calculatorNoVerdict => 'No winner here';
 
   @override
   String get calculatorRemoveEntry => 'Remove';
@@ -2137,6 +2188,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String transportVerdictTooClose(int percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return 'These journeys are within $percentString% of each other. The factors are averages for each mode, so a gap this small can disappear on a real trip. Both totals are shown above, and neither is named the winner.';
+  }
+
+  @override
+  String get transportDifferentLengthsNote =>
+      'One journey is more than twice as long as the other. The result is only useful if both go to the same place.';
+
+  @override
   String transportComparisonTreesEquiv(String count) {
     return 'That\'s about what $count urban tree seedlings absorb in their first 10 years';
   }
@@ -2151,7 +2215,7 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     final String gridString = gridNumberFormat.format(grid);
 
-    return 'Every figure in this tool is an estimate for learning, traceable to the sources listed below.\n\n### What\'s counted\nFuel and energy on a lifecycle basis: fuel burned by engines plus the emissions of producing and delivering that fuel (well-to-tank). Electric cars, e-bikes, e-scooters, the metro, trams and international rail count their electricity at this tool\'s lifecycle grid factor. National rail does the same for its electric trains, and counts its diesel trains with their well-to-tank term. Helicopters and the Shinkansen count direct emissions only, because the figures they are based on have no fuel-supply part. Vehicle manufacturing and infrastructure are excluded. Walking and cycling count as zero by convention -- the calories you burn are left out, as they may not add to a normal diet.\n\n### Occupancy\nCars and taxis are measured per vehicle, so their footprint is divided by the number of people aboard. Buses, trains and flights are already per passenger, at typical occupancy.\n\n### Flights and radiative forcing\nAircraft warm the climate beyond their CO2 through contrails and high-altitude effects. Following DESNZ 2026, flight, private-jet and helicopter factors include a 1.7x central-estimate uplift on the CO2 from burning the fuel. The fuel-supply part carries no uplift. Private jets and helicopters carry the same uplift, so the comparison stays like for like.\n\n### Electric modes and the grid\nElectric cars, e-bikes, e-scooters and electric trains emit nothing from the tailpipe; their footprint comes from generating the electricity. This tool uses a global-average grid of $gridString g CO2e per kWh, which varies widely by country and time of day, so your real figure may be higher or lower.\n\n### Averages, not your exact trip\nFactors are category averages, not your specific vehicle, route or driving style. Use them to compare options, not for precise carbon accounting.\n\n### Close calls\nSome modes sit very close -- national rail and the metro, for example, are less than 2 grams apart and their order can flip between yearly factor revisions. Treat small differences as a tie, not a clear winner.';
+    return 'Every figure in this tool is an estimate for learning, traceable to the sources listed below.\n\n### What\'s counted\nFuel and energy on a lifecycle basis: fuel burned by engines plus the emissions of producing and delivering that fuel (well-to-tank). Electric cars, e-bikes, e-scooters, the metro, trams and international rail count their electricity at this tool\'s lifecycle grid factor. National rail does the same for its electric trains, and counts its diesel trains with their well-to-tank term. Helicopters and the Shinkansen count direct emissions only, because the figures they are based on have no fuel-supply part. Vehicle manufacturing and infrastructure are excluded. Walking and cycling count as zero by convention -- the calories you burn are left out, as they may not add to a normal diet.\n\n### Occupancy\nCars and taxis are measured per vehicle, so their footprint is divided by the number of people aboard. Buses, trains and flights are already per passenger, at typical occupancy.\n\n### Flights and radiative forcing\nAircraft warm the climate beyond their CO2 through contrails and high-altitude effects. Following DESNZ 2026, flight, private-jet and helicopter factors include a 1.7x central-estimate uplift on the CO2 from burning the fuel. The fuel-supply part carries no uplift. Private jets and helicopters carry the same uplift. The helicopter factor has no fuel-supply part, so it is low next to a private jet.\n\n### Electric modes and the grid\nElectric cars, e-bikes, e-scooters and electric trains emit nothing from the tailpipe; their footprint comes from generating the electricity. This tool uses a global-average grid of $gridString g CO2e per kWh, which varies widely by country and time of day, so your real figure may be higher or lower.\n\n### Averages, not your exact trip\nFactors are category averages, not your specific vehicle, route or driving style. Use them to compare options, not for precise carbon accounting.\n\n### Close calls\nSome modes sit very close -- national rail and the metro, for example, are less than 2 grams apart and their order can flip between yearly factor revisions. When two journeys on different modes are within 20% of each other, this tool names no winner.\n\n### Which flight factor\nDESNZ defines its flight factors by UK geography. This tool applies them by distance in every country. A flight uses the domestic figure up to 434 km and the short-haul figure from 1,484 km. These are the DESNZ average lengths of domestic and short-haul flights. Between them, the figure moves in a straight line from one to the other. Above 3,700 km, a flight uses the long-haul figure.';
   }
 
   @override
@@ -2500,7 +2564,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get foodMethodologyBody =>
-      'Every figure in this tool is an estimate for learning, traceable to the sources listed below.\n\n### What\'s counted\nEach factor covers a food\'s full cradle-to-retail lifecycle -- land-use change, farming, animal feed, processing, transport and packaging -- from Poore & Nemecek\'s 2018 meta-analysis of ~38,000 farms, as published by Our World in Data. Home cooking energy and household food waste are excluded. This is a wider boundary than the transport calculator\'s fuel-and-energy scope, so never add figures from the two tools together. Figures are the study\'s production-weighted means including supply-chain losses, not its medians, because means better represent total global impact.\n\n### One number, huge spread\nThese are global category averages. The same food can vary 10-50x between producers: beef ranges from about 9 to 105 kg CO2e per 100 g of protein, and tomatoes from 0.45 kg CO2e/kg grown outdoors in season to 2.20 in a heated greenhouse. Use the figures to compare foods, not to judge a specific farm.\n\n### Why we don\'t always name a winner\nEvery figure here is an average across thousands of farms, and those farms are not spread evenly around it. A minority of high-impact producers pulls the average above what a typical farm looks like, which is why the study also publishes a midpoint -- the value with half of world production either side of it. For most foods the two sit close together. For some they do not: dark chocolate averages 46.65 kg CO2e/kg against a midpoint of 4.95, and coffee 28.53 against 8.15. Both midpoints come from the study\'s own published data and include supply-chain losses, as the averages do, so they sit on the same basis.\n\nWe use the averages, because they represent total global impact rather than the typical farm. The consequence is that two foods close together can change places depending on which of the two figures you read. So this tool only calls one meal better than another when the gap reaches 20%; below that it shows both totals and leaves the comparison to you.\n\nThat 20% is not enough on its own: for some pairs of foods, a gap above 20% can still reverse under the midpoint. So the tool also totals both meals on the midpoints, where they are published, and names a winner only if it still wins there. The widest cases are three foods whose own average is more than twice their own midpoint: dark chocolate, coffee and tomatoes. And where a comparison mixes two different measurement boundaries -- some foods here are measured on a different basis, and each one says so -- we require one meal to emit less than half the other, because a smaller gap could be nothing more than the difference in what each figure counts.\n\n### \'Organic\' and \'local\'\nThere is no organic or local discount here, and that is deliberate. Transport is usually under 10% of a food\'s footprint, so local beef still has a far bigger footprint than imported beans, and organic is often similar or higher per kg. What you eat matters far more than how far it travelled or how it was farmed.';
+      'Every figure in this tool is an estimate for learning, traceable to the sources listed below.\n\n### What\'s counted\nMost factors cover a food\'s full cradle-to-retail lifecycle -- land-use change, farming, animal feed, processing, transport and packaging -- from Poore & Nemecek\'s 2018 meta-analysis of ~38,000 farms, as published by Our World in Data. Home cooking energy and household food waste are excluded. A food measured on another basis says so in its own notes. This is a wider boundary than the transport calculator\'s fuel-and-energy scope, so never add figures from the two tools together. Figures are the study\'s production-weighted means including supply-chain losses, not its medians, because means better represent total global impact.\n\n### One number, huge spread\nThese are global category averages. The same food can vary 10-50x between producers: beef ranges from about 9 to 105 kg CO2e per 100 g of protein, and tomatoes from 0.45 kg CO2e/kg grown outdoors in season to 2.20 in a heated greenhouse. Use the figures to compare foods, not to judge a specific farm.\n\n### Why we don\'t always name a winner\nEvery figure here is an average across thousands of farms, and those farms are not spread evenly around it. A minority of high-impact producers pulls the average above what a typical farm looks like, which is why the study also publishes a midpoint -- the value with half of world production either side of it. For most foods the two sit close together. For some they do not: dark chocolate averages 46.65 kg CO2e/kg against a midpoint of 4.95, and coffee 28.53 against 8.15. Both midpoints come from the study\'s own published data and include supply-chain losses, as the averages do, so they sit on the same basis.\n\nWe use the averages, because they represent total global impact rather than the typical farm. The consequence is that two foods close together can change places depending on which of the two figures you read. So this tool only calls one meal better than another when the gap reaches 20%; below that it shows both totals and leaves the comparison to you.\n\nThat 20% is not enough on its own: for some pairs of foods, a gap above 20% can still reverse under the midpoint. So the tool also totals both meals on the midpoints, where they are published, and names a winner only if it still wins there. The widest cases are nine foods whose own average is more than twice their own midpoint: chocolate, coffee, tomatoes and the products made from them. And where a comparison mixes two different measurement boundaries -- some foods here are measured on a different basis, and each one says so -- we require one meal to emit less than half the other, because a smaller gap could be nothing more than the difference in what each figure counts.\n\n### \'Organic\' and \'local\'\nThere is no organic or local discount here, and that is deliberate. Transport is usually under 10% of a food\'s footprint, so local beef still has a far bigger footprint than imported beans, and organic is often similar or higher per kg. What you eat matters far more than how far it travelled or how it was farmed.';
 
   @override
   String get energyGroupHotWater => 'Hot water';
@@ -2629,12 +2693,12 @@ class AppLocalizationsEn extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String percentString = percentNumberFormat.format(percent);
 
-    return '$label uses $amount CO2e less than $worse ($percentString% lower)';
+    return '$label emits $amount CO2e less than $worse ($percentString% lower)';
   }
 
   @override
   String energyComparisonRatio(String worse, String multiple, String label) {
-    return '$worse costs ${multiple}x as much CO2e as $label';
+    return '$worse emits ${multiple}x as much CO2e as $label';
   }
 
   @override
@@ -2649,12 +2713,12 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$chargesString phone charges',
       one: '$chargesString phone charge',
     );
-    return 'That\'s $amount saved, about $_temp0 of electricity';
+    return 'That\'s $amount less, about $_temp0 of electricity';
   }
 
   @override
   String energyComparisonSavesOnly(String amount) {
-    return 'That\'s $amount saved';
+    return 'That\'s $amount less';
   }
 
   @override
@@ -2702,7 +2766,7 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     final String gridString = gridNumberFormat.format(grid);
 
-    return 'Every figure in this tool is an estimate for learning, traceable to the sources listed below.\n\n### What\'s counted\nThe electricity or gas your home uses while you do the thing, on a lifecycle basis: electricity uses a lifecycle grid factor, and gas includes the well-to-tank term (extracting, processing and delivering the gas, about +17%). That matches the transport calculator\'s convention. The food calculator counts the whole lifecycle of the food itself -- never add results across the three tools. Nothing here awards points: energy habits earn in the Action Log.\n\n### Why one number for the whole world?\nElectricity is not equally clean everywhere. The same tumble-dryer load costs about 0.6 kg of CO2e on the UK grid, 2.0 kg in Japan and 3.2 kg in India -- a five-fold spread for an identical action. Where your electricity comes from -- solar, wind and nuclear, or coal -- can matter as much as what you do with it.\n\nWe considered shipping a separate factor for every country, and decided not to. Real accuracy would need your country, your region or utility within it (a single US average hides a 26-subregion spread), and ideally the time of day, because a grid running on midday solar is far cleaner than the same grid at evening peak. All of those numbers move: the UK\'s official factor fell 26% in one annual release. Maintaining a hundred figures that each go stale on their own schedule is a good way to be confidently wrong in a hundred places instead of honestly approximate in one.\n\nSo we did three things instead.\n\n**One clearly-dated global figure.** We use $gridString g CO2e per kWh, the 2025 world average published by Ember. It is too high for the UK or France and too low for India or Poland, and we say so.\n\n**Comparisons that are right for everyone.** Nearly every comparison here is between two things that run on the same kind of energy -- a bath against a shower, a tumble dryer against a washing line, a hot wash against a cold one. There the grid factor cancels out entirely: a bath costs 2.3 times a ten-minute shower whether you are in Glasgow, Tokyo or Delhi. The absolute numbers shift with your grid; the comparison does not.\n\n**No verdict where your grid decides the answer.** Gas against electricity is the one comparison that genuinely flips. Below about 280 g CO2e per kWh, electric water heating beats gas; above it, gas wins. The UK is already below that line; Japan is well above it. So both numbers are shown and no winner is declared, because the honest answer depends on where you live, not on what you did.\n\nTo check your own grid, compare the figure your electricity supplier or your government\'s energy statistics publish with the $gridString above, and you will know which way these numbers lean for you.\n\n### Where the heat is\nAnything that makes or moves heat -- showers, baths, drying, space heating and air conditioning -- costs up to about 670 times as much as anything that makes light or computation; the ranked list below shows it. A fan is the exception in the cooling group: it moves air rather than heat, for about a tenth of an air conditioner\'s hourly draw. A fridge runs all day, but you cannot shower-length your fridge, so it is not in the picker; its efficiency class matters when you replace it.\n\nFour ways to heat a room, per hour. The air conditioner, gas and kerosene figures are METI\'s averages for one hour a day. The electric heater figure is its 1.2 kW rating on high:\n\n- Air conditioner (heat pump): 97 g CO2e\n- Gas fan heater: 209 g\n- Kerosene fan heater: 300 g\n- Portable electric resistance heater: 550 g\n\nA heat-pump air conditioner is about 5.7x lower carbon than a resistance heater, 2.2x lower than gas and 3.1x lower than kerosene. The electric heater uses less once its thermostat cycles, so its ratios are upper bounds. Kerosene beats resistance electric but loses badly to the heat pump -- which is why all four are always shown together.\n\n### Average use, not rated\nThe air-conditioner figures are METI\'s averages for an hour of use in a model wooden house in Tokyo (JIS C9612); the catalogue rating is about 2x higher because it is measured at the rated output under fixed test conditions. The kotatsu figure is the maker\'s thermostat-averaged measurement for one model on its high setting -- roughly 7x less than a portable electric heater. The calculator has no setpoint presets, because METI gives no hours per day for its per-degree savings. The common rule of thumb says about 13% (cooling) / 10% (heating) per degree (Ministry of the Environment, Japan), so treat per-degree savings as approximate rather than linear.\n\n### Standby, honestly\nPer-device standby draw collapsed from 1-3 W to about 0.5 W while device counts rose faster, leaving households with “approximately the same amount of standby energy but now dispersed over many more products” (Lawrence Berkeley National Laboratory).\n\n### Lighting\nThe lights-off figures assume an 8.5 W LED: about 16 g for four hours. On an incandescent bulb the same four hours are about 110 g -- and swapping the bulb saves far more than switching it off.\n\n### Avoided emissions\nSecondhand actions in the Action Log (a used car, secondhand clothing, the library) credit a decision not to buy new. Two people crediting the same avoided manufacture is coherent; adding those credits together is not, because the manufacturing happened once.';
+    return 'Every figure in this tool is an estimate for learning, traceable to the sources listed below.\n\n### What\'s counted\nThe electricity or gas your home uses while you do the thing, on a lifecycle basis: electricity uses a lifecycle grid factor, and gas includes the well-to-tank term (extracting, processing and delivering the gas, about +17%). That matches the transport calculator\'s convention. The food calculator counts the whole lifecycle of the food itself -- never add results across the three tools. Nothing here awards points: energy habits earn in the Action Log.\n\n### Why one number for the whole world?\nElectricity is not equally clean everywhere. The same tumble-dryer load costs about 0.6 kg of CO2e on the UK grid, 2.0 kg in Japan and 3.2 kg in India -- a five-fold spread for an identical action. Where your electricity comes from -- solar, wind and nuclear, or coal -- can matter as much as what you do with it.\n\nWe considered shipping a separate factor for every country, and decided not to. Real accuracy would need your country, your region or utility within it (a single US average hides a 26-subregion spread), and ideally the time of day, because a grid running on midday solar is far cleaner than the same grid at evening peak. All of those numbers move: the UK\'s official factor fell 26% in one annual release. Maintaining a hundred figures that each go stale on their own schedule is a good way to be confidently wrong in a hundred places instead of honestly approximate in one.\n\nSo we did three things instead.\n\n**One clearly-dated global figure.** We use $gridString g CO2e per kWh, the 2025 world average published by Ember. It is too high for the UK or France and too low for India or Poland, and we say so.\n\n**Comparisons that are right for everyone.** Nearly every comparison here is between two things that run on the same kind of energy -- a bath against a shower, a tumble dryer against a washing line, a hot wash against a cold one. There the grid factor cancels out entirely: a bath costs 2.3 times a ten-minute shower whether you are in Glasgow, Tokyo or Delhi. The absolute numbers shift with your grid; the comparison does not.\n\n**No verdict where your grid decides the answer.** Gas against electricity is the one comparison that genuinely flips. Below about 280 g CO2e per kWh, a resistance electric water heater beats gas; above it, gas wins. A heat pump water heater needs about a quarter of that electricity, so it already beats gas at the world average used here. The UK is already below that line; Japan is well above it. So both numbers are shown and no winner is declared, because the honest answer depends on where you live, not on what you did.\n\nTo check your own grid, compare the figure your electricity supplier or your government\'s energy statistics publish with the $gridString above, and you will know which way these numbers lean for you.\n\n### Where the heat is\nAnything that makes or moves heat -- showers, baths, drying, space heating and air conditioning -- emits up to about 670 times as much CO2e as an hour of LED light. The ranked list compares energy instead, so its multiples differ. A fan is the exception in the cooling group: it moves air rather than heat, for about a tenth of an air conditioner\'s hourly draw. A fridge runs all day, but you cannot shower-length your fridge, so it is not in the picker; its efficiency class matters when you replace it.\n\nFour ways to heat a room, per hour. The air conditioner, gas and kerosene figures are METI\'s averages for one hour a day. The electric heater figure is its 1.2 kW rating on high:\n\n- Air conditioner (heat pump): 97 g CO2e\n- Gas fan heater: 209 g\n- Kerosene fan heater: 300 g\n- Portable electric resistance heater: 550 g\n\nA heat-pump air conditioner is about 5.7x lower carbon than a resistance heater, 2.2x lower than gas and 3.1x lower than kerosene. The electric heater uses less once its thermostat cycles, so its ratios are upper bounds. Kerosene beats resistance electric but loses badly to the heat pump -- which is why all four are always shown together.\n\n### Average use, not rated\nThe air-conditioner figures are METI\'s averages for an hour of use in a model wooden house in Tokyo (JIS C9612); the catalogue rating is about 2x higher because it is measured at the rated output under fixed test conditions. The kotatsu figure is the maker\'s thermostat-averaged measurement for one model on its high setting -- roughly 7x less than a portable electric heater. The calculator has no setpoint presets, because METI gives no hours per day for its per-degree savings. The common rule of thumb says about 13% (cooling) / 10% (heating) per degree (Ministry of the Environment, Japan), so treat per-degree savings as approximate rather than linear.\n\n### Standby, honestly\nPer-device standby draw collapsed from 1-3 W to about 0.5 W while device counts rose faster, leaving households with “approximately the same amount of standby energy but now dispersed over many more products” (Lawrence Berkeley National Laboratory).\n\n### Lighting\nThe lights-off figures assume an 8.5 W LED: about 16 g for four hours. On an incandescent bulb the same four hours are about 110 g -- and swapping the bulb saves far more than switching it off.\n\n### Avoided emissions\nSecondhand actions in the Action Log (a used car, secondhand clothing, the library) credit a decision not to buy new. Two people crediting the same avoided manufacture is coherent; adding those credits together is not, because the manufacturing happened once.';
   }
 
   @override
@@ -2714,15 +2778,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get energyRankedGasNote =>
-      'Gas appliances are in the same ranking, because this ranks energy. Watch for one thing: a gas water heater uses more energy than an electric one for the same bath, yet on today\'s world-average grid it emits less. Below about 280 g CO2e per kWh of electricity that flips and electric wins. Energy use is the part you choose; how clean the grid is depends on your country, and it improves every year.';
+      'Gas appliances are in the same ranking, because this ranks energy. Watch for one thing: a gas water heater uses more energy than an electric one for the same bath, yet on today\'s world-average grid it emits less. Below about 280 g CO2e per kWh of electricity that flips and electric wins. A heat pump water heater already emits less than gas. Energy use is the part you choose; how clean the grid is depends on your country, and it improves every year.';
 
   @override
   String energyRankedMultiple(String multiple) {
     return '${multiple}x';
   }
-
-  @override
-  String get energyComparisonNoVerdict => 'No winner here';
 
   @override
   String get energyVerdictDifferentGroup =>
@@ -2855,7 +2916,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quizNoteFood =>
-      'Food figures are cradle-to-retail lifecycle averages (Poore & Nemecek, 2018) for one serving.';
+      'Most food figures are cradle-to-retail lifecycle averages (Poore & Nemecek, 2018) for one serving.';
 
   @override
   String get quizNoteTransport =>
@@ -2867,11 +2928,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get quizFlightDomesticNote => 'Within the UK, about 430 km on average';
+  String get quizFlightDomesticNote => 'Within one country, up to 434 km';
 
   @override
-  String get quizFlightShortHaulNote =>
-      'International, about 1,500 km on average';
+  String get quizFlightShortHaulNote => 'From 1,484 to 3,700 km';
 
   @override
   String get quizFlightLongHaulNote =>
@@ -3117,7 +3177,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String factRecallFlightShinkansen(String figure) {
-    return 'Per passenger per kilometre, a domestic flight emits about $figure as much CO2e as the Shinkansen.';
+    return 'Per passenger per kilometre, a domestic flight emits about $figure as much CO2e as the Shinkansen. The flight figure also counts fuel production and high-altitude effects. The Shinkansen figure counts only CO2 from running the train.';
   }
 
   @override
@@ -3293,6 +3353,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get routeNotFound => 'This page could not be found.';
+
+  @override
+  String get routeNotFoundAction => 'Go to Home';
 
   @override
   String get actionSavedOffline =>

@@ -155,7 +155,9 @@ void main() {
       await tester.pumpWidget(wrap(const EcoFactCard(fact: _testFact)));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.textContaining('See on the sources page'));
+      await tester.tap(
+        find.textContaining('See quote and source on our website'),
+      );
       await tester.pumpAndSettle();
 
       expect(urls, ['https://seedahabit.com/sources?lang=en#day-1']);

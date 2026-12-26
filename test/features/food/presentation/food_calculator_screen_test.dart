@@ -213,7 +213,7 @@ void main() {
       await addIngredient(tester, itemName: 'Beef', grams: '200', column: 1);
 
       const delta = 19538;
-      final log = find.text('Log Option A as a choice I took today');
+      final log = find.text('Log Option A (Beans) as a choice I took today');
       await tester.ensureVisible(log);
       await tester.tap(log);
       late VoidCallback closeCelebration;
@@ -261,12 +261,12 @@ void main() {
       await addIngredient(tester, itemName: 'Beans', grams: '200');
       await addIngredient(tester, itemName: 'Beef', grams: '200', column: 1);
 
-      // The summary names the columns, not one ingredient from inside
-      // them -- naming the dominant item read as an arbitrary pick.
+      // The column name leads. The item follows because it is the only
+      // one in its column.
       expect(find.text('Build both options to compare them'), findsNothing);
-      expect(find.textContaining('less than Option B'), findsOneWidget);
+      expect(find.textContaining('less than Option B (Beef)'), findsOneWidget);
       expect(
-        find.text('Log Option A as a choice I took today'),
+        find.text('Log Option A (Beans) as a choice I took today'),
         findsOneWidget,
       );
       expect(find.textContaining('less than Beef'), findsNothing);
