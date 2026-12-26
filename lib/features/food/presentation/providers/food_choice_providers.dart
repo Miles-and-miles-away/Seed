@@ -32,6 +32,7 @@ class FoodChoiceLogger extends _$FoodChoiceLogger {
     if (ref.read(userIdProvider) == null) return null;
     state = const AsyncValue.loading();
 
+    final banked = ref.read(mealOptionsProvider);
     final result = await bankChoice(
       ref,
       name: name,
@@ -42,8 +43,10 @@ class FoodChoiceLogger extends _$FoodChoiceLogger {
       baselineIds: baselineIds,
     );
     if (result == null) return null;
-    // Here, not on the screen: the user may have left it mid-write.
-    if (!result.hasError) ref.read(mealOptionsProvider.notifier).clear();
+    // Here, not on the screen: the user may have left or edited it mid-write.
+    if (!result.hasError && identical(ref.read(mealOptionsProvider), banked)) {
+      ref.read(mealOptionsProvider.notifier).clear();
+    }
     state = result;
     return result;
   }

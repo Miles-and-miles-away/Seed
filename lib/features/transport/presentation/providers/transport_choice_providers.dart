@@ -29,6 +29,7 @@ class TransportChoiceLogger extends _$TransportChoiceLogger {
     if (ref.read(userIdProvider) == null) return null;
     state = const AsyncValue.loading();
 
+    final banked = ref.read(journeyOptionsProvider);
     final result = await bankChoice(
       ref,
       name: name,
@@ -39,8 +40,11 @@ class TransportChoiceLogger extends _$TransportChoiceLogger {
       baselineIds: baselineIds,
     );
     if (result == null) return null;
-    // Here, not on the screen: the user may have left it mid-write.
-    if (!result.hasError) ref.read(journeyOptionsProvider.notifier).clear();
+    // Here, not on the screen: the user may have left or edited it mid-write.
+    if (!result.hasError &&
+        identical(ref.read(journeyOptionsProvider), banked)) {
+      ref.read(journeyOptionsProvider.notifier).clear();
+    }
     state = result;
     return result;
   }

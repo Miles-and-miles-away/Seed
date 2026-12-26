@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
+import 'package:seed_app/core/theme/app_colors.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/mascot/data/models/egg_model.dart';
@@ -230,6 +231,10 @@ void main() {
 
       expect(dismissed, isFalse);
       expect(find.text('Please enter a name'), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.text('Please enter a name')).style?.color,
+        AppColors.errorOnDark,
+      );
       verifyNever(() => repo.updateMascotName(any(), any(), any()));
       await flush(tester);
     });
@@ -259,6 +264,10 @@ void main() {
         tester.element(find.byType(EggHatchingCelebration)),
       );
       expect(find.text(l10n.errorGeneric), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.text(l10n.errorGeneric)).style?.color,
+        AppColors.errorOnDark,
+      );
       expect(
         tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
         isNotNull,

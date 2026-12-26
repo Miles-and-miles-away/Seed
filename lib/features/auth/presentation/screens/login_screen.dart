@@ -107,9 +107,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
                 const SizedBox(height: spacingSm),
                 PhraseText(
-                  _isFirstLaunch
-                      ? l10n.authCreateAccountSubtitle
-                      : l10n.authSignInSubtitle,
+                  _isFirstLaunch ? l10n.appTagline : l10n.authSignInSubtitle,
                   minLineWidth: phraseNarrowestScreenWidth - 2 * spacingXxl,
                   style: theme.textTheme.bodyLarge?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,

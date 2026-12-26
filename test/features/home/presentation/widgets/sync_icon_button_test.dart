@@ -274,6 +274,29 @@ void main() {
     expect(find.textContaining('could not be synced.'), findsNothing);
   });
 
+  testWidgets('a refusal that another message cleared shows again', (
+    tester,
+  ) async {
+    await pumpButton(
+      tester,
+      OutboxContents(rejected: [_entry('a').copyWith(reason: 'expired')]),
+    );
+    ScaffoldMessenger.of(tester.element(find.byType(SyncIconButton)))
+      ..clearSnackBars()
+      ..showSnackBar(const SnackBar(content: Text('Please wait')));
+    await tester.pumpAndSettle();
+    expect(find.text('Please wait'), findsOneWidget);
+    expect(store.contents.rejected, hasLength(1));
+
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('could not be synced.'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 8));
+    await tester.pumpAndSettle();
+    expect(store.contents.rejected, isEmpty);
+  });
+
   testWidgets('a refusal the app closed on is reported again', (tester) async {
     final refused = OutboxContents(
       rejected: [_entry('a').copyWith(reason: 'expired')],

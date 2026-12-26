@@ -77,14 +77,20 @@ class _SyncIconButtonState extends ConsumerState<SyncIconButton> {
     );
   }
 
-  /// Keeps the entries until the message closes, so an app that dies before
-  /// then reports them again.
+  /// Keeps the entries until the message closes, and reports them again when
+  /// another message cleared it or the app died first.
   Future<void> _acknowledgeAfter(
-    Future<void> closed,
+    Future<SnackBarClosedReason> closed,
     ActionOutbox outbox,
     Set<String> ids,
   ) async {
-    await closed;
+    final reason = await closed;
+    if (reason == SnackBarClosedReason.hide ||
+        reason == SnackBarClosedReason.remove) {
+      _reported.removeAll(ids);
+      _reportRejected();
+      return;
+    }
     try {
       await outbox.acknowledgeRejected(ids);
     } on Object catch (e) {

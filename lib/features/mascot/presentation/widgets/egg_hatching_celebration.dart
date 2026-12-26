@@ -178,8 +178,8 @@ class _EggHatchingCelebrationState
                                       hintText: l10n.mascotNameHint,
                                       errorText: _nameError,
                                       errorMaxLines: 2,
-                                      errorStyle: TextStyle(
-                                        color: theme.colorScheme.errorContainer,
+                                      errorStyle: const TextStyle(
+                                        color: AppColors.errorOnDark,
                                       ),
                                       hintStyle: TextStyle(
                                         color: Colors.white.withValues(
@@ -232,9 +232,7 @@ class _EggHatchingCelebrationState
                                       error,
                                       style: theme.textTheme.bodyMedium
                                           ?.copyWith(
-                                            color: theme
-                                                .colorScheme
-                                                .errorContainer,
+                                            color: AppColors.errorOnDark,
                                           ),
                                       textAlign: TextAlign.center,
                                     ),

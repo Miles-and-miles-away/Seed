@@ -9,6 +9,9 @@ import 'package:seed_app/core/utils/log_error_message.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
+import 'package:seed_app/features/food/data/models/meal_ingredient_model.dart';
+import 'package:seed_app/features/food/presentation/providers/food_choice_providers.dart';
+import 'package:seed_app/features/food/presentation/providers/food_providers.dart';
 import 'package:seed_app/features/transport/data/models/journey_leg_model.dart';
 import 'package:seed_app/features/transport/presentation/providers/transport_choice_providers.dart';
 import 'package:seed_app/features/transport/presentation/providers/transport_providers.dart';
@@ -50,7 +53,9 @@ class _FailingActionLog extends ActionLogNotifier {
 class _MockLogResult extends Mock implements ActionLogResult {}
 
 class _WorkingActionLog extends _FailingActionLog {
-  _WorkingActionLog() : super(StateError('unused'));
+  _WorkingActionLog({this.saved}) : super(StateError('unused'));
+
+  final Future<void>? saved;
 
   @override
   Future<ActionLogResult?> logAction(
@@ -60,7 +65,10 @@ class _WorkingActionLog extends _FailingActionLog {
     bool countsAsUnique = true,
     String? uniqueKey,
     CustomAction? customAction,
-  }) async => _MockLogResult();
+  }) async {
+    await saved;
+    return _MockLogResult();
+  }
 }
 
 const _template = CustomAction(
@@ -98,6 +106,17 @@ Future<AsyncValue<void>?> _bank(ProviderContainer container) => container
       co2Grams: 500,
       chosenIds: const ['train'],
       baselineIds: const ['plane'],
+    );
+
+const _tofu = MealIngredient(itemId: 'tofu', grams: 100);
+
+Future<AsyncValue<void>?> _bankMeal(ProviderContainer container) => container
+    .read(foodChoiceLoggerProvider.notifier)
+    .logChoice(
+      name: 'Tofu over beef',
+      co2Grams: 500,
+      chosenIds: const ['tofu'],
+      baselineIds: const ['beef'],
     );
 
 void main() {
@@ -214,6 +233,36 @@ void main() {
       expect(await cleared(_FailingActionLog(Exception('no'))), isFalse);
     },
   );
+
+  test('a banked meal comparison clears, a failed one stays', () async {
+    Future<bool> cleared(ActionLogNotifier log) async {
+      final container = await _bankContainer(_repo(), log);
+      container.read(mealOptionsProvider.notifier).addIngredient(0, _tofu);
+      await _bankMeal(container);
+      return container.read(mealOptionsProvider).every((o) => o.isEmpty);
+    }
+
+    expect(await cleared(_WorkingActionLog()), isTrue);
+    expect(await cleared(_FailingActionLog(Exception('no'))), isFalse);
+  });
+
+  test('a comparison edited during the save stays', () async {
+    const leg = JourneyLeg(modeId: 'train', distanceKm: 100);
+    final saved = Completer<void>();
+    final container = await _bankContainer(
+      _repo(),
+      _WorkingActionLog(saved: saved.future),
+    );
+    final banks = [_bank(container), _bankMeal(container)];
+    container.read(journeyOptionsProvider.notifier).addLeg(0, leg);
+    container.read(mealOptionsProvider.notifier).addIngredient(0, _tofu);
+    saved.complete();
+    final results = await Future.wait(banks);
+
+    expect(results.map((r) => r?.hasError), [false, false]);
+    expect(container.read(journeyOptionsProvider).first, [leg]);
+    expect(container.read(mealOptionsProvider).first, [_tofu]);
+  });
 
   test('a banked action counts once per kind of choice', () async {
     final repo = _repo();
