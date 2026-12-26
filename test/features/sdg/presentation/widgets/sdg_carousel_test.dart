@@ -139,6 +139,12 @@ void main() {
           .widget<ListView>(find.byType(ListView))
           .controller!;
       expect(controller.offset, closeTo(centred, 0.5));
+
+      final firstGoalCentres = tester
+          .widgetList<SdgCard>(find.byType(SdgCard))
+          .where((card) => card.goal.number == 1)
+          .map((card) => tester.getCenter(find.byWidget(card)).dx);
+      expect(firstGoalCentres, contains(closeTo(200, 0.5)));
     });
 
     testWidgets('builds only the cards near the viewport on cold start', (
