@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
+import 'package:seed_app/core/theme/app_theme.dart';
+import 'package:seed_app/core/utils/helpers.dart';
+import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/mascot/data/mascot_species_loader.dart';
 import 'package:seed_app/features/mascot/data/models/mascot_model.dart';
 import 'package:seed_app/features/mascot/data/models/mascot_species_model.dart';
@@ -43,7 +46,12 @@ class MascotCollectionSection extends ConsumerWidget {
         ),
         const SizedBox(height: spacingMd),
         SizedBox(
-          height: 110,
+          height: scaledTextHeight(
+            MediaQuery.textScalerOf(context),
+            chrome: 78,
+            text: 32,
+            textSize: fontSizeSmall,
+          ),
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: mascots.length + (hasEgg ? 1 : 0),
@@ -75,15 +83,18 @@ class MascotCollectionSection extends ConsumerWidget {
   /// Days left for the egg, else how to earn one while a species is unowned.
   String? _hint(WidgetRef ref, AppLocalizations l10n) {
     final egg = ref.watch(currentEggProvider);
-    if (egg != null) {
-      final days = ref.watch(eggStreakDaysProvider);
-      if (days == 0 && egg.hatchingStreakDays > 1) {
+    final daysLeft = ref.watch(eggDaysLeftProvider);
+    if (egg != null && daysLeft != null) {
+      if (daysLeft == AppConstants.eggHatchingStreakRequired &&
+          egg.hatchingStreakDays > 1) {
         return l10n.eggStreakResetMessage;
       }
-      return l10n.eggDaysLeftHint(
-        AppConstants.eggHatchingStreakRequired - days,
-      );
+      return l10n.eggDaysLeftHint(daysLeft);
     }
+    final eggOnItsWay = ref.watch(
+      currentUserProvider.select((u) => u.value?.eggPendingDiscovery ?? false),
+    );
+    if (eggOnItsWay) return null;
     final species = ref.watch(mascotSpeciesDataProvider).value ?? [];
     final owned = mascots.map((m) => m.speciesId).toSet();
     final stages = ref.watch(activeSpeciesProvider)?.evolutionStages ?? [];
@@ -109,43 +120,49 @@ class MascotCollectionSection extends ConsumerWidget {
 
     final stage = species.getStageForLevel(mascot.mascotLevel);
 
-    return GestureDetector(
-      onTap: isActive
-          ? null
-          : () => _showSwitchConfirmation(context, ref, mascot),
-      child: Container(
-        width: 80,
-        padding: const EdgeInsets.all(6),
-        decoration: BoxDecoration(
-          color: isActive
-              ? colorScheme.primaryContainer
-              : colorScheme.surfaceContainerLow,
-          borderRadius: borderRadiusMd,
-          border: isActive
-              ? Border.all(color: colorScheme.primary, width: 2)
-              : null,
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            MascotImage(assetPath: stage.assetPath, width: 44, height: 44),
-            const SizedBox(height: spacingXs),
-            Text(
-              mascot.name.isEmpty ? species.name(locale) : mascot.name,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                fontWeight: isActive ? FontWeight.bold : null,
+    return Semantics(
+      button: !isActive,
+      selected: isActive,
+      child: GestureDetector(
+        onTap: isActive
+            ? null
+            : () => _showSwitchConfirmation(context, ref, mascot),
+        child: Container(
+          width: 80,
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            color: isActive
+                ? colorScheme.primaryContainer
+                : colorScheme.surfaceContainerLow,
+            borderRadius: borderRadiusMd,
+            border: isActive
+                ? Border.all(color: colorScheme.primary, width: 2)
+                : null,
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              MascotImage(assetPath: stage.assetPath, width: 44, height: 44),
+              const SizedBox(height: spacingXs),
+              Text(
+                mascot.name.isEmpty ? species.name(locale) : mascot.name,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  fontWeight: isActive ? FontWeight.bold : null,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-            ),
-            Text(
-              AppLocalizations.of(context).mascotLevelShort(mascot.mascotLevel),
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
+              Text(
+                AppLocalizations.of(
+                  context,
+                ).mascotLevelShort(mascot.mascotLevel),
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

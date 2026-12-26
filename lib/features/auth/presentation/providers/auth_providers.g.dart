@@ -483,7 +483,7 @@ final class CurrentUserProvider
   }
 }
 
-String _$currentUserHash() => r'b1f4e504dfe3f36e518b00385757e8f2cbea8e7f';
+String _$currentUserHash() => r'416c48e538cb380e286e8b7b30c84b001363cb9a';
 
 /// Notifier that handles authentication actions.
 /// Uses AsyncValue to track loading and error states.

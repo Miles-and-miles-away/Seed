@@ -83,7 +83,8 @@ class DayChangeNotifier extends _$DayChangeNotifier {
       ..invalidate(co2CategoryDataProvider)
       ..invalidate(actionRemindersProvider)
       ..invalidate(dailyGreetingDueProvider)
-      ..invalidate(eggStreakDaysProvider);
+      ..invalidate(eggStreakDaysProvider)
+      ..invalidate(shouldShowEggDiscoveryProvider);
 
     // Update state and reschedule
     state = formatDateKey(_now);

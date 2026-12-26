@@ -14,6 +14,19 @@ const double smokeSwapSeconds = 1.25;
 const double _design = 100;
 const double _outlineWidth = 1.5;
 
+/// The egg at rest, whole and still.
+class DrawnEgg extends StatelessWidget {
+  const DrawnEgg({required this.size, super.key});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    size: Size.square(size),
+    painter: const _EggPainter(_Shell.whole, 0),
+  );
+}
+
 /// An egg that wobbles, cracks and splits, then [child] hops out of it.
 ///
 /// [child] mounts when the shell splits, so its routine starts then.

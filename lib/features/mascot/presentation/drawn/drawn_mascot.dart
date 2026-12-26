@@ -71,6 +71,13 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
   static const double _gazeJump = 1.1;
   static const double _maxFrameSeconds = 0.1;
 
+  static final _tapPoses = <MascotRoutine>[
+    (pose, seconds) => wave(pose, seconds / waveSeconds),
+    // Played back from halfway, so that the pose also ends at rest.
+    (pose, seconds) => cheer(pose, math.min(seconds, waveSeconds - seconds)),
+    (pose, seconds) => dance(pose, math.min(seconds, waveSeconds - seconds)),
+  ];
+
   final _pose = ValueNotifier(const MascotPose());
   final _random = math.Random();
   Ticker? _ticker;
@@ -83,6 +90,8 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
   bool _smileHeld = false;
   double _blinkAt = blinkMinGapSeconds;
   double? _waveAt;
+  int _tapPose = 0;
+  int _nextTapPose = 0;
   double _routineAt = 0;
   late bool _hopping = widget.hopOnLoad;
   bool _reduceMotion = false;
@@ -115,8 +124,15 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
     if (_reduceMotion) {
       _smileUntil = _seconds + _smileHoldSeconds;
     } else {
+      if (_waveAt == null) _tapPose = 0;
       _waveAt ??= _seconds;
     }
+  }
+
+  void _onTap() {
+    if (_waveAt != null) return;
+    _waveAt = _seconds;
+    _tapPose = _nextTapPose++ % _tapPoses.length;
   }
 
   @override
@@ -187,9 +203,9 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
           ? breathe(pose, _seconds)
           : routine(pose, _seconds - _routineAt);
       if (waveAt != null) {
-        final progress = (_seconds - waveAt) / waveSeconds;
-        if (progress < 1) {
-          pose = wave(pose, progress);
+        final seconds = _seconds - waveAt;
+        if (seconds < waveSeconds) {
+          pose = _tapPoses[_tapPose](pose, seconds);
         } else {
           _waveAt = null;
         }
@@ -227,6 +243,6 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
       ),
     );
     if (!widget.animate || !widget.wavesOnTap) return mascot;
-    return GestureDetector(onTap: () => _waveAt ??= _seconds, child: mascot);
+    return GestureDetector(onTap: _onTap, child: mascot);
   }
 }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:seed_app/app/router.dart';
@@ -10,6 +11,9 @@ import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/theme/app_theme.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/challenge/presentation/providers/challenge_providers.dart';
+import 'package:seed_app/features/eco_dex/data/models/eco_dex_condition_model.dart';
+import 'package:seed_app/features/eco_dex/domain/models/eco_dex_entry_state.dart';
+import 'package:seed_app/features/eco_dex/presentation/providers/eco_dex_providers.dart';
 import 'package:seed_app/features/eco_fact/presentation/widgets/mail_icon_button.dart';
 import 'package:seed_app/features/home/presentation/providers/home_providers.dart';
 import 'package:seed_app/features/home/presentation/screens/home_screen.dart';
@@ -23,8 +27,10 @@ import 'package:seed_app/features/walkthrough/walkthrough.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
 import 'package:seed_app/shared/providers/day_change_provider.dart';
 import 'package:seed_app/shared/widgets/celebration_overlay.dart';
+import 'package:seed_app/shared/widgets/level_progress_bar.dart';
 
 import '../../../../helpers/test_helpers.dart';
+import '../../../eco_dex/eco_dex_fixtures.dart';
 
 /// Stubs the router-backed visit signal so the home screen can be pumped in
 /// isolation without initializing Firebase (the real provider reads the
@@ -48,6 +54,7 @@ void main() {
       Locale? locale,
       TextScaler textScaler = TextScaler.noScaling,
       Stream<List<MascotModel>>? mascots,
+      List<Override> overrides = const [],
     }) async {
       await tester.pumpWidget(
         ProviderScope(
@@ -60,6 +67,7 @@ void main() {
             todayChallengeActionProvider.overrideWithValue(
               const AsyncData(null),
             ),
+            ...overrides,
           ],
           child: MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -290,6 +298,50 @@ void main() {
       await tester.pump();
 
       expect(streak(), '0');
+      await disposeAndFlush(tester);
+    });
+
+    testWidgets('shows the level and the nearest Eco-Dex entry', (
+      tester,
+    ) async {
+      await pumpHomeScreen(
+        tester,
+        overrides: [
+          userOverride(
+            const AppUserModel(
+              uid: 'u',
+              email: 'e',
+              level: 2,
+              points: 32,
+              totalActionsCount: 5,
+            ),
+          ),
+          ecoDexEntriesProvider.overrideWith(
+            (_) async => [
+              for (final (id, count) in [('far', 100), ('near', 10)])
+                EcoDexEntryState(
+                  entry: ecoDexEntry(
+                    id,
+                    hintEn: 'hint $id',
+                    condition: EcoDexCondition.totalActions(count: count),
+                  ),
+                  isDiscovered: false,
+                ),
+            ],
+          ),
+        ],
+      );
+      await tester.pump();
+      await tester.pump();
+
+      final bar = tester.widget<LevelProgressBar>(
+        find.byType(LevelProgressBar),
+      );
+      expect(bar.currentLevel, 2);
+      expect(bar.progress, closeTo(0.5, 0.01));
+      expect(find.text('hint near'), findsOneWidget);
+      expect(find.text('hint far'), findsNothing);
+
       await disposeAndFlush(tester);
     });
 

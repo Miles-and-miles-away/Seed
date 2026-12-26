@@ -106,7 +106,7 @@ expressible in rules. Now validated:
 
 - key set constrained with `hasOnly`, so unknown fields are rejected
 - `receivedAt` required and must be a timestamp
-- `hatchingStreakDays` an int in 0..30, matching
+- `hatchingStreakDays` an int in 0..30, which covers
   `AppConstants.eggHatchingStreakRequired`
 - `lastHatchingActivityDate` a timestamp or null
 

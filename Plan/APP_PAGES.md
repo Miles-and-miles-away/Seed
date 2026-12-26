@@ -31,8 +31,10 @@ only the labelled Settings About row reuses the glyph.
 First-login walkthrough (`lib/features/walkthrough/`): until the user
 has found a feature, its anchor carries a gold `WalkthroughShimmer`
 sweep, and the first time its surface opens a `WalkthroughTrigger` pops
-the mascot's explanation over it, with the checklist of things still to
-find under the last page. Anchors: the Progress, Log Action and Explore
+the mascot's explanation over it. The last page of the intro on Home
+lists the things to find, and no other page repeats that list. Every
+page except the final confetti page has "Skip the tour", which ends the
+walkthrough and finds nothing. Anchors: the Progress, Log Action and Explore
 nav items (Explore sweeps while the calculators or the quiz is pending),
 the daily challenge card, the SDG carousel, the mail icon, and the quiz
 tile on the Explore screen; the Explore screen itself explains the
@@ -44,7 +46,8 @@ before opening Log Action (whose trigger is off when opened by
 category), and its completed state ticks silently so the eco-fact inbox
 can explain itself. Finding the last item ends with a confetti page.
 State is the `settings.walkthroughFound` list on the user doc;
-Settings > Replay walkthrough empties it.
+A skip adds the value `skipped`. Settings > Replay walkthrough empties
+the list.
 
 Auth redirect logic (in `router.dart`):
 - Unauthenticated -> `/login`
@@ -108,7 +111,8 @@ Main hub with mascot summary, challenges, and SDG carousel.
     challenge card; `category` alone if the library lacks the action)
   - External: UN SDG page (`AppConstants.sdgGoalsUrl`)
 - Functionality: sync button, mail icon and settings gear in the app bar,
-  mascot card with streak/points, daily challenge card in a tertiary
+  mascot card with streak/points, a level bar and the one Eco-Dex entry
+  that is closest to discovery ("Next Up"), daily challenge card in a tertiary
   shade (names one action; any action in its category completes it;
   tap opens Log Action filtered to the category with that action
   first; once complete, the whole card opens today's eco-fact; a bell
@@ -133,7 +137,9 @@ Main hub with mascot summary, challenges, and SDG carousel.
   the mascot waves (a smile under reduced motion), and a speech bubble
   covers the name, stage and stats for 4 s. The bubble says "Welcome
   back!" with "{n}-day streak! Log an action to keep it." while
-  the streak is live, else "Log an action to start a new streak." It
+  the streak is live, a line about the broken streak after a missed day,
+  else "Log an action to start a new streak." While the user has an egg,
+  it also says "Your egg hatches in {n} more days." It
   plays as soon as the mascot is loaded and on screen (not while
   covered, on another tab, during the walkthrough intro or while an
   evolution or egg celebration is pending). The check runs again when
@@ -154,13 +160,17 @@ global progress chart.
 
 ### Eco Fact Inbox (`/home/daily-fact`)
 Inbox-style list of daily eco facts; tapping marks as read.
+- Reached from: the mail icon and the completed daily challenge card on
+  Home, the "See today's eco-fact" snackbar action after the log that
+  completes the challenge, and a tap on the daily challenge reminder.
 - Links: `/home/daily-fact/:dateKey`
 - Functionality: list rows, unread badges, empty state.
 
 ### Eco Fact Detail (`/home/daily-fact/:dateKey`)
 Single fact display; locked until the day's challenge is complete.
 - Links: `/home` (the button of the locked view)
-- Functionality: fact card, auto-mark as viewed, locked state UI.
+- Functionality: fact card, auto-mark as viewed, locked state UI with the
+  fact's teaser.
 
 ### Mascot (`/home/mascot`)
 Active mascot with evolution timeline and multi-mascot collection.
@@ -178,7 +188,7 @@ nav stays visible and the tab it was opened from stays selected.
   stage card, up to two lines), next-evolution progress. While the
   mascot loads the screen shows a spinner under a "Mascot" app bar with
   a back arrow.
-- Tapping the mascot makes it wave.
+- Taps make the mascot wave, cheer and dance, in turn.
 
 ### Mascot Lab (`/home/mascot/lab`, debug builds only)
 Preview of the code-drawn (v3) mascots and their celebration routines
@@ -210,8 +220,10 @@ Impact, and Eco-Dex.
 - Links: none (see Action History below)
 - Functionality: segmented control (Calendar / Impact / Eco-Dex; text
   labels only, no icons, scaled together when a translation is too long
-  for its segment), daily target picker for first-time users, calendar
-  grid. Supports a
+  for its segment), calendar grid. The daily target is 3 until the user sets
+  one. After the first log of a day, "Set Your Daily Goal" under the sun
+  opens the target picker (full-screen dialog, no route), and the button
+  goes away once a target is set. Supports a
   `?tab=` query parameter (`calendar` / `impact` / `ecodex`) so other
   screens can deep-link to a specific segment.
 
@@ -223,7 +235,7 @@ burgers), and trend / category charts of the same window.
   (EPA, DESNZ, Our World in Data) opened via `url_launcher`.
 - Functionality: time-period selector (Today / Week / Month / All
   Time); headline kg total card with period-over-period comparison
-  badge; four equivalency cards (a 2 x 2 grid below 600pt wide, one
+  badge (hidden while today is behind yesterday); four equivalency cards (a 2 x 2 grid below 600pt wide, one
   row of four on wider layouts) with an info-icon sheet showing
   per-equivalency explainer, formula, and tappable source citation;
   daily-trend scatter chart with dashed mean line; category donut
@@ -244,7 +256,9 @@ never points).
   (fact + source link), locked entries open a hint sheet with unlock
   progress. A full-screen confetti celebration overlay (not a route)
   appears when logging an action discovers entries, showing the entry
-  art, name, and fact with a "+N more queued" indicator.
+  art, name, and fact with a "+N more queued" indicator. While more
+  entries wait, an "Open the Eco-Dex" button leaves the queue for the
+  Eco-Dex.
 
 ### Action History (`/progress/history`)
 Timeline of logged actions grouped by date with running points total.
@@ -295,9 +309,12 @@ unambiguous exit. Browse and log actions.
   passed drops off. Up to 10 action reminders; at the limit the bell
   shows a snackbar whose Manage button opens Reminders instead.
 - Functionality: no AppBar actions, so the title renders at full size in
-  every language. Search, category tabs, sort dropdown (Shuffle by
-  default, a new order each visit; a chosen sort is kept until the app
-  is closed or the account changes), SDG filter chips, action cards with
+  every language. Search, category tabs, sort dropdown (Name A-Z
+  by default; Shuffle gives a new order each visit; a chosen sort is kept
+  until the app is closed or the account changes), SDG filter chips that
+  scroll away with the list, a "Clear filters" button while a category,
+  goal, search or pinned action is on, up to 4 "Recent Actions" above
+  the full list while none of them is on, action cards with
   log confirmation (the science sheet opens from the info glyph on the
   dialog's description panel); and one custom-action tile in the
   transport and food category views -- "Log a Custom Transport action"
@@ -319,12 +336,14 @@ unambiguous exit. Browse and log actions.
   bottom third of the space above the bottom nav or keyboard, jumping
   to its middle once loaded with its eyes on the user, sinking after
   3 s; a smile under reduced motion). Then any Eco-Dex
-  and streak celebrations. A log that completes the daily challenge
-  opens the Eco Fact Inbox instead of cheering. Neither the cheer nor
-  the inbox plays while an evolution or egg celebration is pending.
-  The cheer also stands aside for any other celebration, showing or
-  queued, and the inbox opens once those close. Only one cheer shows
-  at a time, so a first log that also reaches the goal dances.
+  and streak celebrations. The cheer waits until those close, and does not
+  play while an evolution or egg celebration is pending. While the user
+  has an egg, its bubble also gives the days left to hatch it. Only one
+  cheer shows at a time, so a first log that also reaches the goal
+  dances. A log that reaches a new level then shows a "You reached Level
+  {n}!" snackbar. A log that completes the daily challenge then shows a
+  snackbar with a "See today's eco-fact" button that opens the Eco Fact
+  Inbox.
 
 ### Calculator colouring (all three)
 
@@ -456,7 +475,8 @@ are folded in under the columns.
 - Both columns survive navigating away and back (keepAlive providers);
   they reset on app restart or after banking a choice, and nothing is
   persisted to Firestore.
-- Banking a choice also shows the jump cheer (see Log Action).
+- Banking a choice also shows the jump cheer, then the same level and
+  challenge messages as a log (see Log Action).
 
 ### Methodology & Sources (pushed within the feature)
 Markdown page (8.4): scope, occupancy, radiative forcing (1.7×,
@@ -525,7 +545,8 @@ Never awards points inside the tool.
   compare them".
 - Both columns survive navigating away and back (keepAlive providers);
   they reset on app restart or after banking a choice.
-- Banking a choice also shows the jump cheer (see Log Action).
+- Banking a choice also shows the jump cheer, then the same level and
+  challenge messages as a log (see Log Action).
 
 ### Methodology & Sources (pushed within the feature)
 Markdown page (8.10): cradle-to-retail scope incl. land-use change

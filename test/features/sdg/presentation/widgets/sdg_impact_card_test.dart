@@ -46,4 +46,20 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('the numbers take the text colour, not the goal colour', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      wrap(const SdgImpactCard(goalNumber: 7, goalColor: Color(0xFFFCC30B))),
+    );
+    await tester.pump();
+
+    final number = find.text('0 actions logged');
+    final text = tester.widget<Text>(number);
+    expect(
+      text.style?.color,
+      Theme.of(tester.element(number)).colorScheme.onSurface,
+    );
+  });
 }

@@ -5,6 +5,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
+import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/actions/presentation/widgets/action_log_confirmation_dialog.dart';
 import 'package:seed_app/features/actions/presentation/widgets/action_science_bottom_sheet.dart';
 import 'package:seed_app/features/actions/presentation/widgets/sdg_badge.dart';
@@ -210,4 +211,31 @@ void main() {
       expect(find.byType(InfoIconButton), findsOneWidget);
     },
   );
+
+  for (final category in ActionCategory.values) {
+    for (final readOnly in [false, true]) {
+      testWidgets('the ${category.name} button label reads on its fill'
+          '${readOnly ? ' when it only closes' : ''}', (tester) async {
+        await tester.pumpWidget(
+          createTestWidget(scaffold: true, child: const SizedBox()),
+        );
+        unawaited(
+          ActionLogConfirmationDialog.show(
+            tester.element(find.byType(Scaffold)),
+            action: _action.copyWith(category: category.name),
+            languageCode: 'en',
+            readOnly: readOnly,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final style = tester
+            .widget<FilledButton>(find.byType(FilledButton))
+            .style!;
+        final fill = style.backgroundColor!.resolve({})!;
+        final ink = style.foregroundColor!.resolve({})!;
+        expect(contrastRatio(ink, fill), greaterThanOrEqualTo(4.5));
+      });
+    }
+  }
 }

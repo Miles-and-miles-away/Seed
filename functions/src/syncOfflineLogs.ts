@@ -53,7 +53,6 @@ const USER_KEYS = [
 // Score fields that never decrease (userUpdateOk).
 const MONOTONIC: Record<string, number> = {
   points: 0,
-  level: 1,
   longestStreak: 0,
   totalCo2Grams: 0,
   totalActionsCount: 0,
@@ -251,6 +250,29 @@ function userFieldOk(key: string, v: unknown): boolean {
       );
     default: return false;
   }
+}
+
+/** The stored levels where [user] sends lower ones, from an older curve. */
+function keptLevels(old: Data, user: Data): Data {
+  const higher = (stored: unknown, sent: unknown) =>
+    typeof stored === 'number' && !((sent as number) >= stored) ? stored : sent;
+  const kept: Data = {};
+  if ('level' in user) kept.level = higher(old.level, user.level);
+  if ('mascots' in user) {
+    const stored = ((old.mascots as unknown[]) ?? []).filter(isMap);
+    kept.mascots = (user.mascots as unknown[]).map((m) => {
+      const was = isMap(m) ? stored.find((s) => s.id === m.id) : undefined;
+      if (!isMap(m) || was === undefined) return m;
+      return {
+        ...m,
+        ...(typeof was.mascotLevel === 'number'
+          ? { mascotLevel: higher(was.mascotLevel, m.mascotLevel) }
+          : {}),
+        ...(was.isFullyEvolved === true ? { isFullyEvolved: true } : {}),
+      };
+    });
+  }
+  return kept;
 }
 
 function invalid(message: string): never {
@@ -549,6 +571,7 @@ export async function handleSyncOfflineLogs(
     });
     tx.update(userRef, {
       ...user,
+      ...keptLevels(old, user),
       ...(user.egg === null ? { egg: FieldValue.delete() } : {}),
       lastActionDate: Timestamp.fromMillis(Math.max(oldAt, newestAt)),
     });

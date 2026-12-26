@@ -286,6 +286,18 @@ abstract class AppLocalizations {
   /// **'No actions found'**
   String get noActionsFound;
 
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clearFilters;
+
+  /// No description provided for @actionLogAllActions.
+  ///
+  /// In en, this message translates to:
+  /// **'All actions'**
+  String get actionLogAllActions;
+
   /// No description provided for @actionHistoryTitle.
   ///
   /// In en, this message translates to:
@@ -327,6 +339,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Level {level}'**
   String levelLabel(int level);
+
+  /// No description provided for @levelReached.
+  ///
+  /// In en, this message translates to:
+  /// **'You reached Level {level}!'**
+  String levelReached(int level);
 
   /// No description provided for @stageWithLevel.
   ///
@@ -1441,7 +1459,7 @@ abstract class AppLocalizations {
   /// No description provided for @eggDiscoverySubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Log actions every day for 30 days to hatch it.'**
+  /// **'Log actions every day for 7 days to hatch it.'**
   String get eggDiscoverySubtitle;
 
   /// No description provided for @eggDaysLeftHint.
@@ -1449,6 +1467,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{Log actions on {count} more day to hatch your egg.} other{Log actions on {count} more days to hatch your egg.}} Miss a day and the count starts again.'**
   String eggDaysLeftHint(int count);
+
+  /// Line under the streak in the mascot's speech while the user has an egg
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Your egg hatches in {count} more day.} other{Your egg hatches in {count} more days.}}'**
+  String eggHatchesIn(int count);
 
   /// No description provided for @eggStreakResetMessage.
   ///
@@ -1539,6 +1563,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nurture your egg to discover a new companion!'**
   String get maxEvolutionEggHint;
+
+  /// No description provided for @maxEvolutionSwitchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your companion is fully grown. Choose another one in My Mascots and help it grow!'**
+  String get maxEvolutionSwitchHint;
 
   /// No description provided for @sdgAboutGoal.
   ///
@@ -2626,6 +2656,12 @@ abstract class AppLocalizations {
   /// **'Calendar'**
   String get progressCalendarTab;
 
+  /// Screen reader label of a day in the progress calendar
+  ///
+  /// In en, this message translates to:
+  /// **'{date}. {count, plural, =1{1 action} other{{count} actions}} logged. Daily goal: {target}.'**
+  String calendarDayLabel(String date, int count, int target);
+
   /// No description provided for @ecoDexTab.
   ///
   /// In en, this message translates to:
@@ -3438,8 +3474,8 @@ abstract class AppLocalizations {
   /// No description provided for @transportChoiceLoggedMessage.
   ///
   /// In en, this message translates to:
-  /// **'Logged. You banked {amount} CO2e.'**
-  String transportChoiceLoggedMessage(String amount);
+  /// **'{points, plural, one{Logged. You banked {amount} CO2e and earned 1 point.} other{Logged. You banked {amount} CO2e and earned {points} points.}}'**
+  String transportChoiceLoggedMessage(String amount, int points);
 
   /// No description provided for @transportCustomActionName.
   ///
@@ -3867,8 +3903,8 @@ abstract class AppLocalizations {
   /// No description provided for @foodChoiceLoggedMessage.
   ///
   /// In en, this message translates to:
-  /// **'Logged. You banked {amount} CO2e.'**
-  String foodChoiceLoggedMessage(String amount);
+  /// **'{points, plural, one{Logged. You banked {amount} CO2e and earned 1 point.} other{Logged. You banked {amount} CO2e and earned {points} points.}}'**
+  String foodChoiceLoggedMessage(String amount, int points);
 
   /// No description provided for @foodCustomActionName.
   ///
@@ -4882,6 +4918,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next'**
   String get walkthroughNext;
+
+  /// No description provided for @walkthroughSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip the tour'**
+  String get walkthroughSkip;
 
   /// No description provided for @walkthroughGotIt.
   ///

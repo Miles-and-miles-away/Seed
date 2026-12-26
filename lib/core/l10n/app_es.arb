@@ -47,6 +47,8 @@
   },
   "actionLogging": "Registrando tu acción...",
   "noActionsFound": "No se han encontrado acciones",
+  "clearFilters": "Borrar filtros",
+  "actionLogAllActions": "Todas las acciones",
   "actionHistoryTitle": "Historial de acciones",
   "today": "Hoy",
   "yesterday": "Ayer",
@@ -70,6 +72,7 @@
       }
     }
   },
+  "levelReached": "¡Has llegado al nivel {level}!",
   "stageWithLevel": "{stage} (Nivel {level})",
   "co2Saved": "{amount} CO2e ahorrado",
   "@co2Saved": {
@@ -374,7 +377,7 @@
       }
     }
   },
-  "eggDiscoverySubtitle": "Registra acciones todos los días durante 30 días para que eclosione.",
+  "eggDiscoverySubtitle": "Registra acciones todos los días durante 7 días para que eclosione.",
   "eggDaysLeftHint": "{count, plural, one{Registra acciones {count} día más para que tu huevo eclosione.} other{Registra acciones {count} días más para que tu huevo eclosione.}} Si te saltas un día, la cuenta empieza de nuevo.",
   "@eggDaysLeftHint": {
     "placeholders": {
@@ -383,6 +386,7 @@
       }
     }
   },
+  "eggHatchesIn": "{count, plural, one{Tu huevo eclosionará dentro de {count} día.} other{Tu huevo eclosionará dentro de {count} días.}}",
   "eggStreakResetMessage": "Te has saltado un día, así que la cuenta de tu huevo ha vuelto a empezar.",
   "speciesUnlockHint": "Cuando un compañero llega al nivel {level}, encuentras un huevo. De él eclosiona un nuevo compañero.",
   "@speciesUnlockHint": {
@@ -417,6 +421,7 @@
   "maxEvolutionTitle": "¡Evolución máxima!",
   "maxEvolutionSubtitle": "¡Tu compañero ha alcanzado su máximo potencial!",
   "maxEvolutionEggHint": "¡Cuida tu huevo para descubrir un nuevo compañero!",
+  "maxEvolutionSwitchHint": "Tu compañero ya ha crecido del todo. ¡Elige otro en Mis mascotas y ayúdale a crecer!",
   "sdgAboutGoal": "Acerca de este objetivo",
   "sdgViewTargets": "Ver metas",
   "sdgTargetsTitle": "Metas de la ONU",
@@ -777,6 +782,7 @@
   "challengeAnyCategory": "Cualquier categoría",
   "challengeLocked": "Bloqueado",
   "progressCalendarTab": "Calendario",
+  "calendarDayLabel": "{date}. {count, plural, =1{1 acción registrada} other{{count} acciones registradas}}. Meta diaria: {target}.",
   "ecoDexTab": "Eco-Dex",
   "impactTab": "Impacto",
   "periodToday": "Hoy",
@@ -938,7 +944,7 @@
   "transportLogChoiceTitle": "¿Eliges la opción más ecológica?",
   "transportLogChoiceBody": "Registra esto como una acción de transporte y acumula los {amount} CO2e que evitas al elegir la opción de menor huella.",
   "transportLogChoiceCta": "Registrar {label} como mi elección de hoy",
-  "transportChoiceLoggedMessage": "Registrado. Has acumulado {amount} CO2e.",
+  "transportChoiceLoggedMessage": "{points, plural, one{Registrado. Has acumulado {amount} CO2e y has ganado 1 punto.} other{Registrado. Has acumulado {amount} CO2e y has ganado {points} puntos.}}",
   "transportCustomActionName": "Elegí {greener} en vez de {worse}",
   "transportChoseLabel": "Elegí",
   "transportInsteadOfLabel": "en lugar de",
@@ -1168,11 +1174,15 @@
       }
     }
   },
-  "foodChoiceLoggedMessage": "Registrado. Has acumulado {amount} CO2e.",
+  "foodChoiceLoggedMessage": "{points, plural, one{Registrado. Has acumulado {amount} CO2e y has ganado 1 punto.} other{Registrado. Has acumulado {amount} CO2e y has ganado {points} puntos.}}",
   "@foodChoiceLoggedMessage": {
     "placeholders": {
       "amount": {
         "type": "String"
+      },
+      "points": {
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1354,6 +1364,7 @@
   "walkthroughComplete": "Eso es todo. Ahora conoces Seed mejor que la mayoría. Algo nuevo te espera en el Eco-Dex. A crecer.",
   "walkthroughChecklistTitle": "Cosas por descubrir",
   "walkthroughNext": "Siguiente",
+  "walkthroughSkip": "Saltar el recorrido",
   "walkthroughGotIt": "Entendido",
   "walkthroughStart": "Vamos",
   "settingsReplayWalkthrough": "Repetir el recorrido",

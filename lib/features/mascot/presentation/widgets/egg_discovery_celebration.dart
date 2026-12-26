@@ -12,6 +12,7 @@ import 'package:seed_app/core/utils/reduce_motion.dart';
 import 'package:seed_app/shared/widgets/celebration_overlay.dart';
 import 'package:seed_app/shared/widgets/confetti_painter.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
+import '../drawn/reveal_effects.dart';
 import '../providers/mascot_providers.dart';
 
 /// Full-screen celebration shown when a mysterious egg appears.
@@ -123,11 +124,7 @@ class _EggDiscoveryCelebrationState
                         ),
                       ),
                     ),
-                    const Icon(
-                          Icons.egg_outlined,
-                          size: 120,
-                          color: AppColors.eggBeige,
-                        )
+                    const DrawnEgg(size: 120)
                         .animate()
                         .fadeIn(delay: 500.ms, duration: durationFast)
                         .scale(

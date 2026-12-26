@@ -3,13 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import 'package:seed_app/core/constants/ui_constants.dart';
+import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/progress/domain/entities/calendar_day_data.dart';
 import 'package:seed_app/shared/widgets/widgets.dart';
 import '../providers/progress_providers.dart';
 import 'calendar_day_cell.dart';
 import 'day_detail_bottom_sheet.dart';
-
-const double _dayCellHeight = 50;
 
 int _startingWeekday(BuildContext context, DateTime month) {
   final firstDay = MaterialLocalizations.of(context).firstDayOfWeekIndex;
@@ -30,6 +29,9 @@ class ProgressCalendar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedMonth = ref.watch(selectedMonthProvider);
     final calendarDataAsync = ref.watch(monthCalendarDataProvider);
+    final cellHeight = CalendarDayCell.heightFor(
+      MediaQuery.textScalerOf(context),
+    );
     final canGoNext = ref
         .watch(selectedMonthProvider.notifier)
         .canGoToNextMonth;
@@ -41,11 +43,12 @@ class ProgressCalendar extends ConsumerWidget {
         _buildWeekdayLabels(context),
         const SizedBox(height: spacingSm),
         calendarDataAsync.when(
-          data: (data) => _buildCalendarGrid(context, selectedMonth, data),
+          data: (data) =>
+              _buildCalendarGrid(context, selectedMonth, data, cellHeight),
           loading: () => SkeletonGrid(
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: DateTime.daysPerWeek,
-              mainAxisExtent: _dayCellHeight - spacingXs,
+              mainAxisExtent: cellHeight - spacingXs,
               mainAxisSpacing: spacingXs,
               crossAxisSpacing: spacingXs,
             ),
@@ -146,8 +149,14 @@ class ProgressCalendar extends ConsumerWidget {
     BuildContext context,
     DateTime selectedMonth,
     List<CalendarDayData> calendarData,
+    double cellHeight,
   ) {
+    final l10n = AppLocalizations.of(context);
+    final fullDate = MaterialLocalizations.of(context).formatFullDate;
     final startingWeekday = _startingWeekday(context, selectedMonth);
+
+    void showDay(DateTime date) =>
+        DayDetailBottomSheet.show(context, date: date);
 
     // Build rows
     final rows = <Widget>[];
@@ -163,22 +172,29 @@ class ProgressCalendar extends ConsumerWidget {
 
         if (cellIndex < startingWeekday || currentDay >= calendarData.length) {
           // Empty cell
-          cells.add(const Expanded(child: SizedBox(height: _dayCellHeight)));
+          cells.add(Expanded(child: SizedBox(height: cellHeight)));
         } else {
           final dayData = calendarData[currentDay];
           cells.add(
             Expanded(
               child: SizedBox(
-                height: _dayCellHeight,
-                child: CalendarDayCell(
-                  data: dayData,
-                  onTap: dayData.isFuture
-                      ? null
-                      : () => DayDetailBottomSheet.show(
-                          context,
-                          date: dayData.date,
+                height: cellHeight,
+                child: dayData.isFuture
+                    ? CalendarDayCell(data: dayData)
+                    : Semantics(
+                        button: true,
+                        label: l10n.calendarDayLabel(
+                          fullDate(dayData.date),
+                          dayData.goalCount,
+                          dayData.goalTarget,
                         ),
-                ),
+                        onTap: () => showDay(dayData.date),
+                        excludeSemantics: true,
+                        child: CalendarDayCell(
+                          data: dayData,
+                          onTap: () => showDay(dayData.date),
+                        ),
+                      ),
               ),
             ),
           );

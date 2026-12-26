@@ -101,7 +101,6 @@ class _StatTile extends StatelessWidget {
             textAlign: TextAlign.center,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
-              color: color,
             ),
           ),
         ],

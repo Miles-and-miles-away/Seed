@@ -5,15 +5,18 @@ import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
+import 'package:seed_app/core/theme/app_colors.dart';
 import 'package:seed_app/core/utils/external_link.dart';
 import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/challenge/challenge.dart';
+import 'package:seed_app/features/eco_dex/presentation/widgets/eco_dex_next_up_section.dart';
 import 'package:seed_app/features/eco_fact/presentation/widgets/mail_icon_button.dart';
 import 'package:seed_app/features/home/presentation/providers/home_providers.dart';
 import 'package:seed_app/features/home/presentation/widgets/my_goal_card.dart';
 import 'package:seed_app/features/home/presentation/widgets/sync_icon_button.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
+import 'package:seed_app/features/profile/presentation/providers/profile_providers.dart';
 import 'package:seed_app/features/sdg/presentation/providers/sdg_providers.dart';
 import 'package:seed_app/features/sdg/presentation/widgets/sdg_carousel.dart';
 import 'package:seed_app/features/settings/settings.dart';
@@ -22,6 +25,7 @@ import 'package:seed_app/shared/providers/clock_provider.dart';
 import 'package:seed_app/shared/providers/day_change_provider.dart';
 import 'package:seed_app/shared/services/streak_service.dart';
 import 'package:seed_app/shared/widgets/celebration_overlay.dart';
+import 'package:seed_app/shared/widgets/level_progress_bar.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
 import 'package:seed_app/shared/widgets/stage_badge.dart';
 
@@ -37,6 +41,7 @@ class HomeScreen extends ConsumerWidget {
     final mascotsLoaded = ref.watch(
       allMascotsProvider.select((mascots) => mascots.hasValue),
     );
+    final level = ref.watch(currentUserProvider.select((u) => u.value?.level));
 
     return WalkthroughTrigger(
       item: WalkthroughItem.intro,
@@ -75,6 +80,15 @@ class HomeScreen extends ConsumerWidget {
                       _buildMascotSelectionPrompt(context, ref, l10n),
                     const SizedBox(height: spacingMd),
 
+                    if (level != null) ...[
+                      LevelProgressBar(
+                        progress: ref.watch(levelProgressProvider),
+                        currentLevel: level,
+                        height: 8,
+                      ),
+                      const SizedBox(height: spacingMd),
+                    ],
+
                     const WalkthroughShimmer(
                       item: WalkthroughItem.dailyChallenge,
                       child: DailyChallengeCard(),
@@ -85,6 +99,8 @@ class HomeScreen extends ConsumerWidget {
 
                     // Personal goal
                     const MyGoalCard(),
+                    const SizedBox(height: spacingMd),
+                    const EcoDexNextUpSection(maxItems: 1),
                     const SizedBox(height: spacingXxl),
 
                     // SDG Section header
@@ -109,7 +125,9 @@ class HomeScreen extends ConsumerWidget {
               // SDG Carousel (infinite scroll)
               SliverToBoxAdapter(
                 child: SizedBox(
-                  height: 140,
+                  height: SdgCarousel.heightFor(
+                    MediaQuery.textScalerOf(context),
+                  ),
                   child: WalkthroughShimmer(
                     item: WalkthroughItem.sdg,
                     child: SdgCarousel(
@@ -232,7 +250,11 @@ class HomeScreen extends ConsumerWidget {
                       // only corrected at the next log).
                       '${displayedStreak(storedStreak: streak, lastActionDate: lastActionDate, lastActionUtcOffsetMinutes: lastOffset, lastActionDay: lastDay, now: ref.watch(clockProvider)())}',
                       l10n.profileCurrentStreak,
-                      Colors.orange,
+                      readableTextColor(
+                        AppColors.streak,
+                        theme.brightness,
+                        large: true,
+                      ),
                     ),
                     _buildQuickStat(
                       context,

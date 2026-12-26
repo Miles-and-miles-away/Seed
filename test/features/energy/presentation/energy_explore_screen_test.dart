@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -482,5 +484,25 @@ void main() {
         findsOneWidget,
       );
     });
+  });
+
+  testWidgets('a screen reader hears which baseline is on', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    final selected = find.semantics.byPredicate(
+      (node) =>
+          node.flagsCollection.isButton &&
+          node.flagsCollection.isSelected == Tristate.isTrue,
+    );
+    final unselected = find.semantics.byPredicate(
+      (node) =>
+          node.flagsCollection.isButton &&
+          node.flagsCollection.isSelected == Tristate.isFalse,
+    );
+    expect(selected, findsOne);
+    expect(unselected, findsExactly(3));
+    semantics.dispose();
   });
 }

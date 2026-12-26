@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/features/actions/data/models/action_log_model.dart';
 import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
+import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/challenge/presentation/providers/challenge_providers.dart';
 import 'package:seed_app/features/eco_fact/presentation/providers/eco_fact_providers.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
@@ -205,5 +206,32 @@ void main() {
       expect(builds, hasLength(21));
       expect(builds.values, everyElement(2), reason: '$builds');
     });
+  });
+
+  test('an egg earned today shows after midnight', () async {
+    var current = DateTime(2026, 6, 17, 23, 59);
+    final container = ProviderContainer(
+      overrides: [
+        clockProvider.overrideWithValue(() => current),
+        userOverride(
+          testUser.copyWith(
+            eggPendingDiscovery: true,
+            eggPendingDiscoverySince: DateTime(2026, 6, 17, 12),
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    container
+      ..listen(currentUserProvider, (_, _) {})
+      ..listen(shouldShowEggDiscoveryProvider, (_, _) {});
+    final dayChange = container.read(dayChangeProvider.notifier);
+    await container.read(currentUserProvider.future);
+    expect(container.read(shouldShowEggDiscoveryProvider), isFalse);
+
+    current = DateTime(2026, 6, 18, 0, 0, 1);
+    dayChange.checkDayChanged();
+
+    expect(container.read(shouldShowEggDiscoveryProvider), isTrue);
   });
 }

@@ -183,9 +183,9 @@ class _StreakMilestoneDialogState extends ConsumerState<StreakMilestoneDialog> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.local_fire_department,
-                                color: Colors.white,
+                                color: inkOnFill(AppColors.gold),
                                 size: 28,
                               ),
                               const SizedBox(width: spacingSm),
@@ -194,7 +194,7 @@ class _StreakMilestoneDialogState extends ConsumerState<StreakMilestoneDialog> {
                                   l10n.streakMilestoneWeeks(widget.weekNumber),
                                   textAlign: TextAlign.center,
                                   style: theme.textTheme.titleLarge?.copyWith(
-                                    color: Colors.white,
+                                    color: inkOnFill(AppColors.gold),
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),

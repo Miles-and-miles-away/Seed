@@ -110,6 +110,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get noActionsFound => 'アクションが見つかりません';
 
   @override
+  String get clearFilters => '絞り込みを解除';
+
+  @override
+  String get actionLogAllActions => 'すべてのアクション';
+
+  @override
   String get actionHistoryTitle => 'アクション履歴';
 
   @override
@@ -145,6 +151,15 @@ class AppLocalizationsJa extends AppLocalizations {
     final String levelString = levelNumberFormat.format(level);
 
     return 'レベル$levelString';
+  }
+
+  @override
+  String levelReached(int level) {
+    final intl.NumberFormat levelNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String levelString = levelNumberFormat.format(level);
+
+    return 'レベル$levelStringに到達しました！';
   }
 
   @override
@@ -805,7 +820,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get eggDiscoverySubtitle => '30日間毎日アクションを記録して孵化させよう。';
+  String get eggDiscoverySubtitle => '7日間毎日アクションを記録して孵化させよう。';
 
   @override
   String eggDaysLeftHint(int count) {
@@ -815,6 +830,11 @@ class AppLocalizationsJa extends AppLocalizations {
       other: 'あと$count日アクションを記録するとタマゴが孵化します。',
     );
     return '${_temp0}1日でも空くと、カウントは最初からやり直しです。';
+  }
+
+  @override
+  String eggHatchesIn(int count) {
+    return 'あと$count日でタマゴが孵化します。';
   }
 
   @override
@@ -874,6 +894,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get maxEvolutionEggHint => 'タマゴを育てて新しい相棒を見つけよう！';
+
+  @override
+  String get maxEvolutionSwitchHint => '相棒は最終形態です。「マイマスコット」から別の相棒を選んで育てよう！';
 
   @override
   String get sdgAboutGoal => 'この目標について';
@@ -1586,6 +1609,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get progressCalendarTab => 'カレンダー';
 
   @override
+  String calendarDayLabel(String date, int count, int target) {
+    return '$date。アクション$count件を記録。1日の目標は$target件。';
+  }
+
+  @override
   String get ecoDexTab => 'エコ図鑑';
 
   @override
@@ -2116,8 +2144,12 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String transportChoiceLoggedMessage(String amount) {
-    return '記録しました。$amountのCO2eを貯めました。';
+  String transportChoiceLoggedMessage(String amount, int points) {
+    final intl.NumberFormat pointsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String pointsString = pointsNumberFormat.format(points);
+
+    return '記録しました。$amountのCO2eを貯めて、$pointsStringポイント獲得しました。';
   }
 
   @override
@@ -2406,8 +2438,12 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String foodChoiceLoggedMessage(String amount) {
-    return '記録しました。$amountのCO2eを貯めました。';
+  String foodChoiceLoggedMessage(String amount, int points) {
+    final intl.NumberFormat pointsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String pointsString = pointsNumberFormat.format(points);
+
+    return '記録しました。$amountのCO2eを貯めて、$pointsStringポイント獲得しました。';
   }
 
   @override
@@ -3154,6 +3190,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkthroughNext => '次へ';
+
+  @override
+  String get walkthroughSkip => '案内をスキップ';
 
   @override
   String get walkthroughGotIt => 'わかった';

@@ -118,6 +118,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get noActionsFound => 'No se han encontrado acciones';
 
   @override
+  String get clearFilters => 'Borrar filtros';
+
+  @override
+  String get actionLogAllActions => 'Todas las acciones';
+
+  @override
   String get actionHistoryTitle => 'Historial de acciones';
 
   @override
@@ -154,6 +160,15 @@ class AppLocalizationsEs extends AppLocalizations {
     final String levelString = levelNumberFormat.format(level);
 
     return 'Nivel $levelString';
+  }
+
+  @override
+  String levelReached(int level) {
+    final intl.NumberFormat levelNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String levelString = levelNumberFormat.format(level);
+
+    return '¡Has llegado al nivel $levelString!';
   }
 
   @override
@@ -861,7 +876,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get eggDiscoverySubtitle =>
-      'Registra acciones todos los días durante 30 días para que eclosione.';
+      'Registra acciones todos los días durante 7 días para que eclosione.';
 
   @override
   String eggDaysLeftHint(int count) {
@@ -872,6 +887,17 @@ class AppLocalizationsEs extends AppLocalizations {
       one: 'Registra acciones $count día más para que tu huevo eclosione.',
     );
     return '$_temp0 Si te saltas un día, la cuenta empieza de nuevo.';
+  }
+
+  @override
+  String eggHatchesIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tu huevo eclosionará dentro de $count días.',
+      one: 'Tu huevo eclosionará dentro de $count día.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -934,6 +960,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get maxEvolutionEggHint =>
       '¡Cuida tu huevo para descubrir un nuevo compañero!';
+
+  @override
+  String get maxEvolutionSwitchHint =>
+      'Tu compañero ya ha crecido del todo. ¡Elige otro en Mis mascotas y ayúdale a crecer!';
 
   @override
   String get sdgAboutGoal => 'Acerca de este objetivo';
@@ -1703,6 +1733,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get progressCalendarTab => 'Calendario';
 
   @override
+  String calendarDayLabel(String date, int count, int target) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count acciones registradas',
+      one: '1 acción registrada',
+    );
+    return '$date. $_temp0. Meta diaria: $target.';
+  }
+
+  @override
   String get ecoDexTab => 'Eco-Dex';
 
   @override
@@ -2253,8 +2294,19 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String transportChoiceLoggedMessage(String amount) {
-    return 'Registrado. Has acumulado $amount CO2e.';
+  String transportChoiceLoggedMessage(String amount, int points) {
+    final intl.NumberFormat pointsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String pointsString = pointsNumberFormat.format(points);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other:
+          'Registrado. Has acumulado $amount CO2e y has ganado $pointsString puntos.',
+      one: 'Registrado. Has acumulado $amount CO2e y has ganado 1 punto.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2553,8 +2605,19 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String foodChoiceLoggedMessage(String amount) {
-    return 'Registrado. Has acumulado $amount CO2e.';
+  String foodChoiceLoggedMessage(String amount, int points) {
+    final intl.NumberFormat pointsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String pointsString = pointsNumberFormat.format(points);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other:
+          'Registrado. Has acumulado $amount CO2e y has ganado $pointsString puntos.',
+      one: 'Registrado. Has acumulado $amount CO2e y has ganado 1 punto.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3337,6 +3400,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get walkthroughNext => 'Siguiente';
+
+  @override
+  String get walkthroughSkip => 'Saltar el recorrido';
 
   @override
   String get walkthroughGotIt => 'Entendido';

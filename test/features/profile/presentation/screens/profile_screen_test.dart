@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
+import 'package:seed_app/core/theme/app_theme.dart';
 import 'package:seed_app/core/utils/ja_phrase.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
@@ -70,6 +71,44 @@ void main() {
 
       expect(find.text(_settingsStub), findsOneWidget);
     });
+
+    for (final brightness in Brightness.values) {
+      testWidgets('streak icons clear 3:1 on their card, ${brightness.name}', (
+        tester,
+      ) async {
+        sizeViewport(tester);
+        final theme = appTheme(brightness);
+        await tester.pumpWidget(
+          createTestWidget(
+            theme: theme,
+            overrides: [
+              userOverride(_user),
+              hasMascotProvider.overrideWithValue(false),
+              activeMascotProvider.overrideWith((_) => Stream.value(null)),
+            ],
+            child: const ProfileScreen(),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+
+        for (final icon in [Icons.local_fire_department, Icons.emoji_events]) {
+          final color = tester
+              .widget<Icon>(
+                find.descendant(
+                  of: find.byType(StatCard),
+                  matching: find.byIcon(icon),
+                ),
+              )
+              .color!;
+          expect(
+            contrastRatio(color, theme.colorScheme.surfaceContainerLow),
+            greaterThanOrEqualTo(3),
+            reason: '$icon',
+          );
+        }
+      });
+    }
 
     testWidgets('logging out asks first, and Cancel keeps the session', (
       tester,
