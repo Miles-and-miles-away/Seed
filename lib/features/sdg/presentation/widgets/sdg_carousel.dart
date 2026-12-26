@@ -127,6 +127,7 @@ class _SdgCarouselState extends State<SdgCarousel> {
     return ListView.builder(
       controller: _scrollController,
       scrollDirection: Axis.horizontal,
+      itemExtent: _totalItemWidth,
       padding: const EdgeInsets.symmetric(horizontal: spacingXxl),
       itemCount: widget.goals.length * _multiplier,
       itemBuilder: (context, index) {
