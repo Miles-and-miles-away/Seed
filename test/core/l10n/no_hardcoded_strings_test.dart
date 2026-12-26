@@ -45,6 +45,8 @@ const _allowed = <String, Set<String>>{
     'CO',
   },
   'lib/shared/widgets/comparison_widgets.dart': {' CO2e'},
+  // The count mark of a seed stack reads the same in every locale.
+  'lib/features/garden/presentation/widgets/garden_panel.dart': {'x'},
 };
 
 /// Source with comments blanked out, leaving string literals intact, so a
