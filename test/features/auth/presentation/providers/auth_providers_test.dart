@@ -1,9 +1,12 @@
+import 'dart:collection';
+
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:seed_app/core/constants/app_constants.dart';
+import 'package:seed_app/features/actions/presentation/providers/outbox_providers.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/auth/data/repositories/auth_repository.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
@@ -18,6 +21,30 @@ class _MockAuthRepository extends Mock implements AuthRepository {}
 Future<void> settle() async {
   for (var i = 0; i < 5; i++) {
     await Future<void>.delayed(Duration.zero);
+  }
+}
+
+class _CountingMap extends MapView<String, dynamic> {
+  _CountingMap(super.map);
+
+  int reads = 0;
+
+  @override
+  dynamic operator [](Object? key) {
+    reads++;
+    return super[key];
+  }
+
+  @override
+  Iterable<MapEntry<String, dynamic>> get entries {
+    reads++;
+    return super.entries;
+  }
+
+  @override
+  void forEach(void Function(String, dynamic) action) {
+    reads++;
+    super.forEach(action);
   }
 }
 
@@ -85,6 +112,37 @@ void main() {
       final user = c.read(currentUserProvider).value!;
       expect(user.level, 10);
       expect(user.mascots.map((m) => m.mascotLevel), [10, 5, 50]);
+    });
+
+    test('projects again only when the waiting logs change', () async {
+      final repo = _MockAuthRepository();
+      final data = _CountingMap({'email': 'e'});
+      when(
+        () => repo.authStateChanges,
+      ).thenAnswer((_) => Stream.value(createMockUser(uid: 'abc')));
+      when(repo.watchCurrentUserData).thenAnswer((_) => Stream.value(data));
+      final c = ProviderContainer(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(repo),
+          ...outboxOverrides(),
+        ],
+      );
+      addTearDown(c.dispose);
+      c.listen(currentUserProvider, (_, _) {});
+      await settle();
+      final before = data.reads;
+      expect(before, greaterThan(0));
+
+      final outbox = c.read(actionOutboxProvider.notifier);
+      outbox.state = outbox.state.copyWith(syncing: true);
+      await settle();
+      expect(data.reads, before);
+
+      outbox.state = outbox.state.copyWith(
+        contents: outbox.state.contents.copyWith(pending: []),
+      );
+      await settle();
+      expect(data.reads, greaterThan(before));
     });
 
     test('is null and never opens the user stream while signed out', () async {

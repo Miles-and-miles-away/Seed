@@ -156,7 +156,12 @@ Stream<AppUserModel?> currentUser(Ref ref) {
 
   ref
     ..listen(currentUserDataProvider, (_, _) => emit())
-    ..listen(actionOutboxProvider, (_, _) => emit())
+    ..listen(
+      actionOutboxProvider.select(
+        (s) => (s.pending, s.inFlight, s.inFlightTarget),
+      ),
+      (_, _) => emit(),
+    )
     ..onDispose(controller.close);
   emit();
   return controller.stream;

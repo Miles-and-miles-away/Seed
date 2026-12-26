@@ -36,10 +36,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _isCooldown = false;
   SocialProvider? _pendingSocial;
   Timer? _cooldownTimer;
+  late final bool _isFirstLaunch;
 
   @override
   void initState() {
     super.initState();
+    _isFirstLaunch = !ref.read(deviceLanguageProvider).firstLaunchDone;
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _showFirstLaunchSheet(),
     );
@@ -98,7 +100,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   Icon(Icons.eco, size: 64, color: theme.colorScheme.primary),
                   const SizedBox(height: spacingLg),
                   Text(
-                    l10n.authWelcomeBack,
+                    _isFirstLaunch ? l10n.authWelcomeNew : l10n.authWelcomeBack,
                     style: theme.textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -106,7 +108,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                   const SizedBox(height: spacingSm),
                   PhraseText(
-                    l10n.authSignInSubtitle,
+                    _isFirstLaunch ? l10n.appTagline : l10n.authSignInSubtitle,
                     minLineWidth: phraseNarrowestScreenWidth - 2 * spacingXxl,
                     style: theme.textTheme.bodyLarge?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,

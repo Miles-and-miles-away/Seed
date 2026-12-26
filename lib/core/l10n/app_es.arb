@@ -612,6 +612,7 @@
   "buttonDelete": "Eliminar",
   "buttonSkip": "Omitir",
   "authWelcomeBack": "Hola de nuevo",
+  "authWelcomeNew": "Te damos la bienvenida a Seed",
   "authSignInSubtitle": "Inicia sesión para continuar tu camino sostenible",
   "authSignIn": "Iniciar sesión",
   "authOrContinueWith": "o continúa con",
@@ -868,7 +869,7 @@
   "transportSelectMode": "Elige un medio de transporte",
   "transportChangeMode": "Cambiar",
   "transportDistanceLabel": "Distancia (km)",
-  "transportDistanceInvalid": "Introduce una distancia de 0 km o más",
+  "transportDistanceInvalid": "Introduce una distancia superior a 0 km",
   "transportDistanceEstimateNote": "Estimación a partir de la ubicación de las ciudades. Ajústala a tu ruta.",
   "transportDistanceUnknown": "Desconocida",
   "transportFlightBandNote": "Esta distancia usa el factor de {band}, para que un trayecto corto nunca se calcule como un vuelo de larga distancia.",
@@ -1365,6 +1366,11 @@
       "count": {"type": "int"}
     }
   },
+  "offlineSyncRejectedItem": "{action}: {reason}",
+  "offlineSyncReasonExpired": "ha esperado más de {days} días",
+  "offlineSyncReasonMismatch": "la acción ha cambiado o ya no existe",
+  "offlineSyncReasonLimit": "supera el límite de un día",
+  "offlineSyncReasonOther": "el servidor no la ha aceptado",
   "offlineSyncExpiry": "Conéctate en un plazo de {days, plural, one{1 día} other{{days} días}} para conservar {count, plural, one{1 acción} other{{count} acciones}}.",
   "@offlineSyncExpiry": {
     "placeholders": {

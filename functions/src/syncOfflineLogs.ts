@@ -280,7 +280,14 @@ function summaryFor(
   let goalCount = (base?.goalCount as number) ?? 0;
   let totalPoints = (base?.totalPoints as number) ?? 0;
   let totalCo2Grams = (base?.totalCo2Grams as number) ?? 0;
+  const over: SyncLog[] = [];
   for (const log of logs) {
+    if (goalCount + 1 > MAX_SUMMARY_GOALS ||
+        totalPoints + log.points > MAX_SUMMARY_POINTS ||
+        totalCo2Grams + log.co2Grams > MAX_SUMMARY_CO2) {
+      over.push(log);
+      continue;
+    }
     goalCount += 1;
     totalPoints += log.points;
     totalCo2Grams += log.co2Grams;
@@ -293,11 +300,10 @@ function summaryFor(
       if (!Number.isNaN(n)) sdgs.add(n);
     }
   }
-  if (goalCount > MAX_SUMMARY_GOALS || totalPoints > MAX_SUMMARY_POINTS ||
-      totalCo2Grams > MAX_SUMMARY_CO2) {
+  if (over.length > 0) {
     const message = `Summary of ${day} is over its limit.`;
     throw new HttpsError('invalid-argument', message, {
-      rejected: logs.map((l) => ({ id: l.id, reason: 'summary-limit' })),
+      rejected: over.map((l) => ({ id: l.id, reason: 'summary-limit' })),
     });
   }
   return {

@@ -1,6 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
+import 'package:seed_app/features/transport/presentation/providers/transport_providers.dart';
 import 'package:seed_app/shared/domain/bank_choice.dart';
 
 part 'transport_choice_providers.g.dart';
@@ -28,6 +29,7 @@ class TransportChoiceLogger extends _$TransportChoiceLogger {
     if (ref.read(userIdProvider) == null) return null;
     state = const AsyncValue.loading();
 
+    final banked = ref.read(journeyOptionsProvider);
     final result = await bankChoice(
       ref,
       name: name,
@@ -38,6 +40,11 @@ class TransportChoiceLogger extends _$TransportChoiceLogger {
       baselineIds: baselineIds,
     );
     if (result == null) return null;
+    // Here, not on the screen: the user may have left or edited it mid-write.
+    if (!result.hasError &&
+        identical(ref.read(journeyOptionsProvider), banked)) {
+      ref.read(journeyOptionsProvider.notifier).clear();
+    }
     state = result;
     return result;
   }

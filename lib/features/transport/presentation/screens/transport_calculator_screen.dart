@@ -419,7 +419,6 @@ class _TransportCalculatorScreenState
       if (result != null) {
         unawaited(reportLogNews(context, ref, result, alwaysCheer: true));
       }
-      ref.read(journeyOptionsProvider.notifier).clear();
       setState(() {
         for (final cities in _legCities) {
           cities.clear();

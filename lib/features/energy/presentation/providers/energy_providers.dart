@@ -8,9 +8,8 @@ import 'package:seed_app/shared/domain/option_lists.dart';
 
 part 'energy_providers.g.dart';
 
-// Pure data loads stay autoDispose: the asset is small, so re-parsing
-// on a screen revisit is cheaper than pinning it for the app's
-// lifetime (mirrors the transport and food providers).
+// Pure data loads stay autoDispose: the loader memoizes its decoded
+// root, so a screen revisit only maps it again.
 
 /// All energy behaviors from the bundled dataset.
 @riverpod

@@ -171,6 +171,7 @@ class ActionSearchQuery extends _$ActionSearchQuery {
 
 const _shuffleSeedRange = 1 << 32;
 const _templateTimeout = Duration(seconds: 5);
+const _goalCountTimeout = Duration(seconds: 2);
 
 /// One shuffle per Log Action visit, redrawn when Shuffle is picked.
 @riverpod
@@ -474,10 +475,12 @@ class ActionLogNotifier extends _$ActionLogNotifier {
         countsAsUnique: countsAsUnique,
         uniqueKey: uniqueKey,
         customAction: customAction,
+        mascotId: user.activeMascotId,
       );
+      final goalCountBefore = _goalCountToday(user.uid);
       Future<ActionLogResult> queue({required bool offline}) => outbox.enqueue(
         entry,
-        goalCountBefore: ref.read(todaySummaryProvider).value?.goalCount ?? 0,
+        goalCountBefore: goalCountBefore,
         offline: offline,
       );
       final offline = await offlineProbe;
@@ -540,6 +543,7 @@ class ActionLogNotifier extends _$ActionLogNotifier {
           ..invalidate(trendWindowSummariesProvider)
           ..invalidate(co2TrendDataProvider)
           ..invalidate(co2CategoryDataProvider)
+          ..invalidate(calendarMonthProvider)
           ..invalidate(monthCalendarDataProvider);
         if (result.value?.eggStreakReset ?? false) {
           ref.read(eggStreakResetSignalProvider.notifier).fire();
@@ -555,6 +559,23 @@ class ActionLogNotifier extends _$ActionLogNotifier {
     // A failure always lands: its caller reads the error from the state.
     if (result.hasError || _pending.length == 1) state = result;
     return result.asData?.value;
+  }
+
+  /// Reads the summary itself: [todaySummaryProvider] pauses while no
+  /// visible screen shows it.
+  Future<int> _goalCountToday(String userId) async {
+    final shown = ref.read(todaySummaryProvider).value?.goalCount ?? 0;
+    try {
+      final summary = await ref
+          .read(progressRepositoryProvider)
+          .watchTodaySummary(userId)
+          .first
+          .timeout(_goalCountTimeout);
+      return summary?.goalCount ?? 0;
+    } on Object catch (e) {
+      appLogger.warning('ActionLog: goal count not read: $e');
+      return shown;
+    }
   }
 
   Future<void> _logAnalytics(

@@ -17,8 +17,10 @@ import 'package:seed_app/features/settings/presentation/providers/settings_provi
 import 'package:seed_app/features/settings/presentation/widgets/daily_reminder_tiles.dart';
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
 import 'package:seed_app/shared/providers/notification_providers.dart';
+import 'package:seed_app/shared/widgets/error_display.dart';
 import 'package:seed_app/shared/widgets/no_word_break.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
+import 'package:seed_app/shared/widgets/skeleton_line.dart';
 
 const _iconSize = 32.0;
 const _chevronSize = 24.0;
@@ -68,11 +70,22 @@ class DailyChallengeCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final today = ref.watch(todayChallengeActionProvider).value;
-    if (today == null) return const SizedBox.shrink();
-
+    final state = ref.watch(todayChallengeActionProvider);
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
+    if (!state.hasValue) {
+      return _PendingCard(
+        theme: theme,
+        l10n: l10n,
+        onRetry: state.hasError
+            ? () => ref
+                ..invalidate(challengeTemplateDataProvider)
+                ..invalidate(todayChallengeProvider)
+            : null,
+      );
+    }
+    final today = state.value;
+    if (today == null) return const SizedBox.shrink();
 
     if (ref.watch(isTodayChallengeCompletedProvider)) {
       return _CompletedCard(
@@ -92,6 +105,49 @@ class DailyChallengeCard extends ConsumerWidget {
       onTap: (route) => _explainThenOpen(context, ref, route),
     );
   }
+}
+
+/// Holds the card's place while the challenge loads, or offers a retry
+/// after it failed.
+class _PendingCard extends StatelessWidget {
+  const _PendingCard({
+    required this.theme,
+    required this.l10n,
+    required this.onRetry,
+  });
+
+  final ThemeData theme;
+  final AppLocalizations l10n;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) => _CardWithBell(
+    color: _cardColor(theme.colorScheme),
+    bellColor: theme.colorScheme.tertiary,
+    child: Padding(
+      padding: const EdgeInsets.all(spacingLg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: _bellReserve),
+            child: _Overline(theme: theme, l10n: l10n),
+          ),
+          const SizedBox(height: spacingSm),
+          if (onRetry != null)
+            ErrorDisplay(compact: true, onRetry: onRetry)
+          else
+            Semantics(
+              label: l10n.loadingLabel,
+              child: const SkeletonLine(
+                width: double.infinity,
+                height: _iconSize,
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _IncompleteCard extends StatelessWidget {

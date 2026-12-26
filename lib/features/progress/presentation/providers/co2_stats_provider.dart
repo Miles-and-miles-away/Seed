@@ -71,6 +71,7 @@ Future<Co2Stats> co2Stats(Ref ref, TimePeriod period) async {
       0,
       (sum, s) => sum + s.totalCo2Grams,
     );
+    ref.keepBriefly();
   }
 
   final percentChange = previousTotal > 0

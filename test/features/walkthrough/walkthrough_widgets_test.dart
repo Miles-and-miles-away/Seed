@@ -111,6 +111,22 @@ void main() {
       await flushOverlayTimers(tester);
     });
 
+    testWidgets('rests for good after ten sweeps', (tester) async {
+      await tester.pumpWidget(shimmer([WalkthroughItem.intro]));
+      await tester.pump();
+      var sweeps = 0;
+      for (var second = 0; second < 40; second++) {
+        await tester.pump(const Duration(milliseconds: 1100));
+        await tester.pump();
+        final resting = !tester.binding.hasScheduledFrame;
+        await tester.pump(const Duration(seconds: 1));
+        if (resting && tester.binding.hasScheduledFrame) sweeps++;
+      }
+      expect(sweeps, 9);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      await flushOverlayTimers(tester);
+    });
+
     testWidgets('is the identity once found, and before the intro', (
       tester,
     ) async {

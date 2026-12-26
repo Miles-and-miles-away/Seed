@@ -510,6 +510,21 @@ describe('handleSyncOfflineLogs', () => {
     expect(db.writes).toBe(0);
   });
 
+  it('rejects only the logs that pass the limit of the day', async () => {
+    const db = seeded();
+    db.docs.set(`users/${UID}/dailySummaries/2026-06-19`, {
+      date: '2026-06-19', goalCount: 99999, totalPoints: 0,
+      totalCo2Grams: 0,
+    });
+    const err = await rejection(
+      call(db, payload([log('l1', 1.1), log('l2', 1)])),
+    );
+    expect(err.details).toEqual({
+      rejected: [{ id: 'l2', reason: 'summary-limit' }],
+    });
+    expect(db.writes).toBe(0);
+  });
+
   it('allows one sync in the gap, and reports a repeat as existing',
     async () => {
       const db = seeded();

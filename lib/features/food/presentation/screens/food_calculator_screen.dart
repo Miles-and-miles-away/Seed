@@ -376,7 +376,6 @@ class _FoodCalculatorScreenState extends ConsumerState<FoodCalculatorScreen> {
       if (result != null) {
         unawaited(reportLogNews(context, ref, result, alwaysCheer: true));
       }
-      ref.read(mealOptionsProvider.notifier).clear();
     },
   );
 }

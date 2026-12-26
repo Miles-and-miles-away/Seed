@@ -47,6 +47,26 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 
+  testWidgets('the wobble near hatching ends', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        AppUserModel(
+          uid: 'u',
+          email: 'e',
+          egg: EggModel(receivedAt: DateTime.utc(2026), hatchingStreakDays: 29),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(tester.binding.hasScheduledFrame, isTrue);
+
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(seconds: 6));
+    }
+    expect(tester.binding.hasScheduledFrame, isFalse);
+  });
+
   testWidgets('progress ring value reflects the streak days', (tester) async {
     await tester.pumpWidget(
       _wrap(

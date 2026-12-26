@@ -10,6 +10,7 @@ import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/theme/app_theme.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
+import 'package:seed_app/features/challenge/presentation/providers/challenge_providers.dart';
 import 'package:seed_app/features/eco_dex/data/models/eco_dex_condition_model.dart';
 import 'package:seed_app/features/eco_dex/domain/models/eco_dex_entry_state.dart';
 import 'package:seed_app/features/eco_dex/presentation/providers/eco_dex_providers.dart';
@@ -63,6 +64,9 @@ void main() {
               (_) => mascots ?? Stream.value(const <MascotModel>[]),
             ),
             homeVisitSignalProvider.overrideWith(_StubHomeVisitSignal.new),
+            todayChallengeActionProvider.overrideWithValue(
+              const AsyncData(null),
+            ),
             ...overrides,
           ],
           child: MaterialApp(

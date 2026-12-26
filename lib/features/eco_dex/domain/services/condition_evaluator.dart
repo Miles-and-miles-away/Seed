@@ -1,10 +1,14 @@
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/eco_dex/data/models/eco_dex_condition_model.dart';
-import 'package:seed_app/features/eco_dex/domain/constants/zero_co2_action_ids.dart';
 import 'package:seed_app/features/walkthrough/presentation/walkthrough_items.dart';
 
-/// Checks if a condition is met given the user's stats.
-bool isConditionMet(EcoDexCondition condition, AppUserModel user) {
+/// Checks if a condition is met given the user's stats. [zeroCo2Ids] are
+/// the library's zero-CO2 actions.
+bool isConditionMet(
+  EcoDexCondition condition,
+  AppUserModel user, {
+  Set<String> zeroCo2Ids = const {},
+}) {
   return switch (condition) {
     TotalActionsCondition(:final count) => user.totalActionsCount >= count,
     CategoryActionsCondition(:final category, :final count) =>
@@ -32,13 +36,13 @@ bool isConditionMet(EcoDexCondition condition, AppUserModel user) {
     ChallengesCompletedCondition(:final count) =>
       user.challengesCompleted >= count,
     UniqueZeroCo2ActionsCondition(:final count) =>
-      uniqueZeroCo2ActionsCount(user) >= count,
+      uniqueZeroCo2ActionsCount(user, zeroCo2Ids) >= count,
   };
 }
 
 /// Counts distinct zero-CO2 ("selfless") actions the user has ever logged.
-int uniqueZeroCo2ActionsCount(AppUserModel user) {
-  return user.uniqueActionIds.where(zeroCo2ActionIds.contains).length;
+int uniqueZeroCo2ActionsCount(AppUserModel user, Set<String> zeroCo2Ids) {
+  return user.uniqueActionIds.where(zeroCo2Ids.contains).length;
 }
 
 /// Counts actions in a specific category.

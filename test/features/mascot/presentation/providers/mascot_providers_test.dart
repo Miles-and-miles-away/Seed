@@ -551,6 +551,17 @@ void main() {
       },
     );
 
+    test('a discovery another device acknowledged writes no egg', () async {
+      final c = await notifierContainer(
+        signedIn: user.copyWith(eggPendingDiscovery: false),
+      );
+      final before = await userDoc();
+
+      await c.read(mascotProvider.notifier).acknowledgeEggDiscovery();
+
+      expect(await userDoc(), before);
+    });
+
     test('signed out: state errors and nothing is written', () async {
       final c = await notifierContainer(signedIn: null);
 

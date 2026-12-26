@@ -12,6 +12,7 @@ import 'package:seed_app/core/utils/app_logger.dart';
 import 'package:seed_app/core/utils/auth_error_mapper.dart';
 import 'package:seed_app/core/utils/utf16_length_limiting_text_input_formatter.dart';
 import 'package:seed_app/core/utils/validators.dart';
+import 'package:seed_app/features/actions/presentation/providers/outbox_providers.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/shared/widgets/widgets.dart';
@@ -249,7 +250,13 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
     try {
       final json = await ref
           .read(settingsRepositoryProvider)
-          .exportUserData(uid);
+          .exportUserData(
+            uid,
+            waitingLogs: [
+              for (final e in ref.read(actionOutboxProvider).pending)
+                e.toJson(),
+            ],
+          );
       await SharePlus.instance.share(
         ShareParams(
           files: [

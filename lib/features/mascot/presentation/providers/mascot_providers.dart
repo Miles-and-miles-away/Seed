@@ -295,11 +295,12 @@ class MascotNotifier extends _$MascotNotifier {
   Future<void> switchActiveMascot(String mascotId) =>
       _run((repo, user) => repo.setActiveMascot(user.uid, mascotId));
 
-  /// Acknowledges egg discovery -- creates the egg.
-  Future<void> acknowledgeEggDiscovery() => _run(
-    (repo, user) =>
-        repo.createEgg(user.uid, EggModel(receivedAt: DateTime.now())),
-  );
+  /// Acknowledges egg discovery -- creates the egg, unless another device
+  /// acknowledged it first.
+  Future<void> acknowledgeEggDiscovery() => _run((repo, user) async {
+    if (!user.eggPendingDiscovery) return;
+    await repo.createEgg(user.uid, EggModel(receivedAt: DateTime.now()));
+  });
 
   /// Names a newly hatched mascot and makes it active.
   Future<void> nameHatchedMascot(String mascotId, String name) =>

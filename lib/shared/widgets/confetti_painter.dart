@@ -251,10 +251,14 @@ class TimedConfettiLayer extends StatefulWidget {
   const TimedConfettiLayer({
     this.colors = celebrationConfettiColors,
     this.runFor = _confettiRunDuration,
+    this.painter,
     super.key,
   });
 
   final List<Color> colors;
+
+  /// Paints other particles in place of the confetti.
+  final CustomPainter Function(double progress)? painter;
 
   /// How long the particles fly before they fade out.
   final Duration runFor;
@@ -300,11 +304,13 @@ class _TimedConfettiLayerState extends State<TimedConfettiLayer> {
       },
       child: ConfettiLayer(
         animating: _animating,
-        painter: (progress) => ConfettiPainter(
-          particles: _particles,
-          colors: widget.colors,
-          progress: progress,
-        ),
+        painter:
+            widget.painter ??
+            (progress) => ConfettiPainter(
+              particles: _particles,
+              colors: widget.colors,
+              progress: progress,
+            ),
       ),
     );
   }

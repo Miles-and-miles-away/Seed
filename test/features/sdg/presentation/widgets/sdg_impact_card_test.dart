@@ -21,7 +21,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('0'), findsOneWidget);
+    expect(find.text('0 actions logged'), findsOneWidget);
   });
 
   testWidgets('renders the user stats for the target SDG', (tester) async {
@@ -39,9 +39,12 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('4'), findsOneWidget);
+    expect(find.text('4 actions logged'), findsOneWidget);
     // formatCO2Compact(2500) = "2.5kg".
-    expect(find.text('2.5${unitSpace}kg'), findsOneWidget);
+    expect(
+      find.text('2.5${unitSpace}kg CO₂ saved for this goal'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the numbers take the text colour, not the goal colour', (
@@ -52,7 +55,7 @@ void main() {
     );
     await tester.pump();
 
-    final number = find.text('0');
+    final number = find.text('0 actions logged');
     final text = tester.widget<Text>(number);
     expect(
       text.style?.color,

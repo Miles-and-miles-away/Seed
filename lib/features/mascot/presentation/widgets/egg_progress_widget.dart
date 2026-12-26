@@ -1,3 +1,5 @@
+import 'dart:math' show pi;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,7 +13,8 @@ import '../drawn/reveal_effects.dart';
 import '../providers/mascot_providers.dart';
 
 /// Displays the egg with a circular progress ring showing
-/// hatching progress. Wobbles when close to hatching.
+/// hatching progress. Wobbles for a few seconds when close to
+/// hatching.
 class EggProgressWidget extends ConsumerWidget {
   const EggProgressWidget({this.size = 80, super.key});
 
@@ -35,16 +38,8 @@ class EggProgressWidget extends ConsumerWidget {
     // Wobble when close to hatching
     if (isCloseToHatching) {
       eggIcon = eggIcon
-          .animate(
-            autoPlay: !reduceMotionOf(context),
-            onPlay: (c) => c.repeat(reverse: true),
-          )
-          .rotate(
-            begin: -0.05,
-            end: 0.05,
-            duration: 300.ms,
-            curve: Curves.easeInOut,
-          );
+          .animate(autoPlay: !reduceMotionOf(context))
+          .shake(duration: 6.seconds, hz: 5 / 3, rotation: 0.1 * pi);
     }
 
     return SizedBox(
