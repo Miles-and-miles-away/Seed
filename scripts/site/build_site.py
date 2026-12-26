@@ -797,6 +797,11 @@ def calculator_entry(kind: str, item: dict) -> str:
         lang: item['calculation_notes' + ('' if lang == 'en' else f'_{lang}')]
         for lang in LANGS
     }
+    about = {
+        lang: item.get('about' + ('' if lang == 'en' else f'_{lang}'), '')
+        for lang in LANGS
+    }
+    intro = f'<p>{tr(about)}</p>' if about['en'] else ''
     evidence = ''.join(
         citation(
             s['name'], s['url'], s['quote'], s['accessed'], s.get('archiveUrl')
@@ -805,7 +810,7 @@ def calculator_entry(kind: str, item: dict) -> str:
     ) or f'<p class="cite">{tr(arb_text("energyScienceNoSources"))}</p>'
     return (
         f'<div class="fact" id="{kind}-{item["id"]}"><h3>{tr(name)}</h3>'
-        f'<p><strong>{tr(calculator_factor(kind, item))}</strong></p>'
+        f'<p><strong>{tr(calculator_factor(kind, item))}</strong></p>{intro}'
         f'<p>{tr(arb_text("scienceNotesHeading"))}: {tr(notes)}</p>'
         f'{evidence}</div>'
     )

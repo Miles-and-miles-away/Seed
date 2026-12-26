@@ -147,6 +147,7 @@ QuizCard foodQuizCard(AppLocalizations l10n, String locale, FoodItem item) {
     magnitude: grams,
     revealText: formatCO2Compact(grams.round(), locale),
     groupLabel: foodGroupLabel(l10n, item.group),
+    about: item.aboutText(locale),
   );
 }
 

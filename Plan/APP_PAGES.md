@@ -660,45 +660,55 @@ drag up the one you think produces more carbon.
   to the taller one's height; an `IntrinsicHeight` mis-measured some
   titles, because a paragraph's intrinsic sizes depend on the order
   they are asked in). Each token ends in an info button, at the same
-  height in both tokens. Token text never breaks inside a word: a word
+  height in both tokens (at its side after the answer, when the token
+  is wide). Token text never breaks inside a word: a word
   too wide for the token shrinks the text instead (`NoWordBreak`), and
   Japanese phrases are sized to the token's real width, so a wider
   phone keeps more of them whole. Every multi-line text on the page
   goes through `PhraseText`, so no Japanese line ends on a lone
   character. HIGHER and LOWER label the zones above and below. On the
   first round of each visit an up chevron sits over each token, in the
-  swing room so nothing moves when it goes; it bobs three times then
+  HIGHER label's row so nothing moves when it goes; it bobs three times then
   rests (still under reduced motion, and still while the first-visit
   walkthrough is up, bobbing once it closes) and goes on the first drag
   or answer, and does not return after "Keep going" or "Start again".
-  After the answer: the figures, correct/wrong copy, a "Keep going"
-  button, a "Ladder so far" list of the cards revealed in the current
+  After the answer: the figures, the correct/wrong copy in the
+  instruction's place, a "Keep going" button pinned to the foot of the
+  screen, a "Ladder so far" list of the cards revealed in the current
   run, and the basis plus no-points footnotes.
-- Info sheet (`QuizItemSheet`): the item's name, its type (the
+- Info sheet (`QuizItemSheet`): the item's name, for a food one
+  or two sentences on what it is or where it comes from (`about` in `food_items.json`, also on the food's science
+  sheet and the site's calculator sources page), its type (the
   dataset's group label), the amount compared (the token's subtitle, or
   the basis line when it has none) and the round's basis note. No
   figure before the answer, since it would give the round away; after
   it, the token's figure and a "Where this number comes from" button
   that swaps to the item's science sheet. Opening it never answers.
-- Interaction: the two tokens ride opposite ends of one wheel. Dragging
+- Interaction: a finger on either token shrinks both to their names, so
+  the turn fits the space the full tokens take, or close to it when a
+  name wraps. A finger on an info button shrinks nothing. Letting go
+  without an answer restores both. The two tokens ride opposite ends of
+  one wheel. Dragging
   either turns it -- up on the right and down on the left are the same
   motion -- so lifting one lowers the other and both swing inward along
   the arc. The tokens never rotate: they hang upright like the cabins of
   a wheel, so their text stays level. A quarter turn is the whole
   travel, and it is where a committed answer settles: both tokens on the
-  centre line, one wholly above the other. The wheel is an ellipse, not
-  a circle -- its vertical radius is half a measured token plus a gap,
+  centre line, one wholly above the other, widened to the page so the
+  figures take fewer lines. The wheel is an ellipse, not a circle --
+  its vertical radius is half a token's current height plus a gap,
   because a true circle of that width would end the turn with the two
   tokens overlapping. The drag is damped below 1:1 so it feels weighted,
-  needs 0.3 rad to commit (a nudge is not an answer), and pops into
+  needs 0.5 rad to commit (a nudge is not an answer), and pops into
   place on `elasticOut` with a medium-impact haptic. Or tap a token: it
-  answers the same way, with the same turn and haptic. To a screen
+  answers the same way, with the same turn and haptic. A press held
+  past the long-press time is a look, not a tap: letting go restores
+  both tokens unanswered. To a screen
   reader each token is one button (name and amount, "Choose this one",
   a tap action, no scroll actions), and after the answer its label
-  carries the figure; the verdict and the streak are announced. The
-  transform is the token's outermost layer and the swing room sits
-  inside the row, so a swung token still takes taps, its info button
-  included. After the answer a drag on a token scrolls the page.
+  carries the figure; the verdict and the streak are announced.
+  `QuizTokenPair` places the tokens in layout, so a swung token still
+  takes taps, its info button included. After the answer a drag on a token scrolls the page.
 - No figures until the answer is in: showing one card's multiple up
   front handed over most of the answer.
 - Deck rules: each deck drops the rows it cannot rank honestly -- gas
