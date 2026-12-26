@@ -703,10 +703,8 @@ void main() {
         find.text('Everything is watered. See you tomorrow!'),
         findsOneWidget,
       );
-      expect(
-        find.text('Your sunflower grows with the next watering!'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('a butterfly visits'), findsOneWidget);
+      expect(find.textContaining('unlock'), findsNothing);
       expect(
         tester.widget<GardenScene>(find.byType(GardenScene)).butterflies,
         0,
@@ -757,6 +755,7 @@ void main() {
       await garden.pump(
         tester,
         bag: _emptyBag,
+        logged: 1,
         actionCounts: const {'recycling': 6, 'food': 2},
       );
       expect(
@@ -888,13 +887,14 @@ void main() {
     });
   });
 
-  testWidgets('a thirsty garden with an empty bag says what else to do', (
+  testWidgets('a thirsty garden with an empty bag asks only for water', (
     tester,
   ) async {
     await garden.haveBed('meadow_1_1', 'sunflower');
     await garden.pump(tester, bag: _emptyBag);
     expect(find.byType(ThirstHint), findsOneWidget);
-    expect(find.text('Log Action'), findsOneWidget);
+    expect(find.text('Log Action'), findsNothing);
+    expect(find.textContaining('butterfly'), findsNothing);
     await closeGarden(tester);
   });
 

@@ -551,12 +551,12 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
                     ? _l10n.gardenAllWatered
                     : _l10n.gardenNoWaterToday,
               ),
-        notes: _restNotes(plants, today, logged, account),
+        notes: _restNotes(plants, today, logged, account, thirsty.isNotEmpty),
         shopFirst: affordable && (logged ?? 0) > 0,
-        onLogAction: logged == 0 || affordable
+        onLogAction: thirsty.isEmpty && (logged == 0 || affordable)
             ? () => context.push(appRoutes.actionLog)
             : null,
-        onShop: affordable ? _openShop : null,
+        onShop: thirsty.isEmpty && affordable ? _openShop : null,
       );
     }
     return SeedTray(
@@ -594,21 +594,28 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     GardenDay today,
     int? logged,
     GardenAccount? account,
+    bool thirsty,
   ) {
     final growing = plants
         .where((plant) => plant.healthOn(today).wateringsToGrow == 1)
         .firstOrNull;
     final next = account == null ? null : nearestUnlock(account);
+    if (thirsty) {
+      return [
+        if (growing != null)
+          _l10n.gardenGrowsTomorrow(
+            _l10n.plantName(growing.kind).toLowerCase(),
+          ),
+      ];
+    }
     return [
-      if (growing != null)
-        _l10n.gardenGrowsTomorrow(_l10n.plantName(growing.kind).toLowerCase()),
       if (plants.any((plant) => plant.keptFreshOn(today)))
         _l10n.gardenFreshByAction
       else if (logged == 0)
         _l10n.gardenInviteButterfly
       else if (logged != null)
         _l10n.gardenButterflies(math.min(logged, maxButterflies)),
-      if (next != null)
+      if (next != null && logged != 0)
         _l10n.gardenNearestUnlock(
           next.missing,
           next.kind.category!.name,
