@@ -17,6 +17,10 @@ const _fieldWaterings = 'waterings';
 const _fieldLastWatered = 'lastWatered';
 const _fieldWateredOn = 'wateredOn';
 
+const _fieldGoldenDrop = 'goldenDrop';
+const _fieldDay = 'day';
+const _fieldBed = 'bed';
+
 const _fieldSeeds = 'seeds';
 const _fieldBiomes = 'biomes';
 const _fieldCols = 'cols';
@@ -70,6 +74,57 @@ class GardenRepository {
   /// [lastDay] is the stored day of the last water.
   Future<void> water(String uid, Garden watered, {required String lastDay}) =>
       _change(uid, _waterChange(watered, lastDay));
+
+  /// Puts a golden drop on the plant that an action of [category] helps, once
+  /// for each [day], and only while no other drop waits.
+  Future<void> offerGoldenDrop(
+    String uid,
+    ActionCategory? category, {
+    required String day,
+  }) async {
+    final doc = (await _garden(uid).get()).data() ?? const {};
+    final garden = gardenOf(doc);
+    if (goldenBedOf(goldenDropOf(doc), garden) != null) return;
+    final bed = bedHelpedBy(
+      category,
+      garden,
+      day: day,
+      lastDay: '${_mapOf(doc[_fieldGoldenDrop])[_fieldDay] ?? ''}',
+    );
+    if (bed == null) return;
+    await _change(uid, {
+      _fieldGoldenDrop: {
+        _fieldDay: day,
+        _fieldBed: bedId(bed),
+        _fieldKind: garden[bed]!.kind!.name,
+      },
+    });
+  }
+
+  /// Gives the extra step of [drop] to its plant in [garden]. The rules refuse
+  /// a claim that comes after a newer drop or water. [lastDay] is as in [water].
+  Future<void> claimGoldenDrop(
+    String uid,
+    GoldenDrop drop,
+    Garden garden, {
+    required String lastDay,
+  }) => _change(uid, {
+    _fieldWateredOn: _latestWater(garden, lastDay),
+    _fieldBeds: {
+      // The total, so that the claim of a second device adds nothing.
+      bedId(drop.bed): {_fieldWaterings: garden[drop.bed]!.fed.waterings},
+    },
+    ..._emptied(drop),
+  });
+
+  /// Forgets [drop], whose plant has gone.
+  Future<void> dropGoldenDrop(String uid, GoldenDrop drop) =>
+      _change(uid, _emptied(drop));
+
+  // The day stays, because it allows one drop a day.
+  static Map<String, Object> _emptied(GoldenDrop drop) => {
+    _fieldGoldenDrop: {_fieldDay: drop.day, _fieldBed: ''},
+  };
 
   Future<void> move(
     String uid,
@@ -178,15 +233,17 @@ Map<String, Object> _sizeChange(
 
 // The latest day, since the rules refuse water older than the stored one.
 Map<String, Object> _waterChange(Garden watered, String lastDay) => {
-  _fieldWateredOn: watered.values
-      .map((plant) => plant.lastWatered)
-      .fold<String>(lastDay, (a, b) => a.compareTo(b) > 0 ? a : b),
+  _fieldWateredOn: _latestWater(watered, lastDay),
   _fieldBeds: {
     // Without the kind, late water leaves no copy of a plant that has moved.
     for (final MapEntry(key: bed, value: plant) in watered.entries)
       bedId(bed): _dataOf(plant)..remove(_fieldKind),
   },
 };
+
+String _latestWater(Garden garden, String lastDay) => garden.values
+    .map((plant) => plant.lastWatered)
+    .fold(lastDay, (a, b) => a.compareTo(b) > 0 ? a : b);
 
 /// The planted beds in the raw garden document.
 Garden gardenOf(Map<String, dynamic> doc) => {
@@ -231,6 +288,17 @@ GardenAccount gardenAccountOf(
       ActionCategory.values,
     ),
   );
+}
+
+/// The golden drop in the raw garden document, or null once it is taken.
+GoldenDrop? goldenDropOf(Map<String, dynamic> doc) {
+  final drop = _mapOf(doc[_fieldGoldenDrop]);
+  final day = _dayOf(drop[_fieldDay]);
+  final bed = bedOfId('${drop[_fieldBed]}');
+  final kind = PlantKind.values.asNameMap()[drop[_fieldKind]];
+  return day.isEmpty || bed == null || kind == null
+      ? null
+      : (day: day, bed: bed, kind: kind);
 }
 
 Map<Object?, Object?> _mapOf(Object? value) => value is Map ? value : const {};

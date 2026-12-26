@@ -36,6 +36,40 @@ const GardenPlant mysteryPlant = (kind: null, waterings: 0, lastWatered: '');
 
 typedef Garden = Map<GardenTile, GardenPlant>;
 
+/// A growth step from an eco action. It waits on the plant for a tap.
+typedef GoldenDrop = ({String day, GardenTile bed, PlantKind kind});
+
+/// The bed where [drop] waits, or null when its plant has gone or is full
+/// grown.
+GardenTile? goldenBedOf(GoldenDrop? drop, Garden garden) {
+  final plant = garden[drop?.bed];
+  return plant != null && plant.kind == drop!.kind && plant._canGrow
+      ? drop.bed
+      : null;
+}
+
+/// The bed of the plant that an action of [category] on [day] helps, or null.
+/// It is the growing plant of that category closest to its next stage. There is
+/// one a day, and [lastDay] is the day of the last one.
+GardenTile? bedHelpedBy(
+  ActionCategory? category,
+  Garden garden, {
+  required String day,
+  required String lastDay,
+}) {
+  if (category == null || lastDay.compareTo(day) >= 0) return null;
+  final growing =
+      [
+        for (final MapEntry(key: bed, value: plant) in garden.entries)
+          if (plant.kind?.category == category && plant._canGrow)
+            (bed: bed, missing: plant._wateringsToNextStage),
+      ]..sort((a, b) {
+        final order = a.missing.compareTo(b.missing);
+        return order != 0 ? order : bedId(a.bed).compareTo(bedId(b.bed));
+      });
+  return growing.firstOrNull?.bed;
+}
+
 /// How a plant is on one day. [witherStep] 0 is fresh and 2 the driest. A
 /// plant that lost a stage is never at 0, a [dormant] one always.
 typedef PlantHealth = ({
@@ -91,6 +125,12 @@ extension PlantGrowth on GardenPlant {
 
   int get _storedStage =>
       plantStageWaterings.lastIndexWhere((needed) => waterings >= needed);
+
+  bool get _canGrow => waterings < plantStageWaterings.last;
+
+  int get _wateringsToNextStage =>
+      plantStageWaterings.firstWhere((needed) => needed > waterings) -
+      waterings;
 
   /// Dryness only shows: it never lowers [waterings].
   PlantHealth healthOn(GardenDay today) {
@@ -154,10 +194,14 @@ extension PlantGrowth on GardenPlant {
   }
 
   /// The plant after its watering on [today].
-  GardenPlant wateredOn(GardenDay today) => (
+  GardenPlant wateredOn(GardenDay today) =>
+      (kind: kind, waterings: fed.waterings, lastWatered: today.date);
+
+  /// The plant one step on, and as thirsty as before.
+  GardenPlant get fed => (
     kind: kind,
     waterings: math.min(waterings + 1, plantStageWaterings.last),
-    lastWatered: today.date,
+    lastWatered: lastWatered,
   );
 }
 

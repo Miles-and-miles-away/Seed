@@ -844,4 +844,141 @@ void main() {
       container.dispose();
     });
   });
+
+  group('the golden drop of an eco action', () {
+    const next = '2026-02-01';
+    GardenPlant pinwheel(int waterings, [String lastWatered = _yesterday]) => (
+      kind: PlantKind.pinwheel,
+      waterings: waterings,
+      lastWatered: lastWatered,
+    );
+    Future<void> act(String day) =>
+        repository.offerGoldenDrop(_uid, ActionCategory.recycling, day: day);
+    Future<void> claim(String day, Garden garden, {String lastDay = ''}) =>
+        repository.claimGoldenDrop(
+          _uid,
+          (day: day, bed: _bed, kind: PlantKind.pinwheel),
+          garden,
+          lastDay: lastDay,
+        );
+    Future<Map<Object?, Object?>> marker() async =>
+        (await stored())['goldenDrop'] as Map<Object?, Object?>;
+    Map<String, String> waitsIn(GardenTile bed, String day) => {
+      'day': day,
+      'bed': bedId(bed),
+      'kind': 'pinwheel',
+    };
+
+    test('comes once a day and changes no plant', () async {
+      final plants = {_bed: pinwheel(2)};
+      await have({}, bedsOf(plants));
+      await act(_today);
+      expect(await marker(), waitsIn(_bed, _today));
+      expect(goldenDropOf(await stored()), (
+        day: _today,
+        bed: _bed,
+        kind: PlantKind.pinwheel,
+      ));
+      expect(await garden(), plants);
+
+      await claim(_today, plants);
+      await act(_today);
+      expect(goldenDropOf(await stored()), isNull);
+      await act(next);
+      expect(await marker(), waitsIn(_bed, next));
+    });
+
+    test('stays where it waits on the next day', () async {
+      await have({}, bedsOf({_bed: pinwheel(2)}));
+      await act(_today);
+      await gardenDoc().set(
+        bedsOf({_otherBed: pinwheel(5)}),
+        SetOptions(merge: true),
+      );
+      await act(next);
+      expect(await marker(), waitsIn(_bed, _today));
+    });
+
+    test('gives one step once and leaves the plant thirsty', () async {
+      await have({}, bedsOf({_bed: pinwheel(2)}));
+      await act(_today);
+      for (var tap = 0; tap < 2; tap++) {
+        await claim(_today, {_bed: pinwheel(2)});
+      }
+      expect(await garden(), {_bed: pinwheel(3)});
+      expect((await garden())[_bed]!.thirstyOn(_day), isTrue);
+      expect(await marker(), {...waitsIn(_bed, _today), 'bed': ''});
+    });
+
+    // The rules compare both days with the stored ones.
+    for (final (why, garden, lastDay, sent) in [
+      ('its own water', {_bed: pinwheel(2, _today)}, _yesterday, _today),
+      (
+        'water of another bed that is not yet stored',
+        {_bed: pinwheel(2), _otherBed: _plant(1, _today)},
+        _yesterday,
+        _today,
+      ),
+      ('stored water', {_bed: pinwheel(2)}, _today, _today),
+      ('no water', {_bed: pinwheel(2, '')}, '', ''),
+    ]) {
+      test('a claim carries the day of the drop and of $why', () async {
+        await claim(_yesterday, garden, lastDay: lastDay);
+        final doc = await stored();
+        expect(doc['wateredOn'], sent);
+        expect(doc['goldenDrop'], {'day': _yesterday, 'bed': ''});
+        expect(doc['beds'], {
+          bedId(_bed): {'waterings': 3},
+        });
+      });
+    }
+
+    test('a lost drop gives way to a new one', () async {
+      await have({}, bedsOf({_bed: pinwheel(2)}));
+      await act(_today);
+      await gardenDoc().set(bedsOf({_otherBed: pinwheel(5)}));
+      await gardenDoc().set({
+        'goldenDrop': waitsIn(_bed, _today),
+      }, SetOptions(merge: true));
+      await act(next);
+      expect(await marker(), waitsIn(_otherBed, next));
+    });
+
+    test('waits through rain', () async {
+      final before = {_bed: pinwheel(2)};
+      await have({'points': rainPrice}, bedsOf(before));
+      await act(_today);
+      await repository.buyRain(_uid, await account(), before, _day);
+      expect(await garden(), {_bed: pinwheel(3, _today)});
+      expect(await marker(), waitsIn(_bed, _today));
+    });
+
+    test('comes to a plant that sleeps', () async {
+      await have({}, bedsOf({_bed: pinwheel(3, '2025-01-01')}));
+      expect((await garden())[_bed]!.healthOn(_day).dormant, isTrue);
+      await act(_today);
+      expect(await marker(), waitsIn(_bed, _today));
+    });
+
+    test('writes nothing without a plant to help', () async {
+      await act(_today);
+      expect((await gardenDoc().get()).exists, isFalse);
+      await have({}, bedsOf({_bed: pinwheel(6), _otherBed: _plant(1)}));
+      final before = await stored();
+      await act(_today);
+      expect(await stored(), before);
+    });
+
+    test('a broken marker means no drop', () {
+      for (final broken in <Object>[
+        'gold',
+        {'bed': bedId(_bed), 'kind': 'pinwheel'},
+        <String, Object>{},
+        {'day': _today, 'bed': 3, 'kind': 'pinwheel'},
+        {'day': _today, 'bed': bedId(_bed), 'kind': 'moonflower'},
+      ]) {
+        expect(goldenDropOf({'goldenDrop': broken}), isNull);
+      }
+    });
+  });
 }

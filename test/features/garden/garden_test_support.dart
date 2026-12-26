@@ -34,6 +34,15 @@ import '../../helpers/test_helpers.dart';
 const gardenTestUid = 'u1';
 const threeSeeds = {'sunflower': 1, 'lavender': 1, 'strawberry': 1};
 
+/// The garden field of a golden drop that waits in [bed].
+Map<String, Object> goldenDropOn(
+  String bed,
+  String kind, {
+  String day = '2026-01-02',
+}) => {
+  'goldenDrop': {'day': day, 'bed': bed, 'kind': kind},
+};
+
 /// Explore, the garden and the shop on their real routes, over a fake
 /// database that answers like the server.
 class GardenHarness {

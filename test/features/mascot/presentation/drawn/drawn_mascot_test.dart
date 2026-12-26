@@ -165,10 +165,7 @@ class _Raster {
   );
 }
 
-Future<_Raster> _rasterise(
-  WidgetTester tester,
-  DrawnMascotPainter painter,
-) async {
+Future<_Raster> _rasterise(WidgetTester tester, CustomPainter painter) async {
   const side = DrawnMascotPainter.designSize * _pixelsPerUnit;
   final recorder = ui.PictureRecorder();
   painter.paint(Canvas(recorder), const Size.square(side));
@@ -888,6 +885,43 @@ void main() {
     }
   });
 
+  testWidgets('notes and Zzz read the same on a mirrored mascot', (
+    tester,
+  ) async {
+    /// The last mark in the air, from its own corner.
+    Future<Set<(int, int)>> mark(MascotPose pose, MascotPose bare) async {
+      final [a, b] = [
+        for (final each in [pose, bare])
+          await _rasterise(tester, _Seen(drawnMascotPainter('seed', 1, each))),
+      ];
+      final marked = {
+        for (var y = 0; y < a.side; y++)
+          for (var x = 0; x < a.side; x++)
+            if (a.opaque(x, y) != b.opaque(x, y)) (x, y),
+      };
+      final left = marked.map((at) => at.$1).reduce(math.min);
+      final top = marked.map((at) => at.$2).reduce(math.min);
+      return {for (final (x, y) in marked) (x - left, y - top)};
+    }
+
+    const late = 0.93;
+    for (final pose in const [
+      MascotPose(tune: late),
+      MascotPose(snooze: late),
+    ]) {
+      final plain = await mark(pose, const MascotPose());
+      final mirrored = await mark(
+        pose.copyWith(mirrored: true),
+        const MascotPose(mirrored: true),
+      );
+      expect(plain.length, greaterThan(50));
+      expect(
+        plain.intersection(mirrored).length / plain.union(mirrored).length,
+        greaterThan(0.85),
+      );
+    }
+  });
+
   test('Zzz rises with every second breath, not all the time', () {
     double snooze(double seconds) => sleep(const MascotPose(), seconds).snooze;
     expect(snooze(0), 0);
@@ -939,4 +973,24 @@ void main() {
     expect(closing, inExclusiveRange(0, 1));
     expect(opening, inExclusiveRange(0, 1));
   });
+}
+
+/// A painter as a scene shows it, which flips a mirrored mascot.
+class _Seen extends CustomPainter {
+  const _Seen(this.painter);
+
+  final DrawnMascotPainter painter;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (painter.pose.mirrored) {
+      canvas
+        ..translate(size.width, 0)
+        ..scale(-1, 1);
+    }
+    painter.paint(canvas, size);
+  }
+
+  @override
+  bool shouldRepaint(_Seen oldDelegate) => true;
 }

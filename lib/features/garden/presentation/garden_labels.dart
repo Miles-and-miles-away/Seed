@@ -94,17 +94,18 @@ extension GardenLabels on AppLocalizations {
     };
   }
 
-  /// The plant and how it is on [today], for a screen reader.
-  String plantLabel(GardenPlant plant, GardenDay today) {
+  /// The plant and how it is on [today], for a screen reader. [golden] when a
+  /// golden drop waits on it.
+  String plantLabel(GardenPlant plant, GardenDay today, {bool golden = false}) {
     final label = gardenPlantWithState(
       plantName(plant.kind),
       plant.kind == null
           ? gardenMysteryAbout
           : plantStateName(plant.healthOn(today)),
     );
-    return plant.thirstyOn(today)
-        ? gardenPlantThirsty(label.replaceFirst(_fullStop, ''))
-        : label;
+    final open = label.replaceFirst(_fullStop, '');
+    if (golden) return gardenPlantGolden(open);
+    return plant.thirstyOn(today) ? gardenPlantThirsty(open) : label;
   }
 
   String stageName(int stage) => switch (stage) {

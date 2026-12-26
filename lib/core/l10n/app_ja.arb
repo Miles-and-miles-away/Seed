@@ -1608,6 +1608,12 @@
       "plant": {"type": "String"}
     }
   },
+  "gardenPlantGolden": "{plant}。金のしずくで成長を早められます",
+  "@gardenPlantGolden": {
+    "placeholders": {
+      "plant": {"type": "String"}
+    }
+  },
   "gardenFreshByAction": "今日のアクションのおかげで、ガーデンは元気です。",
   "gardenHappy": "元気いっぱいです。",
   "gardenNoWaterToday": "今日は水やりをお休みできます。",
@@ -1630,7 +1636,8 @@
   "gardenShopLocked": "ロック中。{progress}",
   "gardenShopBirthday": "誕生日の贈り物",
   "gardenShopGrowth": "育ち方",
-  "gardenShopGrowthEffort": "{count, plural, other{水やり{count}回で大人の株になります。水やりは1日1回までです。}}",
+  "gardenShopGrowthEffort": "{count, plural, other{水やり{count}回で大人の株になります。水やりは1日1回です。}}",
+  "gardenShopGrowthBonus": "その日最初のアクションが「{category}」なら、育っているこの種類の株のひとつに、水やり1回分の金のしずくが現れることがあります。",
   "gardenShopWhatCounts": "「{category}」カテゴリのアクションなら、どれでも数えます。",
   "gardenYourMascot": "マスコット",
   "gardenStorySunflower": "どのガーデンも、この花から始まります。若いひまわりは、太陽を追って向きを変えます。",

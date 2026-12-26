@@ -77,12 +77,15 @@ class GardenLifePainter extends CustomPainter {
   static const List<double> _mascotHeights = [44, 66, 78, 88];
   static const double _dropScale = 1.25;
   static const double _dropGap = 15;
+
+  /// A golden drop with its rim against the plain drop.
+  static const double _rimScale = 1.35;
   static const double _dropRadius = 9 * _dropScale;
   static const Offset _dropAside = Offset(10, 12);
   static const double _dropRisePerOverlap = 6;
   static const double _openLine = 1.5;
 
-  /// The width of the light sweep, as a share of the soil that it crosses.
+  /// The width of the light sweep, as a share of the shape that it crosses.
   static const double _sweepShare = 0.5;
 
   static const double _walkBounce = 2.6;
@@ -95,8 +98,16 @@ class GardenLifePainter extends CustomPainter {
   /// Tiles between a plant and a mascot that is fully to one side of it.
   static const double _sideTiles = 1.6;
 
-  /// Where a mascot with no arms makes its tools float, from its side.
-  static const Offset _float = Offset(9, -20);
+  /// A tool in the mouth of a mascot with no arms: where it is gripped past
+  /// the mouth, its size and its tip.
+  static const double _canPastMouth = 2.5;
+  static const double _canSize = 0.75;
+  static const double _canTip = 0.5;
+  static const double _pouchPastMouth = 1.5;
+  static const double _pouchSize = 0.8;
+  static const double _pouchRest = 1.25;
+  static const double _pouchTip = 0.58;
+  static const Offset _pouchCorner = Offset(-5, 5);
   static const Offset _feet = Offset(
     DrawnMascotPainter.designSize / 2,
     DrawnMascotPainter.groundY,
@@ -211,19 +222,24 @@ class GardenLifePainter extends CustomPainter {
     final soil = _soilOutline(bed);
     final terrain = _terrainOf(bed);
     canvas.stroke(soil, terrain.open, _openLine);
+    _paintSweep(canvas, soil, terrain.sweep);
+  }
+
+  /// The walkthrough's sweep of [light] across [shape].
+  void _paintSweep(Canvas canvas, Path shape, Color light) {
     if (animator.reduceMotion) return;
     final sweep = shimmerSweepDuration.inMilliseconds / 1000;
     final rest = shimmerSweepGap.inMilliseconds / 1000;
     final t = animator.seconds % (sweep + rest) / sweep;
     if (t >= 1) return;
-    final bounds = soil.getBounds();
+    final bounds = shape.getBounds();
     final band = bounds.width * _sweepShare;
     final left = bounds.left - band + (bounds.width + band) * t;
     canvas.drawPath(
-      soil,
+      shape,
       Paint()
         ..shader = _sweepOf(
-          terrain.sweep,
+          light,
         ).createShader(Rect.fromLTWH(left, bounds.top, band, bounds.height)),
     );
   }
@@ -272,8 +288,44 @@ class GardenLifePainter extends CustomPainter {
     canvas.restore();
   }
 
-  Offset _handOf(DrawnMascotPainter painter) =>
-      painter.joints.handR + (_armless(painter) ? _float : Offset.zero);
+  @visibleForTesting
+  DrawnMascotPainter get mascot {
+    final painter = drawnMascotPainter(speciesId, stage, animator.pose);
+    return _armless(painter)
+        ? drawnMascotPainter(speciesId, stage, animator.mouthPose)
+        : painter;
+  }
+
+  /// Places a tool in the mouth, and lifts a can clear of the ground.
+  @visibleForTesting
+  static Matrix4 inMouth(
+    DrawnMascotPainter painter,
+    double tilt, {
+    required bool can,
+    double lift = 0,
+  }) {
+    final DrawnMascotPainter(:pose, :body, :mouthLine) = painter;
+    final mouth =
+        _feet.dx + (pose.away ? -pose.slide : pose.slide) * body.halfWidth;
+    final size = can ? _canSize : _pouchSize;
+    final hold = can ? Offset.zero : _pouchCorner;
+    final place = painter.bodyTransform
+      ..translateByDouble(
+        mouth + (can ? _canPastMouth : _pouchPastMouth),
+        mouthLine,
+        0,
+        1,
+      )
+      ..rotateZ(can ? _canTip * tilt : _pouchRest + _pouchTip * tilt)
+      ..scaleByDouble(size, size, 1, 1)
+      ..translateByDouble(-hold.dx, -hold.dy, 0, 1);
+    if (!can) return place;
+    final corners = canBody.deflate(canCorner);
+    final low = MatrixUtils.transformRect(place, corners).bottom;
+    final reach = (canCorner + gardenOutlineWidth / 2) * size;
+    final sunk = low + reach - _feet.dy - lift;
+    return Matrix4.translationValues(0, math.min(-sunk, 0), 0)..multiply(place);
+  }
 
   static bool _armless(DrawnMascotPainter painter) =>
       painter.rig.armLength == 0;
@@ -281,9 +333,8 @@ class GardenLifePainter extends CustomPainter {
   void _paintMascot(Canvas canvas) {
     final gardener = animator.gardener;
     final walking = gardener.activity == GardenerActivity.walk;
-    final painter = drawnMascotPainter(speciesId, stage, animator.pose);
-    final armless = _armless(painter);
-    final bounce = armless ? _hopBounce : _walkBounce;
+    final painter = mascot;
+    final bounce = _armless(painter) ? _hopBounce : _walkBounce;
     final lift = walking
         ? strollBounce(animator.walkSeconds) * bounce * animator.stride
         : 0.0;
@@ -296,24 +347,43 @@ class GardenLifePainter extends CustomPainter {
       ..translate(-_feet.dx, -_feet.dy);
     const size = Size.square(DrawnMascotPainter.designSize);
     if (animator.pose.away) {
-      _paintHeld(canvas, _handOf(painter));
+      _paintHeld(canvas, painter, lift);
       painter.paint(canvas, size);
     } else {
       painter.paint(canvas, size);
-      _paintHeld(canvas, _handOf(painter));
+      _paintHeld(canvas, painter, lift);
     }
     canvas.restore();
   }
 
-  void _paintHeld(Canvas canvas, Offset hand) {
-    final progress = animator.taskProgress;
-    switch (animator.gardener.task?.activity) {
-      case GardenerActivity.plant:
-        paintSeedPouch(canvas, hand, pourTilt(progress ?? 0));
-      case GardenerActivity.water:
-        paintWateringCan(canvas, hand, pourTilt(progress ?? 0));
-      case _:
+  void _paintHeld(Canvas canvas, DrawnMascotPainter painter, double lift) {
+    final activity = animator.gardener.task?.activity;
+    final can = activity == GardenerActivity.water;
+    if (!can && activity != GardenerActivity.plant) return;
+    final paintTool = can ? paintWateringCan : paintSeedPouch;
+    final tilt = pourTilt(animator.taskProgress ?? 0);
+    if (!_armless(painter)) {
+      return paintTool(canvas, painter.joints.handR, tilt);
     }
+    canvas
+      ..save()
+      ..transform(inMouth(painter, tilt, can: can, lift: lift).storage);
+    paintTool(canvas, Offset.zero, 0);
+    canvas.restore();
+  }
+
+  /// Where the water or the seeds leave the tool, in design units.
+  Offset _toolOpening(double progress, {required bool can}) {
+    final painter = mascot;
+    final tilt = pourTilt(progress);
+    if (_armless(painter)) {
+      return MatrixUtils.transformPoint(
+        inMouth(painter, tilt, can: can),
+        can ? canRose(Offset.zero, 0) : pouchOpening,
+      );
+    }
+    final hand = painter.joints.handR;
+    return can ? canRose(hand, tilt) : hand + const Offset(9, 4);
   }
 
   /// The water or seeds in the air.
@@ -321,27 +391,14 @@ class GardenLifePainter extends CustomPainter {
     final gardener = animator.gardener;
     final progress = animator.taskProgress;
     if (progress == null) return;
-    final painter = drawnMascotPainter(speciesId, stage, animator.pose);
-    final hand = _handOf(painter);
+    final can = gardener.activity == GardenerActivity.water;
+    if (!can && gardener.activity != GardenerActivity.plant) return;
     final ground = view.project(gardener.position);
     final scale = view.designScale * _mascotScale;
-    Offset onScreen(Offset design) =>
-        ground + (design - _feet).scale(scale * animator.turn, scale);
-    if (gardener.activity == GardenerActivity.water) {
-      _paintShower(
-        canvas,
-        onScreen(canRose(hand, pourTilt(progress))),
-        _soil(gardener.focus!),
-        progress,
-      );
-    } else if (gardener.activity == GardenerActivity.plant) {
-      _paintSeeds(
-        canvas,
-        onScreen(hand + const Offset(9, 4)),
-        _soil(gardener.focus!),
-        progress,
-      );
-    }
+    final opening = _toolOpening(progress, can: can);
+    final from = ground + (opening - _feet).scale(scale * animator.turn, scale);
+    final paintFall = can ? _paintShower : _paintSeeds;
+    paintFall(canvas, from, _soil(gardener.focus!), progress);
   }
 
   static Offset _arc(Offset from, Offset to, double t, double rise) =>
@@ -387,6 +444,7 @@ class GardenLifePainter extends CustomPainter {
   }
 
   bool _showsDrop(GardenTile bed) =>
+      bed == animator.goldenBed ||
       animator.picture.value.garden[bed]!.thirstyOn(today);
 
   Iterable<GardenTile> get thirstyBeds =>
@@ -434,7 +492,12 @@ class GardenLifePainter extends CustomPainter {
     final unit = view.designScale * _dropScale;
     final bob = 1.5 * math.sin(animator.seconds * 2.6 + bed.x);
     final at = dropCentre(bed) - Offset(0, bob * unit);
-    paintWaterDrop(canvas, at, unit);
+    final golden = bed == animator.goldenBed;
+    paintWaterDrop(canvas, at, unit, golden: golden);
+    // Gold light would turn the blue water yellow.
+    if (golden) {
+      _paintSweep(canvas, waterDropPath(at, unit * _rimScale), goldGlintColor);
+    }
   }
 
   void _paintSparkles(Canvas canvas, GardenTile bed, double t) {

@@ -518,9 +518,13 @@ void main() {
       final place = camera.value;
       final scene = tester.widget<GardenScene>(find.byType(GardenScene));
       final start = scene.animator.gardener.position;
-      await settle(tester, 100);
-      expect(scene.animator.gardener.position, isNot(start));
-      expect(camera.value, place);
+      var moved = false;
+      for (var frame = 0; frame < 200; frame++) {
+        await settle(tester, 1);
+        moved |= scene.animator.gardener.position != start;
+        expect(camera.value, place);
+      }
+      expect(moved, isTrue);
       expect(
         tester
             .widget<CelebrationOverlay>(find.byType(CelebrationOverlay))

@@ -1,7 +1,10 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:seed_app/app/router.dart';
+import 'package:seed_app/features/garden/domain/gardener.dart';
 import 'package:seed_app/features/garden/garden.dart';
+import 'package:seed_app/features/garden/presentation/drawn/garden_life_painter.dart';
 
 import '../../helpers/test_helpers.dart';
 import 'garden_test_support.dart';
@@ -31,6 +34,20 @@ void main() {
     await garden.haveBed('meadow_2_0', 'gourd', lastWatered: '2026-01-02');
     await garden.pump(tester, route: appRoutes.explore);
     expect(onCard('2 plants are ready for water'), findsOneWidget);
+    await closeGarden(tester);
+  });
+
+  testWidgets('it counts and shows a golden drop', (tester) async {
+    await garden.haveBed('meadow_0_0', 'pinwheel', lastWatered: '2026-01-02');
+    await garden.haveGarden(goldenDropOn('meadow_0_0', 'pinwheel'));
+    await garden.pump(tester, route: appRoutes.explore);
+    expect(onCard('1 plant is ready for water'), findsOneWidget);
+    final life = tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((it) => it.painter)
+        .whereType<GardenLifePainter>()
+        .single;
+    expect(life.animator.goldenBed, (x: 1, y: 1));
     await closeGarden(tester);
   });
 
@@ -67,6 +84,18 @@ void main() {
     await settle(tester);
     expect(find.byType(GardenScreen), findsNothing);
     expect(find.byType(GardenCard), findsOneWidget);
+    await closeGarden(tester);
+  });
+
+  testWidgets('it shows the mascot asleep at night', (tester) async {
+    garden.now = DateTime(2026, 1, 2, 22);
+    await garden.pump(tester, route: appRoutes.explore);
+    final life = tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((it) => it.painter)
+        .whereType<GardenLifePainter>()
+        .single;
+    expect(life.animator.gardener.activity, GardenerActivity.sleep);
     await closeGarden(tester);
   });
 }

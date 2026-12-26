@@ -15,8 +15,21 @@ const Offset _canRaise = Offset(1, -12);
 const Offset _rose = Offset(17, 2);
 const double _pouchTip = 2.1;
 
+/// Where the seeds leave an upright pouch, from the hand.
+const Offset pouchOpening = Offset(0, -10);
+
+/// The round-cornered body of a can, from the hand.
+const Rect canBody = Rect.fromLTRB(-8, 5.5, 8, 18);
+const double canCorner = 3;
+
 /// The drop with its glow, in units of [paintWaterDrop].
 const double waterDropHeight = 22;
+
+/// The sparkles beside a golden drop, each with its size.
+const List<(Offset, double)> _dropStars = [
+  (Offset(8.5, -7.5), 4.5),
+  (Offset(-9.5, -3), 3),
+];
 
 /// Where the water leaves a can held at [hand] and tipped by [tilt] 0..1.
 Offset canRose(Offset hand, double tilt) {
@@ -60,10 +73,7 @@ void paintWateringCan(Canvas canvas, Offset hand, double tilt) {
     )
     ..inked(
       Path()..addRRect(
-        RRect.fromRectAndRadius(
-          const Rect.fromLTRB(-8, 5.5, 8, 18),
-          const Radius.circular(3),
-        ),
+        RRect.fromRectAndRadius(canBody, const Radius.circular(canCorner)),
       ),
       _can,
       toolOutline,
@@ -105,34 +115,58 @@ void paintSeedPouch(Canvas canvas, Offset hand, double tilt) {
     ..restore();
 }
 
-/// The drop of a thirsty plant, around [at].
-void paintWaterDrop(Canvas canvas, Offset at, double unit) {
-  final drop = Path()
-    ..moveTo(at.dx, at.dy - 9 * unit)
-    ..cubicTo(
-      at.dx + 3 * unit,
-      at.dy - 4 * unit,
-      at.dx + 6 * unit,
-      at.dy - 1 * unit,
-      at.dx + 6 * unit,
-      at.dy + 2 * unit,
-    )
-    ..arcToPoint(
-      Offset(at.dx - 6 * unit, at.dy + 2 * unit),
-      radius: Radius.circular(6 * unit),
-    )
-    ..cubicTo(
-      at.dx - 6 * unit,
-      at.dy - 1 * unit,
-      at.dx - 3 * unit,
-      at.dy - 4 * unit,
-      at.dx,
-      at.dy - 9 * unit,
-    )
-    ..close();
+/// The outline of [paintWaterDrop].
+Path waterDropPath(Offset at, double unit) => Path()
+  ..moveTo(at.dx, at.dy - 9 * unit)
+  ..cubicTo(
+    at.dx + 3 * unit,
+    at.dy - 4 * unit,
+    at.dx + 6 * unit,
+    at.dy - 1 * unit,
+    at.dx + 6 * unit,
+    at.dy + 2 * unit,
+  )
+  ..arcToPoint(
+    Offset(at.dx - 6 * unit, at.dy + 2 * unit),
+    radius: Radius.circular(6 * unit),
+  )
+  ..cubicTo(
+    at.dx - 6 * unit,
+    at.dy - 1 * unit,
+    at.dx - 3 * unit,
+    at.dy - 4 * unit,
+    at.dx,
+    at.dy - 9 * unit,
+  )
+  ..close();
+
+/// The drop of a thirsty plant, around [at]. A [golden] one is the gift of an
+/// eco action, with a gold rim and sparkles.
+void paintWaterDrop(
+  Canvas canvas,
+  Offset at,
+  double unit, {
+  bool golden = false,
+}) {
+  final drop = waterDropPath(at, unit);
+  if (golden) {
+    canvas
+      ..stroke(drop, toolOutline, 8 * unit)
+      ..stroke(drop, goldColor, 6 * unit)
+      ..stroke(drop, goldLitColor, 3 * unit);
+  } else {
+    canvas
+      ..stroke(drop, glowColor, 5 * unit)
+      ..stroke(drop, toolOutline, 2.4 * unit);
+  }
   canvas
-    ..stroke(drop, glowColor, 5 * unit)
-    ..stroke(drop, toolOutline, 2.4 * unit)
     ..drawPath(drop, Paint()..color = waterColor)
     ..oval(at + Offset(-2, 2.4) * unit, 2.2 * unit, 3.4 * unit, waterLitColor);
+  if (!golden) return;
+  for (final (aside, size) in _dropStars) {
+    final star = starPath(at + aside * unit, size * unit);
+    canvas
+      ..stroke(star, toolOutline, 1.6 * unit)
+      ..drawPath(star, Paint()..color = goldGlintColor);
+  }
 }

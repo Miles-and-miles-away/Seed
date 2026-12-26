@@ -837,6 +837,9 @@ describe('users/{userId} update — large established document', () => {
           welcomed: true,
           birthdaySeeds: 2,
           beds: allBeds(9, '2026-01-30'),
+          goldenDrop: {
+            day: '2026-01-30', bed: 'meadow_0_1', kind: 'gourd',
+          },
           seeds: Object.fromEntries(SEED_KINDS.map((kind) => [kind, 3])),
           biomes: {meadow: size, coast: size, forest: size},
         });
@@ -1425,6 +1428,80 @@ describe('users/{userId}/garden/state', () => {
   ])('rejects %s as the day of water', async (wateredOn) => {
     await seed(GARDEN_PATH, garden);
     await assertFails(change({wateredOn}));
+  });
+
+  describe('the golden drop of an eco action', () => {
+    const offer = (day, more = {}) => change({
+      goldenDrop: {day, bed: 'meadow_0_1', kind: 'gourd', ...more},
+    });
+    const claim = (day = '2026-02-01', wateredOn = '') => change({
+      wateredOn,
+      beds: {meadow_0_1: {waterings: 2}},
+      goldenDrop: {day, bed: ''},
+    });
+
+    test('comes once a day', async () => {
+      await seed(GARDEN_PATH, garden);
+      await assertSucceeds(offer('2026-02-01'));
+      await assertSucceeds(offer('2026-02-01'));
+      await assertFails(offer('2026-02-01', {bed: 'meadow_1_1'}));
+      await assertFails(offer('2026-01-31'));
+      await assertSucceeds(claim());
+      await assertFails(offer('2026-02-01'));
+      expect((await stored()).beds.meadow_0_1)
+        .toEqual({...garden.beds.meadow_0_1, waterings: 2});
+      await assertSucceeds(offer('2026-02-02'));
+    });
+
+    test('a claim empties only the bed, and may come twice', async () => {
+      await seed(GARDEN_PATH, garden);
+      await assertFails(claim());
+      await assertSucceeds(offer('2026-02-01'));
+      await assertFails(change({goldenDrop: {bed: '', kind: 'dewdrop'}}));
+      await assertFails(change({goldenDrop: deleteField()}));
+      await assertSucceeds(change({seeds: {sunflower: increment(-1)}}));
+      await assertSucceeds(claim());
+      await assertSucceeds(claim());
+    });
+
+    test('a late claim never takes growth away', async () => {
+      await seed(GARDEN_PATH, garden);
+      await assertSucceeds(offer('2026-02-01'));
+      await assertSucceeds(claim());
+      await assertSucceeds(water(3, '2026-02-02'));
+      const watered = await stored();
+      await assertFails(claim());
+      await assertFails(claim('2026-02-01', '2026-02-01'));
+      expect(await stored()).toEqual(watered);
+
+      await assertSucceeds(offer('2026-02-03'));
+      const offered = await stored();
+      await assertFails(claim('2026-02-01', '2026-02-02'));
+      expect(await stored()).toEqual(offered);
+      await assertSucceeds(claim('2026-02-03', '2026-02-02'));
+    });
+
+    test('a late clear leaves a newer drop', async () => {
+      const clear = (day) => change({goldenDrop: {day, bed: ''}});
+      await seed(GARDEN_PATH, garden);
+      await assertSucceeds(offer('2026-02-01'));
+      await assertSucceeds(offer('2026-02-02'));
+      await assertFails(clear('2026-02-01'));
+      await assertSucceeds(clear('2026-02-02'));
+    });
+
+    test.each([
+      ['a day far ahead', {day: '2999-01-01'}],
+      ['no real day', {day: 'today'}],
+      ['a number as the bed', {bed: 1}],
+      ['a long bed', {bed: 'x'.repeat(17)}],
+      ['a number as the kind', {kind: 1}],
+      ['a long kind', {kind: 'x'.repeat(33)}],
+      ['an unknown field', {points: 1}],
+    ])('rejects %s', async (_, more) => {
+      await seed(GARDEN_PATH, garden);
+      await assertFails(offer('2026-02-01', more));
+    });
   });
 
   test('rain waters the largest garden in one write', async () => {

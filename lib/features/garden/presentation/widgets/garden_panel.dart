@@ -396,7 +396,7 @@ class PlantDetails extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: plant.thirstyOn(today)
+              child: onWater != null
                   ? FilledButton.icon(
                       onPressed: onWater,
                       icon: const Icon(Icons.water_drop),

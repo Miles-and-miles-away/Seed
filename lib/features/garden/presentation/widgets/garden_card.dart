@@ -29,7 +29,10 @@ class GardenCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final today = ref.watch(gardenDayProvider);
     final garden = ref.watch(gardenProvider).value ?? const {};
-    final thirsty = garden.values.where((p) => p.thirstyOn(today)).length;
+    final goldenBed = ref.watch(goldenBedProvider);
+    final thirsty = garden.entries
+        .where((it) => it.key == goldenBed || it.value.thirstyOn(today))
+        .length;
     final welcomed = ref.watch(
       gardenAccountProvider.select((account) => account.value?.welcomed),
     );
@@ -48,6 +51,8 @@ class GardenCard extends ConsumerWidget {
                 world: ref.watch(gardenWorldProvider),
                 garden: garden,
                 today: today,
+                goldenBed: goldenBed,
+                asleep: ref.watch(mascotAsleepProvider) ?? false,
               ),
               Padding(
                 padding: const EdgeInsets.all(spacingLg),
@@ -99,12 +104,16 @@ class _GardenPicture extends StatefulWidget {
     required this.world,
     required this.garden,
     required this.today,
+    required this.goldenBed,
+    required this.asleep,
   });
 
   final ({String speciesId, int stage}) mascot;
   final GardenWorld world;
   final Garden garden;
   final GardenDay today;
+  final GardenTile? goldenBed;
+  final bool asleep;
 
   @override
   State<_GardenPicture> createState() => _GardenPictureState();
@@ -123,11 +132,12 @@ class _GardenPictureState extends State<_GardenPicture> {
 
   @override
   Widget build(BuildContext context) {
-    final _GardenPicture(:mascot, :world, :garden, :today) = widget;
+    final _GardenPicture(:mascot, :world, :garden, :today, :goldenBed) = widget;
     final dark = Theme.of(context).brightness == Brightness.dark;
     _animator
       ..gardener.mascotStage = mascot.stage
-      ..sync(garden, world: world, today: today);
+      ..sync(garden, world: world, today: today, goldenBed: goldenBed)
+      ..setNight(enabled: widget.asleep, atOnce: true);
     return ExcludeSemantics(
       child: SizedBox(
         height: _height,

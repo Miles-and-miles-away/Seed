@@ -4,7 +4,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import 'package:seed_app/core/utils/app_logger.dart';
 import 'package:seed_app/core/utils/date_helpers.dart';
+import 'package:seed_app/features/actions/domain/enums/action_category.dart';
+import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/garden/data/garden_repository.dart';
 import 'package:seed_app/features/garden/domain/birthday_seeds.dart';
@@ -13,6 +16,9 @@ import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/domain/garden_shop.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
+import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
+import 'package:seed_app/features/walkthrough/walkthrough.dart';
+import 'package:seed_app/shared/providers/clock_provider.dart';
 import 'package:seed_app/shared/providers/day_change_provider.dart';
 import 'package:seed_app/shared/services/streak_service.dart';
 
@@ -111,21 +117,40 @@ extension on GardenPlant {
       stored != null && stored.kind == kind && !stored.hadWaterOn(lastWatered);
 }
 
+/// Lets the first eco action of [day] bring a golden drop. Never fails, since
+/// the action itself is safe already.
+Future<void> offerGoldenDrop(
+  Ref ref,
+  String uid,
+  ActionCategory? category, {
+  required String day,
+}) async {
+  try {
+    await ref
+        .read(gardenRepositoryProvider)
+        .offerGoldenDrop(uid, category, day: day);
+  } on Object catch (e) {
+    appLogger.warning('Golden drop not saved: $e');
+  }
+}
+
+/// The day of the last action, or empty before the first.
+String lastActionOf(AppUserModel? user) {
+  final day = user == null
+      ? null
+      : lastLogDay(
+          lastActionDay: user.lastActionDay,
+          lastActionDate: user.lastActionDate,
+          lastActionUtcOffsetMinutes: user.lastActionUtcOffsetMinutes,
+        );
+  return day == null ? '' : formatDateKey(day);
+}
+
 /// The last action may still wait on this device for a connection.
 @riverpod
 GardenDay gardenDay(Ref ref) {
   final lastAction = ref.watch(
-    currentUserProvider.select((data) {
-      final user = data.value;
-      final day = user == null
-          ? null
-          : lastLogDay(
-              lastActionDay: user.lastActionDay,
-              lastActionDate: user.lastActionDate,
-              lastActionUtcOffsetMinutes: user.lastActionUtcOffsetMinutes,
-            );
-      return day == null ? '' : formatDateKey(day);
-    }),
+    currentUserProvider.select((user) => lastActionOf(user.value)),
   );
   return (date: ref.watch(dayChangeProvider), lastAction: lastAction);
 }
@@ -144,6 +169,13 @@ AsyncValue<Garden> garden(Ref ref) {
     return garden;
   });
 }
+
+/// The bed where a golden drop waits, or null.
+@riverpod
+GardenTile? goldenBed(Ref ref) => goldenBedOf(
+  goldenDropOf(ref.watch(gardenDocProvider).value ?? const {}),
+  ref.watch(gardenProvider).value ?? const {},
+);
 
 /// The user's balance, seed bag and biomes. Null without a user document.
 /// Counts only points that the server has.
@@ -214,6 +246,48 @@ int birthdaySeeds(Ref ref) {
     DateTime.parse(ref.watch(dayChangeProvider)),
     claimed: account.birthdaySeeds,
   );
+}
+
+const int _nightStartHour = 21;
+const int _nightEndHour = 6;
+
+/// Whether it is night on the clock of the device.
+@riverpod
+bool gardenNight(Ref ref) {
+  final now = ref.watch(clockProvider)();
+  final isLate = now.hour >= _nightStartHour;
+  final night = isLate || now.hour < _nightEndHour;
+  final edge = DateTime(
+    now.year,
+    now.month,
+    isLate ? now.day + 1 : now.day,
+    night ? _nightEndHour : _nightStartHour,
+  );
+  final timer = Timer(edge.difference(now), ref.invalidateSelf);
+  final listener = AppLifecycleListener(onResume: ref.invalidateSelf);
+  ref.onDispose(() {
+    timer.cancel();
+    listener.dispose();
+  });
+  return night;
+}
+
+/// Whether the walkthrough of the garden needs nothing more.
+bool hasPassedGardenTour(Set<String>? found) =>
+    found != null &&
+    (found.contains(WalkthroughItem.garden.name) ||
+        found.contains(walkthroughSkipped));
+
+/// Whether the mascot is asleep, or null while the garden loads. The
+/// walkthrough and a birthday present keep it awake.
+@riverpod
+bool? mascotAsleep(Ref ref) {
+  final found = ref.watch(walkthroughFoundProvider);
+  final loaded = ref.watch(gardenAccountProvider.select((it) => it.hasValue));
+  if (found == null || !loaded) return null;
+  return ref.watch(gardenNightProvider) &&
+      hasPassedGardenTour(found) &&
+      ref.watch(birthdaySeedsProvider) == 0;
 }
 
 /// Who brings the golden lavender seeds, or null when that is not clear.

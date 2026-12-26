@@ -5735,6 +5735,12 @@ abstract class AppLocalizations {
   /// **'{plant}. Ready for water'**
   String gardenPlantThirsty(String plant);
 
+  /// No description provided for @gardenPlantGolden.
+  ///
+  /// In en, this message translates to:
+  /// **'{plant}. Golden drop: a growth boost is ready'**
+  String gardenPlantGolden(String plant);
+
   /// No description provided for @gardenFreshByAction.
   ///
   /// In en, this message translates to:
@@ -5870,8 +5876,14 @@ abstract class AppLocalizations {
   /// No description provided for @gardenShopGrowthEffort.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{Fully grown after 1 watering, one a day at most.} other{Fully grown after {count} waterings, one a day at most.}}'**
+  /// **'{count, plural, one{Fully grown after 1 watering, one a day.} other{Fully grown after {count} waterings, one a day.}}'**
   String gardenShopGrowthEffort(int count);
+
+  /// No description provided for @gardenShopGrowthBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'If your first action of the day is in {category}, it can bring one growing plant of this kind a golden drop: one extra watering.'**
+  String gardenShopGrowthBonus(String category);
 
   /// No description provided for @gardenShopWhatCounts.
   ///

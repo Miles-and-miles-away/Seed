@@ -4008,6 +4008,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String gardenPlantGolden(String plant) {
+    return '$plant. Golden drop: a growth boost is ready';
+  }
+
+  @override
   String get gardenFreshByAction => 'Your action today keeps the garden fresh.';
 
   @override
@@ -4136,10 +4141,15 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Fully grown after $count waterings, one a day at most.',
-      one: 'Fully grown after 1 watering, one a day at most.',
+      other: 'Fully grown after $count waterings, one a day.',
+      one: 'Fully grown after 1 watering, one a day.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String gardenShopGrowthBonus(String category) {
+    return 'If your first action of the day is in $category, it can bring one growing plant of this kind a golden drop: one extra watering.';
   }
 
   @override

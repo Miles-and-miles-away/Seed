@@ -8,6 +8,8 @@ import 'package:seed_app/features/garden/domain/gardener.dart';
 import 'package:seed_app/features/garden/presentation/garden_animator.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/coral_painter.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/fungi_painter.dart';
+import 'package:seed_app/features/mascot/presentation/drawn/mascot_gesture.dart';
+import 'package:seed_app/features/mascot/presentation/drawn/mascot_pose.dart';
 
 const _bed = (x: 1, y: 1);
 const _other = (x: 5, y: 5);
@@ -505,5 +507,258 @@ void main() {
     for (var frame = 0; frame < 60 * 30; frame++) {
       animator.tick(1 / 60);
     }
+  });
+
+  group('gestures', () {
+    const fullGrown = (
+      kind: PlantKind.lavender,
+      waterings: 60,
+      lastWatered: _today,
+    );
+
+    /// Every gesture of a long stroll, by what the mascot was doing.
+    Map<GardenerActivity, List<MascotPose>> stroll({
+      String? species = 'seed',
+      int stage = 4,
+      Garden garden = const {},
+      double minutes = 20,
+    }) {
+      animator
+        ..speciesId = species
+        ..gardener.mascotStage = stage
+        ..sync(garden, world: _world, today: _day);
+      final seen = <GardenerActivity, List<MascotPose>>{};
+      for (var frame = 0; frame < minutes * 60 * 20; frame++) {
+        animator.tick(1 / 20);
+        (seen[animator.gardener.activity] ??= []).add(animator.pose);
+      }
+      return seen;
+    }
+
+    test('come at some stops and never twice in a row', () {
+      animator
+        ..speciesId = 'seed'
+        ..gardener.mascotStage = 4
+        ..sync({}, world: _world, today: _day);
+      final played = <MascotGesture>[];
+      var stops = 0;
+      var quiet = 0;
+      MascotGesture? shown;
+      var last = animator.gardener.activity;
+      for (var frame = 0; frame < 40 * 60 * 20; frame++) {
+        animator.tick(1 / 20);
+        final gesture = animator.gesture;
+        if (gesture != null && gesture != shown) played.add(gesture);
+        shown = gesture;
+        final now = animator.gardener.activity;
+        if (now != last && now == GardenerActivity.rest) {
+          stops++;
+          if (gesture == null) quiet++;
+        }
+        last = now;
+      }
+      expect(quiet / stops, inInclusiveRange(0.25, 0.7));
+      expect(played.toSet(), {
+        MascotGesture.lookAround,
+        MascotGesture.hum,
+        MascotGesture.yawn,
+        MascotGesture.giggle,
+        MascotGesture.rustle,
+      });
+      for (var i = 1; i < played.length; i++) {
+        expect(played[i], isNot(played[i - 1]));
+      }
+    });
+
+    test('a hum may go with a walk and keeps the steps', () {
+      final walks = stroll()[GardenerActivity.walk]!;
+      final humming = walks.where((pose) => pose.tune % 1 > 0);
+      expect(humming, isNotEmpty);
+      expect(humming.length, lessThan(walks.length * 0.7));
+      expect(humming.any((pose) => pose.kickR != 0), isTrue);
+    });
+
+    test('a stage that cannot hum stays quiet on its walk', () {
+      final walks = stroll(stage: 1)[GardenerActivity.walk]!;
+      expect(walks.every((pose) => pose.tune % 1 == 0), isTrue);
+    });
+
+    test('a full-grown plant can make the mascot proud', () {
+      final beds = {for (final bed in _world.beds) bed: fullGrown};
+      final admiring = stroll(garden: beds)[GardenerActivity.admire]!;
+      expect(
+        admiring.any((pose) => pose.sparkle > 0 || pose.glow % 1 > 0),
+        isTrue,
+      );
+    });
+
+    test('a growing plant does not', () {
+      final beds = {for (final bed in _world.beds) bed: _watered};
+      final admiring = stroll(garden: beds)[GardenerActivity.admire]!;
+      expect(
+        admiring.every((pose) => pose.sparkle == 0 && pose.glow % 1 == 0),
+        isTrue,
+      );
+    });
+
+    test('the rest lasts as long as the gesture', () {
+      animator
+        ..speciesId = 'seed'
+        ..gardener.mascotStage = 4
+        ..sync({}, world: _world, today: _day);
+      for (var stop = 0; stop < 20; stop++) {
+        runUntil(
+          () =>
+              animator.gardener.activity == GardenerActivity.walk &&
+              animator.gesture == null,
+        );
+        runUntil(() => animator.gesture != null);
+        final from = animator.seconds;
+        final length = animator.gesture!.seconds;
+        runUntil(
+          () =>
+              animator.gesture == null ||
+              animator.seconds - from >= length - 0.05,
+        );
+        expect(animator.seconds - from, closeTo(length, 0.1));
+      }
+    });
+
+    test('a task ends one at once', () {
+      animator
+        ..speciesId = 'seed'
+        ..gardener.mascotStage = 4
+        ..sync({_bed: _seedling}, world: _world, today: _day);
+      runUntil(
+        () =>
+            animator.gardener.activity == GardenerActivity.rest &&
+            animator.gesture != null,
+      );
+      animator
+        ..water(_bed)
+        ..tick(1 / 60);
+      expect(animator.gesture, isNull);
+      expect(animator.gardener.activity, isNot(GardenerActivity.rest));
+    });
+
+    test('a task ends a hum on the walk with a blend', () {
+      animator
+        ..speciesId = 'seed'
+        ..gardener.mascotStage = 4
+        ..sync({_bed: _seedling}, world: _world, today: _day);
+      runUntil(
+        () =>
+            animator.gardener.activity == GardenerActivity.walk &&
+            animator.pose.glad > 0.9,
+      );
+      animator
+        ..water(_bed)
+        ..tick(1 / 60);
+      expect(animator.gesture, isNull);
+      expect(animator.pose.glad, inExclusiveRange(0.5, 1));
+      runUntil(() => animator.pose.glad == 0);
+    });
+
+    test('none come without motion', () {
+      animator.setReduceMotion(enabled: true);
+      final before = animator.pose;
+      final poses = stroll(minutes: 2).values.expand((poses) => poses);
+      expect(poses.every((pose) => identical(pose, before)), isTrue);
+    });
+  });
+
+  group('at night', () {
+    GardenerActivity activity() => animator.gardener.activity;
+    Offset spot() => sleepSpotOf(_world);
+
+    void open({bool atOnce = true}) => animator
+      ..speciesId = 'seed'
+      ..gardener.mascotStage = 4
+      ..sync({_bed: _seedling}, world: _world, today: _day)
+      ..setNight(enabled: true, atOnce: atOnce);
+
+    test('the mascot is asleep at once when the garden opens', () {
+      open();
+      expect(activity(), GardenerActivity.sleep);
+      expect(animator.gardener.position, spot());
+      expect(animator.pose.eyeOpen, 0);
+      runUntil(() => animator.seconds > 60);
+      expect(activity(), GardenerActivity.sleep);
+    });
+
+    test('it walks to bed when the night starts, and back in the morning', () {
+      open(atOnce: false);
+      expect(activity(), isNot(GardenerActivity.sleep));
+      var last = animator.gardener.position;
+      runUntil(() {
+        final now = animator.gardener.position;
+        expect((now - last).distance, lessThan(0.5));
+        last = now;
+        return activity() == GardenerActivity.sleep;
+      });
+      expect(last, spot());
+
+      animator.setNight(enabled: false);
+      runUntil(() => animator.gardener.position == Offset.zero);
+      runUntil(() => activity() == GardenerActivity.rest);
+      runUntil(() => activity() == GardenerActivity.walk);
+    });
+
+    test('a task wakes it, and it goes back to sleep', () {
+      open();
+      animator
+        ..water(_bed)
+        ..tick(1 / 60);
+      expect(activity(), GardenerActivity.walk);
+      runUntil(() => activity() == GardenerActivity.water);
+      runUntil(() => activity() == GardenerActivity.rest);
+      runUntil(() => activity() == GardenerActivity.sleep);
+      expect(animator.gardener.position, spot());
+    });
+
+    test('a task on the way to bed turns it round', () {
+      open(atOnce: false);
+      runUntil(() {
+        final at = animator.gardener.position;
+        return at.dx + at.dy < -1;
+      });
+      animator.water(_bed);
+      runUntil(() => activity() == GardenerActivity.water);
+      runUntil(() => activity() == GardenerActivity.sleep);
+    });
+
+    test('a tap brings a yawn and no waking', () {
+      open();
+      animator
+        ..greet()
+        ..tick(1 / 60);
+      expect(animator.gesture, MascotGesture.yawn);
+      runUntil(() => animator.gesture == null);
+      expect(activity(), GardenerActivity.sleep);
+    });
+
+    test('a tap by day brings a wave', () {
+      animator
+        ..greet()
+        ..tick(1 / 60);
+      expect(animator.gesture, MascotGesture.wave);
+    });
+
+    test('without motion it sits asleep and still, also after a task', () {
+      animator.setReduceMotion(enabled: true);
+      open();
+      expect(animator.gardener.position, spot());
+      final asleep = animator.pose;
+      expect(asleep.eyeOpen, 0);
+      animator
+        ..tick(1)
+        ..greet()
+        ..tick(1);
+      expect(animator.pose, same(asleep));
+      animator.water(_bed);
+      expect(activity(), GardenerActivity.sleep);
+      expect(animator.gardener.position, spot());
+      expect(animator.pose.eyeOpen, 0);
+    });
   });
 }

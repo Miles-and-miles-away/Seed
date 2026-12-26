@@ -9,6 +9,9 @@ const Color plantOutline = Color(0xFF2E3A1C);
 const Color toolOutline = Color(0xFF23404A);
 const Color waterColor = Color(0xFF58B9E8);
 const Color waterLitColor = Color(0xFFC9EDFB);
+const Color goldColor = Color(0xFFF6B91C);
+const Color goldLitColor = Color(0xFFFFEE9C);
+const Color goldGlintColor = Color(0xFFFFFDEB);
 const Color glowColor = Color(0xFFFFF6C9);
 
 /// Flat fills with one thin dark outline, the look of the drawn mascots.

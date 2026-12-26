@@ -172,7 +172,7 @@ class _GardenSceneState extends State<GardenScene> {
   }
 
   List<Widget> _labels(GardenView view) {
-    final GardenScene(:world, :garden, :liveBeds, :onBed) = widget;
+    final GardenScene(:world, :liveBeds, :onBed) = widget;
     return [
       for (final (index, bed) in world.beds.indexed)
         Positioned.fromRect(
@@ -182,7 +182,7 @@ class _GardenSceneState extends State<GardenScene> {
             button: true,
             selected: bed == widget.selected,
             enabled: liveBeds.contains(bed),
-            label: _labelOf(context, index + 1, garden[bed]),
+            label: _labelOf(context, index + 1, bed),
             onTap: liveBeds.contains(bed) ? () => onBed(bed) : null,
           ),
         ),
@@ -224,11 +224,19 @@ class _GardenSceneState extends State<GardenScene> {
     height: math.max(bed.height, kMinInteractiveDimension),
   );
 
-  String _labelOf(BuildContext context, int number, GardenPlant? plant) {
+  String _labelOf(BuildContext context, int number, GardenTile bed) {
     final l10n = AppLocalizations.of(context);
+    final plant = widget.garden[bed];
     return plant == null
         ? l10n.gardenBedEmpty(number)
-        : l10n.gardenBedPlanted(number, l10n.plantLabel(plant, widget.today));
+        : l10n.gardenBedPlanted(
+            number,
+            l10n.plantLabel(
+              plant,
+              widget.today,
+              golden: bed == widget.animator.goldenBed,
+            ),
+          );
   }
 }
 

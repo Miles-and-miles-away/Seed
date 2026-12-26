@@ -22,6 +22,7 @@ Future<GardenTile?> showGardenMap(
   required GardenWorld world,
   required Garden garden,
   required GardenDay today,
+  required GardenTile? goldenBed,
   required Set<GardenTile> liveBeds,
   required String mascotPath,
   required Offset mascotAt,
@@ -64,6 +65,7 @@ Future<GardenTile?> showGardenMap(
               world: world,
               garden: garden,
               today: today,
+              goldenBed: goldenBed,
               liveBeds: liveBeds,
               mascotPath: mascotPath,
               mascotAt: mascotAt,
@@ -93,6 +95,7 @@ class GardenMap extends StatefulWidget {
     required this.world,
     required this.garden,
     required this.today,
+    required this.goldenBed,
     required this.liveBeds,
     required this.mascotPath,
     required this.mascotAt,
@@ -103,6 +106,7 @@ class GardenMap extends StatefulWidget {
   final GardenWorld world;
   final Garden garden;
   final GardenDay today;
+  final GardenTile? goldenBed;
   final Set<GardenTile> liveBeds;
   final String mascotPath;
 
@@ -259,6 +263,7 @@ class _GardenMapState extends State<GardenMap> {
               terrain: terrainOf(biomeOf(bed), dark: dark),
               dark: dark,
               today: widget.today,
+              golden: bed == widget.goldenBed,
               onTap: widget.liveBeds.contains(bed)
                   ? () => widget.onBed(bed)
                   : null,
@@ -304,7 +309,11 @@ class _GardenMapState extends State<GardenMap> {
       (bed.x.abs() + 1) ~/ 2,
       plant == null
           ? l10n.gardenMapBedFree
-          : l10n.plantLabel(plant, widget.today),
+          : l10n.plantLabel(
+              plant,
+              widget.today,
+              golden: bed == widget.goldenBed,
+            ),
     );
   }
 }
@@ -316,6 +325,7 @@ class _MapBed extends StatelessWidget {
     required this.terrain,
     required this.dark,
     required this.today,
+    required this.golden,
     required this.onTap,
   });
 
@@ -326,6 +336,7 @@ class _MapBed extends StatelessWidget {
   final Terrain terrain;
   final bool dark;
   final GardenDay today;
+  final bool golden;
   final VoidCallback? onTap;
 
   @override
@@ -366,7 +377,9 @@ class _MapBed extends StatelessWidget {
                         plant.healthOn(today),
                         terrain.plantSoil,
                       ),
-                      child: plant.thirstyOn(today) ? const ThirstSign() : null,
+                      child: golden || plant.thirstyOn(today)
+                          ? ThirstSign(golden: golden)
+                          : null,
                     )
                   : free
                   ? Icon(Icons.add, color: ink)
@@ -379,33 +392,38 @@ class _MapBed extends StatelessWidget {
   }
 }
 
-/// The drop on a plant that can have water.
+/// The drop on a plant that can have water, or a [golden] one.
 class ThirstSign extends StatelessWidget {
-  const ThirstSign({super.key});
+  const ThirstSign({required this.golden, super.key});
+
+  final bool golden;
 
   static const double _share = 0.42;
 
   @override
-  Widget build(BuildContext context) => const Align(
+  Widget build(BuildContext context) => Align(
     alignment: Alignment.topRight,
     child: FractionallySizedBox(
       widthFactor: _share,
       heightFactor: _share,
-      child: CustomPaint(painter: _DropPainter()),
+      child: CustomPaint(painter: _DropPainter(golden: golden)),
     ),
   );
 }
 
 class _DropPainter extends CustomPainter {
-  const _DropPainter();
+  const _DropPainter({required this.golden});
+
+  final bool golden;
 
   @override
   void paint(Canvas canvas, Size size) => paintWaterDrop(
     canvas,
     size.center(Offset.zero),
     size.shortestSide / waterDropHeight,
+    golden: golden,
   );
 
   @override
-  bool shouldRepaint(_DropPainter old) => false;
+  bool shouldRepaint(_DropPainter old) => golden != old.golden;
 }

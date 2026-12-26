@@ -166,19 +166,19 @@ abstract class DrawnMascotPainter extends CustomPainter {
 
   MascotRig get rig;
 
-  double get _mouthLine =>
+  double get mouthLine =>
       rig.face.dy + _mouthDrop * rig.faceSize / FacePainter.eyeWidth;
 
   /// Just below the open mouth, in design units.
   double get chin =>
-      _mouthLine + _chinDrop * rig.faceSize / FacePainter.eyeWidth;
+      mouthLine + _chinDrop * rig.faceSize / FacePainter.eyeWidth;
 
   /// Level with the mouth and just outside the body, in design units.
   Offset get speechPoint {
     final slice = Path()
-      ..addRect(Rect.fromLTWH(0, _mouthLine, designSize, outlineWidth));
+      ..addRect(Rect.fromLTWH(0, mouthLine, designSize, outlineWidth));
     final edge = Path.combine(PathOperation.intersect, bodyOutline, slice);
-    return Offset(edge.getBounds().right + _speechGap, _mouthLine);
+    return Offset(edge.getBounds().right + _speechGap, mouthLine);
   }
 
   /// The right edge of the head and its companions, in design units.
@@ -497,7 +497,7 @@ abstract class DrawnMascotPainter extends CustomPainter {
     pose.snooze,
     at: (_, t) => _floatAt(1, t),
     draw: (i, _) {
-      canvas.scale(_zSizes[i]);
+      canvas.scale(_zSizes[i] * mirror, _zSizes[i]);
       branch(canvas, _z, _zColor, _zWidth);
     },
   );
@@ -506,9 +506,11 @@ abstract class DrawnMascotPainter extends CustomPainter {
     canvas,
     _noteCount,
     pose.tune,
-    at: (i, t) => _floatAt(i.isEven ? 1 : -1, t),
+    at: (i, t) => _floatAt(i.isEven ? mirror : -mirror, t),
     draw: (_, t) {
-      canvas.rotate(_noteTurn * math.sin(t * 4 * math.pi));
+      canvas
+        ..scale(mirror, 1)
+        ..rotate(_noteTurn * math.sin(t * 4 * math.pi));
       final head = oval(_noteHead, 4.2, 3.2);
       canvas
         ..drawPath(_noteStem, line(outline, _zWidth + outlineWidth * 2))
