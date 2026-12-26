@@ -133,6 +133,19 @@ void main() {
       }
     });
 
+    test('an introduction comes in all three languages, before any figure', () {
+      final introduced = items.where((i) => i.containsKey('about'));
+      expect(introduced, isNotEmpty);
+      for (final item in introduced) {
+        for (final key in ['about', 'about_ja', 'about_es']) {
+          final text = item[key] as String;
+          expect(text, isNotEmpty, reason: '${item['id']} $key');
+          // The quiz shows it before the answer.
+          expect(text, isNot(contains('CO2')), reason: '${item['id']} $key');
+        }
+      }
+    });
+
     test('group sizes match the researched dataset', () {
       // Data pin: catches silent group reassignment, which no
       // other test observes (RESEARCH_FOOD.md section 4).

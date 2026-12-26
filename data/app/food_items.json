@@ -2154,6 +2154,9 @@
           "grams": 175
         }
       ],
+      "about": "A traditional Japanese food made by fermenting boiled soya beans.",
+      "about_ja": "ゆでた大豆を発酵させて作る、日本の伝統的な食べ物です。",
+      "about_es": "Alimento tradicional japonés que se elabora fermentando soja cocida.",
       "calculation_notes": "This is Poore & Nemecek 2018's global mean for tofu, including land-use change and supply-chain losses, used to stand in for soya foods generally. It is not a measurement of natto: this app has no life-cycle figure for natto. Natto is whole fermented soya beans and carries more soya bean solids than tofu does -- USDA composition data puts it at 55% water and 19.4% protein -- so read 3.16 as a floor rather than a central estimate. The one database that does separate soya ferments from tofu puts tempeh at more than twice its own tofu figure. Weigh the pack as bought.",
       "calculation_notes_ja": "これはPoore & Nemecek 2018の豆腐の世界平均で、大豆の食べ物全体のかわりに使っています。森などを畑に変えることで出る分（土地利用変化）と、お店に届くまでに捨てられる分（サプライチェーンでのロス）もふくみます。納豆を量った値ではありません。このアプリには、納豆のライフサイクル（作ってから届くまでの全体）の値がありません。納豆は、大豆をまるごと発酵させたものです。豆腐より、大豆の固形分（水以外の部分）を多くふくみます（USDA（米国農務省）の成分のデータでは、水分55%、たんぱく質19.4%）。そのため、3.16は真ん中の推定ではなく、いちばん低い見こみとして読んでください。大豆を発酵させた食べ物を豆腐と分けているデータベースはひとつしかありません。そこでは、テンペは同じデータベースの豆腐の値の2倍以上です。パックは買ったときの重さで量ってください。",
       "calculation_notes_es": "Es la media mundial del tofu de Poore & Nemecek 2018, incluidos el cambio de uso del suelo y las pérdidas en la cadena de suministro, que sirve de sustituto para los alimentos de soja en general. No es una medición del natto: esta aplicación no tiene ninguna cifra de ciclo de vida del natto. El natto es soja entera fermentada y lleva más sólidos de soja que el tofu (los datos de composición del USDA le dan un 55% de agua y un 19,4% de proteína), así que interpreta 3,16 como un mínimo y no como una estimación central. La única base de datos que separa los fermentados de soja del tofu sitúa el tempeh en más del doble de su propia cifra del tofu. Pesa el envase tal como lo compras.",
@@ -2182,6 +2185,12 @@
           "url": "https://www.takanofoods.co.jp/products/detail/gokukotsubu_mini3.html",
           "quote": "50g×3 たれ・からし付",
           "accessed": "2026-08-01"
+        },
+        {
+          "name": "MAFF Japan, Traditional Foods in Japan: processed bean products",
+          "url": "https://www.maff.go.jp/e/policies/market/dento_syoku/bunrui/mamerui-kakou.html",
+          "quote": "Itohiki natto is a salt-free soybean product made by fermenting boiled soybeans with bacillus subtilis natto.",
+          "accessed": "2026-12-26"
         }
       ],
       "search_terms_en": [
@@ -2236,6 +2245,9 @@
           "grams": 200
         }
       ],
+      "about": "A firm cake of fermented whole soya beans, from Indonesia.",
+      "about_ja": "丸ごとの大豆を発酵させて固めた、インドネシア生まれの食べ物です。",
+      "about_es": "Bloque firme de soja entera fermentada, originario de Indonesia.",
       "calculation_notes": "This is Poore & Nemecek 2018's global mean for tofu, including land-use change and supply-chain losses, used to stand in for soya foods generally -- it is not a measurement of tempeh. Tempeh is whole fermented soya beans and carries more soya bean solids than tofu does (USDA composition data puts it at 59.65% water and 20.29% protein), so read 3.16 as a floor rather than a central estimate: the one database that separates the two, Agribalyse, puts tempeh at more than twice its own tofu figure. Agribalyse does publish a tempeh value of 2.37 and it was deliberately not used, because mixing databases would make tempeh read about 25% better than tofu here while that same database says tempeh is much worse -- that inverts the sign of the difference, so it would be an artefact of combining two sources rather than a real finding. Weigh the block as bought.",
       "calculation_notes_ja": "これはPoore & Nemecek 2018の豆腐の世界平均で、大豆の食べ物全体のかわりに使っています。森などを畑に変えることで出る分（土地利用変化）と、お店に届くまでに捨てられる分（サプライチェーンでのロス）もふくみます。テンペを量った値ではありません。テンペは、大豆をまるごと発酵させたものです。豆腐より、大豆の固形分（水以外の部分）を多くふくみます（USDA（米国農務省）の成分のデータでは、水分59.65%、たんぱく質20.29%）。そのため、3.16は真ん中の推定ではなく、いちばん低い見こみとして読んでください。テンペと豆腐を分けているデータベースは、Agribalyseしかありません。そこでは、テンペは同じデータベースの豆腐の値の2倍以上です。Agribalyseはテンペの値2.37を公表していますが、わざと使っていません。データベースをまぜると、ここではテンペが豆腐より約25%よく見えてしまいます。でも、同じデータベースは、テンペのほうがずっと悪いとしています。差の向きが逆になるので、それは本当の結果ではありません。2つの情報源を組み合わせたことで、そう見えるだけです。ブロックは買ったときの重さで量ってください。",
       "calculation_notes_es": "Es la media mundial del tofu de Poore & Nemecek 2018, incluidos el cambio de uso del suelo y las pérdidas en la cadena de suministro, que sirve de sustituto para los alimentos de soja en general; no es una medición del tempeh. El tempeh es soja entera fermentada y lleva más sólidos de soja que el tofu (los datos de composición del USDA le dan un 59,65% de agua y un 20,29% de proteína), así que interpreta 3,16 como un mínimo y no como una estimación central: la única base de datos que separa ambos, Agribalyse, sitúa el tempeh en más del doble de su propia cifra del tofu. Agribalyse sí publica un valor de 2,37 para el tempeh, y se decidió no usarlo, porque mezclar bases de datos haría que aquí el tempeh pareciera aproximadamente un 25% mejor que el tofu, mientras que esa misma base de datos dice que el tempeh es mucho peor. Eso invierte el signo de la diferencia, así que sería un efecto de combinar dos fuentes y no un resultado real. Pesa el bloque tal como lo compras.",
@@ -2276,6 +2288,12 @@
           "url": "https://data.ademe.fr/data-fair/api/v1/datasets/agribalyse-31-synthese/raw",
           "quote": "20904,20904,entrées et plats composés,plats composés,\"Tofu, nature\",\"Tofu, plain\",2,0,Glacé,PACK AGB,Micro-onde ,2.04,0.11,1,3.3e-8",
           "accessed": "2026-12-11"
+        },
+        {
+          "name": "FAO, Technology of production of edible flours and protein products from soybeans, chapter 9",
+          "url": "https://www.fao.org/3/t0532e/t0532e10.htm",
+          "quote": "Tempeh is a fermented soybean product of Indonesian origin. It consists of cooked, dehulled whole soybeans which have been fermented by Rhizopus moulds. It is a moist solid cake with a mild, pleasant taste",
+          "accessed": "2026-12-26"
         }
       ],
       "search_terms_en": [
@@ -2327,6 +2345,9 @@
           "grams": 145
         }
       ],
+      "about": "Young soya beans, picked while the pods are still green. They have been used in East Asia for thousands of years.",
+      "about_ja": "さやがまだ緑のうちにとった、若い大豆です。東アジアでは何千年も前から使われています。",
+      "about_es": "Soja tierna, recogida cuando las vainas aún están verdes. Se usa en Asia oriental desde hace miles de años.",
       "calculation_notes": "This is the global average for Poore & Nemecek 2018's whole 'Other Vegetables' group -- a catch-all row -- for the same reason as the peas item: the study's separate 'Peas' figure of 0.98 is defined as 1 kg of DRY pea without pod, and pricing fresh green soya beans at about 72% water on a dry-pulse row would overstate them roughly 3x. Edamame is a fresh or frozen green legume, the soya sibling of the garden pea the study itself files under Vegetables. No life-cycle study of edamame exists and Agribalyse has no edamame entry, so the catch-all is what there is; the frozen supply chain most edamame travels through is not in this number either. It is deliberately not placed on the tofu figure: tofu carries roughly 0.79 kg CO2e/kg of processing on its own, which edamame never undergoes. The functional unit is 1 kg of fresh vegetable as purchased, so weigh what you buy: Japan's MEXT food composition table gives a 45% refuse rate for raw edamame in pods, so pods weigh about 1.8x the beans inside them -- a shelled frozen bag enters at its own bought weight, and the podded preset enters the pod weight. The same podded-versus-shelled open question the peas item discloses applies here, unresolved in the source. For a sense of scale from a different source group, Agribalyse puts whole soya bean grain at 1.25, fresh broad beans to shell at 0.858 and raw green beans at 0.447. Inside the group the middle observation is 0.42 against this mean of 0.53 and the 10th-to-90th range is 0.23 to 0.97, so a difference between two vegetables here is not real.",
       "calculation_notes_ja": "もとにする値は、Poore & Nemecek 2018の「Other Vegetables」（そのほかの野菜）のグループ全体の世界平均です。これは、分けきれないものをまとめた行です。理由は「グリーンピース（生・冷凍）」の項目と同じです。同じ研究の別の「Peas」の値0.98は、さやのない「乾燥」エンドウ1 kgとして決められた値です。水分が約72%の生の青い大豆を、乾燥した豆の行で計算すると、約3倍多く見つもることになります。枝豆は、生または冷凍の青い豆です。この研究自身が「Vegetables」（野菜）に入れている生のエンドウ豆の、大豆の仲間にあたります。枝豆のライフサイクル研究（作ってから届くまでの全体を調べる研究）はなく、Agribalyseにも枝豆の項目はありません。そのため、使えるのは、このいろいろな野菜をまとめた行です。多くの枝豆が通る、冷凍で運ぶ流れの分も、この値には入っていません。豆腐の値は、わざと使っていません。豆腐には、それだけで約0.79 kg CO2e/kgの加工の分が入っています。でも、枝豆はその加工をまったく受けないからです。計算の単位は、買ったときの生の野菜1 kgです。なので、買ったものを量ってください。文部科学省（MEXT）の日本食品標準成分表では、さやつきの生の枝豆は45%が捨てる部分です。なので、さやつきの重さは、中の豆の約1.8倍です。むいた冷凍の袋は、その買ったときの重さで入力します。さやつきの選択肢は、さやごとの重さで入力します。グリーンピースの項目で書いているのと同じ、さやつきか、むいたものかという問題がここにもあります。出典でも解決されていません。別のグループの情報源からの目安を書きます。Agribalyseでは、大豆のつぶは1.25、さやから出して使う生のそら豆は0.858、生のさやいんげんは0.447です。グループの中で真ん中の値は、この平均の0.53に対して0.42です。全体を百に分けて低いほうから数えたときの、10番目から90番目までのはばは0.23〜0.97です。そのため、ここでの2つの野菜の差は、本当の差ではありません。",
       "calculation_notes_es": "Es la media mundial de todo el grupo «Other Vegetables» de Poore & Nemecek 2018 (una fila cajón de sastre), por el mismo motivo que en la entrada «Guisantes (frescos o congelados)»: la cifra aparte de «Peas» del estudio, 0,98, se define como 1 kg de guisante SECO sin vaina, y valorar la soja verde fresca, con aproximadamente un 72% de agua, con una fila de legumbre seca la sobrestimaría unas 3 veces. El edamame es una legumbre verde fresca o congelada, el equivalente en soja del guisante que el propio estudio clasifica en «Vegetables». No existe ningún estudio de ciclo de vida del edamame y Agribalyse no tiene una entrada de edamame, así que la fila cajón de sastre es lo que hay; la cadena de suministro de congelados por la que pasa la mayor parte del edamame tampoco está en esta cifra. Se decidió no situarlo en la cifra del tofu: el tofu lleva por sí solo unos 0,79 kg CO2e/kg de procesado, por el que el edamame nunca pasa. La cifra se refiere a 1 kg de verdura fresca tal como se compra, así que pesa lo que compras: la tabla de composición de alimentos japonesa del MEXT da un 45% de parte no comestible para el edamame crudo con vaina, así que el edamame con vaina pesa unas 1,8 veces los granos que contiene; una bolsa congelada sin vaina entra con su propio peso de compra, y la opción con vaina introduce el peso con vaina. La misma cuestión abierta de con vaina o sin vaina que expone la entrada de los guisantes se aplica aquí, sin resolver en la fuente. Para hacerse una idea de la escala con otro grupo de fuentes, Agribalyse sitúa el grano de soja entero en 1,25, las habas frescas para desgranar en 0,858 y las judías verdes crudas en 0,447. Dentro del grupo, el valor del medio es 0,42 frente a esta media de 0,53, y ordenando las granjas de menor a mayor, las que van de la posición 10 a la 90 de cada cien quedan entre 0,23 y 0,97, así que aquí una diferencia entre dos verduras no es real.",
@@ -2361,6 +2382,18 @@
           "url": "https://fdc.nal.usda.gov/portal-data/external/168411",
           "quote": "\"gramWeight\":155.00000000,\"rank\":1,\"value\":1.00000000,\"modifier\":\"cup\"",
           "accessed": "2026-08-01"
+        },
+        {
+          "name": "South Dakota State University Extension, Edamame Harvest and Storage",
+          "url": "https://extension.sdstate.edu/edamame-harvest-and-storage",
+          "quote": "Edamame is the Japanese name for edible, immature soybeans, which are cooked prior to eating. The crop has been used in East Asia for thousands of years in various ways",
+          "accessed": "2026-12-26"
+        },
+        {
+          "name": "South Dakota State University Extension, Edamame Harvest and Storage",
+          "url": "https://extension.sdstate.edu/edamame-harvest-and-storage",
+          "quote": "Edamame should be harvested when the pods are full-sized and bright green.",
+          "accessed": "2026-12-26"
         }
       ],
       "search_terms_en": [
@@ -2408,6 +2441,9 @@
           "grams": 92
         }
       ],
+      "about": "Soya protein, shaped so that eating it feels like eating meat.",
+      "about_ja": "肉を食べているような食感になるように加工した、大豆のたんぱく質です。",
+      "about_es": "Proteína de soja, con una textura pensada para que al comerla parezca carne.",
       "calculation_notes": "Poore & Nemecek 2018's tofu mean, 3.16, used unscaled would price a dry concentrate with a wet food's number and would only be a floor. The value therefore applies the only measured dry-TVP-to-tofu ratio available: Agribalyse carries both foods, its dry textured soya protein at 1.31 against its tofu at 1.00, and 3.16 x 1.31 = 4.14. Agribalyse's TVP value is not used directly: set beside Poore & Nemecek's tofu it would read 59% better and invert the comparison; only the internal ratio crosses over. Weigh the granules dry, before you rehydrate them: the maker's own instructions and declared serving work out to about 3.25x by weight, so 100 g of dry granules becomes roughly 325 g of mince on the plate (Agribalyse's own dry-to-rehydrated pair implies about 2.4x). Worth knowing if you go to the Agribalyse rows yourself: the dry and rehydrated labels on the two soya protein entries are swapped, and the ratio between them is what identifies which is which.",
       "calculation_notes_ja": "Poore & Nemecek 2018の豆腐の平均3.16をそのまま使うと、乾燥してこくなった食べ物を、水分の多い食べ物の値で計算することになり、いちばん低い見こみにしかなりません。そのため、この値は、乾燥TVP（つぶ状の大豆たんぱく）と豆腐の割合を、実際に量った値で当てはめています。そういう値は、これしかありません。Agribalyseには両方の食べ物がのっていて、乾燥のつぶ状大豆たんぱくが1.31、豆腐が1.00です。なので、3.16 × 1.31 = 4.14です。AgribalyseのTVPの値は、そのままは使いません。Poore & Nemecekの豆腐とならべると59%よく見え、くらべた結果が逆になってしまうからです。データベースをまたいで使うのは、データベースの中の割合だけです。つぶは、水でもどす前の乾いたままで量ってください。メーカーの説明と表示された1食分から計算すると、重さで約3.25倍になります。なので、乾いたつぶ100 gは、お皿の上ではおよそ325 gのミンチになります（Agribalyse自身の、乾いたものと、もどした後のものの組み合わせからは約2.4倍です）。Agribalyseの行を自分で確かめるときに、知っておくとよいことがあります。2つの大豆たんぱくの項目では、「乾燥」と「もどした後」の名前が入れかわっています。どちらがどちらかは、両方の割合で見分けられます。",
       "calculation_notes_es": "Usar sin escalar la media del tofu de Poore & Nemecek 2018, 3,16, valoraría un concentrado seco con la cifra de un alimento húmedo y solo daría un mínimo. Por eso el valor aplica la única proporción medida disponible entre la proteína de soja texturizada (TVP) seca y el tofu: Agribalyse recoge ambos alimentos, su proteína de soja texturizada seca con 1,31 frente a su tofu con 1,00, y 3,16 × 1,31 = 4,14. El valor de TVP de Agribalyse no se usa directamente: junto al tofu de Poore & Nemecek parecería un 59% mejor e invertiría la comparación; solo se traslada la proporción interna. Pesa los gránulos en seco, antes de rehidratarlos: las propias instrucciones del fabricante y su ración declarada equivalen a unas 3,25 veces en peso, así que 100 g de gránulos secos se convierten en aproximadamente 325 g de picadillo en el plato (el par seco/rehidratado de Agribalyse implica unas 2,4 veces). Conviene saberlo si consultas tú mismo las filas de Agribalyse: las etiquetas de seco y rehidratado de las dos entradas de proteína de soja están intercambiadas, y es la proporción entre ellas lo que permite saber cuál es cuál.",
@@ -2442,6 +2478,12 @@
           "url": "https://data.ademe.fr/data-fair/api/v1/datasets/agribalyse-31-synthese/lines?q=tofu",
           "quote": "\"Code_CIQUAL\":20904 ... \"Nom_du_Produit_en_Français\":\"Tofu, nature\" ... \"Changement_climatique\":1",
           "accessed": "2026-09-01"
+        },
+        {
+          "name": "FAO, Technology of production of edible flours and protein products from soybeans, chapter 7",
+          "url": "https://www.fao.org/3/t0532e/t0532e08.htm",
+          "quote": "mean the development of a physical structure which will provide, when eaten, a sensation of eating meat",
+          "accessed": "2026-12-26"
         }
       ],
       "search_terms_en": [
@@ -3269,6 +3311,9 @@
           "grams": 120
         }
       ],
+      "about": "Dried, ground maize. For masa, the maize is first cooked in water with mineral lime, a method that ancient Mesoamericans developed.",
+      "about_ja": "乾燥させてひいたトウモロコシです。マサの場合は、先にトウモロコシを石灰入りの水で煮ます。古代メソアメリカの人々が生み出した方法です。",
+      "about_es": "Maíz seco y molido. Para la masa, el maíz se cuece antes en agua con cal, un método que desarrollaron los antiguos mesoamericanos.",
       "calculation_notes": "Global mean for maize, Poore & Nemecek 2018, including land-use change and supply-chain losses. Dry maize meal is what they measured -- their stated unit is 1 kg of meal (for polenta) -- so this is a published figure for the milled product itself, covering cornmeal, polenta, grits and masa harina alike. Nixtamalisation, the lime soak that turns maize meal into masa, is not modelled separately: it adds lime and a soak-and-dry step rather than a different crop, so read 1.70 as the maize figure with that step uncounted. This number also lands within about 8% of the bread and fresh-noodle figures, so do not read those small gaps as real differences. Weigh the flour dry, before any water is added -- and note that cornstarch (Spanish 'maicena') is a different product that does not belong here.",
       "calculation_notes_ja": "トウモロコシの世界平均で、Poore & Nemecek 2018の値です。森などを畑に変えることで出る分（土地利用変化）と、お店に届くまでに捨てられる分（サプライチェーンでのロス）もふくみます。この研究が量ったのは、乾いたトウモロコシの粉です（書かれている単位は、ポレンタ用の粉1 kg）。そのため、これは粉にした製品そのものについて公表された値です。コーンミール、ポレンタ、グリッツ、マサ・アリーナ（masa harina）をまとめてあつかいます。ニシュタマリゼーションは、トウモロコシを石灰の水にひたして、マサに変える作業です。この作業は、別に計算していません。加わるのは石灰と、ひたしたり乾かしたりする作業で、作物が変わるわけではありません。そのため、1.70はその作業を数えていないトウモロコシの値として読んでください。この値は「パン」や「生麺（うどん・ラーメン・そば）」の値とも約8%以内の差です。そのため、その小さな差を本当のちがいとして読まないでください。粉は、水を足す前の乾いたままで量ってください。なお、コーンスターチ（スペイン語では「maicena」）は別の製品で、ここにはふくみません。",
       "calculation_notes_es": "Media mundial del maíz de Poore & Nemecek 2018, incluidos el cambio de uso del suelo y las pérdidas en la cadena de suministro. Lo que midieron es harina de maíz seca, cuya unidad declarada es 1 kg de harina (para polenta), así que es una cifra publicada para el propio producto molido, que cubre por igual la harina de maíz, la polenta, la sémola de maíz (grits) y la masa harina. La nixtamalización, el remojo en cal que convierte la harina de maíz en masa, no se modela por separado: añade cal y un paso de remojo y secado, no un cultivo distinto, así que interpreta 1,70 como la cifra del maíz sin contar ese paso. Esta cifra también difiere como mucho un 8% aproximadamente de las de «Pan» y «Fideos japoneses frescos», así que no leas esas pequeñas diferencias como diferencias reales. Pesa la harina en seco, antes de añadirle agua, y ten en cuenta que la maicena (almidón de maíz) es otro producto que no va aquí.",
@@ -3297,6 +3342,12 @@
           "url": "https://www.law.cornell.edu/cfr/text/21/101.12",
           "quote": "Flours or cornmeal   30 g",
           "accessed": "2026-08-01"
+        },
+        {
+          "name": "FAO, Cornmeal-Masa",
+          "url": "https://openknowledge.fao.org/server/api/core/bitstreams/192e63cb-999d-4305-9c07-5317d8b95dfe/content",
+          "quote": "The traditional method to process corn into masa, called nixtamalization, was developed by ancient Mesoamericans. In the nixtamalization process, water containing lime is used to cook the grain",
+          "accessed": "2026-12-26"
         }
       ],
       "search_terms_en": [
@@ -3693,6 +3744,9 @@
           "grams": 72
         }
       ],
+      "about": "A flat, round bread made from maize dough. The way to make the dough was developed by ancient Mesoamericans.",
+      "about_ja": "トウモロコシの生地で作る、平たくて丸いパンです。この生地の作り方は、古代メソアメリカの人々が生み出しました。",
+      "about_es": "Pan plano y redondo hecho con masa de maíz. La forma de preparar la masa la desarrollaron los antiguos mesoamericanos.",
       "calculation_notes": "Derived, not measured: Poore & Nemecek's maize figure of 1.70 is per kilogram of dry meal for polenta, not per kilogram of cooked tortilla. A corn tortilla is about 46% water while the meal is only 14%, so the same weight of tortilla carries far less maize -- roughly 0.54 kg of maize dry matter per kilogram against the meal's 0.86. Re-basing gives about 1.98 kg CO2e per kilogram of maize dry matter, and 54% of that is the 1.07 shown here. Carrying the meal figure across unchanged would have overstated tortillas by about 60% and put a Mexican daily staple above bread, which is not true. The correction handles water only: nixtamalising, pressing and griddling at the factory add nothing here, and reheating at home is not counted. Agribalyse, a separate database on a different boundary, reads 1.00 for a corn wrap, within 7% of this. Weigh tortillas as bought.",
       "calculation_notes_ja": "量った値ではなく、計算した値です。Poore & Nemecekのトウモロコシの値1.70は、ポレンタ用の乾いた粉1 kgあたりです。できあがったトルティーヤ1 kgあたりではありません。コーントルティーヤの水分は約46%、粉は14%しかありません。そのため、同じ重さのトルティーヤに入っているトウモロコシは、ずっと少なくなります。1 kgあたりのトウモロコシの乾物（水をのぞいた部分）は約0.54 kgで、粉の0.86より少ないです。乾物で計算し直すと、トウモロコシの乾物1 kgあたり約1.98 kg CO2eです。その54%が、ここで示している1.07です。粉の値をそのまま使っていたら、トルティーヤを約60%多く見つもっていました。そして、メキシコの毎日の主食をパンより上に置くことになっていましたが、それは事実ではありません。この直しは、水分だけをあつかいます。工場でのニシュタマリゼーション（トウモロコシを石灰の水にひたす作業）、おす作業、鉄板で焼く作業の分は、何も足していません。家であたため直す分も数えていません。別のデータベースで、数える範囲もちがうAgribalyseは、トウモロコシのトルティーヤを1.00としています。この値との差は7%以内です。トルティーヤは買ったときの重さで量ってください。",
       "calculation_notes_es": "Calculado, no medido: la cifra del maíz de Poore & Nemecek, 1,70, es por kilo de harina seca para polenta, no por kilo de tortilla cocinada. Una tortilla de maíz tiene aproximadamente un 46% de agua, mientras que la harina solo tiene un 14%, así que el mismo peso de tortilla lleva mucho menos maíz: aproximadamente 0,54 kg de materia seca de maíz por kilo, frente a los 0,86 de la harina. Al cambiar la base salen unos 1,98 kg CO2e por kilo de materia seca de maíz, y el 54% de eso son los 1,07 que se muestran aquí. Trasladar sin cambios la cifra de la harina habría sobrestimado las tortillas aproximadamente un 60% y habría puesto un alimento básico diario de México por encima del pan, lo cual no es cierto. La corrección solo trata el agua: la nixtamalización, el prensado y la cocción en plancha en la fábrica no añaden nada aquí, y recalentarlas en casa no se cuenta. Agribalyse, una base de datos distinta con otro alcance, da 1,00 para un wrap de maíz, a menos de un 7% de esta cifra. Pesa las tortillas tal como las compras.",
@@ -3727,6 +3781,12 @@
           "url": "https://www.ars.usda.gov/arsuserfiles/80400525/data/sr/sr28/dnload/sr28asc.zip",
           "quote": "~18363~^~1800~^~Tortillas, ready-to-bake or -fry, corn~ ... ~18363~^3^1^~tortilla~^24^",
           "accessed": "2026-12-11"
+        },
+        {
+          "name": "FAO, Cornmeal-Masa",
+          "url": "https://openknowledge.fao.org/server/api/core/bitstreams/192e63cb-999d-4305-9c07-5317d8b95dfe/content",
+          "quote": "Masa is the raw material from which traditional products such as tamales, pozole, atoles, tortillas, corn chips, tortilla chips, and other products are made. The traditional method to process corn into masa, called nixtamalization, was developed by ancient Mesoamericans.",
+          "accessed": "2026-12-26"
         }
       ],
       "search_terms_en": [
@@ -4176,6 +4236,9 @@
           "grams": 408
         }
       ],
+      "about": "A starchy root from South America. Tapioca is made from it.",
+      "about_ja": "南米原産の、でんぷんの多い根です。タピオカの原料になります。",
+      "about_es": "Raíz rica en almidón, originaria de Sudamérica. De ella se obtiene la tapioca.",
       "calculation_notes": "Direct global mean for cassava, Poore & Nemecek 2018, including land-use change and supply-chain losses. Their unit is 1 kg of soil-free tuber, so weigh the raw root as bought. Cassava comes out about 3x potatoes not because of farming -- the two farm stages are nearly identical, 0.22 against 0.19 -- but mainly because land-use change is 45% of cassava's total (0.59), and supply-chain losses are also higher (0.33 against 0.09). Dried cassava products are far more concentrated and do not belong here: log tapioca pearls, gari and cassava flour separately. Note that 'yuca' is cassava, while 'yucca' is an unrelated ornamental plant.",
       "calculation_notes_ja": "Poore & Nemecek 2018のキャッサバの世界平均を、そのまま使っています。森などを畑に変えることで出る分（土地利用変化）と、お店に届くまでに捨てられる分（サプライチェーンでのロス）もふくみます。この研究の単位は、土を落としたいも1 kgです。なので、生の根は買ったときの重さで量ってください。キャッサバがじゃがいもの約3倍になるのは、育て方のせいではありません（育てる段階は、0.22と0.19で、両方でほぼ同じです）。おもな理由は、土地利用変化がキャッサバの合計の45%（0.59）をしめることです。サプライチェーンでのロスも、0.33と0.09で、キャッサバのほうが多くなっています。乾かしたキャッサバの製品は、ずっとこくなっているので、ここにはふくみません。タピオカパール、ガリ、キャッサバ粉は、別に記録してください。なお、「yuca」はキャッサバのことです。「yucca」は関係のない、かざって楽しむ植物です。",
       "calculation_notes_es": "Media mundial directa de la yuca de Poore & Nemecek 2018, incluidos el cambio de uso del suelo y las pérdidas en la cadena de suministro. Su unidad es 1 kg de tubérculo sin tierra, así que pesa la raíz cruda tal como la compras. La yuca sale unas 3 veces más alta que la patata no por el cultivo (las dos etapas agrícolas son casi idénticas, 0,22 frente a 0,19), sino sobre todo porque el cambio de uso del suelo supone el 45% del total de la yuca (0,59), y las pérdidas en la cadena de suministro también son mayores (0,33 frente a 0,09). Los productos de yuca deshidratada están mucho más concentrados y no van aquí: registra aparte las perlas de tapioca, el gari y la harina de yuca. Ten en cuenta que la «yuca» de esta entrada es la mandioca, mientras que la «yucca» es una planta ornamental sin relación.",
@@ -4210,6 +4273,18 @@
           "url": "https://ourworldindata.org/grapher/food-emissions-supply-chain.csv",
           "quote": "Cassava,2018,0.58943564,0.21999362,0,0,0.0935974,0.039322365,0.04482198,0.32850394 ... Potatoes,2018,-0.001315101,0.19308342,0,0,0.09386716,0.039243545,0.044549376,0.09070571",
           "accessed": "2026-12-11"
+        },
+        {
+          "name": "NC State Extension Gardener Plant Toolbox, Manihot esculenta",
+          "url": "https://plants.ces.ncsu.edu/plants/manihot-esculenta/",
+          "quote": "These stout roots are the source of cassava, tapioca, starch, and other food products.",
+          "accessed": "2026-12-26"
+        },
+        {
+          "name": "NC State Extension Gardener Plant Toolbox, Manihot esculenta",
+          "url": "https://plants.ces.ncsu.edu/plants/manihot-esculenta/",
+          "quote": "Country Or Region Of Origin: Brazil, Western South America.",
+          "accessed": "2026-12-26"
         }
       ],
       "search_terms_en": [
@@ -5009,6 +5084,9 @@
           "grams": 85
         }
       ],
+      "about": "A cabbage with wrapped leaves, native to China. It is eaten raw or cooked.",
+      "about_ja": "葉が重なって巻く、中国原産の野菜です。生でも加熱しても食べます。",
+      "about_es": "Col de hojas envueltas, originaria de China. Se come cruda o cocinada.",
       "calculation_notes": "This is the global average for Poore & Nemecek 2018's whole 'Brassicas' group, not a measurement of napa cabbage, and it includes land-use change and supply-chain losses. Napa cabbage has its own entry rather than being folded into cabbage because it is a different species and a top-volume Japanese vegetable in its own right, for nabe and kimchi; FAO's cabbage commodity names 'Chinese ... cabbage' verbatim. Unusually for a leafy vegetable, the two refuse tables agree closely here -- MEXT trims 6% for the stem base, USDA 7% for outer leaves and root base -- so as-bought and trimmed weights are close, and the basis is as-purchased fresh weight rather than edible weight. Napa cabbage, cabbage, broccoli, cauliflower, kale, pak choi and Brussels sprouts all share this one number, so a difference between them here would not be real, and Poore & Nemecek's four vegetable group averages of 0.43, 0.50, 0.51 and 0.53 rest on heavily overlapping distributions, so ranking one vegetable against another is not meaningful either. Poore & Nemecek never publish which species sit inside their produce groups (one panel of the farm-stage emission-source figures (Figs. S7 to S9) in their supplement names tomatoes, lettuce, cucumber, green beans and green peas), so membership follows FAO's definitions; the group mean of 0.51 sits well above its own median of 0.35, with most farms between 0.23 and 0.97 across 32 observations from 40 farms.",
       "calculation_notes_ja": "これはPoore & Nemecek 2018の「Brassicas」（アブラナのなかまの野菜）のグループ全体の世界平均で、白菜を量った値ではありません。森などを畑に変えることで出る分（土地利用変化）と、お店に届くまでに捨てられる分（サプライチェーンでのロス）もふくみます。白菜がキャベツにまとめられず、自分の項目になっている理由があります。別の種類の植物で、なべやキムチに使われ、日本でとても多く売られている野菜だからです。FAO（国連食糧農業機関）のキャベツの品目は、「Chinese ... cabbage」（中国の…キャベツ）と、そのまま名前をあげています。葉の野菜としてはめずらしく、ここでは、捨てる部分の割合の2つの表がよく合っています（文部科学省（MEXT）は株の根もととして6%、USDA（米国農務省）は外の葉と根もととして7%を取りのぞきます）。そのため、買ったときの重さと、下ごしらえの後の重さは近いです。もとにするのは、食べられる部分の重さではなく、買ったときの生の重さです。白菜、キャベツ、ブロッコリー、カリフラワー、ケール、チンゲンサイ、芽キャベツは、すべてこの1つの値を共有しています。そのため、ここでのそれらの差は本当の差ではありません。また、Poore & Nemecekの4つの野菜のグループの平均0.43、0.50、0.51、0.53は、ばらつきが大きく重なっています。そのため、野菜どうしの順位にも意味がありません。Poore & Nemecekは、野菜や果物のグループにどの種類が入っているかを公表していません（補足資料では、農場の段階での排出源の内訳を示す図（図S7〜S9）の1つの区画に、トマト、レタス、きゅうり、さやいんげん、グリーンピースの名前があります）。そのため、分け方はFAOの決め方に従っています。グループの平均0.51は、その中央値（真ん中の値）0.35を大きく上回っています。40の農場からの32の値の多くは、0.23〜0.97のはばにあります。",
       "calculation_notes_es": "Es la media mundial de todo el grupo «Brassicas» de Poore & Nemecek 2018, no una medición de la col china, e incluye el cambio de uso del suelo y las pérdidas en la cadena de suministro. La col china tiene su propia entrada en lugar de integrarse en la col porque es otra especie y, por sí misma, una de las verduras de mayor volumen de Japón, para el nabe y el kimchi; la categoría «col» de la FAO nombra textualmente «Chinese ... cabbage». Algo poco habitual en una verdura de hoja: aquí las dos tablas de partes no comestibles coinciden bastante (el MEXT descuenta un 6% por la base del tallo y el USDA un 7% por las hojas exteriores y la base de la raíz), así que el peso de compra y el peso limpio son parecidos, y la base es el peso fresco tal como se compra y no el peso comestible. La col china, la col, el brócoli, la coliflor, la col rizada, el pak choi y las coles de Bruselas comparten esta única cifra, así que aquí una diferencia entre ellas no sería real, y las cuatro medias de grupos de verduras de Poore & Nemecek, 0,43, 0,50, 0,51 y 0,53, se apoyan en distribuciones muy solapadas, por lo que tampoco tiene sentido clasificar una verdura frente a otra. Poore & Nemecek nunca publican qué especies hay dentro de sus grupos de productos frescos (un panel de las figuras de las fuentes de emisión en la fase agrícola (figuras S7 a S9) de su material suplementario nombra el tomate, la lechuga, el pepino, las judías verdes y los guisantes), así que la pertenencia sigue las definiciones de la FAO; la media del grupo, 0,51, está muy por encima de su propia mediana de 0,35, con la mayoría de las granjas entre 0,23 y 0,97 en 32 observaciones de 40 granjas.",
@@ -5049,6 +5127,18 @@
           "url": "https://www.govinfo.gov/content/pkg/CFR-2024-title21-vol2/xml/CFR-2024-title21-vol2-sec101-12.xml",
           "quote": "All other vegetables without sauce: Fresh, canned, or frozen | 85 g for fresh or frozen; 95 g for vacuum packed; 130 g for canned in liquid, cream-style corn, canned or stewed tomatoes, pumpkin, or winter squash",
           "accessed": "2026-08-01"
+        },
+        {
+          "name": "PROSEA (Plant Resources of South-East Asia), Brassica rapa cv. group Chinese Cabbage",
+          "url": "https://uses.plantnet-project.org/en/Brassica_rapa_Chinese_Cabbage_(PROSEA)",
+          "quote": "Chinese cabbage is a native of China.",
+          "accessed": "2026-12-26"
+        },
+        {
+          "name": "PROSEA (Plant Resources of South-East Asia), Brassica rapa cv. group Chinese Cabbage",
+          "url": "https://uses.plantnet-project.org/en/Brassica_rapa_Chinese_Cabbage_(PROSEA)",
+          "quote": "Chinese cabbage is used from crisp-raw, to tender-crunchy, to silky-soft over-cooked.",
+          "accessed": "2026-12-26"
         }
       ],
       "search_terms_en": [
@@ -5111,6 +5201,9 @@
           "grams": 840
         }
       ],
+      "about": "A Chinese cabbage that does not form a head. It has been grown in southern China for more than 1,600 years.",
+      "about_ja": "葉が巻かない白菜の仲間です。中国南部で1600年以上栽培されてきました。",
+      "about_es": "Col china que no forma cogollo. Se ha cultivado en el sur de China durante más de 1.600 años.",
       "calculation_notes": "This is the global average for Poore & Nemecek 2018's whole 'Brassicas' group, not a measurement of pak choi, and it includes land-use change and supply-chain losses. FAO's cabbage commodity names 'pak-choi (Brassica chinensis)' verbatim. Mizuna and komatsuna log here as an inference rather than a sourced fact: they belong to the same species complex FAO describes, but FAO names neither Japanese vegetable, so their membership is inferred. Pak choi, cabbage, broccoli, cauliflower, kale, napa cabbage and Brussels sprouts all share this one number, so a difference between them here would not be real, and Poore & Nemecek's four vegetable group averages of 0.43, 0.50, 0.51 and 0.53 rest on heavily overlapping distributions, so ranking one vegetable against another is not meaningful either. Poore & Nemecek never publish which species sit inside their produce groups (one panel of the farm-stage emission-source figures (Figs. S7 to S9) in their supplement names tomatoes, lettuce, cucumber, green beans and green peas), so membership follows FAO's definitions; the group mean of 0.51 sits well above its own median of 0.35, with most farms between 0.23 and 0.97 across 32 observations from 40 farms, on an as-purchased fresh-weight basis rather than edible weight. One caution on portions: the 840 g large head is an American one, since a Japanese chingensai plant is much smaller and no sourced weight for one exists.",
       "calculation_notes_ja": "これはPoore & Nemecek 2018の「Brassicas」（アブラナのなかまの野菜）のグループ全体の世界平均で、チンゲンサイを量った値ではありません。森などを畑に変えることで出る分（土地利用変化）と、お店に届くまでに捨てられる分（サプライチェーンでのロス）もふくみます。FAO（国連食糧農業機関）のキャベツの品目は、「pak-choi (Brassica chinensis)」と、そのまま名前をあげています。水菜と小松菜も、ここで記録します。でも、これは出典のある事実ではなく、推定です。FAOが説明しているのと同じなかまの植物ですが、FAOはどちらの日本の野菜も名前をあげていません。そのため、この分け方は推定です。チンゲンサイ、キャベツ、ブロッコリー、カリフラワー、ケール、白菜、芽キャベツは、すべてこの1つの値を共有しています。そのため、ここでのそれらの差は本当の差ではありません。また、Poore & Nemecekの4つの野菜のグループの平均0.43、0.50、0.51、0.53は、ばらつきが大きく重なっています。そのため、野菜どうしの順位にも意味がありません。Poore & Nemecekは、野菜や果物のグループにどの種類が入っているかを公表していません（補足資料では、農場の段階での排出源の内訳を示す図（図S7〜S9）の1つの区画に、トマト、レタス、きゅうり、さやいんげん、グリーンピースの名前があります）。そのため、分け方はFAOの決め方に従っています。グループの平均0.51は、その中央値（真ん中の値）0.35を大きく上回っています。40の農場からの32の値の多くは、0.23〜0.97のはばにあります。値は、食べられる部分の重さではなく、買ったときの生の重さで出しています。量の選択肢について、注意が1つあります。840 gの大きな株は米国のものです。日本のチンゲンサイは1株がずっと小さく、その重さの出典もありません。",
       "calculation_notes_es": "Es la media mundial de todo el grupo «Brassicas» de Poore & Nemecek 2018, no una medición del pak choi, e incluye el cambio de uso del suelo y las pérdidas en la cadena de suministro. La categoría «col» de la FAO nombra textualmente «pak-choi (Brassica chinensis)». La mizuna y el komatsuna se registran aquí por inferencia y no como un dato con fuente: pertenecen al mismo complejo de especies que describe la FAO, pero la FAO no nombra ninguna de las dos verduras japonesas, así que su pertenencia es una inferencia. El pak choi, la col, el brócoli, la coliflor, la col rizada, la col china y las coles de Bruselas comparten esta única cifra, así que aquí una diferencia entre ellas no sería real, y las cuatro medias de grupos de verduras de Poore & Nemecek, 0,43, 0,50, 0,51 y 0,53, se apoyan en distribuciones muy solapadas, por lo que tampoco tiene sentido clasificar una verdura frente a otra. Poore & Nemecek nunca publican qué especies hay dentro de sus grupos de productos frescos (un panel de las figuras de las fuentes de emisión en la fase agrícola (figuras S7 a S9) de su material suplementario nombra el tomate, la lechuga, el pepino, las judías verdes y los guisantes), así que la pertenencia sigue las definiciones de la FAO; la media del grupo, 0,51, está muy por encima de su propia mediana de 0,35, con la mayoría de las granjas entre 0,23 y 0,97 en 32 observaciones de 40 granjas, sobre la base del peso fresco tal como se compra y no del peso comestible. Una advertencia sobre las raciones: la cabeza grande de 840 g es estadounidense, ya que una planta japonesa de chingensai es mucho más pequeña y no existe ningún peso con fuente para ella.",
@@ -5151,6 +5244,12 @@
           "url": "https://www.govinfo.gov/content/pkg/CFR-2024-title21-vol2/xml/CFR-2024-title21-vol2-sec101-12.xml",
           "quote": "All other vegetables without sauce: Fresh, canned, or frozen | 85 g for fresh or frozen; 95 g for vacuum packed; 130 g for canned in liquid, cream-style corn, canned or stewed tomatoes, pumpkin, or winter squash",
           "accessed": "2026-08-01"
+        },
+        {
+          "name": "PROSEA (Plant Resources of South-East Asia), Brassica rapa cv. group Chinese Cabbage",
+          "url": "https://uses.plantnet-project.org/en/Brassica_rapa_Chinese_Cabbage_(PROSEA)",
+          "quote": "Pak choi (non-headed Chinese cabbage), which was cultivated in southern China for more than 1600 years",
+          "accessed": "2026-12-26"
         }
       ],
       "search_terms_en": [
@@ -5516,6 +5615,9 @@
           "grams": 85
         }
       ],
+      "about": "A type of radish that is important in Japan, Korea, China and South-East Asia. Radishes spread from the Mediterranean and reached Japan in about 700 AD.",
+      "about_ja": "日本、韓国・朝鮮、中国、東南アジアで重要な、ラディッシュの仲間です。ラディッシュは地中海地域から広まり、西暦700年ごろに日本に伝わりました。",
+      "about_es": "Tipo de rábano importante en Japón, Corea, China y el Sudeste Asiático. El rábano se extendió desde el Mediterráneo y llegó a Japón hacia el año 700 d. C.",
       "calculation_notes": "This is the global average for Poore & Nemecek 2018's whole 'Root Vegetables' group, not a measurement of daikon, and it includes land-use change and supply-chain losses. As with beetroot, the mapping is a judgement worth stating: radish (Raphanus sativus) is named in FAO's general fresh-vegetables residual, so FAO-style accounting would file daikon at 0.53, about 23% higher. It is grouped with the roots because Poore & Nemecek's row is defined by what it measured, 1 kg of soil-free tuber, and daikon is lifted the way a carrot is; small red radishes are the same species and log here too rather than as a separate food. That unit also means a muddy supermarket root is not what was weighed, but this entry is on an as-purchased basis, so weigh what you buy. Carrots, beetroot, daikon, burdock root, taro and Japanese yam all share this one number, so a difference between them here would not be real, and Poore & Nemecek's four vegetable group averages of 0.43, 0.50, 0.51 and 0.53 rest on heavily overlapping distributions, so ranking one vegetable against another is not meaningful either. The group mean of 0.43 sits against a median of 0.40, with most farms between 0.24 and 0.56 across 30 observations from 43 farms -- one of the thinnest groups in the study; the apple figure is also 0.43, which is two separate rows coinciding rather than a measured tie.",
       "calculation_notes_ja": "これはPoore & Nemecek 2018の「Root Vegetables」（根の野菜）のグループ全体の世界平均で、大根を量った値ではありません。森などを畑に変えることで出る分（土地利用変化）と、お店に届くまでに捨てられる分（サプライチェーンでのロス）もふくみます。ビーツと同じく、この組み合わせは、はっきり書いておくべき判断です。ダイコン（Raphanus sativus）は、FAO（国連食糧農業機関）の、ふつうの生の野菜のうち、ほかに入らないものをまとめた品目に名前があります。そのため、FAOのやり方で数えると、大根は0.53で、約23%高い値になります。根の野菜といっしょにしているのは、Poore & Nemecekの行が量ったもの、つまり土を落としたいも1 kgで決められているからです。大根も、にんじんと同じように引きぬかれます。小さな赤いラディッシュも同じ種類なので、別の食べ物としてではなく、ここで記録します。この単位は、スーパーの、どろのついた根の野菜が、量られたものとはちがうことも意味します。でも、この項目は買ったときの重さで出しているので、買ったものを量ってください。にんじん、ビーツ、大根、ごぼう、さといも、長いもは、すべてこの1つの値を共有しています。そのため、ここでのそれらの差は本当の差ではありません。また、Poore & Nemecekの4つの野菜のグループの平均0.43、0.50、0.51、0.53は、ばらつきが大きく重なっています。そのため、野菜どうしの順位にも意味がありません。グループの平均0.43に対して、中央値（真ん中の値）は0.40です。43の農場からの30の値の多くは、0.24〜0.56のはばにあります。この研究で、いちばんデータの少ないグループの1つです。りんごの値も0.43ですが、これは別々の2つの行がぐうぜん同じになっただけです。量った結果、同じ順位になったのではありません。",
       "calculation_notes_es": "Es la media mundial de todo el grupo «Root Vegetables» de Poore & Nemecek 2018, no una medición del daikon, e incluye el cambio de uso del suelo y las pérdidas en la cadena de suministro. Como con la remolacha, la asignación es una decisión que conviene explicar: el rábano (Raphanus sativus) figura en la categoría general de «otras hortalizas frescas» de la FAO, así que una contabilidad al estilo de la FAO situaría el daikon en 0,53, aproximadamente un 23% más. Se agrupa con las raíces porque la fila de Poore & Nemecek se define por lo que midió, 1 kg de tubérculo sin tierra, y el daikon se arranca igual que una zanahoria; los rabanitos rojos pequeños son la misma especie y también se registran aquí, no como un alimento aparte. Esa unidad también significa que una raíz con barro del supermercado no es lo que se pesó, pero esta entrada se basa en el peso de compra, así que pesa lo que compras. La zanahoria, la remolacha, el daikon, la raíz de bardana, el taro y el ñame japonés comparten esta única cifra, así que aquí una diferencia entre ellos no sería real, y las cuatro medias de grupos de verduras de Poore & Nemecek, 0,43, 0,50, 0,51 y 0,53, se apoyan en distribuciones muy solapadas, por lo que tampoco tiene sentido clasificar una verdura frente a otra. La media del grupo es 0,43 y la mediana, 0,40, con la mayoría de las granjas entre 0,24 y 0,56 en 30 observaciones de 43 granjas. Es uno de los grupos con menos datos del estudio; la cifra de la manzana también es 0,43, pero son dos filas distintas que coinciden y no un empate medido.",
@@ -5556,6 +5658,12 @@
           "url": "https://www.govinfo.gov/content/pkg/CFR-2024-title21-vol2/xml/CFR-2024-title21-vol2-sec101-12.xml",
           "quote": "All other vegetables without sauce: Fresh, canned, or frozen | 85 g for fresh or frozen; 95 g for vacuum packed; 130 g for canned in liquid, cream-style corn, canned or stewed tomatoes, pumpkin, or winter squash",
           "accessed": "2026-08-01"
+        },
+        {
+          "name": "PROSEA (Plant Resources of South-East Asia), Raphanus sativus (daikon is in its Chinese Radish group)",
+          "url": "https://uses.plantnet-project.org/en/Raphanus_sativus_(PROSEA)",
+          "quote": "Radish is a crop of ancient cultivation in the Mediterranean (before 2000 BC), from where it spread to China in about 500 BC and to Japan in about 700 AD. It has now spread throughout the world. Cv. group Chinese Radish is most important in Japan, Korea, China and South-East Asia.",
+          "accessed": "2026-12-26"
         }
       ],
       "search_terms_en": [
@@ -5621,6 +5729,9 @@
           "grams": 85
         }
       ],
+      "about": "The root of a plant in the daisy family, from the temperate parts of Europe and Asia.",
+      "about_ja": "ヨーロッパとアジアの温帯が原産の、キク科の植物の根です。",
+      "about_es": "Raíz de una planta de la familia de las margaritas, originaria de las zonas templadas de Europa y Asia.",
       "calculation_notes": "This is the global average for Poore & Nemecek 2018's whole 'Root Vegetables' group, not a measurement of burdock root, and it includes land-use change and supply-chain losses. Burdock's place in this group is inferred rather than sourced: Arctium lappa is named in neither of FAO's two relevant residual commodities, both read in full, so no verbatim classification for it exists. The grouping rests instead on what was measured -- Poore & Nemecek's 1 kg of soil-free tuber, and FAO's rule that root crops be reported at clean weight, free of earth and mud -- the same reasoning that placed beetroot and daikon here; FAO-style accounting would instead give 0.53, about 23% higher. Refuse tables disagree (MEXT trims 10% for peel, leaf-stalk base and tip, USDA 25% for skin, root and tips), but that is cosmetic on an as-purchased basis, which is what this entry uses: weigh the root as bought. Carrots, beetroot, daikon, burdock root, taro and Japanese yam all share this one number, so a difference between them here would not be real, and Poore & Nemecek's four vegetable group averages of 0.43, 0.50, 0.51 and 0.53 rest on heavily overlapping distributions, so ranking one vegetable against another is not meaningful either. The group mean of 0.43 sits against a median of 0.40, with most farms between 0.24 and 0.56 across 30 observations from 43 farms -- one of the thinnest groups in the study.",
       "calculation_notes_ja": "これはPoore & Nemecek 2018の「Root Vegetables」（根の野菜）のグループ全体の世界平均で、ごぼうを量った値ではありません。森などを畑に変えることで出る分（土地利用変化）と、お店に届くまでに捨てられる分（サプライチェーンでのロス）もふくみます。このグループにごぼうを入れたのは、出典にもとづくものではなく、推定です。Arctium lappaは、FAO（国連食糧農業機関）の、関係する2つの「ほかに入らないものをまとめた品目」のどちらにも、名前がありません（どちらも全部の文を確かめています）。分け方を言葉どおりに示すものは、ありません。分け方の根拠は、むしろ量ったものにあります。つまり、Poore & Nemecekの土を落としたいも1 kgと、FAOの決まりです。FAOの決まりでは、根の野菜の生産量は、土やどろを落としたきれいな重さで報告します。これは、ビーツや大根をここに入れたのと同じ理由です。FAOのやり方で数えれば、かわりに0.53で、約23%高い値になります。捨てる部分の割合の表は合っていません（文部科学省（MEXT）は皮、葉のくきの根もと、先として10%、USDA（米国農務省）は皮、根、先として25%）。でも、買ったときの重さで出す場合、これは見かけだけのちがいです。この項目はその決め方を使っているので、根は買ったときの重さで量ってください。にんじん、ビーツ、大根、ごぼう、さといも、長いもは、すべてこの1つの値を共有しています。そのため、ここでのそれらの差は本当の差ではありません。また、Poore & Nemecekの4つの野菜のグループの平均0.43、0.50、0.51、0.53は、ばらつきが大きく重なっています。そのため、野菜どうしの順位にも意味がありません。グループの平均0.43に対して、中央値（真ん中の値）は0.40です。43の農場からの30の値の多くは、0.24〜0.56のはばにあります。この研究で、いちばんデータの少ないグループの1つです。",
       "calculation_notes_es": "Es la media mundial de todo el grupo «Root Vegetables» de Poore & Nemecek 2018, no una medición de la raíz de bardana, e incluye el cambio de uso del suelo y las pérdidas en la cadena de suministro. La presencia de la bardana en este grupo es una inferencia y no tiene fuente: Arctium lappa no figura en ninguna de las dos categorías generales pertinentes de la FAO, leídas ambas completas, así que no existe ninguna clasificación textual para ella. La agrupación se basa en cambio en lo que se midió (la unidad de Poore & Nemecek, 1 kg de tubérculo sin tierra, y la norma de la FAO de que los cultivos de raíz se declaren en peso limpio, libres de tierra y barro), el mismo razonamiento que situó aquí la remolacha y el daikon; una contabilidad al estilo de la FAO daría en cambio 0,53, aproximadamente un 23% más. Las tablas de partes no comestibles no coinciden (el MEXT descuenta un 10% por la piel, la base del tallo de las hojas y la punta, y el USDA un 25% por la piel, la raíz y las puntas), pero eso es una cuestión menor si se toma como base el peso de compra, que es lo que hace esta entrada: pesa la raíz tal como la compras. La zanahoria, la remolacha, el daikon, la raíz de bardana, el taro y el ñame japonés comparten esta única cifra, así que aquí una diferencia entre ellos no sería real, y las cuatro medias de grupos de verduras de Poore & Nemecek, 0,43, 0,50, 0,51 y 0,53, se apoyan en distribuciones muy solapadas, por lo que tampoco tiene sentido clasificar una verdura frente a otra. La media del grupo es 0,43 y la mediana, 0,40, con la mayoría de las granjas entre 0,24 y 0,56 en 30 observaciones de 43 granjas. Es uno de los grupos con menos datos del estudio.",
@@ -5661,6 +5772,18 @@
           "url": "https://www.govinfo.gov/content/pkg/CFR-2024-title21-vol2/xml/CFR-2024-title21-vol2-sec101-12.xml",
           "quote": "All other vegetables without sauce: Fresh, canned, or frozen | 85 g for fresh or frozen; 95 g for vacuum packed; 130 g for canned in liquid, cream-style corn, canned or stewed tomatoes, pumpkin, or winter squash",
           "accessed": "2026-08-01"
+        },
+        {
+          "name": "NC State Extension Gardener Plant Toolbox, Arctium lappa",
+          "url": "https://plants.ces.ncsu.edu/plants/arctium-lappa/",
+          "quote": "Great Burdock is a weedy, biennial wildflower belonging to the Aster family. Originating in temperate Eurasia centuries ago, it is now widely distributed in many parts of the world.",
+          "accessed": "2026-12-26"
+        },
+        {
+          "name": "NC State Extension Gardener Plant Toolbox, Arctium lappa",
+          "url": "https://plants.ces.ncsu.edu/plants/arctium-lappa/",
+          "quote": "In Asia and other parts of the world, Great Burdock has been cultivated for for its edible roots and medicinal uses.",
+          "accessed": "2026-12-26"
         }
       ],
       "search_terms_en": [
@@ -5715,6 +5838,9 @@
           "grams": 85
         }
       ],
+      "about": "A starchy vegetable that grows underground. It comes from South-East or southern Central Asia.",
+      "about_ja": "土の中で育つ、でんぷんの多い野菜です。東南アジアか中央アジア南部が原産です。",
+      "about_es": "Hortaliza rica en almidón que crece bajo tierra. Procede del Sudeste Asiático o del sur de Asia central.",
       "calculation_notes": "This is the global average for Poore & Nemecek 2018's whole 'Root Vegetables' group, not a measurement of taro, and it includes land-use change and supply-chain losses. Taro is not even a vegetable in FAO's classification: it is a starchy corm filed in the roots-and-tubers chapter alongside cassava. That matters, because all three of Poore & Nemecek's soil-free-tuber rows share one and the same measured unit yet sit 3x apart -- root vegetables 0.43, potatoes 0.46, cassava 1.32 -- so the unit alone cannot choose between them. Taro is placed at 0.43 as an app assumption: about two thirds of the gap up to cassava (0.58 of 0.89) is land-use change, and we assume that Japanese satoimo grows on long-established farmland with little of it; if what you are logging is tropical taro, sold as malanga, ñame or yautia, the honest range runs from 0.43 all the way up to 1.32, so read 0.43 as the low end there. Carrots, beetroot, daikon, burdock root, taro and Japanese yam all share this one number, so a difference between them here would not be real, and Poore & Nemecek's four vegetable group averages of 0.43, 0.50, 0.51 and 0.53 rest on heavily overlapping distributions, so ranking one vegetable against another is not meaningful either. The group mean of 0.43 sits against a median of 0.40, with most farms between 0.24 and 0.56 across 30 observations from 43 farms, on an as-purchased basis -- weigh the corms as bought, before peeling. Only two portion sizes are offered because only two are sourced: the US reference amount for potatoes and yams does not name taro, so it is not claimed here.",
       "calculation_notes_ja": "これはPoore & Nemecek 2018の「Root Vegetables」（根の野菜）のグループ全体の世界平均で、さといもを量った値ではありません。森などを畑に変えることで出る分（土地利用変化）と、お店に届くまでに捨てられる分（サプライチェーンでのロス）もふくみます。さといもは、FAO（国連食糧農業機関）の分け方では、野菜にすら入っていません。キャッサバとならんで、根といもの章に入る、でんぷんの多い、土の中の茎がふくらんだものです。これが大事なのは、Poore & Nemecekの、土を落としたいもの3つの行が、まったく同じ量り方の単位なのに、3倍もはなれているからです（根の野菜0.43、じゃがいも0.46、キャッサバ1.32）。そのため、単位だけでは、どれを選ぶか決められません。さといもを0.43にしているのは、アプリの前提です。キャッサバまでの差（0.89）のうち、約3分の2（0.58）は土地利用変化です。日本のさといもは、昔から使われてきた畑で育ち、土地利用変化は小さいと、わたしたちは考えています。記録しているのが熱帯のタロイモ（malanga、ñame、yautiaとして売られているもの）なら、正直に見つもれるはばは0.43から1.32まで広がります。その場合は、0.43をいちばん低い見こみとして読んでください。にんじん、ビーツ、大根、ごぼう、さといも、長いもは、すべてこの1つの値を共有しています。そのため、ここでのそれらの差は本当の差ではありません。また、Poore & Nemecekの4つの野菜のグループの平均0.43、0.50、0.51、0.53は、ばらつきが大きく重なっています。そのため、野菜どうしの順位にも意味がありません。グループの平均0.43に対して、中央値（真ん中の値）は0.40です。43の農場からの30の値の多くは、0.24〜0.56のはばにあります。買ったときの重さで出しているので、いもは皮をむく前に、買ったときの重さで量ってください。量の選択肢が2つだけなのは、出典のあるものが2つしかないからです。米国のじゃがいもとヤムイモの基準の量には、タロイモの名前がありません。そのため、ここでは使っていません。",
       "calculation_notes_es": "Es la media mundial de todo el grupo «Root Vegetables» de Poore & Nemecek 2018, no una medición del taro, e incluye el cambio de uso del suelo y las pérdidas en la cadena de suministro. En la clasificación de la FAO, el taro ni siquiera es una hortaliza: es un tubérculo rico en almidón que figura en el capítulo de raíces y tubérculos junto a la yuca. Eso importa, porque las tres filas de tubérculo sin tierra de Poore & Nemecek comparten exactamente la misma unidad medida y aun así difieren hasta 3 veces (raíces 0,43, patata 0,46, yuca 1,32), así que la unidad por sí sola no permite elegir entre ellas. El taro se sitúa en 0,43 como suposición de la aplicación: unas dos terceras partes de la diferencia hasta la yuca (0,58 de 0,89) son cambio de uso del suelo, y suponemos que el satoimo japonés crece en tierras de labor establecidas desde hace mucho, con poco de ese cambio; si lo que registras es taro tropical, que se vende como malanga, ñame o yautía, el rango real va de 0,43 hasta 1,32, así que en ese caso toma 0,43 como el extremo inferior. La zanahoria, la remolacha, el daikon, la raíz de bardana, el taro y el ñame japonés comparten esta única cifra, así que aquí una diferencia entre ellos no sería real, y las cuatro medias de grupos de verduras de Poore & Nemecek, 0,43, 0,50, 0,51 y 0,53, se apoyan en distribuciones muy solapadas, por lo que tampoco tiene sentido clasificar una verdura frente a otra. La media del grupo es 0,43 y la mediana, 0,40, con la mayoría de las granjas entre 0,24 y 0,56 en 30 observaciones de 43 granjas, sobre la base del peso de compra: pesa los cormos tal como los compras, antes de pelarlos. Solo se ofrecen dos tamaños de ración porque solo dos tienen fuente: la cantidad de referencia de EE. UU. para patatas y ñames no nombra el taro, así que aquí no se usa.",
@@ -5767,6 +5893,12 @@
           "url": "https://ourworldindata.org/grapher/food-emissions-supply-chain.csv",
           "quote": "Cassava,2018,0.58943564,0.21999362,0,0,0.0935974,0.039322365,0.04482198,0.32850394 ... Root Vegetables,2018,0.013389332,0.15399402,0,0,0.11376966,0.038855214,0.04466214,0.06160968",
           "accessed": "2026-12-11"
+        },
+        {
+          "name": "PROSEA (Plant Resources of South-East Asia), Colocasia esculenta",
+          "url": "https://uses.plantnet-project.org/en/Colocasia_esculenta_(PROSEA)",
+          "quote": "Taro originated in South-East or southern Central Asia, where it was probably cultivated before rice.",
+          "accessed": "2026-12-26"
         }
       ],
       "search_terms_en": [
@@ -5834,6 +5966,9 @@
           "grams": 110
         }
       ],
+      "about": "A long tuber that can be eaten raw or cooked. It comes from China and nearby parts of East Asia.",
+      "about_ja": "生でも加熱しても食べられる、長いイモです。中国とその近くの東アジアが原産です。",
+      "about_es": "Tubérculo alargado que se puede comer crudo o cocinado. Procede de China y de zonas cercanas de Asia oriental.",
       "calculation_notes": "This is the global average for Poore & Nemecek 2018's whole 'Root Vegetables' group, not a measurement of Japanese yam, and it includes land-use change and supply-chain losses. FAO files yams (Dioscorea) with cassava in the roots-and-tubers chapter, not with vegetables, and they are starchy tubers rather than true roots. The reasoning is the same as for taro: Poore & Nemecek's three soil-free-tuber rows share one measured unit yet sit 3x apart (root vegetables 0.43, potatoes 0.46, cassava 1.32), and about two thirds of the gap (0.58 of 0.89) is land-use change; as an app assumption, nagaimo is placed at the low end -- so 0.43 is used, with an honest range running up to 1.32 for tropical yams. Watch the name: in US English 'yam' usually means sweet potato (Ipomoea batatas), a different plant with its own entry, so satsumaimo, camote and candied yams belong there rather than here. Carrots, beetroot, daikon, burdock root, taro and Japanese yam all share this one number, so a difference between them here would not be real, and Poore & Nemecek's four vegetable group averages of 0.43, 0.50, 0.51 and 0.53 rest on heavily overlapping distributions, so ranking one vegetable against another is not meaningful either. The group mean of 0.43 sits against a median of 0.40, with most farms between 0.24 and 0.56 across 30 observations from 43 farms, on an as-purchased basis -- weigh the tuber as bought, before peeling. The 110 g portion is the US reference amount for potatoes and yams, which does name yams, so it applies here in a way it does not for taro.",
       "calculation_notes_ja": "これはPoore & Nemecek 2018の「Root Vegetables」（根の野菜）のグループ全体の世界平均で、長いもを量った値ではありません。森などを畑に変えることで出る分（土地利用変化）と、お店に届くまでに捨てられる分（サプライチェーンでのロス）もふくみます。FAO（国連食糧農業機関）は、ヤムイモ（Dioscorea）を野菜ではなく、キャッサバと同じ、根といもの章に入れています。ヤムイモは本当の根ではなく、でんぷんの多い、土の中の茎がふくらんだものです。考え方は「さといも」と同じです。Poore & Nemecekの、土を落としたいもの3つの行は、1つの量り方の単位を共有しているのに、3倍もはなれています（根の野菜0.43、じゃがいも0.46、キャッサバ1.32）。その差（0.89）のうち、約3分の2（0.58）は土地利用変化です。アプリの前提として、長いもは低い側に置き、0.43を使っています。でも、熱帯のヤムイモなら、正直に見つもれるはばは1.32まで広がります。名前に気をつけてください。アメリカの英語の「yam」は、ふつうさつまいも（Ipomoea batatas）のことです。これは自分の項目がある、別の植物です。そのため、さつまいも、camote、キャンディードヤム（candied yams）は、ここではなくそちらで記録してください。にんじん、ビーツ、大根、ごぼう、さといも、長いもは、すべてこの1つの値を共有しています。そのため、ここでのそれらの差は本当の差ではありません。また、Poore & Nemecekの4つの野菜のグループの平均0.43、0.50、0.51、0.53は、ばらつきが大きく重なっています。そのため、野菜どうしの順位にも意味がありません。グループの平均0.43に対して、中央値（真ん中の値）は0.40です。43の農場からの30の値の多くは、0.24〜0.56のはばにあります。買ったときの重さで出しているので、いもは皮をむく前に、買ったときの重さで量ってください。110 gの量は、米国のじゃがいもとヤムイモの基準の量です。ヤムイモの名前をあげているので、さといもとちがって、ここには当てはまります。",
       "calculation_notes_es": "Es la media mundial de todo el grupo «Root Vegetables» de Poore & Nemecek 2018, no una medición del ñame japonés, e incluye el cambio de uso del suelo y las pérdidas en la cadena de suministro. La FAO clasifica los ñames (Dioscorea) con la yuca en el capítulo de raíces y tubérculos, no con las hortalizas, y son tubérculos ricos en almidón más que raíces propiamente dichas. El razonamiento es el mismo que para el «Taro»: las tres filas de tubérculo sin tierra de Poore & Nemecek comparten una unidad medida y aun así difieren hasta 3 veces (raíces 0,43, patata 0,46, yuca 1,32), unas dos terceras partes de la diferencia (0,58 de 0,89) son cambio de uso del suelo, y, como suposición de la aplicación, el nagaimo se sitúa en el extremo inferior; por eso se usa 0,43, con un rango real que llega hasta 1,32 para los ñames tropicales. Cuidado con el nombre: en inglés estadounidense «yam» suele significar boniato (Ipomoea batatas), una planta distinta con su propia entrada, así que el satsumaimo, el camote y los candied yams van allí y no aquí. La zanahoria, la remolacha, el daikon, la raíz de bardana, el taro y el ñame japonés comparten esta única cifra, así que aquí una diferencia entre ellos no sería real, y las cuatro medias de grupos de verduras de Poore & Nemecek, 0,43, 0,50, 0,51 y 0,53, se apoyan en distribuciones muy solapadas, por lo que tampoco tiene sentido clasificar una verdura frente a otra. La media del grupo es 0,43 y la mediana, 0,40, con la mayoría de las granjas entre 0,24 y 0,56 en 30 observaciones de 43 granjas, sobre la base del peso de compra: pesa el tubérculo tal como lo compras, antes de pelarlo. La ración de 110 g es la cantidad de referencia de EE. UU. para patatas y ñames, que sí nombra los ñames, así que aquí sí se aplica, a diferencia de lo que ocurre con el taro.",
@@ -5886,6 +6021,18 @@
           "url": "https://ourworldindata.org/grapher/food-emissions-supply-chain.csv",
           "quote": "Cassava,2018,0.58943564,0.21999362,0,0,0.0935974,0.039322365,0.04482198,0.32850394 ... Root Vegetables,2018,0.013389332,0.15399402,0,0,0.11376966,0.038855214,0.04466214,0.06160968",
           "accessed": "2026-12-11"
+        },
+        {
+          "name": "NC State Extension Gardener Plant Toolbox, Dioscorea polystachya",
+          "url": "https://plants.ces.ncsu.edu/plants/dioscorea-polystachya/",
+          "quote": "The elongated tuber grows 2-3 feet long and can be eaten raw or cooked.",
+          "accessed": "2026-12-26"
+        },
+        {
+          "name": "NC State Extension Gardener Plant Toolbox, Dioscorea polystachya",
+          "url": "https://plants.ces.ncsu.edu/plants/dioscorea-polystachya/",
+          "quote": "Country Or Region Of Origin: Central & S. China to Kuril Islands and Taiwan",
+          "accessed": "2026-12-26"
         }
       ],
       "search_terms_en": [
@@ -7765,6 +7912,9 @@
           "grams": 131
         }
       ],
+      "about": "The young shoots of bamboo. Moso bamboo is grown for its shoots in China and Japan.",
+      "about_ja": "竹の若い芽です。中国や日本では、たけのこをとるためにモウソウチクが栽培されています。",
+      "about_es": "Brotes tiernos del bambú. En China y Japón se cultiva el bambú moso por sus brotes.",
       "calculation_notes": "This is the global average for Poore & Nemecek 2018's whole 'Other Vegetables' group -- a catch-all row -- not a measurement of bamboo shoots. Bamboo shoots at least clearly belong in that group: they are the first named entry in FAO's residual fresh-vegetable commodity. Two caveats follow, neither of them fatal. FAO describe vegetables as mainly annual plants, whereas bamboo is a perennial grove cut from an established stand with no yearly ploughing, planting or establishment cost, so 0.53 probably overstates takenoko -- the safe direction. The basis matters more here than for almost any other vegetable: a raw shoot is 50% waste in the Japanese composition tables (60% for small varieties such as hachiku and madake) and 71% in the USDA table, so weighing the peeled, trimmed shoot against this as-bought figure leaves you 2 to 3.5 times low -- weigh the shoot whole, as purchased. Most bamboo shoots are sold already boiled and vacuum-packed rather than raw, and that is a drained, cooked product on a different basis from this raw one: the 131 g tin option is a drained weight, and no separate boiled figure is offered because there is no citable ratio for boiling loss or drained yield. Poore & Nemecek never publish which species sit inside their produce groups; one panel of the farm-stage emission-source figures (Figs. S7 to S9) in their supplement names tomatoes, lettuce, cucumber, green beans and green peas. The group also hides a wide spread -- middle observation 0.42 against this mean of 0.53 and a 10th-to-90th range of 0.23 to 0.97 -- and their four vegetable averages sit at 0.43, 0.50, 0.51 and 0.53 on overlapping distributions, so a difference between two vegetables here is not real. The slice presets enter the as-purchased equivalent of their prepared weight, with the conversion shown in the label (slices / 0.50, the MEXT standard-shoot waste rate quoted here -- the JP figure fits the JP item better than USDA's 71%, and the range stays disclosed above; the drained tin stays on its own disclosed basis).",
       "calculation_notes_ja": "これはPoore & Nemecek 2018の「Other Vegetables」（そのほかの野菜）のグループ全体の世界平均で、たけのこを量った値ではありません。この行は、分けきれないものをまとめた行です。たけのこは、少なくともこのグループにはっきり入っています。FAO（国連食糧農業機関）の、ほかに入らない生の野菜をまとめた品目で、最初に名前があがっているのがたけのこです。注意点が2つありますが、どちらも大きな問題ではありません。FAOは、野菜をおもに、その年のうちに育ち終わる植物と説明しています。でも、竹は、もうある竹林から切り出す、何年も生きる植物です。毎年畑をたがやしたり、植えたり、土地を作ったりする手間がありません。そのため、0.53はたけのこを多く見つもっているかもしれません。これは安全な向きのずれです。ここでは、もとにする決め方が、ほかのほとんどの野菜より大事です。生のたけのこは、日本の成分表では50%が捨てる部分です（はちくやまだけなどの小さな種類では60%）。USDA（米国農務省）の表では71%です。なので、皮をむいて下ごしらえしたたけのこを、この買ったときの値で記録すると、2〜3.5倍低くなります。たけのこはまるごと、買ったときの重さで量ってください。たけのこの多くは、生ではなく、もうゆでて、空気をぬいたパックで売られています。それは、この生のものとはもとにする決め方がちがう、水を切った、火を通した製品です。131 gの缶詰の選択肢は、水を切った重さです。ゆでたものの値を別に用意していないのは、ゆでたときに重さがへる量や、水を切った後にどれだけ残るかについて、使える割合がないからです。Poore & Nemecekは、野菜や果物のグループにどの種類が入っているかを公表していません。補足資料では、農場の段階での排出源の内訳を示す図（図S7〜S9）の1つの区画に、トマト、レタス、きゅうり、さやいんげん、グリーンピースの名前があります。このグループは、大きなばらつきもかくしています。真ん中の値は、この平均の0.53に対して0.42です。全体を百に分けて低いほうから数えたときの、10番目から90番目までのはばは、0.23〜0.97です。また、Poore & Nemecekの4つの野菜の平均0.43、0.50、0.51、0.53は、ばらつきが重なっています。そのため、ここでの2つの野菜の差は、本当の差ではありません。うす切りの量の選択肢は、それぞれ下ごしらえの後の重さを、買ったときの重さに直した量で入力していて、その計算は名前に書いてあります（うす切り / 0.50で、ここであげている文部科学省（MEXT）の、ふつうのたけのこの捨てる部分の割合による計算です。日本の項目には、USDAの71%よりも日本の値のほうが合っています。はばは、上に書いたままです。水を切った缶詰は、自分で書いている決め方のままです）。",
       "calculation_notes_es": "Es la media mundial de todo el grupo «Other Vegetables» de Poore & Nemecek 2018 (una fila cajón de sastre) y no una medición de los brotes de bambú. Al menos los brotes de bambú pertenecen claramente a ese grupo: son la primera entrada nombrada en la categoría general de «otras hortalizas frescas» de la FAO. Hay dos salvedades, ninguna de ellas grave. La FAO describe las hortalizas como plantas principalmente anuales, mientras que el bambú es un bosquete perenne que se corta de una mata ya establecida, sin arado, siembra ni costes de implantación anuales, así que 0,53 probablemente sobrestima el takenoko, que es la dirección segura. La base importa aquí más que en casi cualquier otra verdura: un brote crudo tiene un 50% de desperdicio en las tablas de composición japonesas (un 60% en variedades pequeñas como el hachiku y el madake) y un 71% en la tabla del USDA, así que pesar el brote pelado y limpio frente a esta cifra en peso de compra te deja de 2 a 3,5 veces por debajo: pesa el brote entero, tal como lo compras. La mayoría de los brotes de bambú se venden ya cocidos y envasados al vacío, no crudos, y eso es un producto cocido y escurrido con una base distinta de la de este crudo: la opción de la lata de 131 g es un peso escurrido, y no se ofrece una cifra aparte para el cocido porque no hay ninguna proporción citable para la pérdida en la cocción ni para el rendimiento escurrido. Poore & Nemecek nunca publican qué especies hay dentro de sus grupos de productos frescos; un panel de las figuras de las fuentes de emisión en la fase agrícola (figuras S7 a S9) de su material suplementario nombra el tomate, la lechuga, el pepino, las judías verdes y los guisantes. El grupo esconde además una gran dispersión (el valor del medio es 0,42 frente a esta media de 0,53, ordenando las granjas de menor a mayor, las que van de la posición 10 a la 90 de cada cien quedan entre 0,23 y 0,97), y sus cuatro medias de verduras, 0,43, 0,50, 0,51 y 0,53, se apoyan en distribuciones solapadas, así que aquí una diferencia entre dos verduras no es real. Las raciones en rodajas introducen el equivalente en peso de compra de su peso preparado, con la conversión indicada en la etiqueta (rodajas / 0,50, la tasa de desperdicio del MEXT para el brote estándar citada aquí: la cifra japonesa se ajusta mejor a la entrada japonesa que el 71% del USDA, y el rango sigue expuesto más arriba; la lata escurrida se mantiene en su propia base declarada).",
@@ -7817,6 +7967,12 @@
           "url": "https://www.govinfo.gov/content/pkg/CFR-2024-title21-vol2/xml/CFR-2024-title21-vol2-sec101-12.xml",
           "quote": "All other vegetables without sauce: Fresh, canned, or frozen | 85 g for fresh or frozen; 95 g for vacuum packed; 130 g for canned in liquid, cream-style corn, canned or stewed tomatoes, pumpkin, or winter squash",
           "accessed": "2026-08-01"
+        },
+        {
+          "name": "Temperate Plants Database (Ken Fern), Phyllostachys edulis",
+          "url": "https://temperate.theferns.info/plant/Phyllostachys+edulis",
+          "quote": "This is the most economically important bamboo in China, widely cultivated for its versatile culms and delicious shoots. It is also cultivated as a food crop in Japan",
+          "accessed": "2026-12-26"
         }
       ],
       "search_terms_en": [
@@ -7879,6 +8035,9 @@
           "grams": 85
         }
       ],
+      "about": "The seed pod of a plant in the mallow family, from tropical Africa and Asia.",
+      "about_ja": "アフリカとアジアの熱帯が原産の、アオイ科の植物のさやです。",
+      "about_es": "Vaina de una planta de la familia de las malvas, originaria de las zonas tropicales de África y Asia.",
       "calculation_notes": "This is the global average for Poore & Nemecek 2018's whole 'Other Vegetables' group -- a catch-all row -- not a measurement of okra. Okra is unambiguously a vegetable in its own right -- FAO list it as its own named commodity, Abelmoschus esculentus, also called gombo -- so what puts it on the catch-all row is simply that Poore & Nemecek never measured okra. Trimming waste is small and the two national food tables agree almost exactly on it (15% in the Japanese tables, 14% in the USDA's), but the study's functional unit is 1 kg of fresh vegetable, so weigh the pods as bought, tops still on. The study never publishes which species sit inside its produce groups; one panel of the farm-stage emission-source figures (Figs. S7 to S9) in its supplement names tomatoes, lettuce, cucumber, green beans and green peas. The group average hides a wide spread -- middle observation 0.42 against this mean of 0.53 and a 10th-to-90th range of 0.23 to 0.97 -- and the study's four vegetable averages sit at 0.43, 0.50, 0.51 and 0.53 on overlapping distributions, so a difference between two vegetables here is not real.",
       "calculation_notes_ja": "これはPoore & Nemecek 2018の「Other Vegetables」（そのほかの野菜）のグループ全体の世界平均で、オクラを量った値ではありません。この行は、分けきれないものをまとめた行です。オクラは、まちがいなく、それだけで1つの野菜です。FAO（国連食糧農業機関）も、Abelmoschus esculentus（別の名前はgombo）として、自分の品目にあげています。なので、オクラがこの、いろいろな野菜をまとめた行に入っているのは、Poore & Nemecekがオクラを量っていないからにすぎません。下ごしらえで捨てる部分は少なく、2つの国の食品成分表もほぼ完全に合っています（日本の成分表では15%、USDA（米国農務省）の表では14%）。でも、この研究の計算の単位は生の野菜1 kgです。なので、さやはへたをつけたまま、買ったときの重さで量ってください。この研究は、野菜や果物のグループにどの種類が入っているかを公表していません。補足資料では、農場の段階での排出源の内訳を示す図（図S7〜S9）の1つの区画に、トマト、レタス、きゅうり、さやいんげん、グリーンピースの名前があります。グループの平均は、大きなばらつきをかくしています。真ん中の値は、この平均の0.53に対して0.42です。全体を百に分けて低いほうから数えたときの、10番目から90番目までのはばは、0.23〜0.97です。また、この研究の4つの野菜の平均0.43、0.50、0.51、0.53は、ばらつきが重なっています。そのため、ここでの2つの野菜の差は、本当の差ではありません。",
       "calculation_notes_es": "Es la media mundial de todo el grupo «Other Vegetables» de Poore & Nemecek 2018 (una fila cajón de sastre) y no una medición de la okra. La okra es sin duda una verdura por derecho propio (la FAO la recoge como un producto con nombre propio, Abelmoschus esculentus, también llamado gombo), así que lo que la sitúa en la fila cajón de sastre es simplemente que Poore & Nemecek nunca midieron la okra. La merma al limpiarla es pequeña y las dos tablas nacionales de alimentos coinciden casi exactamente (un 15% en las tablas japonesas y un 14% en la del USDA), pero la cifra del estudio se refiere a 1 kg de verdura fresca, así que pesa las vainas tal como las compras, con el extremo del tallo todavía puesto. El estudio nunca publica qué especies hay dentro de sus grupos de productos frescos; un panel de las figuras de las fuentes de emisión en la fase agrícola (figuras S7 a S9) de su material suplementario nombra el tomate, la lechuga, el pepino, las judías verdes y los guisantes. La media del grupo esconde una gran dispersión (el valor del medio es 0,42 frente a esta media de 0,53, ordenando las granjas de menor a mayor, las que van de la posición 10 a la 90 de cada cien quedan entre 0,23 y 0,97), y las cuatro medias de verduras del estudio, 0,43, 0,50, 0,51 y 0,53, se apoyan en distribuciones solapadas, así que aquí una diferencia entre dos verduras no es real.",
@@ -7925,6 +8084,12 @@
           "url": "https://www.govinfo.gov/content/pkg/CFR-2024-title21-vol2/xml/CFR-2024-title21-vol2-sec101-12.xml",
           "quote": "All other vegetables without sauce: Fresh, canned, or frozen | 85 g for fresh or frozen; 95 g for vacuum packed; 130 g for canned in liquid, cream-style corn, canned or stewed tomatoes, pumpkin, or winter squash",
           "accessed": "2026-08-01"
+        },
+        {
+          "name": "NC State Extension Gardener Plant Toolbox, Abelmoschus esculentus",
+          "url": "https://plants.ces.ncsu.edu/plants/abelmoschus-esculentus/",
+          "quote": "Okra is a warm-season vegetable in the mallow family (Malvaceae). It is native to tropical areas of Africa and Asia",
+          "accessed": "2026-12-26"
         }
       ],
       "search_terms_en": [
@@ -7989,6 +8154,9 @@
           "grams": 85
         }
       ],
+      "about": "The unopened flower bud of a thistle from the Mediterranean.",
+      "about_ja": "地中海地域が原産の、アザミの仲間の植物の、開く前のつぼみです。",
+      "about_es": "Capullo sin abrir de un cardo originario del Mediterráneo.",
       "calculation_notes": "This is the global average for Poore & Nemecek 2018's whole 'Other Vegetables' group -- a catch-all row -- not a measurement of artichoke. FAO list globe artichoke (Cynara scolymus) as a commodity of its own, so it is a vegetable in its own right; it lands on the catch-all only because the study has no artichoke row. The basis is the thing to watch, and artichoke is the most extreme case in the whole produce set: the USDA put 60% of a raw globe in the bin (stem and the inedible parts of the bracts and flower) and the Japanese tables 75%, so weighing the trimmed hearts against this as-bought figure leaves you 2.5 to 4 times low. The globe portions here are therefore as purchased -- weigh the artichoke intact, and note that a cup of prepared hearts is a different basis altogether. Jerusalem artichoke is not this plant: it is Helianthus tuberosus, a tuber that FAO file in a different chapter with a different average, and it is not covered by this figure. Poore & Nemecek never publish which species sit inside their produce groups; one panel of the farm-stage emission-source figures (Figs. S7 to S9) in their supplement names tomatoes, lettuce, cucumber, green beans and green peas. The group hides a wide spread -- middle observation 0.42 against this mean of 0.53 and a 10th-to-90th range of 0.23 to 0.97 -- and their four vegetable averages sit at 0.43, 0.50, 0.51 and 0.53 on overlapping distributions, so a difference between two vegetables here is not real.",
       "calculation_notes_ja": "これはPoore & Nemecek 2018の「Other Vegetables」（そのほかの野菜）のグループ全体の世界平均で、アーティチョークを量った値ではありません。この行は、分けきれないものをまとめた行です。FAO（国連食糧農業機関）は、グローブアーティチョーク（Cynara scolymus）を自分の品目としてあげています。なので、それだけで1つの野菜です。この、いろいろな野菜をまとめた行に入っているのは、この研究にアーティチョークの行がないからにすぎません。気をつけるべきは、もとにする決め方です。アーティチョークは、野菜や果物の中で、いちばん極端な例です。USDA（米国農務省）は、生のアーティチョーク1個の60%（くきと、花のまわりの食べられない部分）を捨てる部分としています。日本の成分表では75%です。なので、下ごしらえしたハート（中心の部分）を、この買ったときの値で記録すると、2.5〜4倍低くなります。そのため、ここでのまるごとのアーティチョークの量は、買ったときの重さです。アーティチョークは、そのままの形で量ってください。また、下ごしらえしたハート1カップは、まったく別の決め方だということに注意してください。キクイモ（Jerusalem artichoke）は、アーティチョークとは別の植物です。Helianthus tuberosusという、土の中の茎がふくらんだものです。FAOは別の章に入れていて、平均もちがい、この値の対象外です。Poore & Nemecekは、野菜や果物のグループにどの種類が入っているかを公表していません。補足資料では、農場の段階での排出源の内訳を示す図（図S7〜S9）の1つの区画に、トマト、レタス、きゅうり、さやいんげん、グリーンピースの名前があります。このグループは、大きなばらつきをかくしています。真ん中の値は、この平均の0.53に対して0.42です。全体を百に分けて低いほうから数えたときの、10番目から90番目までのはばは、0.23〜0.97です。また、Poore & Nemecekの4つの野菜の平均0.43、0.50、0.51、0.53は、ばらつきが重なっています。そのため、ここでの2つの野菜の差は、本当の差ではありません。",
       "calculation_notes_es": "Es la media mundial de todo el grupo «Other Vegetables» de Poore & Nemecek 2018 (una fila cajón de sastre) y no una medición de la alcachofa. La FAO recoge la alcachofa (Cynara scolymus) como un producto propio, así que es una verdura por derecho propio; acaba en la fila cajón de sastre solo porque el estudio no tiene ninguna fila de alcachofa. Lo que hay que vigilar es la base, y la alcachofa es el caso más extremo de todo el conjunto de productos frescos: el USDA tira el 60% de una alcachofa cruda (el tallo y las partes no comestibles de las brácteas y la flor) y las tablas japonesas, el 75%, así que pesar los corazones limpios frente a esta cifra en peso de compra te deja de 2,5 a 4 veces por debajo. Por eso, las raciones de alcachofa entera de aquí son tal como se compran: pesa la alcachofa intacta, y ten en cuenta que una taza de corazones preparados es una base completamente distinta. El tupinambo (Jerusalem artichoke) no es esta planta: es Helianthus tuberosus, un tubérculo que la FAO clasifica en otro capítulo con otra media, y esta cifra no lo incluye. Poore & Nemecek nunca publican qué especies hay dentro de sus grupos de productos frescos; un panel de las figuras de las fuentes de emisión en la fase agrícola (figuras S7 a S9) de su material suplementario nombra el tomate, la lechuga, el pepino, las judías verdes y los guisantes. El grupo esconde una gran dispersión (el valor del medio es 0,42 frente a esta media de 0,53, ordenando las granjas de menor a mayor, las que van de la posición 10 a la 90 de cada cien quedan entre 0,23 y 0,97), y sus cuatro medias de verduras, 0,43, 0,50, 0,51 y 0,53, se apoyan en distribuciones solapadas, así que aquí una diferencia entre dos verduras no es real.",
@@ -8035,6 +8203,18 @@
           "url": "https://www.govinfo.gov/content/pkg/CFR-2024-title21-vol2/xml/CFR-2024-title21-vol2-sec101-12.xml",
           "quote": "All other vegetables without sauce: Fresh, canned, or frozen | 85 g for fresh or frozen; 95 g for vacuum packed; 130 g for canned in liquid, cream-style corn, canned or stewed tomatoes, pumpkin, or winter squash",
           "accessed": "2026-08-01"
+        },
+        {
+          "name": "University of Florida IFAS, Plant Identification Learning Module: Artichoke, Globe",
+          "url": "https://gardeningsolutions.ifas.ufl.edu/mastergardener/resources/plantid/vegetables/g_artichoke",
+          "quote": "The edible heads are immature, unopened flower buds.",
+          "accessed": "2026-12-26"
+        },
+        {
+          "name": "NC State Extension Gardener Plant Toolbox, Cynara cardunculus (Globe Artichoke, Artichoke Thistle)",
+          "url": "https://plants.ces.ncsu.edu/plants/cynara-cardunculus/",
+          "quote": "Native to the Mediterranean region, Cynara cardunculus grows as a perennial",
+          "accessed": "2026-12-26"
         }
       ],
       "search_terms_en": [
@@ -8093,6 +8273,9 @@
           "grams": 85
         }
       ],
+      "about": "A plant with a sweet, mild aniseed flavour, from southern Europe and the Mediterranean.",
+      "about_ja": "南ヨーロッパと地中海地域が原産の、アニスのようなやさしい甘い香りの植物です。",
+      "about_es": "Planta de sabor dulce y suave a anís, originaria del sur de Europa y del Mediterráneo.",
       "calculation_notes": "This is the global average for Poore & Nemecek 2018's whole 'Other Vegetables' group -- a catch-all row -- not a measurement of fennel. Fennel's place in that group is at least sourced rather than guessed: FAO name Foeniculum vulgare inside their residual fresh-vegetable commodity. The Japanese composition tables have no entry for fennel bulb at all. Fennel seed, used as a spice, is a different product on a different basis and is not covered by this figure. The USDA put 28% of a bulb in the bin as stalk, leaves and core, but the study's functional unit is 1 kg of fresh vegetable, so weigh the bulb as bought. Poore & Nemecek never publish which species sit inside their produce groups -- one panel of the farm-stage emission-source figures (Figs. S7 to S9) in their supplement names tomatoes, lettuce, cucumber, green beans and green peas -- and the group hides a wide spread: middle observation 0.42 against this mean of 0.53, a 10th-to-90th range of 0.23 to 0.97. Their four vegetable averages sit at 0.43, 0.50, 0.51 and 0.53 on overlapping distributions, so a difference between two vegetables here is not real.",
       "calculation_notes_ja": "これはPoore & Nemecek 2018の「Other Vegetables」（そのほかの野菜）のグループ全体の世界平均で、フェンネルを量った値ではありません。この行は、分けきれないものをまとめた行です。フェンネルがこのグループに入っているのは、少なくとも、推測ではなく出典にもとづいています。FAO（国連食糧農業機関）は、ほかに入らない生の野菜をまとめた品目の中で、Foeniculum vulgareをあげています。日本の成分表には、フェンネルの株（ふくらんだ根もとの部分）の項目がまったくありません。スパイスとして使うフェンネルの種は、もとにする決め方がちがう別の製品で、この値の対象外です。USDA（米国農務省）は、株の28%を、くき、葉、しんとして捨てる部分としています。でも、この研究の計算の単位は生の野菜1 kgです。なので、株は買ったときの重さで量ってください。Poore & Nemecekは、野菜や果物のグループにどの種類が入っているかを公表していません（補足資料では、農場の段階での排出源の内訳を示す図（図S7〜S9）の1つの区画に、トマト、レタス、きゅうり、さやいんげん、グリーンピースの名前があります）。また、このグループは、大きなばらつきをかくしています。真ん中の値は、この平均の0.53に対して0.42です。全体を百に分けて低いほうから数えたときの、10番目から90番目までのはばは、0.23〜0.97です。Poore & Nemecekの4つの野菜の平均0.43、0.50、0.51、0.53は、ばらつきが重なっています。そのため、ここでの2つの野菜の差は、本当の差ではありません。",
       "calculation_notes_es": "Es la media mundial de todo el grupo «Other Vegetables» de Poore & Nemecek 2018 (una fila cajón de sastre) y no una medición del hinojo. La presencia del hinojo en ese grupo al menos tiene fuente y no es una conjetura: la FAO nombra Foeniculum vulgare dentro de su categoría general de «otras hortalizas frescas». Las tablas de composición japonesas no tienen ninguna entrada para el bulbo de hinojo. La semilla de hinojo, que se usa como especia, es otro producto con otra base que esta cifra no incluye. El USDA tira el 28% de un bulbo como tallos, hojas y corazón, pero la cifra del estudio se refiere a 1 kg de verdura fresca, así que pesa el bulbo tal como lo compras. Poore & Nemecek nunca publican qué especies hay dentro de sus grupos de productos frescos (un panel de las figuras de las fuentes de emisión en la fase agrícola (figuras S7 a S9) de su material suplementario nombra el tomate, la lechuga, el pepino, las judías verdes y los guisantes), y el grupo esconde una gran dispersión: el valor del medio es 0,42 frente a esta media de 0,53, ordenando las granjas de menor a mayor, las que van de la posición 10 a la 90 de cada cien quedan entre 0,23 y 0,97. Sus cuatro medias de verduras, 0,43, 0,50, 0,51 y 0,53, se apoyan en distribuciones solapadas, así que aquí una diferencia entre dos verduras no es real.",
@@ -8133,6 +8316,18 @@
           "url": "https://www.govinfo.gov/content/pkg/CFR-2024-title21-vol2/xml/CFR-2024-title21-vol2-sec101-12.xml",
           "quote": "All other vegetables without sauce: Fresh, canned, or frozen | 85 g for fresh or frozen; 95 g for vacuum packed; 130 g for canned in liquid, cream-style corn, canned or stewed tomatoes, pumpkin, or winter squash",
           "accessed": "2026-08-01"
+        },
+        {
+          "name": "NC State Extension Gardener Plant Toolbox, Foeniculum vulgare",
+          "url": "https://plants.ces.ncsu.edu/plants/foeniculum-vulgare/",
+          "quote": "with flowers and leaves that have a sweet, mildly anise or licorice flavor",
+          "accessed": "2026-12-26"
+        },
+        {
+          "name": "NC State Extension Gardener Plant Toolbox, Foeniculum vulgare",
+          "url": "https://plants.ces.ncsu.edu/plants/foeniculum-vulgare/",
+          "quote": "Country Or Region Of Origin: Southern Europe and the Mediterranean",
+          "accessed": "2026-12-26"
         }
       ],
       "search_terms_en": [
@@ -8191,6 +8386,9 @@
           "grams": 85
         }
       ],
+      "about": "A fruit that is eaten as a vegetable. It most likely comes from Central America, and the Aztecs grew it.",
+      "about_ja": "野菜として食べる果実です。中米が原産である可能性が最も高く、アステカの人々も栽培していました。",
+      "about_es": "Fruto que se come como hortaliza. Lo más probable es que proceda de Centroamérica, y los aztecas lo cultivaban.",
       "calculation_notes": "This is the global average for Poore & Nemecek 2018's whole 'Other Vegetables' group -- a catch-all row -- not a measurement of chayote. Nothing has measured chayote: no life-cycle figure for it exists, and even its place in this group is inferred rather than sourced -- FAO never name Sechium edule anywhere in their vegetables chapter, and it is not part of their gourd commodity, which covers only Cucurbita, so a chayote is a gourd but not an FAO gourd. Membership rests only on the catch-all's own wording, which takes in vegetables 'not identified separately because of their minor relevance at the international level'. The basis is easy for once: the whole fruit is eaten and both national tables put waste near zero (2% in Japan, 1% in the USDA table), so what you weigh is essentially what you eat, and the study's unit is 1 kg of fresh vegetable as bought. Poore & Nemecek never publish which species sit inside their produce groups; one panel of the farm-stage emission-source figures (Figs. S7 to S9) in their supplement names tomatoes, lettuce, cucumber, green beans and green peas. The group hides a wide spread -- middle observation 0.42 against this mean of 0.53 and a 10th-to-90th range of 0.23 to 0.97 -- and their four vegetable averages sit at 0.43, 0.50, 0.51 and 0.53 on overlapping distributions, so a difference between two vegetables here is not real.",
       "calculation_notes_ja": "これはPoore & Nemecek 2018の「Other Vegetables」（そのほかの野菜）のグループ全体の世界平均で、ハヤトウリを量った値ではありません。この行は、分けきれないものをまとめた行です。ハヤトウリを量ったものはありません。作ってから届くまでの全体を調べた値（ライフサイクルの値）はなく、このグループに入っていることさえ、出典ではなく推定によるものです。FAO（国連食糧農業機関）は、野菜の章のどこにもSechium eduleの名前をあげていません。また、カボチャ・ウリのなかまの品目は、Cucurbita属だけが対象で、ハヤトウリは入っていません。そのため、ハヤトウリはウリ科ではあっても、FAOの言うウリのなかまではありません。分け方の根拠は、いろいろな野菜をまとめた行自身の言葉だけです。この行は、「not identified separately because of their minor relevance at the international level」（世界ではあまり大事ではないので、別々に名前をあげていない）野菜を取りこんでいます。この項目ではめずらしく、もとにする決め方はかんたんです。果実はまるごと食べます。2つの国の成分表は、どちらも捨てる部分をほぼゼロとしています（日本では2%、USDA（米国農務省）の表では1%）。なので、量ったものがほぼそのまま食べるものです。この研究の計算の単位は、買ったときの生の野菜1 kgです。Poore & Nemecekは、野菜や果物のグループにどの種類が入っているかを公表していません。補足資料では、農場の段階での排出源の内訳を示す図（図S7〜S9）の1つの区画に、トマト、レタス、きゅうり、さやいんげん、グリーンピースの名前があります。このグループは、大きなばらつきをかくしています。真ん中の値は、この平均の0.53に対して0.42です。全体を百に分けて低いほうから数えたときの、10番目から90番目までのはばは、0.23〜0.97です。また、Poore & Nemecekの4つの野菜の平均0.43、0.50、0.51、0.53は、ばらつきが重なっています。そのため、ここでの2つの野菜の差は、本当の差ではありません。",
       "calculation_notes_es": "Es la media mundial de todo el grupo «Other Vegetables» de Poore & Nemecek 2018 (una fila cajón de sastre) y no una medición del chayote. Nadie ha medido el chayote: no existe ninguna cifra de ciclo de vida para él, e incluso su lugar en este grupo es una inferencia y no tiene fuente: la FAO nunca nombra Sechium edule en todo su capítulo de hortalizas, y no forma parte de su producto de calabazas, que solo abarca Cucurbita, así que un chayote es de la familia de la calabaza pero no una calabaza de la FAO. La pertenencia se basa solo en la propia redacción de la fila cajón de sastre, que recoge las hortalizas «not identified separately because of their minor relevance at the international level» (no identificadas por separado por su escasa relevancia internacional). Por una vez, la base es sencilla: se come el fruto entero y las dos tablas nacionales sitúan la parte no comestible casi en cero (un 2% en Japón y un 1% en la tabla del USDA), así que lo que pesas es prácticamente lo que comes, y la unidad del estudio es 1 kg de verdura fresca tal como se compra. Poore & Nemecek nunca publican qué especies hay dentro de sus grupos de productos frescos; un panel de las figuras de las fuentes de emisión en la fase agrícola (figuras S7 a S9) de su material suplementario nombra el tomate, la lechuga, el pepino, las judías verdes y los guisantes. El grupo esconde una gran dispersión (el valor del medio es 0,42 frente a esta media de 0,53, ordenando las granjas de menor a mayor, las que van de la posición 10 a la 90 de cada cien quedan entre 0,23 y 0,97), y sus cuatro medias de verduras, 0,43, 0,50, 0,51 y 0,53, se apoyan en distribuciones solapadas, así que aquí una diferencia entre dos verduras no es real.",
@@ -8237,6 +8435,12 @@
           "url": "https://www.govinfo.gov/content/pkg/CFR-2024-title21-vol2/xml/CFR-2024-title21-vol2-sec101-12.xml",
           "quote": "All other vegetables without sauce: Fresh, canned, or frozen | 85 g for fresh or frozen; 95 g for vacuum packed; 130 g for canned in liquid, cream-style corn, canned or stewed tomatoes, pumpkin, or winter squash",
           "accessed": "2026-08-01"
+        },
+        {
+          "name": "PROSEA (Plant Resources of South-East Asia), Sechium edule",
+          "url": "https://uses.plantnet-project.org/en/Sechium_edule_(PROSEA)",
+          "quote": "this region is most likely the centre of origin of chayote. Chayote was already a common cultivated vegetable among the Aztecs in pre-Columbian times.",
+          "accessed": "2026-12-26"
         }
       ],
       "search_terms_en": [
@@ -8296,6 +8500,9 @@
           "grams": 85
         }
       ],
+      "about": "The young pads of a cactus native to Mexico.",
+      "about_ja": "メキシコ原産のサボテンの、若い葉のような茎です。",
+      "about_es": "Pencas tiernas de un cactus originario de México.",
       "calculation_notes": "This is the global average for Poore & Nemecek 2018's whole 'Other Vegetables' group -- a catch-all row -- not a measurement of nopal. No one has measured cactus paddles: there is no life-cycle figure for nopal anywhere, and even its place in this group is inferred, since FAO never name Opuntia in their vegetables chapter and membership rests only on the catch-all's wording about vegetables 'not identified separately because of their minor relevance at the international level'. The direction of the error is at least clear. A nopal is a perennial desert succulent cut from an established, largely rainfed stand, with no yearly planting, little or no irrigation and no land-use change, so the app assumes that it is cheaper than the annual field crops that fill this group -- read 0.53 as a conservative ceiling rather than a central estimate. The study's unit is 1 kg of fresh vegetable, so weigh the paddles as bought; both portions here are raw as-purchased weights, and a commonly quoted per-pad weight is not used because it comes from the cooked entry, which is a different basis. Poore & Nemecek never publish which species sit inside their produce groups; one panel of the farm-stage emission-source figures (Figs. S7 to S9) in their supplement names tomatoes, lettuce, cucumber, green beans and green peas. The group hides a wide spread -- middle observation 0.42 against this mean of 0.53 and a 10th-to-90th range of 0.23 to 0.97 -- and their four vegetable averages sit at 0.43, 0.50, 0.51 and 0.53 on overlapping distributions, so a difference between two vegetables here is not real.",
       "calculation_notes_ja": "これはPoore & Nemecek 2018の「Other Vegetables」（そのほかの野菜）のグループ全体の世界平均で、ノパルを量った値ではありません。この行は、分けきれないものをまとめた行です。ウチワサボテンの平たいくき（茎節）を量った例はありません。ノパルの、作ってから届くまでの全体を調べた値（ライフサイクルの値）はどこにもありません。このグループに入っていることさえ推定です。FAO（国連食糧農業機関）は、野菜の章でOpuntiaの名前をあげていないからです。分け方の根拠は、「not identified separately because of their minor relevance at the international level」（世界ではあまり大事ではないので、別々に名前をあげていない）野菜についての、いろいろな野菜をまとめた行の言葉だけです。少なくとも、ずれの向きははっきりしています。ノパルは、何年も生きる、さばくの多肉植物です。おもに雨の水だけで育つ、もう根づいた株から切り取ります。毎年植える手間はなく、畑に水を引くこと（かんがい）はほとんどか、まったくありません。森などを畑に変えること（土地利用変化）もありません。なので、アプリは、このグループをつくる、その年のうちに育ち終わる外の畑の作物より負担が小さいと考えています。0.53は、真ん中の推定ではなく、安全な向きの上の限りとして読んでください。この研究の計算の単位は生の野菜1 kgなので、くきは買ったときの重さで量ってください。ここでの量は、どちらも生の、買ったときの重さです。よく使われる1枚あたりの重さは、決め方がちがう、火を通した項目のものなので使っていません。Poore & Nemecekは、野菜や果物のグループにどの種類が入っているかを公表していません。補足資料では、農場の段階での排出源の内訳を示す図（図S7〜S9）の1つの区画に、トマト、レタス、きゅうり、さやいんげん、グリーンピースの名前があります。このグループは、大きなばらつきをかくしています。真ん中の値は、この平均の0.53に対して0.42です。全体を百に分けて低いほうから数えたときの、10番目から90番目までのはばは、0.23〜0.97です。また、Poore & Nemecekの4つの野菜の平均0.43、0.50、0.51、0.53は、ばらつきが重なっています。そのため、ここでの2つの野菜の差は、本当の差ではありません。",
       "calculation_notes_es": "Es la media mundial de todo el grupo «Other Vegetables» de Poore & Nemecek 2018 (una fila cajón de sastre) y no una medición del nopal. Nadie ha medido las palas de nopal: no existe ninguna cifra de ciclo de vida para el nopal en ningún sitio, e incluso su lugar en este grupo es una inferencia, ya que la FAO nunca nombra Opuntia en su capítulo de hortalizas y la pertenencia se basa solo en la redacción de la fila cajón de sastre sobre las hortalizas «not identified separately because of their minor relevance at the international level» (no identificadas por separado por su escasa relevancia internacional). Al menos la dirección del error está clara. Un nopal es una suculenta perenne del desierto que se corta de una planta ya establecida, en gran parte de secano, sin siembra anual, con poco o ningún riego y sin cambio de uso del suelo, así que la aplicación supone que tiene menos impacto que los cultivos de campo anuales que llenan este grupo. Toma 0,53 como un techo prudente y no como una estimación central. La unidad del estudio es 1 kg de verdura fresca, así que pesa las palas tal como las compras; las dos raciones de aquí son pesos crudos de compra, y no se usa un peso por pala que se cita a menudo porque procede de la entrada del nopal cocinado, que tiene otra base. Poore & Nemecek nunca publican qué especies hay dentro de sus grupos de productos frescos; un panel de las figuras de las fuentes de emisión en la fase agrícola (figuras S7 a S9) de su material suplementario nombra el tomate, la lechuga, el pepino, las judías verdes y los guisantes. El grupo esconde una gran dispersión (el valor del medio es 0,42 frente a esta media de 0,53, ordenando las granjas de menor a mayor, las que van de la posición 10 a la 90 de cada cien quedan entre 0,23 y 0,97), y sus cuatro medias de verduras, 0,43, 0,50, 0,51 y 0,53, se apoyan en distribuciones solapadas, así que aquí una diferencia entre dos verduras no es real.",
@@ -8336,6 +8543,12 @@
           "url": "https://www.govinfo.gov/content/pkg/CFR-2024-title21-vol2/xml/CFR-2024-title21-vol2-sec101-12.xml",
           "quote": "All other vegetables without sauce: Fresh, canned, or frozen | 85 g for fresh or frozen; 95 g for vacuum packed; 130 g for canned in liquid, cream-style corn, canned or stewed tomatoes, pumpkin, or winter squash",
           "accessed": "2026-08-01"
+        },
+        {
+          "name": "FAO, Cactus pear deserves a place on the menu",
+          "url": "https://www.fao.org/newsroom/story/Cactus-pear-deserves-a-place-on-the-menu/en",
+          "quote": "It has a long tradition in its native Mexico, where yearly per capita consumption of nopalitos – the tasty young pads, known as cladodes – is 6.4 kilograms.",
+          "accessed": "2026-12-26"
         }
       ],
       "search_terms_en": [
@@ -8397,6 +8610,9 @@
           "grams": 85
         }
       ],
+      "about": "The warty fruit of a vine in the cucumber family, from tropical Africa and Asia.",
+      "about_ja": "アフリカとアジアの熱帯が原産の、ウリ科のつる植物の果実です。表面がいぼいぼしています。",
+      "about_es": "Fruto verrugoso de una planta trepadora de la familia del pepino, originaria de las zonas tropicales de África y Asia.",
       "calculation_notes": "This is the global average for Poore & Nemecek 2018's whole 'Other Vegetables' group -- a catch-all row -- not a measurement of bitter melon. The study has no bitter melon row, and the species' place in this group is inferred rather than sourced: Momordica charantia is in the gourd family but is not a Cucurbita, so FAO's gourd commodity does not cover it and FAO name the species nowhere, leaving only the catch-all's wording about vegetables 'not identified separately because of their minor relevance at the international level'. Waste is modest and the two national tables agree closely (15% in Japan for the ends, pith and seeds, 17% in the USDA table), but the study's unit is 1 kg of fresh vegetable, so weigh the goya whole, as bought. Poore & Nemecek never publish which species sit inside their produce groups; one panel of the farm-stage emission-source figures (Figs. S7 to S9) in their supplement names tomatoes, lettuce, cucumber, green beans and green peas. The group hides a wide spread -- middle observation 0.42 against this mean of 0.53 and a 10th-to-90th range of 0.23 to 0.97 -- and their four vegetable averages sit at 0.43, 0.50, 0.51 and 0.53 on overlapping distributions, so a difference between two vegetables here is not real.",
       "calculation_notes_ja": "これはPoore & Nemecek 2018の「Other Vegetables」（そのほかの野菜）のグループ全体の世界平均で、ゴーヤを量った値ではありません。この行は、分けきれないものをまとめた行です。この研究にゴーヤの行はありません。この種類がこのグループに入っているのは、出典ではなく推定によるものです。Momordica charantiaはウリ科ですが、Cucurbita属ではありません。そのため、FAO（国連食糧農業機関）のカボチャ・ウリのなかまの品目には入らず、FAOはこの種類の名前をどこにもあげていません。残るのは、「not identified separately because of their minor relevance at the international level」（世界ではあまり大事ではないので、別々に名前をあげていない）野菜についての、いろいろな野菜をまとめた行の言葉だけです。捨てる部分は少なめで、2つの国の成分表はよく合っています（日本では両はし、わた、種で15%、USDA（米国農務省）の表では17%）。でも、この研究の計算の単位は生の野菜1 kgです。なので、ゴーヤはまるごと、買ったときの重さで量ってください。Poore & Nemecekは、野菜や果物のグループにどの種類が入っているかを公表していません。補足資料では、農場の段階での排出源の内訳を示す図（図S7〜S9）の1つの区画に、トマト、レタス、きゅうり、さやいんげん、グリーンピースの名前があります。このグループは、大きなばらつきをかくしています。真ん中の値は、この平均の0.53に対して0.42です。全体を百に分けて低いほうから数えたときの、10番目から90番目までのはばは、0.23〜0.97です。また、Poore & Nemecekの4つの野菜の平均0.43、0.50、0.51、0.53は、ばらつきが重なっています。そのため、ここでの2つの野菜の差は、本当の差ではありません。",
       "calculation_notes_es": "Es la media mundial de todo el grupo «Other Vegetables» de Poore & Nemecek 2018 (una fila cajón de sastre) y no una medición del melón amargo. El estudio no tiene ninguna fila de melón amargo, y el lugar de la especie en este grupo es una inferencia y no tiene fuente: Momordica charantia pertenece a la familia de la calabaza pero no es una Cucurbita, así que el producto de calabazas de la FAO no la abarca y la FAO no nombra la especie en ningún sitio, lo que deja solo la redacción de la fila cajón de sastre sobre las hortalizas «not identified separately because of their minor relevance at the international level» (no identificadas por separado por su escasa relevancia internacional). La merma es moderada y las dos tablas nacionales coinciden bastante (un 15% en Japón por los extremos, la pulpa blanca y las semillas, y un 17% en la tabla del USDA), pero la unidad del estudio es 1 kg de verdura fresca, así que pesa el melón amargo entero, tal como lo compras. Poore & Nemecek nunca publican qué especies hay dentro de sus grupos de productos frescos; un panel de las figuras de las fuentes de emisión en la fase agrícola (figuras S7 a S9) de su material suplementario nombra el tomate, la lechuga, el pepino, las judías verdes y los guisantes. El grupo esconde una gran dispersión (el valor del medio es 0,42 frente a esta media de 0,53, ordenando las granjas de menor a mayor, las que van de la posición 10 a la 90 de cada cien quedan entre 0,23 y 0,97), y sus cuatro medias de verduras, 0,43, 0,50, 0,51 y 0,53, se apoyan en distribuciones solapadas, así que aquí una diferencia entre dos verduras no es real.",
@@ -8443,6 +8659,18 @@
           "url": "https://www.govinfo.gov/content/pkg/CFR-2024-title21-vol2/xml/CFR-2024-title21-vol2-sec101-12.xml",
           "quote": "All other vegetables without sauce: Fresh, canned, or frozen | 85 g for fresh or frozen; 95 g for vacuum packed; 130 g for canned in liquid, cream-style corn, canned or stewed tomatoes, pumpkin, or winter squash",
           "accessed": "2026-08-01"
+        },
+        {
+          "name": "NC State Extension Gardener Plant Toolbox, Momordica charantia",
+          "url": "https://plants.ces.ncsu.edu/plants/momordica-charantia/",
+          "quote": "annual vine of the cucumber family and a native of tropical Africa and Asia.",
+          "accessed": "2026-12-26"
+        },
+        {
+          "name": "NC State Extension Gardener Plant Toolbox, Momordica charantia",
+          "url": "https://plants.ces.ncsu.edu/plants/momordica-charantia/",
+          "quote": "The flowers give way to 4 to 8 inch warty fruit",
+          "accessed": "2026-12-26"
         }
       ],
       "search_terms_en": [
@@ -8501,6 +8729,9 @@
           "grams": 130
         }
       ],
+      "about": "A round, green, tart fruit that is like a tomato. It comes from Mexico and Central America.",
+      "about_ja": "トマトに似た、丸くて緑色のすっぱい果実です。メキシコと中米が原産です。",
+      "about_es": "Fruto redondo, verde y ácido, parecido al tomate. Procede de México y Centroamérica.",
       "calculation_notes": "This is the global average for Poore & Nemecek 2018's whole 'Other Vegetables' group -- a catch-all row -- not a measurement of tomatillo. Nothing has measured tomatillo: no life-cycle figure exists for it, and its place in the group is inferred, since FAO never name Physalis philadelphica in their vegetables chapter. It is also not a tomato. Tomatoes are a separate commodity with their own, much higher figure in the same study (2.09), and that figure is high largely because of heated-greenhouse production, whereas tomatillo is field-grown -- putting the tomato number on a tomatillo would overstate a Mexican staple by nearly 4 times, so log tomatoes as Tomatoes. The study's unit is 1 kg of fresh vegetable, so weigh the fruit as bought; the two portions offered are both regulatory reference amounts. Poore & Nemecek never publish which species sit inside their produce groups; one panel of the farm-stage emission-source figures (Figs. S7 to S9) in their supplement names tomatoes, lettuce, cucumber, green beans and green peas. The group hides a wide spread -- middle observation 0.42 against this mean of 0.53 and a 10th-to-90th range of 0.23 to 0.97 -- and their four vegetable averages sit at 0.43, 0.50, 0.51 and 0.53 on overlapping distributions, so a difference between two vegetables here is not real.",
       "calculation_notes_ja": "これはPoore & Nemecek 2018の「Other Vegetables」（そのほかの野菜）のグループ全体の世界平均で、トマティーヨを量った値ではありません。この行は、分けきれないものをまとめた行です。トマティーヨを量ったものはありません。作ってから届くまでの全体を調べた値（ライフサイクルの値）はなく、このグループに入っていることも推定です。FAO（国連食糧農業機関）は、野菜の章でPhysalis philadelphicaの名前をあげていないからです。また、トマティーヨはトマトではありません。トマトは別の品目で、同じ研究に、ずっと高い自分の値（2.09）があります。その値が高いのは、おもに、あたためた温室で育てるからです。でも、トマティーヨは外の畑で育てます。トマトの値をトマティーヨに使うと、メキシコの定番の食材を4倍近く多く見つもることになります。なので、トマトは「トマト」として記録してください。この研究の計算の単位は生の野菜1 kgなので、実は買ったときの重さで量ってください。用意している2つの量は、どちらも決まりで定められた基準の量です。Poore & Nemecekは、野菜や果物のグループにどの種類が入っているかを公表していません。補足資料では、農場の段階での排出源の内訳を示す図（図S7〜S9）の1つの区画に、トマト、レタス、きゅうり、さやいんげん、グリーンピースの名前があります。このグループは、大きなばらつきをかくしています。真ん中の値は、この平均の0.53に対して0.42です。全体を百に分けて低いほうから数えたときの、10番目から90番目までのはばは、0.23〜0.97です。また、Poore & Nemecekの4つの野菜の平均0.43、0.50、0.51、0.53は、ばらつきが重なっています。そのため、ここでの2つの野菜の差は、本当の差ではありません。",
       "calculation_notes_es": "Es la media mundial de todo el grupo «Other Vegetables» de Poore & Nemecek 2018 (una fila cajón de sastre) y no una medición del tomatillo. Nadie ha medido el tomatillo: no existe ninguna cifra de ciclo de vida para él, y su lugar en el grupo es una inferencia, ya que la FAO nunca nombra Physalis philadelphica en su capítulo de hortalizas. Tampoco es un tomate. El tomate es un producto distinto con su propia cifra, mucho más alta, en el mismo estudio (2,09), y esa cifra es alta sobre todo por la producción en invernadero con calefacción, mientras que el tomatillo se cultiva en campo abierto. Aplicar la cifra del tomate a un tomatillo sobrestimaría un alimento básico mexicano casi 4 veces, así que registra los tomates como «Tomates». La unidad del estudio es 1 kg de verdura fresca, así que pesa el fruto tal como lo compras; las dos raciones que se ofrecen son cantidades de referencia reglamentarias. Poore & Nemecek nunca publican qué especies hay dentro de sus grupos de productos frescos; un panel de las figuras de las fuentes de emisión en la fase agrícola (figuras S7 a S9) de su material suplementario nombra el tomate, la lechuga, el pepino, las judías verdes y los guisantes. El grupo esconde una gran dispersión (el valor del medio es 0,42 frente a esta media de 0,53, ordenando las granjas de menor a mayor, las que van de la posición 10 a la 90 de cada cien quedan entre 0,23 y 0,97), y sus cuatro medias de verduras, 0,43, 0,50, 0,51 y 0,53, se apoyan en distribuciones solapadas, así que aquí una diferencia entre dos verduras no es real.",
@@ -8535,6 +8766,12 @@
           "url": "https://www.govinfo.gov/content/pkg/CFR-2024-title21-vol2/xml/CFR-2024-title21-vol2-sec101-12.xml",
           "quote": "All other vegetables without sauce: Fresh, canned, or frozen | 85 g for fresh or frozen; 95 g for vacuum packed; 130 g for canned in liquid, cream-style corn, canned or stewed tomatoes, pumpkin, or winter squash",
           "accessed": "2026-08-01"
+        },
+        {
+          "name": "NC State Extension Gardener Plant Toolbox, Physalis philadelphica",
+          "url": "https://plants.ces.ncsu.edu/plants/physalis-philadelphica/",
+          "quote": "The tomatillo is a tomato-like vegetable in the Solanaceae (nightshade) family native to Meixco and Central America. The round, green fruits have a tart flavor",
+          "accessed": "2026-12-26"
         }
       ],
       "search_terms_en": [
@@ -9110,6 +9347,9 @@
           "grams": 215
         }
       ],
+      "about": "A starchy banana for cooking. It comes from South-East Asia.",
+      "about_ja": "料理に使う、でんぷんの多いバナナです。東南アジアが原産です。",
+      "about_es": "Plátano rico en almidón que se usa para cocinar. Procede del Sudeste Asiático.",
       "calculation_notes": "This is Poore & Nemecek 2018's global average for bananas, applied to plantain rather than measured on it. The FAO treats the two as separate commodities -- plantain (Musa paradisiaca) is the cooking banana, eaten cooked rather than raw -- and Poore & Nemecek never say whether any plantain farms sit inside their banana row. The mapping is reasonable but undocumented: same genus, same growing system, same tropical supply chain. Because plantain borrows the banana number outright, the two carry an identical figure here and any difference between them would not be real. The basis is 1 kg of fresh fruit as bought rather than peeled weight, and the FAO's convention excludes the weight of the central stalk. USDA's 179 g medium plantain and the 140 g standard fruit serving used on US labels are peeled weights, so the presets enter them as 275 g and 215 g whole, with USDA's 35% refuse for skin and stems. In Spanish, only plátano macho, plátano verde and plátano de freír belong here; a bare plátano is the sweet banana.",
       "calculation_notes_ja": "これはPoore & Nemecek 2018のバナナの世界平均をプランテンに当てはめたもので、プランテンで量った値ではありません。FAO（国連食糧農業機関）は、この両方を別々の品目としてあつかっています（プランテン（Musa paradisiaca）は、生ではなく、火を通して食べる料理用のバナナです）。Poore & Nemecekは、バナナの行にプランテンの農場が入っているかどうかを、まったく書いていません。この組み合わせは理にかなっていますが、書かれた裏づけはありません。同じなかま（属）、同じ育て方、同じ熱帯からの届け方です。プランテンはバナナの値をそのまま借りているので、ここでは両方がまったく同じ値になります。両方の間に差があっても、本当の差ではありません。もとにするのは、皮をむいた重さではなく、買ったときの生の果物1 kgです。FAOのふだんのやり方では、まん中のくきの重さはのぞきます。USDA（米国農務省）のデータによる中くらいのプランテン1本179 gと、米国の食品の表示で使う果物のふつうの1人前140 gは、皮をむいた重さです。なので、USDAの皮とくきの割合35%で、皮つきの275 gと215 gとして記録します。スペイン語では、ここに入るのはplátano macho、plátano verde、plátano de freírだけです。ただplátanoと言えば、あまいバナナのことです。",
       "calculation_notes_es": "Es la media mundial del plátano de Poore & Nemecek 2018, aplicada al plátano macho y no medida en él. La FAO trata ambos como productos distintos (el plátano macho, Musa paradisiaca, es el plátano de cocinar, que se come cocinado y no crudo), y Poore & Nemecek nunca dicen si su fila del plátano incluye alguna granja de plátano macho. La correspondencia es razonable pero no está documentada: mismo género, mismo sistema de cultivo y misma cadena de suministro tropical. Como el plátano macho toma prestada directamente la cifra del plátano, aquí ambos tienen una cifra idéntica y cualquier diferencia entre ellos no sería real. La base es 1 kg de fruta fresca tal como se compra y no el peso pelado, y la convención de la FAO excluye el peso del tallo central. El plátano macho mediano de 179 g según datos del USDA y la ración estándar de fruta de 140 g que se usa en las etiquetas de EE. UU. son pesos sin piel, así que las opciones predefinidas los registran como 275 g y 215 g enteros, con el 35% de desecho de piel y tallos que da el USDA. En español, solo el plátano macho, el plátano verde y el plátano de freír van aquí; el plátano a secas es la fruta dulce.",
@@ -9144,6 +9384,18 @@
           "url": "https://www.ars.usda.gov/arsuserfiles/80400525/data/sr/sr28/dnload/sr28asc.zip",
           "quote": "~09277~^~Plantains, raw~^~Skin and stems~^35 ... ~09277~^2^1^~medium~^179",
           "accessed": "2026-12-10"
+        },
+        {
+          "name": "NC State Extension Gardener Plant Toolbox, Musa x paradisiaca",
+          "url": "https://plants.ces.ncsu.edu/plants/musa-x-paradisiaca/",
+          "quote": "it mostly contains cultivars of starchy cooking bananas and plantains.",
+          "accessed": "2026-12-26"
+        },
+        {
+          "name": "NC State Extension Gardener Plant Toolbox, Musa x paradisiaca",
+          "url": "https://plants.ces.ncsu.edu/plants/musa-x-paradisiaca/",
+          "quote": "Country Or Region Of Origin: Malesia",
+          "accessed": "2026-12-26"
         }
       ],
       "search_terms_en": [
@@ -10491,6 +10743,9 @@
           "grams": 167
         }
       ],
+      "about": "The fruit of a tree native to East Asia and India.",
+      "about_ja": "東アジアとインドが原産の木の果実です。",
+      "about_es": "Fruto de un árbol originario de Asia oriental y la India.",
       "calculation_notes": "This is the global average for Poore & Nemecek 2018's whole 'Other Fruit' group -- a catch-all residual row -- not a measurement of persimmon. FAO names persimmon (Diospyros kaki) as its own commodity, but the study has no row for it. The figure includes land-use change and supply-chain losses and covers 1 kg of fresh fruit as bought, so weigh the whole fruit: Japan's MEXT composition tables put refuse for sweet persimmon (甘がき) at just 9% -- skin, seeds and calyx, 果皮、種子及びへた -- so the app makes no waste adjustment to the per-kg figure. The 53 farm observations behind the group average run from about 0.35 to 2.93 with a median of 0.72 against the 1.05 mean, and since the study never publishes the species in each produce group, read this as a level for unmeasured fruit rather than a persimmon value. The weights in brackets in the preset labels are edible fruit, so each preset enters the whole-fruit weight, using the USDA SR28 refuse rate of 16% (calyx and skin).",
       "calculation_notes_ja": "これはPoore & Nemecek 2018の「Other Fruit」（そのほかの果物）のグループ全体の世界平均で、柿を量った値ではありません。この行は、分けきれないものをまとめた、残りの行です。FAO（国連食糧農業機関）は、柿（Diospyros kaki）を自分の品目としてあげています。でも、この研究には柿の行がありません。この値は、森などを畑に変えることで出る分（土地利用変化）と、お店に届くまでに捨てられる分（サプライチェーンでのロス）をふくみます。そして、買ったときの生の果物1 kgが対象なので、果物はまるごと量ってください。日本の文部科学省（MEXT）の成分表では、甘がきの捨てる部分の割合は、たった9%です（捨てるのは、皮、種、へたです）。そのため、アプリは1 kgあたりの値に、捨てる部分の分の調整をしていません。グループの平均のうしろにある53の農場の値は、約0.35〜2.93に広がっています。中央値（真ん中の値）は、平均の1.05に対して0.72です。この研究は、野菜や果物の各グループの種類を公表していません。そのため、これは柿の値ではなく、量られていない果物の、おおよその高さとして読んでください。用意している量のかっこの中の重さは、食べられる部分の重さです。そのため、それぞれの量は、USDA SR28の捨てる部分の割合16%（へたと皮）を使って、丸ごとの重さで入力します。",
       "calculation_notes_es": "Es la media mundial de todo el grupo «Other Fruit» de Poore & Nemecek 2018 (una fila residual cajón de sastre) y no una medición del caqui. La FAO nombra el caqui (Diospyros kaki) como producto propio, pero el estudio no tiene una fila para él. La cifra incluye el cambio de uso del suelo y las pérdidas en la cadena de suministro y abarca 1 kg de fruta fresca tal como se compra, así que pesa la fruta entera: las tablas de composición del MEXT de Japón sitúan la parte no comestible del caqui dulce (甘がき) en solo un 9% (piel, semillas y cáliz, 果皮、種子及びへた), así que la aplicación no hace ningún ajuste por mermas en la cifra por kg. Las 53 observaciones de granjas que hay detrás de la media del grupo van de aproximadamente 0,35 a 2,93, con una mediana de 0,72 frente a la media de 1,05, y como el estudio nunca publica las especies de cada grupo de productos frescos, interpreta esta cifra como un nivel para la fruta no medida y no como un valor del caqui. Los pesos entre paréntesis de las opciones predefinidas son de fruta comestible, así que cada opción introduce el peso de la fruta entera, con la tasa de partes no comestibles del 16% (cáliz y piel) de USDA SR28.",
@@ -10531,6 +10786,12 @@
           "url": "https://www.ars.usda.gov/arsuserfiles/80400525/data/sr/sr28/dnload/sr28asc.zip",
           "accessed": "2026-12-10",
           "quote": "~09263~^~0900~^~Persimmons, japanese, raw~ ... ~2% calyx, 14% skin~^16 ... ~09263~^1^1^~fruit (2-1/2\" dia)~^168"
+        },
+        {
+          "name": "NC State Extension Gardener Plant Toolbox, Diospyros kaki",
+          "url": "https://plants.ces.ncsu.edu/plants/diospyros-kaki/",
+          "quote": "it is native in Eastern Asia and India.",
+          "accessed": "2026-12-26"
         }
       ],
       "search_terms_en": [
@@ -15110,6 +15371,9 @@
           "grams": 130
         }
       ],
+      "about": "A Japanese rice ball. This one is plain: salted, with no seaweed and no filling.",
+      "about_ja": "日本の、ごはんをにぎった食べ物です。ここでは、のりも具もない塩むすびです。",
+      "about_es": "Bola de arroz japonesa. Esta es sencilla: con sal, sin alga ni relleno.",
       "calculation_notes": "This is plain salted onigiri -- no nori, no filling -- because that is what the citable definition covers: Japan's national composition tables define their onigiri entry as 塩むすび, a salt musubi with no seaweed and no filling, containing 0.5 g of salt per 100 g. Japanese labels carry no ingredient percentages, so no convenience-store pack declares its rice, nori and filling masses, and the figure is built by mass balance instead. Polished raw rice is about 85% dry matter and onigiri is about 43%, of which 0.5 g per 100 g is salt, leaving 42.5 g of rice dry matter and so about 50 g of raw rice per 100 g of onigiri. That ratio of about 0.50 against Poore & Nemecek 2018's global mean for rice, 4.45, gives 2.22, plus a negligible 0.003 for the salt from Agribalyse -- 0.14% of the total, from a different database, and it changes nothing. The ratio cross-checks: the same tables put cooked rice at 60% water, which implies rice gains about 213% in weight on cooking, reproducing the official 210% to within about 1.3%. Nori and fillings are left out, and that is the main thing this number misses -- for scale, dried laver in Agribalyse is 11.79 per kg, so a single 1.5 g sheet would add about 0.018, roughly 8%, so a real convenience-store onigiri is a few percent higher than this. Weigh it as bought, cooked and ready-to-eat; the 100 g portion comes from the composition table's 170 kcal per 100 g against Lawson's declared 173 kcal per pack for its 塩にぎり, and Japan's official food balance guide also puts a small bowl of rice at 100 g. Onigiri sits within about 9% of tomato pasta sauce and about 18% of salsa, so the ordering between them is not meaningful.",
       "calculation_notes_ja": "これは、ふつうの塩おにぎり（のりも具もなし）です。使える決まりの説明が対象にしているのが、これだからです。日本の食品成分表は、おにぎりの項目を、塩むすび、つまり、のりも具もない塩のおむすびとして決めていて、100 gあたり食塩0.5 gをふくみます。日本の表示には材料の割合がないので、コンビニのどの商品も、米、のり、具の重さを表示していません。なので、かわりに、物の量の出入り（物質収支）で値を組み立てています。白い米は、水をのぞいた部分が約85%、おにぎりは約43%です。そのうち100 gあたり0.5 gが食塩なので、米の、水をのぞいた部分は42.5 gとなります。なので、おにぎり100 gあたり、生の米は約50 gです。その約0.50という割合に、Poore & Nemecek 2018の米の世界平均4.45をかけると2.22です。それに、Agribalyseによる塩の、ごくわずかな0.003が加わります（合計の0.14%で、別のデータベースによるものですが、結果には影響しません）。この割合は、たしかめられます。同じ成分表では、ごはんは水分60%です。これは、米がたくと重さが約213%になることを意味し、公式の210%を約1.3%以内でもう一度出せます。のりと具はのぞいていて、それがこの数字が見落としているおもなものです。目安として、Agribalyseのかわいたのりは1 kgあたり11.79です。なので、1.5 gの1枚で約0.018、およそ8%が加わり、本当のコンビニのおにぎりは、これより数%高くなります。買ったときのまま（たいてあって、すぐ食べられる状態）で量ってください。100 gの量は、成分表の100 gあたり170 kcalと、ローソンが塩にぎりについて表示している1つつみあたり173 kcalから出したものです。日本の公式の食事バランスガイドも、小もりのごはん1杯を100 gとしています。おにぎりは、トマトパスタソースと約9%以内、サルサソースと約18%以内なので、それらの間の順番に意味はありません。",
       "calculation_notes_es": "Es onigiri simple con sal (sin nori ni relleno), porque eso es lo que cubre la definición citable: las tablas nacionales de composición de Japón definen su entrada de onigiri como 塩むすび, un musubi de sal sin alga y sin relleno, con 0,5 g de sal por cada 100 g. Las etiquetas japonesas no llevan porcentajes de ingredientes, así que ningún envase de tienda de conveniencia declara la masa de arroz, nori y relleno, y la cifra se construye en su lugar a partir del contenido de agua y de materia seca. El arroz pulido crudo tiene aproximadamente un 85% de materia seca y el onigiri aproximadamente un 43%, del que 0,5 g por cada 100 g es sal, lo que deja 42,5 g de materia seca de arroz y, por tanto, unos 50 g de arroz crudo por cada 100 g de onigiri. Esa proporción de unos 0,50 frente a la media mundial del arroz de Poore & Nemecek 2018, 4,45, da 2,22, más un insignificante 0,003 por la sal, tomado de Agribalyse: es el 0,14% del total, procede de otra base de datos y no cambia nada. La proporción se puede comprobar: las mismas tablas dan al arroz cocido un 60% de agua, lo que implica que el arroz gana aproximadamente un 213% de peso al cocerse, y eso reproduce el 210% oficial con una diferencia de aproximadamente un 1,3%. El nori y los rellenos se dejan fuera, y eso es lo principal que se le escapa a esta cifra: para hacerse una idea, el alga nori seca en Agribalyse es 11,79 por kg, así que una sola hoja de 1,5 g añadiría unos 0,018, aproximadamente un 8%, de modo que un onigiri real de tienda de conveniencia está un pequeño porcentaje por encima. Pésalo tal como lo compras, cocido y listo para comer; la ración de 100 g sale de las 170 kcal por cada 100 g de la tabla de composición frente a las 173 kcal por envase que declara Lawson para su 塩にぎり, y la guía oficial japonesa de equilibrio alimentario también fija un cuenco pequeño de arroz en 100 g. El onigiri está a aproximadamente un 9% de la salsa de tomate para pasta y a aproximadamente un 18% de la salsa mexicana, así que el orden entre ellos no tiene sentido.",

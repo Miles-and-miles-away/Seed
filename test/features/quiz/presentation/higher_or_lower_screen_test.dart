@@ -388,10 +388,16 @@ void main() {
 
       // Filled with the round's domain colour, so a food round and an
       // energy round do not look like the same game.
+      final surface = Theme.of(
+        tester.element(find.byType(Card).first),
+      ).colorScheme.surface;
       for (var i = 0; i < 2; i++) {
         expect(
           tester.widget<Card>(find.byType(Card).at(i)).color,
-          ActionCategory.energy.color.withValues(alpha: opacityLight),
+          Color.alphaBlend(
+            ActionCategory.energy.color.withValues(alpha: opacityLight),
+            surface,
+          ),
         );
       }
 
@@ -416,12 +422,12 @@ void main() {
 
       // A committed quarter turn leaves a clean vertical stack: both
       // tokens on the centre line, the lifted one wholly above the
-      // other, and neither rotated -- a tilted card would widen its
-      // bounding box beyond the width it was laid out at.
+      // other, and both widened to the page for the figures.
       expect(leftAfter.center.dx, closeTo(rightAfter.center.dx, 0.5));
       expect(rightAfter.bottom, lessThanOrEqualTo(leftAfter.top));
-      expect(leftAfter.width, closeTo(leftBefore.width, 0.5));
-      expect(rightAfter.width, closeTo(rightBefore.width, 0.5));
+      final page = rightBefore.right - leftBefore.left;
+      expect(leftAfter.width, closeTo(page, 0.5));
+      expect(rightAfter.width, closeTo(page, 0.5));
     });
 
     // Rounds rotate between the three datasets, but a PAIR never does:
@@ -708,6 +714,60 @@ void main() {
     });
   });
 
+  group('shrink on touch', () {
+    testWidgets('a finger shrinks both tokens to their names', (tester) async {
+      await tester.pumpWidget(buildApp());
+      await tester.pumpAndSettle();
+      Rect token(int index) => tester.getRect(find.byType(Card).at(index));
+      final space = tester.getRect(find.byType(QuizTokenPair));
+      final rest = token(0);
+
+      final finger = await tester.startGesture(tester.getCenter(tokenTitle(1)));
+      await tester.pumpAndSettle();
+      expect(token(0).height, lessThan(rest.height / 2));
+      expect(token(1).size, token(0).size);
+      expect(find.text('1 use'), findsNothing);
+      expect(find.byType(InfoIconButton), findsNothing);
+
+      // The whole turn fits the space the full tokens took.
+      for (var step = 0; step < 12; step++) {
+        await finger.moveBy(const Offset(0, -15));
+        await tester.pump();
+        expect(tester.getRect(find.byType(QuizTokenPair)), space);
+        for (final index in [0, 1]) {
+          expect(token(index).top, greaterThanOrEqualTo(space.top));
+          expect(token(index).bottom, lessThanOrEqualTo(space.bottom));
+        }
+      }
+      expect(token(1).bottom, lessThanOrEqualTo(token(0).top));
+
+      // Dragged back level, letting go restores them unanswered.
+      await finger.moveBy(const Offset(0, 78));
+      await tester.pump();
+      await finger.up();
+      await tester.pumpAndSettle();
+      expect(find.text('Keep going'), findsNothing);
+      expect(token(0), rest);
+    });
+
+    testWidgets('a finger on an info button leaves the tokens be', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildApp());
+      await tester.pumpAndSettle();
+      final rest = tester.getRect(find.byType(Card).first);
+
+      final finger = await tester.startGesture(
+        tester.getCenter(find.byType(InfoIconButton).first),
+      );
+      await tester.pump(durationNormal);
+      expect(tester.getRect(find.byType(Card).first), rest);
+      await finger.up();
+      await tester.pumpAndSettle();
+      expect(find.byType(QuizItemSheet), findsOneWidget);
+    });
+  });
+
   group('info sheet', () {
     Finder inSheet(Finder finder) =>
         find.descendant(of: find.byType(QuizItemSheet), matching: finder);
@@ -766,6 +826,42 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(QuizItemSheet), findsNothing);
       expect(find.byType(ScienceSheet), findsOneWidget);
+    });
+
+    testWidgets('introduces a food before the answer, in any language', (
+      tester,
+    ) async {
+      final okra = FoodItem.fromJson(
+        datasetEntries(
+          rawDatasetRoot('data/app/food_items.json'),
+          'items',
+        ).firstWhere((item) => item['id'] == 'okra'),
+      );
+      for (final (locale, about) in [
+        ('en', okra.about),
+        ('ja', okra.aboutJa),
+        ('es', okra.aboutEs),
+      ]) {
+        final l10n = lookupAppLocalizations(Locale(locale));
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: Locale(locale),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: QuizItemSheet(
+                card: foodQuizCard(l10n, locale, okra),
+                domain: QuizDomain.food,
+                revealed: false,
+                note: '',
+                onScience: () {},
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(inSheet(find.text(about)), findsOneWidget, reason: locale);
+      }
     });
 
     testWidgets('the lowered token still opens its sheet', (tester) async {
@@ -1277,22 +1373,25 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        await tapToken(tester, dryerIndex(tester));
 
         final l10n = lookupAppLocalizations(const Locale('ja'));
         final bad = <String>[];
-        for (final text in [
-          l10n.quizSubtitle,
-          l10n.quizQuestion,
-          l10n.quizCorrect,
-          l10n.energyGridBasisNoteRatio(458),
-          l10n.quizNoPointsNote,
-        ]) {
+        void check(String text) {
           final lines = renderedLines(tester, find.text(text));
           if (lines.length > 1 && lines.last.characters.length < 2) {
             bad.add('$lines');
           }
         }
+
+        // The verdict takes the instruction's place.
+        check(l10n.quizQuestion);
+        await tapToken(tester, dryerIndex(tester));
+        [
+          l10n.quizSubtitle,
+          l10n.quizCorrect,
+          l10n.energyGridBasisNoteRatio(458),
+          l10n.quizNoPointsNote,
+        ].forEach(check);
         expect(bad, isEmpty);
       });
     }

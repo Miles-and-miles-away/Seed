@@ -28,6 +28,12 @@ abstract class FoodItem with _$FoodItem {
     @Default([]) List<String> searchTermsEn,
     @Default([]) List<String> searchTermsJa,
     @Default([]) List<String> searchTermsEs,
+
+    /// What a less familiar food is and where it comes from. Empty for
+    /// foods that need no introduction.
+    @Default('') String about,
+    @Default('') String aboutJa,
+    @Default('') String aboutEs,
     @Default('') String calculationNotes,
     @Default('') String calculationNotesJa,
     @Default('') String calculationNotesEs,
@@ -80,6 +86,13 @@ abstract class FoodItem with _$FoodItem {
     'ja' when nameJa.isNotEmpty => nameJa,
     'es' when nameEs.isNotEmpty => nameEs,
     _ => nameEn,
+  };
+
+  /// Localized introduction with English fallback; empty when it has none.
+  String aboutText(String locale) => switch (locale) {
+    'ja' when aboutJa.isNotEmpty => aboutJa,
+    'es' when aboutEs.isNotEmpty => aboutEs,
+    _ => about,
   };
 
   /// Localized calculation notes with English fallback.
