@@ -239,11 +239,12 @@ class _FoodCalculatorScreenState extends ConsumerState<FoodCalculatorScreen> {
         ],
       );
     }
-    // On screen the options are the column names; naming a single
-    // ingredient read as an arbitrary pick from the list. The banked
-    // action still gets the full meal description.
-    final bestLabel = optionLabel(l10n, summary.bestIndex);
-    final worstLabel = optionLabel(l10n, summary.worstIndex);
+    String label(int option) => namedOptionLabel(l10n, option, {
+      for (final entry in options[option])
+        itemsById[entry.itemId]!.name(locale),
+    });
+    final bestLabel = label(summary.bestIndex);
+    final worstLabel = label(summary.worstIndex);
     final carKm = ref
         .watch(impactEquivalenciesDataProvider)
         .whenOrNull(

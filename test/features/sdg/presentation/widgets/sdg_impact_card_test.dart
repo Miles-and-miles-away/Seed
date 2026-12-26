@@ -42,7 +42,7 @@ void main() {
     expect(find.text('4 actions logged'), findsOneWidget);
     // formatCO2Compact(2500) = "2.5kg".
     expect(
-      find.text('2.5${unitSpace}kg CO₂ saved for this goal'),
+      find.text('2.5${unitSpace}kg CO2e saved for this goal'),
       findsOneWidget,
     );
   });

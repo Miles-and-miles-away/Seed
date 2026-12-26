@@ -37,7 +37,7 @@ void main() {
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
       expect(
-        find.text('A balanced challenge — recommended for most users.'),
+        find.text('A balanced challenge, recommended for most users.'),
         findsOneWidget,
       );
 
@@ -88,7 +88,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('A balanced challenge — recommended for most users.'),
+        find.text('A balanced challenge, recommended for most users.'),
         findsOneWidget,
       );
     });

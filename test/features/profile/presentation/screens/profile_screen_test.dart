@@ -6,6 +6,7 @@ import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/utils/ja_phrase.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
+import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/mascot/data/models/mascot_model.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
 import 'package:seed_app/features/profile/presentation/screens/profile_screen.dart';
@@ -18,6 +19,13 @@ const _settingsStub = 'settings-stub';
 const _mascotStub = 'mascot-stub';
 const _user = AppUserModel(uid: 'u', email: 'u@example.com');
 const _mascot = MascotModel(id: 'm', speciesId: 'seed', name: 'Pip');
+
+class _RecordingAuthNotifier extends AuthNotifier {
+  int signOuts = 0;
+
+  @override
+  Future<void> signOut() async => signOuts++;
+}
 
 void main() {
   group('ProfileScreen', () {
@@ -61,6 +69,43 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
 
       expect(find.text(_settingsStub), findsOneWidget);
+    });
+
+    testWidgets('logging out asks first, and Cancel keeps the session', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 4000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final auth = _RecordingAuthNotifier();
+      await tester.pumpWidget(
+        createTestWidget(
+          overrides: [
+            userOverride(_user),
+            activeMascotProvider.overrideWith((_) => Stream.value(null)),
+            authProvider.overrideWith(() => auth),
+          ],
+          child: const ProfileScreen(),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      Future<void> openDialog() async {
+        await tester.tap(find.widgetWithText(OutlinedButton, 'Log Out'));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+      }
+
+      await openDialog();
+      await tester.tap(find.text('Cancel'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(auth.signOuts, 0);
+
+      await openDialog();
+      await tester.tap(find.widgetWithText(FilledButton, 'Log Out'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(auth.signOuts, 1);
     });
 
     group('Your mascot row', () {

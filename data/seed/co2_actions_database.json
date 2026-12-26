@@ -112,8 +112,8 @@
       "description_en": "Flatten and recycle a cardboard box",
       "description_ja": "段ボール箱を1つ潰してリサイクル",
       "description_es": "Aplanar y reciclar una caja de cartón",
-      "co2_grams": 840,
-      "calculation_notes": "One box of about 230 g per log. EPA WARM v16 corrugated containers: net recycling -3.14 and net landfilling 0.18 MTCO2e per short ton, so recycling saves 3.32 / 0.907185 = 3.660 kg CO2e per kg against landfill. 0.23 kg x 3.660 = 841.7 g, rounded down to 840 g. The 230 g box is an assumption. US data.",
+      "co2_grams": 65,
+      "calculation_notes": "One box of about 230 g per log. EPA WARM v16 corrugated containers: net recycling -3.14 MTCO2e per short ton, of which -3.06 is forest carbon sequestration. Seed leaves the forest carbon out, because that credit comes from a forest model and not from the recycling process. That leaves -0.08 for recycling. Net landfilling is 0.18, so recycling saves 0.26 / 0.907185 = 0.287 kg CO2e per kg against landfill. 0.23 kg x 0.287 = 65.9 g, rounded down to 65 g. With the forest carbon, the same calculation gives 840 g. The 230 g box is an assumption. US data.",
       "effort": 1,
       "frequency": 4,
       "impact": 2,
@@ -131,6 +131,12 @@
           "url": "https://www.epa.gov/system/files/documents/2023-12/warm_containers_packaging_and_non-durable_goods_materials_v16_dec.pdf",
           "quote": "Corrugated Containers (5.58) (3.14) NA (0.49) 0.18 NA",
           "accessed": "2026-11-23"
+        },
+        {
+          "name": "US EPA WARM v16, Containers, Packaging and Non-Durable Goods Materials, Exhibit 3-17 (MTCO2E/Short Ton; columns: raw material acquisition and manufacturing, materials management emissions, recycled input credit for process energy, for transportation energy and for process non-energy, forest carbon sequestration, net emissions)",
+          "url": "https://www.epa.gov/system/files/documents/2023-12/warm_containers_packaging_and_non-durable_goods_materials_v16_dec.pdf",
+          "quote": "Corrugated Containers – – (0.02) (0.05) (0.01) (3.06) (3.14)",
+          "accessed": "2026-12-26"
         }
       ]
     },
@@ -223,8 +229,8 @@
       "description_en": "Recycle about 100 g of paper (roughly 20 sheets)",
       "description_ja": "約100g（約20枚）の紙をリサイクル",
       "description_es": "Reciclar unos 100 g de papel (unas 20 hojas)",
-      "co2_grams": 390,
-      "calculation_notes": "About 100 g of paper per log. EPA WARM v16 mixed paper (primarily residential): net recycling -3.55 and net landfilling 0.02 MTCO2e per short ton, so recycling saves 3.57 / 0.907185 = 3.935 kg CO2e per kg against landfill. 0.1 kg x 3.935 = 393.5 g, rounded down to 390 g. The 100 g is an assumption. US data. The 20 sheets assume A4 office paper at 80 g/m2, about 5 g a sheet.",
+      "co2_grams": 56,
+      "calculation_notes": "About 100 g of paper per log. EPA WARM v16 mixed paper (primarily residential): net recycling -3.55 MTCO2e per short ton, of which -3.06 is forest carbon sequestration. Seed leaves the forest carbon out, because that credit comes from a forest model and not from the recycling process. That leaves -0.49 for recycling. Net landfilling is 0.02, so recycling saves 0.51 / 0.907185 = 0.562 kg CO2e per kg against landfill. 0.1 kg x 0.562 = 56.2 g, rounded down to 56 g. With the forest carbon, the same calculation gives 390 g. The 100 g is an assumption. US data. The 20 sheets assume A4 office paper at 80 g/m2, about 5 g a sheet.",
       "effort": 1,
       "frequency": 5,
       "impact": 2,
@@ -242,6 +248,12 @@
           "url": "https://www.epa.gov/system/files/documents/2023-12/warm_containers_packaging_and_non-durable_goods_materials_v16_dec.pdf",
           "quote": "Mixed Paper (primarily residential) (6.00) (3.55) NA (0.49) 0.02 NA",
           "accessed": "2026-11-23"
+        },
+        {
+          "name": "US EPA WARM v16, Containers, Packaging and Non-Durable Goods Materials, Exhibit 3-17 (MTCO2E/Short Ton; columns: raw material acquisition and manufacturing, materials management emissions, recycled input credit for process energy, for transportation energy and for process non-energy, forest carbon sequestration, net emissions)",
+          "url": "https://www.epa.gov/system/files/documents/2023-12/warm_containers_packaging_and_non-durable_goods_materials_v16_dec.pdf",
+          "quote": "residential) – NA (0.38) (0.11) (0.01) (3.06) (3.55)",
+          "accessed": "2026-12-26"
         }
       ]
     },

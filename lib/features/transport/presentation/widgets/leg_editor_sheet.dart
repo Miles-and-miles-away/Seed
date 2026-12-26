@@ -239,6 +239,10 @@ class _LegEditorSheetState extends ConsumerState<LegEditorSheet> {
         !_distanceFocus.hasFocus &&
         _distanceController.text.trim().isEmpty;
     final draft = _draftLeg;
+    final modesById = ref.watch(transportModesByIdProvider).value;
+    final priced = draft == null || modesById == null
+        ? mode
+        : TransportCalculator.pricedMode(modesById, draft) ?? mode;
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.only(
@@ -263,7 +267,7 @@ class _LegEditorSheetState extends ConsumerState<LegEditorSheet> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                subtitle: Text(transportModeFactorLabel(l10n, mode)),
+                subtitle: Text(transportModeFactorLabel(l10n, priced)),
               ),
               if (bandSwitched)
                 Padding(
@@ -341,7 +345,7 @@ class _LegEditorSheetState extends ConsumerState<LegEditorSheet> {
               // visibly divides the leg's footprint.
               if (draft != null)
                 EntryPreviewLine(
-                  TransportCalculator.legCo2eGrams(mode, draft).round(),
+                  TransportCalculator.legCo2eGrams(priced, draft).round(),
                 ),
               const SizedBox(height: spacingLg),
               EditorSheetActions(

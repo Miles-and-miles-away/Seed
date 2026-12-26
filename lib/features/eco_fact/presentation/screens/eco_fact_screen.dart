@@ -38,7 +38,11 @@ class EcoFactScreen extends ConsumerWidget {
             );
           },
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (_, _) => const Center(child: ErrorDisplay()),
+          error: (_, _) => Center(
+            child: ErrorDisplay(
+              onRetry: () => ref.invalidate(ecoFactsProvider),
+            ),
+          ),
         ),
       ),
     );

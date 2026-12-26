@@ -91,7 +91,7 @@ class SettingsScreen extends ConsumerWidget {
 
               // Privacy Section
               SettingsSection(
-                title: l10n.settingsAnalytics,
+                title: l10n.settingsPrivacySection,
                 showTopDivider: true,
                 children: [
                   SettingsSwitchTile(

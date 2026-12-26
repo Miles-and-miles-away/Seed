@@ -19,6 +19,14 @@ import 'package:seed_app/shared/widgets/info_affordance.dart';
 String optionLabel(AppLocalizations l10n, int option) =>
     option == optionA ? l10n.calculatorOptionA : l10n.calculatorOptionB;
 
+/// [optionLabel], plus the item when the column holds only one.
+String namedOptionLabel(AppLocalizations l10n, int option, Set<String> items) {
+  final label = optionLabel(l10n, option);
+  return items.length == 1
+      ? l10n.calculatorOptionNamed(label, items.single)
+      : label;
+}
+
 /// The AppBar action opening a calculator's methodology screen.
 IconButton methodologyAction(
   BuildContext context, {
@@ -30,6 +38,43 @@ IconButton methodologyAction(
   onPressed: () =>
       Navigator.of(context).push(MaterialPageRoute<void>(builder: builder)),
 );
+
+/// Says that a comparison has no winner, and why.
+class NoVerdictPanel extends StatelessWidget {
+  const NoVerdictPanel({
+    required this.accentColor,
+    required this.title,
+    required this.reason,
+    super.key,
+  });
+
+  final Color accentColor;
+  final String title;
+  final String reason;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(spacingLg),
+    decoration: BoxDecoration(
+      color: accentColor.withValues(alpha: opacityVeryFaint),
+      borderRadius: borderRadiusLg,
+    ),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: spacingSm),
+        CalculatorHint(reason),
+      ],
+    ),
+  );
+}
 
 /// Centered, muted guidance in a calculator's result panel.
 class CalculatorHint extends StatelessWidget {
@@ -116,10 +161,7 @@ class ComparisonScaffold extends StatelessWidget {
 
   final void Function(int option) onAdd;
 
-  /// Column to crown, or null where the comparison declines to name
-  /// one. Transport passes the lowest column unconditionally; food and
-  /// energy gate it on their verdict, because crowning a column is a
-  /// verdict in its own right.
+  /// Column to crown, or null when there is no verdict.
   final int? bestIndex;
 
   /// The delta card, gating explanation or hint shown underneath.

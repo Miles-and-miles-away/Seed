@@ -219,6 +219,25 @@ describe('handleSyncOfflineLogs', () => {
       expect((merged as Data).completedSdgs).toEqual([13, 12]);
     });
 
+  it.each([
+    'electric_car_purchase',
+    'used_car_purchase',
+    'install_led_bulb',
+    'fix_leak',
+    'install_rain_collector',
+  ])('keeps the lifetime saving of %s out of the daily summary', async (id) => {
+    const db = seeded();
+    db.docs.set(`actionLibrary/${id}`, { points: 10, co2Grams: 25000 });
+    const result = await call(db, payload(
+      [log('l1', 1, { actionId: id, co2Grams: 25000 })],
+    ));
+    expect(result).toEqual({ ok: true });
+    expect((db.docs.get(`users/${UID}`) as Data).totalCo2Grams).toBe(26000);
+    expect(db.docs.get(`users/${UID}/dailySummaries/2026-06-19`)).toEqual(
+      expect.objectContaining({ totalPoints: 10, totalCo2Grams: 0 }),
+    );
+  });
+
   it('a stored template wins over the payload template', async () => {
     const db = seeded();
     db.docs.set(`users/${UID}/customActions/bank-1`, {
@@ -465,6 +484,19 @@ describe('handleSyncOfflineLogs', () => {
       rejected: [{ id: 'l2', reason: 'summary-limit' }],
     });
     expect(db.writes).toBe(0);
+  });
+
+  it('does not count a lifetime saving towards the CO2 limit', async () => {
+    const db = seeded();
+    const id = 'electric_car_purchase';
+    db.docs.set(`actionLibrary/${id}`, { points: 10, co2Grams: 25000 });
+    db.docs.set(`users/${UID}/dailySummaries/2026-06-19`, {
+      date: '2026-06-19', goalCount: 1, totalPoints: 0,
+      totalCo2Grams: 1000000000,
+    });
+    await expect(call(db, payload(
+      [log('l1', 1, { actionId: id, co2Grams: 25000 })],
+    ))).resolves.toEqual({ ok: true });
   });
 
   it('allows one sync in the gap, and reports a repeat as existing',
