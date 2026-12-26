@@ -375,25 +375,39 @@ class DailyGreeted extends _$DailyGreeted {
   }
 }
 
+const int _breakDays = 3;
+
+/// The last local day the user logged an action, or null.
+@riverpod
+DateTime? lastLoggedDay(Ref ref) => ref.watch(
+  currentUserProvider.select((async) {
+    final user = async.value;
+    return user == null
+        ? null
+        : lastLogDay(
+            lastActionDay: user.lastActionDay,
+            lastActionDate: user.lastActionDate,
+            lastActionUtcOffsetMinutes: user.lastActionUtcOffsetMinutes,
+          );
+  }),
+);
+
+/// Whether the user comes back after some days without a log.
+@riverpod
+bool returningAfterBreak(Ref ref) {
+  final last = ref.watch(lastLoggedDayProvider);
+  return last != null &&
+      calendarDaysBetween(last, ref.watch(clockProvider)()) >= _breakDays;
+}
+
 /// Whether Home's mascot should greet the user now: once a day, for a
 /// user who has logged before but not yet today.
 @riverpod
 bool dailyGreetingDue(Ref ref) {
   if (ref.watch(mascotCelebrationPendingProvider)) return false;
-  final (last, greetedDate) = ref.watch(
-    currentUserProvider.select((async) {
-      final user = async.value;
-      return (
-        user == null
-            ? null
-            : lastLogDay(
-                lastActionDay: user.lastActionDay,
-                lastActionDate: user.lastActionDate,
-                lastActionUtcOffsetMinutes: user.lastActionUtcOffsetMinutes,
-              ),
-        user?.greetedDate,
-      );
-    }),
+  final last = ref.watch(lastLoggedDayProvider);
+  final greetedDate = ref.watch(
+    currentUserProvider.select((async) => async.value?.greetedDate),
   );
   if (last == null) return false;
   final now = ref.watch(clockProvider)();

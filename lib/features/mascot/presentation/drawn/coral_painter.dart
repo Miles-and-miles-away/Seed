@@ -9,11 +9,15 @@ import 'package:seed_app/features/mascot/presentation/drawn/mascot_pose.dart';
 
 typedef _Branch = ({double angle, double length, int forks, double width});
 typedef _Fish = ({Offset centre, double facing});
-typedef _Tube = ({Offset centre, Size size, double turn});
+typedef _Tube = ({Offset centre, Size size, double turn, Offset root});
 
 /// Coral: Polyp, Colony, Reef, Ecosystem.
 class CoralPainter extends DrawnMascotPainter {
-  const CoralPainter({required super.stage, super.pose = const MascotPose()});
+  const CoralPainter({
+    required super.stage,
+    super.pose = const MascotPose(),
+    super.grounded,
+  });
 
   static const Color _body = Color(0xFFB3A4F5);
   static const Color _bodyShade = Color(0xFF9685E3);
@@ -25,6 +29,7 @@ class CoralPainter extends DrawnMascotPainter {
   static const Color _sponge = Color(0xFFFFD166);
   static const Color _spongeShade = Color(0xFFEBA83C);
   static const Color _grass = Color(0xFF5DBB6E);
+  static const Color _coralTip = Color(0xFFFFD0BC);
 
   static const FacePalette _facePalette = FacePalette(
     line: Color(0xFF1A2348),
@@ -43,6 +48,10 @@ class CoralPainter extends DrawnMascotPainter {
   static const double _swimLegSeconds = 6;
   static const double _swimTurn = 0.1;
   static const double _hideTurn = 0.25;
+  static const double _dartDive = 9;
+  static const double _dartDives = 3;
+  static const double _reefSway = 0.35;
+  static const Offset _bubbleRoot = Offset(70, 48);
   static const Size _footSize = Size(13, 10);
 
   static const List<MascotRig> _rigs = [
@@ -180,8 +189,18 @@ class CoralPainter extends DrawnMascotPainter {
   // The stage 4 reef garden: tube sponges and a bubble coral beside the
   // branching coral, so the crown is a soft mass of several kinds.
   static const List<_Tube> _tubes = [
-    (centre: Offset(28, 37), size: Size(10, 24), turn: -0.45),
-    (centre: Offset(21, 45.5), size: Size(8.5, 14), turn: -0.9),
+    (
+      centre: Offset(28, 37),
+      size: Size(10, 24),
+      turn: -0.45,
+      root: Offset(33, 48),
+    ),
+    (
+      centre: Offset(21, 45.5),
+      size: Size(8.5, 14),
+      turn: -0.9,
+      root: Offset(26, 50),
+    ),
   ];
 
   static const List<(double, double, double)> _bubbleLobes = [
@@ -210,12 +229,14 @@ class CoralPainter extends DrawnMascotPainter {
     double angle,
     double length,
     int forks,
+    List<Offset> tips,
   ) {
     final reach = Offset(math.sin(angle), -math.cos(angle)) * length;
     final to = from + reach;
     path
       ..moveTo(from.dx, from.dy)
       ..lineTo(to.dx, to.dy);
+    tips.add(to);
     if (forks == 0) return;
     for (final turn in const [-_forkTurn, _forkTurn]) {
       _fork(
@@ -224,6 +245,7 @@ class CoralPainter extends DrawnMascotPainter {
         angle + turn,
         length * _forkLength,
         forks - 1,
+        tips,
       );
     }
   }
@@ -238,14 +260,23 @@ class CoralPainter extends DrawnMascotPainter {
   Path get bodyOutline => _bodyPaths[stage - 1];
 
   @override
+  double get headRight => _shoals[stage - 1].fold(
+    super.headRight,
+    (edge, fish) =>
+        math.max(edge, fish.centre.dx + _fishTail.getBounds().right),
+  );
+
+  @override
   Color get outline => const Color(0xFF262058);
 
   @override
   FacePalette get facePalette => _facePalette;
 
-  // Swims to the mirrored spot and back, turning at each end.
+  // Swims to the mirrored spot and back, turning at each end. A dart adds
+  // one quick round trip, so it ends where the swim would be.
   _Fish _swimming(_Fish fish) {
-    final legs = pose.swim / _swimLegSeconds;
+    final legs = pose.swim / _swimLegSeconds + 2 * pose.quirk;
+    final dives = math.sin(pose.quirk * math.pi * _dartDives);
     final leg = legs - legs.floor();
     final outbound = legs.floor().isEven;
     final far = Offset(
@@ -255,7 +286,9 @@ class CoralPainter extends DrawnMascotPainter {
     final (from, to) = outbound ? (fish.centre, far) : (far, fish.centre);
     final turn = ((leg - 1 + _swimTurn) / _swimTurn).clamp(0.0, 1.0);
     return (
-      centre: Offset.lerp(from, to, Curves.easeInOut.transform(leg))!,
+      centre:
+          Offset.lerp(from, to, Curves.easeInOut.transform(leg))! +
+          Offset(0, _dartDive * dives * dives),
       facing:
           (outbound ? fish.facing : -fish.facing) * math.cos(math.pi * turn),
     );
@@ -283,13 +316,14 @@ class CoralPainter extends DrawnMascotPainter {
 
   @override
   void paintGround(Canvas canvas) {
+    const fishLine = DrawnMascotPainter.fineWidth;
     for (final fish in shoal) {
       canvas
         ..save()
         ..translate(fish.centre.dx, fish.centre.dy + pose.topSway * _fishBob)
         ..scale(fish.facing, 1);
-      part(canvas, _fishTail, _sponge);
-      part(canvas, _fishBody, _sponge);
+      part(canvas, _fishTail, _sponge, fishLine);
+      part(canvas, _fishBody, _sponge, fishLine);
       canvas
         ..drawCircle(const Offset(-2.4, -0.8), 0.9, fill(outline))
         ..restore();
@@ -331,17 +365,23 @@ class CoralPainter extends DrawnMascotPainter {
     paintTop(canvas, () {
       for (final shape in _crowns[stage - 1]) {
         final stalk = Path();
+        final tips = <Offset>[];
         _fork(
           stalk,
           rig.top + const Offset(0, 2),
           shape.angle,
           shape.length,
           shape.forks,
+          tips,
         );
         branch(canvas, stalk, _coral, shape.width);
+        for (final tip in tips) {
+          canvas.drawCircle(tip, shape.width * 0.3, fill(_coralTip));
+        }
       }
-      if (stage == 4) _paintGarden(canvas);
-    });
+    }, share: stage < 3 ? 1 : _reefSway);
+    if (stage == 4) _paintGarden(canvas);
+    weigh(canvas, path);
     canvas
       ..drawPath(path, fill(_body))
       ..drawPath(
@@ -354,40 +394,58 @@ class CoralPainter extends DrawnMascotPainter {
       )
       ..drawPath(_fringes[stage - 1], fill(_fringe));
     paintBodyHighlight(canvas, _bodyLight);
-    canvas.drawPath(path, outlinePaint);
+    canvas.drawPath(path, ink(_body));
   }
 
+  // Each piece sways a little about its own root on the body.
   void _paintGarden(Canvas canvas) {
     for (final tube in _tubes) {
-      final (:centre, :size, :turn) = tube;
-      canvas
-        ..save()
-        ..translate(centre.dx, centre.dy)
-        ..rotate(turn);
-      part(
+      paintTop(
         canvas,
-        Path()..addRRect(
-          RRect.fromRectAndRadius(
-            oval(Offset.zero, size.width, size.height),
-            Radius.circular(size.width / 2),
-          ),
-        ),
-        _sponge,
+        () => _paintTube(canvas, tube),
+        root: tube.root,
+        share: _reefSway,
       );
-      canvas
-        ..drawOval(
-          oval(
-            Offset(0, size.width * 0.42 - size.height / 2),
-            size.width * 0.5,
-            size.width * 0.28,
-          ),
-          fill(_spongeShade),
-        )
-        ..restore();
     }
+    paintTop(
+      canvas,
+      () {
+        weigh(canvas, _bubbles);
+        canvas
+          ..drawPath(_bubbles, fill(_fringe))
+          ..drawPath(_bubbleShade, fill(_fringeShade))
+          ..drawPath(_bubbles, ink(_fringe));
+      },
+      root: _bubbleRoot,
+      share: _reefSway,
+    );
+  }
+
+  void _paintTube(Canvas canvas, _Tube tube) {
+    final (:centre, :size, :turn, root: _) = tube;
     canvas
-      ..drawPath(_bubbles, fill(_fringe))
-      ..drawPath(_bubbleShade, fill(_fringeShade))
-      ..drawPath(_bubbles, outlinePaint);
+      ..save()
+      ..translate(centre.dx, centre.dy)
+      ..rotate(turn);
+    part(
+      canvas,
+      Path()..addRRect(
+        RRect.fromRectAndRadius(
+          oval(Offset.zero, size.width, size.height),
+          Radius.circular(size.width / 2),
+        ),
+      ),
+      _sponge,
+    );
+    canvas
+      ..drawOval(
+        oval(
+          Offset(0, size.width * 0.42 - size.height / 2),
+          size.width * 0.5,
+          size.width * 0.28,
+        ),
+        fill(_spongeShade),
+      )
+      ..restore();
   }
 }

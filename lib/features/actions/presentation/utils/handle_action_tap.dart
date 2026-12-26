@@ -13,7 +13,6 @@ import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/eco_dex/eco_dex.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
-import 'package:seed_app/features/progress/presentation/providers/progress_providers.dart';
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/shared/widgets/celebration_overlay.dart';
 import 'package:seed_app/shared/widgets/level_message.dart';
@@ -21,6 +20,7 @@ import '../providers/actions_providers.dart';
 import '../widgets/action_log_confirmation_dialog.dart';
 import '../widgets/learn_only_info_dialog.dart';
 import '../widgets/points_animation_overlay.dart';
+import 'log_reaction.dart';
 
 const _maxLogWait = Duration(seconds: 30);
 
@@ -112,9 +112,8 @@ String withLogNews(
 ].join('\n');
 
 /// Reports the rest of [result] once its celebrations close: the mascot's
-/// cheer, a new level, and a completed daily challenge. The cheer marks the
-/// day's first log and the log that reaches the goal, or every log with
-/// [alwaysCheer].
+/// reaction, a new level, and a completed daily challenge. With [alwaysCheer]
+/// a log without a larger event gets the jump cheer.
 Future<void> reportLogNews(
   BuildContext context,
   WidgetRef ref,
@@ -128,18 +127,13 @@ Future<void> reportLogNews(
   await celebrationsDone(context);
   if (!context.mounted) return;
 
-  // The day's first log dances and the other logs jump.
-  final firstLogStreakDays = result.firstLogStreakDays;
-  if (alwaysCheer ||
-      firstLogStreakDays != null ||
-      result.newGoalCount == ref.read(effectiveDailyGoalTargetProvider)) {
-    MascotCheer.show(
-      context,
-      bottomClearance: bottomClearance,
-      streakDays: firstLogStreakDays,
-      hatched: result.hatchedMascotId != null,
-    );
-  }
+  showLogReaction(
+    context,
+    ref,
+    result,
+    alwaysCheer: alwaysCheer,
+    bottomClearance: bottomClearance,
+  );
 
   if (result.newLevel case final level?) showLevelReached(context, level);
 

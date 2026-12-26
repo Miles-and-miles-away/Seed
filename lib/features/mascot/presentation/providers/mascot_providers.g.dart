@@ -1203,6 +1203,99 @@ abstract class _$DailyGreeted extends $Notifier<String?> {
   }
 }
 
+/// The last local day the user logged an action, or null.
+
+@ProviderFor(lastLoggedDay)
+final lastLoggedDayProvider = LastLoggedDayProvider._();
+
+/// The last local day the user logged an action, or null.
+
+final class LastLoggedDayProvider
+    extends $FunctionalProvider<DateTime?, DateTime?, DateTime?>
+    with $Provider<DateTime?> {
+  /// The last local day the user logged an action, or null.
+  LastLoggedDayProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'lastLoggedDayProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$lastLoggedDayHash();
+
+  @$internal
+  @override
+  $ProviderElement<DateTime?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  DateTime? create(Ref ref) {
+    return lastLoggedDay(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(DateTime? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<DateTime?>(value),
+    );
+  }
+}
+
+String _$lastLoggedDayHash() => r'160c25e1caba91bf599f6bd4b37d28db8896e002';
+
+/// Whether the user comes back after some days without a log.
+
+@ProviderFor(returningAfterBreak)
+final returningAfterBreakProvider = ReturningAfterBreakProvider._();
+
+/// Whether the user comes back after some days without a log.
+
+final class ReturningAfterBreakProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// Whether the user comes back after some days without a log.
+  ReturningAfterBreakProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'returningAfterBreakProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$returningAfterBreakHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return returningAfterBreak(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$returningAfterBreakHash() =>
+    r'6a4aa0b01e1c7a2cd4eebf988104ae66f2b7f99c';
+
 /// Whether Home's mascot should greet the user now: once a day, for a
 /// user who has logged before but not yet today.
 
@@ -1250,7 +1343,7 @@ final class DailyGreetingDueProvider
   }
 }
 
-String _$dailyGreetingDueHash() => r'8886a2da4e9cb7ea38c209fd8c4f53ac9e71fb39';
+String _$dailyGreetingDueHash() => r'27f0a41953aaeffe75193b0791066a57e341236a';
 
 /// Fires the mascot smile animation, e.g. before opening the action log.
 ///

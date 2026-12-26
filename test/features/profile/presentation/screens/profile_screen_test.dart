@@ -11,6 +11,7 @@ import 'package:seed_app/features/auth/presentation/providers/auth_providers.dar
 import 'package:seed_app/features/mascot/data/models/mascot_model.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
 import 'package:seed_app/features/profile/presentation/screens/profile_screen.dart';
+import 'package:seed_app/features/profile/presentation/widgets/my_goal_card.dart';
 import 'package:seed_app/features/settings/settings.dart';
 import 'package:seed_app/shared/widgets/widgets.dart';
 
@@ -214,6 +215,25 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(seconds: 1));
         expect(find.text(_mascotStub), findsOneWidget);
+      });
+
+      testWidgets('the goal card sits above it at the same width', (
+        tester,
+      ) async {
+        sizeViewport(tester);
+        await pumpProfile(tester, hasMascot: true);
+
+        final goal = tester.getRect(
+          find.descendant(
+            of: find.byType(MyGoalCard),
+            matching: find.byType(InkWell),
+          ),
+        );
+        final row = tester.getRect(
+          find.widgetWithText(ListTile, 'Your mascot'),
+        );
+        expect(goal.bottom, lessThan(row.top));
+        expect(goal.width, row.width);
       });
 
       testWidgets('is hidden without a mascot', (tester) async {

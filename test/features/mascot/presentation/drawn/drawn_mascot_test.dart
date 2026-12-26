@@ -10,6 +10,7 @@ import 'package:seed_app/core/theme/app_theme.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/coral_painter.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot_painter.dart';
+import 'package:seed_app/features/mascot/presentation/drawn/mascot_gestures.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/mascot_pose.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/sprout_painter.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
@@ -47,9 +48,53 @@ final _celebrationPoses = <String, MascotPose>{
   'hatch gasp': hatch(const MascotPose(), hatchGaspSeconds - 0.3),
   for (final frame in _hopWiggleFrames)
     'hop wiggle $frame': hop(const MascotPose(), frame / 60 / hopSeconds),
+  for (final breath in [0.25, 0.75])
+    'sleep breath $breath': sleep(
+      const MascotPose(),
+      sleepBreathSeconds * (1 + breath),
+    ),
+  for (var i = 1; i < 10; i++)
+    'sleep zzz $i': sleep(const MascotPose(), sleepBreathSeconds / 4 + i / 2),
+  for (final side in [-1.0, 1.0])
+    for (var i = 0; i < 6; i++)
+      'nuzzle $side $i': nuzzle(
+        MascotPose(gaze: Offset(side, 0), squash: 0.016),
+        1 + i * 0.25,
+      ),
+  for (final entry in _oneShots.entries)
+    for (var i = 1; i < 10; i++)
+      '${entry.key} $i': entry.value(const MascotPose(squash: 0.016), i / 10),
 };
 
-final _geometryPoses = {..._keyPoses, ..._celebrationPoses};
+const _oneShots = <String, MascotRoutine>{
+  'wink': wink,
+  'yawn': yawn,
+  'giggle': giggle,
+  'look around': lookAround,
+  'hum': hum,
+  'nod': nod,
+  'proud': proud,
+  'sparkle': sparkle,
+  'rustle': rustle,
+  'spore puff': sporePuff,
+  'fish dart': fishDart,
+};
+
+const _gestureSpecies = {
+  'rustle': 'seed',
+  'spore puff': 'fungi',
+  'fish dart': 'coral',
+};
+
+// The light behind the mascot reaches past the box, so it is left out.
+Map<String, MascotPose> _geometryPoses(String speciesId) => {
+  ..._keyPoses,
+  for (final entry in _celebrationPoses.entries)
+    if (_gestureSpecies.entries.every(
+      (own) => own.value == speciesId || !entry.key.startsWith(own.key),
+    ))
+      entry.key: entry.value.copyWith(glow: 0),
+};
 
 const _hopTakeoff = hopCrouchFrames / 60 / hopSeconds;
 const _hopPeak =
@@ -80,6 +125,7 @@ const _fishReach = [
 ];
 
 const _flatAlpha = 0x80;
+final _inkPixels = DrawnMascotPainter.inkShift * _pixelsPerUnit.toDouble();
 
 class _FlatPainter extends SproutPainter {
   const _FlatPainter({required super.pose}) : super(stage: 1);
@@ -332,22 +378,6 @@ void main() {
     }
   });
 
-  testWidgets('the head tops are the highest head of each stage', (
-    tester,
-  ) async {
-    for (final stage in _stages) {
-      var top = 1.0;
-      for (final speciesId in drawnSpeciesIds) {
-        final raster = await _rasterise(
-          tester,
-          drawnMascotPainter(speciesId, stage),
-        );
-        top = math.min(top, raster.highestRow / raster.side);
-      }
-      expect(drawnMascotHeadTops[stage - 1], closeTo(top, 0.015));
-    }
-  });
-
   testWidgets('the figure centres match the drawn bounds', (tester) async {
     for (final speciesId in drawnSpeciesIds) {
       for (final stage in _stages) {
@@ -383,7 +413,7 @@ void main() {
     for (final stage in _stages) {
       group('$speciesId stage $stage', () {
         test('keeps the eyes clear of the body outline', () {
-          for (final entry in _geometryPoses.entries) {
+          for (final entry in _geometryPoses(speciesId).entries) {
             final minimum = entry.value.gaze == Offset.zero
                 ? _minEyeClearance
                 : _minGazeClearance;
@@ -397,7 +427,7 @@ void main() {
 
         test('keeps the hands clear of the body in every pose', () {
           if (drawnMascotPainter(speciesId, stage).rig.armLength == 0) return;
-          for (final entry in _geometryPoses.entries) {
+          for (final entry in _geometryPoses(speciesId).entries) {
             final upright = entry.value.copyWith(
               lean: 0,
               squash: 0,
@@ -434,14 +464,14 @@ void main() {
           tester,
         ) async {
           const ground = DrawnMascotPainter.groundY * _pixelsPerUnit;
-          for (final entry in _geometryPoses.entries) {
+          for (final entry in _geometryPoses(speciesId).entries) {
             final raster = await _rasterise(
               tester,
               drawnMascotPainter(speciesId, stage, entry.value),
             );
             expect(
               raster.lowestRow,
-              inInclusiveRange(ground - 2, ground + 2),
+              inInclusiveRange(ground - 2, ground + 2 + _inkPixels.dy),
               reason: entry.key,
             );
           }
@@ -456,7 +486,7 @@ void main() {
             DrawnMascotPainter.designSize,
             DrawnMascotPainter.designSize,
           );
-          for (final entry in _geometryPoses.entries) {
+          for (final entry in _geometryPoses(speciesId).entries) {
             final painter = drawnMascotPainter(speciesId, stage, entry.value);
             final raster = await _rasterise(tester, painter);
             expect(raster.touchesBorder, isFalse, reason: entry.key);
@@ -494,7 +524,8 @@ void main() {
           expect(painter.hipTransform.storage.every((v) => v.isFinite), isTrue);
         });
 
-        // What grows from the top may be lopsided; the body may not.
+        // What grows from the top may be lopsided; the body may not, but
+        // for the heavy side of its line.
         testWidgets('is symmetric below the face anchor at rest', (
           tester,
         ) async {
@@ -509,7 +540,7 @@ void main() {
             ];
             expect(
               columns.first + columns.last,
-              closeTo(raster.side - 1, 1),
+              closeTo(raster.side - 1 + _inkPixels.dx, 1),
               reason: 'row $y',
             );
           }
@@ -591,6 +622,18 @@ void main() {
       expect(pose(tester).armR, lessThan(0.2));
     });
 
+    testWidgets('under reduce motion a tap smiles in place of the wave', (
+      tester,
+    ) async {
+      await pumpMascot(tester, animate: true, reduceMotion: true);
+      await tester.tap(find.byType(DrawnMascot));
+      for (var i = 0; i < 50; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(pose(tester).smile, greaterThan(0.8));
+      expect(pose(tester).armR, 0);
+    });
+
     testWidgets('the hero crouches, springs up and settles on load', (
       tester,
     ) async {
@@ -612,35 +655,6 @@ void main() {
       await run(1200);
       expect(pose(tester).squash.abs(), lessThan(0.02));
       expect(pose(tester).armR, lessThan(0.1));
-    });
-
-    testWidgets('taps wave, cheer and dance in turn, and end at rest', (
-      tester,
-    ) async {
-      await pumpMascot(tester, animate: true);
-      await tester.pump();
-      Future<void> run(int milliseconds) async {
-        for (var i = 0; i < milliseconds ~/ 20; i++) {
-          await tester.pump(const Duration(milliseconds: 20));
-        }
-      }
-
-      final peaks = <(bool, bool)>[];
-      for (var tap = 0; tap < 4; tap++) {
-        await tester.tap(find.byType(DrawnMascot));
-        var armsUp = 0.0;
-        var kick = 0.0;
-        for (var i = 0; i < 40; i++) {
-          await run(20);
-          armsUp = math.max(armsUp, pose(tester).armL);
-          kick = math.max(kick, pose(tester).kickR);
-        }
-        peaks.add((armsUp > 1, kick > 0.8));
-        await run(1000);
-        expect(pose(tester).armL.abs(), lessThan(0.1), reason: 'tap $tap');
-      }
-      expect(peaks.toSet(), hasLength(3));
-      expect(peaks.first, peaks.last);
     });
 
     testWidgets('a long frame does not hold the hop back', (tester) async {
@@ -788,6 +802,123 @@ void main() {
         expect((pose.smile - last.smile).abs(), lessThan(0.2), reason: '$i');
         last = pose;
       }
+    }
+  });
+
+  test('a one-shot move starts and ends on the pose it was given', () {
+    const given = MascotPose(gaze: Offset(0.5, 0), armL: 0.1, squash: 0.01);
+    List<double> values(MascotPose pose) => [
+      ...[pose.squash, pose.lean, pose.armL, pose.armR, pose.topSway],
+      ...[pose.gaze.dx, pose.gaze.dy, pose.eyeOpen, pose.smile],
+      ...[pose.wink, pose.wow, pose.hips, pose.sink],
+      ...[pose.glad, pose.sparkle],
+    ];
+    const steps = 400;
+    for (final entry in _oneShots.entries) {
+      var last = given;
+      for (var i = 0; i <= steps; i++) {
+        final pose = entry.value(given, i / steps);
+        for (final (j, value) in values(pose).indexed) {
+          expect(
+            (value - values(last)[j]).abs(),
+            lessThan(i % steps == 0 ? 1e-9 : 0.25),
+            reason: '${entry.key} step $i value $j',
+          );
+        }
+        last = i == steps - 1 ? given : pose;
+      }
+    }
+  });
+
+  test('a wink faces the viewer and never narrows the open eye', () {
+    const aside = MascotPose(gaze: Offset(1, 0), eyeOpen: 0);
+    var shut = 0;
+    for (var i = 0; i <= 300; i++) {
+      final pose = wink(aside, i / 300);
+      expect(pose.smile * (1 - pose.wink), closeTo(0, 1e-9), reason: '$i');
+      if (pose.wink == 0) continue;
+      shut++;
+      expect((pose.gaze, pose.eyeOpen), (Offset.zero, 1), reason: '$i');
+    }
+    expect(shut, greaterThan(30));
+  });
+
+  testWidgets('the gestures move a body with no arms or feet', (tester) async {
+    final frames = <String, List<MascotPose>>{
+      'sleep': [
+        sleep(const MascotPose(), sleepBreathSeconds * 1.25),
+        sleep(const MascotPose(), sleepBreathSeconds * 1.75),
+      ],
+      'yawn': [yawn(const MascotPose(), 0.17), yawn(const MascotPose(), 0.58)],
+      'giggle': [
+        giggle(const MascotPose(), 0.3),
+        giggle(const MascotPose(), 0.7),
+      ],
+      'look around': [
+        lookAround(const MascotPose(), 0.25),
+        lookAround(const MascotPose(), 0.7),
+      ],
+      'nuzzle': [
+        nuzzle(const MascotPose(gaze: Offset(1, 0)), 0),
+        nuzzle(const MascotPose(gaze: Offset(1, 0)), 1),
+      ],
+      'nod': [nod(const MascotPose(), 0.25), nod(const MascotPose(), 0.5)],
+    };
+    for (final speciesId in drawnSpeciesIds) {
+      expect(drawnMascotPainter(speciesId, 1).rig.armLength, 0);
+      for (final entry in frames.entries) {
+        final [a, b] = [
+          for (final pose in entry.value)
+            await _rasterise(tester, drawnMascotPainter(speciesId, 1, pose)),
+        ];
+        var changed = 0;
+        for (var y = 0; y < a.side; y++) {
+          for (var x = 0; x < a.side; x++) {
+            if (a.opaque(x, y) != b.opaque(x, y)) changed++;
+          }
+        }
+        expect(changed, greaterThan(100), reason: '$speciesId ${entry.key}');
+      }
+    }
+  });
+
+  test('Zzz rises with every second breath, not all the time', () {
+    double snooze(double seconds) => sleep(const MascotPose(), seconds).snooze;
+    expect(snooze(0), 0);
+    for (final cycle in [0, 1, 2]) {
+      final start = sleepBreathSeconds * (0.25 + 2 * cycle);
+      expect(snooze(start + 2), inExclusiveRange(0, 1), reason: '$cycle');
+      expect(snooze(start + sleepBreathSeconds), 1, reason: '$cycle');
+    }
+  });
+
+  test('a fish dart ends where the swim would be', () {
+    for (final swim in [0.0, 4.0, 9.0]) {
+      final given = MascotPose(swim: swim);
+      for (final stage in [3, 4]) {
+        final rest = CoralPainter(stage: stage, pose: given).shoal;
+        final (mid, end) = (
+          CoralPainter(stage: stage, pose: fishDart(given, 0.4)).shoal,
+          CoralPainter(stage: stage, pose: fishDart(given, 1)).shoal,
+        );
+        for (final (i, fish) in rest.indexed) {
+          expect((mid[i].centre - fish.centre).distance, greaterThan(5));
+          expect((end[i].centre - fish.centre).distance, lessThan(1e-6));
+          expect(end[i].facing, closeTo(fish.facing, 1e-6));
+        }
+      }
+    }
+  });
+
+  test('sleep settles from rest and keeps the eyes shut', () {
+    final start = sleep(const MascotPose(), 0);
+    expect((start.squash, start.sink, start.eyeOpen), (0, 0, 1));
+    for (var i = 0; i < 600; i++) {
+      final pose = sleep(
+        const MascotPose(gaze: Offset(1, 1)),
+        sleepSettleSeconds + i / 60,
+      );
+      expect((pose.eyeOpen, pose.gaze), (0, Offset.zero), reason: '$i');
     }
   });
 

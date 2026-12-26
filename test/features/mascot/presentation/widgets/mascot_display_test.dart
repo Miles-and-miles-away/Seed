@@ -14,6 +14,7 @@ import 'package:seed_app/features/auth/presentation/providers/auth_providers.dar
 import 'package:seed_app/features/mascot/data/models/egg_model.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot_painter.dart';
+import 'package:seed_app/features/mascot/presentation/drawn/mascot_gesture.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/mascot_pose.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_display.dart';
@@ -26,6 +27,8 @@ import '../../../../helpers/test_helpers.dart';
 
 const _svg = 'assets/images/mascot/seed_stage1.svg';
 const _greeter = MascotDisplay(size: 100, showGlow: false, greets: true);
+const _recall = 'I remember your goal: “Save the world”';
+const _streak = '6-day streak! Log an action to keep it.';
 
 // Home mutes its hero while a celebration is showing or queued.
 class _HomeHero extends StatelessWidget {
@@ -192,14 +195,19 @@ void main() {
         firestore = FakeFirebaseFirestore();
         await _userDoc(firestore).set({'uid': 'u', 'email': 'e'});
       });
-      final greetingOverrides = [
+      List<Override> greetingOverrides(
+        DateTime now,
+        DateTime lastLog, {
+        String? goal,
+      }) => [
         firestoreProvider.overrideWith((_) => firestore),
         userOverride(
           AppUserModel(
             uid: 'u',
             email: 'e',
             currentStreak: 6,
-            lastActionDate: DateTime(2026, 3, 9),
+            lastActionDate: lastLog,
+            personalGoal: goal,
           ),
         ),
         clockProvider.overrideWithValue(() => now),
@@ -218,11 +226,16 @@ void main() {
             Column(
               children: [
                 hero,
-                const MascotGreetingBubble(child: Text('name')),
+                const MascotGreetingBubble(
+                  size: 160,
+                  details: Text('details'),
+                  child: Text('name'),
+                ),
               ],
             ),
             assetPath: drawnMascotPath('seed', 2),
-            overrides: overrides ?? greetingOverrides,
+            overrides:
+                overrides ?? greetingOverrides(now, DateTime(2026, 3, 9)),
           ),
         ),
       );
@@ -265,25 +278,110 @@ void main() {
         await tearDownTree(tester);
       });
 
+      for (final (name, now, lastLog, gestures) in [
+        (
+          'before 09:00 it yawns first',
+          DateTime(2026, 3, 10, 7),
+          DateTime(2026, 3, 9),
+          [MascotGesture.yawn, MascotGesture.wave],
+        ),
+        (
+          'after a break it nuzzles last',
+          DateTime(2026, 3, 10, 9),
+          DateTime(2026, 3, 7),
+          [MascotGesture.wave, MascotGesture.nuzzle],
+        ),
+        (
+          'two days away is no break',
+          DateTime(2026, 3, 10, 9),
+          DateTime(2026, 3, 8),
+          [MascotGesture.wave],
+        ),
+      ]) {
+        testWidgets(name, (tester) async {
+          await tester.pumpWidget(
+            _wrap(
+              _greeter,
+              assetPath: drawnMascotPath('seed', 2),
+              overrides: greetingOverrides(now, lastLog),
+            ),
+          );
+          await frames(tester, 5);
+          expect(
+            tester.widget<DrawnMascot>(find.byType(DrawnMascot)).play,
+            gestures,
+          );
+          await tester.pump(const Duration(seconds: 5));
+          await tearDownTree(tester);
+        });
+      }
+
+      for (final (name, roll, lastLog, goal, words) in [
+        ('recalls the goal', 0, DateTime(2026, 3, 9), 'save_world', _recall),
+        (
+          'recalls a custom goal',
+          0,
+          DateTime(2026, 3, 9),
+          'custom:Save the world',
+          _recall,
+        ),
+        ('keeps the streak', 1, DateTime(2026, 3, 9), 'save_world', _streak),
+        ('has no goal', 0, DateTime(2026, 3, 9), null, _streak),
+        (
+          'is back after a break',
+          0,
+          DateTime(2026, 3, 7),
+          'save_world',
+          "I'm glad you're here.",
+        ),
+      ]) {
+        testWidgets('the greeting $name', (tester) async {
+          await tester.pumpWidget(
+            _wrap(
+              Column(
+                children: [
+                  _greeter,
+                  MascotGreetingBubble(
+                    size: 160,
+                    random: FixedRandom(roll),
+                    child: const Text('name'),
+                  ),
+                ],
+              ),
+              assetPath: drawnMascotPath('seed', 2),
+              overrides: greetingOverrides(now, lastLog, goal: goal),
+            ),
+          );
+          await frames(tester, 30);
+          expect(find.text(words), findsOneWidget);
+          await tester.pump(const Duration(seconds: 7));
+          await tester.pump(durationMedium);
+          await tester.pump(durationMedium);
+          expect(find.text(words), findsNothing);
+          await tearDownTree(tester);
+        });
+      }
+
       testWidgets('the message follows the streak and the egg', (tester) async {
         const noStreak = 'Log an action to start a new streak.';
         const broken = "Don't worry! Start a new streak today.";
         const kept = '6-day streak! Log an action to keep it.';
         final yesterday = DateTime(2026, 3, 9);
+        final twoDaysAgo = DateTime(2026, 3, 8);
         EggModel egg(int days, [DateTime? last]) => EggModel(
           receivedAt: yesterday,
           hatchingStreakDays: days,
           lastHatchingActivityDate: last ?? yesterday,
         );
         final cases = <(int, DateTime?, EggModel?, String)>[
-          (1, DateTime(2026, 3, 5), null, noStreak),
-          (6, DateTime(2026, 3, 5), null, broken),
+          (1, twoDaysAgo, null, noStreak),
+          (6, twoDaysAgo, null, broken),
           (6, yesterday, egg(4), '$kept\nYour egg hatches in 3 more days.'),
           (6, yesterday, egg(6), '$kept\nYour egg hatches in 1 more day.'),
           (
             6,
-            DateTime(2026, 3, 5),
-            egg(4, DateTime(2026, 3, 5)),
+            twoDaysAgo,
+            egg(4, twoDaysAgo),
             '$broken\nYour egg hatches in 7 more days.',
           ),
         ];
@@ -358,25 +456,33 @@ void main() {
         await tearDownTree(tester);
       });
 
-      testWidgets('the hidden content takes no tap while it plays', (
+      testWidgets('the mascot hops to the bottom left while it speaks', (
         tester,
       ) async {
+        double detailsOpacity() => tester
+            .widget<AnimatedOpacity>(
+              find.ancestor(
+                of: find.text('details'),
+                matching: find.byType(AnimatedOpacity),
+              ),
+            )
+            .opacity;
+
         await tester.pumpWidget(display());
-        await frames(tester, 30);
-        expect(
-          tester
-              .widget<IgnorePointer>(
-                find
-                    .ancestor(
-                      of: find.text('name'),
-                      matching: find.byType(IgnorePointer),
-                    )
-                    .first,
-              )
-              .ignoring,
-          isTrue,
-        );
+        final name = find.text('name');
+        final home = tester.getCenter(name);
+        expect(detailsOpacity(), 1);
+        await frames(tester, 40);
+        final spot = tester.getCenter(name);
+        final bubble = tester.getRect(find.byType(SpeechBubble));
+        expect(spot.dx, lessThan(bubble.left));
+        expect(spot.dy, greaterThan(home.dy));
+        expect(detailsOpacity(), 0);
+
         await tester.pump(const Duration(seconds: 5));
+        await frames(tester, 40);
+        expect(tester.getCenter(name), home);
+        expect(detailsOpacity(), 1);
         await tearDownTree(tester);
       });
 

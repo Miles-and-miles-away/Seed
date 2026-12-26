@@ -9,10 +9,14 @@ import 'package:seed_app/core/utils/reduce_motion.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/coral_painter.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot_painter.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/fungi_painter.dart';
+import 'package:seed_app/features/mascot/presentation/drawn/mascot_gesture.dart';
+import 'package:seed_app/features/mascot/presentation/drawn/mascot_gestures.dart'
+    show nuzzle, sleep, sleepSettleSeconds;
 import 'package:seed_app/features/mascot/presentation/drawn/mascot_pose.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/sprout_painter.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_image.dart';
+import 'package:seed_app/shared/providers/clock_provider.dart';
 
 /// Species ids that have a code-drawn painter.
 const List<String> drawnSpeciesIds = ['seed', 'coral', 'fungi'];
@@ -21,21 +25,32 @@ DrawnMascotPainter drawnMascotPainter(
   String speciesId,
   int stage, [
   MascotPose pose = const MascotPose(),
-]) => switch (speciesId) {
-  'coral' => CoralPainter(stage: stage, pose: pose),
-  'fungi' => FungiPainter(stage: stage, pose: pose),
-  _ => SproutPainter(stage: stage, pose: pose),
-};
+  bool grounded = true,
+]) {
+  return switch (speciesId) {
+    'coral' => CoralPainter(stage: stage, pose: pose, grounded: grounded),
+    'fungi' => FungiPainter(stage: stage, pose: pose, grounded: grounded),
+    _ => SproutPainter(stage: stage, pose: pose, grounded: grounded),
+  };
+}
+
+const int _nightStartHour = 22;
+const int _nightEndHour = 6;
+
+/// Whether the hero on Home sleeps at [now].
+bool isMascotNight(DateTime now) =>
+    now.hour >= _nightStartHour || now.hour < _nightEndHour;
 
 /// One code-drawn mascot.
 ///
 /// With [animate] it is the hero: it breathes, blinks, follows the
 /// pointer and smiles on [mascotSmileTriggerProvider]. With [wavesOnTap]
-/// it also takes taps and waves, and each rise of [waveCount] waves too.
+/// it also answers taps with a gesture and leans into a finger that holds
+/// it. With [idles] it moves by itself now and then, and it sleeps at night.
 /// With [hopOnLoad] it hops once when it first appears, and with [routine]
 /// it moves to that routine in place of breathing. Under reduce motion the
-/// hop, the wave and the routine become a smile. Without [animate]
-/// the widget paints one static frame and owns no ticker.
+/// hop, the gestures and the routine become a smile, and it stays awake.
+/// Without [animate] the widget paints one static frame and owns no ticker.
 class DrawnMascot extends ConsumerStatefulWidget {
   const DrawnMascot({
     required this.speciesId,
@@ -44,7 +59,9 @@ class DrawnMascot extends ConsumerStatefulWidget {
     this.animate = true,
     this.wavesOnTap = false,
     this.hopOnLoad = false,
-    this.waveCount = 0,
+    this.idles = false,
+    this.grounded = true,
+    this.play,
     this.routine,
     super.key,
   });
@@ -57,7 +74,14 @@ class DrawnMascot extends ConsumerStatefulWidget {
   /// Off by default so that a tap reaches an ancestor, such as a card.
   final bool wavesOnTap;
   final bool hopOnLoad;
-  final int waveCount;
+  final bool idles;
+
+  /// See [DrawnMascotPainter.grounded].
+  final bool grounded;
+
+  /// Gestures to play in turn, or a smile if the mascot can do none of
+  /// them. Each new list plays once.
+  final List<MascotGesture>? play;
   final MascotRoutine? routine;
 
   @override
@@ -70,13 +94,35 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
   static const double _smileHoldSeconds = 1.2;
   static const double _gazeJump = 1.1;
   static const double _maxFrameSeconds = 0.1;
-
-  static final _tapPoses = <MascotRoutine>[
-    (pose, seconds) => wave(pose, seconds / waveSeconds),
-    // Played back from halfway, so that the pose also ends at rest.
-    (pose, seconds) => cheer(pose, math.min(seconds, waveSeconds - seconds)),
-    (pose, seconds) => dance(pose, math.min(seconds, waveSeconds - seconds)),
-  ];
+  static const double _awayFrameSeconds = 1;
+  static const double _quickTapSeconds = 1;
+  static const int _tickleTaps = 3;
+  static const double _loopFadeSeconds = 0.4;
+  static const double _awakeSeconds = 60;
+  static const int _idlesPerVisit = 3;
+  static const double _firstIdleSeconds = 8;
+  static const double _firstIdleSpread = 7;
+  static const double _nextIdleSeconds = 20;
+  static const double _nextIdleSpread = 20;
+  static const Map<MascotGesture, int> _tapGestures = {
+    MascotGesture.wave: 40,
+    MascotGesture.nod: 15,
+    MascotGesture.nuzzle: 15,
+    MascotGesture.lookAround: 10,
+    MascotGesture.hum: 15,
+    MascotGesture.rustle: 25,
+    MascotGesture.fishDart: 25,
+    MascotGesture.sporePuff: 25,
+    MascotGesture.wink: 10,
+  };
+  static const Map<MascotGesture, int> _idleGestures = {
+    MascotGesture.lookAround: 62,
+    MascotGesture.rustle: 20,
+    MascotGesture.fishDart: 20,
+    MascotGesture.sporePuff: 20,
+    MascotGesture.giggle: 10,
+    MascotGesture.wink: 8,
+  };
 
   final _pose = ValueNotifier(const MascotPose());
   final _random = math.Random();
@@ -89,10 +135,21 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
   double _smileUntil = 0;
   bool _smileHeld = false;
   double _blinkAt = blinkMinGapSeconds;
-  double? _waveAt;
-  int _tapPose = 0;
-  int _nextTapPose = 0;
   double _routineAt = 0;
+  final List<MascotGesture> _queue = [];
+  MascotGesture? _gesture;
+  MascotGesture? _lastGesture;
+  double _gestureAt = 0;
+  bool _tappedThisVisit = false;
+  int _quickTaps = 0;
+  double _tapAt = 0;
+  MascotRoutine? _loop;
+  double _loopAt = 0;
+  double _loopAmount = 0;
+  bool _loopHeld = false;
+  double _awakeUntil = 0;
+  int _idlesLeft = _idlesPerVisit;
+  double _idleAt = _firstIdleSeconds;
   late bool _hopping = widget.hopOnLoad;
   bool _reduceMotion = false;
 
@@ -100,6 +157,7 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
   void initState() {
     super.initState();
     if (!widget.animate) return;
+    if (widget.play case final play?) _enqueue(play);
     _ticker = createTicker(_onTick)..start();
     GestureBinding.instance.pointerRouter.addGlobalRoute(_onGlobalPointer);
   }
@@ -109,9 +167,9 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
     super.didChangeDependencies();
     _reduceMotion = reduceMotionOf(context);
     // Local, so that other visible mascots do not smile too.
-    if (_reduceMotion && _hopping) {
+    if (_reduceMotion && (_hopping || _queue.isNotEmpty)) {
       _hopping = false;
-      _smileUntil = _seconds + _smileHoldSeconds;
+      _smileInstead();
     }
   }
 
@@ -120,19 +178,134 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
     super.didUpdateWidget(oldWidget);
     assert(widget.animate == oldWidget.animate, 'animate is fixed at mount');
     if (widget.routine != oldWidget.routine) _routineAt = _seconds;
-    if (widget.waveCount <= oldWidget.waveCount) return;
-    if (_reduceMotion) {
-      _smileUntil = _seconds + _smileHoldSeconds;
-    } else {
-      if (_waveAt == null) _tapPose = 0;
-      _waveAt ??= _seconds;
+    final play = widget.play;
+    if (play != null && !identical(play, oldWidget.play)) _enqueue(play);
+  }
+
+  void _smileInstead() {
+    _queue.clear();
+    _smileUntil = _seconds + _smileHoldSeconds;
+  }
+
+  void _enqueue(List<MascotGesture> gestures) {
+    final fitting = gestures.where(
+      (gesture) => gesture.fits(widget.speciesId, widget.stage),
+    );
+    if (_reduceMotion || fitting.isEmpty) return _smileInstead();
+    _queue.addAll(fitting);
+  }
+
+  MascotGesture _pick(Map<MascotGesture, int> weights) => pickGesture(
+    weights,
+    speciesId: widget.speciesId,
+    stage: widget.stage,
+    random: _random,
+    last: _lastGesture,
+  );
+
+  void _onTap() {
+    _quickTaps = _seconds - _tapAt < _quickTapSeconds ? _quickTaps + 1 : 1;
+    _tapAt = _seconds;
+    if (_quickTaps == _tickleTaps) {
+      final giggles = MascotGesture.giggle.fits(widget.speciesId, widget.stage);
+      _enqueue([if (giggles) MascotGesture.giggle else MascotGesture.sparkle]);
+    } else if (_gesture == null && _queue.isEmpty) {
+      _enqueue([
+        if (_tappedThisVisit) _pick(_tapGestures) else MascotGesture.wave,
+      ]);
+    }
+    _tappedThisVisit = true;
+  }
+
+  void _onHold() {
+    if (_reduceMotion) return _smileInstead();
+    _beginLoop(_nuzzleFinger, _seconds);
+  }
+
+  // The finger is on the mascot, so its gaze alone is too small to lean to.
+  static MascotPose _nuzzleFinger(MascotPose pose, double seconds) => nuzzle(
+    pose.copyWith(
+      gaze: Offset((pose.gaze.dx * mascotGazeReach).clamp(-1.0, 1.0), 0),
+    ),
+    seconds,
+  );
+
+  void _beginLoop(MascotRoutine loop, double at) {
+    _loop = loop;
+    _loopAt = at;
+    _loopAmount = 1;
+    _loopHeld = true;
+  }
+
+  bool get _asleep => _loop == sleep && _loopHeld;
+
+  bool get _free =>
+      _gesture == null &&
+      _queue.isEmpty &&
+      _loop == null &&
+      !_hopping &&
+      widget.routine == null;
+
+  void _start(MascotGesture gesture) {
+    _gesture = gesture;
+    _lastGesture = gesture;
+    _gestureAt = _seconds;
+    _idleAt =
+        _seconds + _nextIdleSeconds + _random.nextDouble() * _nextIdleSpread;
+  }
+
+  void _beginVisit() {
+    _tappedThisVisit = false;
+    _idlesLeft = _idlesPerVisit;
+    _idleAt =
+        _seconds + _firstIdleSeconds + _random.nextDouble() * _firstIdleSpread;
+  }
+
+  void _updateSleep() {
+    if (_queue.isNotEmpty) _awakeUntil = _seconds + _awakeSeconds;
+    final tired =
+        _seconds >= _awakeUntil && isMascotNight(ref.read(clockProvider)());
+    if (_asleep && !tired) _loopHeld = false;
+    if (tired && _free) {
+      // It was asleep before the page opened.
+      final settled = _seconds <= _maxFrameSeconds ? sleepSettleSeconds : 0.0;
+      _beginLoop(sleep, _seconds - settled);
     }
   }
 
-  void _onTap() {
-    if (_waveAt != null) return;
-    _waveAt = _seconds;
-    _tapPose = _nextTapPose++ % _tapPoses.length;
+  void _updateGestures() {
+    if (widget.idles) _updateSleep();
+    if (_gesture == null && _loop == null && _queue.isNotEmpty) {
+      _start(_queue.removeAt(0));
+    }
+    if (widget.idles &&
+        _free &&
+        _idlesLeft > 0 &&
+        _seconds >= _idleAt &&
+        _gazeTarget == Offset.zero) {
+      _idlesLeft--;
+      _start(_pick(_idleGestures));
+    }
+  }
+
+  MascotPose _withLoop(MascotPose pose, double dt) {
+    final loop = _loop;
+    if (loop == null) return pose;
+    if (!_loopHeld) _loopAmount -= dt / _loopFadeSeconds;
+    if (_loopAmount <= 0) {
+      _loop = null;
+      return pose;
+    }
+    return MascotPose.lerp(pose, loop(pose, _seconds - _loopAt), _loopAmount);
+  }
+
+  MascotPose _withGesture(MascotPose pose) {
+    final gesture = _gesture;
+    if (gesture == null) return pose;
+    final progress = (_seconds - _gestureAt) / gesture.seconds;
+    if (progress < 1) return gesture.move(pose, progress);
+    _gesture = null;
+    return pose;
   }
 
   @override
@@ -149,6 +322,12 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
 
   void _onGlobalPointer(PointerEvent event) {
     if (!mounted) return;
+    if (event is PointerDownEvent && _asleep && !_ticker!.muted) {
+      _enqueue(const [MascotGesture.yawn]);
+    }
+    if (event is PointerUpEvent || event is PointerCancelEvent) {
+      if (!_asleep) _loopHeld = false;
+    }
     var target = Offset.zero;
     if (event is PointerDownEvent ||
         event is PointerMoveEvent ||
@@ -177,6 +356,7 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
     _lastTick = elapsed;
     final dt = math.min(frame, _maxFrameSeconds);
     _seconds += dt;
+    if (frame > _awayFrameSeconds) _beginVisit();
 
     final follow = 1 - math.exp(-dt * _followRate);
     _gaze = Offset.lerp(_gaze, _gazeTarget, follow)!;
@@ -197,19 +377,12 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
       eyeOpen: blinkEyeOpen(_seconds - _blinkAt),
       swim: _reduceMotion ? 0 : _seconds,
     );
-    final waveAt = _waveAt;
     if (!_reduceMotion) {
+      _updateGestures();
       pose = routine == null
           ? breathe(pose, _seconds)
           : routine(pose, _seconds - _routineAt);
-      if (waveAt != null) {
-        final seconds = _seconds - waveAt;
-        if (seconds < waveSeconds) {
-          pose = _tapPoses[_tapPose](pose, seconds);
-        } else {
-          _waveAt = null;
-        }
-      }
+      pose = _withGesture(_withLoop(pose, dt));
       if (_hopping) {
         // Wall time, so a long frame keeps the hop in step with its lift.
         final progress = elapsed.inMicroseconds / 1e6 / hopSeconds;
@@ -238,11 +411,16 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
         valueListenable: _pose,
         builder: (_, pose, _) => CustomPaint(
           size: Size.square(widget.size),
-          painter: drawnMascotPainter(widget.speciesId, widget.stage, pose),
+          painter: drawnMascotPainter(
+            widget.speciesId,
+            widget.stage,
+            pose,
+            widget.grounded,
+          ),
         ),
       ),
     );
     if (!widget.animate || !widget.wavesOnTap) return mascot;
-    return GestureDetector(onTap: _onTap, child: mascot);
+    return GestureDetector(onTap: _onTap, onLongPress: _onHold, child: mascot);
   }
 }

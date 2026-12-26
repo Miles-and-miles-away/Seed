@@ -9,6 +9,8 @@ import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/eco_dex/data/models/eco_dex_entry_model.dart';
 import 'package:seed_app/features/eco_dex/presentation/providers/eco_dex_providers.dart';
 import 'package:seed_app/features/eco_dex/presentation/screens/eco_dex_celebration_screen.dart';
+import 'package:seed_app/features/mascot/mascot.dart';
+import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot.dart';
 import 'package:seed_app/shared/widgets/celebration_overlay.dart';
 
 import '../../../../helpers/test_helpers.dart';
@@ -32,8 +34,9 @@ class _CelebrationLauncher extends StatelessWidget {
   }
 }
 
-Widget _wrap(Widget home) => createTestWidget(
+Widget _wrap(Widget home, {String? mascotAsset}) => createTestWidget(
   overrides: [
+    activeMascotAssetPathProvider.overrideWith((_) => mascotAsset),
     ecoDexAvailableIconsProvider.overrideWith((_) async => <String>{}),
   ],
   locale: const Locale('en'),
@@ -71,6 +74,27 @@ void main() {
       // Queue indicator hidden when nothing else is queued.
       expect(find.textContaining('more queued'), findsNothing);
       expect(dismissed, isFalse);
+    });
+
+    testWidgets('the mascot shares the discovery on a small phone', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _wrap(
+          EcoDexCelebrationScreen(entry: ecoDexEntry('e1'), onDismiss: () {}),
+          mascotAsset: drawnMascotPath('coral', 1),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 2));
+
+      expect(tester.takeException(), isNull);
+      expect(tester.widget<DrawnMascot>(find.byType(DrawnMascot)).play, [
+        MascotGesture.sparkle,
+      ]);
+      await tester.pumpWidget(const SizedBox.shrink());
     });
 
     testWidgets('shows "+N more queued" when more follow', (tester) async {

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
+import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/features/progress/data/models/daily_summary_model.dart';
 import 'package:seed_app/features/progress/domain/entities/calendar_day_data.dart';
 import 'package:seed_app/features/progress/presentation/providers/progress_providers.dart';
@@ -199,6 +200,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(EmptyRainbowSun), findsOneWidget);
+      expect(find.byType(MascotPeek), findsOneWidget);
     });
 
     testWidgets('displays RainbowSunWidget when goals are completed', (

@@ -241,6 +241,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get evolutionSubtitle => '¡Tu compañero se ha vuelto más fuerte!';
 
   @override
+  String evolutionLearnedGiggle(String name) {
+    return '¡$name ha aprendido a reírse!';
+  }
+
+  @override
+  String evolutionLearnedSpores(String name) {
+    return '¡$name ha aprendido a reírse y a soltar esporas!';
+  }
+
+  @override
+  String evolutionLearnedFish(String name) {
+    return '¡El pez de $name ya sabe nadar a toda velocidad!';
+  }
+
+  @override
   String get evolutionContinue => '¡Increíble!';
 
   @override
@@ -739,6 +754,19 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get mascotGreetingNoStreak =>
       'Registra una acción para empezar una nueva racha.';
+
+  @override
+  String get mascotGreetingReturn => 'Me alegro de que estés aquí.';
+
+  @override
+  String mascotRemembersGoal(String goal) {
+    return 'Recuerdo tu meta: «$goal»';
+  }
+
+  @override
+  String mascotCheerLongestStreak(int count) {
+    return '$count días: ¡tu racha más larga hasta ahora!';
+  }
 
   @override
   String mascotCheerStreak(int count) {

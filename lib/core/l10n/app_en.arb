@@ -141,6 +141,33 @@
   "mascotSelectionConfirm": "Let's Grow Together!",
   "evolutionTitle": "Evolution!",
   "evolutionSubtitle": "Your companion has grown stronger!",
+  "evolutionLearnedGiggle": "{name} can now giggle!",
+  "@evolutionLearnedGiggle": {
+    "description": "New ability of every species at the second stage",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "evolutionLearnedSpores": "{name} can now giggle and puff out spores!",
+  "@evolutionLearnedSpores": {
+    "description": "New abilities of the mushroom at the second stage",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "evolutionLearnedFish": "{name}'s fish can now dart around!",
+  "@evolutionLearnedFish": {
+    "description": "New ability of the coral at the third stage",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "evolutionContinue": "Amazing!",
   "profileTitle": "Profile",
   "profileStats": "Statistics",
@@ -352,6 +379,25 @@
     }
   },
   "mascotGreetingNoStreak": "Log an action to start a new streak.",
+  "mascotGreetingReturn": "I'm glad you're here.",
+  "mascotRemembersGoal": "I remember your goal: “{goal}”",
+  "@mascotRemembersGoal": {
+    "description": "Home mascot's daily greeting when it recalls the personal goal",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "mascotCheerLongestStreak": "{count} days: your longest streak yet!",
+  "@mascotCheerLongestStreak": {
+    "description": "Mascot's speech bubble when a streak becomes the longest so far",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mascotCheerStreak": "{count, plural, =1{Streak started!} other{{count}-day streak!}}",
   "@mascotCheerStreak": {
     "description": "Mascot's speech bubble after the first log of the day",

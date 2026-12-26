@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
+import 'package:seed_app/core/l10n/generated/app_localizations_en.dart';
 import 'package:seed_app/shared/widgets/goal_picker_sheet.dart';
 
 import '../../helpers/test_helpers.dart';
@@ -128,6 +129,20 @@ void main() {
         find.text('result:${personalGoalCustomPrefix}Plant 100 trees'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('custom text stops at the limit', (tester) async {
+      final limit = maxCustomGoalTextLength(AppLocalizationsEn());
+      await tester.pumpWidget(wrap());
+      await openSheet(tester);
+
+      await scrollSheetTo(tester, find.text('Write your own'));
+      await tester.tap(find.text('Write your own'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'a' * (limit + 5));
+      await tester.pumpAndSettle();
+
+      expect(find.text('a' * limit), findsOneWidget);
     });
 
     testWidgets('empty custom text keeps save disabled', (tester) async {

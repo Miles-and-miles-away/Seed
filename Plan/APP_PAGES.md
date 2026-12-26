@@ -119,9 +119,7 @@ Main hub with mascot summary, challenges, and SDG carousel.
   in its top corner, outlined while off and filled while on, opens a
   sheet with the daily challenge reminder switch and time, on both the
   open and the completed card),
-  multi-day challenge card, My Goal card (shows the user's personal
-  sustainability goal or a set-goal prompt; tap opens the goal picker
-  sheet), infinite SDG carousel under a "Discover the SDGs" header
+  multi-day challenge card, infinite SDG carousel under a "Discover the SDGs" header
   (official UN goal icons bundled per app language, EN/JA/ES),
   "Learn more at UN.org" external link.
 - Sync button: a sync icon with a red dot, first in the app bar, while
@@ -134,12 +132,18 @@ Main hub with mascot summary, challenges, and SDG carousel.
   waits. Refused or expired actions show once in a snackbar ("{n}
   offline actions could not be synced.") and are then marked as seen.
 - Daily greeting: on the first Home visit of a day with no log yet,
-  the mascot waves (a smile under reduced motion), and a speech bubble
-  covers the name, stage and stats for 4 s. The bubble says "Welcome
-  back!" with "{n}-day streak! Log an action to keep it." while
-  the streak is live, a line about the broken streak after a missed day,
-  else "Log an action to start a new streak." While the user has an egg,
-  it also says "Your egg hatches in {n} more days." It
+  the mascot waves (a smile under reduced motion) and hops down to the
+  bottom left of its card. A comic speech bubble shows beside its head
+  for 4 s, with the tail level with the mouth. On a narrow phone a
+  mascot with a wide head shrinks a little to make room. The name, the
+  stage badge and the stats fade while it shows. The bubble says
+  "Welcome back!" with "{n}-day streak! Log an action to keep it." while
+  the streak is live, "I'm glad you're here." after three or more days
+  without a log, a line about the broken streak after a missed day, else
+  "Log an action to start a new streak." While the user has an egg, it
+  also says "Your egg hatches in {n} more days." One greeting in three
+  says "I remember your goal: “{goal}”" for 6 s instead, if a personal
+  goal is set and the user is not back after a break. It
   plays as soon as the mascot is loaded and on screen (not while
   covered, on another tab, during the walkthrough intro or while an
   evolution or egg celebration is pending). The check runs again when
@@ -188,7 +192,9 @@ nav stays visible and the tab it was opened from stays selected.
   stage card, up to two lines), next-evolution progress. While the
   mascot loads the screen shows a spinner under a "Mascot" app bar with
   a back arrow.
-- Taps make the mascot wave, cheer and dance, in turn.
+- A tap makes the mascot wave, and later taps play any of its tap
+  gestures. Three quick taps tickle it, and it leans into a finger that
+  holds it.
 
 ### Mascot Lab (`/home/mascot/lab`, debug builds only)
 Preview of the code-drawn (v3) mascots and their celebration routines
@@ -225,7 +231,9 @@ Impact, and Eco-Dex.
   opens the target picker (full-screen dialog, no route), and the button
   goes away once a target is set. Supports a
   `?tab=` query parameter (`calendar` / `impact` / `ecodex`) so other
-  screens can deep-link to a specific segment.
+  screens can deep-link to a specific segment. While no action is
+  logged today, the calendar shows a small sun, and on one visit in
+  three the mascot rises from behind it, waves and hides again.
 
 ### Impact (embedded in Progress)
 CO2 dashboard showing total saved across selectable time periods,
@@ -327,21 +335,28 @@ unambiguous exit. Browse and log actions.
   ignoring case, accents and surrounding spaces ("carton" finds
   "Reciclar cartón").
 - After a log (here or from SDG detail): the points animation and
-  snackbar(s). The day's first log shows the dance cheer: the jump
-  cheer's mascot dances in place of the jump, with a speech bubble
-  over its head ("Streak started!" or "{n}-day streak!"). The log
-  that brings today's count exactly to the daily goal (the user's
-  target, else 3) shows the jump cheer
-  (`MascotCheer.show`: a mascot rising in the root overlay to the
-  bottom third of the space above the bottom nav or keyboard, jumping
-  to its middle once loaded with its eyes on the user, sinking after
-  3 s; a smile under reduced motion). Then any Eco-Dex
-  and streak celebrations. The cheer waits until those close, and does not
-  play while an evolution or egg celebration is pending. While the user
-  has an egg, its bubble also gives the days left to hatch it. Only one
-  cheer shows at a time, so a first log that also reaches the goal
-  dances. A log that reaches a new level then shows a "You reached Level
-  {n}!" snackbar. A log that completes the daily challenge then shows a
+  snackbar(s), then any Eco-Dex and streak celebrations. Once those
+  close, the mascot reacts to the log (`MascotCheer.show`: a mascot
+  rising in the root overlay to the bottom third of the space above the
+  bottom nav or keyboard, and sinking after its gesture or 3 s; a smile
+  under reduced motion). It reacts only to the first of these that
+  applies:
+  - a streak milestone: nothing, as it has its own celebration
+  - a new mascot level: proud, saying "Level {n}"
+  - a longest streak on a full week: proud, saying "{n} days: your
+    longest streak yet!"
+  - the day's first log: hops to the left and dances, saying "Streak
+    started!" or "{n}-day streak!", with the days left to hatch an egg
+    while the user has one
+  - the daily challenge completed: a nod
+  - today's count exactly at the daily goal (the user's target, else 3):
+    the jump cheer
+  - any other log: one of the mascot's gestures, but nothing within 10 s
+    of its last reaction, or without a code-drawn mascot
+
+  It does not react while an evolution or egg celebration is pending. A
+  log that reaches a new level also shows a "You reached Level {n}!"
+  snackbar. A log that completes the daily challenge also shows a
   snackbar with a "See today's eco-fact" button that opens the Eco Fact
   Inbox.
 
@@ -475,8 +490,9 @@ are folded in under the columns.
 - Both columns survive navigating away and back (keepAlive providers);
   they reset on app restart or after banking a choice, and nothing is
   persisted to Firestore.
-- Banking a choice also shows the jump cheer, then the same level and
-  challenge messages as a log (see Log Action).
+- Banking a choice also shows the mascot's reaction, with the jump cheer
+  in place of an ordinary gesture, and the same level and challenge
+  messages as a log (see Log Action).
 
 ### Methodology & Sources (pushed within the feature)
 Markdown page (8.4): scope, occupancy, radiative forcing (1.7×,
@@ -545,8 +561,9 @@ Never awards points inside the tool.
   compare them".
 - Both columns survive navigating away and back (keepAlive providers);
   they reset on app restart or after banking a choice.
-- Banking a choice also shows the jump cheer, then the same level and
-  challenge messages as a log (see Log Action).
+- Banking a choice also shows the mascot's reaction, with the jump cheer
+  in place of an ordinary gesture, and the same level and challenge
+  messages as a log (see Log Action).
 
 ### Methodology & Sources (pushed within the feature)
 Markdown page (8.10): cradle-to-retail scope incl. land-use change
@@ -892,10 +909,13 @@ figures.
 User stats (level, streak, CO2 saved, total actions) and evolution
 stage.
 - Links: `/profile/settings`, `/home/mascot`, `/progress?tab=ecodex`
-- Functionality: settings gear in app bar, a "Your mascot" row under
-  the level card (pets icon, the mascot's name, pushes the Mascot
-  screen; hidden while the user has no mascot), sign-out button (asks
-  for confirmation first), stat
+- Functionality: settings gear in app bar, My Goal card under the level
+  card (the user's personal sustainability goal or a set-goal prompt;
+  tap opens the goal picker sheet, where a custom goal has at most
+  80 characters, or 40 in Japanese, so that it fits the mascot's
+  bubble), a "Your mascot" row under it (pets icon, the mascot's name,
+  pushes the Mascot screen; hidden while the user has no mascot),
+  sign-out button (asks for confirmation first), stat
   cards, Eco-Dex preview card (up to 3 most recent discoveries + "+N
   more" chip and a "X / Y discovered" counter; thumbnail tap opens
   the entry fact sheet, card tap deep-links to the Eco-Dex segment

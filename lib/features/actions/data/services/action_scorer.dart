@@ -255,6 +255,7 @@ class ActionScorer {
         .map((e) => Map<String, dynamic>.from(e as Map))
         .toList();
 
+    int? risenMascotLevel;
     if (activeMascotId != null && mascots.isNotEmpty) {
       int indexOf(String? id) =>
           mascots.indexWhere((m) => m[AppConstants.fieldId] == id);
@@ -274,6 +275,10 @@ class ActionScorer {
               ((mascot[AppConstants.fieldMascotPoints] as int?) ?? 0) +
               action.points;
           final newMascotLevel = calculateLevel(newMascotPts);
+          if (newMascotLevel >
+              ((mascot[AppConstants.fieldMascotLevel] as int?) ?? 1)) {
+            risenMascotLevel = newMascotLevel;
+          }
           mascot[AppConstants.fieldMascotPoints] = newMascotPts;
           mascot[AppConstants.fieldMascotLevel] = newMascotLevel;
           mascot[AppConstants.fieldIsFullyEvolved] =
@@ -461,6 +466,9 @@ class ActionScorer {
         newGoalCount: newGoalCount,
         newPoints: newPoints,
         newLevel: newLevel > calculateLevel(oldPoints) ? newLevel : null,
+        newMascotLevel: risenMascotLevel,
+        isLongestStreak:
+            streakResult.currentStreak == streakResult.longestStreak,
         brokenStreak: streakResult.streakWasBroken
             ? streakResult.previousStreak
             : null,

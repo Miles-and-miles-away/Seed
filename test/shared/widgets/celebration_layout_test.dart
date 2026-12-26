@@ -61,7 +61,7 @@ const _mascot = MascotModel(
   id: 'm',
   speciesId: 'coral',
   name: 'Bud',
-  mascotLevel: 50,
+  mascotLevel: 25,
 );
 
 enum _Kind { evolution, eggDiscovery, eggHatching, streak }
@@ -153,8 +153,8 @@ Future<void> _runCase(
         mascotSpeciesDataProvider.overrideWith((_) async => [_species]),
         activeMascotProvider.overrideWith((_) => Stream.value(_mascot)),
         activeSpeciesProvider.overrideWithValue(_species),
-        activeMascotStageProvider.overrideWithValue(4),
-        activeStageDataProvider.overrideWithValue(_stages[3]),
+        activeMascotStageProvider.overrideWithValue(3),
+        activeStageDataProvider.overrideWithValue(_stages[2]),
         activeMascotAssetPathProvider.overrideWithValue(_svg),
       ],
       child: MaterialApp(
@@ -184,10 +184,14 @@ Future<void> _runCase(
     await tester.pump(const Duration(milliseconds: 100));
   }
 
+  final l10n = lookupAppLocalizations(Locale(lang));
   if (kind == _Kind.eggHatching) {
     await tester.enterText(find.byType(TextField), 'Bud');
   }
-  final label = _dismissLabel(kind, lookupAppLocalizations(Locale(lang)));
+  if (kind == _Kind.evolution) {
+    expect(find.text(l10n.evolutionLearnedFish('Bud')), findsOneWidget);
+  }
+  final label = _dismissLabel(kind, l10n);
   final button = find
       .ancestor(
         of: find.text(label),

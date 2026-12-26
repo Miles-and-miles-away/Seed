@@ -62,6 +62,19 @@ class _EvolutionCelebrationState extends ConsumerState<EvolutionCelebration> {
     }
   }
 
+  /// What the mascot can do from [stage] on, or null for nothing new.
+  static String? _learned(
+    AppLocalizations l10n,
+    String name,
+    String? speciesId,
+    int stage,
+  ) => switch ((speciesId, stage)) {
+    ('fungi', 2) => l10n.evolutionLearnedSpores(name),
+    (_, 2) => l10n.evolutionLearnedGiggle(name),
+    ('coral', 3) => l10n.evolutionLearnedFish(name),
+    _ => null,
+  };
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -76,6 +89,8 @@ class _EvolutionCelebrationState extends ConsumerState<EvolutionCelebration> {
     final mascotName = ref.watch(
       activeMascotProvider.select((a) => a.value?.name),
     );
+
+    final learned = _learned(l10n, mascotName ?? '', species?.id, currentStage);
 
     // Get the previous stage asset path
     String? previousAssetPath;
@@ -243,6 +258,18 @@ class _EvolutionCelebrationState extends ConsumerState<EvolutionCelebration> {
                       ),
                       textAlign: TextAlign.center,
                     ).animate().fadeIn(delay: 1100.ms, duration: 400.ms),
+
+                    if (learned != null) ...[
+                      const SizedBox(height: spacingSm),
+                      PhraseText(
+                        learned,
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        textAlign: TextAlign.center,
+                      ).animate().fadeIn(delay: 1600.ms, duration: 400.ms),
+                    ],
                   ],
                 ),
 

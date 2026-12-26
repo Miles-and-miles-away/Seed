@@ -239,6 +239,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get evolutionSubtitle => 'Your companion has grown stronger!';
 
   @override
+  String evolutionLearnedGiggle(String name) {
+    return '$name can now giggle!';
+  }
+
+  @override
+  String evolutionLearnedSpores(String name) {
+    return '$name can now giggle and puff out spores!';
+  }
+
+  @override
+  String evolutionLearnedFish(String name) {
+    return '$name\'s fish can now dart around!';
+  }
+
+  @override
   String get evolutionContinue => 'Amazing!';
 
   @override
@@ -719,6 +734,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mascotGreetingNoStreak => 'Log an action to start a new streak.';
+
+  @override
+  String get mascotGreetingReturn => 'I\'m glad you\'re here.';
+
+  @override
+  String mascotRemembersGoal(String goal) {
+    return 'I remember your goal: “$goal”';
+  }
+
+  @override
+  String mascotCheerLongestStreak(int count) {
+    return '$count days: your longest streak yet!';
+  }
 
   @override
   String mascotCheerStreak(int count) {

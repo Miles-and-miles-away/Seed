@@ -13,7 +13,6 @@ import 'package:seed_app/features/challenge/challenge.dart';
 import 'package:seed_app/features/eco_dex/presentation/widgets/eco_dex_next_up_section.dart';
 import 'package:seed_app/features/eco_fact/presentation/widgets/mail_icon_button.dart';
 import 'package:seed_app/features/home/presentation/providers/home_providers.dart';
-import 'package:seed_app/features/home/presentation/widgets/my_goal_card.dart';
 import 'package:seed_app/features/home/presentation/widgets/sync_icon_button.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/features/profile/presentation/providers/profile_providers.dart';
@@ -28,6 +27,8 @@ import 'package:seed_app/shared/widgets/celebration_overlay.dart';
 import 'package:seed_app/shared/widgets/level_progress_bar.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
 import 'package:seed_app/shared/widgets/stage_badge.dart';
+
+const _mascotSize = 160.0;
 
 /// The main home screen of the Seed app
 class HomeScreen extends ConsumerWidget {
@@ -95,10 +96,6 @@ class HomeScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: spacingMd),
                     const MultiDayChallengeCard(),
-                    const SizedBox(height: spacingMd),
-
-                    // Personal goal
-                    const MyGoalCard(),
                     const SizedBox(height: spacingMd),
                     const EcoDexNextUpSection(maxItems: 1),
                     const SizedBox(height: spacingXxl),
@@ -191,84 +188,85 @@ class HomeScreen extends ConsumerWidget {
     );
 
     return MascotHousing(
-      child: Column(
-        children: [
-          Semantics(
-            container: true,
-            button: true,
-            label: l10n.mascotLinkTitle,
-            child: GestureDetector(
-              onTap: () => context.push(appRoutes.mascot),
-              // A celebration covers the hero, so its ticker stops.
-              child: ValueListenableBuilder<int>(
-                valueListenable: celebrationsPending(context),
-                builder: (context, pending, child) =>
-                    TickerMode(enabled: pending == 0, child: child!),
-                child: MascotDisplay(size: 160, greets: !introPending),
+      child: MascotGreetingBubble(
+        size: _mascotSize,
+        details: Padding(
+          padding: const EdgeInsets.only(top: spacingMd),
+          child: Column(
+            children: [
+              // Mascot name
+              Text(
+                mascotName,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: colorScheme.onPrimaryContainer,
+                ),
+              ),
+
+              const SizedBox(height: spacingXs),
+
+              // Evolution stage badge
+              StageBadge(
+                label: stageName == null
+                    ? l10n.levelLabel(mascotLevel)
+                    : l10n.stageWithLevel(stageName, mascotLevel),
+                background: colorScheme.primary.withValues(
+                  alpha: opacitySubtle,
+                ),
+                foreground: colorScheme.primary,
+              ),
+
+              const SizedBox(height: spacingLg),
+
+              // Quick stats row
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  _buildQuickStat(
+                    context,
+                    Icons.local_fire_department,
+                    // displayedStreak shows 0 once a missed day has
+                    // already broken the streak (the stored value is
+                    // only corrected at the next log).
+                    '${displayedStreak(storedStreak: streak, lastActionDate: lastActionDate, lastActionUtcOffsetMinutes: lastOffset, lastActionDay: lastDay, now: ref.watch(clockProvider)())}',
+                    l10n.profileCurrentStreak,
+                    readableTextColor(
+                      AppColors.streak,
+                      theme.brightness,
+                      large: true,
+                    ),
+                  ),
+                  _buildQuickStat(
+                    context,
+                    Icons.star_outline,
+                    formatDecimal(points, locale, maxDigits: 0),
+                    l10n.homePoints,
+                    colorScheme.primary,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        child: Semantics(
+          container: true,
+          button: true,
+          label: l10n.mascotLinkTitle,
+          child: GestureDetector(
+            onTap: () => context.push(appRoutes.mascot),
+            // A celebration covers the hero, so its ticker stops.
+            child: ValueListenableBuilder<int>(
+              valueListenable: celebrationsPending(context),
+              builder: (context, pending, child) =>
+                  TickerMode(enabled: pending == 0, child: child!),
+              child: MascotDisplay(
+                size: _mascotSize,
+                idles: true,
+                greets: !introPending,
               ),
             ),
           ),
-
-          const SizedBox(height: spacingMd),
-
-          MascotGreetingBubble(
-            child: Column(
-              children: [
-                // Mascot name
-                Text(
-                  mascotName,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.onPrimaryContainer,
-                  ),
-                ),
-
-                const SizedBox(height: spacingXs),
-
-                // Evolution stage badge
-                StageBadge(
-                  label: stageName == null
-                      ? l10n.levelLabel(mascotLevel)
-                      : l10n.stageWithLevel(stageName, mascotLevel),
-                  background: colorScheme.primary.withValues(
-                    alpha: opacitySubtle,
-                  ),
-                  foreground: colorScheme.primary,
-                ),
-
-                const SizedBox(height: spacingLg),
-
-                // Quick stats row
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    _buildQuickStat(
-                      context,
-                      Icons.local_fire_department,
-                      // displayedStreak shows 0 once a missed day has
-                      // already broken the streak (the stored value is
-                      // only corrected at the next log).
-                      '${displayedStreak(storedStreak: streak, lastActionDate: lastActionDate, lastActionUtcOffsetMinutes: lastOffset, lastActionDay: lastDay, now: ref.watch(clockProvider)())}',
-                      l10n.profileCurrentStreak,
-                      readableTextColor(
-                        AppColors.streak,
-                        theme.brightness,
-                        large: true,
-                      ),
-                    ),
-                    _buildQuickStat(
-                      context,
-                      Icons.star_outline,
-                      formatDecimal(points, locale, maxDigits: 0),
-                      l10n.homePoints,
-                      colorScheme.primary,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

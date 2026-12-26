@@ -6,6 +6,7 @@ import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/eco_fact/presentation/providers/eco_fact_providers.dart';
 import 'package:seed_app/features/eco_fact/presentation/widgets/mail_list_tile.dart';
+import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
 import 'package:seed_app/shared/widgets/widgets.dart';
 
@@ -26,7 +27,7 @@ class EcoFactScreen extends ConsumerWidget {
         body: inboxAsync.when(
           data: (items) {
             if (items.isEmpty) {
-              return EmptyState(
+              return MascotEmptyState(
                 icon: Icons.mark_email_unread_outlined,
                 message: l10n.ecoFactInboxEmpty,
               );

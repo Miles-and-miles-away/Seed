@@ -53,7 +53,14 @@ Path shadeOf(Path part, [Offset lit = const Offset(-3.5, -5)]) =>
 /// One species of the code-drawn generation ("v3"), in a 100 x 100 design
 /// box that scales to fit. A stage is a parameter set, not a new drawing.
 abstract class DrawnMascotPainter extends CustomPainter {
-  const DrawnMascotPainter({required this.stage, required this.pose});
+  const DrawnMascotPainter({
+    required this.stage,
+    required this.pose,
+    this.grounded = true,
+  });
+
+  /// Off leaves out the feet and all that grows on the ground beside them.
+  final bool grounded;
 
   /// 1 to [stageCount].
   final int stage;
@@ -63,18 +70,112 @@ abstract class DrawnMascotPainter extends CustomPainter {
   static const double designSize = 100;
   static const double groundY = 96;
   static const double outlineWidth = 1.5;
+
+  /// The finer line around the small companions (the fish, the bird).
+  static const double fineWidth = 0.9;
   static const double seedShadeAlpha = 0.3;
 
   static const Color _blush = Color(0x59FC9078);
+  static const Color _blushLine = Color(0xB3E8705A);
+
+  /// How far the heavy side of the line reaches past a shape.
+  static const Offset inkShift = Offset(0.5, 0.65);
+  static const double _detailWidth = 0.9;
+  static const double _tintInk = 0.78;
   static const double _armlessLean = -0.06;
   static const double _gazeTurn = 1.8;
   static const double _restBlush = 0.9;
   static const double _mouthScale = 0.5;
   static const double _mouthDrop = 62;
+  static const double _chinDrop = 62;
+  static const double _speechGap = 2;
   static const Offset _kickReach = Offset(2.5, -5);
   static const double _kickTurn = 0.5;
+  static const double _pieceLife = 0.6;
+  static const double _pieceEdge = 0.2;
+  static const Color _zColor = Color(0xFFFFFBF5);
+  static const Offset _zFrom = Offset(17, -13);
+  static const Offset _zReach = Offset(20, -36);
+  static const double _zCeiling = 9;
+  static const double _zWidth = 1.7;
+  static const double _zDrift = 2;
+  static const List<double> _zSizes = [0.7, 0.85, 1];
+
+  static const int _noteCount = 3;
+  static const Offset _noteHead = Offset(-1.4, 2.6);
+  static const double _noteTurn = 0.2;
+
+  static final Path _noteStem = Path()
+    ..moveTo(0.2, 2.6)
+    ..lineTo(0.2, -4)
+    ..quadraticBezierTo(0.8, -2, 3, -1.4);
+
+  static final Path _z = Path()
+    ..moveTo(-3, -3.5)
+    ..lineTo(3, -3.5)
+    ..lineTo(-3, 3.5)
+    ..lineTo(3, 3.5);
+
+  // Places around the face, in half widths of the body.
+  static const List<Offset> _starSpots = [
+    Offset(-1.45, -0.75),
+    Offset(1.4, -1.05),
+    Offset(-1.6, 0.35),
+    Offset(0.75, -1.6),
+    Offset(1.65, -0.1),
+    Offset(-0.85, -1.5),
+  ];
+  static const List<double> _starSizes = [3.2, 2.4, 2.2, 2.8, 3, 2.4];
+  static const double _starEdge = 11;
+  static const double _starLife = 0.5;
+  static const double _starTurn = 0.35;
+  static const Color _gold = Color(0xFFFFD54A);
+
+  static const Offset _glowCentre = Offset(50, 52);
+  static const double _glowReach = 64;
+  static const double _glowEdge = 0.18;
+  static const double _glowTurn = 0.7;
+  static const int _rayCount = 12;
+  static const Color _glowInner = Color(0xE6FFE98F);
+  static const Color _rayInner = Color(0xFFFFCF3D);
+  static const List<double> _glowStops = [0.3, 1];
+
+  static final Path _rays = () {
+    final path = Path();
+    for (var i = 0; i < _rayCount; i++) {
+      path
+        ..moveTo(0, 0)
+        ..arcTo(
+          Rect.fromCircle(center: Offset.zero, radius: _glowReach),
+          i * 2 * math.pi / _rayCount,
+          math.pi / _rayCount,
+          false,
+        )
+        ..close();
+    }
+    return path;
+  }();
 
   MascotRig get rig;
+
+  double get _mouthLine =>
+      rig.face.dy + _mouthDrop * rig.faceSize / FacePainter.eyeWidth;
+
+  /// Just below the open mouth, in design units.
+  double get chin =>
+      _mouthLine + _chinDrop * rig.faceSize / FacePainter.eyeWidth;
+
+  /// Level with the mouth and just outside the body, in design units.
+  Offset get speechPoint {
+    final slice = Path()
+      ..addRect(Rect.fromLTWH(0, _mouthLine, designSize, outlineWidth));
+    final edge = Path.combine(PathOperation.intersect, bodyOutline, slice);
+    return Offset(edge.getBounds().right + _speechGap, _mouthLine);
+  }
+
+  /// The right edge of the head and its companions, in design units.
+  double get headRight => bodyOutline.getBounds().right;
+
   MascotBody get body;
   Path get bodyOutline;
   Color get outline;
@@ -85,6 +186,9 @@ abstract class DrawnMascotPainter extends CustomPainter {
 
   /// Paints the body and what grows from it, inside the body transform.
   void paintBody(Canvas canvas);
+
+  /// Paints loose pieces in front of the mascot, such as falling petals.
+  void paintFront(Canvas canvas) {}
 
   // A stage with no arms leans its body where the others raise an arm.
   double get _lean =>
@@ -170,26 +274,65 @@ abstract class DrawnMascotPainter extends CustomPainter {
 
   Paint get outlinePaint => line(outline, outlineWidth);
 
+  /// A heavier line on the shade side, as a brush gives. Call it before
+  /// the fill, which hides the half that falls inside the shape.
+  void weigh(Canvas canvas, Path path, [double width = outlineWidth]) {
+    // The light stays where it is on the screen however the part turns.
+    final m = canvas.getTransform();
+    final det = m[0] * m[5] - m[4] * m[1];
+    if (det == 0) return;
+    final k = math.sqrt(det.abs()) / det;
+    canvas
+      ..save()
+      ..translate(
+        (m[5] * inkShift.dx - m[4] * inkShift.dy) * k,
+        (m[0] * inkShift.dy - m[1] * inkShift.dx) * k,
+      )
+      ..drawPath(path, line(outline, width))
+      ..restore();
+  }
+
+  /// The line around a shape of [color]: a dark tone of the shape itself.
+  Paint ink(Color color, [double width = outlineWidth]) =>
+      line(Color.lerp(color, outline, _tintInk)!, width);
+
   /// A filled shape with the outline.
-  void part(Canvas canvas, Path path, Color color) => canvas
-    ..drawPath(path, fill(color))
-    ..drawPath(path, outlinePaint);
+  void part(
+    Canvas canvas,
+    Path path,
+    Color color, [
+    double width = outlineWidth,
+  ]) {
+    weigh(canvas, path, width);
+    canvas
+      ..drawPath(path, fill(color))
+      ..drawPath(path, ink(color, width));
+  }
 
   /// Open strokes (stems, twigs, coral) with the outline around them.
-  void branch(Canvas canvas, Path path, Color color, double width) => canvas
-    ..drawPath(path, line(outline, width + outlineWidth * 2))
-    ..drawPath(path, line(color, width));
+  void branch(Canvas canvas, Path path, Color color, double width) {
+    weigh(canvas, path, width + outlineWidth * 2);
+    canvas
+      ..drawPath(path, ink(color, width + outlineWidth * 2))
+      ..drawPath(path, line(color, width));
+  }
+
+  /// Thin marks inside a shape, lighter than the outline.
+  Paint detail(Color color, [double width = _detailWidth]) =>
+      line(color, width);
 
   Rect oval(Offset centre, double width, double height) =>
       Rect.fromCenter(center: centre, width: width, height: height);
 
   /// The single highlight shape of a part.
-  void paintHighlight(Canvas canvas, Offset centre, Color color) => canvas
-    ..save()
-    ..translate(centre.dx, centre.dy)
-    ..rotate(-0.75)
-    ..drawOval(oval(Offset.zero, 9, 4.6), fill(color))
-    ..restore();
+  void paintHighlight(Canvas canvas, Offset centre, Color color) {
+    canvas
+      ..save()
+      ..translate(centre.dx, centre.dy)
+      ..rotate(-0.75)
+      ..drawOval(oval(Offset.zero, 9, 4.6), fill(color))
+      ..restore();
+  }
 
   void paintBodyHighlight(Canvas canvas, Color color) => paintHighlight(
     canvas,
@@ -232,13 +375,20 @@ abstract class DrawnMascotPainter extends CustomPainter {
     }
   }
 
-  /// Runs [draw] rotated about the top anchor by the pose's sway.
-  void paintTop(Canvas canvas, VoidCallback draw) {
+  /// Runs [draw] rotated by [share] of the pose's sway about [root], which
+  /// is the top anchor by default.
+  void paintTop(
+    Canvas canvas,
+    VoidCallback draw, {
+    Offset? root,
+    double share = 1,
+  }) {
+    final pivot = root ?? rig.top;
     canvas
       ..save()
-      ..translate(rig.top.dx, rig.top.dy)
-      ..rotate(pose.topSway)
-      ..translate(-rig.top.dx, -rig.top.dy);
+      ..translate(pivot.dx, pivot.dy)
+      ..rotate(pose.topSway * share)
+      ..translate(-pivot.dx, -pivot.dy);
     draw();
     canvas.restore();
   }
@@ -253,8 +403,11 @@ abstract class DrawnMascotPainter extends CustomPainter {
         (size.height - designSize * scale) / 2,
       )
       ..scale(scale);
-    paintGround(canvas);
-    canvas.transform(bodyTransform.storage);
+    _paintGlow(canvas);
+    if (grounded) paintGround(canvas);
+    canvas
+      ..save()
+      ..transform(bodyTransform.storage);
     if (pose.hips == 0) {
       paintBody(canvas);
     } else {
@@ -262,6 +415,121 @@ abstract class DrawnMascotPainter extends CustomPainter {
     }
     _paintFace(canvas);
     canvas.restore();
+    paintFront(canvas);
+    _paintSnooze(canvas);
+    _paintTune(canvas);
+    _paintStars(canvas);
+    canvas.restore();
+  }
+
+  /// Runs [draw] for each of [count] loose pieces in the air, one after the
+  /// other, with its own progress; a piece grows in and shrinks out. Each
+  /// one lasts for [life] as a share of the whole.
+  void paintPieces(
+    Canvas canvas,
+    int count,
+    double progress, {
+    required Offset Function(int index, double t) at,
+    required void Function(int index, double t) draw,
+    double life = _pieceLife,
+  }) {
+    for (var i = 0; i < count; i++) {
+      final delay = (1 - life) * i / math.max(count - 1, 1);
+      final t = (progress - delay) / life;
+      if (t <= 0 || t >= 1) continue;
+      final centre = at(i, t);
+      canvas
+        ..save()
+        ..translate(centre.dx, centre.dy)
+        ..scale(math.min(math.min(t, 1 - t) / _pieceEdge, 1));
+      draw(i, t);
+      canvas.restore();
+    }
+  }
+
+  // Rises from beside the face on the given side of the mascot.
+  Offset _floatAt(double side, double t) {
+    final from = rig.face + _zFrom.scale(side, 1);
+    final to = Offset(
+      from.dx + side * _zReach.dx,
+      math.max(from.dy + _zReach.dy, _zCeiling),
+    );
+    return Offset.lerp(from, to, t)! +
+        Offset(_zDrift * math.sin(t * 2 * math.pi), 0);
+  }
+
+  void _paintSnooze(Canvas canvas) => paintPieces(
+    canvas,
+    _zSizes.length,
+    pose.snooze,
+    at: (_, t) => _floatAt(1, t),
+    draw: (i, _) {
+      canvas.scale(_zSizes[i]);
+      branch(canvas, _z, _zColor, _zWidth);
+    },
+  );
+
+  void _paintTune(Canvas canvas) => paintPieces(
+    canvas,
+    _noteCount,
+    pose.tune,
+    at: (i, t) => _floatAt(i.isEven ? 1 : -1, t),
+    draw: (_, t) {
+      canvas.rotate(_noteTurn * math.sin(t * 4 * math.pi));
+      final head = oval(_noteHead, 4.2, 3.2);
+      canvas
+        ..drawPath(_noteStem, line(outline, _zWidth + outlineWidth * 2))
+        ..drawOval(head, line(outline, outlineWidth * 2))
+        ..drawPath(_noteStem, line(_zColor, _zWidth))
+        ..drawOval(head, fill(_zColor));
+    },
+  );
+
+  void _paintStars(Canvas canvas) => paintPieces(
+    canvas,
+    _starSpots.length,
+    pose.stars,
+    life: _starLife,
+    at: (i, _) {
+      final spot = rig.face + _starSpots[i] * body.halfWidth;
+      return Offset(
+        spot.dx.clamp(_starEdge, designSize - _starEdge),
+        math.max(spot.dy, _starEdge),
+      );
+    },
+    draw: (i, t) {
+      canvas.rotate(_starTurn * (t - 0.5));
+      part(
+        canvas,
+        FacePainter.glint(Offset.zero, _starSizes[i], 1),
+        _gold,
+        fineWidth,
+      );
+    },
+  );
+
+  // A soft gold disc with slow rays; it fades and grows in, then out.
+  void _paintGlow(Canvas canvas) {
+    final t = pose.glow;
+    if (t <= 0 || t >= 1) return;
+    final amount = math.min(math.min(t, 1 - t) / _glowEdge, 1);
+    final bounds = Rect.fromCircle(center: Offset.zero, radius: _glowReach);
+    Paint light(Color color) => Paint()
+      ..shader = RadialGradient(
+        colors: [
+          color.withValues(alpha: color.a * amount),
+          color.withValues(alpha: 0),
+        ],
+        stops: _glowStops,
+      ).createShader(bounds);
+    canvas
+      ..save()
+      ..translate(_glowCentre.dx, _glowCentre.dy)
+      ..scale(0.7 + 0.3 * amount)
+      ..rotate(_glowTurn * t)
+      ..drawOval(bounds, light(_glowInner))
+      ..drawPath(_rays, light(_rayInner))
+      ..restore();
   }
 
   // Two passes split at the hip line; hard clip edges share no pixel.
@@ -291,16 +559,31 @@ abstract class DrawnMascotPainter extends CustomPainter {
     canvas.translate(rig.face.dx + turn.dx, rig.face.dy + turn.dy);
     final blushShare = [pose.smile, pose.wink, _restBlush].reduce(math.max);
     final blush = fill(_blush.withValues(alpha: _blush.a * blushShare));
+    // A smile pushes the cheeks up.
+    final warm = [pose.smile, pose.wink, pose.glad].reduce(math.max);
+    final cheekY = 5.5 - warm * 0.8;
     for (final side in const [-1.0, 1.0]) {
-      canvas.drawOval(
-        oval(Offset(side * (rig.eyeGap / 2 + 1.5), 5.5), 6.5, 4),
-        blush,
+      final cheek = Offset(side * (rig.eyeGap / 2 + 1.5), cheekY);
+      canvas.drawOval(oval(cheek, 6.5, 4), blush);
+      if (warm == 0) continue;
+      // The hatch shows with a smile or a wink only, never at rest.
+      final stroke = detail(
+        _blushLine.withValues(alpha: _blushLine.a * warm),
+        0.55,
       );
+      for (final dx in const [-1.5, 0.0, 1.5]) {
+        canvas.drawLine(
+          cheek + Offset(dx + 0.5, -1.1),
+          cheek + Offset(dx - 0.5, 1.1),
+          stroke,
+        );
+      }
     }
     final faceScale = rig.eyeSize / FacePainter.eyeWidth;
     final faceShare = rig.faceSize / rig.eyeSize;
     canvas.scale(faceScale);
-    FacePainter(facePalette).paint(
+    // A young face stays plain; lashes come with the grown stages.
+    FacePainter(facePalette, lash: stage >= 3).paint(
       canvas,
       pose,
       eyeGap: rig.eyeGap / faceScale,
@@ -312,5 +595,7 @@ abstract class DrawnMascotPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(DrawnMascotPainter oldDelegate) =>
-      oldDelegate.stage != stage || !identical(oldDelegate.pose, pose);
+      oldDelegate.stage != stage ||
+      !identical(oldDelegate.pose, pose) ||
+      oldDelegate.grounded != grounded;
 }

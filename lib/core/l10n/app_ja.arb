@@ -111,6 +111,30 @@
   "mascotSelectionConfirm": "一緒に成長しよう！",
   "evolutionTitle": "進化！",
   "evolutionSubtitle": "相棒がさらに強くなりました！",
+  "evolutionLearnedGiggle": "{name}はくすくす笑えるようになりました！",
+  "@evolutionLearnedGiggle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "evolutionLearnedSpores": "{name}はくすくす笑ったり、胞子をふわっと飛ばしたりできるようになりました！",
+  "@evolutionLearnedSpores": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "evolutionLearnedFish": "{name}の魚がすばやく泳ぎ回れるようになりました！",
+  "@evolutionLearnedFish": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "evolutionContinue": "すごい！",
   "profileTitle": "プロフィール",
   "profileStats": "統計",
@@ -300,6 +324,23 @@
     }
   },
   "mascotGreetingNoStreak": "アクションを記録して、新しい連続記録を始めましょう。",
+  "mascotGreetingReturn": "来てくれてうれしいです！",
+  "mascotRemembersGoal": "「{goal}」という目標、覚えていますよ！",
+  "@mascotRemembersGoal": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "mascotCheerLongestStreak": "{count}日連続！これまでで最長の記録です！",
+  "@mascotCheerLongestStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mascotCheerStreak": "{count, plural, =1{連続記録スタート！} other{{count}日連続！}}",
   "@mascotCheerStreak": {
     "placeholders": {

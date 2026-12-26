@@ -158,7 +158,7 @@ class _CalendarView extends ConsumerWidget {
                 final completedSdgs = summary?.completedSdgs ?? [];
 
                 if (goalCount == 0 || sdgColors == null) {
-                  return const EmptyRainbowSun();
+                  return EmptyRainbowSun(mascotPeeks: goalCount == 0);
                 }
 
                 return RainbowSunWidget(

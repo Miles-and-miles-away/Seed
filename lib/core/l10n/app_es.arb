@@ -111,6 +111,30 @@
   "mascotSelectionConfirm": "¡Crezcamos juntos!",
   "evolutionTitle": "¡Evolución!",
   "evolutionSubtitle": "¡Tu compañero se ha vuelto más fuerte!",
+  "evolutionLearnedGiggle": "¡{name} ha aprendido a reírse!",
+  "@evolutionLearnedGiggle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "evolutionLearnedSpores": "¡{name} ha aprendido a reírse y a soltar esporas!",
+  "@evolutionLearnedSpores": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "evolutionLearnedFish": "¡El pez de {name} ya sabe nadar a toda velocidad!",
+  "@evolutionLearnedFish": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "evolutionContinue": "¡Increíble!",
   "profileTitle": "Perfil",
   "profileStats": "Estadísticas",
@@ -300,6 +324,23 @@
     }
   },
   "mascotGreetingNoStreak": "Registra una acción para empezar una nueva racha.",
+  "mascotGreetingReturn": "Me alegro de que estés aquí.",
+  "mascotRemembersGoal": "Recuerdo tu meta: «{goal}»",
+  "@mascotRemembersGoal": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "mascotCheerLongestStreak": "{count} días: ¡tu racha más larga hasta ahora!",
+  "@mascotCheerLongestStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mascotCheerStreak": "{count, plural, =1{¡Racha iniciada!} other{¡Racha de {count} días!}}",
   "@mascotCheerStreak": {
     "placeholders": {

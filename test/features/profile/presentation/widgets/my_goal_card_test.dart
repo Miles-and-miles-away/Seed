@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
-import 'package:seed_app/features/home/presentation/widgets/my_goal_card.dart';
+import 'package:seed_app/features/profile/presentation/widgets/my_goal_card.dart';
 import 'package:seed_app/shared/widgets/widgets.dart';
 
 import '../../../../helpers/test_helpers.dart';
