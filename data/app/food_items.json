@@ -5173,6 +5173,12 @@
           "url": "https://plants.ces.ncsu.edu/plants/brassica-oleracea/",
           "quote": "Today the group includes kale, broccoli, cauliflower, collard greens, cabbage and kohlrabi.",
           "accessed": "2026-12-26"
+        },
+        {
+          "name": "PROSEA (Plant Resources of South-East Asia), Brassica oleracea",
+          "url": "https://uses.plantnet-project.org/en/Brassica_oleracea_(PROSEA)",
+          "quote": "the cultivated 2 n = 18 Brassica group is generally considered to belong to one species: B. oleracea, including e.g. white, red and savoy cabbage, cauliflower, broccoli, Brussels sprouts, kohlrabi and different kinds of kale.",
+          "accessed": "2026-12-26"
         }
       ],
       "search_terms_en": [
@@ -8405,7 +8411,7 @@
         {
           "name": "Harvard T.H. Chan School of Public Health, The Nutrition Source: Legumes and Pulses",
           "url": "https://nutritionsource.hsph.harvard.edu/legumes-pulses/",
-          "quote": "a pea pod is a legume, but the pea inside the pod is the pulse.",
+          "quote": "A pulse is the edible seed from a legume plant. Pulses include beans, lentils, and peas. For example, a pea pod is a legume, but the pea inside the pod is the pulse.",
           "accessed": "2026-12-26"
         }
       ],

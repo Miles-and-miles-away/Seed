@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -766,6 +767,126 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(QuizItemSheet), findsOneWidget);
     });
+
+    testWidgets('a long look lets go unanswered, a quick tap answers', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildApp());
+      await tester.pumpAndSettle();
+      final rest = tester.getRect(find.byType(Card).first);
+
+      final finger = await tester.startGesture(tester.getCenter(tokenTitle(1)));
+      await tester.pump(kLongPressTimeout + durationNormal);
+      await finger.up();
+      await tester.pumpAndSettle();
+      expect(find.text('Keep going'), findsNothing);
+      expect(tester.getRect(find.byType(Card).first), rest);
+
+      await tester.tap(tokenTitle(1));
+      await tester.pumpAndSettle();
+      expect(find.text('Keep going'), findsOneWidget);
+    });
+
+    testWidgets('a touch the system takes away restores the tokens', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildApp());
+      await tester.pumpAndSettle();
+      final rest = tester.getRect(find.byType(Card).first);
+
+      final finger = await tester.startGesture(tester.getCenter(tokenTitle(1)));
+      await tester.pumpAndSettle();
+      expect(tester.getRect(find.byType(Card).first), isNot(rest));
+      await finger.cancel();
+      await tester.pumpAndSettle();
+      expect(find.text('Keep going'), findsNothing);
+      expect(tester.getRect(find.byType(Card).first), rest);
+    });
+
+    for (final (travel, answers) in [(40.0, false), (50.0, true)]) {
+      testWidgets(
+        'a ${travel.round()}pt drag ${answers ? 'answers' : 'does '
+                  'not answer'}',
+        (tester) async {
+          await tester.pumpWidget(buildApp());
+          await tester.pumpAndSettle();
+
+          final finger = await tester.startGesture(
+            tester.getCenter(tokenTitle(1)),
+          );
+          for (var moved = 0.0; moved < travel; moved += 10) {
+            await finger.moveBy(const Offset(0, -10));
+            await tester.pump();
+          }
+          await finger.up();
+          await tester.pumpAndSettle();
+          expect(
+            find.text('Keep going'),
+            answers ? findsOneWidget : findsNothing,
+          );
+        },
+      );
+    }
+
+    for (final held in [0, 1]) {
+      testWidgets('the held token ${held + 1} rides over the other', (
+        tester,
+      ) async {
+        await tester.pumpWidget(buildApp());
+        await tester.pumpAndSettle();
+        Finder surface(int index) => find
+            .descendant(
+              of: find.byType(Card).at(index),
+              matching: find.byType(Material),
+            )
+            .first;
+
+        final finger = await tester.startGesture(
+          tester.getCenter(tokenTitle(held)),
+        );
+        for (var step = 0; step < 6; step++) {
+          await finger.moveBy(const Offset(0, -10));
+          await tester.pump();
+        }
+        final shared = tester
+            .getRect(surface(0))
+            .intersect(tester.getRect(surface(1)));
+        expect(shared.width, greaterThan(0));
+        expect(shared.height, greaterThan(0));
+        final targets = tester
+            .hitTestOnBinding(shared.center)
+            .path
+            .map((entry) => entry.target);
+        expect(targets, contains(tester.renderObject(surface(held))));
+        expect(
+          targets,
+          isNot(contains(tester.renderObject(surface(1 - held)))),
+        );
+        await finger.up();
+        await tester.pumpAndSettle();
+      });
+    }
+
+    testWidgets('a second finger on an info button leaves no trace', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildApp());
+      await tester.pumpAndSettle();
+      final rest = tester.getRect(find.byType(Card).first);
+      final info = tester.getCenter(find.byType(InfoIconButton).first);
+
+      final first = await tester.startGesture(info);
+      final second = await tester.startGesture(info);
+      await first.cancel();
+      await second.cancel();
+      await tester.pumpAndSettle();
+
+      final finger = await tester.startGesture(tester.getCenter(tokenTitle(1)));
+      await tester.pumpAndSettle();
+      expect(tester.getRect(find.byType(Card).first), isNot(rest));
+      await finger.up();
+      await tester.pumpAndSettle();
+    });
   });
 
   group('info sheet', () {
@@ -1218,6 +1339,19 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(QuizItemSheet), findsOneWidget);
       },
+    );
+  });
+
+  testWidgets('the streak line wraps at twice the text size', (tester) async {
+    sizeViewport(tester, size: const Size(320, 568));
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getTopLeft(find.text('Best: 0')).dy,
+      greaterThan(tester.getTopLeft(find.text('Streak: 0')).dy),
     );
   });
 

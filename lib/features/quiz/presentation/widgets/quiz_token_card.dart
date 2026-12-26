@@ -30,7 +30,7 @@ class QuizTokenCard extends StatelessWidget {
     required this.face,
     required this.onInfo,
     required this.width,
-    this.onInfoDown,
+    this.onInfoHeld,
     this.lifted = false,
     super.key,
   });
@@ -42,8 +42,8 @@ class QuizTokenCard extends StatelessWidget {
   final QuizTokenFace face;
   final VoidCallback onInfo;
 
-  /// A finger landed on the info button rather than on the token.
-  final VoidCallback? onInfoDown;
+  /// A finger landed on the info button rather than on the token, or left it.
+  final ValueChanged<bool>? onInfoHeld;
 
   /// Raised while the finger is on it.
   final bool lifted;
@@ -89,7 +89,9 @@ class QuizTokenCard extends StatelessWidget {
       ),
     );
     final info = Listener(
-      onPointerDown: (_) => onInfoDown?.call(),
+      onPointerDown: (_) => onInfoHeld?.call(true),
+      onPointerUp: (_) => onInfoHeld?.call(false),
+      onPointerCancel: (_) => onInfoHeld?.call(false),
       child: InfoIconButton(
         tooltip: l10n.quizItemInfoTooltip(card.title),
         onPressed: onInfo,

@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -123,6 +125,10 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
 
   /// The current touch is on an info button, which must stay put for it.
   bool _infoDown = false;
+
+  /// The press outlasted a tap: letting go puts the tokens back unanswered.
+  bool _heldLong = false;
+  Timer? _holdTimer;
   double _dragTurn = 0;
 
   /// The card the user claims is the bigger user, once they commit.
@@ -146,6 +152,12 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
   void initState() {
     super.initState();
     ref.read(analyticsServiceProvider).logQuizOpened();
+  }
+
+  @override
+  void dispose() {
+    _holdTimer?.cancel();
+    super.dispose();
   }
 
   @override
@@ -297,14 +309,15 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
   }
 
   void _onDragDown(int index) {
-    if (_infoDown) {
-      _infoDown = false;
-      return;
-    }
+    if (_infoDown) return;
+    _heldLong = false;
+    _holdTimer?.cancel();
+    _holdTimer = Timer(kLongPressTimeout, () => _heldLong = true);
     setState(() => _heldIndex = index);
   }
 
   void _onDragCancel() {
+    _holdTimer?.cancel();
     if (_heldIndex == null) return;
     setState(() {
       _heldIndex = null;
@@ -327,6 +340,7 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
   }
 
   void _onDragEnd() {
+    _holdTimer?.cancel();
     if (_revealed) return;
     if (_dragTurn.abs() < _wheelCommitThreshold) {
       setState(() {
@@ -445,8 +459,9 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
         spacingXxl,
       ),
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(
               l10n.quizStreakLabel(_streak),
@@ -647,7 +662,11 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
       onTap: choose,
       child: GestureDetector(
         excludeFromSemantics: true,
-        onTap: choose,
+        onTap: _revealed
+            ? null
+            : () {
+                if (!_heldLong) _answer(index);
+              },
         // None once revealed, so a drag on a token scrolls the page.
         onVerticalDragDown: _revealed ? null : (_) => _onDragDown(index),
         onVerticalDragCancel: _revealed ? null : _onDragCancel,
@@ -667,7 +686,7 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
           face: _face,
           width: width,
           lifted: _heldIndex == index,
-          onInfoDown: _revealed ? null : () => _infoDown = true,
+          onInfoHeld: _revealed ? null : (held) => _infoDown = held,
           onInfo: () => QuizItemSheet.show(
             context,
             card: card,

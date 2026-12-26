@@ -696,7 +696,9 @@ drag up the one you think produces more carbon.
   tokens overlapping. The drag is damped below 1:1 so it feels weighted,
   needs 0.5 rad to commit (a nudge is not an answer), and pops into
   place on `elasticOut` with a medium-impact haptic. Or tap a token: it
-  answers the same way, with the same turn and haptic. To a screen
+  answers the same way, with the same turn and haptic. A press held
+  past the long-press time is a look, not a tap: letting go restores
+  both tokens unanswered. To a screen
   reader each token is one button (name and amount, "Choose this one",
   a tap action, no scroll actions), and after the answer its label
   carries the figure; the verdict and the streak are announced.
