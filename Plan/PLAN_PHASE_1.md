@@ -546,18 +546,18 @@ actionLibrary/
 ### Level System
 
 ```dart
-// Level calculation (logarithmic scaling)
+// Level calculation (geometric scaling)
 int calculateLevel(int points) {
   if (points <= 0) return 1;
-  const basePoints = 100;
-  const scalingFactor = 1.5;
+  const basePoints = 21;
+  const scalingFactor = 1.025;
   return (log(points / basePoints * (scalingFactor - 1) + 1) / log(scalingFactor)).floor() + 1;
 }
 
 // Points required for level
 int pointsForLevel(int level) {
-  const basePoints = 100;
-  const scalingFactor = 1.5;
+  const basePoints = 21;
+  const scalingFactor = 1.025;
   return (basePoints * (pow(scalingFactor, level - 1) - 1) / (scalingFactor - 1)).round();
 }
 ```

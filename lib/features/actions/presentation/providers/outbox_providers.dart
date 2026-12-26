@@ -12,6 +12,7 @@ import 'package:seed_app/core/utils/date_helpers.dart';
 import 'package:seed_app/core/utils/is_offline.dart';
 import 'package:seed_app/core/utils/log_error_message.dart';
 import 'package:seed_app/features/actions/data/models/action_log_model.dart';
+import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/data/services/action_outbox_store.dart';
 import 'package:seed_app/features/actions/data/services/action_scorer.dart';
 import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
@@ -101,9 +102,6 @@ class OutboxState {
 
   List<OutboxEntry> get pending => contents.pending;
 
-  /// The rejected entries the user has not dismissed yet.
-  int get unseenRejected => contents.rejected.length - contents.rejectedSeen;
-
   /// The waiting entries that a server user with [serverCount] actions
   /// does not include yet.
   List<OutboxEntry> visibleFor(int serverCount) =>
@@ -152,6 +150,9 @@ class ActionOutbox extends _$ActionOutbox {
   int _throttled = 0;
   DateTime? _settleSince;
   DateTime? _retryAfter;
+
+  /// Entries this drain leaves waiting for the device clock.
+  final _ahead = <String>{};
   bool _loadFailed = false;
 
   @override
@@ -250,7 +251,7 @@ class ActionOutbox extends _$ActionOutbox {
   /// sight until a sync problem meets it.
   Future<ActionLogResult> enqueue(
     OutboxEntry entry, {
-    required int goalCountBefore,
+    required FutureOr<int> goalCountBefore,
     bool offline = true,
   }) async {
     await _ready();
@@ -325,6 +326,7 @@ class ActionOutbox extends _$ActionOutbox {
     );
     final result = fold.results.last;
     unawaited(drain(retryNow: true));
+    final goalCount = await goalCountBefore;
     return ActionLogResult(
       actionLog: result.actionLog,
       newStreakDays: result.newStreakDays,
@@ -333,17 +335,25 @@ class ActionOutbox extends _$ActionOutbox {
       eggStreakReset: result.eggStreakReset,
       challengeCompleted: result.challengeCompleted,
       newTotalActionsCount: result.newTotalActionsCount,
-      newGoalCount: goalCountBefore + 1,
+      newGoalCount: goalCount + 1,
       queuedOffline: queued,
       newPoints: result.newPoints,
       newLevel: result.newLevel,
+      newMascotLevel: result.newMascotLevel,
+      isLongestStreak: result.isLongestStreak,
       brokenStreak: result.brokenStreak,
     );
   }
 
-  /// Marks every rejected entry as seen by the user.
-  Future<void> acknowledgeRejected() => _save(
-    state.contents.copyWith(rejectedSeen: state.contents.rejected.length),
+  /// Drops the rejected entries in [ids] once the user has been told about
+  /// them.
+  Future<void> acknowledgeRejected(Set<String> ids) => _save(
+    state.contents.copyWith(
+      rejected: [
+        for (final e in state.contents.rejected)
+          if (!ids.contains(e.logId)) e,
+      ],
+    ),
   );
 
   /// Sends the waiting entries now, or after the server's sync gap, for
@@ -395,9 +405,9 @@ class ActionOutbox extends _$ActionOutbox {
     _set(state.copyWith(syncing: true));
     try {
       if (!await _settleSent(userId)) return;
-      await _expire();
+      _ahead.clear();
       var staleRetries = 0;
-      while (ref.mounted && _userId == userId && state.pending.isNotEmpty) {
+      while (ref.mounted && _userId == userId && _sendable.isNotEmpty) {
         if (_waitOutSyncGap()) return;
         final outcome = await _sendBatch(userId);
         if (outcome == _Outcome.stop) return;
@@ -407,6 +417,11 @@ class ActionOutbox extends _$ActionOutbox {
           _showWaiting();
           return;
         }
+      }
+      if (ref.mounted && _userId == userId && _ahead.isNotEmpty) {
+        appLogger.warning('Outbox: log times are ahead of the server clock');
+        _showWaiting();
+        _backOff();
       }
     } finally {
       if (ref.mounted && _userId == userId) {
@@ -463,16 +478,59 @@ class ActionOutbox extends _$ActionOutbox {
     }
   }
 
-  Future<void> _expire() async {
-    final cutoff = ref
-        .read(clockProvider)()
-        .subtract(const Duration(days: AppConstants.maxOfflineLogAgeDays));
-    final expired = [
-      for (final e in state.pending)
-        if (!e.loggedAt.isAfter(cutoff)) e,
-    ];
-    if (expired.isEmpty) return;
-    await _reject({for (final e in expired) e.logId: 'expired'});
+  Iterable<OutboxEntry> get _sendable =>
+      state.pending.where((e) => !_ahead.contains(e.logId));
+
+  /// Rejects the entries in [reasons], except the ones that can still
+  /// sync: a library action takes the server's current values once, and
+  /// a time after this device's clock moves back to it. A time that only
+  /// the server calls future waits, because the device clock is ahead.
+  Future<_Outcome> _settleRejected(
+    String userId,
+    Map<String, String> reasons,
+  ) async {
+    var library = const <String, ActionModel>{};
+    if (reasons.containsValue('mismatch')) {
+      final actions = await ref
+          .read(actionLibraryDataSourceProvider)
+          .getServerActions();
+      if (!ref.mounted || _userId != userId) return _Outcome.stop;
+      library = {for (final a in actions) a.id: a};
+      ref.invalidate(actionLibraryProvider);
+    }
+    final now = ref.read(clockProvider)();
+    final fixed = <String, OutboxEntry>{};
+    var ahead = false;
+    for (final e in state.pending) {
+      final reason = reasons[e.logId];
+      if (reason == 'mismatch') {
+        final current = library[e.action.id];
+        if (current != null &&
+            (current.points != e.action.points ||
+                current.co2Grams != e.action.co2Grams)) {
+          fixed[e.logId] = e.copyWith(action: current);
+        }
+      } else if (reason == 'future') {
+        if (e.loggedAt.isAfter(now)) {
+          fixed[e.logId] = e.copyWith(loggedAtMs: now.millisecondsSinceEpoch);
+        } else {
+          _ahead.add(e.logId);
+          ahead = true;
+        }
+      }
+    }
+    reasons.removeWhere(
+      (id, _) => fixed.containsKey(id) || _ahead.contains(id),
+    );
+    if (fixed.isNotEmpty) {
+      await _save(
+        state.contents.copyWith(
+          pending: [for (final e in state.pending) fixed[e.logId] ?? e],
+        ),
+      );
+    }
+    if (reasons.isNotEmpty) await _reject(reasons);
+    return ahead ? _Outcome.ahead : _Outcome.sent;
   }
 
   Future<void> _reject(Map<String, String> reasons) {
@@ -495,7 +553,7 @@ class ActionOutbox extends _$ActionOutbox {
         rejected: [
           ...contents.rejected,
           for (final e in contents.pending)
-            if (reasons[e.logId] case final reason?) e.rejectedFor(reason),
+            if (reasons[e.logId] case final reason?) e.copyWith(reason: reason),
         ],
       ),
     );
@@ -518,9 +576,7 @@ class ActionOutbox extends _$ActionOutbox {
   }
 
   Future<_Outcome> _sendBatch(String userId) async {
-    final batch = state.pending
-        .take(AppConstants.maxOfflineLogsPerSync)
-        .toList();
+    final batch = _sendable.take(AppConstants.maxOfflineLogsPerSync).toList();
     final ids = {for (final e in batch) e.logId};
     var called = false;
     try {
@@ -607,12 +663,12 @@ class ActionOutbox extends _$ActionOutbox {
           for (final r in rejected.whereType<Map<Object?, Object?>>())
             r['id']! as String: r['reason']! as String,
         };
-        // A mismatch can mean a stale action library; read it again.
-        if (reasons.containsValue('mismatch')) {
-          ref.invalidate(actionLibraryProvider);
+        try {
+          return await _settleRejected(userId, reasons);
+        } on Object catch (e, stackTrace) {
+          if (!ref.mounted || _userId != userId) return _Outcome.stop;
+          return _fail(e, stackTrace);
         }
-        await _reject(reasons);
-        return _Outcome.sent;
       }
       return _fail(e, stackTrace);
     } on Object catch (e, stackTrace) {
@@ -659,6 +715,11 @@ class ActionOutbox extends _$ActionOutbox {
       error: error,
       stackTrace: stackTrace,
     );
+    _backOff();
+    return _Outcome.stop;
+  }
+
+  void _backOff() {
     _throttled = 0;
     final delay = _retryInterval * (1 << _failures.clamp(0, 10));
     _failures++;
@@ -666,7 +727,6 @@ class ActionOutbox extends _$ActionOutbox {
         .read(clockProvider)()
         .add(delay < _maxRetryDelay ? delay : _maxRetryDelay);
     if (ref.mounted) _set(state.copyWith(failed: true));
-    return _Outcome.stop;
   }
 
   void _showWaiting() {
@@ -683,7 +743,7 @@ class ActionOutbox extends _$ActionOutbox {
   }
 }
 
-enum _Outcome { sent, staleBase, stop }
+enum _Outcome { sent, staleBase, ahead, stop }
 
 /// The syncOfflineLogs request for [batch], scored as [fold] over the
 /// server [user] with [baseCount] actions; the function refuses it if

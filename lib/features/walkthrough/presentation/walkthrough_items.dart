@@ -1,5 +1,9 @@
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 
+/// Stored in `settings.walkthroughFound` when the user skips the tour. No
+/// item counts as found, so the Eco-Dex entry for the full tour stays closed.
+const walkthroughSkipped = 'skipped';
+
 /// Everything the walkthrough asks a new user to find. [name] is the id
 /// stored in the user's `settings.walkthroughFound` list.
 enum WalkthroughItem {

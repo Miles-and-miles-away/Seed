@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/features/transport/transport.dart';
+import 'package:seed_app/shared/domain/carbon_comparison.dart';
 
 TransportMode _mode({
   String id = 'test_mode',
@@ -75,6 +76,44 @@ void main() {
     });
   });
 
+  group('pricedMode', () {
+    final modes = {
+      'flight_domestic': _mode(id: 'flight_domestic', gCo2ePerKm: 260),
+      'flight_shorthaul': _mode(id: 'flight_shorthaul', gCo2ePerKm: 150),
+      'flight_longhaul': _mode(id: 'flight_longhaul', gCo2ePerKm: 140),
+    };
+    double factor(String id, double km) => TransportCalculator.pricedMode(
+      modes,
+      JourneyLeg(modeId: id, distanceKm: km),
+    )!.gCo2ePerKm;
+
+    test('both short flight modes share one factor for each distance', () {
+      for (final km in [300.0, 434.0, 959.0, 1484.0, 3000.0]) {
+        expect(
+          factor('flight_shorthaul', km),
+          factor('flight_domestic', km),
+          reason: '$km km',
+        );
+      }
+    });
+
+    test('a domestic flight blends towards the short-haul factor', () {
+      expect(factor('flight_domestic', 300), 260);
+      expect(factor('flight_domestic', 959), closeTo(205, 1e-9));
+      expect(factor('flight_domestic', 2000), 150);
+      expect(
+        TransportCalculator.journeyCo2eGrams(modes, const [
+          JourneyLeg(modeId: 'flight_domestic', distanceKm: 959),
+        ]),
+        closeTo(205 * 959, 1e-6),
+      );
+    });
+
+    test('other modes keep their own factor', () {
+      expect(factor('flight_longhaul', 300), 140);
+    });
+  });
+
   group('journeyCo2eGrams', () {
     test('sums legs across modes', () {
       final modes = TransportCalculator.byId([
@@ -103,6 +142,72 @@ void main() {
         throwsArgumentError,
       );
     });
+  });
+
+  group('isTooClose', () {
+    JourneyLeg leg(String modeId, double km) =>
+        JourneyLeg(modeId: modeId, distanceKm: km);
+    final modes = TransportCalculator.byId([
+      _mode(id: 'car'),
+      _mode(id: 'rail', gCo2ePerKm: 10),
+    ]);
+    bool tooClose(List<List<JourneyLeg>> options) =>
+        TransportCalculator.isTooClose(
+          compareTotals([
+            for (final legs in options)
+              TransportCalculator.journeyCo2eGrams(modes, legs),
+          ])!,
+          options,
+        );
+
+    test('a gap of exactly 20% names a winner, a smaller one does not', () {
+      expect(
+        tooClose([
+          [leg('car', 10)],
+          [leg('rail', 80)],
+        ]),
+        isFalse,
+      );
+      expect(
+        tooClose([
+          [leg('car', 10)],
+          [leg('rail', 81)],
+        ]),
+        isTrue,
+      );
+    });
+
+    test('a small gap on one shared mode names a winner', () {
+      expect(
+        tooClose([
+          [leg('car', 10)],
+          [leg('car', 11)],
+        ]),
+        isFalse,
+      );
+    });
+
+    test('a small gap between mixes of the same modes does not', () {
+      expect(
+        tooClose([
+          [leg('car', 10), leg('rail', 1)],
+          [leg('car', 1), leg('rail', 85)],
+        ]),
+        isTrue,
+      );
+    });
+  });
+
+  test('lengthRatio of exactly 2.0 is still within the same-trip limit', () {
+    final ratio = TransportCalculator.lengthRatio(const [
+      [JourneyLeg(modeId: 'a', distanceKm: 10)],
+      [
+        JourneyLeg(modeId: 'a', distanceKm: 15),
+        JourneyLeg(modeId: 'b', distanceKm: 5),
+      ],
+    ]);
+    expect(ratio, 2.0);
+    expect(ratio > TransportCalculator.sameTripMaxRatio, isFalse);
   });
 
   group('real dataset journeys', () {

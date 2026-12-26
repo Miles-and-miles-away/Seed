@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -8,126 +9,348 @@ import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/utils/reduce_motion.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
+import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot.dart';
+import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot_painter.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
+import 'package:seed_app/features/mascot/presentation/widgets/mascot_image.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
 import 'package:seed_app/shared/services/streak_service.dart';
 import 'package:seed_app/shared/widgets/celebration_overlay.dart';
+import 'package:seed_app/shared/widgets/goal_picker_sheet.dart';
+import 'package:seed_app/shared/widgets/phrase_text.dart';
 
-const _tailSize = Size(18, 9);
-const _maxBubbleWidth = 280.0;
+const _maxBubbleWidth = 200.0;
+
+const _minBubbleWidth = 150.0;
+const _maxTextScale = 1.3;
+const _outlineWidth = 2.0;
+
+const _headGap = 4.0;
+
+/// How far the bubble floats above the mouth, as a fraction of that box.
+const _bubbleRise = 0.14;
+
+/// The top of the mascot's hop to its place beside the bubble.
+const _hopHeight = 20.0;
 
 const _greetingStay = Duration(seconds: 4);
+const _goalStay = Duration(seconds: 6);
 
-/// The mascot's speech: a rounded card with a tail that points up at the
-/// mascot below it, or down at the mascot above it.
+/// The room for a remembered goal on the narrowest phone, under the title.
+@visibleForTesting
+const goalTextHeight = 184.0;
+const _textLineHeight = 20.0;
+const _goalOdds = 3;
+
+/// [speech], with a line for the days left for an egg while there is one.
+String withEggDays(AppLocalizations l10n, String speech, int? daysLeft) =>
+    daysLeft == null ? speech : '$speech\n${l10n.eggHatchesIn(daysLeft)}';
+
+/// The mascot's speech: a comic oval with a [tail] at its lower left.
 class SpeechBubble extends StatelessWidget {
   const SpeechBubble({
     required this.text,
+    required this.tail,
     this.title,
-    this.pointsUp = false,
+    this.maxTextHeight,
     super.key,
   });
 
   final String text;
   final String? title;
-  final bool pointsUp;
+
+  /// Whole lines beyond this height end in an ellipsis.
+  final double? maxTextHeight;
+
+  /// Where the tail ends, from the bottom left corner of the oval.
+  final Offset tail;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final color = theme.colorScheme.surface;
-    final tail = CustomPaint(
-      size: _tailSize,
-      painter: _TailPainter(color: color, pointsUp: pointsUp),
-    );
+    final ink = theme.colorScheme.onSurface;
     final title = this.title;
+    final lineHeight = MediaQuery.textScalerOf(context).scale(_textLineHeight);
+    final maxLines = switch (maxTextHeight) {
+      final height? => height ~/ lineHeight,
+      null => null,
+    };
     return Semantics(
       liveRegion: true,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: _maxBubbleWidth),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (pointsUp) tail,
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: borderRadiusLg,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: opacitySubtle),
-                    blurRadius: spacingSm,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: spacingMd,
-                  vertical: spacingSm,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (title != null)
-                      Text(
-                        title,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: theme.colorScheme.onSurface,
-                        ),
-                      ),
-                    Text(
-                      text,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurface,
-                      ),
+        child: CustomPaint(
+          painter: _BubblePainter(
+            color: theme.colorScheme.surface,
+            outline: ink,
+            tail: tail,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(spacingLg),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (title != null)
+                  Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: ink,
                     ),
-                  ],
+                  ),
+                PhraseText(
+                  text,
+                  textAlign: TextAlign.center,
+                  maxLines: maxLines,
+                  overflow: maxLines == null ? null : TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyMedium?.copyWith(color: ink),
                 ),
-              ),
+              ],
             ),
-            if (!pointsUp) tail,
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _TailPainter extends CustomPainter {
-  const _TailPainter({required this.color, required this.pointsUp});
+class _BubblePainter extends CustomPainter {
+  const _BubblePainter({
+    required this.color,
+    required this.outline,
+    required this.tail,
+  });
+
+  /// The handle length of each quarter: 0.55 is an ellipse, 1 a rectangle.
+  /// The fuller oval leaves room for the corners of the text.
+  static const double _fullness = 0.74;
 
   final Color color;
-  final bool pointsUp;
+  final Color outline;
+  final Offset tail;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final tip = pointsUp ? 0.0 : size.height;
-    final base = size.height - tip;
-    canvas.drawPath(
-      Path()
-        ..moveTo(0, base)
-        ..lineTo(size.width / 2, tip)
-        ..lineTo(size.width, base)
-        ..close(),
-      Paint()..color = color,
+    final oval = (Offset.zero & size).deflate(_outlineWidth / 2);
+    final centre = oval.center;
+    final handle = Offset(oval.width, oval.height) / 2 * _fullness;
+    final body = Path()
+      ..moveTo(centre.dx, oval.top)
+      ..cubicTo(
+        centre.dx + handle.dx,
+        oval.top,
+        oval.right,
+        centre.dy - handle.dy,
+        oval.right,
+        centre.dy,
+      )
+      ..cubicTo(
+        oval.right,
+        centre.dy + handle.dy,
+        centre.dx + handle.dx,
+        oval.bottom,
+        centre.dx,
+        oval.bottom,
+      )
+      ..cubicTo(
+        centre.dx - handle.dx,
+        oval.bottom,
+        oval.left,
+        centre.dy + handle.dy,
+        oval.left,
+        centre.dy,
+      )
+      ..cubicTo(
+        oval.left,
+        centre.dy - handle.dy,
+        centre.dx - handle.dx,
+        oval.top,
+        centre.dx,
+        oval.top,
+      )
+      ..close();
+    // The tail falls from the oval, then bends to end level with the mouth.
+    final tip = size.bottomLeft(tail);
+    final root = Offset(
+      oval.left + math.min(size.height * 0.4, size.width * 0.3),
+      centre.dy,
+    );
+    final pointer = Path()
+      ..moveTo(root.dx, root.dy)
+      ..quadraticBezierTo(root.dx - 6, tip.dy - 10, tip.dx, tip.dy)
+      ..quadraticBezierTo(root.dx + 14, tip.dy + 1, root.dx + 30, root.dy)
+      ..close();
+    final bubble = Path.combine(PathOperation.union, body, pointer);
+    canvas
+      ..drawPath(bubble, Paint()..color = color)
+      ..drawPath(
+        bubble,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = _outlineWidth
+          ..strokeJoin = StrokeJoin.round
+          ..color = outline,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_BubblePainter old) =>
+      old.color != color || old.outline != outline || old.tail != tail;
+}
+
+/// A mascot over its [details], if any. While its bubble shows, the mascot
+/// hops down to the bottom left in their place and the bubble has the rest.
+class MascotWithBubble extends StatelessWidget {
+  const MascotWithBubble({
+    required this.assetPath,
+    required this.size,
+    required this.mascot,
+    this.details,
+    this.bubble,
+    super.key,
+  });
+
+  final String? assetPath;
+
+  /// The side of the square box that [mascot] fills.
+  final double size;
+  final Widget mascot;
+  final Widget? details;
+
+  /// Builds the bubble with its [SpeechBubble.tail].
+  final SpeechBubble Function(Offset tail)? bubble;
+
+  ({Offset speech, double head}) get _edges {
+    final path = assetPath;
+    final drawn = path == null ? null : drawnMascotStage(path);
+    if (drawn == null) return (speech: Offset(size, size) / 2, head: size);
+    final painter = drawnMascotPainter(drawn.speciesId, drawn.stage);
+    final scale = size / DrawnMascotPainter.designSize;
+    return (
+      speech: painter.speechPoint * scale,
+      head: painter.headRight * scale,
     );
   }
 
   @override
-  bool shouldRepaint(_TailPainter old) =>
-      old.color != color || old.pointsUp != pointsUp;
+  Widget build(BuildContext context) {
+    final speaking = bubble != null;
+    final fade = reduceMotionOf(context) ? Duration.zero : durationMedium;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(width: double.infinity, height: size),
+            if (details case final details?)
+              IgnorePointer(
+                ignoring: speaking,
+                child: AnimatedOpacity(
+                  opacity: speaking ? 0 : 1,
+                  duration: fade,
+                  child: details,
+                ),
+              ),
+          ],
+        ),
+        // Reaches into the padding around it.
+        Positioned.fill(
+          left: -spacingLg,
+          right: -spacingLg,
+          child: LayoutBuilder(
+            builder: (context, constraints) =>
+                _buildScene(context, constraints.maxWidth),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildScene(BuildContext context, double width) {
+    final reduce = reduceMotionOf(context);
+    final hop = reduce ? Duration.zero : durationSlow;
+    final (:speech, :head) = _edges;
+    // A narrow screen shrinks the mascot, so the bubble keeps its width.
+    final shrink = ((width - _minBubbleWidth - _headGap) / head).clamp(
+      0.5,
+      1.0,
+    );
+    final start = head * shrink + _headGap;
+    final rise = size * _bubbleRise;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned.fill(
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(end: bubble == null ? 0 : 1),
+            duration: hop,
+            curve: Curves.easeInOut,
+            builder: (_, aside, child) => Transform.translate(
+              offset: Offset(0, -_hopHeight * math.sin(math.pi * aside)),
+              child: Align(
+                alignment: Alignment.lerp(
+                  Alignment.topCenter,
+                  Alignment.bottomLeft,
+                  aside,
+                )!,
+                child: Transform.scale(
+                  scale: 1 - (1 - shrink) * aside,
+                  alignment: Alignment.bottomLeft,
+                  child: child,
+                ),
+              ),
+            ),
+            child: mascot,
+          ),
+        ),
+        Positioned(
+          left: start,
+          right: 0,
+          bottom: (size - speech.dy) * shrink + rise,
+          child: IgnorePointer(
+            child: Align(
+              alignment: Alignment.bottomLeft,
+              // Larger text would break words beside the mascot.
+              child: MediaQuery.withClampedTextScaling(
+                maxScaleFactor: _maxTextScale,
+                child: AnimatedSwitcher(
+                  // Waits for the mascot to land.
+                  duration: hop * 2,
+                  switchInCurve: const Interval(0.5, 1),
+                  reverseDuration: reduce ? Duration.zero : durationMedium,
+                  child:
+                      bubble?.call(Offset(speech.dx * shrink - start, rise)) ??
+                      const SizedBox.shrink(),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
-/// Shows the daily greeting over [child] (the content under Home's
-/// mascot) while it plays, and hides [child] for that time.
+/// Shows the daily greeting beside [child] (Home's mascot) while it plays,
+/// in place of the [details] below it.
+/// One greeting in three recalls the personal goal in place of the streak,
+/// but never after a break.
 class MascotGreetingBubble extends ConsumerStatefulWidget {
-  const MascotGreetingBubble({required this.child, super.key});
+  const MascotGreetingBubble({
+    required this.size,
+    required this.child,
+    this.details,
+    this.random,
+    super.key,
+  });
 
+  /// The side of the square box that [child] fills.
+  final double size;
   final Widget child;
+  final Widget? details;
+  final math.Random? random;
 
   @override
   ConsumerState<MascotGreetingBubble> createState() =>
@@ -135,7 +358,9 @@ class MascotGreetingBubble extends ConsumerStatefulWidget {
 }
 
 class _MascotGreetingBubbleState extends ConsumerState<MascotGreetingBubble> {
+  late final math.Random _random = widget.random ?? math.Random();
   bool _showing = false;
+  String? _goal;
   Timer? _timer;
   ValueListenable<int>? _celebrations;
 
@@ -155,8 +380,16 @@ class _MascotGreetingBubbleState extends ConsumerState<MascotGreetingBubble> {
 
   void _show() {
     _timer?.cancel();
-    setState(() => _showing = true);
-    _timer = Timer(_greetingStay, () {
+    final recallsGoal =
+        !ref.read(returningAfterBreakProvider) &&
+        _random.nextInt(_goalOdds) == 0;
+    setState(() {
+      _showing = true;
+      _goal = recallsGoal
+          ? ref.read(currentUserProvider).value?.personalGoal
+          : null;
+    });
+    _timer = Timer(_goal == null ? _greetingStay : _goalStay, () {
       if (!mounted) return;
       setState(() => _showing = false);
       ref.read(dailyGreetedProvider.notifier).store();
@@ -176,31 +409,16 @@ class _MascotGreetingBubbleState extends ConsumerState<MascotGreetingBubble> {
     ref.listen(dailyGreetedProvider, (_, day) {
       if (day != null) _show();
     });
-    final duration = reduceMotionOf(context) ? Duration.zero : durationMedium;
-    return Stack(
-      clipBehavior: Clip.none,
-      alignment: Alignment.topCenter,
-      children: [
-        SizedBox(
-          width: double.infinity,
-          child: IgnorePointer(
-            ignoring: _showing,
-            child: AnimatedOpacity(
-              opacity: _showing ? 0 : 1,
-              duration: duration,
-              child: widget.child,
-            ),
-          ),
-        ),
-        AnimatedSwitcher(
-          duration: duration,
-          child: _showing ? _bubble(context) : const SizedBox.shrink(),
-        ),
-      ],
+    return MascotWithBubble(
+      assetPath: ref.watch(activeMascotAssetPathProvider),
+      size: widget.size,
+      mascot: widget.child,
+      details: widget.details,
+      bubble: _showing ? _bubble : null,
     );
   }
 
-  Widget _bubble(BuildContext context) {
+  SpeechBubble _bubble(Offset tail) {
     final l10n = AppLocalizations.of(context);
     final user = ref.read(currentUserProvider).value;
     final streak = displayedStreak(
@@ -210,13 +428,22 @@ class _MascotGreetingBubbleState extends ConsumerState<MascotGreetingBubble> {
       lastActionDay: user?.lastActionDay ?? '',
       now: ref.read(clockProvider)(),
     );
+    final goal = _goal;
+    final greeting = streak > 0
+        ? l10n.mascotGreetingStreak(streak)
+        : ref.read(returningAfterBreakProvider)
+        ? l10n.mascotGreetingReturn
+        : (user?.currentStreak ?? 0) > 1
+        ? l10n.streakBrokenMessage
+        : l10n.mascotGreetingNoStreak;
     return SpeechBubble(
       key: const ValueKey('greeting'),
+      tail: tail,
       title: l10n.mascotGreetingWelcome,
-      text: streak > 0
-          ? l10n.mascotGreetingStreak(streak)
-          : l10n.mascotGreetingNoStreak,
-      pointsUp: true,
+      maxTextHeight: goal == null ? null : goalTextHeight,
+      text: goal == null
+          ? withEggDays(l10n, greeting, ref.read(eggDaysLeftProvider))
+          : l10n.mascotRemembersGoal(localizedPersonalGoal(goal, l10n)),
     );
   }
 }

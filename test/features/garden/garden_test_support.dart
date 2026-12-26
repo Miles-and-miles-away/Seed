@@ -88,6 +88,7 @@ class GardenHarness {
     Map<String, int> actionCounts = const {},
     Map<String, Object> bag = const {'welcomed': true, 'seeds': threeSeeds},
     List<WalkthroughItem> toFind = const [],
+    bool skippedTour = false,
     int onDevice = 0,
     List<String> discovered = const [],
     DateTime? birth,
@@ -187,6 +188,7 @@ class GardenHarness {
                 walkthroughFound: [
                   for (final item in WalkthroughItem.values)
                     if (!toFind.contains(item)) item.name,
+                  if (skippedTour) walkthroughSkipped,
                 ],
               ),
             ),

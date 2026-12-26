@@ -25,6 +25,8 @@ import 'package:seed_app/features/settings/data/repositories/settings_repository
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
 import 'package:seed_app/shared/providers/notification_providers.dart';
+import 'package:seed_app/shared/widgets/error_display.dart';
+import 'package:seed_app/shared/widgets/skeleton_line.dart';
 
 import '../../../../helpers/test_helpers.dart';
 import '../../../walkthrough/walkthrough_test_support.dart';
@@ -167,7 +169,7 @@ void main() {
       expect(find.byType(Card), findsNothing);
     });
 
-    testWidgets('renders nothing while the action library loads', (
+    testWidgets('holds its place while the action library loads', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -179,7 +181,46 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      expect(find.byType(Card), findsNothing);
+      expect(find.text('DAILY ACTION CHALLENGE'), findsOneWidget);
+      expect(find.byType(SkeletonLine), findsOneWidget);
+    });
+
+    testWidgets('offers a retry when the templates fail to load', (
+      tester,
+    ) async {
+      var fails = true;
+      await tester.pumpWidget(
+        ProviderScope(
+          retry: (_, _) => null,
+          overrides: [
+            languageStoreOverride(),
+            currentUserProvider.overrideWith((_) => Stream.value(_user())),
+            actionLibraryProvider.overrideWith((_) async => const [_lights]),
+            challengeTemplateDataProvider.overrideWith(
+              (_) async => fails
+                  ? throw Exception('bad asset')
+                  : const ChallengeTemplateData(
+                      daily: [_lightsTemplate],
+                      multiDay: [],
+                    ),
+            ),
+          ],
+          child: const MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(body: DailyChallengeCard()),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(ErrorDisplay), findsOneWidget);
+
+      fails = false;
+      await tester.tap(find.byType(TextButton));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ErrorDisplay), findsNothing);
+      expect(find.text('Any energy action counts'), findsOneWidget);
     });
 
     testWidgets('names the action, the reward and the category rule', (
@@ -633,7 +674,7 @@ void main() {
             ),
           ]),
         );
-        await pumpUntilFound(tester, find.text('DAILY ACTION CHALLENGE'));
+        await pumpUntilFound(tester, find.text('Any energy action counts'));
 
         await tester.tap(find.text('DAILY ACTION CHALLENGE'));
         await pumpUntilFound(tester, find.byType(WalkthroughOverlay));

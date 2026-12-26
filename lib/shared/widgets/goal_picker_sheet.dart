@@ -30,12 +30,12 @@ final personalGoalPresetIds = _personalGoalPresets.keys;
 /// text the user typed instead.
 const personalGoalCustomPrefix = 'custom:';
 
-/// Max length of the free-text portion of a custom goal. The stored value is
-/// [personalGoalCustomPrefix] + this text, so the cap reserves room for the
-/// prefix within [AppConstants.maxPersonalGoalLength] (the size limit the
-/// Firestore rule enforces on the stored string).
-final maxCustomGoalTextLength =
-    AppConstants.maxPersonalGoalLength - personalGoalCustomPrefix.length;
+/// Max length of a custom goal's text, so that it fits the mascot's bubble.
+/// Japanese characters are twice as wide, so Japanese gets half.
+/// With [personalGoalCustomPrefix] it stays within
+/// [AppConstants.maxPersonalGoalLength], the cap of the Firestore rule.
+int maxCustomGoalTextLength(AppLocalizations l10n) =>
+    l10n.localeName == 'ja' ? 40 : 80;
 
 /// Resolves a stored goal value (preset ID or custom text) for display.
 String localizedPersonalGoal(String goal, AppLocalizations l10n) {
@@ -146,14 +146,10 @@ class _GoalPickerSheetState extends State<GoalPickerSheet> {
                   child: TextField(
                     controller: _customController,
                     autofocus: true,
-                    maxLength: maxCustomGoalTextLength,
-                    // Cap on UTF-16 units to match the Firestore rule's
-                    // .size(); the stored value prepends
-                    // personalGoalCustomPrefix, so the text cap reserves room
-                    // for it under the limit.
+                    maxLength: maxCustomGoalTextLength(l10n),
                     inputFormatters: [
                       Utf16LengthLimitingTextInputFormatter(
-                        maxCustomGoalTextLength,
+                        maxCustomGoalTextLength(l10n),
                       ),
                     ],
                     decoration: InputDecoration(

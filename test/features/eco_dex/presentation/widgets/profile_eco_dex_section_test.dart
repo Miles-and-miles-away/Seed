@@ -126,4 +126,20 @@ void main() {
       expect(receivedTab, 'ecodex');
     });
   });
+
+  testWidgets('a thumbnail is a button with the name of its entry', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      _wrap(entries: [_entry('e1')], discovered: const ['e1']),
+    );
+    await tester.pump();
+
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('name-e1')),
+      isSemantics(isButton: true, hasTapAction: true),
+    );
+    semantics.dispose();
+  });
 }

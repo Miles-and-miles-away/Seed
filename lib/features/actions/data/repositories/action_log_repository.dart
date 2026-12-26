@@ -148,6 +148,8 @@ class ActionLogResult {
     this.queuedOffline = false,
     this.newPoints = 0,
     this.newLevel,
+    this.newMascotLevel,
+    this.isLongestStreak = false,
     this.brokenStreak,
   });
 
@@ -183,6 +185,12 @@ class ActionLogResult {
 
   /// The level this log reached, or null when the level did not rise.
   final int? newLevel;
+
+  /// The level the active mascot reached, or null when it did not rise.
+  final int? newMascotLevel;
+
+  /// Whether the streak is the user's longest so far.
+  final bool isLongestStreak;
 
   /// The streak a missed day ended with this log, or null.
   final int? brokenStreak;

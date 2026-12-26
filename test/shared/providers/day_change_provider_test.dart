@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/features/actions/data/models/action_log_model.dart';
 import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
+import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/challenge/presentation/providers/challenge_providers.dart';
 import 'package:seed_app/features/eco_fact/presentation/providers/eco_fact_providers.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
@@ -78,6 +79,14 @@ void main() {
           built('hasUnreadFact');
           return false;
         }),
+        ecoFactInboxProvider.overrideWith((_) async {
+          built('ecoFactInbox');
+          return const [];
+        }),
+        activeMultiDayChallengeProvider.overrideWith((_) {
+          built('activeMultiDayChallenge');
+          return null;
+        }),
         shouldShowChallengeDialogProvider.overrideWith((_) {
           built('shouldShowChallengeDialog');
           return false;
@@ -92,6 +101,10 @@ void main() {
         todaySummaryProvider.overrideWith((_) {
           built('todaySummary');
           return Stream<DailySummaryModel?>.value(null);
+        }),
+        calendarMonthProvider.overrideWith((_, _) async {
+          built('calendarMonth');
+          return const <CalendarDayData>[];
         }),
         monthCalendarDataProvider.overrideWith((_) async {
           built('monthCalendarData');
@@ -143,10 +156,13 @@ void main() {
       ..listen(isTodayFactViewedProvider, (_, _) {})
       ..listen(isEcoFactLockedProvider, (_, _) {})
       ..listen(hasUnreadFactProvider, (_, _) {})
+      ..listen(ecoFactInboxProvider, (_, _) {})
+      ..listen(activeMultiDayChallengeProvider, (_, _) {})
       ..listen(shouldShowChallengeDialogProvider, (_, _) {})
       ..listen(challengeDialogShownProvider, (_, _) {})
       ..listen(todayActionsProvider, (_, _) {})
       ..listen(todaySummaryProvider, (_, _) {})
+      ..listen(calendarMonthProvider(DateTime(2026, 6)), (_, _) {})
       ..listen(monthCalendarDataProvider, (_, _) {})
       ..listen(co2StatsProvider(period), (_, _) {})
       ..listen(trendWindowSummariesProvider(period), (_, _) {})
@@ -167,7 +183,7 @@ void main() {
     test('checkDayChanged does nothing on the same day', () async {
       var current = DateTime(2026, 6, 17, 9);
       final (container, builds) = createContainer(() => current);
-      expect(builds, hasLength(18));
+      expect(builds, hasLength(21));
 
       current = DateTime(2026, 6, 17, 23, 59);
       container.read(dayChangeProvider.notifier).checkDayChanged();
@@ -177,7 +193,7 @@ void main() {
       expect(builds.values, everyElement(1));
     });
 
-    test('checkDayChanged refreshes all 18 day-sensitive providers', () async {
+    test('checkDayChanged refreshes all 21 day-sensitive providers', () async {
       var current = DateTime(2026, 6, 17, 23, 59);
       final (container, builds) = createContainer(() => current);
       expect(builds.values, everyElement(1));
@@ -187,8 +203,35 @@ void main() {
       await Future<void>.delayed(Duration.zero);
 
       expect(container.read(dayChangeProvider), '2026-06-18');
-      expect(builds, hasLength(18));
+      expect(builds, hasLength(21));
       expect(builds.values, everyElement(2), reason: '$builds');
     });
+  });
+
+  test('an egg earned today shows after midnight', () async {
+    var current = DateTime(2026, 6, 17, 23, 59);
+    final container = ProviderContainer(
+      overrides: [
+        clockProvider.overrideWithValue(() => current),
+        userOverride(
+          testUser.copyWith(
+            eggPendingDiscovery: true,
+            eggPendingDiscoverySince: DateTime(2026, 6, 17, 12),
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    container
+      ..listen(currentUserProvider, (_, _) {})
+      ..listen(shouldShowEggDiscoveryProvider, (_, _) {});
+    final dayChange = container.read(dayChangeProvider.notifier);
+    await container.read(currentUserProvider.future);
+    expect(container.read(shouldShowEggDiscoveryProvider), isFalse);
+
+    current = DateTime(2026, 6, 18, 0, 0, 1);
+    dayChange.checkDayChanged();
+
+    expect(container.read(shouldShowEggDiscoveryProvider), isTrue);
   });
 }

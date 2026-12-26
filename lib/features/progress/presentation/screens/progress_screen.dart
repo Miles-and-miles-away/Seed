@@ -21,7 +21,7 @@ const String progressTabImpact = 'impact';
 const String progressTabEcoDex = 'ecodex';
 
 /// Main progress screen showing the Rainbow Sun and calendar view.
-class ProgressScreen extends ConsumerWidget {
+class ProgressScreen extends ConsumerStatefulWidget {
   const ProgressScreen({super.key, this.initialTab});
 
   /// Optional `tab` query parameter value selecting the initial
@@ -30,23 +30,23 @@ class ProgressScreen extends ConsumerWidget {
   final String? initialTab;
 
   @override
+  ConsumerState<ProgressScreen> createState() => _ProgressScreenState();
+}
+
+/// Closes once the target reaches the user document. The local write is
+/// enough for that, so it also closes offline.
+class _DailyTargetPage extends ConsumerWidget {
+  const _DailyTargetPage();
+
+  @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final needsSetup = ref.watch(needsDailyTargetSetupProvider);
-
-    // Show daily target picker for first-time users
-    if (needsSetup) {
-      return Scaffold(
-        body: SafeArea(
-          child: DailyTargetPicker(
-            onComplete: () {
-              // The provider will automatically update when Firestore changes
-            },
-          ),
-        ),
-      );
-    }
-
-    return _ProgressContent(initialTab: initialTab);
+    ref.listen(needsDailyTargetSetupProvider, (_, needsSetup) {
+      if (!needsSetup) Navigator.of(context).pop();
+    });
+    return Scaffold(
+      appBar: AppBar(),
+      body: SafeArea(child: DailyTargetPicker(onComplete: () {})),
+    );
   }
 }
 
@@ -60,16 +60,7 @@ _ProgressSegment? _segmentFromTab(String? tab) => switch (tab) {
   _ => null,
 };
 
-class _ProgressContent extends ConsumerStatefulWidget {
-  const _ProgressContent({this.initialTab});
-
-  final String? initialTab;
-
-  @override
-  ConsumerState<_ProgressContent> createState() => _ProgressContentState();
-}
-
-class _ProgressContentState extends ConsumerState<_ProgressContent> {
+class _ProgressScreenState extends ConsumerState<ProgressScreen> {
   _ProgressSegment _segment = _ProgressSegment.calendar;
 
   @override
@@ -79,7 +70,7 @@ class _ProgressContentState extends ConsumerState<_ProgressContent> {
   }
 
   @override
-  void didUpdateWidget(covariant _ProgressContent oldWidget) {
+  void didUpdateWidget(covariant ProgressScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     // Re-navigation to /progress with a different tab param reuses
     // this state object, so initState alone would miss the change.
@@ -147,6 +138,7 @@ class _CalendarView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final todaySummaryAsync = ref.watch(todaySummaryProvider);
     final goalTarget = ref.watch(effectiveDailyGoalTargetProvider);
+    final needsSetup = ref.watch(needsDailyTargetSetupProvider);
     final sdgColors = ref
         .watch(sdgGoalsDataProvider)
         .value
@@ -166,7 +158,7 @@ class _CalendarView extends ConsumerWidget {
                 final completedSdgs = summary?.completedSdgs ?? [];
 
                 if (goalCount == 0 || sdgColors == null) {
-                  return const EmptyRainbowSun();
+                  return EmptyRainbowSun(mascotPeeks: goalCount == 0);
                 }
 
                 return RainbowSunWidget(
@@ -191,7 +183,21 @@ class _CalendarView extends ConsumerWidget {
             child: todaySummaryAsync.when(
               data: (summary) {
                 final goalCount = summary?.goalCount ?? 0;
-                return _buildTodayStats(theme, l10n, goalCount, goalTarget);
+                return Column(
+                  children: [
+                    _buildTodayStats(theme, l10n, goalCount, goalTarget),
+                    if (needsSetup && goalCount > 0)
+                      TextButton(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            fullscreenDialog: true,
+                            builder: (_) => const _DailyTargetPage(),
+                          ),
+                        ),
+                        child: Text(l10n.progressSetDailyGoal),
+                      ),
+                  ],
+                );
               },
               loading: () => const SizedBox.shrink(),
               error: (_, _) => const SizedBox.shrink(),

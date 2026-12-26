@@ -6,6 +6,7 @@ import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/eco_fact/presentation/providers/eco_fact_providers.dart';
 import 'package:seed_app/features/eco_fact/presentation/widgets/mail_list_tile.dart';
+import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
 import 'package:seed_app/shared/widgets/widgets.dart';
 
@@ -26,7 +27,7 @@ class EcoFactScreen extends ConsumerWidget {
         body: inboxAsync.when(
           data: (items) {
             if (items.isEmpty) {
-              return EmptyState(
+              return MascotEmptyState(
                 icon: Icons.mark_email_unread_outlined,
                 message: l10n.ecoFactInboxEmpty,
               );
@@ -38,7 +39,11 @@ class EcoFactScreen extends ConsumerWidget {
             );
           },
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (_, _) => const Center(child: ErrorDisplay()),
+          error: (_, _) => Center(
+            child: ErrorDisplay(
+              onRetry: () => ref.invalidate(ecoFactsProvider),
+            ),
+          ),
         ),
       ),
     );
@@ -62,8 +67,9 @@ class _InboxRow extends ConsumerWidget {
         : MailRowState.unread;
 
     final name = item.fact.name(locale);
+    final teaser = item.fact.teaser(locale);
     final subject = item.isLocked
-        ? l10n.ecoFactInboxLockedSubject
+        ? (teaser.isEmpty ? l10n.ecoFactInboxLockedSubject : teaser)
         : name.isNotEmpty
         ? name
         : l10n.ecoFactTitle;

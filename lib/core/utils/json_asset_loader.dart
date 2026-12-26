@@ -36,17 +36,33 @@ Future<Map<String, dynamic>> loadJsonRoot(String asset) async {
   return jsonString.length < _kIsolateMinChars ? decode() : Isolate.run(decode);
 }
 
+final _roots = <String, Future<Map<String, dynamic>>>{};
+
+/// [loadJsonRoot], decoded once per app run. Only for a small asset with
+/// more than one reader.
+Future<Map<String, dynamic>> loadJsonRootOnce(String asset) =>
+    _roots[asset] ??= loadJsonRoot(asset).onError((error, stackTrace) {
+      // Both caches would rethrow a transient failure until app restart.
+      _roots.remove(asset);
+      rootBundle.evict(asset);
+      Error.throwWithStackTrace(error!, stackTrace);
+    });
+
 /// Maps the list at [key] of an object-rooted asset through [fromJson].
 Future<List<T>> loadJsonListUnder<T>(
   String asset,
   String key,
   T Function(Map<String, dynamic>) fromJson,
-) async {
-  final root = await loadJsonRoot(asset);
-  return (root[key] as List<dynamic>)
-      .map((e) => fromJson(e as Map<String, dynamic>))
-      .toList(growable: false);
-}
+) async => jsonListUnder(await loadJsonRoot(asset), key, fromJson);
+
+/// Maps the list at [key] of a decoded [root] through [fromJson].
+List<T> jsonListUnder<T>(
+  Map<String, dynamic> root,
+  String key,
+  T Function(Map<String, dynamic>) fromJson,
+) => (root[key] as List<dynamic>)
+    .map((e) => fromJson(e as Map<String, dynamic>))
+    .toList(growable: false);
 
 /// Loads a bundled JSON asset shaped `{"<goalNumber>": [objects]}` into
 /// a map keyed by goal number for O(1) lookup (SDG targets/resources).

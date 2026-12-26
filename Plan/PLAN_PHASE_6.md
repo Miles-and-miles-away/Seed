@@ -203,6 +203,10 @@ Future<Co2Stats> co2Stats(Ref ref, TimePeriod period) async {
   start of the previous month, cut at that month's end.
 - `allTime` -> `user.totalCo2Grams`; previous = 0 -> badge hidden.
 
+One-time actions with a saving of a year or more count only in `allTime`.
+Daily summaries written before this rule keep the lifetime grams, so period
+totals of old days can differ from the day sheet.
+
 Date math lives in a pure helper (`time_period_range.dart`) for
 unit-test clarity; it must respect device timezone (matches
 the existing streak_service.dart convention).
@@ -637,7 +641,7 @@ each item.
 
 | Item | Description | Notes |
 |------|-------------|-------|
-| Skeleton loading states | Shared skeleton widgets, applied to the screens whose content has a known shape. | Built as `SkeletonLine` and `SkeletonGrid` (`lib/shared/widgets/skeleton_line.dart`). They cover account settings, the home goal card, the Profile screen, the Action grid, the Progress calendar, the Eco-Dex grid and the Profile Eco-Dex row. The blocks are static: no shimmer animation, because a repeating animation never settles in widget tests. Other loads keep `CircularProgressIndicator`. |
+| Skeleton loading states | Shared skeleton widgets, applied to the screens whose content has a known shape. | Built as `SkeletonLine` and `SkeletonGrid` (`lib/shared/widgets/skeleton_line.dart`). They cover account settings, the Profile goal card, the Profile screen, the Action grid, the Progress calendar, the Eco-Dex grid and the Profile Eco-Dex row. The blocks are static: no shimmer animation, because a repeating animation never settles in widget tests. Other loads keep `CircularProgressIndicator`. |
 | Haptic feedback | `HapticFeedback.lightImpact()` / `selectionClick()` on key taps (log action, eco-dex discovery, paywall purchase, mascot interaction). | The task table below holds the state of each tap. |
 | Dark mode audit | Walk every screen in dark mode, fix contrast and surface colors. Theme infrastructure already exists in `lib/core/theme/`. | Done: the owner confirmed that dark mode works. |
 | User-friendly error messages | Shared error widget for failed loads (auth, Firestore reads, action logging). | Built as `ErrorDisplay` (`lib/shared/widgets/error_display.dart`), with a retry callback and a compact form. Every screen-level load failure uses it. Secondary rows on the Progress screen (equivalencies) hide on failure by design. |

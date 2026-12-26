@@ -591,6 +591,20 @@ void main() {
       await closeGarden(tester);
     });
 
+    testWidgets('a skipped tour still brings the first seed', (tester) async {
+      await garden.pump(
+        tester,
+        still: true,
+        bag: const {},
+        toFind: WalkthroughItem.values,
+        skippedTour: true,
+      );
+      await settle(tester);
+      expect(find.byType(WalkthroughOverlay), findsNothing);
+      expect(await garden.bag(), {'sunflower': 1});
+      await closeGarden(tester);
+    });
+
     testWidgets('no seed is for sale while it still waits', (tester) async {
       await garden.pump(
         tester,

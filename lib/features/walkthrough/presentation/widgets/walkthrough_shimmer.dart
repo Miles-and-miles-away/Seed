@@ -13,10 +13,12 @@ import '../walkthrough_items.dart';
 /// The pace of the gold sweep, also for a sweep that a painter draws.
 const shimmerSweepGap = Duration(seconds: 1);
 const shimmerSweepDuration = Duration(seconds: 1);
+const _sweepLimit = 10;
 
 /// Sweeps gold over [child] until [item] and all [orItems] are found, then
 /// returns [child] untouched. The controller only runs during a sweep and
-/// sits idle for the gap, so no frames are requested in between.
+/// sits idle for the gap, so no frames are requested in between. It rests
+/// for good after [_sweepLimit] sweeps, until the anchor is built anew.
 class WalkthroughShimmer extends ConsumerWidget {
   const WalkthroughShimmer({
     required this.item,
@@ -72,6 +74,7 @@ class _Sweep extends StatefulWidget {
 class _SweepState extends State<_Sweep> with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   Timer? _rest;
+  int _sweeps = 0;
 
   @override
   void initState() {
@@ -80,6 +83,7 @@ class _SweepState extends State<_Sweep> with SingleTickerProviderStateMixin {
         AnimationController(vsync: this, duration: shimmerSweepDuration)
           ..addStatusListener((status) {
             if (status != AnimationStatus.completed) return;
+            if (++_sweeps >= _sweepLimit) return;
             _rest = Timer(shimmerSweepGap, () {
               if (mounted) _controller.forward(from: 0);
             });

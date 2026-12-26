@@ -4,9 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
+import 'package:seed_app/core/theme/app_theme.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/sdg/presentation/providers/sdg_stats_provider.dart';
 import 'package:seed_app/features/sdg/presentation/widgets/sdg_actions_grid.dart';
+
+import '../../../../helpers/test_helpers.dart';
 
 void main() {
   const action = ActionModel(
@@ -69,5 +72,42 @@ void main() {
     expect(find.text('Log Action'), findsOneWidget);
     expect(opened?.path, appRoutes.actionLog);
     expect(opened?.queryParameters['sdg'], '13');
+  });
+
+  group('at large text', () {
+    setUpAll(loadTestFonts);
+
+    for (final scale in [1.0, 1.3, 2.0]) {
+      testWidgets('the tiles fit at $scale', (tester) async {
+        await tester.pumpWidget(
+          createTestWidget(
+            scaffold: true,
+            theme: appTheme(Brightness.light),
+            overrides: [
+              sdgRelatedActionsProvider.overrideWith(
+                (ref, goal) => [
+                  action.copyWith(
+                    nameEn: 'Attend Eco Group Meeting About Something',
+                  ),
+                ],
+              ),
+            ],
+            child: MediaQuery(
+              data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+              child: const SingleChildScrollView(
+                child: SdgActionsGrid(
+                  goalNumber: 13,
+                  goalColor: Colors.green,
+                  languageCode: 'en',
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Attend'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 }

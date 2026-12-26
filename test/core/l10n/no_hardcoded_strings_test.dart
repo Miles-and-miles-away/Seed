@@ -42,7 +42,7 @@ const _allowed = <String, Set<String>>{
   'lib/features/settings/presentation/screens/about_screen.dart': {'Seed'},
   // Chemical formulas and the CO2e unit symbol read the same in every locale.
   'lib/features/progress/presentation/widgets/day_detail_bottom_sheet.dart': {
-    'CO',
+    'CO2e',
   },
   'lib/shared/widgets/comparison_widgets.dart': {' CO2e'},
   // The count mark of a seed stack reads the same in every locale.

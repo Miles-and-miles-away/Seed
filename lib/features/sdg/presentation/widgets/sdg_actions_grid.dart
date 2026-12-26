@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
+import 'package:seed_app/features/actions/presentation/screens/action_log_screen.dart';
 import 'package:seed_app/features/actions/presentation/utils/handle_action_tap.dart';
 import 'package:seed_app/features/actions/presentation/widgets/action_card.dart';
 import 'package:seed_app/features/sdg/presentation/widgets/sdg_section_header.dart';
@@ -51,7 +52,9 @@ class SdgActionsGrid extends ConsumerWidget {
         ),
         const SizedBox(height: spacingMd),
         SizedBox(
-          height: 180,
+          height: ActionLogScreen.tileHeightFor(
+            MediaQuery.textScalerOf(context),
+          ),
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: visible.length,

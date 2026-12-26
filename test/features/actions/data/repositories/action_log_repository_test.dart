@@ -182,8 +182,7 @@ void main() {
     });
 
     test('level increments when threshold crossed', () async {
-      // Level 2 requires exactly 100 points.
-      await seedUser({AppConstants.fieldPoints: 95});
+      await seedUser({AppConstants.fieldPoints: 5});
 
       await repository.logAction(
         userId: _uid,
@@ -192,7 +191,7 @@ void main() {
       );
 
       final data = (await getUser()).data()!;
-      expect(data[AppConstants.fieldPoints], 115);
+      expect(data[AppConstants.fieldPoints], 25);
       expect(data[AppConstants.fieldLevel], 2);
     });
 
@@ -254,6 +253,7 @@ void main() {
       expect(data[AppConstants.fieldCurrentStreak], 6);
       expect(data[AppConstants.fieldLongestStreak], 6);
       expect(result.newStreakDays, 6);
+      expect(result.isLongestStreak, isTrue);
     });
 
     test('crossing week-one milestone surfaces in result', () async {
@@ -294,6 +294,7 @@ void main() {
       // Longest preserved through reset
       expect(data[AppConstants.fieldLongestStreak], 10);
       expect(result.newStreakDays, 1);
+      expect(result.isLongestStreak, isFalse);
     });
   });
 
@@ -493,19 +494,22 @@ void main() {
     test('active mascot accumulates points and level', () async {
       await seedUser({
         AppConstants.fieldActiveMascotId: 'm1',
-        AppConstants.fieldMascots: [mascot(id: 'm1', points: 90)],
+        AppConstants.fieldMascots: [mascot(id: 'm1', points: 1)],
       });
 
-      await repository.logAction(
+      Future<ActionLogResult> log() => repository.logAction(
         userId: _uid,
         action: _action,
         languageCode: 'en',
       );
+      final result = await log();
 
       final mascots =
           (await getUser()).data()![AppConstants.fieldMascots] as List<dynamic>;
       final updated = mascots.first as Map<String, dynamic>;
-      expect(updated[AppConstants.fieldMascotPoints], 110);
+      expect(result.newMascotLevel, 2);
+      expect((await log()).newMascotLevel, isNull);
+      expect(updated[AppConstants.fieldMascotPoints], 21);
       expect(updated[AppConstants.fieldMascotLevel], 2);
       expect(updated[AppConstants.fieldIsFullyEvolved], isFalse);
     });
@@ -670,7 +674,7 @@ void main() {
       expect(result.eggStreakReset, isTrue);
     });
 
-    test('egg hatches at 30-day streak and adds mascot', () async {
+    test('egg hatches at the required streak and adds mascot', () async {
       final yesterday = _now.subtract(const Duration(days: 1));
       final existingMascot = mascot(id: 'm1', isFullyEvolved: true);
       await seedUser({
@@ -678,7 +682,8 @@ void main() {
         AppConstants.fieldMascots: [existingMascot],
         AppConstants.fieldEgg: {
           'receivedAt': Timestamp.fromDate(yesterday),
-          AppConstants.fieldHatchingStreakDays: 29,
+          AppConstants.fieldHatchingStreakDays:
+              AppConstants.eggHatchingStreakRequired - 1,
           AppConstants.fieldLastHatchingActivityDate: Timestamp.fromDate(
             yesterday,
           ),
@@ -707,7 +712,8 @@ void main() {
         AppConstants.fieldMascots: [mascot(id: 'm1', isFullyEvolved: true)],
         AppConstants.fieldEgg: {
           'receivedAt': Timestamp.fromDate(yesterday),
-          AppConstants.fieldHatchingStreakDays: 29,
+          AppConstants.fieldHatchingStreakDays:
+              AppConstants.eggHatchingStreakRequired - 1,
           AppConstants.fieldLastHatchingActivityDate: Timestamp.fromDate(
             yesterday,
           ),
@@ -1190,7 +1196,8 @@ void main() {
         ),
         AppConstants.fieldEgg: {
           'receivedAt': Timestamp.fromDate(yesterday),
-          AppConstants.fieldHatchingStreakDays: 29,
+          AppConstants.fieldHatchingStreakDays:
+              AppConstants.eggHatchingStreakRequired - 1,
           AppConstants.fieldLastHatchingActivityDate: Timestamp.fromDate(
             yesterday,
           ),
@@ -1299,7 +1306,7 @@ void main() {
     });
 
     test('a legacy mascot without isFullyEvolved still levels', () async {
-      final legacy = mascot(id: 'm1', points: 90)
+      final legacy = mascot(id: 'm1', points: 5)
         ..remove(AppConstants.fieldIsFullyEvolved);
       await seedUser({
         AppConstants.fieldActiveMascotId: 'm1',
@@ -1313,7 +1320,7 @@ void main() {
       );
 
       final updated = await activeMascot();
-      expect(updated[AppConstants.fieldMascotPoints], 110);
+      expect(updated[AppConstants.fieldMascotPoints], 25);
       expect(updated[AppConstants.fieldMascotLevel], 2);
       expect(updated[AppConstants.fieldIsFullyEvolved], isFalse);
     });

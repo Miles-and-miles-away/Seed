@@ -12,6 +12,7 @@ import 'package:seed_app/core/utils/reduce_motion.dart';
 import 'package:seed_app/shared/widgets/celebration_overlay.dart';
 import 'package:seed_app/shared/widgets/confetti_painter.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
+import '../drawn/reveal_effects.dart';
 import '../providers/mascot_providers.dart';
 
 /// Full-screen celebration shown when a mysterious egg appears.
@@ -32,6 +33,9 @@ class _EggDiscoveryCelebrationState
     extends ConsumerState<EggDiscoveryCelebration>
     with SingleTickerProviderStateMixin {
   late AnimationController _glowController;
+  late final _glowOpacity = _glowController.drive(
+    Tween<double>(begin: 0.5, end: 1),
+  );
   late List<_Sparkle> _sparkles;
   bool _showContent = false;
   bool _showButton = false;
@@ -81,7 +85,7 @@ class _EggDiscoveryCelebrationState
 
     return CelebrationOverlay(
       children: [
-        ConfettiLayer(
+        TimedConfettiLayer(
           painter: (progress) =>
               _SparklePainter(sparkles: _sparkles, progress: progress),
         ),
@@ -96,42 +100,40 @@ class _EggDiscoveryCelebrationState
                 CelebrationTitle(l10n.eggDiscoveryTitle, delay: 100.ms),
 
                 // Egg with pulsing glow
-                AnimatedBuilder(
-                  animation: _glowController,
-                  builder: (context, child) {
-                    final glowAlpha = 0.3 + _glowController.value * 0.3;
-                    return Container(
-                      width: 200,
-                      height: 200,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.glowBlue.withValues(
-                              alpha: glowAlpha,
-                            ),
-                            blurRadius: 60,
-                            spreadRadius: 20,
+                Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    FadeTransition(
+                      opacity: _glowOpacity,
+                      child: RepaintBoundary(
+                        child: Container(
+                          width: 200,
+                          height: 200,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.glowBlue.withValues(
+                                  alpha: 0.6,
+                                ),
+                                blurRadius: 60,
+                                spreadRadius: 20,
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
-                      child: child,
-                    );
-                  },
-                  child:
-                      const Icon(
-                            Icons.egg_outlined,
-                            size: 120,
-                            color: AppColors.eggBeige,
-                          )
-                          .animate()
-                          .fadeIn(delay: 500.ms, duration: durationFast)
-                          .scale(
-                            begin: const Offset(0.3, 0.3),
-                            end: const Offset(1, 1),
-                            curve: Curves.elasticOut,
-                            duration: 800.ms,
-                          ),
+                    ),
+                    const DrawnEgg(size: 120)
+                        .animate()
+                        .fadeIn(delay: 500.ms, duration: durationFast)
+                        .scale(
+                          begin: const Offset(0.3, 0.3),
+                          end: const Offset(1, 1),
+                          curve: Curves.elasticOut,
+                          duration: 800.ms,
+                        ),
+                  ],
                 ),
 
                 Column(

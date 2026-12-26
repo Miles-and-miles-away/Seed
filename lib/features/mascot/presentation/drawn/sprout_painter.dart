@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 
+import 'package:flutter/animation.dart';
 import 'package:flutter/rendering.dart';
 
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot_painter.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/face_painter.dart';
+import 'package:seed_app/features/mascot/presentation/drawn/mascot_gestures.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/mascot_pose.dart';
 
 typedef _Leaf = ({double angle, double length, double width});
@@ -11,7 +13,11 @@ typedef _Hem = ({double waist, double toeHeight});
 
 /// Sprout: Seed, Sprout, Sapling, Tree.
 class SproutPainter extends DrawnMascotPainter {
-  const SproutPainter({required super.stage, super.pose = const MascotPose()});
+  const SproutPainter({
+    required super.stage,
+    super.pose = const MascotPose(),
+    super.grounded,
+  });
 
   static const Color _body = Color(0xFFB57A54);
   static const Color _bodyShade = Color(0xFF9A5F42);
@@ -34,6 +40,11 @@ class SproutPainter extends DrawnMascotPainter {
   static const double _stemWidth = 2.4;
   static const double _twigWidth = 3.2;
   static const Size _roundFoot = Size(15, 11.5);
+
+  static const double _leafFlutter = 0.3;
+  static const double _blossomJiggle = 1.2;
+  static const Offset _petalFall = Offset(9, 46);
+  static const double _petalSwing = 5;
 
   static const double _toeWidth = 0.7;
   static const double _toeSpread = 0.66;
@@ -112,6 +123,62 @@ class SproutPainter extends DrawnMascotPainter {
   ];
 
   static final List<Path> _bodyShades = _bodyPaths.map(shadeOf).toList();
+
+  static const Color _bird = Color(0xFF8CC6EE);
+  static const Color _birdPale = Color(0xFFFFF3DC);
+  static const Color _beak = Color(0xFFFFD166);
+  static const Offset _perch = Offset(83, 16.5);
+  static const Offset _birdLift = Offset(-2, -9);
+  static const double _birdCycle = 12;
+  static const double _birdFlight = 2.2;
+  static const double _birdArc = 7;
+  static const double _birdFlap = 28;
+  static const double _wingLine = 0.45;
+  static const Color _birdDeep = Color(0xFF5E9FDB);
+  static const Offset _shoulder = Offset(0.4, -0.9);
+  static const Offset _farWing = Offset(-1.1, -0.5);
+  static const double _wingUp = -1.35;
+  static const double _wingDown = 0.5;
+  static const double _wingFolded = 0.42;
+  static const double _wingFoldedSize = 0.72;
+
+  static final Path _birdBody = Path()
+    ..addOval(Rect.fromCenter(center: Offset.zero, width: 8.4, height: 8));
+
+  static final Path _birdBelly = Path.combine(
+    PathOperation.intersect,
+    _birdBody,
+    Path()..addOval(
+      Rect.fromCenter(center: const Offset(-1.6, 2.6), width: 6, height: 5.4),
+    ),
+  );
+
+  static final Path _birdBeak = Path()
+    ..moveTo(-3.6, -1.4)
+    ..lineTo(-6.6, -0.4)
+    ..lineTo(-3.6, 0.6)
+    ..close();
+
+  static final Path _birdTail = Path()
+    ..moveTo(2.6, -0.2)
+    ..quadraticBezierTo(5.2, -1.2, 8, -3)
+    ..lineTo(6.9, -0.9)
+    ..lineTo(8.4, 0.2)
+    ..quadraticBezierTo(5.6, 1.2, 3.2, 2.4)
+    ..close();
+
+  // Root at the shoulder, tip along +x, three feather ends on the rear edge.
+  static final Path _birdWing = Path()
+    ..moveTo(-0.9, 0.2)
+    ..quadraticBezierTo(2.6, -2.9, 6.8, -0.9)
+    ..quadraticBezierTo(6.1, 0.7, 4.7, 0.5)
+    ..quadraticBezierTo(4.5, 1.9, 2.9, 1.5)
+    ..quadraticBezierTo(2.3, 2.6, 0.8, 2)
+    ..quadraticBezierTo(-0.6, 1.8, -0.9, 0.2)
+    ..close();
+  static final Path _birdWingBar = Path()
+    ..moveTo(0.4, 0.5)
+    ..quadraticBezierTo(2.8, -1, 5.4, -0.4);
 
   // A domed top, straight sides and a flared hem, with root toes if any.
   static Path _trunkPath(MascotBody body, _Hem hem) {
@@ -200,6 +267,20 @@ class SproutPainter extends DrawnMascotPainter {
     ),
   );
 
+  static final Path _flower = [for (var i = 0; i < 5; i++) i].fold(
+    Path(),
+    (path, i) => Path.combine(
+      PathOperation.union,
+      path,
+      Path()..addOval(
+        Rect.fromCircle(
+          center: Offset.fromDirection(_up + i * 2 * math.pi / 5, 2),
+          radius: 1.9,
+        ),
+      ),
+    ),
+  );
+
   // From the middle, with the half width of the canopy at that height.
   static const List<({double x, double y, double reach})> _blossoms = [
     (x: -26, y: 33, reach: 38),
@@ -225,6 +306,10 @@ class SproutPainter extends DrawnMascotPainter {
 
   @override
   Path get bodyOutline => _bodyPaths[stage - 1];
+
+  @override
+  double get headRight =>
+      stage == 4 ? _perch.dx + _birdTail.getBounds().right : super.headRight;
 
   @override
   Color get outline => const Color(0xFF3A1408);
@@ -255,6 +340,7 @@ class SproutPainter extends DrawnMascotPainter {
     final path = bodyOutline;
     paintArms(canvas, () => _paintArm(canvas));
     paintTop(canvas, () => _paintStem(canvas));
+    weigh(canvas, path);
     canvas
       ..drawPath(path, fill(_body))
       ..drawPath(
@@ -266,8 +352,44 @@ class SproutPainter extends DrawnMascotPainter {
         ),
       );
     if (stage < 4) paintBodyHighlight(canvas, _bodyLight);
-    canvas.drawPath(path, outlinePaint);
+    canvas.drawPath(path, ink(_body));
     if (stage == 4) paintTop(canvas, () => _paintCanopy(canvas));
+  }
+
+  // How far each leaf turns from rest; neighbours turn opposite ways.
+  double _flutter(int index) =>
+      (index.isEven ? 1 : -1) *
+      math.sin(pose.quirk * math.pi) *
+      math.sin(pose.quirk * 2 * math.pi * rustleShakes);
+
+  ({Offset centre, double narrow}) _blossomAt(int index) {
+    final (x: home, :y, :reach) = _blossoms[index];
+    final (:x, :narrow) = roundDome(home, reach);
+    return (
+      centre: Offset(DrawnMascotPainter.designSize / 2 + x, y),
+      narrow: narrow,
+    );
+  }
+
+  // Only the tree lets petals go: a small sprout would seem to lose leaves.
+  @override
+  void paintFront(Canvas canvas) {
+    if (stage < 4) return;
+    paintPieces(
+      canvas,
+      _blossoms.length,
+      pose.quirk,
+      at: (i, t) {
+        final from = _blossomAt(i).centre;
+        return from +
+            _petalFall.scale(from.dx < 50 ? -t : t, t) +
+            Offset(_petalSwing * math.sin(t * 2 * math.pi), 0);
+      },
+      draw: (i, t) {
+        canvas.rotate(math.sin(t * 2 * math.pi) + i);
+        part(canvas, Path()..addOval(oval(Offset.zero, 6.4, 4.2)), _petal);
+      },
+    );
   }
 
   void _paintArm(Canvas canvas) {
@@ -306,22 +428,22 @@ class SproutPainter extends DrawnMascotPainter {
     final stem = Path()
       ..moveTo(top.dx, top.dy + 1.5)
       ..quadraticBezierTo(bend, (top.dy + tip.dy) / 2, tip.dx, tip.dy);
-    canvas.drawPath(
-      stem,
-      line(outline, _stemWidth + DrawnMascotPainter.outlineWidth * 2),
-    );
-    for (final (:angle, :length, :width) in _leaves[stage - 1]) {
+    const around = _stemWidth + DrawnMascotPainter.outlineWidth * 2;
+    weigh(canvas, stem, around);
+    canvas.drawPath(stem, ink(_leafShade, around));
+    for (final (i, (:angle, :length, :width)) in _leaves[stage - 1].indexed) {
       final blade = Offset.fromDirection(angle, length).scale(side, 1);
-      _paintLeaf(canvas, tip, (
+      final leaf = (
         angle: blade.direction,
         length: blade.distance,
         width: width,
-      ));
+      );
+      _paintLeaf(canvas, tip, leaf, _leafFlutter * _flutter(i) * side);
     }
     canvas.drawPath(stem, line(_leafShade, _stemWidth));
   }
 
-  void _paintLeaf(Canvas canvas, Offset from, _Leaf leaf) {
+  void _paintLeaf(Canvas canvas, Offset from, _Leaf leaf, [double turn = 0]) {
     final length = leaf.length;
     final width = leaf.width;
     final lower = Path()
@@ -338,25 +460,86 @@ class SproutPainter extends DrawnMascotPainter {
     canvas
       ..save()
       ..translate(from.dx, from.dy)
-      ..rotate(leaf.angle)
+      ..rotate(leaf.angle + turn)
       // The shade stays on the lower side of a leaf that points left.
-      ..scale(1, math.cos(leaf.angle) < 0 ? -1 : 1)
+      ..scale(1, math.cos(leaf.angle) < 0 ? -1 : 1);
+    weigh(canvas, blade);
+    canvas
       ..drawPath(blade, fill(_leaf))
       ..drawPath(shade, fill(_leafShade))
-      ..drawPath(blade, outlinePaint)
+      ..drawPath(blade, ink(_leaf))
       ..restore();
   }
 
   void _paintCanopy(Canvas canvas) {
+    final flying = _birdFlying;
+    if (!flying) _paintBird(canvas);
+    weigh(canvas, _canopy);
     canvas
       ..drawPath(_canopy, fill(_leaf))
       ..drawPath(_canopyShade, fill(_leafShade))
-      ..drawPath(_canopy, outlinePaint);
-    for (final (x: home, :y, :reach) in _blossoms) {
-      final (:x, :narrow) = roundDome(home, reach);
-      final centre = Offset(DrawnMascotPainter.designSize / 2 + x, y);
-      part(canvas, Path()..addOval(oval(centre, 5.6 * narrow, 5.6)), _petal);
-      canvas.drawOval(oval(centre, 2.2 * narrow, 2.2), fill(_pollen));
+      ..drawPath(_canopy, ink(_leaf));
+    for (var i = 0; i < _blossoms.length; i++) {
+      final (:centre, :narrow) = _blossomAt(i);
+      final spot = centre + Offset(0, _blossomJiggle * _flutter(i));
+      final turned = Matrix4.translationValues(spot.dx, spot.dy, 0)
+        ..scaleByDouble(narrow, 1, 1, 1);
+      part(canvas, _flower.transform(turned.storage), _petal);
+      canvas.drawOval(oval(spot, 2.2 * narrow, 2.2), fill(_pollen));
     }
+    if (flying) _paintBird(canvas);
+  }
+
+  // How far the bird is across the canopy in this cycle; under 0 it sits.
+  double get _birdCross =>
+      (pose.swim % _birdCycle - (_birdCycle - _birdFlight)) / _birdFlight;
+
+  // Off its perch for a hop, as the coral fish hide.
+  double get _birdUp => math.min(pose.hide, 2 - pose.hide);
+
+  bool get _birdFlying => _birdCross > 0 || _birdUp > 0;
+
+  // The grown tree is a home: a small bird sits at one side of the canopy,
+  // then crosses to the other side. A turn of the tree does not move it.
+  void _paintBird(Canvas canvas) {
+    final from =
+        ((pose.swim / _birdCycle).floor().isEven ? 1.0 : -1.0) * mirror;
+    final cross = Curves.easeInOut.transform(_birdCross.clamp(0.0, 1.0));
+    final side = from * (1 - 2 * cross);
+    final bob = _birdFlying ? 0 : math.sin(pose.swim * 2.4).abs() * 0.9;
+    canvas
+      ..save()
+      ..translate(
+        50 + (_perch.dx - 50) * side + _birdLift.dx * side.sign * _birdUp,
+        _perch.dy -
+            bob -
+            _birdArc * math.sin(math.pi * cross) +
+            _birdLift.dy * _birdUp,
+      )
+      ..scale(from, 1);
+    const fine = DrawnMascotPainter.fineWidth;
+    final flying = _birdFlying;
+    final beat = (1 + math.sin(pose.swim * _birdFlap)) / 2;
+    final angle = flying ? _wingUp + (_wingDown - _wingUp) * beat : _wingFolded;
+    if (flying) _paintWing(canvas, _shoulder + _farWing, angle, 1);
+    part(canvas, _birdTail, _birdDeep, _wingLine);
+    part(canvas, _birdBody, _bird, fine);
+    canvas.drawPath(_birdBelly, fill(_birdPale));
+    part(canvas, _birdBeak, _beak, fine);
+    canvas.drawCircle(const Offset(-1.6, -1.3), 0.8, fill(outline));
+    _paintWing(canvas, _shoulder, angle, flying ? 1 : _wingFoldedSize);
+    canvas.restore();
+  }
+
+  void _paintWing(Canvas canvas, Offset root, double angle, double size) {
+    canvas
+      ..save()
+      ..translate(root.dx, root.dy)
+      ..rotate(angle)
+      ..scale(size);
+    part(canvas, _birdWing, _birdDeep, _wingLine);
+    canvas
+      ..drawPath(_birdWingBar, line(_bird, 0.7))
+      ..restore();
   }
 }

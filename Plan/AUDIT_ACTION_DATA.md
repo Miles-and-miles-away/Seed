@@ -598,6 +598,6 @@ Streaks award no bonus points: points per log are the action's points only.
 
 Source: `AppConstants.pointsPerLevel` and `AppConstants.levelScalingFactor`.
 
-- Base: 100 points per level
-- Scaling factor: 1.05x per level (geometric)
-- Level N requires: sum of 100 * 1.05^(i-1) for i=1..N-1
+- Base: 21 points per level
+- Scaling factor: 1.025x per level (geometric)
+- Level N requires: sum of 21 * 1.025^(i-1) for i=1..N-1

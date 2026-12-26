@@ -219,6 +219,25 @@ describe('handleSyncOfflineLogs', () => {
       expect((merged as Data).completedSdgs).toEqual([13, 12]);
     });
 
+  it.each([
+    'electric_car_purchase',
+    'used_car_purchase',
+    'install_led_bulb',
+    'fix_leak',
+    'install_rain_collector',
+  ])('keeps the lifetime saving of %s out of the daily summary', async (id) => {
+    const db = seeded();
+    db.docs.set(`actionLibrary/${id}`, { points: 10, co2Grams: 25000 });
+    const result = await call(db, payload(
+      [log('l1', 1, { actionId: id, co2Grams: 25000 })],
+    ));
+    expect(result).toEqual({ ok: true });
+    expect((db.docs.get(`users/${UID}`) as Data).totalCo2Grams).toBe(26000);
+    expect(db.docs.get(`users/${UID}/dailySummaries/2026-06-19`)).toEqual(
+      expect.objectContaining({ totalPoints: 10, totalCo2Grams: 0 }),
+    );
+  });
+
   it('a stored template wins over the payload template', async () => {
     const db = seeded();
     db.docs.set(`users/${UID}/customActions/bank-1`, {
@@ -349,13 +368,71 @@ describe('handleSyncOfflineLogs', () => {
     }
   });
 
-  it('rejects a decreasing level and a backward lastActionDay', async () => {
-    for (const user of [{ level: 1 }, { lastActionDay: '2026-06-01' }]) {
-      const err = await rejection(
-        call(seeded(), payload([log('l1', 1)], user)),
-      );
+  it('rejects a backward lastActionDay and a level out of range', async () => {
+    for (const user of [
+      { lastActionDay: '2026-06-01' }, { level: 0 }, { level: 1001 },
+    ]) {
+      const db = seeded();
+      const err = await rejection(call(db, payload([log('l1', 1)], user)));
       expect(err.code).toBe('invalid-argument');
+      expect(db.writes).toBe(0);
     }
+  });
+
+  it('keeps the stored levels when an old client sends lower ones', async () => {
+    const db = seeded();
+    const path = `users/${UID}`;
+    const mascot = { id: 'm1', name: 'Pip', mascotPoints: 100 };
+    db.docs.set(path, {
+      ...db.docs.get(path),
+      level: 34,
+      mascots: [
+        { ...mascot, mascotLevel: 50, isFullyEvolved: true },
+        { id: 'm2', mascotLevel: 5, isFullyEvolved: false },
+      ],
+    });
+    await call(db, payload([log('l1', 1)], {
+      level: 9,
+      mascots: [
+        { ...mascot, mascotPoints: 110, mascotLevel: 9, isFullyEvolved: false },
+        { id: 'm2', mascotLevel: 6, isFullyEvolved: false },
+        { id: 'm3', mascotLevel: 1, isFullyEvolved: false },
+      ],
+    }));
+    const user = db.docs.get(path);
+    expect(user).toMatchObject({
+      level: 34, points: 110, totalActionsCount: 5, totalCo2Grams: 1500,
+    });
+    expect(user?.mascots).toEqual([
+      { ...mascot, mascotPoints: 110, mascotLevel: 50, isFullyEvolved: true },
+      { id: 'm2', mascotLevel: 6, isFullyEvolved: false },
+      { id: 'm3', mascotLevel: 1, isFullyEvolved: false },
+    ]);
+    expect(db.docs.has(`${path}/actionLog/l1`)).toBe(true);
+  });
+
+  it('stores a higher level', async () => {
+    const db = seeded();
+    await call(db, payload([log('l1', 1)], { level: 3 }));
+    expect(db.docs.get(`users/${UID}`)?.level).toBe(3);
+  });
+
+  it('keeps the stored level of a mascot sent without one', async () => {
+    const db = seeded();
+    const path = `users/${UID}`;
+    db.docs.set(path, {
+      ...db.docs.get(path), mascots: [{ id: 'm1', mascotLevel: 7 }],
+    });
+    await call(db, payload([log('l1', 1)], { mascots: [{ id: 'm1' }] }));
+    expect(db.docs.get(path)?.mascots).toEqual([{ id: 'm1', mascotLevel: 7 }]);
+  });
+
+  it('writes no undefined level for a mascot that never had one', async () => {
+    const db = seeded();
+    const path = `users/${UID}`;
+    db.docs.set(path, { ...db.docs.get(path), mascots: [{ id: 'm1' }] });
+    await call(db, payload([log('l1', 1)], { mascots: [{ id: 'm1' }] }));
+    expect(db.docs.get(path)?.mascots).toStrictEqual([{ id: 'm1' }]);
   });
 
   it('rejects an unverified password account and no auth', async () => {
@@ -450,6 +527,34 @@ describe('handleSyncOfflineLogs', () => {
       rejected: [{ id: 'l1', reason: 'summary-limit' }],
     });
     expect(db.writes).toBe(0);
+  });
+
+  it('rejects only the logs that pass the limit of the day', async () => {
+    const db = seeded();
+    db.docs.set(`users/${UID}/dailySummaries/2026-06-19`, {
+      date: '2026-06-19', goalCount: 99999, totalPoints: 0,
+      totalCo2Grams: 0,
+    });
+    const err = await rejection(
+      call(db, payload([log('l1', 1.1), log('l2', 1)])),
+    );
+    expect(err.details).toEqual({
+      rejected: [{ id: 'l2', reason: 'summary-limit' }],
+    });
+    expect(db.writes).toBe(0);
+  });
+
+  it('does not count a lifetime saving towards the CO2 limit', async () => {
+    const db = seeded();
+    const id = 'electric_car_purchase';
+    db.docs.set(`actionLibrary/${id}`, { points: 10, co2Grams: 25000 });
+    db.docs.set(`users/${UID}/dailySummaries/2026-06-19`, {
+      date: '2026-06-19', goalCount: 1, totalPoints: 0,
+      totalCo2Grams: 1000000000,
+    });
+    await expect(call(db, payload(
+      [log('l1', 1, { actionId: id, co2Grams: 25000 })],
+    ))).resolves.toEqual({ ok: true });
   });
 
   it('allows one sync in the gap, and reports a repeat as existing',

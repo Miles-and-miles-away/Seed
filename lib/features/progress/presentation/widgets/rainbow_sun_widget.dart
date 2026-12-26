@@ -3,6 +3,7 @@ import 'package:flutter/material.dart' hide Durations;
 
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
+import 'package:seed_app/features/mascot/mascot.dart';
 import 'rainbow_sun_painter.dart';
 
 /// Animated widget that displays the Rainbow Sun visualization.
@@ -39,9 +40,6 @@ class _RainbowSunWidgetState extends State<RainbowSunWidget>
   late AnimationController _controller;
   late Animation<double> _animation;
 
-  double _previousCompletionRatio = 0;
-  List<int> _previousCompletedSdgs = [];
-
   @override
   void initState() {
     super.initState();
@@ -59,23 +57,16 @@ class _RainbowSunWidgetState extends State<RainbowSunWidget>
   void didUpdateWidget(RainbowSunWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    final newCompletionRatio = _calculateCompletionRatio();
-    final hasNewSdgs = !listEquals(
-      widget.completedSdgs,
-      _previousCompletedSdgs,
-    );
-
     // Animate when completion changes or new SDGs are completed
-    if (newCompletionRatio != _previousCompletionRatio || hasNewSdgs) {
-      _previousCompletionRatio = newCompletionRatio;
-      _previousCompletedSdgs = List.from(widget.completedSdgs);
+    if (_completionRatio(widget) != _completionRatio(oldWidget) ||
+        !listEquals(widget.completedSdgs, oldWidget.completedSdgs)) {
       _controller.forward(from: 0);
     }
   }
 
-  double _calculateCompletionRatio() {
-    if (widget.goalTarget <= 0) return 0;
-    return (widget.goalCount / widget.goalTarget).clamp(0, 1);
+  static double _completionRatio(RainbowSunWidget sun) {
+    if (sun.goalTarget <= 0) return 0;
+    return (sun.goalCount / sun.goalTarget).clamp(0, 1);
   }
 
   @override
@@ -92,7 +83,7 @@ class _RainbowSunWidgetState extends State<RainbowSunWidget>
         builder: (context, child) {
           return CustomPaint(
             painter: RainbowSunPainter(
-              completionRatio: _calculateCompletionRatio(),
+              completionRatio: _completionRatio(widget),
               completedSdgs: widget.completedSdgs,
               animationValue: _animation.value,
               sdgColors: widget.sdgColors,
@@ -107,35 +98,39 @@ class _RainbowSunWidgetState extends State<RainbowSunWidget>
 
 /// Empty state widget shown when no goals have been completed yet.
 class EmptyRainbowSun extends StatelessWidget {
-  const EmptyRainbowSun({super.key});
+  const EmptyRainbowSun({this.mascotPeeks = false, super.key});
+
+  /// Whether the mascot sometimes waves from behind the sun.
+  final bool mascotPeeks;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final sun = RepaintBoundary(
+      child: Container(
+        width: 60,
+        height: 60,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: RadialGradient(
+            colors: [Colors.amber.shade200, Colors.orange.shade200],
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.amber.withValues(alpha: opacityMuted),
+              blurRadius: 20,
+              spreadRadius: 5,
+            ),
+          ],
+        ),
+      ),
+    );
 
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          RepaintBoundary(
-            child: Container(
-              width: 60,
-              height: 60,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [Colors.amber.shade200, Colors.orange.shade200],
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.amber.withValues(alpha: opacityMuted),
-                    blurRadius: 20,
-                    spreadRadius: 5,
-                  ),
-                ],
-              ),
-            ),
-          ),
+          if (mascotPeeks) MascotPeek(child: sun) else sun,
           const SizedBox(height: spacingLg),
           Text(
             AppLocalizations.of(context).progressSunEmptyHint,

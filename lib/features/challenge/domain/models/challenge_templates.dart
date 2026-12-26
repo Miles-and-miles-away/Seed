@@ -35,12 +35,14 @@ class MultiDayChallengeTemplate {
     required this.descriptionEn,
     required this.descriptionEs,
     required this.descriptionJa,
+    this.actionIds,
   });
 
   factory MultiDayChallengeTemplate.fromJson(Map<String, dynamic> json) {
     return MultiDayChallengeTemplate(
       id: json['id'] as String,
       category: json['category'] as String?,
+      actionIds: (json['actionIds'] as List<dynamic>?)?.cast<String>().toSet(),
       targetDays: json['targetDays'] as int,
       titleEn: json['titleEn'] as String,
       titleEs: json['titleEs'] as String,
@@ -53,7 +55,14 @@ class MultiDayChallengeTemplate {
 
   final String id;
   final String? category;
+
+  /// When set, only these actions count, not the whole [category].
+  final Set<String>? actionIds;
   final int targetDays;
+
+  bool counts(String actionId, String actionCategory) =>
+      actionIds?.contains(actionId) ??
+      (category == null || category == actionCategory);
   final String titleEn;
   final String titleEs;
   final String titleJa;

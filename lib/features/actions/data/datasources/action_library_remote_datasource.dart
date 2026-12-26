@@ -14,18 +14,21 @@ class ActionLibraryRemoteDataSource {
   CollectionReference<Map<String, dynamic>> get _collection =>
       firestore.collection(AppConstants.collectionActionLibrary);
 
+  Query<Map<String, dynamic>> get _active => _collection
+      .where(AppConstants.fieldIsActive, isEqualTo: true)
+      .orderBy(AppConstants.fieldSortOrder);
+
   Future<List<ActionModel>> getActions() async {
-    final query = _collection
-        .where(AppConstants.fieldIsActive, isEqualTo: true)
-        .orderBy(AppConstants.fieldSortOrder);
-    const server = GetOptions(source: Source.server);
-    var snapshot = await query.get(const GetOptions(source: Source.cache));
-    if (snapshot.docs.isEmpty) {
-      snapshot = await query.get(server);
-    } else {
-      // Refreshes the cache, so a reseed shows on the next start.
-      unawaited(query.get(server).then((_) {}, onError: (_) {}));
-    }
+    final cached = await _active.get(const GetOptions(source: Source.cache));
+    if (cached.docs.isEmpty) return getServerActions();
+    // Refreshes the cache, so a reseed shows on the next start.
+    unawaited(getServerActions().then((_) {}, onError: (_) {}));
+    return cached.docs.map(ActionModel.fromFirestore).toList();
+  }
+
+  /// Reads the server, which also refreshes the cache.
+  Future<List<ActionModel>> getServerActions() async {
+    final snapshot = await _active.get(const GetOptions(source: Source.server));
     return snapshot.docs.map(ActionModel.fromFirestore).toList();
   }
 }

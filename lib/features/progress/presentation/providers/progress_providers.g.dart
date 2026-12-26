@@ -364,17 +364,11 @@ abstract class _$SelectedMonth extends $Notifier<DateTime> {
 }
 
 /// Calendar data for the selected month.
-///
-/// Keyed on the user id; refreshed explicitly after logging an action
-/// and at day change instead of on every user-doc write.
 
 @ProviderFor(monthCalendarData)
 final monthCalendarDataProvider = MonthCalendarDataProvider._();
 
 /// Calendar data for the selected month.
-///
-/// Keyed on the user id; refreshed explicitly after logging an action
-/// and at day change instead of on every user-doc write.
 
 final class MonthCalendarDataProvider
     extends
@@ -387,9 +381,6 @@ final class MonthCalendarDataProvider
         $FutureModifier<List<CalendarDayData>>,
         $FutureProvider<List<CalendarDayData>> {
   /// Calendar data for the selected month.
-  ///
-  /// Keyed on the user id; refreshed explicitly after logging an action
-  /// and at day change instead of on every user-doc write.
   MonthCalendarDataProvider._()
     : super(
         from: null,
@@ -416,7 +407,108 @@ final class MonthCalendarDataProvider
   }
 }
 
-String _$monthCalendarDataHash() => r'b9050f76d338940f97fe4e5833b27d3e95453b9e';
+String _$monthCalendarDataHash() => r'a0cca4c4c2bed3d6d04f879c6704fcee6e6bddd4';
+
+/// Calendar data for one month.
+///
+/// Keyed on the user id; refreshed explicitly after logging an action
+/// and at day change instead of on every user-doc write.
+
+@ProviderFor(calendarMonth)
+final calendarMonthProvider = CalendarMonthFamily._();
+
+/// Calendar data for one month.
+///
+/// Keyed on the user id; refreshed explicitly after logging an action
+/// and at day change instead of on every user-doc write.
+
+final class CalendarMonthProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<CalendarDayData>>,
+          List<CalendarDayData>,
+          FutureOr<List<CalendarDayData>>
+        >
+    with
+        $FutureModifier<List<CalendarDayData>>,
+        $FutureProvider<List<CalendarDayData>> {
+  /// Calendar data for one month.
+  ///
+  /// Keyed on the user id; refreshed explicitly after logging an action
+  /// and at day change instead of on every user-doc write.
+  CalendarMonthProvider._({
+    required CalendarMonthFamily super.from,
+    required DateTime super.argument,
+  }) : super(
+         retry: null,
+         name: r'calendarMonthProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$calendarMonthHash();
+
+  @override
+  String toString() {
+    return r'calendarMonthProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<List<CalendarDayData>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<CalendarDayData>> create(Ref ref) {
+    final argument = this.argument as DateTime;
+    return calendarMonth(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is CalendarMonthProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$calendarMonthHash() => r'6dabc6179e18c2a7871def1160a24443c6d6ad05';
+
+/// Calendar data for one month.
+///
+/// Keyed on the user id; refreshed explicitly after logging an action
+/// and at day change instead of on every user-doc write.
+
+final class CalendarMonthFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<List<CalendarDayData>>, DateTime> {
+  CalendarMonthFamily._()
+    : super(
+        retry: null,
+        name: r'calendarMonthProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Calendar data for one month.
+  ///
+  /// Keyed on the user id; refreshed explicitly after logging an action
+  /// and at day change instead of on every user-doc write.
+
+  CalendarMonthProvider call(DateTime month) =>
+      CalendarMonthProvider._(argument: month, from: this);
+
+  @override
+  String toString() => r'calendarMonthProvider';
+}
 
 /// Notifier to save the daily goal target.
 

@@ -9,6 +9,8 @@ import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/core/utils/log_error_message.dart';
 import 'package:seed_app/features/actions/data/models/action_log_model.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
+import 'package:seed_app/features/actions/domain/constants/lifetime_savings.dart';
+import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
 import 'package:seed_app/features/actions/presentation/utils/handle_action_tap.dart';
 import 'package:seed_app/features/actions/presentation/widgets/action_log_confirmation_dialog.dart';
@@ -74,7 +76,10 @@ class _DayDetailBottomSheetState extends ConsumerState<DayDetailBottomSheet> {
     final dayLogs = [...logsAsync.asData?.value ?? const <ActionLogModel>[]]
       ..sort((a, b) => a.loggedAt.compareTo(b.loggedAt));
     final totalPoints = dayLogs.fold<int>(0, (sum, l) => sum + l.points);
-    final totalCo2 = dayLogs.fold<int>(0, (sum, l) => sum + l.co2Grams);
+    final totalCo2 = dayLogs.fold<int>(
+      0,
+      (sum, l) => sum + dailyCo2Grams(l.actionId, l.co2Grams),
+    );
 
     final fact = factsAsync.asData?.value != null
         ? _factForDate(factsAsync.asData!.value, widget.date)
@@ -212,12 +217,13 @@ class _DayDetailBottomSheetState extends ConsumerState<DayDetailBottomSheet> {
 
   Future<void> _confirmReproduce(ActionLogModel log) async {
     final l10n = AppLocalizations.of(context);
+    final amount = formatCO2Compact(log.co2Grams, l10n.localeName);
     final confirmed = await showConfirmDialog(
       context,
       title: log.actionName,
-      message: l10n.transportLogChoiceBody(
-        formatCO2Compact(log.co2Grams, l10n.localeName),
-      ),
+      message: log.category == ActionCategory.food.name
+          ? l10n.foodLogChoiceBody(amount)
+          : l10n.transportLogChoiceBody(amount),
       confirmLabel: l10n.actionReproduce,
     );
     if (!confirmed || !mounted) return;
@@ -300,7 +306,7 @@ class _StatsRow extends StatelessWidget {
         Expanded(
           child: _StatTile(
             icon: Icons.eco_outlined,
-            label: 'CO\u2082',
+            label: 'CO2e',
             value: formatCO2Compact(co2Grams, l10n.localeName),
             color: theme.colorScheme.secondary,
           ),

@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/animation.dart';
 import 'package:flutter/foundation.dart';
@@ -29,12 +30,19 @@ class MascotPose {
     this.away = false,
     this.slide = 0,
     this.mirrored = false,
+    this.snooze = 0,
+    this.tune = 0,
+    this.glad = 0,
+    this.sparkle = 0,
+    this.stars = 0,
+    this.glow = 0,
+    this.quirk = 0,
   });
 
-  /// Blends two poses, to pass from one motion to the next with no jump.
-  /// The swim is a clock and a back has no halfway, so both come from [b].
+  /// The pose between [a] and [b]. What counts progress comes from [b],
+  /// and so does the back, which has no halfway.
   factory MascotPose.lerp(MascotPose a, MascotPose b, double t) {
-    double mix(double from, double to) => from + (to - from) * t;
+    double mix(double from, double to) => lerpDouble(from, to, t)!;
     return MascotPose(
       squash: mix(a.squash, b.squash),
       lean: mix(a.lean, b.lean),
@@ -55,6 +63,13 @@ class MascotPose {
       away: b.away,
       slide: b.slide,
       mirrored: b.mirrored,
+      snooze: b.snooze,
+      tune: b.tune,
+      glad: mix(a.glad, b.glad),
+      sparkle: mix(a.sparkle, b.sparkle),
+      stars: b.stars,
+      glow: b.glow,
+      quirk: b.quirk,
     );
   }
 
@@ -109,6 +124,30 @@ class MascotPose {
   /// on the screen has to undo that.
   final bool mirrored;
 
+  /// Progress of the "Zzz" that floats up from a sleeper; 0 and 1 show none.
+  final double snooze;
+
+  /// Progress of the notes that float up from a hum; 0 and 1 show none.
+  final double tune;
+
+  /// 1 shuts both eyes into happy arches and leaves the mouth alone.
+  final double glad;
+
+  /// 1 turns the eye highlights into stars and keeps the eyes open
+  /// through a smile.
+  final double sparkle;
+
+  /// Progress of the stars that twinkle around the mascot; 0 and 1 show
+  /// none.
+  final double stars;
+
+  /// Progress of the gold light behind the mascot; 0 and 1 show none.
+  final double glow;
+
+  /// Progress of the gesture that only this species has, such as the fish
+  /// dart of the coral; 0 and 1 are at rest.
+  final double quirk;
+
   MascotPose copyWith({
     double? squash,
     double? lean,
@@ -129,6 +168,13 @@ class MascotPose {
     bool? away,
     double? slide,
     bool? mirrored,
+    double? snooze,
+    double? tune,
+    double? glad,
+    double? sparkle,
+    double? stars,
+    double? glow,
+    double? quirk,
   }) => MascotPose(
     squash: squash ?? this.squash,
     lean: lean ?? this.lean,
@@ -149,6 +195,13 @@ class MascotPose {
     away: away ?? this.away,
     slide: slide ?? this.slide,
     mirrored: mirrored ?? this.mirrored,
+    snooze: snooze ?? this.snooze,
+    tune: tune ?? this.tune,
+    glad: glad ?? this.glad,
+    sparkle: sparkle ?? this.sparkle,
+    stars: stars ?? this.stars,
+    glow: glow ?? this.glow,
+    quirk: quirk ?? this.quirk,
   );
 }
 
@@ -483,7 +536,7 @@ const double _sowRaise = 0.95;
 const double _sowShake = 0.16;
 const double _sowShakes = 5;
 const double _sowSquash = -0.09;
-const double _sowLean = 0.09;
+const double _sowLean = 0.08;
 
 /// Bend to the screen right and shake seeds from the hand on that side;
 /// [progress] runs 0..1.

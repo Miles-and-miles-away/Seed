@@ -6,6 +6,9 @@ const SIZE = 100;
 const X = SIZE / 2;
 const GROUND = 96;
 const OUTLINE = 1.5;
+const FINE = 0.9;
+const INK_SHIFT = [0.5, 0.65];
+const TINT_INK = 0.78;
 const SEED_SHADE = 0.3;
 const LIT = [-3.5, -5];
 const FAR = [-500, -500, 1100, 1100];
@@ -44,6 +47,13 @@ const easeIn = cubic(0.42, 0, 1, 1);
 const easeOut = cubic(0, 0, 0.58, 1);
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const lerp = (a, b, t) => a + (b - a) * t;
+const channels = (hex) => [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16));
+function mix(from, to, t) {
+  const b = channels(to);
+  return '#' + channels(from)
+    .map((v, k) => Math.round(lerp(v, b[k], t)).toString(16).padStart(2, '0'))
+    .join('');
+}
 
 export function breathe(p, seconds) {
   const phase = seconds / BREATHE_SECONDS * TAU;
@@ -110,13 +120,30 @@ function stroke(p, color, width) {
   c.stroke(p);
 }
 
+// The line around a shape of `color`: a dark tone of the shape itself.
+const ink = (color) => mix(color, sp.outline, TINT_INK);
+
+// A heavier line on the shade side, as a brush gives. Call it before the
+// fill. The light stays where it is on the screen however the part turns.
+function weigh(shape, width = OUTLINE) {
+  const m = c.getTransform();
+  const det = m.a * m.d - m.c * m.b;
+  if (det === 0) return;
+  const k = Math.sqrt(Math.abs(det)) / det;
+  const [sx, sy] = INK_SHIFT;
+  c.save();
+  c.translate((m.d * sx - m.c * sy) * k, (m.a * sy - m.b * sx) * k);
+  for (const p of [].concat(shape)) stroke(p, sp.outline, width);
+  c.restore();
+}
+
 // Canvas has no path union, so each member draws its edge outside the others.
-function outline(shape) {
+function outline(shape, color, width = OUTLINE) {
   const members = [].concat(shape);
   for (const p of members) {
     c.save();
     for (const q of members) if (q !== p) c.clip(beyond(q), 'evenodd');
-    stroke(p, sp.outline, OUTLINE);
+    stroke(p, ink(color), width);
     c.restore();
   }
 }
@@ -133,13 +160,15 @@ function shade(shape, color, lit = LIT, alpha = 1) {
   c.restore();
 }
 
-function part(shape, color) {
+function part(shape, color, width = OUTLINE) {
+  weigh(shape, width);
   fill(shape, color);
-  outline(shape);
+  outline(shape, color, width);
 }
 
 function branch(p, color, width) {
-  stroke(p, sp.outline, width + OUTLINE * 2);
+  weigh(p, width + OUTLINE * 2);
+  stroke(p, ink(color), width + OUTLINE * 2);
   stroke(p, color, width);
 }
 
@@ -211,6 +240,7 @@ function bodyPath([t, mid, bottom, w], point = 0.35) {
 }
 
 function bodyFill(shape, color, shadeColor, shadeLit, shadeAlpha) {
+  weigh(shape);
   fill(shape, color);
   shade(shape, shadeColor, shadeLit, shadeAlpha);
 }
@@ -220,8 +250,11 @@ function bodyFill(shape, color, shadeColor, shadeLit, shadeAlpha) {
 const EYE_WHITE = '#FFFBF5';
 const BLUSH = '#FC9078';
 const BLUSH_ALPHA = 0x59 / 255;
+const BLUSH_LINE = '#E8705A';
+const BLUSH_LINE_ALPHA = 0xB3 / 255;
+const LASH = 20;
 
-function openEye(open, side) {
+function openEye(open, side, lash) {
   const [gx, gy] = pose.gaze;
   const d = Math.hypot(gx, gy);
   const k = d > 1 ? 1 / d : 1;
@@ -236,11 +269,26 @@ function openEye(open, side) {
   // The beads rest turned slightly inward, towards the mouth.
   c.translate(gx * k * 20 - side * 5, gy * k * 20);
   fill(oval(100, 122, 152, 172), sp.face.bead);
-  fill(oval(100, 180.5, 82, 28), sp.face.glow, 0.55);
+  fill(oval(100, 122, 140, 160), mix(sp.face.bead, sp.face.glow, 0.16));
+  fill(oval(100, 166, 100, 68), sp.face.glow, 0.45);
+  fill(oval(100, 118, 68, 88), sp.face.bead);
+  fill(oval(100, 34, 200, 88), sp.face.line, 0.6);
   fill(circle(72, 92, 28), EYE_WHITE);
   fill(circle(126, 154, 14), EYE_WHITE);
   c.restore();
-  stroke(opening, sp.face.line, 10);
+  if (lash) {
+    const x = 100 + side * 79.6;
+    stroke(opening, sp.face.line, 6);
+    stroke(path(
+      (p) => p.ellipse(100, 122, 82, 88, 0, Math.PI * 1.08, Math.PI * 1.92),
+    ), sp.face.line, LASH);
+    stroke(path((p) => {
+      p.moveTo(x, 100.7);
+      p.lineTo(x + side * 20, 88.7);
+    }), sp.face.line, LASH * 0.6);
+  } else {
+    stroke(opening, sp.face.line, 10);
+  }
   c.restore();
 }
 
@@ -285,8 +333,21 @@ function mouth(smile, width) {
 function face() {
   c.translate(X + pose.gaze[0] * 1.8, rig.faceY + pose.gaze[1] * 1.8);
   const blush = BLUSH_ALPHA * Math.max(pose.smile, pose.wink, 0.9);
+  // A smile pushes the cheeks up, and only then does the hatch show.
+  const warm = Math.max(pose.smile, pose.wink);
   for (const side of [-1, 1]) {
-    fill(oval(side * (rig.eyeGap / 2 + 1.5), 5.5, 6.5, 4), BLUSH, blush);
+    const x = side * (rig.eyeGap / 2 + 1.5);
+    const y = 5.5 - warm * 0.8;
+    fill(oval(x, y, 6.5, 4), BLUSH, blush);
+    if (warm === 0) continue;
+    c.globalAlpha = BLUSH_LINE_ALPHA * warm;
+    stroke(path((p) => {
+      for (const dx of [-1.5, 0, 1.5]) {
+        p.moveTo(x + dx + 0.5, y - 1.1);
+        p.lineTo(x + dx - 0.5, y + 1.1);
+      }
+    }), BLUSH_LINE, 0.55);
+    c.globalAlpha = 1;
   }
   const scale = rig.eyeSize / 176;
   const share = rig.faceSize / rig.eyeSize;
@@ -300,7 +361,8 @@ function face() {
     c.save();
     c.translate(side * rig.eyeGap / scale / 2 - 100, -122);
     if (open < 0.14) shutEye(squeeze, lineWidth);
-    else openEye(open, side);
+    // A young face stays plain; lashes come with the grown stages.
+    else openEye(open, side, i >= 2);
     c.restore();
   }
   c.save();
@@ -317,7 +379,8 @@ const UP = -Math.PI / 2;
 const SPROUT = {
   body: '#B57A54', bodyShade: '#9A5F42', bodyLight: '#D9A47C',
   limb: '#A2664A', leaf: '#82B85A', leafShade: '#62993F',
-  leafLight: '#A9D67C', petal: '#F8A9C8', pollen: '#FFE08A',
+  petal: '#F8A9C8', pollen: '#FFE08A',
+  bird: '#8CC6EE', birdPale: '#FFF3DC', birdDeep: '#5E9FDB', beak: '#FFD166',
 };
 const SPROUT_BODIES = [
   [56, 79, 96, 18], [40, 70, 90, 20.5], [36, 62, 90, 21.5], [30, 62, 90, 27.5],
@@ -366,6 +429,63 @@ const CANOPY = [
 ].map((l) => circle(...l));
 const BLOSSOMS = [[24, 33], [42, 14], [62, 26], [77, 35]];
 const ROUND_FOOT = oval(0, -5.75, 15, 11.5);
+const flower = (x, y) => [0, 1, 2, 3, 4].map((k) => circle(
+  x + 2 * Math.cos(UP + k * TAU / 5), y + 2 * Math.sin(UP + k * TAU / 5), 1.9,
+));
+const CANOPY_LOW = path((p) => p.rect(0, 18, 100, 82));
+const PERCH = [83, 16.5];
+const WING_LINE = 0.45;
+const BIRD_BODY = oval(0, 0, 8.4, 8);
+const BIRD_BELLY = oval(-1.6, 2.6, 6, 5.4);
+const BIRD_BEAK = path((p) => {
+  p.moveTo(-3.6, -1.4);
+  p.lineTo(-6.6, -0.4);
+  p.lineTo(-3.6, 0.6);
+  p.closePath();
+});
+const BIRD_TAIL = path((p) => {
+  p.moveTo(2.6, -0.2);
+  p.quadraticCurveTo(5.2, -1.2, 8, -3);
+  p.lineTo(6.9, -0.9);
+  p.lineTo(8.4, 0.2);
+  p.quadraticCurveTo(5.6, 1.2, 3.2, 2.4);
+  p.closePath();
+});
+// Root at the shoulder, tip along +x, three feather ends on the rear edge.
+const BIRD_WING = path((p) => {
+  p.moveTo(-0.9, 0.2);
+  p.quadraticCurveTo(2.6, -2.9, 6.8, -0.9);
+  p.quadraticCurveTo(6.1, 0.7, 4.7, 0.5);
+  p.quadraticCurveTo(4.5, 1.9, 2.9, 1.5);
+  p.quadraticCurveTo(2.3, 2.6, 0.8, 2);
+  p.quadraticCurveTo(-0.6, 1.8, -0.9, 0.2);
+  p.closePath();
+});
+const BIRD_WING_BAR = path((p) => {
+  p.moveTo(0.4, 0.5);
+  p.quadraticCurveTo(2.8, -1, 5.4, -0.4);
+});
+
+// The grown tree is a home: a small bird sits at one side of the canopy.
+// The app also flies it across; here it stays on its perch.
+function sproutBird() {
+  c.save();
+  c.translate(...PERCH);
+  part(BIRD_TAIL, SPROUT.birdDeep, WING_LINE);
+  part(BIRD_BODY, SPROUT.bird, FINE);
+  c.save();
+  c.clip(BIRD_BODY);
+  fill(BIRD_BELLY, SPROUT.birdPale);
+  c.restore();
+  part(BIRD_BEAK, SPROUT.beak, FINE);
+  fill(circle(-1.6, -1.3, 0.8), sp.outline);
+  c.translate(0.4, -0.9);
+  c.rotate(0.42);
+  c.scale(0.72, 0.72);
+  part(BIRD_WING, SPROUT.birdDeep, WING_LINE);
+  stroke(BIRD_WING_BAR, SPROUT.bird, 0.7);
+  c.restore();
+}
 
 function leaf(x, y, [angle, length, width]) {
   const lower = (p) =>
@@ -387,9 +507,10 @@ function leaf(x, y, [angle, length, width]) {
   c.rotate(angle);
   // The shade stays on the lower side of a leaf that points left.
   c.scale(1, Math.cos(angle) < 0 ? -1 : 1);
+  weigh(blade);
   fill(blade, SPROUT.leaf);
   fill(leafShade, SPROUT.leafShade);
-  outline(blade);
+  outline(blade, SPROUT.leaf);
   c.restore();
 }
 
@@ -413,17 +534,24 @@ function sproutStem() {
     p.moveTo(X, rig.topY + 1.5);
     p.quadraticCurveTo(X - 0.6, (rig.topY + tip[1]) / 2, ...tip);
   });
-  stroke(stem, sp.outline, 2.4 + OUTLINE * 2);
+  weigh(stem, 2.4 + OUTLINE * 2);
+  stroke(stem, ink(SPROUT.leafShade), 2.4 + OUTLINE * 2);
   for (const l of LEAVES[i]) leaf(...tip, l);
   stroke(stem, SPROUT.leafShade, 2.4);
 }
 
 function sproutCanopy() {
-  bodyFill(CANOPY, SPROUT.leaf, SPROUT.leafShade);
-  highlight(34, 14, SPROUT.leafLight);
-  outline(CANOPY);
+  sproutBird();
+  weigh(CANOPY);
+  fill(CANOPY, SPROUT.leaf);
+  // The upper lobes would only catch a stray sliver of shade.
+  c.save();
+  c.clip(CANOPY_LOW);
+  shade(CANOPY, SPROUT.leafShade);
+  c.restore();
+  outline(CANOPY, SPROUT.leaf);
   for (const [x, y] of BLOSSOMS) {
-    part(circle(x, y, 2.8), SPROUT.petal);
+    part(flower(x, y), SPROUT.petal);
     fill(circle(x, y, 1.1), SPROUT.pollen);
   }
 }
@@ -451,8 +579,8 @@ const sprout = {
     bodyFill(
       shape, SPROUT.body, SPROUT.bodyShade, LIT, i === 0 ? SEED_SHADE : 1,
     );
-    bodyHighlight(SPROUT.bodyLight);
-    outline(shape);
+    if (i < 3) bodyHighlight(SPROUT.bodyLight);
+    outline(shape, SPROUT.body);
     if (i === 3) top(sproutCanopy);
   },
 };
@@ -462,7 +590,7 @@ const sprout = {
 const CORAL = {
   body: '#B3A4F5', bodyShade: '#9685E3', bodyLight: '#DDD5FD',
   limb: '#9F8EEA', fringe: '#6FD6DC', fringeShade: '#48B9C4',
-  coral: '#FF8F6E', sponge: '#FFD166', spongeShade: '#EBA83C',
+  coral: '#FF8F6E', coralTip: '#FFD0BC', sponge: '#FFD166', spongeShade: '#EBA83C',
   grass: '#5DBB6E',
 };
 const CORAL_BODIES = [
@@ -507,14 +635,18 @@ const BUBBLES = [[70, 40, 8.5], [79, 46, 6.5], [77.5, 33, 5.5]].map(
   (l) => circle(...l),
 );
 
-function fork(p, x, y, angle, length, forks) {
+function fork(p, x, y, angle, length, forks, tips) {
   const dx = Math.sin(angle) * length;
   const dy = -Math.cos(angle) * length;
   p.moveTo(x, y);
   p.lineTo(x + dx, y + dy);
+  tips.push([x + dx, y + dy]);
   if (forks === 0) return;
   for (const turn of [-0.8, 0.8]) {
-    fork(p, x + dx * 0.5, y + dy * 0.5, angle + turn, length * 0.6, forks - 1);
+    fork(
+      p, x + dx * 0.5, y + dy * 0.5, angle + turn, length * 0.6, forks - 1,
+      tips,
+    );
   }
 }
 
@@ -528,7 +660,7 @@ function coralGarden() {
     c.restore();
   }
   bodyFill(BUBBLES, CORAL.fringe, CORAL.fringeShade);
-  outline(BUBBLES);
+  outline(BUBBLES, CORAL.fringe);
 }
 
 const coral = {
@@ -549,8 +681,8 @@ const coral = {
       c.save();
       c.translate(x, y + pose.topSway * 14);
       c.scale(facing, 1);
-      part(FISH_TAIL, CORAL.sponge);
-      part(FISH_BODY, CORAL.sponge);
+      part(FISH_TAIL, CORAL.sponge, FINE);
+      part(FISH_BODY, CORAL.sponge, FINE);
       fill(circle(-2.4, -0.8, 0.9), sp.outline);
       c.restore();
     }
@@ -564,10 +696,14 @@ const coral = {
     arms(() => part(oval(0, length / 2, FIN_WIDTHS[i], length), CORAL.limb));
     top(() => {
       for (const [angle, reach, forks, width] of CROWNS[i]) {
+        const tips = [];
         const stalk = path(
-          (p) => fork(p, X, rig.topY + 2, angle, reach, forks),
+          (p) => fork(p, X, rig.topY + 2, angle, reach, forks, tips),
         );
         branch(stalk, CORAL.coral, width);
+        for (const tip of tips) {
+          fill(circle(...tip, width * 0.3), CORAL.coralTip);
+        }
       }
       if (i === 3) coralGarden();
     });
@@ -581,7 +717,7 @@ const coral = {
     fill(SCALLOPS[i], CORAL.fringe);
     c.restore();
     bodyHighlight(CORAL.bodyLight);
-    outline(shape);
+    outline(shape, CORAL.body);
   },
 };
 
@@ -632,20 +768,17 @@ const HYPHA = path((p) => {
 const THREADS = path((p) => {
   p.moveTo(4, -3);
   p.quadraticCurveTo(16, -6, 31, -3);
-  p.moveTo(8, -4.4);
-  p.quadraticCurveTo(8.5, -8.5, 12, -11);
-  p.moveTo(22, -4.6);
-  p.quadraticCurveTo(23, -8, 26.5, -10);
 });
 // Baby mushrooms of stage 4: offset from a foot towards the outside, size.
 const BABIES = [[29.5, 0.8], [17, 1.25]];
+const BABY_SPOTS = [[-2.6, -9.6, 1.1], [1.4, -11, 1.2], [3.7, -8.5, 0.8]];
 const FUNGI_FOOT = oval(0, -5, 13, 10);
 
 function fungiGills(cap) {
   const y = cap.rim + cap.lip / 2;
-  const open = i > 1;
   const gills = oval(X, y, (cap.w - 2) * 2, cap.gills * 2);
-  fill(gills, open ? FUNGI.pale : FUNGI.capShade);
+  weigh(gills);
+  fill(gills, FUNGI.pale);
   c.save();
   c.clip(gills);
   for (const reach of [0.55, 0.8, 1.05]) {
@@ -653,16 +786,17 @@ function fungiGills(cap) {
       stroke(path((p) => {
         p.moveTo(X, y - cap.gills);
         p.lineTo(X + side * cap.w * reach, y + cap.gills);
-      }), open ? FUNGI.paleShade : FUNGI.cap, 0.8);
+      }), FUNGI.paleShade, 0.8);
     }
   }
   c.restore();
-  outline(gills);
+  outline(gills, FUNGI.pale);
 }
 
 function fungiCap(cap) {
   const shape = CAP_PATHS[i];
   const height = cap.rim - cap.top;
+  weigh(shape);
   fill(shape, FUNGI.cap);
   // A spot flattens towards the edge of the dome, which gives the cap depth.
   for (const [x, y, r] of SPOTS) {
@@ -677,7 +811,7 @@ function fungiCap(cap) {
     c.restore();
   }
   shade(shape, FUNGI.capShade);
-  outline(shape);
+  outline(shape, FUNGI.cap);
 }
 
 function fungiBaby([x, s]) {
@@ -690,6 +824,9 @@ function fungiBaby([x, s]) {
     p.quadraticCurveTo(x, -5 * s, x - 6 * s, -6.5 * s);
     p.closePath();
   }), FUNGI.cap);
+  for (const [dx, dy, r] of BABY_SPOTS) {
+    fill(circle(x + dx * s, dy * s, r * s), FUNGI.pale);
+  }
   for (const side of [-1, 1]) {
     fill(circle(x + side * 1.5 * s, -3.4 * s, 0.75), sp.outline);
   }
@@ -731,7 +868,7 @@ const fungi = {
     if (cap) bodyFill(stem, FUNGI.stem, FUNGI.stemShade);
     else bodyFill(stem, FUNGI.stem, FUNGI.capLight, LIT, SEED_SHADE);
     if (!cap) bodyHighlight(FUNGI.stemLight);
-    outline(stem);
+    outline(stem, FUNGI.stem);
     if (cap) top(() => fungiCap(cap));
   },
 };

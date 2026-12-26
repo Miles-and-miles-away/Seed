@@ -306,7 +306,7 @@ superseded: no species has a point cost.
   starter.
 - A mascot that reaches stage 3 (`AppConstants.speciesUnlockStage`)
   unlocks the egg of the next species.
-- The egg hatches after a 30-day activity streak
+- The egg hatches after a 7-day activity streak
   (`AppConstants.eggHatchingStreakRequired`) into a species the
   user does not own.
 - `EggHatchingService` holds both rules.

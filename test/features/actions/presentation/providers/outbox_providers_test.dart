@@ -6,10 +6,13 @@ import 'package:cloud_firestore/cloud_firestore.dart'
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/core/constants/app_constants.dart';
+import 'package:seed_app/core/utils/date_helpers.dart';
 import 'package:seed_app/core/utils/helpers.dart';
+import 'package:seed_app/features/actions/data/datasources/action_library_remote_datasource.dart';
 import 'package:seed_app/features/actions/data/datasources/action_log_remote_datasource.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/data/repositories/action_log_repository.dart';
@@ -48,6 +51,14 @@ OutboxEntry _entry(String id, {DateTime? at, CustomAction? custom}) {
 FirebaseFunctionsException _error(String code, Map<String, Object?> details) =>
     FirebaseFunctionsException(message: code, code: code, details: details);
 
+FirebaseFunctionsException _rejected(Map<String, String> reasons) =>
+    _error('invalid-argument', {
+      'rejected': [
+        for (final MapEntry(:key, :value) in reasons.entries)
+          {'id': key, 'reason': value},
+      ],
+    });
+
 /// A syncOfflineLogs stand-in: it answers from [responses] in turn and,
 /// on success, raises the server action count as the function would.
 class _FakeSync {
@@ -76,6 +87,16 @@ class _FakeSync {
           (payload['baseCount'] as int) + logs.length,
     }, SetOptions(merge: true));
   }
+}
+
+class _FakeLibrary extends ActionLibraryRemoteDataSource {
+  _FakeLibrary({required super.firestore});
+
+  List<ActionModel>? server;
+
+  @override
+  Future<List<ActionModel>> getServerActions() async =>
+      server ?? (throw const SocketException('offline'));
 }
 
 /// A store whose next loads or every save can fail like a busy disk.
@@ -116,6 +137,7 @@ void main() {
   late FakeFirebaseFirestore firestore;
   late MemoryOutboxStore store;
   late _FakeSync sync;
+  late _FakeLibrary library;
   late bool offline;
   late DateTime now;
   var libraryReads = 0;
@@ -130,6 +152,7 @@ void main() {
     });
     store = MemoryOutboxStore();
     sync = _FakeSync(firestore);
+    library = _FakeLibrary(firestore: firestore)..server = const [_walk];
     offline = false;
     now = DateTime.now();
   });
@@ -141,6 +164,7 @@ void main() {
           libraryReads++;
           return const [_walk];
         }),
+        actionLibraryDataSourceProvider.overrideWithValue(library),
         languageStoreOverride(),
         firestoreProvider.overrideWithValue(firestore),
         userIdProvider.overrideWithValue(_uid),
@@ -374,6 +398,7 @@ void main() {
       offline = true;
       await outbox(c).enqueue(_entry('a'), goalCountBefore: 0);
       await outbox(c).enqueue(_entry('b'), goalCountBefore: 1);
+      await outbox(c).drain();
       offline = false;
 
       final watch = Stopwatch()..start();
@@ -399,7 +424,7 @@ void main() {
       expect(pendingIds(c), ['a']);
     });
 
-    test('moves entries older than 30 days to rejected', () async {
+    test('only the server calls a log expired', () async {
       offline = true;
       final old = DateTime.now().subtract(
         const Duration(days: AppConstants.maxOfflineLogAgeDays + 1),
@@ -412,15 +437,17 @@ void main() {
       );
       final c = await container();
       offline = false;
+      sync.responses.add(_rejected({'old': 'expired'}));
       await outbox(c).drain();
 
-      expect(sync.ids(0), ['new']);
+      expect(sync.ids(0), ['old', 'new']);
+      expect(sync.ids(1), ['new']);
       final state = c.read(actionOutboxProvider);
       expect(state.contents.rejected.single.logId, 'old');
       expect(state.contents.rejected.single.reason, 'expired');
-      expect(state.unseenRejected, 1);
-      await outbox(c).acknowledgeRejected();
-      expect(c.read(actionOutboxProvider).unseenRejected, 0);
+      await outbox(c).acknowledgeRejected({'old'});
+      expect(c.read(actionOutboxProvider).contents.rejected, isEmpty);
+      expect(store.contents.rejected, isEmpty);
     });
 
     test('existing ids are dropped and the rest are sent again', () async {
@@ -511,13 +538,10 @@ void main() {
       await outbox(c).drain();
       expect(c.read(actionOutboxProvider).failed, isTrue);
 
-      now = now.add(
-        const Duration(days: AppConstants.maxOfflineLogAgeDays + 1),
-      );
       await outbox(c).drain(retryNow: true);
 
       expect(pendingIds(c), isEmpty);
-      expect(sync.payloads, hasLength(1));
+      expect(sync.payloads, hasLength(2));
       expect(c.read(actionOutboxProvider).failed, isFalse);
     });
 
@@ -634,6 +658,99 @@ void main() {
       await c.read(actionLibraryProvider.future);
 
       expect(libraryReads, 2);
+      final rejected = c.read(actionOutboxProvider).contents.rejected;
+      expect(rejected.single.reason, 'mismatch');
+      expect(sync.payloads, hasLength(1));
+    });
+
+    test('a mismatch is sent once more with the server values', () async {
+      offline = true;
+      store.contents = OutboxContents(pending: [_entry('a'), _entry('b')]);
+      final c = await container();
+      offline = false;
+      library.server = [_walk.copyWith(points: 25, co2Grams: 600)];
+      sync.responses.add(_rejected({'a': 'mismatch', 'b': 'mismatch'}));
+      await outbox(c).drain();
+
+      final logs = (sync.payloads[1]['logs'] as List)
+          .cast<Map<String, dynamic>>();
+      expect([for (final l in logs) l['points']], [25, 25]);
+      expect([for (final l in logs) l['co2Grams']], [600, 600]);
+      expect(pendingIds(c), isEmpty);
+      expect(c.read(actionOutboxProvider).contents.rejected, isEmpty);
+    });
+
+    test('a second mismatch with the same values is rejected', () async {
+      offline = true;
+      store.contents = OutboxContents(pending: [_entry('a')]);
+      final c = await container();
+      offline = false;
+      library.server = [_walk.copyWith(points: 25)];
+      sync.responses
+        ..add(_rejected({'a': 'mismatch'}))
+        ..add(_rejected({'a': 'mismatch'}));
+      await outbox(c).drain();
+
+      expect(sync.payloads, hasLength(2));
+      expect(pendingIds(c), isEmpty);
+      expect(store.contents.rejected.single.logId, 'a');
+    });
+
+    test('a mismatch stays pending while the library is unreachable', () async {
+      offline = true;
+      store.contents = OutboxContents(pending: [_entry('a')]);
+      final c = await container();
+      offline = false;
+      library.server = null;
+      sync.responses.add(_rejected({'a': 'mismatch'}));
+      await outbox(c).drain();
+
+      expect(pendingIds(c), ['a']);
+      expect(c.read(actionOutboxProvider).contents.rejected, isEmpty);
+    });
+
+    test('a time ahead of a corrected clock moves back to it', () async {
+      offline = true;
+      store.contents = OutboxContents(
+        pending: [_entry('a', at: now.add(const Duration(days: 3)))],
+      );
+      final c = await container();
+      offline = false;
+      sync.responses.add(_rejected({'a': 'future'}));
+      await outbox(c).drain();
+
+      final log = (sync.payloads[1]['logs'] as List).single as Map;
+      expect(log['day'], formatDateKey(now));
+      expect(pendingIds(c), isEmpty);
+    });
+
+    test('a time ahead of the server waits and lets others sync', () async {
+      offline = true;
+      store.contents = OutboxContents(
+        pending: [
+          _entry('a', at: now.subtract(const Duration(minutes: 1))),
+          _entry('b'),
+        ],
+      );
+      final c = await container();
+      offline = false;
+      sync.responses.add(_rejected({'a': 'future'}));
+      final lines = <String>[];
+      final print = debugPrint;
+      debugPrint = (message, {wrapWidth}) => lines.add(message ?? '');
+      addTearDown(() => debugPrint = print);
+      await outbox(c).drain();
+
+      expect(lines, contains(contains('ahead of the server clock')));
+      expect(lines.where((l) => l.startsWith('[ERROR]')), isEmpty);
+      expect(sync.ids(1), ['b']);
+      expect(pendingIds(c), ['a']);
+      expect(c.read(actionOutboxProvider).failed, isTrue);
+      expect(c.read(actionOutboxProvider).contents.rejected, isEmpty);
+
+      now = now.add(const Duration(minutes: 1));
+      await outbox(c).drain(retryNow: true);
+      expect(pendingIds(c), isEmpty);
     });
 
     test('a stale base that stays shows an online log as waiting', () async {

@@ -323,4 +323,20 @@ void main() {
       });
     }
   });
+
+  testWidgets('a screen reader hears which tab is open', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(wrap(currentIndex: 0, locale: const Locale('en')));
+    await tester.pump();
+
+    expect(
+      tester.getSemantics(find.text('Home')),
+      isSemantics(isButton: true, isSelected: true, hasTapAction: true),
+    );
+    expect(
+      tester.getSemantics(find.text('Explore')),
+      isSemantics(isButton: true, isSelected: false, hasTapAction: true),
+    );
+    semantics.dispose();
+  });
 }

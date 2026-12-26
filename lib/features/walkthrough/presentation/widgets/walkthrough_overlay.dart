@@ -6,7 +6,6 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
-import 'package:seed_app/core/theme/app_colors.dart';
 import 'package:seed_app/core/theme/text_styles.dart';
 import 'package:seed_app/core/utils/reduce_motion.dart';
 import 'package:seed_app/features/eco_dex/presentation/providers/eco_dex_providers.dart';
@@ -46,7 +45,7 @@ double _minBandHeight(TextScaler scaler) =>
 
 /// A band shorter than this puts the mascot beside its name.
 double _roomyBandHeight(TextScaler scaler) =>
-    _bubbleChrome + scaler.scale(2 * _bubbleMinText);
+    _bubbleChrome + kMinInteractiveDimension + scaler.scale(2 * _bubbleMinText);
 
 /// The Eco-Dex entry that a finished walkthrough unlocks.
 const _completionEntry = 'bio_10';
@@ -55,7 +54,7 @@ const _completionEntry = 'bio_10';
 const _slideOffset = 0.1;
 
 /// The mascot explaining one walkthrough item over a dark scrim: short
-/// pages tapped through in order, with the checklist under the last one.
+/// pages tapped through in order. The intro ends on the checklist.
 /// Finding the final checklist entry appends a confetti completion page.
 class WalkthroughOverlay extends ConsumerStatefulWidget {
   const WalkthroughOverlay({
@@ -126,7 +125,6 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay> {
     final mascotName =
         ref.watch(activeMascotProvider.select((m) => m.value?.name)) ?? '';
     final assetPath = ref.watch(activeMascotAssetPathProvider);
-    final found = {...?ref.watch(walkthroughFoundProvider), item.name};
     final pages = [
       ...item.pages(l10n, mascotName: mascotName),
       if (_completes) l10n.walkthroughComplete,
@@ -214,9 +212,9 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay> {
             ),
           ),
         ).animate(key: ValueKey(_page)).fadeIn(duration: durationNormal),
-        if (isLast) ...[
+        if (isLast && item == WalkthroughItem.intro) ...[
           const SizedBox(height: spacingXl),
-          _Checklist(found: found, current: item),
+          const _Checklist(),
         ],
       ],
     );
@@ -265,11 +263,19 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay> {
                           ),
                           if (item == WalkthroughItem.garden && !isLast)
                             TextButton(
-                              onPressed: () => _skip(pages.length - 1),
+                              onPressed: () => _skipToEnd(pages.length - 1),
                               style: TextButton.styleFrom(
                                 foregroundColor: Colors.white,
                               ),
                               child: Text(l10n.buttonSkip),
+                            )
+                          else if (!_completes)
+                            TextButton(
+                              onPressed: _skip,
+                              style: TextButton.styleFrom(
+                                foregroundColor: Colors.white,
+                              ),
+                              child: Text(l10n.walkthroughSkip),
                             ),
                         ],
                       ).animate().slideY(
@@ -287,7 +293,8 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay> {
   }
 
   /// Goes to the end, but never past the words that close the whole list.
-  void _skip(int last) => _completes ? _show(last) : _advance(isLast: true);
+  void _skipToEnd(int last) =>
+      _completes ? _show(last) : _advance(isLast: true);
 
   void _show(int page) {
     setState(() => _page = page);
@@ -310,6 +317,16 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay> {
     ref.read(settingsProvider.notifier).markWalkthroughFound(widget.item.name);
     analytics.logWalkthroughItemFound(item: widget.item.name);
     if (_completes) analytics.logWalkthroughCompleted();
+    widget.onDismiss();
+  }
+
+  void _skip() {
+    if (_done) return;
+    _done = true;
+    widget.onPage?.call(null);
+    ref
+        .read(settingsProvider.notifier)
+        .markWalkthroughFound(walkthroughSkipped);
     widget.onDismiss();
   }
 }
@@ -422,10 +439,7 @@ class _Arrow extends StatelessWidget {
 }
 
 class _Checklist extends StatelessWidget {
-  const _Checklist({required this.found, required this.current});
-
-  final Set<String> found;
-  final WalkthroughItem current;
+  const _Checklist();
 
   @override
   Widget build(BuildContext context) {
@@ -448,12 +462,8 @@ class _Checklist extends StatelessWidget {
             child: Row(
               children: [
                 Icon(
-                  found.contains(item.name)
-                      ? Icons.check_circle
-                      : Icons.radio_button_unchecked,
-                  color: found.contains(item.name)
-                      ? AppColors.gold
-                      : Colors.white.withValues(alpha: opacityMedium),
+                  Icons.radio_button_unchecked,
+                  color: Colors.white.withValues(alpha: opacityMedium),
                   size: 20,
                 ),
                 const SizedBox(width: spacingSm),
@@ -462,9 +472,6 @@ class _Checklist extends StatelessWidget {
                     item.label(l10n),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: Colors.white,
-                      fontWeight: item == current
-                          ? FontWeight.bold
-                          : FontWeight.normal,
                     ),
                   ),
                 ),

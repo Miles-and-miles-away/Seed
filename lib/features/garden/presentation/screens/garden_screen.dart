@@ -121,7 +121,9 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
   }
 
   bool _hasPassed(Set<String>? found) =>
-      found?.contains(WalkthroughItem.garden.name) ?? false;
+      found != null &&
+      (found.contains(WalkthroughItem.garden.name) ||
+          found.contains(walkthroughSkipped));
 
   void _giveFirstSeed() {
     final uid = ref.read(userIdProvider);

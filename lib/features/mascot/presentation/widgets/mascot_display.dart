@@ -5,7 +5,9 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/utils/reduce_motion.dart';
+import 'package:seed_app/features/mascot/presentation/drawn/mascot_gesture.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/mascot_pose.dart';
+import 'package:seed_app/shared/providers/clock_provider.dart';
 import 'package:seed_app/shared/widgets/celebration_overlay.dart';
 
 import '../providers/mascot_providers.dart';
@@ -14,6 +16,8 @@ import 'mascot_image.dart';
 /// The furthest a figure may sit below the glow centre, as a fraction of
 /// the mascot box. A lower stage is lifted to this line.
 const double mascotMaxCentreDrop = 0.15;
+
+const int _morningEndHour = 9;
 
 /// The upward shift, as a fraction of the mascot box, that keeps the
 /// figure at [assetPath] within [mascotMaxCentreDrop] of the centre.
@@ -35,6 +39,8 @@ class MascotDisplay extends ConsumerStatefulWidget {
     this.jumpOnLoad = false,
     this.onJump,
     this.greets = false,
+    this.idles = false,
+    this.play,
     this.routine,
     super.key,
   });
@@ -42,7 +48,7 @@ class MascotDisplay extends ConsumerStatefulWidget {
   /// The size (width and height) of the mascot display.
   final double size;
 
-  /// Whether the mascot waves when it is tapped.
+  /// See [MascotImage.wavesOnTap].
   final bool wavesOnTap;
 
   /// Whether to show a glow effect behind the mascot.
@@ -59,6 +65,12 @@ class MascotDisplay extends ConsumerStatefulWidget {
   /// under reduce motion). [MascotGreetingBubble] shows the words.
   final bool greets;
 
+  /// See [MascotImage.idles].
+  final bool idles;
+
+  /// See [MascotImage.play]. The daily greeting takes its place.
+  final List<MascotGesture>? play;
+
   /// See [MascotImage.routine].
   final MascotRoutine? routine;
 
@@ -69,7 +81,7 @@ class MascotDisplay extends ConsumerStatefulWidget {
 class _MascotDisplayState extends ConsumerState<MascotDisplay> {
   bool _drawn = false;
   bool _ready = false;
-  int _waves = 0;
+  List<MascotGesture>? _greeting;
 
   void _onReady() {
     if (!mounted) return;
@@ -100,8 +112,16 @@ class _MascotDisplayState extends ConsumerState<MascotDisplay> {
     if (!TickerMode.valuesOf(context).enabled) return;
     if (celebrationsPending(context).value > 0) return;
     if (!ref.read(dailyGreetingDueProvider)) return;
+    final early = ref.read(clockProvider)().hour < _morningEndHour;
+    final returning = ref.read(returningAfterBreakProvider);
     ref.read(dailyGreetedProvider.notifier).markGreeted();
-    setState(() => _waves++);
+    setState(
+      () => _greeting = [
+        if (early) MascotGesture.yawn,
+        MascotGesture.wave,
+        if (returning) MascotGesture.nuzzle,
+      ],
+    );
   }
 
   @override
@@ -168,7 +188,7 @@ class _MascotDisplayState extends ConsumerState<MascotDisplay> {
                           curve: Curves.easeInOut,
                         ),
                       ],
-                      child: glow,
+                      child: RepaintBoundary(child: glow),
                     ),
             ),
           _buildAnimatedMascot(assetPath, reduceMotion),
@@ -185,7 +205,8 @@ class _MascotDisplayState extends ConsumerState<MascotDisplay> {
       hero: true,
       wavesOnTap: widget.wavesOnTap,
       hopOnLoad: widget.jumpOnLoad,
-      waveCount: _waves,
+      idles: widget.idles,
+      play: _greeting ?? widget.play,
       routine: widget.routine,
     );
 

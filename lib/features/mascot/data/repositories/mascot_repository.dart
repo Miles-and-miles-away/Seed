@@ -71,10 +71,11 @@ class MascotRepository {
         mustExist: true,
       );
 
-  /// Creates an egg for the user.
+  /// Creates the egg. A plain update, so it queues offline; it writes only
+  /// the received time, so an egg from another device keeps its streak.
   Future<void> createEgg(String userId, EggModel egg) async {
     await _userDoc(userId).update({
-      AppConstants.fieldEgg: egg.toJson(),
+      '${AppConstants.fieldEgg}.receivedAt': Timestamp.fromDate(egg.receivedAt),
       AppConstants.fieldEggPendingDiscovery: false,
       AppConstants.fieldEggPendingDiscoverySince: FieldValue.delete(),
     });

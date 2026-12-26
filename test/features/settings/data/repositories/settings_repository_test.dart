@@ -475,6 +475,23 @@ void main() {
         },
       });
       expect(json, isNot(contains('other@example.com')));
+      expect(data.containsKey('waitingLogs'), isFalse);
+    });
+
+    test('includes the logs that still wait on the device', () async {
+      await userDoc(testUid).set({'email': 'test@example.com'});
+
+      final json = await repository.exportUserData(
+        testUid,
+        waitingLogs: [
+          {'logId': 'l1'},
+        ],
+      );
+
+      final data = jsonDecode(json) as Map<String, dynamic>;
+      expect(data['waitingLogs'], [
+        {'logId': 'l1'},
+      ]);
     });
   });
 }

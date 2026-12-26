@@ -75,13 +75,19 @@ String scienceMarkdown(
   return buffer.toString();
 }
 
-String _sourcesLink(BuildContext context, String anchor) {
+String _sourcesLink(
+  BuildContext context,
+  String anchor, {
+  required bool hasQuote,
+}) {
+  final l10n = AppLocalizations.of(context);
+  final label = hasQuote ? l10n.sourcesPageLink : l10n.sourceNotesPageLink;
   final url = sourcesEntryUrl(
     context,
     anchor,
     page: AppConstants.calculatorSourcesPageUrl,
   );
-  return '[${AppLocalizations.of(context).sourcesPageLink}]($url)';
+  return '[$label]($url)';
 }
 
 const _bodyWidth = phraseNarrowestScreenWidth - 2 * spacingXxl;
@@ -96,6 +102,7 @@ class ScienceSheet extends StatelessWidget {
     required this.title,
     required this.markdown,
     this.sourcesAnchor,
+    this.hasQuote = true,
     super.key,
   });
 
@@ -105,12 +112,16 @@ class ScienceSheet extends StatelessWidget {
   /// The entry's anchor on the calculator sources page, when it has one.
   final String? sourcesAnchor;
 
+  /// False when that page has no quote for the entry.
+  final bool hasQuote;
+
   /// Shows the sheet with the app's bottom-sheet conventions.
   static void show(
     BuildContext context, {
     required String title,
     required String markdown,
     String? sourcesAnchor,
+    bool hasQuote = true,
   }) {
     showModalBottomSheet<void>(
       context: context,
@@ -121,6 +132,7 @@ class ScienceSheet extends StatelessWidget {
         title: title,
         markdown: markdown,
         sourcesAnchor: sourcesAnchor,
+        hasQuote: hasQuote,
       ),
     );
   }
@@ -131,7 +143,7 @@ class ScienceSheet extends StatelessWidget {
     final anchor = sourcesAnchor;
     final body = anchor == null
         ? markdown
-        : '$markdown\n\n${_sourcesLink(context, anchor)}';
+        : '$markdown\n\n${_sourcesLink(context, anchor, hasQuote: hasQuote)}';
     return DraggableScrollableSheet(
       initialChildSize: sheetInitialChildSize(context),
       maxChildSize: sheetMaxChildSize,

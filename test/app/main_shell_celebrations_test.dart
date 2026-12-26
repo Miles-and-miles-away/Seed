@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -27,6 +28,7 @@ import 'package:seed_app/features/settings/presentation/widgets/streak_milestone
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
 import 'package:seed_app/shared/models/custom_action_model.dart';
 import 'package:seed_app/shared/providers/analytics_providers.dart';
+import 'package:seed_app/shared/providers/clock_provider.dart';
 import 'package:seed_app/shared/services/analytics_service.dart';
 
 import '../features/eco_dex/eco_dex_fixtures.dart';
@@ -143,6 +145,8 @@ Future<void> _pumpApp(
   Set<int> seenWeeks = const {},
   _FakeDiscovery? discovery,
   bool challengeLog = false,
+  bool Function()? syncDown,
+  DateTime Function()? clock,
   Widget app = const _RouterApp(),
 }) async {
   tester.view.physicalSize = const Size(800, 1400);
@@ -156,15 +160,22 @@ Future<void> _pumpApp(
       overrides: [
         languageStoreOverride(),
         ...outboxOverrides(),
-        syncOfflineLogsCallProvider.overrideWithValue(
-          (payload) => fs
+        if (clock != null) clockProvider.overrideWithValue(clock),
+        syncOfflineLogsCallProvider.overrideWithValue((payload) async {
+          if (syncDown?.call() ?? false) {
+            throw FirebaseFunctionsException(
+              message: 'down',
+              code: 'unavailable',
+            );
+          }
+          await fs
               .collection(AppConstants.collectionUsers)
               .doc(_uid)
               .set(
                 _decodeTimes(payload['user'])! as Map<String, dynamic>,
                 SetOptions(merge: true),
-              ),
-        ),
+              );
+        }),
         crashlyticsProvider.overrideWithValue(_FakeCrashlytics()),
         firebaseAuthProvider.overrideWithValue(_auth(createMockUser())),
         firestoreProvider.overrideWithValue(fs),
@@ -266,8 +277,8 @@ class _ChallengeLog extends ActionLogNotifier {
 }
 
 /// Logs [_walk] through handleActionTap on the action log route, then
-/// expects [celebration] to hold the inbox back until it closes.
-Future<void> _expectInboxWaitsFor(
+/// expects [celebration] to hold the cheer back until it closes.
+Future<void> _expectCheerWaitsFor(
   WidgetTester tester,
   Finder celebration,
 ) async {
@@ -298,7 +309,8 @@ Future<void> _expectInboxWaitsFor(
 
   await _popTop(tester);
   await _settle(tester, 20);
-  expect(router.state.uri.path, appRoutes.dailyFact);
+  expect(router.state.uri.path, appRoutes.actionLog);
+  expect(find.byType(MascotCheer), findsOneWidget);
 }
 
 Future<void> _popTop(WidgetTester tester) async {
@@ -316,10 +328,11 @@ DateTime get _yesterday => DateTime.now().subtract(const Duration(days: 1));
 void main() {
   setUpAll(() async => _templates = await loadChallengeTemplates());
 
-  testWidgets('a level-up log shows evolution, then egg discovery', (
+  testWidgets('a level-up log shows evolution, and the egg the next day', (
     tester,
   ) async {
-    await _pumpApp(tester, await _store(_userDoc()));
+    final fs = await _store(_userDoc());
+    await _pumpApp(tester, fs);
 
     await _log(tester);
 
@@ -329,9 +342,51 @@ void main() {
     await _popTop(tester);
 
     expect(find.byType(EvolutionCelebration), findsNothing);
+    expect(find.byType(EggDiscoveryCelebration), findsNothing);
+
+    await fs.collection(AppConstants.collectionUsers).doc(_uid).update({
+      AppConstants.fieldEggPendingDiscoverySince: Timestamp.fromDate(
+        _yesterday,
+      ),
+    });
+    await _settle(tester, 20);
     expect(find.byType(EggDiscoveryCelebration), findsOneWidget);
 
     await _popTop(tester);
+    await _unmount(tester);
+  });
+
+  testWidgets('an egg closed before its log syncs is kept', (tester) async {
+    var down = true;
+    var now = DateTime.now();
+    final fs = await _store(_userDoc());
+    await _pumpApp(tester, fs, syncDown: () => down, clock: () => now);
+    await _log(tester);
+    await _popTop(tester);
+    expect(find.byType(EggDiscoveryCelebration), findsNothing);
+
+    final container = _container(tester);
+    now = now.add(const Duration(days: 1));
+    container.invalidate(shouldShowEggDiscoveryProvider);
+    await _settle(tester, 20);
+    expect(find.byType(EggDiscoveryCelebration), findsOneWidget);
+    await _popTop(tester);
+    await _settle(tester, 20);
+    expect(container.read(actionOutboxProvider).pending, hasLength(1));
+    expect(container.read(currentUserProvider).value!.egg, isNotNull);
+
+    down = false;
+    unawaited(
+      container.read(actionOutboxProvider.notifier).drain(retryNow: true),
+    );
+    await _settle(tester, 100);
+
+    expect(container.read(actionOutboxProvider).pending, isEmpty);
+    final stored = (await fs.collection('users').doc(_uid).get()).data()!;
+    expect(stored[AppConstants.fieldEgg], isNotNull);
+    expect(stored[AppConstants.fieldEggPendingDiscovery], isFalse);
+    expect(stored[AppConstants.fieldTotalActionsCount], 1);
+    expect(find.byType(EggDiscoveryCelebration), findsNothing);
     await _unmount(tester);
   });
 
@@ -341,7 +396,6 @@ void main() {
 
     await _log(tester);
     expect(find.byType(EvolutionCelebration), findsOneWidget);
-    await _popTop(tester);
     await _popTop(tester);
     expect(find.byType(EvolutionCelebration), findsNothing);
 
@@ -395,46 +449,47 @@ void main() {
     await _unmount(tester);
   });
 
-  testWidgets('a day-30 egg log shows the hatching celebration', (
-    tester,
-  ) async {
-    final doc = _userDoc(
-      level: 30,
-      points: calculatePointsForLevel(30),
-      lastSeenStage: 3,
-      extra: {
-        AppConstants.fieldEgg: {
-          'receivedAt': Timestamp.fromDate(
-            _yesterday.subtract(const Duration(days: 30)),
-          ),
-          AppConstants.fieldHatchingStreakDays: 29,
-          AppConstants.fieldLastHatchingActivityDate: Timestamp.fromDate(
-            _yesterday,
-          ),
+  testWidgets(
+    'the log that completes the egg count shows the hatching celebration',
+    (tester) async {
+      final doc = _userDoc(
+        level: 30,
+        points: calculatePointsForLevel(30),
+        lastSeenStage: 3,
+        extra: {
+          AppConstants.fieldEgg: {
+            'receivedAt': Timestamp.fromDate(
+              _yesterday.subtract(const Duration(days: 6)),
+            ),
+            AppConstants.fieldHatchingStreakDays: 6,
+            AppConstants.fieldLastHatchingActivityDate: Timestamp.fromDate(
+              _yesterday,
+            ),
+          },
         },
-      },
-    );
-    final fs = await _store(doc);
-    await _pumpApp(tester, fs);
+      );
+      final fs = await _store(doc);
+      await _pumpApp(tester, fs);
 
-    await _log(tester);
+      await _log(tester);
 
-    expect(find.byType(EggHatchingCelebration), findsOneWidget);
+      expect(find.byType(EggHatchingCelebration), findsOneWidget);
 
-    await _settle(tester, 40);
-    await tester.enterText(find.byType(TextField), 'Sprig');
-    await tester.tap(find.byType(FilledButton));
-    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-    await _settle(tester);
+      await _settle(tester, 40);
+      await tester.enterText(find.byType(TextField), 'Sprig');
+      await tester.tap(find.byType(FilledButton));
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await _settle(tester);
 
-    expect(find.byType(EggHatchingCelebration), findsNothing);
-    final stored = (await fs.collection('users').doc(_uid).get()).data()!;
-    final mascots = stored[AppConstants.fieldMascots] as List<dynamic>;
-    final hatched = mascots.last as Map<String, dynamic>;
-    expect(hatched[AppConstants.fieldName], 'Sprig');
+      expect(find.byType(EggHatchingCelebration), findsNothing);
+      final stored = (await fs.collection('users').doc(_uid).get()).data()!;
+      final mascots = stored[AppConstants.fieldMascots] as List<dynamic>;
+      final hatched = mascots.last as Map<String, dynamic>;
+      expect(hatched[AppConstants.fieldName], 'Sprig');
 
-    await _unmount(tester);
-  });
+      await _unmount(tester);
+    },
+  );
 
   group('streak milestone', () {
     Map<String, dynamic> streak(int days, DateTime last) => _userDoc(
@@ -534,21 +589,17 @@ void main() {
   });
 
   group('a challenge-completing log on the action log route', () {
-    testWidgets('opens the inbox after the Eco-Dex celebration', (
-      tester,
-    ) async {
+    testWidgets('cheers after the Eco-Dex celebration', (tester) async {
       final fs = await _store(
         _userDoc(level: 12, points: calculatePointsForLevel(12)),
       );
       await _pumpApp(tester, fs, challengeLog: true);
 
-      await _expectInboxWaitsFor(tester, find.byType(EcoDexCelebrationScreen));
+      await _expectCheerWaitsFor(tester, find.byType(EcoDexCelebrationScreen));
       await _unmount(tester);
     });
 
-    testWidgets('opens the inbox after the hatching celebration', (
-      tester,
-    ) async {
+    testWidgets('cheers after the hatching celebration', (tester) async {
       final fs = await _store(
         _userDoc(
           level: 30,
@@ -558,9 +609,9 @@ void main() {
             AppConstants.fieldEcodexDiscovered: ['forests_01'],
             AppConstants.fieldEgg: {
               'receivedAt': Timestamp.fromDate(
-                _yesterday.subtract(const Duration(days: 30)),
+                _yesterday.subtract(const Duration(days: 6)),
               ),
-              AppConstants.fieldHatchingStreakDays: 29,
+              AppConstants.fieldHatchingStreakDays: 6,
               AppConstants.fieldLastHatchingActivityDate: Timestamp.fromDate(
                 _yesterday,
               ),
@@ -570,7 +621,7 @@ void main() {
       );
       await _pumpApp(tester, fs, challengeLog: true);
 
-      await _expectInboxWaitsFor(tester, find.byType(EggHatchingCelebration));
+      await _expectCheerWaitsFor(tester, find.byType(EggHatchingCelebration));
       await _unmount(tester);
     });
   });

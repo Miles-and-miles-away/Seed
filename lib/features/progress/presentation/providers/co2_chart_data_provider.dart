@@ -34,9 +34,11 @@ Future<List<DailySummaryModel>> trendWindowSummaries(
     period,
     now: ref.watch(clockProvider)(),
   );
-  return ref
+  final summaries = await ref
       .watch(progressRepositoryProvider)
       .getSummariesForDateRange(userId, range.start, range.end);
+  ref.keepBriefly();
+  return summaries;
 }
 
 @riverpod

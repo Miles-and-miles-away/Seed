@@ -49,7 +49,6 @@ class SdgImpactCard extends ConsumerWidget {
               Expanded(
                 child: _StatTile(
                   icon: Icons.check_circle_outline,
-                  value: stats.actionsLogged.toString(),
                   label: l10n.sdgActionsLogged(stats.actionsLogged),
                   color: goalColor,
                 ),
@@ -58,7 +57,6 @@ class SdgImpactCard extends ConsumerWidget {
               Expanded(
                 child: _StatTile(
                   icon: Icons.eco,
-                  value: formatCO2Compact(stats.co2SavedGrams, l10n.localeName),
                   label: l10n.sdgCo2SavedForGoal(
                     formatCO2Compact(stats.co2SavedGrams, l10n.localeName),
                   ),
@@ -76,13 +74,11 @@ class SdgImpactCard extends ConsumerWidget {
 class _StatTile extends StatelessWidget {
   const _StatTile({
     required this.icon,
-    required this.value,
     required this.label,
     required this.color,
   });
 
   final IconData icon;
-  final String value;
   final String label;
   final Color color;
 
@@ -101,10 +97,10 @@ class _StatTile extends StatelessWidget {
           Icon(icon, color: color, size: 24),
           const SizedBox(height: spacingSm),
           Text(
-            value,
-            style: theme.textTheme.titleLarge?.copyWith(
+            label,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
-              color: color,
             ),
           ),
         ],

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' show Color;
 
 import 'package:collection/collection.dart';
@@ -146,13 +147,18 @@ EggModel? currentEgg(Ref ref) => ref.watch(currentUserProvider).value?.egg;
 bool hasEgg(Ref ref) => ref.watch(currentEggProvider) != null;
 
 /// The egg's count as it stands today: a missed day has already ended it,
-/// before the next log writes the restart.
+/// before the next log writes the restart. Only a log hatches the egg, so
+/// the count stops one day short of [AppConstants.eggHatchingStreakRequired].
 @riverpod
 int eggStreakDays(Ref ref) {
   final egg = ref.watch(currentEggProvider);
   if (egg == null) return 0;
+  final days = math.min(
+    egg.hatchingStreakDays,
+    AppConstants.eggHatchingStreakRequired - 1,
+  );
   final last = egg.lastHatchingActivityDate;
-  if (last == null) return egg.hatchingStreakDays;
+  if (last == null) return days;
   // The log that wrote the egg date wrote this offset with it.
   final offsetMinutes = ref.watch(
     currentUserProvider.select((u) => u.value?.lastActionUtcOffsetMinutes),
@@ -163,8 +169,14 @@ int eggStreakDays(Ref ref) {
         ref.watch(clockProvider)(),
       ) >
       1;
-  return missedDay ? 0 : egg.hatchingStreakDays;
+  return missedDay ? 0 : days;
 }
+
+/// Days of logging left until the egg hatches, or null without an egg.
+@riverpod
+int? eggDaysLeft(Ref ref) => ref.watch(hasEggProvider)
+    ? AppConstants.eggHatchingStreakRequired - ref.watch(eggStreakDaysProvider)
+    : null;
 
 /// Egg hatching progress (0.0 to 1.0).
 @riverpod
@@ -181,11 +193,22 @@ class EggStreakResetSignal extends _$EggStreakResetSignal {
   void fire() => state++;
 }
 
-/// Whether to show the egg discovery celebration.
-/// True if eggPendingDiscovery flag is set.
+/// Whether to show the egg discovery celebration: from the day after the
+/// egg was earned, because the egg appears overnight.
 @riverpod
-bool shouldShowEggDiscovery(Ref ref) =>
-    ref.watch(currentUserProvider).value?.eggPendingDiscovery ?? false;
+bool shouldShowEggDiscovery(Ref ref) {
+  final (pending, since) = ref.watch(
+    currentUserProvider.select(
+      (u) => (
+        u.value?.eggPendingDiscovery ?? false,
+        u.value?.eggPendingDiscoverySince,
+      ),
+    ),
+  );
+  if (!pending) return false;
+  return since == null ||
+      calendarDaysBetween(since.toLocal(), ref.watch(clockProvider)()) > 0;
+}
 
 // =============================================================
 // Localized Name Providers
@@ -272,11 +295,12 @@ class MascotNotifier extends _$MascotNotifier {
   Future<void> switchActiveMascot(String mascotId) =>
       _run((repo, user) => repo.setActiveMascot(user.uid, mascotId));
 
-  /// Acknowledges egg discovery -- creates the egg.
-  Future<void> acknowledgeEggDiscovery() => _run(
-    (repo, user) =>
-        repo.createEgg(user.uid, EggModel(receivedAt: DateTime.now())),
-  );
+  /// Acknowledges egg discovery -- creates the egg, unless another device
+  /// acknowledged it first.
+  Future<void> acknowledgeEggDiscovery() => _run((repo, user) async {
+    if (!user.eggPendingDiscovery) return;
+    await repo.createEgg(user.uid, EggModel(receivedAt: DateTime.now()));
+  });
 
   /// Names a newly hatched mascot and makes it active.
   Future<void> nameHatchedMascot(String mascotId, String name) =>
@@ -351,25 +375,39 @@ class DailyGreeted extends _$DailyGreeted {
   }
 }
 
+const int _breakDays = 3;
+
+/// The last local day the user logged an action, or null.
+@riverpod
+DateTime? lastLoggedDay(Ref ref) => ref.watch(
+  currentUserProvider.select((async) {
+    final user = async.value;
+    return user == null
+        ? null
+        : lastLogDay(
+            lastActionDay: user.lastActionDay,
+            lastActionDate: user.lastActionDate,
+            lastActionUtcOffsetMinutes: user.lastActionUtcOffsetMinutes,
+          );
+  }),
+);
+
+/// Whether the user comes back after some days without a log.
+@riverpod
+bool returningAfterBreak(Ref ref) {
+  final last = ref.watch(lastLoggedDayProvider);
+  return last != null &&
+      calendarDaysBetween(last, ref.watch(clockProvider)()) >= _breakDays;
+}
+
 /// Whether Home's mascot should greet the user now: once a day, for a
 /// user who has logged before but not yet today.
 @riverpod
 bool dailyGreetingDue(Ref ref) {
   if (ref.watch(mascotCelebrationPendingProvider)) return false;
-  final (last, greetedDate) = ref.watch(
-    currentUserProvider.select((async) {
-      final user = async.value;
-      return (
-        user == null
-            ? null
-            : lastLogDay(
-                lastActionDay: user.lastActionDay,
-                lastActionDate: user.lastActionDate,
-                lastActionUtcOffsetMinutes: user.lastActionUtcOffsetMinutes,
-              ),
-        user?.greetedDate,
-      );
-    }),
+  final last = ref.watch(lastLoggedDayProvider);
+  final greetedDate = ref.watch(
+    currentUserProvider.select((async) => async.value?.greetedDate),
   );
   if (last == null) return false;
   final now = ref.watch(clockProvider)();

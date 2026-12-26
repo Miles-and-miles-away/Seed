@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' show max;
 
 import 'package:path_provider/path_provider.dart';
 
@@ -21,6 +22,7 @@ class OutboxEntry {
     this.countsAsUnique = true,
     this.uniqueKey,
     this.customAction,
+    this.mascotId,
     this.reason,
   });
 
@@ -41,6 +43,7 @@ class OutboxEntry {
       ),
       _ => null,
     },
+    mascotId: json['mascotId'] as String?,
     reason: json['reason'] as String?,
   );
 
@@ -56,22 +59,30 @@ class OutboxEntry {
   /// The banked-saving template the server must create with the log.
   final CustomAction? customAction;
 
+  /// The active mascot when the action was logged.
+  final String? mascotId;
+
   /// Why the server refused the entry; set only on rejected entries.
   final String? reason;
 
   DateTime get loggedAt => DateTime.fromMillisecondsSinceEpoch(loggedAtMs);
 
-  OutboxEntry rejectedFor(String why) => OutboxEntry(
+  OutboxEntry copyWith({
+    ActionModel? action,
+    int? loggedAtMs,
+    String? reason,
+  }) => OutboxEntry(
     logId: logId,
-    action: action,
+    action: action ?? this.action,
     languageCode: languageCode,
-    loggedAtMs: loggedAtMs,
+    loggedAtMs: loggedAtMs ?? this.loggedAtMs,
     utcOffsetMinutes: utcOffsetMinutes,
     note: note,
     countsAsUnique: countsAsUnique,
     uniqueKey: uniqueKey,
     customAction: customAction,
-    reason: why,
+    mascotId: mascotId,
+    reason: reason ?? this.reason,
   );
 
   ScoringInput toInput() => ScoringInput(
@@ -83,6 +94,7 @@ class OutboxEntry {
     note: note,
     countsAsUnique: countsAsUnique,
     uniqueKey: uniqueKey,
+    mascotId: mascotId,
   );
 
   Map<String, dynamic> toJson() => {
@@ -95,6 +107,7 @@ class OutboxEntry {
     'countsAsUnique': countsAsUnique,
     if (uniqueKey != null) 'uniqueKey': uniqueKey,
     if (customAction case final custom?) 'customAction': custom.toJson(),
+    if (mascotId != null) 'mascotId': mascotId,
     if (reason != null) 'reason': reason,
   };
 }
@@ -104,16 +117,14 @@ class OutboxContents {
   const OutboxContents({
     this.pending = const [],
     this.rejected = const [],
-    this.rejectedSeen = 0,
     this.sent = const {},
     this.sentTarget = 0,
   });
 
   final List<OutboxEntry> pending;
-  final List<OutboxEntry> rejected;
 
-  /// How many of [rejected] the user has already dismissed.
-  final int rejectedSeen;
+  /// The refused entries the user has not been told about yet.
+  final List<OutboxEntry> rejected;
 
   /// The last batch sent whose outcome is not known yet, and the server
   /// action count that shows it has landed.
@@ -123,13 +134,11 @@ class OutboxContents {
   OutboxContents copyWith({
     List<OutboxEntry>? pending,
     List<OutboxEntry>? rejected,
-    int? rejectedSeen,
     Set<String>? sent,
     int? sentTarget,
   }) => OutboxContents(
     pending: pending ?? this.pending,
     rejected: rejected ?? this.rejected,
-    rejectedSeen: rejectedSeen ?? this.rejectedSeen,
     sent: sent ?? this.sent,
     sentTarget: sentTarget ?? this.sentTarget,
   );
@@ -226,8 +235,13 @@ class FileOutboxStore implements OutboxStore {
   @override
   Future<void> delete() async {
     await _writes;
-    final file = await _file(_name);
-    if (file.existsSync()) await file.delete();
+    final directory = await _directory();
+    if (!directory.existsSync()) return;
+    await for (final file in directory.list()) {
+      if (file is File && file.uri.pathSegments.last.startsWith(_name)) {
+        await file.delete();
+      }
+    }
   }
 }
 
@@ -235,7 +249,6 @@ String _encode(OutboxContents contents) => jsonEncode({
   'v': _formatVersion,
   'pending': [for (final e in contents.pending) e.toJson()],
   'rejected': [for (final e in contents.rejected) e.toJson()],
-  'rejectedSeen': contents.rejectedSeen,
   if (contents.sent.isNotEmpty) 'sent': contents.sent.toList(),
   if (contents.sent.isNotEmpty) 'sentTarget': contents.sentTarget,
 });
@@ -248,15 +261,14 @@ OutboxContents _decode(Map<String, dynamic> json, void Function() onSkip) {
     if (json[key] case final List<dynamic> list)
       for (final e in list) ?_decodeEntry(e, onSkip),
   ];
-  final rejected = entries('rejected');
+  // Older files keep the reported entries and count them here.
   final seen = switch (json['rejectedSeen']) {
     final int n => n,
     _ => 0,
   };
   return OutboxContents(
     pending: entries('pending'),
-    rejected: rejected,
-    rejectedSeen: seen.clamp(0, rejected.length),
+    rejected: entries('rejected').skip(max(0, seen)).toList(),
     sent: {
       if (json['sent'] case final List<dynamic> ids)
         for (final id in ids)

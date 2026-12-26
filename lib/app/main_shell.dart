@@ -156,8 +156,12 @@ class _MainShellState extends ConsumerState<MainShell> {
     _tappedRoute.value = null;
     final router = GoRouter.of(context);
     // Replace an open action log rather than stack a second one.
-    if (router.state.uri.path == appRoutes.actionLog) {
+    if (router.state.uri.path == appRoutes.actionLog &&
+        route != appRoutes.dailyFact) {
       router.pushReplacement(route);
+    } else if (route == appRoutes.dailyFact) {
+      // Pushing a Home-branch page from a root route duplicates the shell.
+      router.go(route);
     } else {
       router.push(route);
     }

@@ -333,6 +333,10 @@ void main() {
 
       expect(find.text('Kettle'), findsOneWidget);
       expect(find.textContaining('METI'), findsOneWidget);
+      expect(
+        find.textContaining('See quote and source on our website'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('an uncited behavior says so rather than showing nothing', (
@@ -348,6 +352,8 @@ void main() {
 
       final l10n = await AppLocalizations.delegate.load(const Locale('en'));
       expect(find.textContaining(l10n.energyScienceNoSources), findsOneWidget);
+      expect(find.textContaining(l10n.sourceNotesPageLink), findsOneWidget);
+      expect(find.textContaining(l10n.sourcesPageLink), findsNothing);
     });
   });
 

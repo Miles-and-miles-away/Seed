@@ -13,6 +13,8 @@ class AuthTextField extends StatefulWidget {
     this.validator,
     this.textInputAction,
     this.onFieldSubmitted,
+    this.autofillHints,
+    this.helperText,
     super.key,
   });
 
@@ -26,6 +28,8 @@ class AuthTextField extends StatefulWidget {
   final String? Function(String?)? validator;
   final TextInputAction? textInputAction;
   final void Function(String)? onFieldSubmitted;
+  final Iterable<String>? autofillHints;
+  final String? helperText;
 
   @override
   State<AuthTextField> createState() => _AuthTextFieldState();
@@ -43,8 +47,11 @@ class _AuthTextFieldState extends State<AuthTextField> {
       validator: widget.validator,
       textInputAction: widget.textInputAction,
       onFieldSubmitted: widget.onFieldSubmitted,
+      autofillHints: widget.autofillHints,
       decoration: InputDecoration(
         labelText: widget.label,
+        helperText: widget.helperText,
+        helperMaxLines: 3,
         prefixIcon: widget.prefixIcon != null ? Icon(widget.prefixIcon) : null,
         suffixIcon: widget.obscurable
             ? IconButton(

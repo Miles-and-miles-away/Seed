@@ -693,18 +693,21 @@ final class HasEggProvider extends $FunctionalProvider<bool, bool, bool>
 String _$hasEggHash() => r'001d7c8b459b39dc8ed56e683a3fb21ae8804383';
 
 /// The egg's count as it stands today: a missed day has already ended it,
-/// before the next log writes the restart.
+/// before the next log writes the restart. Only a log hatches the egg, so
+/// the count stops one day short of [AppConstants.eggHatchingStreakRequired].
 
 @ProviderFor(eggStreakDays)
 final eggStreakDaysProvider = EggStreakDaysProvider._();
 
 /// The egg's count as it stands today: a missed day has already ended it,
-/// before the next log writes the restart.
+/// before the next log writes the restart. Only a log hatches the egg, so
+/// the count stops one day short of [AppConstants.eggHatchingStreakRequired].
 
 final class EggStreakDaysProvider extends $FunctionalProvider<int, int, int>
     with $Provider<int> {
   /// The egg's count as it stands today: a missed day has already ended it,
-  /// before the next log writes the restart.
+  /// before the next log writes the restart. Only a log hatches the egg, so
+  /// the count stops one day short of [AppConstants.eggHatchingStreakRequired].
   EggStreakDaysProvider._()
     : super(
         from: null,
@@ -738,7 +741,52 @@ final class EggStreakDaysProvider extends $FunctionalProvider<int, int, int>
   }
 }
 
-String _$eggStreakDaysHash() => r'4d2f4f25fff8b0161929f95fc76229aeb9e9a0dd';
+String _$eggStreakDaysHash() => r'e658f7de18db3a9d9b50edf0d2cbc7dfc6eb3dda';
+
+/// Days of logging left until the egg hatches, or null without an egg.
+
+@ProviderFor(eggDaysLeft)
+final eggDaysLeftProvider = EggDaysLeftProvider._();
+
+/// Days of logging left until the egg hatches, or null without an egg.
+
+final class EggDaysLeftProvider extends $FunctionalProvider<int?, int?, int?>
+    with $Provider<int?> {
+  /// Days of logging left until the egg hatches, or null without an egg.
+  EggDaysLeftProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'eggDaysLeftProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$eggDaysLeftHash();
+
+  @$internal
+  @override
+  $ProviderElement<int?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  int? create(Ref ref) {
+    return eggDaysLeft(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(int? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int?>(value),
+    );
+  }
+}
+
+String _$eggDaysLeftHash() => r'6188cfd6d00c412e70bb6d23821d99d44bbe5da8';
 
 /// Egg hatching progress (0.0 to 1.0).
 
@@ -846,20 +894,20 @@ abstract class _$EggStreakResetSignal extends $Notifier<int> {
   }
 }
 
-/// Whether to show the egg discovery celebration.
-/// True if eggPendingDiscovery flag is set.
+/// Whether to show the egg discovery celebration: from the day after the
+/// egg was earned, because the egg appears overnight.
 
 @ProviderFor(shouldShowEggDiscovery)
 final shouldShowEggDiscoveryProvider = ShouldShowEggDiscoveryProvider._();
 
-/// Whether to show the egg discovery celebration.
-/// True if eggPendingDiscovery flag is set.
+/// Whether to show the egg discovery celebration: from the day after the
+/// egg was earned, because the egg appears overnight.
 
 final class ShouldShowEggDiscoveryProvider
     extends $FunctionalProvider<bool, bool, bool>
     with $Provider<bool> {
-  /// Whether to show the egg discovery celebration.
-  /// True if eggPendingDiscovery flag is set.
+  /// Whether to show the egg discovery celebration: from the day after the
+  /// egg was earned, because the egg appears overnight.
   ShouldShowEggDiscoveryProvider._()
     : super(
         from: null,
@@ -894,7 +942,7 @@ final class ShouldShowEggDiscoveryProvider
 }
 
 String _$shouldShowEggDiscoveryHash() =>
-    r'712e57b5753ed0e258dc43ec3bef0daaad4ee59a';
+    r'70177a0466d60ce6843212958eea820a5ce5a937';
 
 /// Localized name for the active mascot's stage.
 
@@ -1015,7 +1063,7 @@ final class MascotNotifierProvider
   }
 }
 
-String _$mascotNotifierHash() => r'c61872de2e39c9884e8569c7716dd6b29f0b842c';
+String _$mascotNotifierHash() => r'a42b16ac5716551e58ed9c9c45a82d38ab379dca';
 
 abstract class _$MascotNotifier extends $Notifier<AsyncValue<void>> {
   AsyncValue<void> build();
@@ -1155,6 +1203,99 @@ abstract class _$DailyGreeted extends $Notifier<String?> {
   }
 }
 
+/// The last local day the user logged an action, or null.
+
+@ProviderFor(lastLoggedDay)
+final lastLoggedDayProvider = LastLoggedDayProvider._();
+
+/// The last local day the user logged an action, or null.
+
+final class LastLoggedDayProvider
+    extends $FunctionalProvider<DateTime?, DateTime?, DateTime?>
+    with $Provider<DateTime?> {
+  /// The last local day the user logged an action, or null.
+  LastLoggedDayProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'lastLoggedDayProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$lastLoggedDayHash();
+
+  @$internal
+  @override
+  $ProviderElement<DateTime?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  DateTime? create(Ref ref) {
+    return lastLoggedDay(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(DateTime? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<DateTime?>(value),
+    );
+  }
+}
+
+String _$lastLoggedDayHash() => r'160c25e1caba91bf599f6bd4b37d28db8896e002';
+
+/// Whether the user comes back after some days without a log.
+
+@ProviderFor(returningAfterBreak)
+final returningAfterBreakProvider = ReturningAfterBreakProvider._();
+
+/// Whether the user comes back after some days without a log.
+
+final class ReturningAfterBreakProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// Whether the user comes back after some days without a log.
+  ReturningAfterBreakProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'returningAfterBreakProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$returningAfterBreakHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return returningAfterBreak(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$returningAfterBreakHash() =>
+    r'6a4aa0b01e1c7a2cd4eebf988104ae66f2b7f99c';
+
 /// Whether Home's mascot should greet the user now: once a day, for a
 /// user who has logged before but not yet today.
 
@@ -1202,7 +1343,7 @@ final class DailyGreetingDueProvider
   }
 }
 
-String _$dailyGreetingDueHash() => r'8886a2da4e9cb7ea38c209fd8c4f53ac9e71fb39';
+String _$dailyGreetingDueHash() => r'27f0a41953aaeffe75193b0791066a57e341236a';
 
 /// Fires the mascot smile animation, e.g. before opening the action log.
 ///

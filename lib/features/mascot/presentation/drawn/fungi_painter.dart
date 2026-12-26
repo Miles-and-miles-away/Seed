@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 
+import 'package:flutter/animation.dart';
 import 'package:flutter/rendering.dart';
 
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot_painter.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/face_painter.dart';
+import 'package:seed_app/features/mascot/presentation/drawn/mascot_gestures.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/mascot_pose.dart';
 
 typedef _Cap = ({
@@ -17,7 +19,11 @@ typedef _Baby = ({double x, double size});
 
 /// Fungi: Spore, Cap, Colony, Network.
 class FungiPainter extends DrawnMascotPainter {
-  const FungiPainter({required super.stage, super.pose = const MascotPose()});
+  const FungiPainter({
+    required super.stage,
+    super.pose = const MascotPose(),
+    super.grounded,
+  });
 
   static const Color _stem = Color(0xFFF7E6C4);
   static const Color _stemShade = Color(0xFFE6CC9E);
@@ -44,6 +50,7 @@ class FungiPainter extends DrawnMascotPainter {
   static const double _gillInset = 2;
   static const double _babyEye = 0.75;
   static const double _babySlide = 2.2;
+  static const double _sporeOutline = 0.7;
   static const Size _footSize = Size(13, 10);
 
   static const List<MascotRig> _rigs = [
@@ -124,10 +131,37 @@ class FungiPainter extends DrawnMascotPainter {
     (0.76, 0.6, 0.08),
   ];
 
+  // Spores: where each one ends, as x from the centre line in design units
+  // and y from the rim, then its radius.
+  static const List<(double, double, double)> _spores = [
+    (-40, 4, 2.6),
+    (41, -10, 3),
+    (-35, -22, 2.2),
+    (36, 13, 2.3),
+    (-42, -11, 3.1),
+    (42, 3, 2.5),
+    (-34, 17, 2),
+    (33, -25, 2.3),
+    (-27, 10, 2.8),
+    (28, 8, 2.2),
+  ];
+
+  static const double _sporeLife = 0.8;
+  static const double _sporeFrom = 0.45;
   static const double _spotFlatten = 0.4;
 
   static const List<double> _gillLines = [0.55, 0.8, 1.05];
   static const List<double> _armWidths = [0, 7, 7.5, 8];
+
+  // The young carry the cap spots of the grown one, in units of their size.
+  static const List<(double, double, double)> _babySpots = [
+    (-2.6, -9.6, 1.1),
+    (1.4, -11, 1.2),
+    (3.7, -8.5, 0.8),
+  ];
+  static const double _babyCapHalf = 6;
+  static const double _babyRim = 6.5;
+  static const double _babyCapHeight = 6.75;
 
   // Offsets from a foot, towards the outside.
   static const List<List<_Baby>> _babies = [
@@ -212,6 +246,10 @@ class FungiPainter extends DrawnMascotPainter {
   Path get bodyOutline => _bodyOutlines[stage - 1];
 
   @override
+  double get headRight =>
+      _capPaths[stage - 1]?.getBounds().right ?? super.headRight;
+
+  @override
   Color get outline => const Color(0xFF3C240C);
 
   @override
@@ -266,6 +304,7 @@ class FungiPainter extends DrawnMascotPainter {
         _paintGills(canvas, cap);
       }
     });
+    weigh(canvas, stem);
     canvas
       ..drawPath(stem, fill(_stem))
       // The spore shows a trace of the cap colour along its lower rim.
@@ -278,14 +317,40 @@ class FungiPainter extends DrawnMascotPainter {
         ),
       );
     if (cap == null) paintBodyHighlight(canvas, _stemLight);
-    canvas.drawPath(stem, outlinePaint);
+    canvas.drawPath(stem, ink(_stem));
     if (cap != null) paintTop(canvas, () => _paintCap(canvas, cap));
+  }
+
+  // The cloud leaves from under the rim, fast at first, then it floats.
+  @override
+  void paintFront(Canvas canvas) {
+    final cap = _caps[stage - 1];
+    if (cap == null) return;
+    paintPieces(
+      canvas,
+      _spores.length,
+      (pose.quirk - sporePuffAt) / (1 - sporePuffAt),
+      life: _sporeLife,
+      at: (i, t) {
+        final (x, y, _) = _spores[i];
+        final from = Offset(cap.halfWidth * _sporeFrom * x.sign, cap.lip);
+        final drift = Curves.easeOutCubic.transform(t);
+        return Offset(_x, cap.rim) + Offset.lerp(from, Offset(x, y), drift)!;
+      },
+      draw: (i, _) {
+        final radius = _spores[i].$3;
+        canvas
+          ..drawCircle(Offset.zero, radius, fill(_pale))
+          ..drawCircle(Offset.zero, radius, line(outline, _sporeOutline));
+      },
+    );
   }
 
   void _paintGills(Canvas canvas, _Cap cap) {
     final centre = Offset(_x, cap.rim + cap.lip / 2);
     final gills = Path()
       ..addOval(oval(centre, (cap.halfWidth - _gillInset) * 2, cap.gills * 2));
+    weigh(canvas, gills);
     canvas
       ..drawPath(gills, fill(_pale))
       ..save()
@@ -301,12 +366,13 @@ class FungiPainter extends DrawnMascotPainter {
     }
     canvas
       ..restore()
-      ..drawPath(gills, outlinePaint);
+      ..drawPath(gills, ink(_pale));
   }
 
   void _paintCap(Canvas canvas, _Cap cap) {
     final index = stage - 1;
     final path = _capPaths[index]!;
+    weigh(canvas, path);
     canvas.drawPath(path, fill(_cap));
     // A spot flattens towards the edge of the dome, which gives the cap depth.
     final height = cap.rim - cap.top;
@@ -333,7 +399,7 @@ class FungiPainter extends DrawnMascotPainter {
     }
     canvas
       ..drawPath(_capShades[index]!, fill(_capShade))
-      ..drawPath(path, outlinePaint);
+      ..drawPath(path, ink(_cap));
   }
 
   void _paintBaby(Canvas canvas, _Baby baby) {
@@ -364,6 +430,15 @@ class FungiPainter extends DrawnMascotPainter {
         ..close(),
       _cap,
     );
+    for (final (home, dy, r) in _babySpots) {
+      final up = (-dy - _babyRim) / _babyCapHeight;
+      final reach = _babyCapHalf * math.sqrt(1 - up * up);
+      final (x: dx, :narrow) = roundDome(home, reach);
+      canvas.drawOval(
+        oval(Offset(x + dx * s, dy * s), r * 2 * s * narrow, r * 2 * s),
+        fill(_pale),
+      );
+    }
     if (pose.away) return;
     final narrow = math.sqrt(1 - pose.slide * pose.slide);
     for (final side in const [-1.0, 1.0]) {

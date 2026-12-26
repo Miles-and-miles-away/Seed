@@ -44,6 +44,9 @@ class _LocalisedApp extends ConsumerWidget {
 String _welcome(String code) =>
     lookupAppLocalizations(Locale(code)).authWelcomeBack;
 
+String _welcomeNew(String code) =>
+    lookupAppLocalizations(Locale(code)).authWelcomeNew;
+
 void main() {
   late StreamController<User?> auth;
   late FakeFirebaseFirestore firestore;
@@ -112,7 +115,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(LanguagePickerSheet), findsNothing);
-      expect(find.text(_welcome('ja')), findsOneWidget);
+      expect(find.text(_welcomeNew('ja')), findsOneWidget);
+      expect(find.text(_welcome('ja')), findsNothing);
       expect(store.value, (
         pick: (language: 'ja', os: 'en'),
         firstLaunchDone: true,
@@ -134,7 +138,7 @@ void main() {
         tester,
       ).read(osLocalesProvider.notifier).update(const [Locale('es', 'ES')]);
       await tester.pumpAndSettle();
-      expect(find.text(_welcome('es')), findsOneWidget);
+      expect(find.text(_welcomeNew('es')), findsOneWidget);
     });
 
     testWidgets('the next launch does not reopen it', (tester) async {
@@ -146,6 +150,7 @@ void main() {
       await pumpApp(tester, stored: store.value);
 
       expect(find.byType(LanguagePickerSheet), findsNothing);
+      expect(find.text(_welcome('en')), findsOneWidget);
     });
 
     testWidgets('it does not open after a sign-in and sign-out', (
