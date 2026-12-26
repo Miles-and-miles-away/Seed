@@ -4,11 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 
-/// The buttons over the garden: the shop, the map, and the way back to the
-/// mascot while the user looks round.
+/// The buttons over the garden: the map, the shop while its hut is out of
+/// view, and the way back to the mascot while the user looks round.
 class GardenControls extends StatelessWidget {
   const GardenControls({
     required this.shopKey,
+    required this.showsShop,
     required this.following,
     required this.onFollow,
     required this.onMap,
@@ -27,6 +28,9 @@ class GardenControls extends StatelessWidget {
   );
 
   final Key shopKey;
+
+  /// Whether the camera shows the shop hut.
+  final ValueListenable<bool> showsShop;
   final ValueListenable<bool> following;
   final VoidCallback onFollow;
   final VoidCallback onMap;
@@ -38,14 +42,23 @@ class GardenControls extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        FilledButton.tonalIcon(
-          key: shopKey,
-          onPressed: onShop,
-          style: FilledButton.styleFrom(minimumSize: _least),
-          icon: const Icon(Icons.storefront),
-          label: Text(l10n.gardenShopTitle),
+        Expanded(
+          child: Align(
+            alignment: Alignment.bottomLeft,
+            child: ValueListenableBuilder(
+              valueListenable: showsShop,
+              builder: (_, isShown, button) =>
+                  isShown ? const SizedBox.shrink() : button!,
+              child: FilledButton.tonalIcon(
+                key: shopKey,
+                onPressed: onShop,
+                style: FilledButton.styleFrom(minimumSize: _least),
+                icon: const Icon(Icons.storefront),
+                label: Text(l10n.gardenShopTitle, softWrap: false),
+              ),
+            ),
+          ),
         ),
-        const Spacer(),
         ValueListenableBuilder(
           valueListenable: following,
           builder: (_, isFollowing, button) =>

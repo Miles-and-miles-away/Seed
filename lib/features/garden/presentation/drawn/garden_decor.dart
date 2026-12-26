@@ -17,6 +17,13 @@ const Color _rockLit = Color(0xFFDDE2E4);
 const Color _coral = Color(0xFFFF8E80);
 const Color _shell = Color(0xFFFFD3C4);
 const Color _shellLine = Color(0xFFE59A88);
+const Color _shellInk = Color(0xFF9A6446);
+const List<Color> _shellTints = [
+  Color(0xFFFFF6E6),
+  Color(0xFFF9B7A8),
+  Color(0xFFFFD9C2),
+  Color(0xFFDCC4E8),
+];
 const Color _starfish = Color(0xFFFFA648);
 const Color _starfishLit = Color(0xFFFFD79A);
 const Color _stone = Color(0xFF98A08F);
@@ -34,16 +41,45 @@ const List<(Color, Color)> _crowns = [
   (Color(0xFF84B84E), Color(0xFFABD674)),
 ];
 
-/// Something small that lies at the rim of a biome. [index] varies it.
-void paintDecor(Canvas canvas, Biome? biome, int index) {
-  final brush = PlantBrush(canvas);
-  final things = switch (biome) {
-    Biome.coast => const [_paintRocks, _paintCoral, _paintShell, _paintStar],
-    Biome.forest => const [_paintFern, _paintLog, _paintStone, _paintToadstool],
-    Biome.meadow || null => const [_paintTuft],
-  };
-  things[index % things.length](brush, index);
+/// A drawn thing on the ground, inside a circle of [radius] round [middle].
+/// Both are in design units, seen from where the thing stands.
+enum Decor {
+  tuft(_paintTuft, Offset(0, -3.6), 8),
+  daisy(_paintDaisy, Offset(0, -3), 6.5),
+  rocks(_paintRocks, Offset(0, -4), 15.5),
+  coral(_paintCoral, Offset(1.5, -6), 13.5),
+  scallop(_paintScallop, Offset(0, -4), 13),
+  star(_paintStar, Offset.zero, 11.5),
+  fern(_paintFern, Offset(0, -6), 17),
+  log(_paintLog, Offset(0, -4), 20),
+  stone(_paintStone, Offset(0, -5), 11),
+  toadstool(_paintToadstool, Offset(1, -6), 13),
+  fan(_paintFan, Offset.zero, 6.5),
+  spire(_paintSpire, Offset.zero, 8),
+  bead(_paintBead, Offset.zero, 4),
+
+  /// Its place is its foot. The crown hides what is behind it.
+  tree(_paintTree, Offset(0, 1), 21);
+
+  const Decor(this._paint, this.middle, this.radius);
+
+  final void Function(PlantBrush brush, int index) _paint;
+  final Offset middle;
+  final double radius;
+
+  /// [index] varies the picture.
+  void paint(Canvas canvas, int index) => _paint(PlantBrush(canvas), index);
 }
+
+/// What stands at the rim of [biome], in turn.
+List<Decor> rimDecorOf(Biome? biome) => switch (biome) {
+  Biome.coast => const [Decor.rocks, Decor.coral, Decor.scallop, Decor.star],
+  Biome.forest => const [Decor.fern, Decor.log, Decor.stone, Decor.toadstool],
+  Biome.meadow || null => const [Decor.tuft],
+};
+
+/// The small shells of the paths, in turn.
+const List<Decor> pathShells = [Decor.fan, Decor.spire, Decor.bead];
 
 void _paintTuft(PlantBrush brush, int index) {
   final blades = Path();
@@ -53,13 +89,13 @@ void _paintTuft(PlantBrush brush, int index) {
       ..lineTo(lean * 8, -7.2);
   }
   brush.stroke(blades, _blade, 2.1);
-  if (index.isEven) return;
-  brush.blossom(
-    const Offset(9, -3),
-    petals: _daisies[index ~/ 2 % _daisies.length],
-    scale: 0.8,
-  );
 }
+
+void _paintDaisy(PlantBrush brush, int index) => brush.blossom(
+  Decor.daisy.middle,
+  petals: _daisies[index % _daisies.length],
+  scale: 0.8,
+);
 
 void _paintBoulder(PlantBrush brush, Offset at, double size, Color color) {
   final rock = Path()
@@ -97,7 +133,7 @@ void _paintCoral(PlantBrush brush, int index) => brush.inkedStroke(
   3.4,
 );
 
-void _paintShell(PlantBrush brush, int index) {
+void _paintScallop(PlantBrush brush, int index) {
   final fan = Path()..moveTo(0, 3);
   const ribs = 5;
   for (var i = 0; i < ribs; i++) {
@@ -113,6 +149,63 @@ void _paintShell(PlantBrush brush, int index) {
       1.1,
     );
   }
+}
+
+void _paintFan(PlantBrush brush, int index) {
+  final marks = Path();
+  for (final tip in const [-2.4, 0.0, 2.4]) {
+    marks
+      ..moveTo(0, 3)
+      ..lineTo(tip, -3.4);
+  }
+  _paintPathShell(
+    brush,
+    index,
+    Path()
+      ..moveTo(0, 4)
+      ..lineTo(-5, -1)
+      ..quadraticBezierTo(-4.5, -5, 0, -5)
+      ..quadraticBezierTo(4.5, -5, 5, -1)
+      ..close(),
+    marks,
+  );
+}
+
+void _paintSpire(PlantBrush brush, int index) {
+  final marks = Path();
+  for (final (y, half) in const [(-2.6, 1.6), (0.6, 2.8)]) {
+    marks
+      ..moveTo(-half, y)
+      ..quadraticBezierTo(0, y + 1.8, half, y);
+  }
+  _paintPathShell(
+    brush,
+    index,
+    Path()
+      ..moveTo(0, -7)
+      ..quadraticBezierTo(5, 1, 2.6, 4)
+      ..quadraticBezierTo(0, 6, -2.6, 4)
+      ..quadraticBezierTo(-5, 1, 0, -7)
+      ..close(),
+    marks,
+  );
+}
+
+void _paintBead(PlantBrush brush, int index) => _paintPathShell(
+  brush,
+  index,
+  Path()..addOval(const Rect.fromLTRB(-2.6, -2.2, 2.6, 2.2)),
+);
+
+void _paintPathShell(PlantBrush brush, int index, Path shape, [Path? marks]) {
+  brush.canvas
+    ..save()
+    ..rotate((index * 5 % 7 - 3) * 0.3);
+  brush
+    ..stroke(shape, _shellInk, 1.8)
+    ..fill(shape, _shellTints[index % _shellTints.length]);
+  if (marks != null) brush.stroke(marks, _shellInk, 0.7);
+  brush.canvas.restore();
 }
 
 void _paintStar(PlantBrush brush, int index) {
@@ -194,10 +287,9 @@ void _paintToadstool(PlantBrush brush, int index) {
   }
 }
 
-/// A round tree in the clearing. [index] varies it.
-void paintTree(Canvas canvas, int index) {
+void _paintTree(PlantBrush brush, int index) {
   final (crown, lit) = _crowns[index % _crowns.length];
-  final brush = PlantBrush(canvas)
+  brush
     ..oval(const Offset(0, 1), 42, 13, _blade)
     ..inked(
       Path()..addRRect(

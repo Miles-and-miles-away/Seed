@@ -331,7 +331,7 @@ void main() {
       await garden.haveGarden({
         'seeds': {'lavender': 1},
       });
-      await tester.tap(find.text('Shop'));
+      tapHut(tester);
       await settle(tester);
       await tester.tap(find.byType(BackButton));
       await settle(tester, 10);
@@ -709,46 +709,22 @@ void main() {
         tester.widget<GardenScene>(find.byType(GardenScene)).butterflies,
         0,
       );
-      await tester.tap(find.text('Log Action'));
-      await settle(tester);
-      expect(find.text('the action log'), findsOneWidget);
       await closeGarden(tester);
     });
 
-    for (final (logged, first, second) in const [
-      (0, 'Log Action', 'Visit the shop'),
-      (1, 'Visit the shop', 'Log Action'),
-    ]) {
-      testWidgets('with $logged actions today, $first is the main button', (
-        tester,
-      ) async {
-        await plantAll(6);
-        await garden.pump(
-          tester,
-          bag: _emptyBag,
-          points: seedPrice,
-          logged: logged,
-        );
-        bool isMain(String text) =>
-            tester
-                .widget<Material>(
-                  find
-                      .ancestor(
-                        of: find.text(text),
-                        matching: find.byType(Material),
-                      )
-                      .first,
-                )
-                .color ==
-            Theme.of(tester.element(find.text(text))).colorScheme.primary;
-        expect(isMain(first), isTrue);
-        expect(isMain(second), isFalse);
-        await tester.tap(find.text('Visit the shop'));
-        await settle(tester);
-        expect(find.byType(GardenShopScreen), findsOneWidget);
-        await closeGarden(tester);
-      });
-    }
+    testWidgets('the panel has words and no buttons', (tester) async {
+      await plantAll(6);
+      await garden.pump(tester, bag: _emptyBag, points: seedPrice);
+      expect(find.byType(GardenAtRest), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(GardenPanel),
+          matching: find.bySubtype<ButtonStyleButton>(),
+        ),
+        findsNothing,
+      );
+      await closeGarden(tester);
+    });
 
     testWidgets('the panel names the nearest seed to open', (tester) async {
       await plantAll(6);
@@ -778,23 +754,6 @@ void main() {
       await closeGarden(tester);
     });
 
-    testWidgets('with too few points, the shop stays away', (tester) async {
-      await plantAll(6);
-      await garden.pump(tester, bag: _emptyBag, points: seedPrice - 1);
-      expect(find.text('Visit the shop'), findsNothing);
-      expect(find.text('Log Action'), findsOneWidget);
-      await closeGarden(tester);
-    });
-
-    testWidgets('the shop shows up once an action pays for it', (tester) async {
-      await plantAll(6);
-      await garden.pump(tester, bag: _emptyBag, points: seedPrice - 1);
-      await garden.user.update({'points': seedPrice});
-      await settle(tester);
-      expect(find.text('Visit the shop'), findsOneWidget);
-      await closeGarden(tester);
-    });
-
     testWidgets('the panel claims no growth that takes longer', (tester) async {
       await plantAll(4);
       await garden.pump(tester, bag: _emptyBag);
@@ -820,7 +779,6 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('2 butterflies'), findsOneWidget);
-      expect(find.text('Log Action'), findsNothing);
       expect(
         tester.widget<GardenScene>(find.byType(GardenScene)).butterflies,
         2,
@@ -893,7 +851,6 @@ void main() {
     await garden.haveBed('meadow_1_1', 'sunflower');
     await garden.pump(tester, bag: _emptyBag);
     expect(find.byType(ThirstHint), findsOneWidget);
-    expect(find.text('Log Action'), findsNothing);
     expect(find.textContaining('butterfly'), findsNothing);
     await closeGarden(tester);
   });
@@ -1227,35 +1184,6 @@ void main() {
         );
         await tapBed(tester, _bed);
         expect(find.byType(PlantDetails), findsOneWidget);
-        expect(tester.takeException(), isNull);
-        await closeGarden(tester);
-      });
-
-      testWidgets('two buttons fit $language at $width, text x$textScale', (
-        tester,
-      ) async {
-        await garden.haveBed(
-          'meadow_1_1',
-          'gourd',
-          waterings: 6,
-          lastWatered: '2026-01-02',
-        );
-        await garden.pump(
-          tester,
-          size: Size(width, 640),
-          locale: Locale(language),
-          textScale: textScale,
-          bag: _emptyBag,
-          points: seedPrice,
-        );
-        final l10n = lookupAppLocalizations(Locale(language));
-        for (final label in [l10n.gardenShopOpen, l10n.homeLogAction]) {
-          final text = tester.renderObject<RenderParagraph>(find.text(label));
-          expect(text.didExceedMaxLines, isFalse);
-          await tester.ensureVisible(find.text(label));
-          await settle(tester);
-          expect(find.text(label).hitTestable(), findsOneWidget);
-        }
         expect(tester.takeException(), isNull);
         await closeGarden(tester);
       });

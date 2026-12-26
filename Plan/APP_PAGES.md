@@ -386,9 +386,12 @@ one-line description. Every tile pushes its full-screen route.
   shimmer and no walkthrough item.
 
 ### Garden (`/explore/garden`)
-An isometric garden of flowerbeds and paths in up to three biomes. The
-mascot strolls on the paths by itself, and does the planting, watering
-and moving that the user asks for.
+An isometric garden of flowerbeds and paths in up to three biomes. Each
+biome has its own ground: grass in the meadow, yellow sand with shells on
+the coast, and leaf litter in the forest. The grounds blend at their
+edges, with leaves, sand and grass that drift across. The mascot strolls
+on the paths by itself, and does the planting, watering and moving that
+the user asks for.
 - Reached from: the Garden card on Explore, and "Plant" on a seed page
   that a deep link opened.
 - Parameter: `/explore/garden?plant={kind}` hands a seed to the garden.
@@ -398,12 +401,9 @@ and moving that the user asks for.
   does not own, a garden that still loads, or an open map or dialog: no
   effect.
 - Links:
-  - `/explore/garden/shop` (Shop button, the shop hut in the garden, the
-    garden map when no bed is free, and the panel when the bag is empty
-    and the balance pays for a seed)
-  - `/log-action` (panel at rest while no action is logged today, and an
-    empty garden or a chosen empty bed when the bag is empty and the
-    balance is too low for a seed)
+  - `/explore/garden/shop` (the shop hut in the garden, the Shop button
+    while the hut is not fully in view, and "Visit the shop" on the
+    garden map)
   - `/mascot-selection` (if no mascot)
 - Planting: the panel shows a tray with the seeds in the bag and a count
   per kind. Choose a seed and then a free bed on the garden map (a
@@ -432,8 +432,12 @@ and moving that the user asks for.
   garden opens on the nearest thirsty plant. Drag to pan, pinch to zoom.
   The Follow button or 10 seconds with no touch returns to the mascot.
 - Garden map: the Map button opens it. It marks the place of the mascot
-  and the thirsty plants. The Shop, Map and Follow buttons carry words
-  up to text scale 1.3, then only icons.
+  and the thirsty plants. A tap on a bed moves the camera there at once
+  and sends the mascot there for a look. The camera shows the flowerbed
+  while the mascot is busy, and follows the mascot when it starts to walk
+  there. It does not follow if the user looks somewhere else first. The
+  Map and Follow buttons carry words up to text scale 1.3, then only
+  icons. The Shop button always carries its word.
 - Birthday present: a button at the top left while a golden lavender seed
   waits. It opens a celebration with "plant now" or "keep it for later".
 - Eco actions: a butterfly visits for each action logged today, up to
@@ -441,11 +445,7 @@ and moving that the user asks for.
 - Panel at rest (nothing is thirsty and no seed is left): it names a plant
   that grows with the next watering, and thanks the user for today's
   actions or invites them to log one. It also names the locked seed that
-  needs the fewest actions. Buttons:
-  - No action logged today: Log Action first, then Visit the shop when
-    the balance pays for a seed.
-  - An action logged today: Visit the shop first, then Log Action. With
-    too few points for a seed there is no button.
+  needs the fewest actions. It has no buttons.
 - Withering: a plant without water loses colour, then shows a lower
   stage, and at last is dormant. It never dies, and a seed never withers.
   The loss is temporary. One watering or one logged action brings back
@@ -461,7 +461,7 @@ and moving that the user asks for.
 
 ### Garden shop (`/explore/garden/shop`)
 Sells seeds, rain and land for points. A purchase never lowers the level.
-- Reached from: the garden (Shop button, shop hut, panel, garden map).
+- Reached from: the garden (shop hut, Shop button, garden map).
 - Links:
   - `/explore/garden/shop/seed/{kind}` (seed tile)
   - Back to the garden (after a purchase, or "Plant" on the seed page)

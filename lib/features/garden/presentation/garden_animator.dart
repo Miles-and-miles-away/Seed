@@ -124,6 +124,17 @@ class GardenAnimator extends ChangeNotifier {
     if (_reduceMotion) _settle();
   }
 
+  /// The mascot walks to [bed] for a look, and changes nothing there.
+  /// [onStart] runs once it has the time to go.
+  void visit(GardenTile bed, {void Function()? onStart}) {
+    gardener.addTask(
+      GardenerTask(GardenerActivity.admire, bed, onStart: onStart),
+    );
+    if (!_reduceMotion) return;
+    _settle();
+    onStart?.call();
+  }
+
   /// Shows rain for [rainSeconds], without a visit of the mascot.
   void rain() {
     if (!_reduceMotion) _rainAt = seconds;

@@ -193,6 +193,7 @@ class _GrowthPainter extends CustomPainter {
   });
 
   static const double _gapShare = 0.16;
+  static const double _rimWidth = 1.5;
 
   final Biome biome;
   final BiomeSize size;
@@ -212,6 +213,10 @@ class _GrowthPainter extends CustomPainter {
         RRect.fromRectAndRadius(ground, const Radius.circular(radiusXs)),
         Paint()..color = terrainOf(biome).top,
       );
+    final rim = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = _rimWidth
+      ..color = bedRim;
     for (var col = 0; col < next.cols; col++) {
       for (var row = 0; row < next.rows; row++) {
         final isNew = col >= size.cols || row >= size.rows;
@@ -219,13 +224,16 @@ class _GrowthPainter extends CustomPainter {
           (biome.xSign > 0 ? col : next.cols - 1 - col) * cell,
           (biome.ySign > 0 ? row : next.rows - 1 - row) * cell,
         );
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            (at & Size.square(cell)).deflate(cell * _gapShare),
-            const Radius.circular(radiusXs / 2),
-          ),
-          Paint()..color = isNew ? added : bedSoil,
+        final bed = RRect.fromRectAndRadius(
+          (at & Size.square(cell)).deflate(cell * _gapShare),
+          const Radius.circular(radiusXs / 2),
         );
+        canvas
+          ..drawRRect(
+            bed,
+            Paint()..color = isNew ? added : terrainOf(biome).soil,
+          )
+          ..drawRRect(bed, rim);
       }
     }
   }

@@ -96,14 +96,14 @@ void main() {
   }
 
   test('a tap on a tall plant means that plant, not the bed behind', () {
-    expect(hit({_back: _strawberry, _front: _sunflower}, above(_front, 80)), (
+    expect(hit({_back: _strawberry, _front: _sunflower}, above(_front, 60)), (
       mascot: false,
       bed: _front,
     ));
   });
 
   test('a tap on a drop means its plant, even behind a tall one', () {
-    expect(hit({_back: _thirsty, _front: _sunflower}, above(_back, 33)), (
+    expect(hit({_back: _thirsty, _front: _sunflower}, above(_back, 30)), (
       mascot: false,
       bed: _back,
     ));
@@ -186,16 +186,15 @@ void main() {
     }
   });
 
-  test('a plant takes the tap beside the drop of its neighbour', () {
+  test('a drop and the plant before it both take their taps', () {
     animator.sync(
       {_back: _thirsty, _front: _sunflower},
       world: _world,
       today: _day,
     );
     final painter = fullPainter(view);
-    final head = above(_front, 88);
+    final head = above(_front, 60);
     final drop = painter.dropCentre(_back);
-    expect((head - drop).distance, lessThan(kMinInteractiveDimension / 2));
     expect(painter.hits(drop)?.bed, _back);
     expect(painter.hits(head)?.bed, _front);
     final beside = drop - Offset(kMinInteractiveDimension * 0.45, 0);
@@ -286,34 +285,6 @@ void main() {
         expect(shopHutRect(view).contains(drop), isFalse, reason: kind.name);
       }
     }
-  });
-
-  test('few plants fade to show the mascot, and none at once', () {
-    final beds = _fullWorld.beds;
-    final garden = {
-      for (final (index, bed) in beds.indexed)
-        bed: (
-          kind: PlantKind.values[index % PlantKind.values.length],
-          waterings: 9,
-          lastWatered: _today,
-        ),
-    };
-    final view = GardenView.fit(const Size(1200, 1200), _fullWorld);
-    animator.sync(garden, world: _fullWorld, today: _day);
-    final painter = fullPainter(view);
-    var before = {for (final bed in beds) bed: painter.opacityOf(bed)};
-    var least = 1.0;
-    for (var frame = 0; frame < 60 * 120; frame++) {
-      animator.tick(1 / 60);
-      final now = {for (final bed in beds) bed: painter.opacityOf(bed)};
-      expect(now.values.where((o) => o < 1).length, lessThanOrEqualTo(2));
-      for (final bed in beds) {
-        expect(now[bed], closeTo(before[bed]!, 0.2), reason: '$bed');
-        least = math.min(least, now[bed]!);
-      }
-      before = now;
-    }
-    expect(least, closeTo(0.4, 0.01));
   });
 
   test('a tall plant shows while its bed is just out of view', () async {

@@ -65,6 +65,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
   final GardenAnimator _animator = GardenAnimator();
   final GardenCamera _camera = GardenCamera();
   final GlobalKey _panelKey = GlobalKey();
+  final GlobalKey _sceneKey = GlobalKey();
   final GlobalKey _shopKey = GlobalKey();
   late final Ticker _ticker = createTicker(_onTick);
   Duration _lastTick = Duration.zero;
@@ -138,13 +139,21 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
   }
 
   Rect? _spotlight(int page) {
-    final key = switch (page) {
-      _giftPage || _plantPage => _panelKey,
-      _shopPage => _shopKey,
+    Rect? on(GlobalKey key, Rect? Function(RenderBox box) part) {
+      final box = key.currentContext?.findRenderObject() as RenderBox?;
+      return box == null
+          ? null
+          : part(box)?.shift(box.localToGlobal(Offset.zero));
+    }
+
+    Rect whole(RenderBox box) => Offset.zero & box.size;
+
+    return switch (page) {
+      _giftPage || _plantPage => on(_panelKey, whole),
+      _shopPage =>
+        on(_sceneKey, (_) => _camera.shopOnScreen) ?? on(_shopKey, whole),
       _ => null,
     };
-    final box = key?.currentContext?.findRenderObject() as RenderBox?;
-    return box == null ? null : box.localToGlobal(Offset.zero) & box.size;
   }
 
   @override
@@ -153,10 +162,10 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     _messenger = ScaffoldMessenger.of(context);
     _l10n = AppLocalizations.of(context);
     final still = reduceMotionOf(context);
-    _animator.setReduceMotion(enabled: still);
     _camera
       ..reduceMotion = still
       ..showsAll = MediaQuery.accessibleNavigationOf(context);
+    _animator.setReduceMotion(enabled: still);
     final onScreen = TickerMode.valuesOf(context).enabled;
     if (!onScreen && _onScreen) _camera.follow();
     // A refused first seed gets one more try with each visit.
@@ -251,6 +260,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
   Future<GardenTile?> _openMap({
     required String title,
     required Set<GardenTile> liveBeds,
+    bool showsShop = false,
   }) async {
     final mascotPath = ref.read(activeMascotAssetPathProvider);
     if (mascotPath == null) return null;
@@ -263,7 +273,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
       liveBeds: liveBeds,
       mascotPath: mascotPath,
       mascotAt: _animator.gardener.position,
-      onShop: liveBeds.isEmpty ? _openShop : null,
+      onShop: showsShop || liveBeds.isEmpty ? _openShop : null,
     );
   }
 
@@ -272,12 +282,18 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     final bed = await _openMap(
       title: _l10n.gardenMapTitle,
       liveBeds: world.beds.toSet(),
+      showsShop: true,
     );
-    if (bed != null && mounted) _lookAt(bed);
+    if (bed == null || !mounted) return;
+    if (!ref.read(gardenWorldProvider).contains(bed)) return;
+    _lookAt(bed);
+    _animator.visit(bed, onStart: () => _camera.followFrom(_placeOf(bed)));
   }
 
-  void _lookAt(GardenTile bed) =>
-      _camera.lookAt(Offset(bed.x.toDouble(), bed.y.toDouble()));
+  static Offset _placeOf(GardenTile bed) =>
+      Offset(bed.x.toDouble(), bed.y.toDouble());
+
+  void _lookAt(GardenTile bed) => _camera.lookAt(_placeOf(bed));
 
   Future<void> _openShop() async {
     final item = await context.push<ShopItem>(appRoutes.gardenShop);
@@ -397,6 +413,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
         enabled: loaded && mascot != null,
         spotlight: _spotlight,
         onPage: (page) {
+          _camera.setFrozen(enabled: page != null);
           if (page != 0) _giveFirstSeed();
         },
         skipPages: account.value?.welcomed ?? false
@@ -437,6 +454,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
             child: Stack(
               children: [
                 GardenScene(
+                  key: _sceneKey,
                   animator: _animator,
                   camera: _camera,
                   mascot: mascot,
@@ -456,6 +474,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
                   bottom: spacingSm,
                   child: GardenControls(
                     shopKey: _shopKey,
+                    showsShop: _camera.showsShop,
                     following: _camera.following,
                     onFollow: _camera.follow,
                     onMap: _lookAround,
@@ -520,8 +539,6 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
       welcomeBack: _wasAway(today),
       onGo: _lookAt,
     );
-    // The sunflower has no lock, so the price alone decides.
-    final affordable = (account?.balance ?? 0) >= seedPrice;
     // Offers no seed to buy while the walkthrough still brings the first.
     if (seeds.isEmpty &&
         garden.isEmpty &&
@@ -530,15 +547,14 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
       return const SizedBox.shrink();
     }
     if (seeds.isEmpty && (garden.isEmpty || selected != null)) {
-      return GardenNextStep(
-        hint: garden.isEmpty ? _l10n.gardenNothingYet : _l10n.gardenBagEmpty,
-        note: affordable ? _l10n.gardenBuySeed : _l10n.gardenEarnSeed,
-        label: affordable ? _l10n.gardenShopOpen : _l10n.homeLogAction,
-        icon: affordable ? Icons.storefront : Icons.add,
-        onPressed: affordable
-            ? _openShop
-            : () => context.push(appRoutes.actionLog),
-        onClose: selected == null ? null : _clear,
+      // The sunflower has no lock, so the price alone decides.
+      final affordable = (account?.balance ?? 0) >= seedPrice;
+      return GardenAtRest(
+        hint: PanelHint(
+          garden.isEmpty ? _l10n.gardenNothingYet : _l10n.gardenBagEmpty,
+          trailing: selected == null ? null : CloseButton(onPressed: _clear),
+        ),
+        notes: [if (affordable) _l10n.gardenBuySeed else _l10n.gardenEarnSeed],
       );
     }
     if (seeds.isEmpty) {
@@ -552,11 +568,6 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
                     : _l10n.gardenNoWaterToday,
               ),
         notes: _restNotes(plants, today, logged, account, thirsty.isNotEmpty),
-        shopFirst: affordable && (logged ?? 0) > 0,
-        onLogAction: thirsty.isEmpty && (logged == 0 || affordable)
-            ? () => context.push(appRoutes.actionLog)
-            : null,
-        onShop: thirsty.isEmpty && affordable ? _openShop : null,
       );
     }
     return SeedTray(
@@ -640,7 +651,6 @@ class _NoMascot extends StatelessWidget {
           label: l10n.mascotSelectionConfirm,
           icon: Icons.pets,
           onPressed: () => context.push(appRoutes.mascotSelection),
-          onClose: null,
         ),
       ),
     );

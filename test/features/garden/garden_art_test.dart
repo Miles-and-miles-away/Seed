@@ -78,15 +78,24 @@ Garden _mixedGarden(GardenWorld world) => {
       ),
 };
 
-/// The mixed garden in [world] after [seconds] of motion.
+/// The mixed garden in [world] after [seconds] of motion, with a new seed
+/// in the bed [sown].
 Widget _worldScene(
   GardenWorld world, {
   bool dark = false,
   bool rain = false,
   double seconds = 1.6,
+  GardenTile? sown,
 }) {
   final animator = GardenAnimator(random: math.Random(1))
-    ..sync(_mixedGarden(world), world: world, today: _day);
+    ..sync(
+      {
+        ..._mixedGarden(world),
+        ?sown: (kind: PlantKind.sunflower, waterings: 0, lastWatered: ''),
+      },
+      world: world,
+      today: _day,
+    );
   addTearDown(animator.dispose);
   if (rain) animator.rain();
   for (var frame = 0; frame < seconds * 60; frame++) {
@@ -295,7 +304,10 @@ void main() {
         [
           _worldScene(_world),
           _worldScene(GardenWorld(const {Biome.meadow: _largest})),
-          _worldScene(GardenWorld(const {Biome.coast: newBiomeSize})),
+          _worldScene(
+            GardenWorld(const {Biome.coast: newBiomeSize}),
+            sown: (x: -1, y: 1),
+          ),
         ],
         [
           _worldScene(GardenWorld(const {Biome.forest: newBiomeSize})),

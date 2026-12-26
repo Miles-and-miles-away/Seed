@@ -110,6 +110,58 @@ void main() {
     runUntil(() => animator.gardener.task == null);
   });
 
+  test('a visit waits for the watering and changes nothing', () {
+    animator
+      ..sync({_bed: _seedling}, world: _world, today: _day)
+      ..sync({_bed: _watered}, world: _world, today: _day)
+      ..water(_bed)
+      ..visit(_other);
+    final gardener = animator.gardener;
+    runUntil(() => gardener.activity == GardenerActivity.water);
+    runUntil(() => gardener.activity == GardenerActivity.admire);
+    expect(gardener.focus, _other);
+    expect(gardener.task, isNull);
+    expect(shown(), {_bed: _watered});
+    expect(pending(), isEmpty);
+  });
+
+  test('a visit reports its start once on the whole walk', () {
+    var starts = 0;
+    animator
+      ..sync(const {}, world: _world, today: _day)
+      ..visit((x: 1, y: 1), onStart: () => starts++);
+    final gardener = animator.gardener;
+    final from = gardener.position;
+    runUntil(() => gardener.activity == GardenerActivity.admire);
+    expect((gardener.position - from).distance, greaterThan(3));
+    expect(starts, 1);
+  });
+
+  test('a later visit or task replaces a visit under way', () {
+    animator
+      ..sync({_bed: _seedling}, world: _world, today: _day)
+      ..visit(_other)
+      ..visit(_bed);
+    expect(animator.gardener.task?.bed, _bed);
+    animator
+      ..visit(_other)
+      ..water(_bed);
+    expect(animator.gardener.task?.activity, GardenerActivity.water);
+  });
+
+  test('a visit is a jump without motion', () {
+    animator
+      ..setReduceMotion(enabled: true)
+      ..sync(const {}, world: _world, today: _day)
+      ..visit(_other);
+    final gardener = animator.gardener;
+    expect(
+      tendingTiles(_other).map((at) => Offset(1.0 * at.x, 1.0 * at.y)),
+      contains(gardener.position),
+    );
+    expect(gardener.activity, GardenerActivity.rest);
+  });
+
   test('a move calls the mascot away from the old bed', () {
     animator
       ..sync({_bed: _seedling}, world: _world, today: _day)

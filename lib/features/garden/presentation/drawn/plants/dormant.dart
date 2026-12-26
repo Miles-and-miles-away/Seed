@@ -3,8 +3,6 @@ import 'dart:ui';
 
 import 'package:seed_app/features/garden/presentation/drawn/plants/plant_brush.dart';
 
-const Color _bump = Color(0xFF8E6242);
-const Color _bumpLit = Color(0xFFA97A55);
 const Color _sleep = Color(0xFFF7F3E6);
 
 const double dormantHeight = 17;
@@ -12,7 +10,7 @@ const double dormantReach = 17;
 const double _breathPeriod = 4;
 
 /// Any plant asleep: a bump of soil with the tip of a sprout.
-void paintDormant(PlantBrush brush) => brush
+void paintDormant(PlantBrush brush, Color bump, Color lit) => brush
   ..leaf(const Offset(0, -6), -0.5, 9, 6, leafLit)
   ..leaf(const Offset(0, -6), 0.45, 10, 6)
   ..inked(
@@ -21,9 +19,9 @@ void paintDormant(PlantBrush brush) => brush
       ..cubicTo(-14, -11, 14, -11, 16, 3)
       ..quadraticBezierTo(0, 8, -16, 3)
       ..close(),
-    _bump,
+    bump,
   )
-  ..oval(const Offset(-5, -3.5), 9, 3.4, _bumpLit);
+  ..oval(const Offset(-5, -3.5), 9, 3.4, lit);
 
 final Path _z = Path()
   ..moveTo(-3, -3.4)

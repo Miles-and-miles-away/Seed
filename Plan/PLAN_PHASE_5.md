@@ -939,8 +939,8 @@ three screens.
   its left and right corners. There, the plant that it tends does not
   cover the mascot. The mascot goes to the nearer spot. It shows its back
   while it walks up the screen. It faces the user at every stop, for
-  every task and to answer a tap. A plant in front of the mascot becomes
-  half transparent, so the mascot stays visible.
+  every task and to answer a tap. A plant in front of the mascot
+  covers it and stays solid.
 - **Growth.** A planted seed stays a seed in the soil until its first
   watering. The four plant stages start at 1, 2, 4 and 6 waterings
   (`plantStageWaterings`). Planting does not count as a watering. One
@@ -1048,10 +1048,9 @@ watering only. Actions do four things for the garden:
 - A day with an action keeps every plant fresh (see "Watering and
   withering").
 
-When nothing is thirsty and no seed is left, the garden panel leads to
-the next step. With no action today, Log Action is the first button.
-After an action, the shop is the first button. The shop button shows only
-when the balance pays for a seed. The panel also names the locked seed
+When nothing is thirsty and no seed is left, the garden panel gives
+information only and has no buttons. It invites the user to log an action,
+or thanks the user for the actions of today. It also names the locked seed
 that needs the fewest actions.
 
 #### Story and flow
@@ -1150,11 +1149,19 @@ user cannot water or move it, and the panel asks for an app update.
 
 - Three biomes sit in three quadrants round one centre point: meadow,
   coast and forest floor. Each expands in its two outward directions.
-  The fourth quadrant is a clearing with the shop hut.
+  The fourth quadrant is a clearing with the shop hut. A tap on the hut
+  opens the shop.
 - The meadow starts at 3x3 beds. A new biome starts at 2x2. Each biome
   grows to 5x5 at most (`maxBiomeSide`), so a garden has 75 beds at most.
 - The user buys a biome. Any mascot can use every biome.
 - A biome is a ground theme only. Its plants get water like the others.
+  The meadow has grass. The coast has yellow sand, and its sandy paths
+  have ripples and shells. The forest has paths of leaf litter. Both also
+  pave the path beside the clearing. The edge between two grounds sways
+  round the middle of the path they share, and goes on over the lawn to
+  the rim. Leaves, sand, shells, grass and flowers drift over that edge,
+  and keep clear of beds, the hut and the fences. Things with an outline
+  keep a small gap to each other.
 - An expansion adds one row or one column to one biome. The price is
   the number of new beds times `bedPrice`: a 3x3 biome pays for 3 beds
   for a row, then for 4 beds for a column.
@@ -1174,7 +1181,12 @@ user cannot water or move it, and the panel asks for an app update.
   a bed on the map, and the view changes to the mascot at that bed. The
   same map is the overview of a large garden, and it marks the place of
   the mascot.
-- The Shop, Map and Follow buttons carry words up to text scale 1.3.
+- In the overview, a tap on a bed moves the camera there at once and sends
+  the mascot there for a look. The camera shows the flowerbed while the
+  mascot is busy, and follows the mascot when it starts to walk there. It
+  does not follow if the user looks somewhere else first.
+- The Shop button shows only while the hut is not fully in view.
+- The Map and Follow buttons carry words up to text scale 1.3.
 - A camera move repaints only the scene, not the page around it.
 - An evolved mascot walks faster. A far walk is faster again, so an
   errand takes about 4 seconds at most, up to a top speed.
@@ -1216,8 +1228,6 @@ The code already has these choices. The owner must confirm them:
 - The biome price is 600.
 - The seed stage and the thresholds of 1, 2, 4 and 6 waterings. A test
   plant from before this change can show one stage lower.
-- The panel at rest has no button when an action is logged today and the
-  points are too few for a seed.
 - The shared walkthrough card scrolls its text above text scale 1.5.
 
 ---

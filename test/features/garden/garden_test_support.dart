@@ -222,8 +222,10 @@ class GardenHarness {
           theme: appTheme(brightness),
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context).copyWith(
-              disableAnimations: still,
-              accessibleNavigation: screenReader,
+              disableAnimations:
+                  still || MediaQuery.disableAnimationsOf(context),
+              accessibleNavigation:
+                  screenReader || MediaQuery.accessibleNavigationOf(context),
               textScaler: TextScaler.linear(textScale),
             ),
             child: child!,
@@ -275,6 +277,10 @@ Future<void> tapBed(WidgetTester tester, GardenTile bed) async {
   await settle(tester);
 }
 
+/// Opens the shop like a tap on the hut, wherever the camera is.
+void tapHut(WidgetTester tester) =>
+    tester.widget<GardenScene>(find.byType(GardenScene)).onShop();
+
 /// The bed on the map, by the words of a screen reader.
 Finder mapBed(String label) => find.descendant(
   of: find.byType(GardenMap),
@@ -282,6 +288,17 @@ Finder mapBed(String label) => find.descendant(
     (widget) => widget is Semantics && widget.properties.label == label,
   ),
 );
+
+/// Taps a bed on the map, which opens around the mascot.
+Future<void> tapMapBed(WidgetTester tester, String label) async {
+  final map = tester.getRect(find.byType(GardenMap));
+  final away = map.center - tester.getCenter(mapBed(label));
+  if (!map.deflate(kMinInteractiveDimension / 2).contains(map.center - away)) {
+    await tester.dragFrom(map.center, away);
+    await settle(tester);
+  }
+  await tester.tap(mapBed(label));
+}
 
 VoidCallback? actionOf(WidgetTester tester, String label) => tester
     .widget<ButtonStyleButton>(

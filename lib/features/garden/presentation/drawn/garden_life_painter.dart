@@ -5,10 +5,10 @@ import 'package:flutter/material.dart' show kMinInteractiveDimension;
 import 'package:flutter/rendering.dart';
 
 import 'package:seed_app/core/constants/ui_constants.dart';
-import 'package:seed_app/core/theme/app_colors.dart';
 import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/domain/gardener.dart';
+import 'package:seed_app/features/garden/presentation/drawn/garden_ground_painter.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_hut.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_ink.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_rain.dart';
@@ -23,7 +23,6 @@ import 'package:seed_app/features/walkthrough/walkthrough.dart';
 
 const Color _grain = Color(0xFF6B4A2B);
 const Color _sparkle = Color(0xFFFFE27A);
-const Color _wetSoil = Color(0x8C24140A);
 
 /// One butterfly for each colour.
 const List<(Color, Color)> _wings = [
@@ -83,21 +82,9 @@ class GardenLifePainter extends CustomPainter {
   static const double _dropRisePerOverlap = 6;
   static const double _openLine = 1.5;
 
-  /// The width of the gold sweep, as a share of the soil that it crosses.
+  /// The width of the light sweep, as a share of the soil that it crosses.
   static const double _sweepShare = 0.5;
-  static final LinearGradient _sweepLight = LinearGradient(
-    colors: [
-      AppColors.gold.withValues(alpha: 0),
-      AppColors.gold.withValues(alpha: opacityModerate),
-      AppColors.gold.withValues(alpha: 0),
-    ],
-  );
 
-  /// How clear a plant before the mascot gets, and the overlap in design
-  /// units at which that begins and is complete.
-  static const double _fadedOpacity = 0.4;
-  static const double _fadeFrom = 5;
-  static const double _fadeUntil = 17;
   static const double _walkBounce = 2.6;
   static const double _hopBounce = 7;
 
@@ -134,15 +121,7 @@ class GardenLifePainter extends CustomPainter {
         _paintMascot(canvas);
         mascotDue = false;
       }
-      final opacity = opacityOf(bed);
-      if (opacity < 1) {
-        canvas.saveLayer(
-          _roomOf(bed),
-          Paint()..color = plantOutline.withValues(alpha: opacity),
-        );
-      }
       _paintBedPlant(canvas, bed, garden[bed]!, health[bed]!);
-      if (opacity < 1) canvas.restore();
     }
     if (mascotDue) _paintMascot(canvas);
     beds.where(_showsDrop).forEach((bed) => _paintThirst(canvas, bed));
@@ -194,21 +173,13 @@ class GardenLifePainter extends CustomPainter {
     final top = _topOf(bed);
     return _standing(
       _soil(bed) + Offset(top.dx / 2, 0),
-      plantReach(garden[bed]!.kind, health[bed]!) * view.designScale,
+      plantReach(garden[bed]!.kind, health[bed]!) * _plantUnit(garden[bed]!),
       -top.dy,
     );
   }
 
-  /// A plant that hides the mascot lets it show through.
-  @visibleForTesting
-  double opacityOf(GardenTile bed) {
-    final position = animator.gardener.position;
-    if (bed.x + bed.y <= position.dx + position.dy) return 1;
-    final shared = _plantRect(bed).intersect(_mascotRect);
-    final overlap = shared.isEmpty ? 0 : shared.shortestSide / view.designScale;
-    final hidden = (overlap - _fadeFrom) / (_fadeUntil - _fadeFrom);
-    return 1 - (1 - _fadedOpacity) * hidden.clamp(0.0, 1.0);
-  }
+  double _plantUnit(GardenPlant plant) =>
+      view.designScale * gardenScaleOf(plant.kind);
 
   bool _isWet(GardenPlant? plant) =>
       plant != null && (plant.kind == null || plant.hadWaterOn(today.date));
@@ -217,16 +188,28 @@ class GardenLifePainter extends CustomPainter {
       .bedOutline(bed, inset: 0.1)
       .shift(Offset(0, -view.tileWidth * _bedRaise));
 
-  void _paintWetSoil(Canvas canvas, GardenTile bed) =>
-      canvas.drawPath(_soilOutline(bed), Paint()..color = _wetSoil);
+  void _paintWetSoil(Canvas canvas, GardenTile bed) => canvas.drawPath(
+    _soilOutline(bed),
+    Paint()..color = terrainOf(biomeOf(bed)).wet,
+  );
 
   Offset _soil(GardenTile bed) =>
       view.bedCentre(bed) - Offset(0, view.tileWidth * _bedRaise);
 
-  /// A gold line round free soil, and the walkthrough's sweep across it.
+  static final Map<Biome, LinearGradient> _sweeps = {
+    for (final biome in Biome.values)
+      biome: LinearGradient(
+        colors: [
+          for (final alpha in const [0.0, opacityModerate, 0.0])
+            terrainOf(biome).sweep.withValues(alpha: alpha),
+        ],
+      ),
+  };
+
+  /// A clear line round free soil, and the walkthrough's sweep across it.
   void _paintOpen(Canvas canvas, GardenTile bed) {
     final soil = _soilOutline(bed);
-    canvas.stroke(soil, AppColors.gold, _openLine);
+    canvas.stroke(soil, terrainOf(biomeOf(bed)).open, _openLine);
     if (animator.reduceMotion) return;
     final sweep = shimmerSweepDuration.inMilliseconds / 1000;
     final rest = shimmerSweepGap.inMilliseconds / 1000;
@@ -238,7 +221,7 @@ class GardenLifePainter extends CustomPainter {
     canvas.drawPath(
       soil,
       Paint()
-        ..shader = _sweepLight.createShader(
+        ..shader = _sweeps[biomeOf(bed)]!.createShader(
           Rect.fromLTWH(left, bounds.top, band, bounds.height),
         ),
     );
@@ -264,17 +247,20 @@ class GardenLifePainter extends CustomPainter {
     final phase = seconds / _windPeriod * 2 * math.pi - bed.x - bed.y;
     final pop = animator.popOf(bed);
     final width = math.min(pop, 2 - pop);
+    final unit = _plantUnit(plant);
     canvas
       ..save()
       ..translate(soil.dx, soil.dy)
       ..skew(_windLean * math.sin(phase), 0)
-      ..scale(view.designScale * width, view.designScale * pop);
+      ..scale(unit * width, unit * pop);
     final aside = view.project(animator.gardener.position).dx - soil.dx;
+    final terrain = terrainOf(biomeOf(bed));
     paintPlant(
       canvas,
       plant.kind,
       health,
-      wet: _isWet(plant),
+      soil: terrain.plantSoil,
+      wet: _isWet(plant) ? terrain.wet : const Color(0x00000000),
       moment: (
         // Neighbours of one kind must not move as one.
         time: animator.reduceMotion ? 0 : seconds + bed.x * 1.7 + bed.y * 2.9,
@@ -396,7 +382,7 @@ class GardenLifePainter extends CustomPainter {
   /// From the soil of [bed] to the top of its plant.
   Offset _topOf(GardenTile bed) {
     final (:garden, :health, pending: _) = animator.picture.value;
-    return plantTop(garden[bed]!.kind, health[bed]!) * view.designScale;
+    return plantTop(garden[bed]!.kind, health[bed]!) * _plantUnit(garden[bed]!);
   }
 
   bool _showsDrop(GardenTile bed) =>

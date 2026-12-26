@@ -20,10 +20,23 @@ import 'package:seed_app/features/garden/presentation/drawn/plants/sunflower.dar
 import 'package:seed_app/features/garden/presentation/drawn/plants/trumpet.dart';
 import 'package:seed_app/features/garden/presentation/drawn/plants/twin_vine.dart';
 
-const Color _mound = Color(0xFF7A5236);
-const Color _wetMound = Color(0xFF472C1C);
+/// The colours of the ground that a plant stands in: under its [foot], the
+/// [mound] and [hollow] round a seed, and the [bump] over a sleeping sprout.
+typedef PlantSoil = ({
+  Color foot,
+  Color mound,
+  Color hollow,
+  Color bump,
+  Color bumpLit,
+});
 
-const Color _hollow = Color(0xFF3B2416);
+const PlantSoil plantEarth = (
+  foot: Color(0xFF7A5236),
+  mound: Color(0xFF7A5236),
+  hollow: Color(0xFF3B2416),
+  bump: Color(0xFF8E6242),
+  bumpLit: Color(0xFFA97A55),
+);
 
 /// A seed in turned soil, in design units.
 const double _sownHeight = 19;
@@ -47,6 +60,15 @@ PlantArt plantArt(PlantKind? kind) => switch (kind) {
   PlantKind.lavender => const GoldenLavender(),
 };
 
+const double _gardenScale = 0.85;
+
+/// The tallest plant in the garden, so that the mascot shows behind it.
+const double _gardenHeight = 62;
+
+/// The size of a plant in the garden against its art.
+double gardenScaleOf(PlantKind? kind) =>
+    math.min(_gardenScale, _gardenHeight / plantArt(kind).heights.last);
+
 /// The top of a plant from where it leaves the soil, in design units.
 Offset plantTop(PlantKind? kind, PlantHealth health) => health.dormant
     ? const Offset(0, -dormantHeight)
@@ -62,7 +84,8 @@ double plantReach(PlantKind? kind, PlantHealth health) => health.dormant
     : plantArt(kind).reaches[health.stage - 1];
 
 final Map<(PlantKind?, int, int, bool), Picture> _stills = {};
-final Map<bool, Picture> _dormants = {};
+final Map<(PlantKind?, int, bool, PlantSoil), Picture> _sown = {};
+final Map<(bool, PlantSoil), Picture> _dormants = {};
 
 Picture _record(void Function(Canvas canvas) paint) {
   final recorder = PictureRecorder();
@@ -76,25 +99,30 @@ void paintPlant(
   Canvas canvas,
   PlantKind? kind,
   PlantHealth health, {
-  bool wet = false,
+  PlantSoil soil = plantEarth,
+  Color wet = const Color(0x00000000),
   PlantMoment moment = _still,
 }) {
   final dark = moment.dark;
   final (:stage, :witherStep, :dormant, wateringsToGrow: _) = health;
   final brush = PlantBrush(canvas, witherStep: witherStep, dark: dark)
-    ..oval(const Offset(0, 1), 24, 9, wet ? _wetMound : _mound);
+    ..oval(const Offset(0, 1), 24, 9, Color.alphaBlend(wet, soil.foot));
   Picture recorded(void Function(PlantBrush brush) paint) => _record(
     (canvas) => paint(PlantBrush(canvas, witherStep: witherStep, dark: dark)),
   );
   if (dormant) {
-    canvas.drawPicture(_dormants[dark] ??= recorded(paintDormant));
+    canvas.drawPicture(
+      _dormants[(dark, soil)] ??= recorded(
+        (brush) => paintDormant(brush, soil.bump, soil.bumpLit),
+      ),
+    );
     paintSnooze(brush, moment.time);
     return;
   }
   if (stage == 0) {
     canvas.drawPicture(
-      _stills[(kind, stage, witherStep, dark)] ??= recorded(
-        (brush) => _paintSown(brush, kind!),
+      _sown[(kind, witherStep, dark, soil)] ??= recorded(
+        (brush) => _paintSown(brush, kind!, soil),
       ),
     );
     return;
@@ -113,17 +141,17 @@ void paintPlant(
 }
 
 /// The seed of [kind] in a hollow of turned soil, ready for its first water.
-void _paintSown(PlantBrush brush, PlantKind kind) => brush
-  ..oval(Offset.zero, 22, 8, _hollow)
+void _paintSown(PlantBrush brush, PlantKind kind, PlantSoil soil) => brush
+  ..oval(Offset.zero, 22, 8, soil.hollow)
   ..at(
     const Offset(0, -7),
     angle: 0.25,
     scale: _sownScale,
     () => paintSeed(brush, kind),
   )
-  ..oval(const Offset(-8, 3), 9, 5, _mound)
-  ..oval(const Offset(1, 4), 12, 5.6, _mound)
-  ..oval(const Offset(9, 3), 8, 4.6, _mound);
+  ..oval(const Offset(-8, 3), 9, 5, soil.mound)
+  ..oval(const Offset(1, 4), 12, 5.6, soil.mound)
+  ..oval(const Offset(9, 3), 8, 4.6, soil.mound);
 
 /// The seed of [kind], and if [marked] the symbol of its action category.
 class SeedPortrait extends CustomPainter {
@@ -153,10 +181,15 @@ class SeedPortrait extends CustomPainter {
 
 /// A plant on its own. All stages of a kind share one scale.
 class PlantPortrait extends CustomPainter {
-  const PlantPortrait(this.kind, [this.health = fullHealth]);
+  const PlantPortrait(
+    this.kind, [
+    this.health = fullHealth,
+    this.soil = plantEarth,
+  ]);
 
   final PlantKind? kind;
   final PlantHealth health;
+  final PlantSoil soil;
 
   static const double _margin = 6;
 
@@ -173,11 +206,13 @@ class PlantPortrait extends CustomPainter {
       ..clipRect(Offset.zero & size)
       ..translate(size.width / 2 - leans * scale, size.height - _margin * scale)
       ..scale(scale);
-    paintPlant(canvas, kind, health);
+    paintPlant(canvas, kind, health, soil: soil);
     canvas.restore();
   }
 
   @override
   bool shouldRepaint(PlantPortrait oldDelegate) =>
-      oldDelegate.kind != kind || oldDelegate.health != health;
+      oldDelegate.kind != kind ||
+      oldDelegate.health != health ||
+      oldDelegate.soil != soil;
 }

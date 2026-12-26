@@ -460,7 +460,7 @@ void main() {
     await garden.haveBed('meadow_1_1', 'sunflower');
     final repository = _SlowRepository(garden.firestore);
     await garden.pump(tester, repository: repository, points: 200);
-    await tester.tap(find.text('Shop'));
+    tapHut(tester);
     await settle(tester);
     await scrollTo(tester, _sale(15));
     await buy(tester, _sale(15));
@@ -482,7 +482,7 @@ void main() {
   ) async {
     final repository = _SlowRepository(garden.firestore);
     await garden.pump(tester, repository: repository, points: 200);
-    await tester.tap(find.text('Shop'));
+    tapHut(tester);
     await settle(tester);
     await openSeed(tester);
     await buy(tester, _buySeed);
@@ -610,7 +610,7 @@ void main() {
     await garden.haveBed('meadow_0_0', 'sunflower');
     await garden.haveBed('meadow_1_1', 'strawberry');
     await garden.pump(tester, points: 200, bag: const {'welcomed': true});
-    await tester.tap(find.text('Shop'));
+    tapHut(tester);
     await settle(tester);
     await scrollTo(tester, _sale(15));
     await buy(tester, _sale(15));
@@ -635,7 +635,7 @@ void main() {
       points: 200,
       bag: const {'welcomed': true},
     );
-    await tester.tap(find.text('Shop'));
+    tapHut(tester);
     await settle(tester);
     await scrollTo(tester, _sale(15));
     await buy(tester, _sale(15));
@@ -706,7 +706,7 @@ void main() {
         'seeds': {'lavender': 1},
       },
     );
-    await tester.tap(find.text('Shop'));
+    tapHut(tester);
     await settle(tester);
     await openSeed(tester, PlantKind.lavender);
     await tester.tap(find.text('Plant (1 in your bag)'));
@@ -760,7 +760,7 @@ void main() {
       },
     );
     for (final (count, column) in const [(2, 1), (1, 2)]) {
-      await tester.tap(find.text('Shop'));
+      tapHut(tester);
       await settle(tester);
       await openSeed(tester, PlantKind.lavender);
       await tester.tap(find.text('Plant ($count in your bag)'));
@@ -781,7 +781,7 @@ void main() {
         'seeds': {'sunflower': 1},
       },
     );
-    await tester.tap(find.text('Shop'));
+    tapHut(tester);
     await settle(tester);
     await tester.tap(tile(PlantKind.sunflower));
     await tester.tap(tile(PlantKind.dandelion));
@@ -801,7 +801,7 @@ void main() {
     tester,
   ) async {
     await garden.pump(tester, still: true);
-    await tester.tap(find.text('Shop'));
+    tapHut(tester);
     await settle(tester);
     await openSeed(tester);
     GoRouter.of(
@@ -809,7 +809,7 @@ void main() {
     ).go(appRoutes.garden);
     await settle(tester);
     expect(find.byType(GardenShopScreen, skipOffstage: false), findsNothing);
-    await tester.tap(find.text('Shop'));
+    tapHut(tester);
     await settle(tester);
     await openSeed(tester);
     expect(find.byType(GardenSeedScreen), findsOneWidget);
@@ -887,7 +887,7 @@ void main() {
       points: 100,
       bag: const {'welcomed': true},
     );
-    await tester.tap(find.text('Shop'));
+    tapHut(tester);
     await settle(tester);
     await openSeed(tester);
     await buy(tester, _buySeed);

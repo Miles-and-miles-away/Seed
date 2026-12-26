@@ -31,12 +31,14 @@ const double _maxRestSeconds = 3.4;
 const double _admireSeconds = 2.6;
 const double _admireChance = 0.55;
 
-/// One thing to do at a bed. [onReveal] runs when the bed should change.
+/// One thing to do at a bed. [onStart] runs as the mascot sets off, and
+/// [onReveal] when the bed should change.
 class GardenerTask {
-  const GardenerTask(this.activity, this.bed, {this.onReveal});
+  const GardenerTask(this.activity, this.bed, {this.onStart, this.onReveal});
 
   final GardenerActivity activity;
   final GardenTile bed;
+  final void Function()? onStart;
   final void Function()? onReveal;
 }
 
@@ -129,8 +131,11 @@ class Gardener {
   /// Tiles per second of the walk under way.
   double get speed => _speed;
 
+  /// A visit gives way to any later task, so a new one replaces it.
   void addTask(GardenerTask task) {
-    _tasks.add(task);
+    _tasks
+      ..removeWhere((task) => task.activity == GardenerActivity.admire)
+      ..add(task);
     _timeLeft = maxQueueSeconds;
   }
 
@@ -218,8 +223,10 @@ class Gardener {
     final way = _wayTo(task.bed);
     if (!identical(task, _pacedFor)) {
       _pacedFor = task;
+      task.onStart?.call();
       final speed = math.max(_strollSpeed, way.length / maxWalkSeconds);
-      final needed = way.length / speed + taskTimings[task.activity]!.seconds;
+      final needed =
+          way.length / speed + (taskTimings[task.activity]?.seconds ?? 0);
       final share = math.max(_timeLeft, 1) / _tasks.length;
       final pace = math.max(1, needed / share);
       _speed = math.min(speed * pace, maxTilesPerSecond);
@@ -279,6 +286,10 @@ class Gardener {
       _face(task.bed);
       _revealed = false;
       _begin(task.activity);
+      if (task.activity == GardenerActivity.admire) {
+        _tasks.removeAt(0);
+        _restFor = _admireSeconds;
+      }
       return;
     }
     final beds = planted.where((bed) => tendingTiles(bed).contains(_tile));

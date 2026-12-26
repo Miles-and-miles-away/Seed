@@ -7,6 +7,7 @@ import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_ground_painter.dart';
+import 'package:seed_app/features/garden/presentation/drawn/garden_ink.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_tools.dart';
 import 'package:seed_app/features/garden/presentation/drawn/plant_painter.dart';
 import 'package:seed_app/features/garden/presentation/garden_labels.dart';
@@ -251,6 +252,7 @@ class _GardenMapState extends State<GardenMap> {
             child: _MapBed(
               label: _labelOf(l10n, bed),
               plant: widget.garden[bed],
+              terrain: terrainOf(biomeOf(bed)),
               today: widget.today,
               onTap: widget.liveBeds.contains(bed)
                   ? () => widget.onBed(bed)
@@ -306,6 +308,7 @@ class _MapBed extends StatelessWidget {
   const _MapBed({
     required this.label,
     required this.plant,
+    required this.terrain,
     required this.today,
     required this.onTap,
   });
@@ -314,6 +317,7 @@ class _MapBed extends StatelessWidget {
 
   final String label;
   final GardenPlant? plant;
+  final Terrain terrain;
   final GardenDay today;
   final VoidCallback? onTap;
 
@@ -321,6 +325,10 @@ class _MapBed extends StatelessWidget {
   Widget build(BuildContext context) {
     final plant = this.plant;
     final free = plant == null && onTap != null;
+    final ink = switch (ThemeData.estimateBrightnessForColor(terrain.soil)) {
+      Brightness.light => plantOutline,
+      Brightness.dark => Colors.white,
+    };
     return Semantics(
       button: true,
       enabled: onTap != null,
@@ -336,20 +344,24 @@ class _MapBed extends StatelessWidget {
             padding: const EdgeInsets.all(_inset),
             child: Ink(
               decoration: BoxDecoration(
-                color: bedSoil,
+                color: terrain.soil,
                 borderRadius: borderRadiusSm,
                 border: Border.all(
-                  color: free ? Colors.white : bedRim,
+                  color: free ? ink : bedRim,
                   width: ringWidth,
                 ),
               ),
               child: plant != null
                   ? CustomPaint(
-                      painter: PlantPortrait(plant.kind, plant.healthOn(today)),
+                      painter: PlantPortrait(
+                        plant.kind,
+                        plant.healthOn(today),
+                        terrain.plantSoil,
+                      ),
                       child: plant.thirstyOn(today) ? const ThirstSign() : null,
                     )
                   : free
-                  ? const Icon(Icons.add, color: Colors.white)
+                  ? Icon(Icons.add, color: ink)
                   : null,
             ),
           ),

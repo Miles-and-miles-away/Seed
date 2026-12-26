@@ -20,26 +20,28 @@ class GardenCamera extends ChangeNotifier implements ValueListenable<Rect> {
   static const Duration idleTime = Duration(seconds: 10);
 
   /// Height on screen of the smallest full-grown plant while following.
-  static const double fullGrownPixels = 55;
+  static const double fullGrownPixels = 47;
 
   /// Height on screen that an average plant needs for the whole world to show.
-  static const double readablePixels = 52;
+  static const double readablePixels = 43;
 
   static const double _closest = 1.8;
   static const double _easeRate = 3.2;
   static const double _easeInSeconds = 0.6;
   static const double _eyeHeight = 34;
-  static const double _plantHeight = 70;
+  static const double _plantHeight = 60;
   static const double _margin = 0.1;
   static const double _stillPixels = 0.05;
 
   static final List<double> _heights = [
-    for (final kind in PlantKind.values) plantArt(kind).heights.last,
+    for (final kind in PlantKind.values)
+      plantArt(kind).heights.last * gardenScaleOf(kind),
   ]..sort();
   static final double _shortest = _heights.first;
   static final double _average = _heights[_heights.length ~/ 2];
 
   final ValueNotifier<bool> _following = ValueNotifier(true);
+  final ValueNotifier<bool> _showsShop = ValueNotifier(true);
   GardenView? _view;
   late Rect _bounds;
   Offset _centre = Offset.zero;
@@ -50,6 +52,7 @@ class GardenCamera extends ChangeNotifier implements ValueListenable<Rect> {
   Timer? _idle;
   int _fingers = 0;
   bool _isDisposed = false;
+  bool _isFrozen = false;
 
   /// Whether to jump where the camera would glide.
   bool reduceMotion = false;
@@ -58,6 +61,9 @@ class GardenCamera extends ChangeNotifier implements ValueListenable<Rect> {
   bool showsAll = false;
 
   ValueListenable<bool> get following => _following;
+
+  /// Whether the whole shop hut is in the picture.
+  ValueListenable<bool> get showsShop => _showsShop;
 
   double get zoom => _tileWidth / _view!.tileWidth;
 
@@ -69,6 +75,20 @@ class GardenCamera extends ChangeNotifier implements ValueListenable<Rect> {
       width: view.size.width / zoom,
       height: view.size.height / zoom,
     );
+  }
+
+  /// The shop hut in the picture, or null when part of it is outside.
+  Rect? get shopOnScreen {
+    final hut = shopHutRect(_view!);
+    return value.intersect(hut) == hut
+        ? MatrixUtils.transformRect(transform, hut)
+        : null;
+  }
+
+  @override
+  void notifyListeners() {
+    _showsShop.value = shopOnScreen != null;
+    super.notifyListeners();
   }
 
   Matrix4 get transform {
@@ -102,6 +122,10 @@ class GardenCamera extends ChangeNotifier implements ValueListenable<Rect> {
       _tileWidth = _widthWithin(_tileWidth);
       _centre = _centreWithin(_centre, _tileWidth);
     }
+    // The buttons that listen cannot change during a layout.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_isDisposed) _showsShop.value = shopOnScreen != null;
+    });
   }
 
   void _startAt(Set<GardenTile> thirsty) {
@@ -112,7 +136,6 @@ class GardenCamera extends ChangeNotifier implements ValueListenable<Rect> {
     if (ways.isEmpty || ways.containsValue(null)) return;
     _lookedAt = ways.keys.reduce((a, b) => ways[b]! < ways[a]! ? b : a);
     _centre = _goal.$1;
-    // The buttons that listen cannot change during a layout.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_lookedAt == null || _isDisposed) return;
       _following.value = false;
@@ -122,7 +145,8 @@ class GardenCamera extends ChangeNotifier implements ValueListenable<Rect> {
 
   void advance(double seconds, {required Offset mascot}) {
     _mascot = mascot;
-    if (_view == null || !_following.value && _lookedAt == null) return;
+    if (_view == null || _isFrozen) return;
+    if (!_following.value && _lookedAt == null) return;
     _eased += seconds;
     final rate = _easeRate * math.min(1, _eased / _easeInSeconds);
     final share = reduceMotion ? 1.0 : 1 - math.exp(-rate * seconds);
@@ -159,6 +183,17 @@ class GardenCamera extends ChangeNotifier implements ValueListenable<Rect> {
     _following.value = false;
     _begin();
     _awaitIdle();
+  }
+
+  /// Follows the mascot, unless the user has looked away from [tile].
+  void followFrom(Offset tile) {
+    if (_lookedAt == tile) follow();
+  }
+
+  /// Frozen, the camera stays where it is, whatever the mascot does.
+  void setFrozen({required bool enabled}) {
+    _isFrozen = enabled;
+    if (!enabled) _begin();
   }
 
   /// The way across the screen to the plant at [tile], or null in view.
@@ -254,6 +289,7 @@ class GardenCamera extends ChangeNotifier implements ValueListenable<Rect> {
     _isDisposed = true;
     _idle?.cancel();
     _following.dispose();
+    _showsShop.dispose();
     super.dispose();
   }
 }

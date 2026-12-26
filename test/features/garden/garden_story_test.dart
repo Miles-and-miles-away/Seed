@@ -6,6 +6,7 @@ import 'package:seed_app/features/garden/data/garden_repository.dart';
 import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/domain/garden_shop.dart';
+import 'package:seed_app/features/garden/domain/gardener.dart';
 import 'package:seed_app/features/garden/garden.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_ground_painter.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_hut.dart';
@@ -18,6 +19,7 @@ import 'package:seed_app/features/garden/presentation/widgets/garden_panel.dart'
 import 'package:seed_app/features/garden/presentation/widgets/garden_scene.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_display.dart';
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
+import 'package:seed_app/shared/widgets/celebration_overlay.dart';
 
 import 'garden_test_support.dart';
 
@@ -68,6 +70,7 @@ class _Refusing extends GardenRepository {
       Future.error(StateError('refused'));
 }
 
+final _shopPill = find.widgetWithText(FilledButton, 'Shop');
 final _seedArt = find.byWidgetPredicate(
   (widget) => widget is CustomPaint && widget.painter is SeedPortrait,
 );
@@ -196,7 +199,7 @@ void main() {
       await garden.pump(tester);
       await tester.drag(find.byType(GardenScene), const Offset(-120, -60));
       await settle(tester);
-      await tester.tap(find.text('Shop'));
+      tapHut(tester);
       await settle(tester, 10);
       await tester.pageBack();
       await settle(tester, 10);
@@ -240,19 +243,128 @@ void main() {
       await closeGarden(tester);
     });
 
-    testWidgets('a bed on the map takes it there', (tester) async {
+    testWidgets('a bed on the map takes the mascot there', (tester) async {
       await garden.haveGarden(_large);
       await garden.pump(tester, still: true);
+      final before = (await garden.garden.get()).data();
+      await tester.drag(find.byType(GardenScene), const Offset(-120, -60));
+      expect(cameraOf(tester).following.value, isFalse);
       await tester.tap(find.byTooltip('Garden map'));
       await settle(tester);
-      final bed = mapBed('Meadow, row 1, column 4, empty');
-      await tester.ensureVisible(bed);
-      await tester.tap(bed);
+      await tapMapBed(tester, 'Meadow, row 1, column 4, empty');
       await settle(tester);
+      final scene = tester.widget<GardenScene>(find.byType(GardenScene));
+      expect(
+        tendingTiles((x: 7, y: 1)).map((at) => Offset(1.0 * at.x, 1.0 * at.y)),
+        contains(scene.animator.gardener.position),
+      );
       final centre = onScreen(tester, (view) => view.bedCentre((x: 7, y: 1)));
       expect(tester.getRect(find.byType(GardenScene)).contains(centre), isTrue);
-      expect(find.byTooltip('Follow your mascot'), findsOneWidget);
-      expect(await garden.beds(), isEmpty);
+      expect(cameraOf(tester).following.value, isTrue);
+      expect((await garden.garden.get()).data(), before);
+      await closeGarden(tester);
+    });
+
+    testWidgets('a bed on the map shows at once while the mascot has work', (
+      tester,
+    ) async {
+      const picked = (x: 7, y: 1);
+      await garden.haveGarden(_large);
+      await garden.haveBed('meadow_0_4', 'gourd');
+      await garden.haveBed('meadow_1_4', 'gourd');
+      await garden.pump(tester);
+      await tapBed(tester, (x: 1, y: 9));
+      await tapBed(tester, (x: 3, y: 9));
+      await tester.tap(find.byTooltip('Garden map'));
+      await settle(tester);
+      await tapMapBed(tester, 'Meadow, row 1, column 4, empty');
+      await settle(tester, 20);
+      final scene = tester.widget<GardenScene>(find.byType(GardenScene));
+      final gardener = scene.animator.gardener;
+      expect(gardener.task!.activity, GardenerActivity.water);
+      expect(cameraOf(tester).following.value, isFalse);
+      final centre = onScreen(tester, (view) => view.bedCentre(picked));
+      expect(tester.getRect(find.byType(GardenScene)).contains(centre), isTrue);
+      for (var i = 0; i < 300; i++) {
+        if (gardener.task?.bed == picked) break;
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await settle(tester, 1);
+      expect(gardener.task?.bed, picked);
+      expect(cameraOf(tester).following.value, isTrue);
+      await closeGarden(tester);
+    });
+
+    testWidgets('a finger during the wait keeps the camera from the mascot', (
+      tester,
+    ) async {
+      const picked = (x: 7, y: 1);
+      await garden.haveGarden(_large);
+      await garden.haveBed('meadow_0_4', 'gourd');
+      await garden.pump(tester);
+      await tapBed(tester, (x: 1, y: 9));
+      await tester.tap(find.byTooltip('Garden map'));
+      await settle(tester);
+      await tapMapBed(tester, 'Meadow, row 1, column 4, empty');
+      await settle(tester, 10);
+      final scene = find.byType(GardenScene);
+      final gardener = tester.widget<GardenScene>(scene).animator.gardener;
+      expect(gardener.task!.activity, GardenerActivity.water);
+      final finger = await tester.startGesture(tester.getCenter(scene));
+      await finger.moveBy(const Offset(-60, -40));
+      await finger.moveBy(const Offset(-60, -40));
+      final place = cameraOf(tester).value;
+      for (var i = 0; i < 300 && gardener.task?.bed != picked; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await settle(tester, 10);
+      expect(gardener.task?.bed, picked);
+      expect(cameraOf(tester).following.value, isFalse);
+      expect(cameraOf(tester).value, place);
+      await finger.up();
+      await tester.pump(GardenCamera.idleTime);
+      expect(cameraOf(tester).following.value, isTrue);
+      await closeGarden(tester);
+    });
+
+    testWidgets('a screen reader that starts gets the whole garden', (
+      tester,
+    ) async {
+      await garden.haveGarden(_large);
+      await garden.pump(tester);
+      expect(cameraOf(tester).zoom, greaterThan(1));
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(
+            accessibleNavigation: true,
+            disableAnimations: true,
+          );
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await settle(tester);
+      expect(cameraOf(tester).zoom, 1);
+      await closeGarden(tester);
+    });
+
+    testWidgets('a bed that went while the map was open is no goal', (
+      tester,
+    ) async {
+      Future<void> haveColumns(int cols) => garden.haveGarden({
+        'biomes': {
+          'meadow': {'cols': cols, 'rows': 3},
+        },
+      });
+      await haveColumns(4);
+      await garden.pump(tester);
+      await tester.tap(find.byTooltip('Garden map'));
+      await settle(tester);
+      await haveColumns(3);
+      await settle(tester);
+      await tapMapBed(tester, 'Meadow, row 1, column 4, empty');
+      await settle(tester, 20);
+      expect(tester.takeException(), isNull);
+      final scene = tester.widget<GardenScene>(find.byType(GardenScene));
+      expect(scene.animator.gardener.task, isNull);
       await closeGarden(tester);
     });
   });
@@ -266,13 +378,77 @@ void main() {
       await closeGarden(tester);
     });
 
-    testWidgets('an empty bag, once there are points', (tester) async {
-      await garden.pump(
+    testWidgets('the hut for a screen reader', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await garden.pump(tester, still: true, screenReader: true);
+      final hut = find.semantics.byLabel('Garden shop');
+      expect(hut, isSemantics(isButton: true, hasTapAction: true));
+      tester.semantics.tap(hut);
+      await settle(tester);
+      expect(find.byType(GardenShopScreen), findsOneWidget);
+      await closeGarden(tester);
+      semantics.dispose();
+    });
+
+    testWidgets('no button while the hut is in view', (tester) async {
+      await garden.pump(tester);
+      expect(cameraOf(tester).shopOnScreen, isNotNull);
+      expect(_shopPill, findsNothing);
+      await closeGarden(tester);
+    });
+
+    testWidgets('a button on a phone too small for the hut', (tester) async {
+      await garden.pump(tester, size: _smallPhone);
+      expect(cameraOf(tester).shopOnScreen, isNull);
+      await tester.tap(_shopPill);
+      await settle(tester);
+      expect(find.byType(GardenShopScreen), findsOneWidget);
+      await closeGarden(tester);
+    });
+
+    for (final (locale, name) in const [('ja', 'ショップ'), ('es', 'Tienda')]) {
+      testWidgets('a button with one line of large $locale text', (
         tester,
-        still: true,
-        points: 100,
-        bag: const {'welcomed': true},
-      );
+      ) async {
+        await garden.pump(
+          tester,
+          size: _smallPhone,
+          locale: Locale(locale),
+          textScale: 2,
+        );
+        await tester.drag(find.byType(GardenScene), const Offset(-60, -40));
+        await settle(tester);
+        expect(cameraOf(tester).following.value, isFalse);
+        final label = tester.renderObject<RenderParagraph>(
+          find.descendant(
+            of: find.widgetWithText(FilledButton, name),
+            matching: find.text(name),
+          ),
+        );
+        final line = label.getFullHeightForCaret(const TextPosition(offset: 0));
+        expect(label.size.height, lessThan(1.5 * line));
+        await closeGarden(tester);
+      });
+    }
+
+    testWidgets('a button that comes and goes with the hut', (tester) async {
+      await garden.haveGarden(_large);
+      await garden.pump(tester);
+      final camera = cameraOf(tester)..lookAt(Offset.zero);
+      await settle(tester, 40);
+      expect(camera.shopOnScreen, isNotNull);
+      expect(_shopPill, findsNothing);
+      await tester.drag(find.byType(GardenScene), const Offset(-250, -250));
+      await settle(tester, 1);
+      expect(camera.shopOnScreen, isNull);
+      expect(_shopPill, findsOneWidget);
+      await closeGarden(tester);
+    });
+
+    testWidgets('the map', (tester) async {
+      await garden.pump(tester, still: true);
+      await tester.tap(find.byTooltip('Garden map'));
+      await settle(tester);
       await tester.tap(find.text('Visit the shop'));
       await settle(tester);
       expect(find.byType(GardenShopScreen), findsOneWidget);
@@ -304,6 +480,58 @@ void main() {
       await next(tester);
       expect(find.textContaining('your level never goes down'), findsOneWidget);
       expect(await garden.bag(), {'sunflower': 1});
+      await closeGarden(tester);
+    });
+
+    for (final (size, shown) in const [
+      (Size(390, 844), 'the hut'),
+      (Size(320, 720), 'the button'),
+    ]) {
+      testWidgets('the shop page at ${size.width} wide lights $shown', (
+        tester,
+      ) async {
+        await garden.pump(tester, size: size, still: true, toFind: _garden);
+        for (var page = 0; page < 2; page++) {
+          await next(tester);
+        }
+        final lit = tester
+            .widget<CelebrationOverlay>(find.byType(CelebrationOverlay))
+            .clearRect;
+        final hut = cameraOf(tester).shopOnScreen;
+        final scene = tester.getTopLeft(find.byType(GardenScene));
+        expect(hut == null, shown == 'the button');
+        expect(lit, hut?.shift(scene) ?? tester.getRect(_shopPill));
+        await closeGarden(tester);
+      });
+    }
+
+    testWidgets('the light on the shop stays while the mascot walks', (
+      tester,
+    ) async {
+      await garden.haveGarden(_large);
+      await garden.pump(tester, toFind: _garden, discovered: const ['bio_10']);
+      for (var page = 0; page < 2; page++) {
+        await next(tester);
+      }
+      final camera = cameraOf(tester);
+      final place = camera.value;
+      final scene = tester.widget<GardenScene>(find.byType(GardenScene));
+      final start = scene.animator.gardener.position;
+      await settle(tester, 100);
+      expect(scene.animator.gardener.position, isNot(start));
+      expect(camera.value, place);
+      expect(
+        tester
+            .widget<CelebrationOverlay>(find.byType(CelebrationOverlay))
+            .clearRect,
+        camera.shopOnScreen?.shift(
+              tester.getTopLeft(find.byType(GardenScene)),
+            ) ??
+            tester.getRect(_shopPill),
+      );
+      await tester.tap(find.text('Got it'));
+      await settle(tester, 100);
+      expect(camera.value, isNot(place));
       await closeGarden(tester);
     });
 
@@ -503,7 +731,7 @@ void main() {
         repository: repository,
       );
       await settle(tester, 100);
-      await tester.tap(find.text('Shop'));
+      tapHut(tester);
       await settle(tester, 10);
       await tester.pageBack();
       await settle(tester, 100);
@@ -764,7 +992,7 @@ void main() {
       'biomes': {'forest': FieldValue.delete()},
     });
     await garden.pump(tester, still: true, points: 5000);
-    await tester.tap(find.text('Shop'));
+    tapHut(tester);
     await settle(tester);
     await garden.haveGarden({
       'biomes': {

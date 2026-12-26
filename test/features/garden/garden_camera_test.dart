@@ -18,6 +18,8 @@ const BiomeSize _largest = (cols: maxBiomeSide, rows: maxBiomeSide);
 final _large = GardenWorld({for (final biome in Biome.values) biome: _largest});
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late GardenCamera camera;
   late GardenView view;
 
@@ -42,8 +44,11 @@ void main() {
       show(_large);
       for (final kind in PlantKind.values) {
         final height =
-            plantArt(kind).heights.last * view.designScale * camera.zoom;
-        expect(height, greaterThan(54.9), reason: kind.name);
+            plantArt(kind).heights.last *
+            gardenScaleOf(kind) *
+            view.designScale *
+            camera.zoom;
+        expect(height, greaterThan(46.9), reason: kind.name);
       }
     });
 
@@ -256,6 +261,33 @@ void main() {
       async.elapse(GardenCamera.idleTime);
       expect(camera.following.value, isTrue);
     });
+  });
+
+  test('the walk to a bed starts no follow once the user looks away', () {
+    fakeAsync((_) {
+      show(_large);
+      camera
+        ..lookAt(_far)
+        ..followFrom(_far);
+      expect(camera.following.value, isTrue);
+      camera
+        ..lookAt(_far)
+        ..lookAt(_near)
+        ..followFrom(_far);
+      expect(camera.following.value, isFalse);
+      camera.follow();
+    });
+  });
+
+  test('frozen, it stays until it may follow again', () {
+    camera.reduceMotion = true;
+    show(_large);
+    final place = camera.value;
+    camera.setFrozen(enabled: true);
+    run(1, mascot: _far);
+    expect(camera.value, place);
+    camera.setFrozen(enabled: false);
+    expect(camera.value.contains(view.project(_far)), isTrue);
   });
 
   group('the first picture', () {

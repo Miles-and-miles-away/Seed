@@ -115,83 +115,23 @@ class PanelHint extends StatelessWidget {
   );
 }
 
-/// What to look forward to once no seed is left.
+/// Words for a garden with no seed to plant.
 class GardenAtRest extends StatelessWidget {
-  const GardenAtRest({
-    required this.hint,
-    required this.notes,
-    required this.shopFirst,
-    required this.onLogAction,
-    required this.onShop,
-    super.key,
-  });
+  const GardenAtRest({required this.hint, required this.notes, super.key});
 
   final Widget hint;
   final List<String> notes;
 
-  /// Whether the shop is the main button.
-  final bool shopFirst;
-
-  /// Null hides the button, like [onShop].
-  final VoidCallback? onLogAction;
-  final VoidCallback? onShop;
-
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final shop = _StepButton(
-      icon: Icons.storefront,
-      label: l10n.gardenShopOpen,
-      main: shopFirst,
-      onPressed: onShop,
-    );
-    final log = _StepButton(
-      icon: Icons.add,
-      label: l10n.homeLogAction,
-      main: !shopFirst,
-      onPressed: onLogAction,
-    );
-    return Column(
-      children: [
-        hint,
-        for (final note in notes) ...[
-          const SizedBox(height: spacingXs),
-          _PanelNote(note),
-        ],
-        const SizedBox(height: spacingSm),
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: spacingSm,
-          children: [
-            for (final button in shopFirst ? [shop, log] : [log, shop])
-              if (button.onPressed != null) button,
-          ],
-        ),
+  Widget build(BuildContext context) => Column(
+    children: [
+      hint,
+      for (final note in notes) ...[
+        const SizedBox(height: spacingXs),
+        _PanelNote(note),
       ],
-    );
-  }
-}
-
-class _StepButton extends StatelessWidget {
-  const _StepButton({
-    required this.icon,
-    required this.label,
-    required this.main,
-    required this.onPressed,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool main;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) =>
-      (main ? FilledButton.icon : FilledButton.tonalIcon)(
-        onPressed: onPressed,
-        icon: Icon(icon),
-        label: Text(label),
-      );
+    ],
+  );
 }
 
 class _PanelNote extends StatelessWidget {
@@ -213,7 +153,7 @@ class _PanelNote extends StatelessWidget {
   }
 }
 
-/// Words for an empty garden or bag, with the one thing to do about it.
+/// Words with the one thing to do about them.
 class GardenNextStep extends StatelessWidget {
   const GardenNextStep({
     required this.hint,
@@ -221,7 +161,6 @@ class GardenNextStep extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.onPressed,
-    required this.onClose,
     super.key,
   });
 
@@ -231,17 +170,11 @@ class GardenNextStep extends StatelessWidget {
   final IconData icon;
   final VoidCallback onPressed;
 
-  /// Null when there is nothing to close.
-  final VoidCallback? onClose;
-
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        PanelHint(
-          hint,
-          trailing: onClose == null ? null : CloseButton(onPressed: onClose),
-        ),
+        PanelHint(hint),
         const SizedBox(height: spacingXs),
         _PanelNote(note),
         const SizedBox(height: spacingMd),
