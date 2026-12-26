@@ -365,7 +365,6 @@ class _MapBed extends StatelessWidget {
                         plant.kind,
                         plant.healthOn(today),
                         terrain.plantSoil,
-                        dark,
                       ),
                       child: plant.thirstyOn(today) ? const ThirstSign() : null,
                     )

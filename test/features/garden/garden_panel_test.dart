@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:seed_app/features/garden/presentation/widgets/garden_panel.dart';
+
 import 'garden_test_support.dart';
 
 void main() {
@@ -24,7 +26,7 @@ void main() {
         textScale: textScale,
         logged: 1,
       );
-      final text = find.text('Everything is watered. See you tomorrow!');
+      final text = find.byType(PanelHint);
       final from = tester.getTopLeft(text);
       for (final way in const [-60.0, 60.0]) {
         final gesture = await tester.startGesture(tester.getCenter(text));

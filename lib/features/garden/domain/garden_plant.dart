@@ -163,4 +163,7 @@ extension PlantGrowth on GardenPlant {
 
 extension PlantHealthGrowth on PlantHealth {
   bool get fullGrown => stage == plantStageCount;
+
+  /// Whether the plant looks dry, up to a [dormant] one.
+  bool get dry => dormant || witherStep > 0;
 }

@@ -2199,7 +2199,7 @@
   "walkthroughGarden2": "I have a gift for you: a sunflower seed. It's in your seed bag.",
   "walkthroughGarden3": "Tap the seed, choose a flowerbed, and I'll plant it for you.",
   "walkthroughGarden4": "A water drop shows that a seed or plant is thirsty. Tap it and I'll water it. With its first water, your seed sprouts!",
-  "walkthroughGarden5": "The shop has more seeds, rain and new ground. You pay with points, and your level never goes down.",
+  "walkthroughGarden5": "The shop has more seeds, rain and new ground. You pay with the points your eco actions earn, and your level never goes down.",
   "walkthroughProgress1": "Calendar: every day you logged something, and your daily goal.",
   "walkthroughProgress2": "Impact: the carbon you've saved, translated into trees, car kilometres, phone charges and burgers.",
   "walkthroughProgress3": "Eco-Dex: planet facts you discover as you use Seed. Each one is a small piece of knowledge, never points.",
@@ -2447,7 +2447,7 @@
     }
   },
   "gardenTapThirsty": "Tap a plant with a water drop to water it",
-  "gardenAllWatered": "Everything is watered. See you tomorrow!",
+  "gardenAllWatered": "Everything is watered for today.",
   "gardenGrowsTomorrow": "Your {plant} grows with the next watering!",
   "@gardenGrowsTomorrow": {
     "placeholders": {
@@ -2529,8 +2529,9 @@
   },
   "gardenFreshByAction": "Your action today keeps the garden fresh.",
   "gardenHappy": "Happy and well.",
-  "gardenNoWaterToday": "Nothing needs water today. See you tomorrow!",
+  "gardenNoWaterToday": "Nothing needs water today.",
   "gardenWelcomeBack": "Good to see you. One watering perks things up.",
+  "gardenDryHint": "Log one eco action to freshen every dry plant.",
   "gardenThirstyAbout": "It is a little thirsty.",
   "gardenDryAbout": "It is very dry. A watering perks it up.",
   "gardenLostGrowthAbout": "It lost some growth while dry. One watering brings it all back.",
@@ -2612,6 +2613,14 @@
   },
   "gardenShopBirthday": "Birthday gift",
   "gardenShopGrowth": "How it grows",
+  "gardenShopGrowthEffort": "{count, plural, one{Fully grown after 1 watering, one a day at most.} other{Fully grown after {count} waterings, one a day at most.}}",
+  "@gardenShopGrowthEffort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "gardenShopWhatCounts": "Any action in the {category} category counts.",
   "@gardenShopWhatCounts": {
     "placeholders": {

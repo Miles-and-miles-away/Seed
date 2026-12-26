@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart' hide Durations;
@@ -250,6 +251,7 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay> {
                         children: [
                           Flexible(
                             child: _FadingEnd(
+                              controller: _scroll,
                               child: SingleChildScrollView(
                                 controller: _scroll,
                                 child: text,
@@ -312,10 +314,12 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay> {
   }
 }
 
-/// Fades the lower edge of a scroll view while there is more below it.
+/// Fades the lower edge of a scroll view while there is more below it, with
+/// an arrow that goes there.
 class _FadingEnd extends StatefulWidget {
-  const _FadingEnd({required this.child});
+  const _FadingEnd({required this.controller, required this.child});
 
+  final ScrollController controller;
   final Widget child;
 
   @override
@@ -323,7 +327,11 @@ class _FadingEnd extends StatefulWidget {
 }
 
 class _FadingEndState extends State<_FadingEnd> {
-  static const double _fade = 40;
+  static const double _fade = 24;
+  static const double _arrowSize = 32;
+
+  /// The strip that a tap scrolls on. No words show under its arrow.
+  static const double _strip = _fade + _arrowSize;
 
   bool _hasMore = false;
 
@@ -333,28 +341,84 @@ class _FadingEndState extends State<_FadingEnd> {
     return false;
   }
 
+  void _goOn() {
+    final position = widget.controller.position;
+    final to = math.min(
+      position.pixels + position.viewportDimension - _strip,
+      position.maxScrollExtent,
+    );
+    if (reduceMotionOf(context)) return position.jumpTo(to);
+    unawaited(
+      position.animateTo(to, duration: durationNormal, curve: Curves.easeOut),
+    );
+  }
+
   @override
-  Widget build(BuildContext context) =>
-      NotificationListener<ScrollMetricsNotification>(
-        onNotification: (it) => _onMetrics(it.metrics),
-        child: NotificationListener<ScrollUpdateNotification>(
-          onNotification: (it) => _onMetrics(it.metrics),
-          child: ShaderMask(
-            blendMode: BlendMode.dstIn,
-            shaderCallback: (bounds) => LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              stops: [0, 1 - math.min(1, _fade / bounds.height), 1],
-              colors: [
-                Colors.white,
-                Colors.white,
-                if (_hasMore) Colors.transparent else Colors.white,
-              ],
-            ).createShader(bounds),
-            child: widget.child,
+  Widget build(BuildContext context) => Stack(
+    alignment: Alignment.bottomCenter,
+    children: [
+      _fading(),
+      if (_hasMore)
+        SizedBox(
+          width: double.infinity,
+          height: _strip,
+          child: GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            excludeFromSemantics: true,
+            onTap: _goOn,
+            child: const IgnorePointer(
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: _Arrow(size: _arrowSize),
+              ),
+            ),
           ),
         ),
-      );
+    ],
+  );
+
+  Widget _fading() => NotificationListener<ScrollMetricsNotification>(
+    onNotification: (it) => _onMetrics(it.metrics),
+    child: NotificationListener<ScrollUpdateNotification>(
+      onNotification: (it) => _onMetrics(it.metrics),
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (bounds) => LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: [
+            1 - math.min(1, _strip / bounds.height),
+            1 - math.min(1, _arrowSize / bounds.height),
+          ],
+          colors: [
+            Colors.white,
+            if (_hasMore) Colors.transparent else Colors.white,
+          ],
+        ).createShader(bounds),
+        child: widget.child,
+      ),
+    ),
+  );
+}
+
+class _Arrow extends StatelessWidget {
+  const _Arrow({required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return CircleAvatar(
+      radius: size / 2,
+      backgroundColor: colors.primary,
+      child: Icon(
+        Icons.arrow_downward,
+        size: size - 2 * spacingXs,
+        color: colors.onPrimary,
+      ),
+    );
+  }
 }
 
 class _Checklist extends StatelessWidget {

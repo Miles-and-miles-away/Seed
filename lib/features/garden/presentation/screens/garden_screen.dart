@@ -549,26 +549,37 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     if (seeds.isEmpty && (garden.isEmpty || selected != null)) {
       // The sunflower has no lock, so the price alone decides.
       final affordable = (account?.balance ?? 0) >= seedPrice;
-      return GardenAtRest(
-        hint: PanelHint(
-          garden.isEmpty ? _l10n.gardenNothingYet : _l10n.gardenBagEmpty,
-          trailing: selected == null ? null : CloseButton(onPressed: _clear),
-        ),
-        notes: [if (affordable) _l10n.gardenBuySeed else _l10n.gardenEarnSeed],
-      );
+      final hint = garden.isEmpty
+          ? _l10n.gardenNothingYet
+          : _l10n.gardenBagEmpty;
+      final close = selected == null ? null : CloseButton(onPressed: _clear);
+      return affordable
+          ? GardenAtRest(
+              hint: PanelHint(hint, trailing: close),
+              notes: [_l10n.gardenBuySeed],
+            )
+          : MediaQuery.withClampedTextScaling(
+              maxScaleFactor: largestPanelHintScale,
+              child: GardenNextStep(
+                hint: hint,
+                trailing: close,
+                note: _l10n.gardenEarnSeed,
+                label: _l10n.homeLogAction,
+                icon: Icons.add,
+                onPressed: () => context.push(appRoutes.actionLog),
+              ),
+            );
     }
     if (seeds.isEmpty) {
       final plants = garden.values.where((plant) => plant.kind != null);
-      return GardenAtRest(
-        hint: thirsty.isNotEmpty
-            ? thirstHint()
-            : PanelHint(
-                plants.any((plant) => plant.hadWaterOn(today.date))
-                    ? _l10n.gardenAllWatered
-                    : _l10n.gardenNoWaterToday,
-              ),
-        notes: _restNotes(plants, today, logged, account, thirsty.isNotEmpty),
-      );
+      if (thirsty.isNotEmpty) {
+        return GardenAtRest(
+          hint: thirstHint(),
+          notes: _thirstNotes(plants, today),
+        );
+      }
+      final [first, ...notes] = _restLines(plants, today, logged, account);
+      return GardenAtRest(hint: PanelHint(first), notes: notes);
     }
     return SeedTray(
       hint: switch (null) {
@@ -600,25 +611,25 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     return last.isNotEmpty && today.daysSinceCare(last) >= _daysAway;
   }
 
-  List<String> _restNotes(
+  List<String> _thirstNotes(Iterable<GardenPlant> plants, GardenDay today) {
+    final growing = plants
+        .where((plant) => plant.healthOn(today).wateringsToGrow == 1)
+        .firstOrNull;
+    return [
+      if (plants.any((plant) => plant.healthOn(today).dry)) _l10n.gardenDryHint,
+      if (growing != null)
+        _l10n.gardenGrowsTomorrow(_l10n.plantName(growing.kind).toLowerCase()),
+    ];
+  }
+
+  /// The eco action comes first, and the water after it.
+  List<String> _restLines(
     Iterable<GardenPlant> plants,
     GardenDay today,
     int? logged,
     GardenAccount? account,
-    bool thirsty,
   ) {
-    final growing = plants
-        .where((plant) => plant.healthOn(today).wateringsToGrow == 1)
-        .firstOrNull;
     final next = account == null ? null : nearestUnlock(account);
-    if (thirsty) {
-      return [
-        if (growing != null)
-          _l10n.gardenGrowsTomorrow(
-            _l10n.plantName(growing.kind).toLowerCase(),
-          ),
-      ];
-    }
     return [
       if (plants.any((plant) => plant.keptFreshOn(today)))
         _l10n.gardenFreshByAction
@@ -626,6 +637,10 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
         _l10n.gardenInviteButterfly
       else if (logged != null)
         _l10n.gardenButterflies(math.min(logged, maxButterflies)),
+      if (plants.any((plant) => plant.hadWaterOn(today.date)))
+        _l10n.gardenAllWatered
+      else
+        _l10n.gardenNoWaterToday,
       if (next != null && logged != 0)
         _l10n.gardenNearestUnlock(
           next.missing,

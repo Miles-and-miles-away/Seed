@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/garden/data/garden_repository.dart';
 import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
@@ -1123,6 +1124,47 @@ void main() {
       );
       await closeGarden(tester);
     });
+
+    for (final locale in AppLocalizations.supportedLocales) {
+      testWidgets('shows that more words follow, in $locale', (tester) async {
+        await garden.pump(
+          tester,
+          still: true,
+          size: _smallPhone,
+          textScale: 2,
+          locale: locale,
+          bag: const {},
+          toFind: _garden,
+        );
+        final next = find.text(lookupAppLocalizations(locale).walkthroughNext);
+        final arrow = find.byIcon(Icons.arrow_downward);
+        var pages = 0;
+        while (next.evaluate().isNotEmpty) {
+          pages++;
+          final position = tester
+              .state<ScrollableState>(
+                find
+                    .descendant(
+                      of: find.byType(WalkthroughOverlay),
+                      matching: find.byType(Scrollable),
+                    )
+                    .first,
+              )
+              .position;
+          expect(arrow, findsOneWidget);
+          for (var tap = 0; tap < 20 && arrow.evaluate().isNotEmpty; tap++) {
+            await tester.tapAt(tester.getCenter(arrow));
+            await settle(tester);
+          }
+          expect(arrow, findsNothing);
+          expect(position.pixels, position.maxScrollExtent);
+          await tester.tap(next);
+          await settle(tester);
+        }
+        expect(pages, greaterThan(3));
+        await closeGarden(tester);
+      });
+    }
 
     testWidgets('shows every word of the walkthrough', (tester) async {
       await garden.pump(

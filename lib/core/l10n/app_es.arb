@@ -1339,7 +1339,7 @@
   "walkthroughGarden2": "Tengo un regalo para ti: una semilla de girasol. Está en tu bolsa de semillas.",
   "walkthroughGarden3": "Toca la semilla, elige un parterre y yo la planto por ti.",
   "walkthroughGarden4": "Una gota de agua indica que una semilla o una planta tiene sed. Tócala y yo la riego. ¡Con el primer riego, tu semilla brotará!",
-  "walkthroughGarden5": "En la tienda hay más semillas, lluvia y terreno nuevo. Pagas con puntos y tu nivel nunca baja.",
+  "walkthroughGarden5": "En la tienda hay más semillas, lluvia y terreno nuevo. Pagas con los puntos que ganas con tus acciones ecológicas y tu nivel nunca baja.",
   "walkthroughProgress1": "Calendario: cada día en que has registrado algo, y tu meta diaria.",
   "walkthroughProgress2": "Impacto: el carbono que has ahorrado, convertido en árboles, kilómetros en coche, cargas de móvil y hamburguesas.",
   "walkthroughProgress3": "Eco-Dex: datos del planeta que descubres al usar Seed. Cada uno es un pedacito de conocimiento, nunca puntos.",
@@ -1466,7 +1466,7 @@
     }
   },
   "gardenTapThirsty": "Toca una planta con una gota de agua para regarla",
-  "gardenAllWatered": "Todo está regado. ¡Hasta mañana!",
+  "gardenAllWatered": "Todo está regado por hoy.",
   "gardenGrowsTomorrow": "¡Tu {plant} crecerá con el próximo riego!",
   "@gardenGrowsTomorrow": {
     "placeholders": {
@@ -1538,8 +1538,9 @@
   },
   "gardenFreshByAction": "Tu acción de hoy mantiene fresco el jardín.",
   "gardenHappy": "Está feliz y sana.",
-  "gardenNoWaterToday": "Hoy nada necesita agua. ¡Hasta mañana!",
+  "gardenNoWaterToday": "Hoy nada necesita agua.",
   "gardenWelcomeBack": "Qué alegría verte. Un riego lo reanima todo.",
+  "gardenDryHint": "Registra una acción ecológica y todas las plantas volverán a estar frescas, incluso las muy secas.",
   "gardenThirstyAbout": "Tiene un poco de sed.",
   "gardenDryAbout": "Está muy seca. Un riego la reanima.",
   "gardenLostGrowthAbout": "Ha perdido parte de su crecimiento por falta de agua. Con un riego lo recupera todo.",
@@ -1557,6 +1558,7 @@
   "gardenShopLocked": "Bloqueada. {progress}",
   "gardenShopBirthday": "Regalo de cumpleaños",
   "gardenShopGrowth": "Cómo crece",
+  "gardenShopGrowthEffort": "{count, plural, one{La planta será adulta tras 1 riego, uno al día como máximo.} other{La planta será adulta tras {count} riegos, uno al día como máximo.}}",
   "gardenShopWhatCounts": "Cuenta cualquier acción de la categoría {category}.",
   "gardenYourMascot": "Tu mascota",
   "gardenStorySunflower": "Con él empieza cada jardín. Los girasoles jóvenes giran para seguir al sol.",

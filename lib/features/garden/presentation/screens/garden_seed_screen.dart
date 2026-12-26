@@ -207,6 +207,10 @@ class _GrowthStrip extends StatelessWidget {
                 ),
               ),
             ),
+            ShopNote(
+              l10n.gardenShopGrowthEffort(plantStageWaterings.last),
+              centred: true,
+            ),
             const SizedBox(height: spacingSm),
             LayoutBuilder(
               builder: (_, constraints) {

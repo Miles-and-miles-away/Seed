@@ -1051,7 +1051,8 @@ watering only. Actions do four things for the garden:
 When nothing is thirsty and no seed is left, the garden panel gives
 information only and has no buttons. It invites the user to log an action,
 or thanks the user for the actions of today. It also names the locked seed
-that needs the fewest actions.
+that needs the fewest actions. When the user has no seed and too few
+points for one, an empty garden or an empty bed shows a Log Action button.
 
 #### Story and flow
 
@@ -1144,6 +1145,9 @@ user cannot water or move it, and the panel asks for an app update.
 - The hint for the thirsty plants welcomes the user back after 3 or more
   days. The days count from the newest watering of any plant or the last
   day with a logged action, whichever is later.
+- When a plant is withered or dormant and the seed bag is empty, the first
+  note under that hint says that one logged action freshens every dry
+  plant.
 
 ##### Biomes and expansion
 
@@ -1200,9 +1204,11 @@ planting, daily watering and the shop. It gives the sunflower seed one
 time, also when the user skips the pages. `settings.walkthroughFound`
 stores each item that the user found, so an existing user sees only the
 garden item. A user who already has the welcome seed does not see the
-gift page and the planting page. Above text scale 1.5 the text of the
-walkthrough card can scroll, so the spotlight stays on screen. All
-walkthrough items share this card.
+gift page and the planting page. The text of the walkthrough card
+scrolls when it does not fit. The space for the card stops growing at
+text scale 1.5, so the spotlight stays on screen. While more text
+follows, an arrow shows at the lower edge, and a tap there scrolls on.
+All walkthrough items share this card.
 
 ##### Open decisions
 
@@ -1228,7 +1234,7 @@ The code already has these choices. The owner must confirm them:
 - The biome price is 600.
 - The seed stage and the thresholds of 1, 2, 4 and 6 waterings. A test
   plant from before this change can show one stage lower.
-- The shared walkthrough card scrolls its text above text scale 1.5.
+- The shared walkthrough card scrolls its text when it does not fit.
 
 ---
 

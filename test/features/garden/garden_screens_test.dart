@@ -13,6 +13,7 @@ import 'package:seed_app/features/garden/presentation/drawn/plant_painter.dart';
 import 'package:seed_app/features/garden/presentation/garden_animator.dart';
 import 'package:seed_app/features/garden/presentation/garden_camera.dart';
 import 'package:seed_app/features/garden/presentation/widgets/birthday_gift.dart';
+import 'package:seed_app/features/garden/presentation/widgets/garden_panel.dart';
 import 'package:seed_app/features/garden/presentation/widgets/garden_scene.dart';
 import 'package:seed_app/features/garden/presentation/widgets/shop_offer.dart';
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
@@ -76,6 +77,45 @@ void main() {
     ]) {
       await garden.haveBed(bed, kind, waterings: 6, lastWatered: day);
     }
+  }
+
+  for (final locale in AppLocalizations.supportedLocales) {
+    const smallPhone = Size(320, 568);
+    final seedArt = find.byWidgetPredicate(
+      (widget) => widget is CustomPaint && widget.painter is SeedPortrait,
+    );
+    testWidgets('a small phone keeps the next step in sight in $locale', (
+      tester,
+    ) async {
+      Future<void> pump(Map<String, Object> bag) => garden.pump(
+        tester,
+        still: true,
+        size: smallPhone,
+        textScale: 2,
+        locale: locale,
+        bag: bag,
+      );
+      await pump(const {'welcomed': true});
+      final button = find.byIcon(Icons.add);
+      expect(tester.getRect(button).bottom, lessThan(smallPhone.height));
+      await closeGarden(tester);
+
+      await garden.haveBed('meadow_0_0', 'gourd', waterings: 6);
+      await pump(const {
+        'welcomed': true,
+        'seeds': {'sunflower': 1},
+      });
+      final hint = tester.element(find.byType(PanelHint));
+      expect(
+        MediaQuery.textScalerOf(hint).scale(1),
+        moreOrLessEquals(largestPanelHintScale),
+      );
+      expect(
+        tester.getRect(seedArt).bottom,
+        lessThanOrEqualTo(smallPhone.height),
+      );
+      await closeGarden(tester);
+    });
   }
 
   // Reduced motion, since the stroll and the confetti are random.

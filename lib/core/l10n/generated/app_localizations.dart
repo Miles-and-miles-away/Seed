@@ -4796,7 +4796,7 @@ abstract class AppLocalizations {
   /// No description provided for @walkthroughGarden5.
   ///
   /// In en, this message translates to:
-  /// **'The shop has more seeds, rain and new ground. You pay with points, and your level never goes down.'**
+  /// **'The shop has more seeds, rain and new ground. You pay with the points your eco actions earn, and your level never goes down.'**
   String get walkthroughGarden5;
 
   /// No description provided for @walkthroughProgress1.
@@ -5342,7 +5342,7 @@ abstract class AppLocalizations {
   /// No description provided for @gardenAllWatered.
   ///
   /// In en, this message translates to:
-  /// **'Everything is watered. See you tomorrow!'**
+  /// **'Everything is watered for today.'**
   String get gardenAllWatered;
 
   /// No description provided for @gardenGrowsTomorrow.
@@ -5552,7 +5552,7 @@ abstract class AppLocalizations {
   /// No description provided for @gardenNoWaterToday.
   ///
   /// In en, this message translates to:
-  /// **'Nothing needs water today. See you tomorrow!'**
+  /// **'Nothing needs water today.'**
   String get gardenNoWaterToday;
 
   /// No description provided for @gardenWelcomeBack.
@@ -5560,6 +5560,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Good to see you. One watering perks things up.'**
   String get gardenWelcomeBack;
+
+  /// No description provided for @gardenDryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Log one eco action to freshen every dry plant.'**
+  String get gardenDryHint;
 
   /// No description provided for @gardenThirstyAbout.
   ///
@@ -5662,6 +5668,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'How it grows'**
   String get gardenShopGrowth;
+
+  /// No description provided for @gardenShopGrowthEffort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Fully grown after 1 watering, one a day at most.} other{Fully grown after {count} waterings, one a day at most.}}'**
+  String gardenShopGrowthEffort(int count);
 
   /// No description provided for @gardenShopWhatCounts.
   ///

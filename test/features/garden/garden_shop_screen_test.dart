@@ -274,6 +274,13 @@ void main() {
       expect(stage, findsOneWidget);
     }
     expect(
+      find.text(
+        'Fully grown after ${plantStageWaterings.last} waterings, '
+        'one a day at most.',
+      ),
+      findsOneWidget,
+    );
+    expect(
       find.byWidgetPredicate(
         (widget) => widget is CustomPaint && widget.painter is PlantPortrait,
       ),

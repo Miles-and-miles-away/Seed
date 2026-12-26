@@ -1339,7 +1339,7 @@
   "walkthroughGarden2": "あなたへの贈り物があります。ひまわりの種です。種袋に入れておきました。",
   "walkthroughGarden3": "種をタップして花壇を選んでください。わたしが植えます。",
   "walkthroughGarden4": "しずくマークは、のどが渇いたしるしです。タップしてくれれば、わたしが水をあげます。種は、最初の水で芽を出しますよ！",
-  "walkthroughGarden5": "ショップには、ほかの種や雨、新しい土地があります。ポイントで交換できて、レベルは下がりません。",
+  "walkthroughGarden5": "ショップには、ほかの種や雨、新しい土地があります。エコアクションで貯めたポイントで交換できて、レベルは下がりません。",
   "walkthroughProgress1": "カレンダー：記録した日と、1日の目標。",
   "walkthroughProgress2": "インパクト：減らせたCO2を、木、車の走行距離、スマホの充電回数、ハンバーガーの個数に換算。",
   "walkthroughProgress3": "エコ図鑑：Seedを使うなかで見つかる地球の豆知識。一つ一つが小さな知識で、ポイントではありません。",
@@ -1466,7 +1466,7 @@
     }
   },
   "gardenTapThirsty": "しずくマークの植物をタップして水をあげましょう",
-  "gardenAllWatered": "水やりが全部終わりました。また明日！",
+  "gardenAllWatered": "今日の水やりは全部終わりました。",
   "gardenGrowsTomorrow": "{plant}は次の水やりで成長します！",
   "@gardenGrowsTomorrow": {
     "placeholders": {
@@ -1538,8 +1538,9 @@
   },
   "gardenFreshByAction": "今日のアクションのおかげで、ガーデンは元気です。",
   "gardenHappy": "元気いっぱいです。",
-  "gardenNoWaterToday": "今日は水やりをお休みできます。また明日！",
+  "gardenNoWaterToday": "今日は水やりをお休みできます。",
   "gardenWelcomeBack": "おかえりなさい。一度の水やりで、みんな元気になります。",
+  "gardenDryHint": "エコアクションを1回記録すると、乾いた植物がみんな元気になります。",
   "gardenThirstyAbout": "少しのどが渇いています。",
   "gardenDryAbout": "からからに乾いています。水をあげると元気になります。",
   "gardenLostGrowthAbout": "水が足りず、少し小さくなりました。一度の水やりで、元の大きさに戻ります。",
@@ -1557,6 +1558,7 @@
   "gardenShopLocked": "ロック中。{progress}",
   "gardenShopBirthday": "誕生日の贈り物",
   "gardenShopGrowth": "育ち方",
+  "gardenShopGrowthEffort": "{count, plural, other{水やり{count}回で大人の株になります。水やりは1日1回までです。}}",
   "gardenShopWhatCounts": "「{category}」カテゴリのアクションなら、どれでも数えます。",
   "gardenYourMascot": "マスコット",
   "gardenStorySunflower": "どのガーデンも、この花から始まります。若いひまわりは、太陽を追って向きを変えます。",

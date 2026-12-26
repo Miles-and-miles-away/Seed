@@ -12,6 +12,9 @@ import 'package:seed_app/shared/widgets/phrase_text.dart';
 const double _portraitSize = 72;
 const double _seedSize = 56;
 
+/// Keeps a seed or a button in sight under the words on a small phone.
+const double largestPanelHintScale = 1.2;
+
 /// The sheet under the garden that says what the user can do now.
 /// One height for everything it says, so that the garden stays put.
 class GardenPanel extends StatelessWidget {
@@ -69,7 +72,10 @@ class SeedTray extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      hint,
+      MediaQuery.withClampedTextScaling(
+        maxScaleFactor: largestPanelHintScale,
+        child: hint,
+      ),
       const SizedBox(height: spacingSm),
       SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -161,6 +167,7 @@ class GardenNextStep extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.onPressed,
+    this.trailing,
     super.key,
   });
 
@@ -169,12 +176,13 @@ class GardenNextStep extends StatelessWidget {
   final String label;
   final IconData icon;
   final VoidCallback onPressed;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        PanelHint(hint),
+        PanelHint(hint, trailing: trailing),
         const SizedBox(height: spacingXs),
         _PanelNote(note),
         const SizedBox(height: spacingMd),

@@ -188,13 +188,11 @@ class PlantPortrait extends CustomPainter {
     this.kind, [
     this.health = fullHealth,
     this.soil = plantEarth,
-    this.dark = false,
   ]);
 
   final PlantKind? kind;
   final PlantHealth health;
   final PlantSoil soil;
-  final bool dark;
 
   static const double _margin = 6;
 
@@ -211,13 +209,7 @@ class PlantPortrait extends CustomPainter {
       ..clipRect(Offset.zero & size)
       ..translate(size.width / 2 - leans * scale, size.height - _margin * scale)
       ..scale(scale);
-    paintPlant(
-      canvas,
-      kind,
-      health,
-      soil: soil,
-      moment: (time: _still.time, dark: dark, mascotSide: _still.mascotSide),
-    );
+    paintPlant(canvas, kind, health, soil: soil);
     canvas.restore();
   }
 
@@ -225,6 +217,5 @@ class PlantPortrait extends CustomPainter {
   bool shouldRepaint(PlantPortrait oldDelegate) =>
       oldDelegate.kind != kind ||
       oldDelegate.health != health ||
-      oldDelegate.soil != soil ||
-      oldDelegate.dark != dark;
+      oldDelegate.soil != soil;
 }

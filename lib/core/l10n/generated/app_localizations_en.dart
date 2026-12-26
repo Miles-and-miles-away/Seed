@@ -3203,7 +3203,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walkthroughGarden5 =>
-      'The shop has more seeds, rain and new ground. You pay with points, and your level never goes down.';
+      'The shop has more seeds, rain and new ground. You pay with the points your eco actions earn, and your level never goes down.';
 
   @override
   String get walkthroughProgress1 =>
@@ -3693,7 +3693,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gardenTapThirsty => 'Tap a plant with a water drop to water it';
 
   @override
-  String get gardenAllWatered => 'Everything is watered. See you tomorrow!';
+  String get gardenAllWatered => 'Everything is watered for today.';
 
   @override
   String gardenGrowsTomorrow(String plant) {
@@ -3836,12 +3836,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gardenHappy => 'Happy and well.';
 
   @override
-  String get gardenNoWaterToday =>
-      'Nothing needs water today. See you tomorrow!';
+  String get gardenNoWaterToday => 'Nothing needs water today.';
 
   @override
   String get gardenWelcomeBack =>
       'Good to see you. One watering perks things up.';
+
+  @override
+  String get gardenDryHint => 'Log one eco action to freshen every dry plant.';
 
   @override
   String get gardenThirstyAbout => 'It is a little thirsty.';
@@ -3950,6 +3952,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gardenShopGrowth => 'How it grows';
+
+  @override
+  String gardenShopGrowthEffort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fully grown after $count waterings, one a day at most.',
+      one: 'Fully grown after 1 watering, one a day at most.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String gardenShopWhatCounts(String category) {

@@ -3094,7 +3094,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkthroughGarden5 =>
-      'ショップには、ほかの種や雨、新しい土地があります。ポイントで交換できて、レベルは下がりません。';
+      'ショップには、ほかの種や雨、新しい土地があります。エコアクションで貯めたポイントで交換できて、レベルは下がりません。';
 
   @override
   String get walkthroughProgress1 => 'カレンダー：記録した日と、1日の目標。';
@@ -3492,7 +3492,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gardenTapThirsty => 'しずくマークの植物をタップして水をあげましょう';
 
   @override
-  String get gardenAllWatered => '水やりが全部終わりました。また明日！';
+  String get gardenAllWatered => '今日の水やりは全部終わりました。';
 
   @override
   String gardenGrowsTomorrow(String plant) {
@@ -3630,10 +3630,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gardenHappy => '元気いっぱいです。';
 
   @override
-  String get gardenNoWaterToday => '今日は水やりをお休みできます。また明日！';
+  String get gardenNoWaterToday => '今日は水やりをお休みできます。';
 
   @override
   String get gardenWelcomeBack => 'おかえりなさい。一度の水やりで、みんな元気になります。';
+
+  @override
+  String get gardenDryHint => 'エコアクションを1回記録すると、乾いた植物がみんな元気になります。';
 
   @override
   String get gardenThirstyAbout => '少しのどが渇いています。';
@@ -3735,6 +3738,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get gardenShopGrowth => '育ち方';
+
+  @override
+  String gardenShopGrowthEffort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '水やり$count回で大人の株になります。水やりは1日1回までです。',
+    );
+    return '$_temp0';
+  }
 
   @override
   String gardenShopWhatCounts(String category) {

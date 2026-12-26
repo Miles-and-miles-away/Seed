@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
-
 import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
@@ -14,6 +13,7 @@ import 'package:seed_app/features/garden/data/garden_repository.dart';
 import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_shop.dart';
 import 'package:seed_app/features/garden/garden.dart';
+import 'package:seed_app/features/garden/presentation/drawn/garden_ground_painter.dart';
 import 'package:seed_app/features/garden/presentation/garden_labels.dart';
 import 'package:seed_app/features/garden/presentation/providers/garden_providers.dart';
 import 'package:seed_app/features/garden/presentation/widgets/garden_map.dart';
@@ -671,10 +671,7 @@ void main() {
     });
     await tester.tap(find.byType(CloseButton));
     await settle(tester);
-    expect(
-      find.text('Everything is watered. See you tomorrow!'),
-      findsOneWidget,
-    );
+    expect(find.text('Everything is watered for today.'), findsOneWidget);
     await closeGarden(tester);
   });
 
@@ -699,11 +696,14 @@ void main() {
     ) async {
       await plantAll(5);
       await garden.pump(tester, bag: _emptyBag);
+      expect(find.text('Everything is watered for today.'), findsOneWidget);
       expect(
-        find.text('Everything is watered. See you tomorrow!'),
+        find.descendant(
+          of: find.byType(PanelHint),
+          matching: find.textContaining('a butterfly visits'),
+        ),
         findsOneWidget,
       );
-      expect(find.textContaining('a butterfly visits'), findsOneWidget);
       expect(find.textContaining('unlock'), findsNothing);
       expect(
         tester.widget<GardenScene>(find.byType(GardenScene)).butterflies,
@@ -757,10 +757,7 @@ void main() {
     testWidgets('the panel claims no growth that takes longer', (tester) async {
       await plantAll(4);
       await garden.pump(tester, bag: _emptyBag);
-      expect(
-        find.text('Everything is watered. See you tomorrow!'),
-        findsOneWidget,
-      );
+      expect(find.text('Everything is watered for today.'), findsOneWidget);
       await closeGarden(tester);
     });
 
@@ -774,10 +771,7 @@ void main() {
     testWidgets('butterflies answer the eco actions of today', (tester) async {
       await plantAll(6);
       await garden.pump(tester, bag: _emptyBag, logged: 2);
-      expect(
-        find.text('Everything is watered. See you tomorrow!'),
-        findsOneWidget,
-      );
+      expect(find.text('Everything is watered for today.'), findsOneWidget);
       expect(find.textContaining('2 butterflies'), findsOneWidget);
       expect(
         tester.widget<GardenScene>(find.byType(GardenScene)).butterflies,
@@ -853,6 +847,34 @@ void main() {
     expect(find.byType(ThirstHint), findsOneWidget);
     expect(find.textContaining('butterfly'), findsNothing);
     await closeGarden(tester);
+  });
+
+  group('the notes of a thirsty garden', () {
+    const dryHint = 'Log one eco action to freshen every dry plant.';
+
+    for (final (state, lastWatered, shown) in const [
+      ('fresh', '2026-01-01', false),
+      ('withered', '2025-12-29', true),
+      ('asleep', '2025-10-01', true),
+    ]) {
+      testWidgets('put the dry hint first: $state, $shown', (tester) async {
+        await garden.haveBed(
+          'meadow_0_0',
+          'gourd',
+          waterings: 2,
+          lastWatered: lastWatered,
+        );
+        await garden.haveBed('meadow_1_1', 'sunflower');
+        await garden.pump(tester, bag: _emptyBag);
+        final notes = tester
+            .widget<GardenAtRest>(find.byType(GardenAtRest))
+            .notes;
+        expect(notes.length, lessThanOrEqualTo(2));
+        expect(notes.first == dryHint, shown);
+        expect(notes.last, contains('grows with the next watering'));
+        await closeGarden(tester);
+      });
+    }
   });
 
   group('the panel of a plant', () {
@@ -940,10 +962,7 @@ void main() {
     await garden.haveBed('meadow_1_1', 'triffid', lastWatered: '2026-01-02');
     await garden.pump(tester, bag: _emptyBag);
     expect(find.textContaining('Everything is watered'), findsNothing);
-    expect(
-      find.text('Nothing needs water today. See you tomorrow!'),
-      findsOneWidget,
-    );
+    expect(find.text('Nothing needs water today.'), findsOneWidget);
     await closeGarden(tester);
   });
 
@@ -1074,6 +1093,45 @@ void main() {
     semantics.dispose();
   });
 
+  for (final (points, logs) in const [
+    (seedPrice - 1, findsOneWidget),
+    (seedPrice, findsNothing),
+  ]) {
+    testWidgets('$points points and an empty garden: Log Action, $logs', (
+      tester,
+    ) async {
+      await garden.pump(tester, bag: _emptyBag, points: points);
+      expect(find.text('Your flowerbeds are ready for a seed'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(GardenPanel),
+          matching: find.text('Log Action'),
+        ),
+        logs,
+      );
+      await closeGarden(tester);
+    });
+  }
+
+  for (final brightness in Brightness.values) {
+    testWidgets('the map has the soil of the garden, ${brightness.name}', (
+      tester,
+    ) async {
+      final dark = brightness == Brightness.dark;
+      await garden.pump(tester, brightness: brightness);
+      await tester.tap(find.byTooltip('Garden map'));
+      await settle(tester);
+      final bed = tester.widget<Ink>(
+        find.descendant(of: mapBed(_bedOnMap), matching: find.byType(Ink)),
+      );
+      expect(
+        (bed.decoration! as BoxDecoration).color,
+        groundColor(terrainOf(Biome.meadow, dark: dark).soil, dark: dark),
+      );
+      await closeGarden(tester);
+    });
+  }
+
   testWidgets('an empty bed without seeds leads to a new seed', (tester) async {
     final semantics = tester.ensureSemantics();
     for (final (bed, kind) in [
@@ -1093,10 +1151,14 @@ void main() {
     tester.semantics.tap(find.semantics.byLabel('Empty flowerbed 5'));
     await settle(tester);
     expect(find.text('Your seed bag is empty'), findsOneWidget);
+    expect(find.byType(CloseButton), findsOneWidget);
     expect(
       find.text('Log eco actions to earn points for a new seed.'),
       findsOneWidget,
     );
+    await tester.tap(find.text('Log Action'));
+    await settle(tester);
+    expect(find.text('the action log'), findsOneWidget);
     await closeGarden(tester);
     semantics.dispose();
   });
