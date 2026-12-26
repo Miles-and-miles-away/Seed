@@ -71,6 +71,33 @@ void main() {
     expect(result?.note?.length, AppConstants.maxNoteLength);
   });
 
+  testWidgets('tells the user when a saving counts for the lifetime only', (
+    tester,
+  ) async {
+    const note =
+        'This saving covers a year or more. It counts in your lifetime total, '
+        "not in today's saving.";
+    for (final (id, matcher) in [
+      ('install_led_bulb', findsOneWidget),
+      ('transport-bike', findsNothing),
+    ]) {
+      await tester.pumpWidget(
+        createTestWidget(scaffold: true, child: const SizedBox()),
+      );
+      unawaited(
+        ActionLogConfirmationDialog.show(
+          tester.element(find.byType(Scaffold)),
+          action: _action.copyWith(id: id, co2Grams: 1000),
+          languageCode: 'en',
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(note), matcher);
+      Navigator.of(tester.element(find.byType(FilledButton))).pop();
+      await tester.pumpAndSettle();
+    }
+  });
+
   testWidgets('shows a badge for each goal of the action', (tester) async {
     await tester.pumpWidget(
       createTestWidget(scaffold: true, child: const SizedBox()),

@@ -323,6 +323,7 @@ class _ChallengeTemplateCard extends ConsumerWidget {
       context,
       message: l10n.challengeAbandonConfirm,
       confirmLabel: l10n.challengeAbandon,
+      destructive: true,
     );
     if (confirmed && context.mounted) {
       await ref.read(multiDayChallengeProvider.notifier).abandonChallenge();

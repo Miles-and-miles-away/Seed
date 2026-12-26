@@ -159,7 +159,7 @@ Inbox-style list of daily eco facts; tapping marks as read.
 
 ### Eco Fact Detail (`/home/daily-fact/:dateKey`)
 Single fact display; locked until the day's challenge is complete.
-- Links: none
+- Links: `/home` (the button of the locked view)
 - Functionality: fact card, auto-mark as viewed, locked state UI.
 
 ### Mascot (`/home/mascot`)
@@ -275,8 +275,9 @@ unambiguous exit. Browse and log actions.
   not inflate with it; tests pin that the tallest tile still fits at
   scale 1.0, 1.3 and 2.0 (2026-09-02).
 - Query params: `category` pre-selects the matching category tab on open
-  (unknown values fall back to "All"); an `action` parameter pins that
-  action first for the visit, under every sort and ahead of the
+  (unknown values fall back to "All"); `sdg` pre-selects that goal's
+  filter chip (SDG Detail opens it with `appRoutes.actionLogForSdg`); an
+  `action` parameter pins that action first for the visit, under every sort and ahead of the
   custom-action tile, ringed in the scheme's tertiary colour; `log=1`
   (the tap on an action reminder) opens that action's log dialog
   instead, with no pin or ring, since the action is not the challenge.
@@ -434,10 +435,14 @@ are folded in under the columns.
 - Each column shows its total as a CO2e amount with the info glyph
   (opens a plain-language definition of the unit) and a magnitude bar
   scaled to the worse column, with the lower one highlighted.
+- Verdict gate: a gap under 20% (`verdictMinPercent`) shows "No winner
+  here" with the reason in place of a winner, and offers no banking. The
+  gate does not apply when both columns use one shared mode. Two columns
+  whose distances differ by more than 2x (`sameTripMaxRatio`) add a note
+  that the trips are not the same length, with or without a verdict.
 - Result panel: "Option A emits N CO2e less than Option B (P% lower)"
   — never "saves" (data-review copy rule). The options are named by
-  column, not by an item inside them, which read as an arbitrary pick
-  from the list; the banked action still carries a full description
+  column, plus the item when the column holds only one; the banked action still carries a full description
   ("Train + Bus"). Plus the Phase 6 tree equivalency,
   the electric-car grid / private-jet radiative-forcing / active-mode
   basis notes, and a "Log {greener} as a choice I took today" button
@@ -550,7 +555,7 @@ library already covers the same behaviours).
   Sources screen (AppBar science icon). Per-behavior science sheets
   open from the picker's info icons. A sheet's calculation notes
   follow the app language; source names and quotes stay as published.
-- Layout: two option columns with an "Add usage" button under each and
+- Layout: two option columns with an "Add" button under each and
   the result panel below. Adding opens the grouped behavior picker
   (recents on top), then a quantity editor with preset chips over an
   editable amount field (rejects zero/negative/NaN).
@@ -574,9 +579,9 @@ library already covers the same behaviours).
 ### Methodology & Sources (pushed within the feature)
 Markdown page (8.16): operational-energy scope and the never-sum
 warning, the one-global-grid-figure disclosure (458, Ember 2025, with
-the regionalisation rationale), the 241 g/kWh gas-vs-electric
-crossover (the UK has already crossed it), the four-way heating
-hierarchy, measured-vs-rated and standby honesty notes, the lighting
+the regionalisation rationale), the 280 g/kWh crossover between gas
+and resistance electric water heating (the UK has already crossed it),
+the four-way heating hierarchy, measured-vs-rated and standby honesty notes, the lighting
 bulb basis, the avoided-emissions caveat, and the ranked "Where your
 energy goes" table (`EnergyRankedTable`, a standalone widget: every
 row ranked by the energy of one typical use as a multiple of an
@@ -716,6 +721,8 @@ drag up the one you think produces more carbon.
   apart; from a streak of 3 the 20% bar applies. If the deck has no
   card that far from the first, the round falls back to the 20% bar
   rather than ending the run.
+- A right answer that beats the session best plays a one-second confetti
+  burst (no mascot, none under reduced motion). A tie does not.
 - A wrong answer ends the run: the streak and the ladder reset, and the
   session best keeps the maximum. Only that best-streak int survives
   leaving the screen (a keepAlive notifier); it does not survive an app
@@ -732,8 +739,6 @@ measures, such as "Share of world CO2 from aviation") to its key figure.
 Decisions in `PDR_FACT_GAMES.md`.
 - Reached from: the Explore tab (Fact pairs tile, `style`).
 - Pool: eco-facts whose date is in `unlockedFactDates` or
-- A right answer that beats the session best plays a one-second confetti
-  burst (no mascot; none under reduced motion). A tie does not.
   `viewedFactDates` (the inbox's rule), one per `dayOfYear`, with a key
   figure (unread facts count, so a match can show a fact the user
   skipped); every SDG goal and library action with a key figure, since
@@ -858,7 +863,8 @@ stage.
 - Links: `/profile/settings`, `/home/mascot`, `/progress?tab=ecodex`
 - Functionality: settings gear in app bar, a "Your mascot" row under
   the level card (pets icon, the mascot's name, pushes the Mascot
-  screen; hidden while the user has no mascot), sign-out button, stat
+  screen; hidden while the user has no mascot), sign-out button (asks
+  for confirmation first), stat
   cards, Eco-Dex preview card (up to 3 most recent discoveries + "+N
   more" chip and a "X / Y discovered" counter; thumbnail tap opens
   the entry fact sheet, card tap deep-links to the Eco-Dex segment
@@ -980,6 +986,9 @@ The same content is published at https://seedahabit.com/privacy,
 section of `DEPLOYMENT_STRATEGY.md` for the rebuild command.
 
 ## Route Reference
+
+An address that matches no route shows a "not found" screen with a button
+to `/home`.
 
 Exposed via the `appRoutes` singleton (`lib/app/router.dart`).
 All values are full paths suitable for `context.push` / `context.go`.

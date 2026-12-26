@@ -83,7 +83,7 @@ class ProfileScreen extends ConsumerWidget {
 
                 // Sign out button
                 OutlinedButton.icon(
-                  onPressed: () => ref.read(authProvider.notifier).signOut(),
+                  onPressed: () => _confirmSignOut(context, ref, l10n),
                   icon: const Icon(Icons.logout),
                   label: Text(l10n.authLogout),
                 ),
@@ -99,6 +99,20 @@ class ProfileScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _confirmSignOut(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+  ) async {
+    final confirmed = await showConfirmDialog(
+      context,
+      message: l10n.authLogoutConfirm,
+      confirmLabel: l10n.authLogout,
+    );
+    if (!context.mounted) return;
+    if (confirmed) await ref.read(authProvider.notifier).signOut();
   }
 
   Widget _buildUserHeader(

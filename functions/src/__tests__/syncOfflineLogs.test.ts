@@ -219,6 +219,25 @@ describe('handleSyncOfflineLogs', () => {
       expect((merged as Data).completedSdgs).toEqual([13, 12]);
     });
 
+  it.each([
+    'electric_car_purchase',
+    'used_car_purchase',
+    'install_led_bulb',
+    'fix_leak',
+    'install_rain_collector',
+  ])('keeps the lifetime saving of %s out of the daily summary', async (id) => {
+    const db = seeded();
+    db.docs.set(`actionLibrary/${id}`, { points: 10, co2Grams: 25000 });
+    const result = await call(db, payload(
+      [log('l1', 1, { actionId: id, co2Grams: 25000 })],
+    ));
+    expect(result).toEqual({ ok: true });
+    expect((db.docs.get(`users/${UID}`) as Data).totalCo2Grams).toBe(26000);
+    expect(db.docs.get(`users/${UID}/dailySummaries/2026-06-19`)).toEqual(
+      expect.objectContaining({ totalPoints: 10, totalCo2Grams: 0 }),
+    );
+  });
+
   it('a stored template wins over the payload template', async () => {
     const db = seeded();
     db.docs.set(`users/${UID}/customActions/bank-1`, {

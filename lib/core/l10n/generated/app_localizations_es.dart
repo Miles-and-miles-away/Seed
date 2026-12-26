@@ -45,6 +45,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get authLogout => 'Cerrar sesión';
 
   @override
+  String get authLogoutConfirm =>
+      '¿Quieres cerrar sesión en Seed? Tendrás que volver a iniciarla para usar la app.';
+
+  @override
   String get authEmail => 'Correo electrónico';
 
   @override
@@ -163,8 +167,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String co2Saved(String amount) {
-    return '$amount CO₂ ahorrado';
+    return '$amount CO2e ahorrado';
   }
+
+  @override
+  String co2LifetimeAmount(String amount) {
+    return '$amount, solo en tu total histórico';
+  }
+
+  @override
+  String get co2LifetimeNote =>
+      'Este ahorro abarca un año o más. Cuenta en tu total histórico, no en el ahorro de hoy.';
 
   @override
   String mascotName(String name) {
@@ -225,7 +238,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get profileTotalActions => 'Total de acciones';
 
   @override
-  String get profileTotalCO2 => 'Total de CO₂ ahorrado';
+  String get profileTotalCO2 => 'Total de CO2e ahorrado';
 
   @override
   String get profileMemberSince => 'Miembro desde';
@@ -411,6 +424,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get errorAuthInvalidCredentials =>
       'Correo o contraseña incorrectos. Inténtalo de nuevo.';
+
+  @override
+  String get errorAuthUserMismatch =>
+      'Esa es otra cuenta. Elige la cuenta que usas en Seed.';
+
+  @override
+  String get errorAuthRecentLogin =>
+      'Por seguridad, cierra sesión, vuelve a iniciarla e inténtalo de nuevo.';
 
   @override
   String get errorAuthTooManyRequests =>
@@ -733,10 +754,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sortAlphabeticalZA => 'Nombre (Z-A)';
 
   @override
-  String get sortCo2HighToLow => 'CO₂ (de mayor a menor)';
+  String get sortCo2HighToLow => 'CO2e (de mayor a menor)';
 
   @override
-  String get sortCo2LowToHigh => 'CO₂ (de menor a mayor)';
+  String get sortCo2LowToHigh => 'CO2e (de menor a mayor)';
 
   @override
   String get sortPointsHighToLow => 'Puntos (de mayor a menor)';
@@ -770,7 +791,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String sdgCo2SavedForGoal(String amount) {
-    return '$amount CO₂ ahorrado para este objetivo';
+    return '$amount CO2e ahorrado para este objetivo';
   }
 
   @override
@@ -810,7 +831,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get learnOnlyDismiss => 'Entendido';
 
   @override
-  String get settingsAnalytics => 'Privacidad';
+  String get settingsAnalytics => 'Compartir datos de uso';
+
+  @override
+  String get settingsPrivacySection => 'Privacidad';
 
   @override
   String get settingsAnalyticsSubtitle =>
@@ -1191,7 +1215,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mascotStatDaysTogether => 'Días juntos';
 
   @override
-  String get mascotStatCo2Together => 'CO₂ ahorrado juntos';
+  String get mascotStatCo2Together => 'CO2e ahorrado juntos';
 
   @override
   String mascotLevelShort(int level) {
@@ -1384,7 +1408,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get authVerifyInstructions =>
-      'Abre el enlace del correo para verificar tu cuenta y, después, vuelve aquí y toca el botón de abajo.';
+      'Abre el enlace del correo para verificar tu cuenta y, después, vuelve aquí y toca el botón de abajo. ¿No te ha llegado? Revisa la carpeta de spam.';
 
   @override
   String get authChecking => 'Verificando...';
@@ -1468,7 +1492,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ecoFactSource => 'Fuente';
 
   @override
-  String get sourcesPageLink => 'Ver en la página de fuentes';
+  String get sourcesPageLink => 'Ver la cita y la fuente en nuestra web';
+
+  @override
+  String get sourceNotesPageLink =>
+      'Ver las notas sobre las fuentes en nuestra web';
 
   @override
   String get ecoFactSourceSays => 'La fuente dice';
@@ -1491,6 +1519,9 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get ecoFactLocked =>
       '¡Completa el desafío de hoy para desbloquear este dato!';
+
+  @override
+  String get ecoFactLockedAction => 'Ir al desafío de hoy';
 
   @override
   String get ecoFactInboxTitle => 'Bandeja de entrada';
@@ -1687,19 +1718,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get periodAllTime => 'Total';
 
   @override
-  String get co2SavedToday => 'CO2 ahorrado hoy';
+  String get co2SavedToday => 'CO2e ahorrado hoy';
 
   @override
-  String get co2SavedThisWeek => 'CO2 ahorrado esta semana';
+  String get co2SavedThisWeek => 'CO2e ahorrado esta semana';
 
   @override
-  String get co2SavedThisMonth => 'CO2 ahorrado este mes';
+  String get co2SavedThisMonth => 'CO2e ahorrado este mes';
 
   @override
-  String get co2SavedAllTime => 'CO2 ahorrado en total';
-
-  @override
-  String get kgUnit => 'kg';
+  String get co2SavedAllTime => 'CO2e ahorrado en total';
 
   @override
   String comparisonVsYesterday(String percent) {
@@ -1717,7 +1745,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get trendChartTitle => 'Tendencia diaria';
+  String trendChartTitle(int days) {
+    return 'Tendencia diaria, últimos $days días';
+  }
 
   @override
   String get trendChartAverageLabel => 'media';
@@ -1726,18 +1756,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trendChartTrendLabel => 'tendencia';
 
   @override
+  String get trendChartAxisNote =>
+      'kg CO2e al día. Cada escalón es 10 veces más, y los días de menos de 10 g quedan abajo.';
+
+  @override
   String trendChartSemantics(int days, String average, String peak) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: 'CO2 ahorrado al día durante $days días',
-      one: 'CO2 ahorrado en 1 día',
+      other: 'CO2e ahorrado al día durante $days días',
+      one: 'CO2e ahorrado en 1 día',
     );
     return '$_temp0. Media de $average al día; máximo, $peak.';
   }
 
   @override
-  String get categoryChartTitle => 'Por categoría';
+  String categoryChartTitle(int days) {
+    return 'Por categoría, últimos $days días';
+  }
 
   @override
   String get categoryOther => 'Otros';
@@ -1765,7 +1801,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get impactInfoIntro =>
-      'Convertimos el CO2 que has ahorrado en comparaciones cotidianas. Las cifras son orientativas: usamos medias mundiales, del Reino Unido y de EE. UU., y mezclamos CO2 con CO2 equivalente (metano, electricidad, ciclo de vida alimentario), así que tu impacto real depende de la red eléctrica local y la cadena de suministro. Algunas acciones se solapan: por ejemplo, un «Día 100% vegano» y un «Evitar la carne de vacuno» el mismo día pueden contar dos veces el mismo ahorro. Lo aceptamos para que registrar sea sencillo, así que tu total puede ser mayor que tu ahorro real.';
+      'Convertimos el CO2e que has ahorrado en comparaciones cotidianas. Las cifras son orientativas: usamos medias mundiales, del Reino Unido y de EE. UU., y mezclamos CO2 con CO2 equivalente (metano, electricidad, ciclo de vida alimentario), así que tu impacto real depende de la red eléctrica local y la cadena de suministro. Algunas acciones se solapan: por ejemplo, un «Día 100% vegano» y un «Evitar la carne de vacuno» el mismo día pueden contar dos veces el mismo ahorro. Lo aceptamos para que registrar sea sencillo, así que tu total puede ser mayor que tu ahorro real.';
 
   @override
   String get impactInfoFormulaLabel => 'Fórmula';
@@ -1858,7 +1894,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ecoDexInfoBody =>
-      'El Eco-Dex es tu enciclopedia de datos sobre nuestro planeta. Las entradas se desbloquean automáticamente al usar Seed: registrar acciones, ahorrar CO2, mantener rachas, completar desafíos y leer eco-datos. Toca una tarjeta bloqueada para ver una pista sobre cómo descubrirla, y toca una entrada descubierta para leer su dato completo. Los descubrimientos no dan puntos: cada uno te recompensa con conocimiento.';
+      'El Eco-Dex es tu enciclopedia de datos sobre nuestro planeta. Las entradas se desbloquean automáticamente al usar Seed: registrar acciones, ahorrar CO2e, mantener rachas, completar desafíos y leer eco-datos. Toca una tarjeta bloqueada para ver una pista sobre cómo descubrirla, y toca una entrada descubierta para leer su dato completo. Los descubrimientos no dan puntos: cada uno te recompensa con conocimiento.';
 
   @override
   String get transportCalculatorTitle => 'Transporte';
@@ -1890,7 +1926,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Hábitos cotidianos ordenados por energía';
 
   @override
-  String get exploreQuizSubtitle => '¿Cuál emite más CO2?';
+  String get exploreQuizSubtitle => '¿Cuál emite más CO2e?';
 
   @override
   String get mascotLinkTitle => 'Tu mascota';
@@ -2046,6 +2082,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Incluye el mismo recargo por efectos distintos del CO2 (forzamiento radiativo) que los vuelos';
 
   @override
+  String get transportBasisHelicopter =>
+      'Incluye el mismo recargo por efectos distintos del CO2 (forzamiento radiativo) que los vuelos, pero no las emisiones del suministro de combustible';
+
+  @override
+  String get transportBasisShinkansen =>
+      'Shinkansen: cifra del operador, solo CO2, sin las emisiones del suministro de combustible';
+
+  @override
   String get transportBasisZeroDirect => '0 emisiones directas';
 
   @override
@@ -2082,6 +2126,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get calculatorOptionB => 'Opción B';
 
   @override
+  String calculatorOptionNamed(String option, String item) {
+    return '$option ($item)';
+  }
+
+  @override
   String get calculatorDropHint =>
       'Arrastra o toca un elemento de abajo para añadirlo';
 
@@ -2105,6 +2154,9 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get calculatorSameEmissions =>
       'Ambas opciones tienen las mismas emisiones, así que no hay ahorro que registrar';
+
+  @override
+  String get calculatorNoVerdict => 'Aquí no hay ganador';
 
   @override
   String get calculatorRemoveEntry => 'Quitar';
@@ -2154,6 +2206,19 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String transportVerdictTooClose(int percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return 'Estos trayectos están a menos del $percentString% uno de otro. Los factores son medias de cada medio, así que una diferencia tan pequeña puede desaparecer en un viaje real. Arriba tienes ambos totales, sin declarar un ganador.';
+  }
+
+  @override
+  String get transportDifferentLengthsNote =>
+      'Un trayecto es más del doble de largo que el otro. El resultado solo es útil si ambos van al mismo lugar.';
+
+  @override
   String transportComparisonTreesEquiv(String count) {
     return 'Equivale a lo que absorben unos $count plantones de árbol urbano en sus primeros 10 años';
   }
@@ -2168,7 +2233,7 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     final String gridString = gridNumberFormat.format(grid);
 
-    return 'Cada cifra de esta herramienta es una estimación con fines educativos, trazable a las fuentes indicadas abajo.\n\n### Qué se cuenta\nCombustible y energía con base de ciclo de vida: el combustible que queman los motores más las emisiones de producir y transportar ese combustible (del pozo al tanque). Los coches eléctricos, las bicis y los patinetes eléctricos, el metro, el tranvía y el tren internacional cuentan su electricidad con el factor de red de ciclo de vida de esta herramienta. El tren nacional hace lo mismo con sus trenes eléctricos y cuenta sus trenes diésel con su parte del pozo al tanque. Los helicópteros y el Shinkansen cuentan solo las emisiones directas, porque las cifras en las que se basan no incluyen el suministro de combustible. Se excluyen la fabricación de vehículos y las infraestructuras. Caminar e ir en bici cuentan como cero por convención: las calorías que gastas quedan fuera, ya que no tienen por qué añadirse a una dieta normal.\n\n### Ocupación\nLos coches y taxis se miden por vehículo, así que su huella se divide entre las personas a bordo. Autobuses, trenes y vuelos ya se miden por pasajero, con una ocupación típica.\n\n### Vuelos y forzamiento radiativo\nLos aviones calientan el clima más allá de su CO2 mediante estelas y efectos de gran altitud. Según DESNZ 2026, los factores de vuelos, jets privados y helicópteros incluyen un recargo de 1,7 (estimación central) sobre el CO2 de quemar el combustible. La parte de suministro de combustible no lleva recargo. Los jets privados y los helicópteros llevan el mismo recargo, así que se comparan en igualdad de condiciones.\n\n### Medios eléctricos y la red\nLos coches eléctricos, las bicis y los patinetes eléctricos y los trenes eléctricos no emiten nada por el tubo de escape; su huella proviene de generar la electricidad. Esta herramienta usa una red media mundial de $gridString g CO2e por kWh, que varía mucho según el país y la hora, así que tu cifra real puede ser mayor o menor.\n\n### Medias, no tu trayecto exacto\nLos factores son medias por categoría, no tu vehículo, ruta o estilo de conducción concretos. Úsalos para comparar opciones, no para una contabilidad precisa del carbono.\n\n### Diferencias mínimas\nAlgunos medios están muy cerca: el tren nacional y el metro, por ejemplo, están a menos de 2 gramos y su orden puede cambiar entre revisiones anuales de factores. Trata las diferencias pequeñas como un empate, no como un ganador claro.';
+    return 'Cada cifra de esta herramienta es una estimación con fines educativos, trazable a las fuentes indicadas abajo.\n\n### Qué se cuenta\nCombustible y energía con base de ciclo de vida: el combustible que queman los motores más las emisiones de producir y transportar ese combustible (del pozo al tanque). Los coches eléctricos, las bicis y los patinetes eléctricos, el metro, el tranvía y el tren internacional cuentan su electricidad con el factor de red de ciclo de vida de esta herramienta. El tren nacional hace lo mismo con sus trenes eléctricos y cuenta sus trenes diésel con su parte del pozo al tanque. Los helicópteros y el Shinkansen cuentan solo las emisiones directas, porque las cifras en las que se basan no incluyen el suministro de combustible. Se excluyen la fabricación de vehículos y las infraestructuras. Caminar e ir en bici cuentan como cero por convención: las calorías que gastas quedan fuera, ya que no tienen por qué añadirse a una dieta normal.\n\n### Ocupación\nLos coches y taxis se miden por vehículo, así que su huella se divide entre las personas a bordo. Autobuses, trenes y vuelos ya se miden por pasajero, con una ocupación típica.\n\n### Vuelos y forzamiento radiativo\nLos aviones calientan el clima más allá de su CO2 mediante estelas y efectos de gran altitud. Según DESNZ 2026, los factores de vuelos, jets privados y helicópteros incluyen un recargo de 1,7 (estimación central) sobre el CO2 de quemar el combustible. La parte de suministro de combustible no lleva recargo. Los jets privados y los helicópteros llevan el mismo recargo. El factor del helicóptero no incluye el suministro de combustible, así que queda bajo frente al del jet privado.\n\n### Medios eléctricos y la red\nLos coches eléctricos, las bicis y los patinetes eléctricos y los trenes eléctricos no emiten nada por el tubo de escape; su huella proviene de generar la electricidad. Esta herramienta usa una red media mundial de $gridString g CO2e por kWh, que varía mucho según el país y la hora, así que tu cifra real puede ser mayor o menor.\n\n### Medias, no tu trayecto exacto\nLos factores son medias por categoría, no tu vehículo, ruta o estilo de conducción concretos. Úsalos para comparar opciones, no para una contabilidad precisa del carbono.\n\n### Diferencias mínimas\nAlgunos medios están muy cerca: el tren nacional y el metro, por ejemplo, están a menos de 2 gramos y su orden puede cambiar entre revisiones anuales de factores. Cuando dos trayectos en medios distintos están a menos del 20% uno de otro, esta herramienta no declara un ganador.\n\n### Qué factor de vuelo se usa\nDESNZ define sus factores de vuelo según la geografía del Reino Unido. Esta herramienta los aplica por distancia en todos los países. Un vuelo dentro de un mismo país cuenta como nacional hasta 959 km, a medio camino entre las distancias medias de DESNZ: 434 km en los vuelos nacionales y 1.484 km en los de corta distancia. Los vuelos más largos son de corta distancia hasta 3.700 km y, a partir de ahí, de larga distancia.';
   }
 
   @override
@@ -2500,7 +2565,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get foodMethodologyBody =>
-      'Cada cifra de esta herramienta es una estimación con fines educativos, trazable hasta las fuentes que se enumeran abajo.\n\n### Qué se cuenta\nCada factor abarca todo el ciclo de vida del alimento, de la cuna al comercio (cambio de uso del suelo, cultivo, pienso, procesado, transporte y envasado), según el metaanálisis de Poore & Nemecek de 2018 (unas 38.000 granjas), publicado por Our World in Data. Se excluyen la energía de cocinado en casa y el desperdicio alimentario doméstico. Es un alcance más amplio que el de la calculadora de transporte, que solo cuenta el combustible y la energía, así que nunca sumes cifras de las dos herramientas. Las cifras son las medias del estudio ponderadas por producción e incluyen las pérdidas de la cadena de suministro, no sus medianas, porque las medias representan mejor el impacto global total.\n\n### Una cifra, enorme dispersión\nEstas son medias globales por categoría. Un mismo alimento puede variar de 10 a 50 veces entre productores: la ternera va de unos 9 a 105 kg CO2e por 100 g de proteína, y el tomate de 0,45 kg CO2e/kg al aire libre y de temporada a 2,20 en invernadero con calefacción. Usa las cifras para comparar alimentos, no para juzgar una granja concreta.\n\n### Por qué no siempre declaramos una ganadora\nCada cifra de aquí es una media de miles de granjas, y esas granjas no se reparten de forma uniforme alrededor de ella. Una minoría de productores de impacto muy alto empuja la media por encima de lo que sería una granja típica, y por eso el estudio publica también un valor intermedio: la cifra que deja la mitad de la producción mundial a cada lado. En la mayoría de los alimentos ambos valores quedan cerca. En algunos no: el chocolate negro tiene una media de 46,65 kg CO2e/kg frente a un valor intermedio de 4,95, y el café 28,53 frente a 8,15. Ambas cifras proceden de los datos publicados por el propio estudio e incluyen las pérdidas de la cadena de suministro, igual que las medias, así que tienen la misma base.\n\nUsamos las medias, porque representan el impacto mundial total y no la granja típica. La consecuencia es que dos alimentos con cifras próximas pueden intercambiar posiciones según cuál de los dos valores se mire. Por eso esta herramienta solo afirma que una comida es mejor que otra cuando la diferencia llega al 20%; por debajo de eso muestra ambos totales y te deja la comparación a ti.\n\nEse 20% no basta por sí solo: en algunas parejas de alimentos, una diferencia de más del 20% puede invertirse con el valor intermedio. Por eso la herramienta suma también ambas comidas con los valores intermedios, cuando se han publicado, y solo declara una ganadora si sigue ganando con ellos. Los casos más extremos son tres alimentos cuya propia media es más del doble de su propio valor intermedio: el chocolate negro, el café y el tomate. Y cuando la comparación mezcla dos criterios de medición distintos (algunos alimentos de aquí se calculan con un criterio distinto, y cada uno lo indica), exigimos que una comida emita menos de la mitad que la otra, porque una diferencia menor podría ser solo el reflejo de lo que cuenta cada cifra.\n\n### «Ecológico» y «local»\nAquí no hay descuento por ecológico ni por local, y es deliberado. El transporte suele ser menos del 10% de la huella de un alimento, así que la ternera local sigue teniendo una huella mucho mayor que las alubias importadas, y lo ecológico suele ser similar o mayor por kg. Lo que comes importa mucho más que lo lejos que haya viajado o cómo se haya producido.';
+      'Cada cifra de esta herramienta es una estimación con fines educativos, trazable hasta las fuentes que se enumeran abajo.\n\n### Qué se cuenta\nLa mayoría de los factores abarca todo el ciclo de vida del alimento, de la cuna al comercio (cambio de uso del suelo, cultivo, pienso, procesado, transporte y envasado), según el metaanálisis de Poore & Nemecek de 2018 (unas 38.000 granjas), publicado por Our World in Data. Se excluyen la energía de cocinado en casa y el desperdicio alimentario doméstico. Los alimentos medidos con otro criterio lo indican en sus propias notas. Es un alcance más amplio que el de la calculadora de transporte, que solo cuenta el combustible y la energía, así que nunca sumes cifras de las dos herramientas. Las cifras son las medias del estudio ponderadas por producción e incluyen las pérdidas de la cadena de suministro, no sus medianas, porque las medias representan mejor el impacto global total.\n\n### Una cifra, enorme dispersión\nEstas son medias globales por categoría. Un mismo alimento puede variar de 10 a 50 veces entre productores: la ternera va de unos 9 a 105 kg CO2e por 100 g de proteína, y el tomate de 0,45 kg CO2e/kg al aire libre y de temporada a 2,20 en invernadero con calefacción. Usa las cifras para comparar alimentos, no para juzgar una granja concreta.\n\n### Por qué no siempre declaramos una ganadora\nCada cifra de aquí es una media de miles de granjas, y esas granjas no se reparten de forma uniforme alrededor de ella. Una minoría de productores de impacto muy alto empuja la media por encima de lo que sería una granja típica, y por eso el estudio publica también un valor intermedio: la cifra que deja la mitad de la producción mundial a cada lado. En la mayoría de los alimentos ambos valores quedan cerca. En algunos no: el chocolate negro tiene una media de 46,65 kg CO2e/kg frente a un valor intermedio de 4,95, y el café 28,53 frente a 8,15. Ambas cifras proceden de los datos publicados por el propio estudio e incluyen las pérdidas de la cadena de suministro, igual que las medias, así que tienen la misma base.\n\nUsamos las medias, porque representan el impacto mundial total y no la granja típica. La consecuencia es que dos alimentos con cifras próximas pueden intercambiar posiciones según cuál de los dos valores se mire. Por eso esta herramienta solo afirma que una comida es mejor que otra cuando la diferencia llega al 20%; por debajo de eso muestra ambos totales y te deja la comparación a ti.\n\nEse 20% no basta por sí solo: en algunas parejas de alimentos, una diferencia de más del 20% puede invertirse con el valor intermedio. Por eso la herramienta suma también ambas comidas con los valores intermedios, cuando se han publicado, y solo declara una ganadora si sigue ganando con ellos. Los casos más extremos son nueve alimentos cuya propia media es más del doble de su propio valor intermedio: el chocolate, el café, el tomate y los productos que se elaboran con ellos. Y cuando la comparación mezcla dos criterios de medición distintos (algunos alimentos de aquí se calculan con un criterio distinto, y cada uno lo indica), exigimos que una comida emita menos de la mitad que la otra, porque una diferencia menor podría ser solo el reflejo de lo que cuenta cada cifra.\n\n### «Ecológico» y «local»\nAquí no hay descuento por ecológico ni por local, y es deliberado. El transporte suele ser menos del 10% de la huella de un alimento, así que la ternera local sigue teniendo una huella mucho mayor que las alubias importadas, y lo ecológico suele ser similar o mayor por kg. Lo que comes importa mucho más que lo lejos que haya viajado o cómo se haya producido.';
 
   @override
   String get energyGroupHotWater => 'Agua caliente';
@@ -2649,12 +2714,12 @@ class AppLocalizationsEs extends AppLocalizations {
       other: '$chargesString cargas de móvil',
       one: 'una carga de móvil',
     );
-    return 'Ahorras $amount, el equivalente en electricidad a $_temp0';
+    return 'Son $amount menos, el equivalente en electricidad a $_temp0';
   }
 
   @override
   String energyComparisonSavesOnly(String amount) {
-    return 'Ahorras $amount';
+    return 'Son $amount menos';
   }
 
   @override
@@ -2702,7 +2767,7 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     final String gridString = gridNumberFormat.format(grid);
 
-    return 'Todas las cifras de esta herramienta son estimaciones para aprender, trazables hasta las fuentes del final.\n\n### Qué se cuenta\nLa electricidad o el gas que tu hogar usa mientras haces la actividad, con base de ciclo de vida: la electricidad usa un factor de red de ciclo de vida y el gas incluye el término del pozo al tanque (extraer, procesar y transportar el gas, aproximadamente un +17%). Coincide con el criterio de la calculadora de transporte. La de comida cuenta el ciclo de vida completo del propio alimento: nunca sumes resultados de las tres herramientas. Aquí no se dan puntos: los hábitos de energía suman puntos en el registro de acciones.\n\n### ¿Por qué un único número para todo el mundo?\nLa electricidad no es igual de limpia en todas partes. La misma carga de secadora cuesta unos 0,6 kg CO2e en la red británica, 2,0 kg en Japón y 3,2 kg en la India: una diferencia de cinco veces para una acción idéntica. De dónde viene tu electricidad (solar, eólica y nuclear, o carbón) puede importar tanto como lo que hagas con ella.\n\nNos planteamos publicar un factor por país y decidimos no hacerlo. La precisión real exigiría tu país, tu región o compañía eléctrica (una sola media de EE. UU. esconde 26 subregiones) e incluso la hora del día, porque una red que funciona con energía solar a mediodía es mucho más limpia que la misma red en el pico de la tarde. Y todos esos números se mueven: el factor oficial del Reino Unido cayó un 26% en una sola revisión anual. Mantener cien cifras que caducan cada una a su ritmo es la mejor manera de equivocarse con confianza en cien sitios en vez de aproximar con honestidad en uno.\n\nAsí que hicimos tres cosas.\n\n**Una cifra global con fecha clara.** Usamos $gridString g CO2e por kWh, la media mundial de 2025 publicada por Ember. Es demasiado alta para el Reino Unido o Francia y demasiado baja para la India o Polonia, y lo decimos.\n\n**Comparaciones válidas para todos.** Casi todas las comparaciones aquí son entre dos cosas que usan el mismo tipo de energía: un baño contra una ducha, una secadora contra un tendedero, un lavado caliente contra uno frío. Ahí el factor de red se cancela por completo: un baño cuesta 2,3 veces lo que una ducha de diez minutos en Glasgow, en Tokio o en Delhi. Los valores absolutos cambian con tu red; la comparación no.\n\n**Sin veredicto cuando tu red decide la respuesta.** Gas contra electricidad es la única comparación que de verdad se invierte. Por debajo de unos 280 g CO2e por kWh gana calentar agua con electricidad; por encima, gana el gas. El Reino Unido ya está por debajo de esa línea; Japón, muy por encima. Mostramos ambos números y no declaramos ganador, porque la respuesta honesta depende de dónde vives, no de lo que hayas hecho.\n\nPara comprobar tu propia red, compara el factor que publican tu compañía eléctrica o las estadísticas oficiales de energía con el $gridString de arriba, y sabrás hacia dónde se inclinan estos números en tu caso.\n\n### Dónde está el calor\nTodo lo que genera o mueve calor (duchas, baños, secado, calefacción y aire acondicionado) cuesta hasta aproximadamente 670 veces más que lo que solo produce luz o computación; la lista ordenada de abajo lo muestra. El ventilador es la excepción del grupo de refrigeración: mueve aire, no calor, por aproximadamente una décima parte del consumo por hora de un aire acondicionado. Una nevera funciona todo el día, pero no puedes acortarla como acortas una ducha, así que no está en el selector; su etiqueta de eficiencia importa cuando la reemplazas.\n\nCuatro formas de calentar una habitación, por hora. Las cifras del aire acondicionado, el gas y el queroseno son medias de METI para una hora al día. La del calefactor eléctrico es su potencia de 1,2 kW en alto:\n\n- Aire acondicionado (bomba de calor): 97 g CO2e\n- Estufa de gas: 209 g\n- Estufa de queroseno: 300 g\n- Calefactor eléctrico portátil (resistencia): 550 g\n\nUna bomba de calor emite unas 5,7 veces menos que un calefactor de resistencia, 2,2 veces menos que el gas y 3,1 veces menos que el queroseno. El calefactor eléctrico consume menos cuando su termostato se apaga y se enciende, así que sus proporciones son un máximo. El queroseno gana a la resistencia eléctrica pero pierde con claridad frente a la bomba de calor: por eso las cuatro se muestran siempre juntas.\n\n### Uso medio, no nominal\nLas cifras del aire acondicionado son medias de METI para una hora de uso en una casa modelo de madera en Tokio (JIS C9612); el valor de catálogo es unas 2 veces mayor porque se mide a la potencia nominal en condiciones de ensayo fijas. La del kotatsu es la medición media con termostato del fabricante para un modelo en su ajuste alto: unas 7 veces menos que un calefactor portátil. La calculadora no tiene ajustes de temperatura, porque METI no indica las horas al día de su ahorro por grado. La regla práctica habitual dice un 13% (frío) / 10% (calor) por grado (Ministerio de Medio Ambiente de Japón); trata el ahorro por grado como aproximado, no lineal.\n\n### El standby, con honestidad\nEl consumo en espera por aparato cayó de 1-3 W a unos 0,5 W, pero el número de aparatos creció más deprisa: los hogares usan «aproximadamente la misma energía en espera, ahora repartida entre muchos más productos» (Lawrence Berkeley National Laboratory).\n\n### Iluminación\nLas cifras de apagar la luz parten de un LED de 8,5 W: unos 16 g por cuatro horas. Con una bombilla incandescente esas mismas cuatro horas son unos 110 g, y cambiar la bombilla ahorra mucho más que apagarla.\n\n### Emisiones evitadas\nLas acciones de segunda mano del registro de acciones (un coche usado, ropa de segunda mano, la biblioteca) premian la decisión de no comprar nuevo. Que dos personas se apunten la misma fabricación evitada es coherente; sumar esos créditos no lo es, porque la fabricación ocurrió una sola vez.';
+    return 'Todas las cifras de esta herramienta son estimaciones para aprender, trazables hasta las fuentes del final.\n\n### Qué se cuenta\nLa electricidad o el gas que tu hogar usa mientras haces la actividad, con base de ciclo de vida: la electricidad usa un factor de red de ciclo de vida y el gas incluye el término del pozo al tanque (extraer, procesar y transportar el gas, aproximadamente un +17%). Coincide con el criterio de la calculadora de transporte. La de comida cuenta el ciclo de vida completo del propio alimento: nunca sumes resultados de las tres herramientas. Aquí no se dan puntos: los hábitos de energía suman puntos en el registro de acciones.\n\n### ¿Por qué un único número para todo el mundo?\nLa electricidad no es igual de limpia en todas partes. La misma carga de secadora cuesta unos 0,6 kg CO2e en la red británica, 2,0 kg en Japón y 3,2 kg en la India: una diferencia de cinco veces para una acción idéntica. De dónde viene tu electricidad (solar, eólica y nuclear, o carbón) puede importar tanto como lo que hagas con ella.\n\nNos planteamos publicar un factor por país y decidimos no hacerlo. La precisión real exigiría tu país, tu región o compañía eléctrica (una sola media de EE. UU. esconde 26 subregiones) e incluso la hora del día, porque una red que funciona con energía solar a mediodía es mucho más limpia que la misma red en el pico de la tarde. Y todos esos números se mueven: el factor oficial del Reino Unido cayó un 26% en una sola revisión anual. Mantener cien cifras que caducan cada una a su ritmo es la mejor manera de equivocarse con confianza en cien sitios en vez de aproximar con honestidad en uno.\n\nAsí que hicimos tres cosas.\n\n**Una cifra global con fecha clara.** Usamos $gridString g CO2e por kWh, la media mundial de 2025 publicada por Ember. Es demasiado alta para el Reino Unido o Francia y demasiado baja para la India o Polonia, y lo decimos.\n\n**Comparaciones válidas para todos.** Casi todas las comparaciones aquí son entre dos cosas que usan el mismo tipo de energía: un baño contra una ducha, una secadora contra un tendedero, un lavado caliente contra uno frío. Ahí el factor de red se cancela por completo: un baño cuesta 2,3 veces lo que una ducha de diez minutos en Glasgow, en Tokio o en Delhi. Los valores absolutos cambian con tu red; la comparación no.\n\n**Sin veredicto cuando tu red decide la respuesta.** Gas contra electricidad es la única comparación que de verdad se invierte. Por debajo de unos 280 g CO2e por kWh gana un calentador de agua eléctrico de resistencia; por encima, gana el gas. Un calentador con bomba de calor necesita aproximadamente una cuarta parte de esa electricidad, así que ya gana al gas con la media mundial que usamos aquí. El Reino Unido ya está por debajo de esa línea; Japón, muy por encima. Mostramos ambos números y no declaramos ganador, porque la respuesta honesta depende de dónde vives, no de lo que hayas hecho.\n\nPara comprobar tu propia red, compara el factor que publican tu compañía eléctrica o las estadísticas oficiales de energía con el $gridString de arriba, y sabrás hacia dónde se inclinan estos números en tu caso.\n\n### Dónde está el calor\nTodo lo que genera o mueve calor (duchas, baños, secado, calefacción y aire acondicionado) emite hasta aproximadamente 670 veces más CO2e que una hora de luz LED. La lista ordenada compara energía, así que sus múltiplos son distintos. El ventilador es la excepción del grupo de refrigeración: mueve aire, no calor, por aproximadamente una décima parte del consumo por hora de un aire acondicionado. Una nevera funciona todo el día, pero no puedes acortarla como acortas una ducha, así que no está en el selector; su etiqueta de eficiencia importa cuando la reemplazas.\n\nCuatro formas de calentar una habitación, por hora. Las cifras del aire acondicionado, el gas y el queroseno son medias de METI para una hora al día. La del calefactor eléctrico es su potencia de 1,2 kW en alto:\n\n- Aire acondicionado (bomba de calor): 97 g CO2e\n- Estufa de gas: 209 g\n- Estufa de queroseno: 300 g\n- Calefactor eléctrico portátil (resistencia): 550 g\n\nUna bomba de calor emite unas 5,7 veces menos que un calefactor de resistencia, 2,2 veces menos que el gas y 3,1 veces menos que el queroseno. El calefactor eléctrico consume menos cuando su termostato se apaga y se enciende, así que sus proporciones son un máximo. El queroseno gana a la resistencia eléctrica pero pierde con claridad frente a la bomba de calor: por eso las cuatro se muestran siempre juntas.\n\n### Uso medio, no nominal\nLas cifras del aire acondicionado son medias de METI para una hora de uso en una casa modelo de madera en Tokio (JIS C9612); el valor de catálogo es unas 2 veces mayor porque se mide a la potencia nominal en condiciones de ensayo fijas. La del kotatsu es la medición media con termostato del fabricante para un modelo en su ajuste alto: unas 7 veces menos que un calefactor portátil. La calculadora no tiene ajustes de temperatura, porque METI no indica las horas al día de su ahorro por grado. La regla práctica habitual dice un 13% (frío) / 10% (calor) por grado (Ministerio de Medio Ambiente de Japón); trata el ahorro por grado como aproximado, no lineal.\n\n### El standby, con honestidad\nEl consumo en espera por aparato cayó de 1-3 W a unos 0,5 W, pero el número de aparatos creció más deprisa: los hogares usan «aproximadamente la misma energía en espera, ahora repartida entre muchos más productos» (Lawrence Berkeley National Laboratory).\n\n### Iluminación\nLas cifras de apagar la luz parten de un LED de 8,5 W: unos 16 g por cuatro horas. Con una bombilla incandescente esas mismas cuatro horas son unos 110 g, y cambiar la bombilla ahorra mucho más que apagarla.\n\n### Emisiones evitadas\nLas acciones de segunda mano del registro de acciones (un coche usado, ropa de segunda mano, la biblioteca) premian la decisión de no comprar nuevo. Que dos personas se apunten la misma fabricación evitada es coherente; sumar esos créditos no lo es, porque la fabricación ocurrió una sola vez.';
   }
 
   @override
@@ -2714,15 +2779,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get energyRankedGasNote =>
-      'Los aparatos de gas están en la misma lista, porque aquí se ordena por energía. Ojo a un detalle: un calentador de gas usa más energía que uno eléctrico para el mismo baño y, aun así, con la red media mundial de hoy emite menos. Por debajo de unos 280 g CO2e por kWh de electricidad, el resultado se invierte y gana la electricidad. La energía que usas es lo que eliges tú; lo limpia que sea la red depende de tu país y mejora cada año.';
+      'Los aparatos de gas están en la misma lista, porque aquí se ordena por energía. Ojo a un detalle: un calentador de gas usa más energía que uno eléctrico para el mismo baño y, aun así, con la red media mundial de hoy emite menos. Por debajo de unos 280 g CO2e por kWh de electricidad, el resultado se invierte y gana la electricidad. Un calentador con bomba de calor ya gana al gas. La energía que usas es lo que eliges tú; lo limpia que sea la red depende de tu país y mejora cada año.';
 
   @override
   String energyRankedMultiple(String multiple) {
     return '${multiple}x';
   }
-
-  @override
-  String get energyComparisonNoVerdict => 'Aquí no hay ganador';
 
   @override
   String get energyVerdictDifferentGroup =>
@@ -2855,7 +2917,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get quizNoteFood =>
-      'Las cifras de comida son medias de ciclo de vida de la cuna al comercio (Poore y Nemecek, 2018) por ración.';
+      'La mayoría de las cifras de comida son medias de ciclo de vida de la cuna al comercio (Poore y Nemecek, 2018) por ración.';
 
   @override
   String get quizNoteTransport =>
@@ -2867,11 +2929,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get quizFlightDomesticNote =>
-      'Dentro del Reino Unido, unos 430 km de media';
+  String get quizFlightDomesticNote => 'Dentro de un mismo país, hasta 959 km';
 
   @override
-  String get quizFlightShortHaulNote => 'Internacional, unos 1.500 km de media';
+  String get quizFlightShortHaulNote => 'Otros vuelos de hasta 3.700 km';
 
   @override
   String get quizFlightLongHaulNote =>
@@ -3123,7 +3184,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String factRecallFlightShinkansen(String figure) {
-    return 'Por pasajero y kilómetro, un vuelo nacional emite aproximadamente $figure más CO2e que el Shinkansen.';
+    return 'Por pasajero y kilómetro, un vuelo nacional emite aproximadamente $figure más CO2e que el Shinkansen. La cifra del vuelo incluye también la producción del combustible y los efectos a gran altitud. La del Shinkansen solo cuenta el CO2 de la circulación del tren.';
   }
 
   @override
@@ -3296,6 +3357,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get routeNotFound => 'No se ha encontrado esta página.';
+
+  @override
+  String get routeNotFoundAction => 'Ir a Inicio';
 
   @override
   String get actionSavedOffline =>

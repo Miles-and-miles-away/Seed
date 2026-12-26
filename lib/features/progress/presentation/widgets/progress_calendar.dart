@@ -59,9 +59,14 @@ class ProgressCalendar extends ConsumerWidget {
                   ),
                 ),
           ),
-          error: (_, _) => const SizedBox(
+          error: (_, _) => SizedBox(
             height: 200,
-            child: Center(child: ErrorDisplay(compact: true)),
+            child: Center(
+              child: ErrorDisplay(
+                compact: true,
+                onRetry: () => ref.invalidate(monthCalendarDataProvider),
+              ),
+            ),
           ),
         ),
       ],

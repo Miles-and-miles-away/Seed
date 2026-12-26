@@ -2,6 +2,8 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
@@ -65,6 +67,51 @@ Future<List<String>> _viewedAfterOpening(
 }
 
 void main() {
+  testWidgets('the locked fact of today links to Home', (tester) async {
+    final router = GoRouter(
+      initialLocation: '/fact',
+      routes: [
+        GoRoute(path: appRoutes.home, builder: (_, _) => const Text('home')),
+        GoRoute(
+          path: '/fact',
+          builder: (_, _) => const EcoFactDetailScreen(dateKey: '2026-06-17'),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          clockProvider.overrideWithValue(() => DateTime(2026, 6, 17, 12)),
+          currentUserProvider.overrideWith((_) => Stream.value(null)),
+          isEcoFactLockedProvider.overrideWithValue(true),
+          ecoFactsProvider.overrideWith(
+            (_) async => const [
+              EcoFact(
+                dayOfYear: 168,
+                category: 'positiveNews',
+                nameEn: 'n',
+                factEn: 'f',
+                sourceEn: 's',
+                relatedSdgs: [13],
+              ),
+            ],
+          ),
+        ],
+        child: MaterialApp.router(
+          routerConfig: router,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text("Go to today's challenge"));
+    await tester.pumpAndSettle();
+    expect(find.text('home'), findsOneWidget);
+  });
+
   testWidgets('a name too long for the app bar moves to the page body', (
     tester,
   ) async {

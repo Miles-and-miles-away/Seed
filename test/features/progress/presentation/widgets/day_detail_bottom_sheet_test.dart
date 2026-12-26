@@ -153,6 +153,29 @@ void main() {
       expect(find.text('2.0${unitSpace}kg'), findsOneWidget);
     });
 
+    testWidgets('leaves a lifetime saving out of the day total', (
+      tester,
+    ) async {
+      final date = DateTime(2024, 5, 10);
+      await tester.pumpWidget(
+        buildHarness(
+          user: baseUser,
+          logs: [
+            _log(id: 'a', loggedAt: DateTime(2024, 5, 10, 9), co2Grams: 500),
+            _log(
+              id: 'b',
+              loggedAt: DateTime(2024, 5, 10, 14),
+              co2Grams: 7200000,
+            ).copyWith(actionId: 'used_car_purchase'),
+          ],
+          date: date,
+        ),
+      );
+      await openSheet(tester);
+
+      expect(find.text('500${unitSpace}g'), findsNWidgets(2));
+    });
+
     testWidgets('filters out actions from other days', (tester) async {
       final target = DateTime(2024, 5, 10);
       final logs = [

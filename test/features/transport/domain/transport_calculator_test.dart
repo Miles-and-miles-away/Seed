@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/features/transport/transport.dart';
+import 'package:seed_app/shared/domain/carbon_comparison.dart';
 
 TransportMode _mode({
   String id = 'test_mode',
@@ -103,6 +104,72 @@ void main() {
         throwsArgumentError,
       );
     });
+  });
+
+  group('isTooClose', () {
+    JourneyLeg leg(String modeId, double km) =>
+        JourneyLeg(modeId: modeId, distanceKm: km);
+    final modes = TransportCalculator.byId([
+      _mode(id: 'car'),
+      _mode(id: 'rail', gCo2ePerKm: 10),
+    ]);
+    bool tooClose(List<List<JourneyLeg>> options) =>
+        TransportCalculator.isTooClose(
+          compareTotals([
+            for (final legs in options)
+              TransportCalculator.journeyCo2eGrams(modes, legs),
+          ])!,
+          options,
+        );
+
+    test('a gap of exactly 20% names a winner, a smaller one does not', () {
+      expect(
+        tooClose([
+          [leg('car', 10)],
+          [leg('rail', 80)],
+        ]),
+        isFalse,
+      );
+      expect(
+        tooClose([
+          [leg('car', 10)],
+          [leg('rail', 81)],
+        ]),
+        isTrue,
+      );
+    });
+
+    test('a small gap on one shared mode names a winner', () {
+      expect(
+        tooClose([
+          [leg('car', 10)],
+          [leg('car', 11)],
+        ]),
+        isFalse,
+      );
+    });
+
+    test('a small gap between mixes of the same modes does not', () {
+      expect(
+        tooClose([
+          [leg('car', 10), leg('rail', 1)],
+          [leg('car', 1), leg('rail', 85)],
+        ]),
+        isTrue,
+      );
+    });
+  });
+
+  test('lengthRatio of exactly 2.0 is still within the same-trip limit', () {
+    final ratio = TransportCalculator.lengthRatio(const [
+      [JourneyLeg(modeId: 'a', distanceKm: 10)],
+      [
+        JourneyLeg(modeId: 'a', distanceKm: 15),
+        JourneyLeg(modeId: 'b', distanceKm: 5),
+      ],
+    ]);
+    expect(ratio, 2.0);
+    expect(ratio > TransportCalculator.sameTripMaxRatio, isFalse);
   });
 
   group('real dataset journeys', () {

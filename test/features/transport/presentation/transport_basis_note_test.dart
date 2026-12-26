@@ -22,12 +22,17 @@ void main() {
   });
 
   group('transportModeBasisNote', () {
-    // The helicopter factor is 450 x 1.7, so it carries the same
-    // radiative forcing uplift as the private jet.
-    test('gives the helicopter the radiative forcing sublabel', () {
+    test('gives the helicopter its own sublabel', () {
       expect(
         transportModeBasisNote(l10n, _mode('helicopter', 765)),
-        l10n.transportBasisJetRf,
+        l10n.transportBasisHelicopter,
+      );
+    });
+
+    test('says that the Shinkansen factor has a different basis', () {
+      expect(
+        transportModeBasisNote(l10n, _mode('rail_shinkansen', 16.94)),
+        l10n.transportBasisShinkansen,
       );
     });
 

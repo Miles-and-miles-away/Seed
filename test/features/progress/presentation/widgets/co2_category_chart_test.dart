@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/progress/domain/entities/co2_chart_data.dart';
 import 'package:seed_app/features/progress/presentation/widgets/co2_category_chart.dart';
@@ -31,17 +32,15 @@ void main() {
       await tester.pumpWidget(
         createTestWidget(
           scaffold: true,
-          child: const Co2CategoryChart(data: data),
+          child: const Co2CategoryChart(data: data, windowDays: 30),
         ),
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('By category'), findsOneWidget);
+      expect(find.text('By category, last 30 days'), findsOneWidget);
       expect(find.byType(PieChart), findsOneWidget);
 
-      // Donut center shows total kg.
-      expect(find.text('1.0'), findsOneWidget);
-      expect(find.text('kg'), findsOneWidget);
+      expect(find.text('1.0${unitSpace}kg'), findsOneWidget);
 
       // Legend percentages render.
       expect(find.text('75%'), findsOneWidget);
@@ -64,7 +63,7 @@ void main() {
       await tester.pumpWidget(
         createTestWidget(
           scaffold: true,
-          child: const Co2CategoryChart(data: data),
+          child: const Co2CategoryChart(data: data, windowDays: 30),
         ),
       );
       await tester.pumpAndSettle();

@@ -6,6 +6,7 @@ import 'package:seed_app/core/theme/app_colors.dart';
 import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/core/utils/utf16_length_limiting_text_input_formatter.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
+import 'package:seed_app/features/actions/domain/constants/lifetime_savings.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/actions/presentation/widgets/action_dialog_header.dart';
 import 'package:seed_app/features/actions/presentation/widgets/action_science_bottom_sheet.dart';
@@ -225,6 +226,13 @@ class _ActionLogConfirmationDialogState
         if (descWidget != null && co2Widget != null)
           const SizedBox(height: spacingSm),
         ?co2Widget,
+        if (hasCo2 && lifetimeSavingActionIds.contains(widget.action.id))
+          Text(
+            l10n.co2LifetimeNote,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
         if (hasSdgs) ...[
           if (hasDesc || hasCo2) const SizedBox(height: spacingSm),
           SdgBadgeRow(widget.action.relatedSdgs),

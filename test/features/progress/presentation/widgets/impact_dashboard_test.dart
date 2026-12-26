@@ -125,7 +125,7 @@ void main() {
 
       // 1500g -> 1.5 kg
       expect(find.text('1.5${unitSpace}kg'), findsOneWidget);
-      expect(find.text('CO2 saved today'), findsOneWidget);
+      expect(find.text('CO2e saved today'), findsOneWidget);
     });
 
     testWidgets('switching to This Week updates the displayed total', (
@@ -141,7 +141,7 @@ void main() {
 
       // 7200g -> 7.2 kg
       expect(find.text('7.2${unitSpace}kg'), findsOneWidget);
-      expect(find.text('CO2 saved this week'), findsOneWidget);
+      expect(find.text('CO2e saved this week'), findsOneWidget);
       // Previous selection no longer rendered.
       expect(find.text('1.5${unitSpace}kg'), findsNothing);
     });
@@ -156,7 +156,7 @@ void main() {
 
       // 30500g -> 30.5 kg
       expect(find.text('30.5${unitSpace}kg'), findsOneWidget);
-      expect(find.text('CO2 saved this month'), findsOneWidget);
+      expect(find.text('CO2e saved this month'), findsOneWidget);
     });
 
     testWidgets('switching to All Time updates the displayed total', (
@@ -169,7 +169,7 @@ void main() {
 
       // 184000g -> 184.0 kg
       expect(find.text('184.0${unitSpace}kg'), findsOneWidget);
-      expect(find.text('CO2 saved all time'), findsOneWidget);
+      expect(find.text('CO2e saved all time'), findsOneWidget);
     });
 
     testWidgets('hides equivalencies section when total is zero', (
@@ -202,7 +202,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('0.0${unitSpace}kg'), findsOneWidget);
+      expect(find.text('0${unitSpace}g'), findsOneWidget);
       expect(find.text('EQUIVALENT TO'), findsNothing);
       expect(find.byType(EquivalencyRow), findsNothing);
     });

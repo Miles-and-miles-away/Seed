@@ -104,10 +104,10 @@ void main() {
           showTransportScienceSheet(context, mode: mode, languageCode: 'en'),
     );
 
-    final link = find.textContaining('See on the sources page');
-    await tester.ensureVisible(link);
+    const label = 'See quote and source on our website';
+    await tester.ensureVisible(find.textContaining(label));
     await tester.pumpAndSettle();
-    await tester.tap(link);
+    await tester.tapOnText(find.textRange.ofSubstring(label));
     await tester.pumpAndSettle();
 
     expect(urls, [

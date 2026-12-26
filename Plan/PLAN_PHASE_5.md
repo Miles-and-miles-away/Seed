@@ -80,7 +80,7 @@ DAILY ENGAGEMENT (knowledge reward, not points)
   Challenge streak tracked (consecutive days completing)
 
 MULTI-DAY CHALLENGES (special achievements)
-  User-initiated extended challenges (Veganuary, Zero Waste Week)
+  User-initiated extended challenges (Food Month, Recycling Week)
   Completion -> special Eco-Dex entries
 
 META-COLLECTION (completionist hook)
@@ -382,7 +382,7 @@ eco-fact. No bonus points awarded -- the reward is knowledge, not
 currency inflation.
 
 Includes a multi-day challenge framework for extended challenges
-like Veganuary or Zero Waste Week.
+like Food Month or Recycling Week.
 
 #### Design
 
@@ -401,7 +401,7 @@ Home Screen:
 |  +----------------------------------------+ |
 |                                              |
 |  +----------------------------------------+ |
-|  |  Active: Veganuary (Day 12/30)        | |
+|  |  Active: Food Month (Day 12/30)       | |
 |  |  =================>........  12/30    | |
 |  +----------------------------------------+ |
 |                                              |
@@ -745,8 +745,8 @@ Tapping a locked entry (bottom sheet):
 | ID | Name | Unlock Criteria | Fact |
 |----|------|----------------|------|
 | `chal_01` | Steady Hand | 7-day challenge streak | Consistency beats intensity: small daily actions compound to massive impact over time. |
-| `chal_02` | Plant Pioneer | Complete Vegan Week | A plant-based diet reduces food-related emissions by up to 73%. (Poore & Nemecek, 2018) |
-| `chal_03` | Veganuary Champion | Complete Veganuary (30 days) | If everyone went plant-based, global farmland use would drop 75%. |
+| `chal_02` | Plant Pioneer | Complete Food Week | A plant-based diet reduces food-related emissions by up to 73%. (Poore & Nemecek, 2018) |
+| `chal_03` | Veganuary Champion | Complete Food Month (30 days) | If everyone went plant-based, global farmland use would drop 75%. |
 
 **Garden (unlocked by garden growth):**
 

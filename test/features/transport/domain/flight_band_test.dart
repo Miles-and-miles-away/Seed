@@ -14,7 +14,7 @@ void main() {
       );
     });
 
-    test('a UK leg under the boundary is domestic', () {
+    test('a short UK leg is domestic, Crown dependencies included', () {
       expect(
         flightBandModeId(straightLineKm: 400, fromCc: 'GB', toCc: 'GB'),
         flightModeDomestic,
@@ -23,13 +23,44 @@ void main() {
         flightBandModeId(straightLineKm: 300, fromCc: 'GB', toCc: 'JE'),
         flightModeDomestic,
       );
+      expect(
+        flightBandModeId(straightLineKm: 300, fromCc: 'IM', toCc: 'GG'),
+        flightModeDomestic,
+      );
     });
 
-    test('a same-country leg outside the UK is short-haul', () {
-      expect(
-        flightBandModeId(straightLineKm: 832, fromCc: 'JP', toCc: 'JP'),
-        flightModeShortHaul,
-      );
+    test('a short same-country leg is domestic in every country', () {
+      for (final cc in ['JP', 'ES', 'US', 'GB']) {
+        expect(
+          flightBandModeId(straightLineKm: 832, fromCc: cc, toCc: cc),
+          flightModeDomestic,
+          reason: cc,
+        );
+      }
+    });
+
+    test('a long same-country leg is short-haul in every country', () {
+      expect(flightDomesticMaxKm, 959);
+      for (final cc in ['JP', 'ES', 'US', 'GB']) {
+        expect(
+          flightBandModeId(
+            straightLineKm: flightDomesticMaxKm,
+            fromCc: cc,
+            toCc: cc,
+          ),
+          flightModeDomestic,
+          reason: cc,
+        );
+        expect(
+          flightBandModeId(
+            straightLineKm: flightDomesticMaxKm + 1,
+            fromCc: cc,
+            toCc: cc,
+          ),
+          flightModeShortHaul,
+          reason: cc,
+        );
+      }
     });
 
     test('different country under the boundary is short-haul', () {

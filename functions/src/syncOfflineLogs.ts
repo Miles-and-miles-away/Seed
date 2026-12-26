@@ -60,6 +60,18 @@ const MONOTONIC: Record<string, number> = {
   challengesCompleted: 0,
 };
 
+/**
+ * Actions whose CO2 value covers a year or more. Mirrors
+ * lifetimeSavingActionIds in the app: no CO2 in the daily summary.
+ */
+const LIFETIME_SAVING_ACTION_IDS = new Set([
+  'electric_car_purchase',
+  'used_car_purchase',
+  'install_led_bulb',
+  'fix_leak',
+  'install_rain_collector',
+]);
+
 type Data = Record<string, unknown>;
 
 export interface SyncLog {
@@ -261,10 +273,12 @@ function summaryFor(
   for (const log of logs) {
     goalCount += 1;
     totalPoints += log.points;
-    totalCo2Grams += log.co2Grams;
+    const co2Grams =
+      LIFETIME_SAVING_ACTION_IDS.has(log.actionId) ? 0 : log.co2Grams;
+    totalCo2Grams += co2Grams;
     categories.set(
       log.category,
-      (categories.get(log.category) ?? 0) + log.co2Grams,
+      (categories.get(log.category) ?? 0) + co2Grams,
     );
     for (const sdg of log.relatedSdgs ?? []) {
       const n = Number.parseInt(sdg, 10);
