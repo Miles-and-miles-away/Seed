@@ -1,11 +1,8 @@
 /// App-wide constants
 abstract class AppConstants {
   // Level system
-  static const pointsPerLevel = 100; // Base points needed per level
-  // Each level requires 1.05x more points than the last. Tuned so a
-  // full evolution (level 50, ~19,800 cumulative points) takes ~4-5
-  // months at ~150 points/day; stage 2 ~1 week, stage 3 ~4 weeks.
-  static const levelScalingFactor = 1.05;
+  static const pointsPerLevel = 21;
+  static const levelScalingFactor = 1.025;
 
   // Daily challenge reminder
   static const defaultReminderHour = 18;
@@ -53,7 +50,7 @@ abstract class AppConstants {
       'https://seedahabit.com/calculator-sources';
 
   // Egg & hatching system
-  static const eggHatchingStreakRequired = 30;
+  static const eggHatchingStreakRequired = 7;
   // Evolution stage a mascot must reach before the next species
   // becomes available to hatch.
   static const speciesUnlockStage = 3;

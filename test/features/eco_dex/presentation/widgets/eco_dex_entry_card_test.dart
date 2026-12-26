@@ -83,4 +83,30 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('a locked card reads as an undiscovered button', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      wrap(
+        EcoDexEntryCard(
+          entryState: EcoDexEntryState(
+            entry: ecoDexEntry('e1'),
+            isDiscovered: false,
+          ),
+          locale: 'en',
+        ),
+      ),
+    );
+
+    expect(
+      tester.getSemantics(find.byIcon(Icons.lock_outline)),
+      isSemantics(label: 'Undiscovered', isButton: true, hasTapAction: true),
+    );
+    final scheme = Theme.of(tester.element(find.text('???'))).colorScheme;
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.lock_outline)).color,
+      scheme.onSurfaceVariant,
+    );
+    semantics.dispose();
+  });
 }

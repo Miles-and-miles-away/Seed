@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
+import 'package:seed_app/core/theme/app_theme.dart';
 import 'package:seed_app/features/sdg/data/sdg_data.dart';
 import 'package:seed_app/features/sdg/presentation/widgets/sdg_carousel.dart';
+
+import '../../../../helpers/test_helpers.dart';
 
 void main() {
   group('SdgCarousel', () {
@@ -341,5 +344,68 @@ void main() {
       final column = tester.widget<Column>(columnFinder);
       expect(column.mainAxisAlignment, MainAxisAlignment.center);
     });
+  });
+
+  group('at large text', () {
+    setUpAll(loadTestFonts);
+
+    for (final MapEntry(key: name, value: scaler) in {
+      '1.0': TextScaler.noScaling,
+      '1.3': const TextScaler.linear(1.3),
+      '2.0': const TextScaler.linear(2),
+      'Android nonlinear 200%': const NonlinearScaler200(),
+    }.entries) {
+      testWidgets('a two-line goal fits its card at $name', (tester) async {
+        await tester.pumpWidget(
+          createTestWidget(
+            scaffold: true,
+            theme: appTheme(Brightness.light),
+            child: MediaQuery(
+              data: MediaQueryData(textScaler: scaler),
+              child: Center(
+                child: SizedBox(
+                  height: SdgCarousel.heightFor(scaler),
+                  child: SdgCard(
+                    goal: const SdgGoal(
+                      number: 9,
+                      titleEn: 'Industry, Innovation and Infrastructure',
+                      shortTitleEn: 'Industry, Innovation and Infrastructure',
+                      descriptionEn: '',
+                      color: Color(0xFFF36D25),
+                    ),
+                    onTap: () {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
+
+  testWidgets('a card is a button to a screen reader', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      createTestWidget(
+        scaffold: true,
+        child: SdgCard(
+          goal: const SdgGoal(
+            number: 1,
+            titleEn: 'No Poverty',
+            shortTitleEn: 'No Poverty',
+            descriptionEn: '',
+            color: Color(0xFFE5233D),
+          ),
+          onTap: () {},
+        ),
+      ),
+    );
+    expect(
+      tester.getSemantics(find.text('No Poverty')),
+      isSemantics(label: 'No Poverty', isButton: true, hasTapAction: true),
+    );
+    semantics.dispose();
   });
 }

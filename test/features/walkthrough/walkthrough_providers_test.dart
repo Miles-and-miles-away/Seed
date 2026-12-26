@@ -74,6 +74,31 @@ void main() {
       );
     });
 
+    test('nothing is pending after a skip, until a reset', () async {
+      final settings = StreamController<UserSettingsModel>();
+      addTearDown(settings.close);
+      final c = await pumpedContainer(
+        walkthroughOverrides(settings: settings.stream),
+        warm: walkthroughPendingProvider(WalkthroughItem.quiz),
+      );
+      Future<List<bool>> pendingWith(List<String> found) async {
+        settings.add(UserSettingsModel(walkthroughFound: found));
+        await Future<void>.delayed(Duration.zero);
+        return [
+          for (final item in WalkthroughItem.values)
+            c.read(walkthroughPendingProvider(item)),
+        ];
+      }
+
+      expect(await pendingWith([]), contains(true));
+      expect(await pendingWith([walkthroughSkipped]), everyElement(isFalse));
+      expect(
+        await pendingWith(['intro', walkthroughSkipped]),
+        everyElement(isFalse),
+      );
+      expect(await pendingWith([]), contains(true));
+    });
+
     test('a found item is not pending', () async {
       expect(
         await pending(

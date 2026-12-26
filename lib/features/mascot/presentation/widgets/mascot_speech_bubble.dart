@@ -18,6 +18,10 @@ const _maxBubbleWidth = 280.0;
 
 const _greetingStay = Duration(seconds: 4);
 
+/// [speech], with a line for the days left for an egg while there is one.
+String withEggDays(AppLocalizations l10n, String speech, int? daysLeft) =>
+    daysLeft == null ? speech : '$speech\n${l10n.eggHatchesIn(daysLeft)}';
+
 /// The mascot's speech: a rounded card with a tail that points up at the
 /// mascot below it, or down at the mascot above it.
 class SpeechBubble extends StatelessWidget {
@@ -210,12 +214,15 @@ class _MascotGreetingBubbleState extends ConsumerState<MascotGreetingBubble> {
       lastActionDay: user?.lastActionDay ?? '',
       now: ref.read(clockProvider)(),
     );
+    final greeting = streak > 0
+        ? l10n.mascotGreetingStreak(streak)
+        : (user?.currentStreak ?? 0) > 1
+        ? l10n.streakBrokenMessage
+        : l10n.mascotGreetingNoStreak;
     return SpeechBubble(
       key: const ValueKey('greeting'),
       title: l10n.mascotGreetingWelcome,
-      text: streak > 0
-          ? l10n.mascotGreetingStreak(streak)
-          : l10n.mascotGreetingNoStreak,
+      text: withEggDays(l10n, greeting, ref.read(eggDaysLeftProvider)),
       pointsUp: true,
     );
   }

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/progress/data/models/daily_summary_model.dart';
@@ -46,6 +48,7 @@ void main() {
       AppUserModel? user,
       DailySummaryModel? todaySummary,
       bool needsSetup = false,
+      Override? needsSetupOverride,
       int? dailyGoalTarget,
       Locale? locale,
     }) {
@@ -80,7 +83,8 @@ void main() {
         locale: locale,
         overrides: [
           userOverride(testUser),
-          needsDailyTargetSetupProvider.overrideWithValue(needsSetup),
+          needsSetupOverride ??
+              needsDailyTargetSetupProvider.overrideWithValue(needsSetup),
           dailyGoalTargetProvider.overrideWithValue(testUser.dailyGoalTarget),
           todaySummaryProvider.overrideWith(
             (ref) => Stream.value(todaySummary),
@@ -120,11 +124,50 @@ void main() {
       });
     }
 
-    testWidgets('shows DailyTargetPicker for first-time users', (tester) async {
+    testWidgets('opens on the calendar before a target or a log', (
+      tester,
+    ) async {
       await tester.pumpWidget(buildTestWidget(needsSetup: true));
       await tester.pumpAndSettle();
 
+      expect(find.byType(DailyTargetPicker), findsNothing);
+      expect(find.byType(ProgressCalendar), findsOneWidget);
+      expect(find.text('Set Your Daily Goal'), findsNothing);
+    });
+
+    testWidgets('offers the target after a log, and closes once it is set', (
+      tester,
+    ) async {
+      sizeViewport(tester, size: const Size(400, 1400));
+      final needsSetup = StreamController<bool>();
+      addTearDown(needsSetup.close);
+      final setup = StreamProvider<bool>((_) => needsSetup.stream);
+      await tester.pumpWidget(
+        buildTestWidget(
+          needsSetup: true,
+          needsSetupOverride: needsDailyTargetSetupProvider.overrideWith(
+            (ref) => ref.watch(setup).value ?? true,
+          ),
+          todaySummary: const DailySummaryModel(
+            date: '2024-01-15',
+            goalCount: 1,
+            completedSdgs: [1],
+            totalPoints: 10,
+            totalCo2Grams: 100,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Set Your Daily Goal'));
+      await tester.pumpAndSettle();
       expect(find.byType(DailyTargetPicker), findsOneWidget);
+
+      needsSetup.add(false);
+      await tester.pumpAndSettle();
+      expect(find.byType(DailyTargetPicker), findsNothing);
+      expect(find.byType(ProgressCalendar), findsOneWidget);
+      expect(find.text('Set Your Daily Goal'), findsNothing);
     });
 
     testWidgets('shows main content for users with daily target set', (

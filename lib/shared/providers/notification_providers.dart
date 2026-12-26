@@ -158,7 +158,7 @@ Future<void> reminderScheduler(Ref ref) async {
           title: l10n.notifReminderTitle,
           body: teasers[dayOfYear(time)] ?? l10n.notifReminderBody,
           channelId: NotificationService.challengeChannelId,
-          payload: null,
+          payload: appRoutes.dailyFact,
         ),
   ];
 

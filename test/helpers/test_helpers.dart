@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
@@ -51,6 +52,7 @@ Widget createTestWidget({
   ThemeData? theme,
   LanguageStore? languageStore,
   List<Override>? outbox,
+  GoRouter? router,
 }) {
   return ProviderScope(
     overrides: [
@@ -61,13 +63,21 @@ Widget createTestWidget({
       if (firestore != null) firestoreProvider.overrideWithValue(firestore),
       ...overrides,
     ],
-    child: MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      locale: locale,
-      theme: theme,
-      home: scaffold ? Scaffold(body: child) : child,
-    ),
+    child: router != null
+        ? MaterialApp.router(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: locale,
+            theme: theme,
+            routerConfig: router,
+          )
+        : MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: locale,
+            theme: theme,
+            home: scaffold ? Scaffold(body: child) : child,
+          ),
   );
 }
 

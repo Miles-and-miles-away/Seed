@@ -40,7 +40,7 @@ class MailListTile extends StatelessWidget {
       MailRowState.locked => Icons.lock_outline,
     };
     final iconColor = isLocked
-        ? colorScheme.onSurface.withValues(alpha: opacityMuted)
+        ? colorScheme.onSurfaceVariant
         : colorScheme.primary;
     final subjectColor = isLocked
         ? colorScheme.onSurface.withValues(alpha: opacityStrong)

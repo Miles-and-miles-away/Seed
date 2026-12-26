@@ -49,7 +49,6 @@ abstract class AppColors {
   static const celebrationOrange = Color(0xFFFFA500);
   static const celebrationPink = Color(0xFFFF69B4);
   static const glowBlue = Color(0xFF90CAF9);
-  static const eggBeige = Color(0xFFF5F5DC);
   static const sunYellow = Color(0xFFFFEB3B);
   static const sunAmber = Color(0xFFFFC107);
   static const sunOrange = Color(0xFFFF9800);

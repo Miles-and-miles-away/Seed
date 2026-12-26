@@ -93,7 +93,7 @@ void main() {
       final user = AppUserModel(
         uid: 'test-uid',
         email: 'test@example.com',
-        points: 152, // Mid-way through level 2 (100-205 at scale 1.05)
+        points: 32, // Mid-way through level 2 (21-43)
       );
 
       final container = await createContainerWithUser(user);
@@ -117,14 +117,14 @@ void main() {
       final user = AppUserModel(
         uid: 'test-uid',
         email: 'test@example.com',
-        points: 50, // Level 1, needs 50 more to reach level 2
+        points: 10, // Level 1, needs 11 more to reach level 2
       );
 
       final container = await createContainerWithUser(user);
       addTearDown(container.dispose);
 
       final points = container.read(pointsToNextLevelProvider);
-      expect(points, 50);
+      expect(points, 11);
     });
   });
 

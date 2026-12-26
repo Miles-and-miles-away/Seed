@@ -51,19 +51,23 @@ class MascotCheer extends ConsumerStatefulWidget {
   const MascotCheer({super.key})
     : _onDone = null,
       _bottomClearance = 0,
-      _streakDays = null;
+      _streakDays = null,
+      _hatched = false;
 
   const MascotCheer._jump({
     required VoidCallback onDone,
     required double bottomClearance,
     required int? streakDays,
+    required bool hatched,
   }) : _onDone = onDone,
        _bottomClearance = bottomClearance,
-       _streakDays = streakDays;
+       _streakDays = streakDays,
+       _hatched = hatched;
 
   final VoidCallback? _onDone;
   final double _bottomClearance;
   final int? _streakDays;
+  final bool _hatched;
 
   bool get _isJump => _onDone != null;
 
@@ -71,13 +75,15 @@ class MascotCheer extends ConsumerStatefulWidget {
 
   /// Shows the jump cheer in the root overlay, [bottomClearance] above the
   /// bottom safe area (the bottom nav's height on screens that have it).
-  /// With [streakDays] the mascot dances and says the streak instead.
+  /// With [streakDays] the mascot dances and says the streak instead, and
+  /// the days left for an egg unless this log [hatched] it.
   /// A no-op while one is showing, while a celebration is pending, showing
   /// or queued, or without a mascot asset.
   static void show(
     BuildContext context, {
     double bottomClearance = 0,
     int? streakDays,
+    bool hatched = false,
   }) {
     if (_showing) return;
     final container = ProviderScope.containerOf(context, listen: false);
@@ -103,6 +109,7 @@ class MascotCheer extends ConsumerStatefulWidget {
         onDone: finish,
         bottomClearance: bottomClearance,
         streakDays: streakDays,
+        hatched: hatched,
       ),
     );
     Overlay.of(context, rootOverlay: true).insert(entry);
@@ -221,6 +228,8 @@ class _MascotCheerState extends ConsumerState<MascotCheer>
 
   Widget _withStreak(Widget mascot, String asset, int? streakDays) {
     if (streakDays == null) return mascot;
+    final l10n = AppLocalizations.of(context);
+    final eggDaysLeft = widget._hatched ? null : ref.watch(eggDaysLeftProvider);
     final stage = drawnMascotStage(asset)?.stage;
     final headTop = stage == null ? 0.0 : drawnMascotHeadTops[stage - 1];
     return Stack(
@@ -236,9 +245,11 @@ class _MascotCheerState extends ConsumerState<MascotCheer>
               opacity: _speaking ? 1 : 0,
               duration: _reduceMotion ? Duration.zero : durationMedium,
               child: SpeechBubble(
-                text: AppLocalizations.of(
-                  context,
-                ).mascotCheerStreak(streakDays),
+                text: withEggDays(
+                  l10n,
+                  l10n.mascotCheerStreak(streakDays),
+                  eggDaysLeft,
+                ),
               ),
             ),
           ),

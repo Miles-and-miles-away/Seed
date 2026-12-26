@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
+import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/eco_dex/data/models/eco_dex_entry_model.dart';
 import 'package:seed_app/features/eco_dex/presentation/providers/eco_dex_providers.dart';
 import 'package:seed_app/features/eco_dex/presentation/screens/eco_dex_celebration_screen.dart';
@@ -182,12 +185,54 @@ void main() {
 
       expect(find.text('Eco-Dex: Third Up'), findsOneWidget);
       expect(find.textContaining('more queued'), findsNothing);
+      expect(find.text('Open the Eco-Dex'), findsNothing);
 
       await tester.tap(find.text('Awesome!'));
       await tester.pump(const Duration(seconds: 2));
 
       expect(find.text('Eco-Dex: Third Up'), findsNothing);
       expect(find.text('Achievement unlocked!'), findsNothing);
+    });
+
+    testWidgets('the Eco-Dex button leaves the queue', (tester) async {
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => Scaffold(
+              body: _CelebrationLauncher(
+                entries: [ecoDexEntry('a'), ecoDexEntry('b'), ecoDexEntry('c')],
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/progress',
+            builder: (_, state) =>
+                Scaffold(body: Text('tab ${state.uri.queryParameters['tab']}')),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ecoDexAvailableIconsProvider.overrideWith((_) async => <String>{}),
+          ],
+          child: MaterialApp.router(
+            routerConfig: router,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
+        ),
+      );
+      await tester.tap(find.text('launch'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
+      await tester.tap(find.text('Open the Eco-Dex'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('tab ecodex'), findsOneWidget);
+      expect(find.byType(EcoDexCelebrationScreen), findsNothing);
     });
 
     testWidgets('empty list is a no-op (no dialog opens)', (tester) async {

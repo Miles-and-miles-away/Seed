@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
+import 'package:seed_app/core/theme/app_colors.dart';
 import 'package:seed_app/core/theme/text_styles.dart';
 import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
@@ -326,7 +327,11 @@ class ProfileScreen extends ConsumerWidget {
                 value:
                     '${displayedStreak(storedStreak: user.currentStreak, lastActionDate: user.lastActionDate, lastActionUtcOffsetMinutes: user.lastActionUtcOffsetMinutes, lastActionDay: user.lastActionDay, now: ref.watch(clockProvider)())}',
                 label: l10n.profileCurrentStreak,
-                iconColor: Colors.orange,
+                iconColor: readableTextColor(
+                  AppColors.streak,
+                  theme.brightness,
+                  large: true,
+                ),
               ),
             ),
             const SizedBox(width: spacingMd),
@@ -335,7 +340,7 @@ class ProfileScreen extends ConsumerWidget {
                 icon: Icons.emoji_events,
                 value: '${user.longestStreak}',
                 label: l10n.profileLongestStreak,
-                iconColor: Colors.amber,
+                iconColor: readableTextColor(AppColors.gold, theme.brightness),
               ),
             ),
           ],

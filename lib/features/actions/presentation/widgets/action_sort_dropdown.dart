@@ -31,32 +31,35 @@ class ActionSortDropdown extends ConsumerWidget {
       itemBuilder: (context) => ActionSortOption.values.map((option) {
         return PopupMenuItem<ActionSortOption>(
           value: option,
-          child: Row(
-            children: [
-              Icon(
-                _getIconForOption(option),
-                size: 20,
-                color: option == selectedOption
-                    ? theme.colorScheme.primary
-                    : theme.colorScheme.onSurfaceVariant,
-              ),
-              const SizedBox(width: spacingMd),
-              Expanded(
-                child: Text(
-                  option.displayName(l10n),
-                  style: TextStyle(
-                    color: option == selectedOption
-                        ? theme.colorScheme.primary
-                        : null,
-                    fontWeight: option == selectedOption
-                        ? FontWeight.w600
-                        : FontWeight.normal,
+          child: Semantics(
+            selected: option == selectedOption,
+            child: Row(
+              children: [
+                Icon(
+                  _getIconForOption(option),
+                  size: 20,
+                  color: option == selectedOption
+                      ? theme.colorScheme.primary
+                      : theme.colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: spacingMd),
+                Expanded(
+                  child: Text(
+                    option.displayName(l10n),
+                    style: TextStyle(
+                      color: option == selectedOption
+                          ? theme.colorScheme.primary
+                          : null,
+                      fontWeight: option == selectedOption
+                          ? FontWeight.w600
+                          : FontWeight.normal,
+                    ),
                   ),
                 ),
-              ),
-              if (option == selectedOption)
-                Icon(Icons.check, size: 18, color: theme.colorScheme.primary),
-            ],
+                if (option == selectedOption)
+                  Icon(Icons.check, size: 18, color: theme.colorScheme.primary),
+              ],
+            ),
           ),
         );
       }).toList(),

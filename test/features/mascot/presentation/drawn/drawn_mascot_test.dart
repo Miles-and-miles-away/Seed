@@ -614,6 +614,35 @@ void main() {
       expect(pose(tester).armR, lessThan(0.1));
     });
 
+    testWidgets('taps wave, cheer and dance in turn, and end at rest', (
+      tester,
+    ) async {
+      await pumpMascot(tester, animate: true);
+      await tester.pump();
+      Future<void> run(int milliseconds) async {
+        for (var i = 0; i < milliseconds ~/ 20; i++) {
+          await tester.pump(const Duration(milliseconds: 20));
+        }
+      }
+
+      final peaks = <(bool, bool)>[];
+      for (var tap = 0; tap < 4; tap++) {
+        await tester.tap(find.byType(DrawnMascot));
+        var armsUp = 0.0;
+        var kick = 0.0;
+        for (var i = 0; i < 40; i++) {
+          await run(20);
+          armsUp = math.max(armsUp, pose(tester).armL);
+          kick = math.max(kick, pose(tester).kickR);
+        }
+        peaks.add((armsUp > 1, kick > 0.8));
+        await run(1000);
+        expect(pose(tester).armL.abs(), lessThan(0.1), reason: 'tap $tap');
+      }
+      expect(peaks.toSet(), hasLength(3));
+      expect(peaks.first, peaks.last);
+    });
+
     testWidgets('a long frame does not hold the hop back', (tester) async {
       await pumpMascot(tester, animate: true, hopOnLoad: true);
       await tester.pump();

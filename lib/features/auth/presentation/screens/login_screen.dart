@@ -87,108 +87,118 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           padding: const EdgeInsets.all(spacingXxl),
           child: Form(
             key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: LanguagePill(),
-                ),
-                Icon(Icons.eco, size: 64, color: theme.colorScheme.primary),
-                const SizedBox(height: spacingLg),
-                Text(
-                  l10n.authWelcomeBack,
-                  style: theme.textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
+            child: AutofillGroup(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: LanguagePill(),
                   ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: spacingSm),
-                PhraseText(
-                  l10n.authSignInSubtitle,
-                  minLineWidth: phraseNarrowestScreenWidth - 2 * spacingXxl,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: spacingHuge),
-                AuthTextField(
-                  controller: _emailController,
-                  label: l10n.authEmail,
-                  keyboardType: TextInputType.emailAddress,
-                  prefixIcon: Icons.email_outlined,
-                  textInputAction: TextInputAction.next,
-                  validator: (v) => validateEmail(
-                    v,
-                    emptyError: l10n.authValidationEmailRequired,
-                    invalidError: l10n.authValidationEmailInvalid,
-                  ),
-                ),
-                const SizedBox(height: spacingLg),
-                AuthTextField(
-                  controller: _passwordController,
-                  label: l10n.authPassword,
-                  obscurable: true,
-                  prefixIcon: Icons.lock_outlined,
-                  textInputAction: TextInputAction.done,
-                  onFieldSubmitted: (_) => _handleSignIn(),
-                  validator: (v) => validatePassword(
-                    v,
-                    emptyError: l10n.authValidationPasswordRequired,
-                    shortError: l10n.authValidationPasswordShort,
-                  ),
-                ),
-                const SizedBox(height: spacingSm),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: isLoading ? null : _showForgotPasswordDialog,
-                    child: Text(l10n.authForgotPassword),
-                  ),
-                ),
-                const SizedBox(height: spacingXxl),
-                FilledButton(
-                  onPressed: isLoading || _isCooldown ? null : _handleSignIn,
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(spacingHuge),
-                  ),
-                  child: isLoading && _pendingSocial == null
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Text(l10n.authSignIn),
-                ),
-                const SizedBox(height: spacingXxl),
-                OrDivider(label: l10n.authOrContinueWith),
-                const SizedBox(height: spacingXxl),
-                SocialSignInRow(
-                  isLoading: isLoading,
-                  isCooldown: _isCooldown,
-                  pendingProvider: _pendingSocial,
-                  onPressed: (provider) {
-                    setState(() => _pendingSocial = provider);
-                    signInWithSocial(ref, provider);
-                  },
-                ),
-                const SizedBox(height: spacingHuge),
-                // Wraps rather than overflows when a translation is long.
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(l10n.authNoAccount, style: theme.textTheme.bodyMedium),
-                    TextButton(
-                      onPressed: isLoading
-                          ? null
-                          : () => context.go(appRoutes.register),
-                      child: Text(l10n.authRegister),
+                  Icon(Icons.eco, size: 64, color: theme.colorScheme.primary),
+                  const SizedBox(height: spacingLg),
+                  Text(
+                    l10n.authWelcomeBack,
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
                     ),
-                  ],
-                ),
-              ],
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: spacingSm),
+                  PhraseText(
+                    l10n.authSignInSubtitle,
+                    minLineWidth: phraseNarrowestScreenWidth - 2 * spacingXxl,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: spacingHuge),
+                  AuthTextField(
+                    controller: _emailController,
+                    label: l10n.authEmail,
+                    autofillHints: const [
+                      AutofillHints.username,
+                      AutofillHints.email,
+                    ],
+                    keyboardType: TextInputType.emailAddress,
+                    prefixIcon: Icons.email_outlined,
+                    textInputAction: TextInputAction.next,
+                    validator: (v) => validateEmail(
+                      v,
+                      emptyError: l10n.authValidationEmailRequired,
+                      invalidError: l10n.authValidationEmailInvalid,
+                    ),
+                  ),
+                  const SizedBox(height: spacingLg),
+                  AuthTextField(
+                    controller: _passwordController,
+                    label: l10n.authPassword,
+                    autofillHints: const [AutofillHints.password],
+                    obscurable: true,
+                    prefixIcon: Icons.lock_outlined,
+                    textInputAction: TextInputAction.done,
+                    onFieldSubmitted: (_) => _handleSignIn(),
+                    validator: (v) => validatePassword(
+                      v,
+                      emptyError: l10n.authValidationPasswordRequired,
+                      shortError: l10n.authValidationPasswordShort,
+                    ),
+                  ),
+                  const SizedBox(height: spacingSm),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: isLoading ? null : _showForgotPasswordDialog,
+                      child: Text(l10n.authForgotPassword),
+                    ),
+                  ),
+                  const SizedBox(height: spacingXxl),
+                  FilledButton(
+                    onPressed: isLoading || _isCooldown ? null : _handleSignIn,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(spacingHuge),
+                    ),
+                    child: isLoading && _pendingSocial == null
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(l10n.authSignIn),
+                  ),
+                  const SizedBox(height: spacingXxl),
+                  OrDivider(label: l10n.authOrContinueWith),
+                  const SizedBox(height: spacingXxl),
+                  SocialSignInRow(
+                    isLoading: isLoading,
+                    isCooldown: _isCooldown,
+                    pendingProvider: _pendingSocial,
+                    onPressed: (provider) {
+                      setState(() => _pendingSocial = provider);
+                      signInWithSocial(ref, provider);
+                    },
+                  ),
+                  const SizedBox(height: spacingHuge),
+                  // Wraps rather than overflows when a translation is long.
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        l10n.authNoAccount,
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                      TextButton(
+                        onPressed: isLoading
+                            ? null
+                            : () => context.go(appRoutes.register),
+                        child: Text(l10n.authRegister),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -293,6 +303,7 @@ class _ForgotPasswordDialogState extends ConsumerState<_ForgotPasswordDialog> {
           errorText: _errorText,
         ),
         keyboardType: TextInputType.emailAddress,
+        autofillHints: const [AutofillHints.email],
         autofocus: true,
       ),
       actions: [

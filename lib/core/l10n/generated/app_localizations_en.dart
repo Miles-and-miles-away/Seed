@@ -113,6 +113,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noActionsFound => 'No actions found';
 
   @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String get actionLogAllActions => 'All actions';
+
+  @override
   String get actionHistoryTitle => 'Action History';
 
   @override
@@ -149,6 +155,15 @@ class AppLocalizationsEn extends AppLocalizations {
     final String levelString = levelNumberFormat.format(level);
 
     return 'Level $levelString';
+  }
+
+  @override
+  String levelReached(int level) {
+    final intl.NumberFormat levelNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String levelString = levelNumberFormat.format(level);
+
+    return 'You reached Level $levelString!';
   }
 
   @override
@@ -816,7 +831,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eggDiscoverySubtitle =>
-      'Log actions every day for 30 days to hatch it.';
+      'Log actions every day for 7 days to hatch it.';
 
   @override
   String eggDaysLeftHint(int count) {
@@ -827,6 +842,17 @@ class AppLocalizationsEn extends AppLocalizations {
       one: 'Log actions on $count more day to hatch your egg.',
     );
     return '$_temp0 Miss a day and the count starts again.';
+  }
+
+  @override
+  String eggHatchesIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Your egg hatches in $count more days.',
+      one: 'Your egg hatches in $count more day.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -889,6 +915,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get maxEvolutionEggHint =>
       'Nurture your egg to discover a new companion!';
+
+  @override
+  String get maxEvolutionSwitchHint =>
+      'Your companion is fully grown. Choose another one in My Mascots and help it grow!';
 
   @override
   String get sdgAboutGoal => 'About this Goal';
@@ -1613,6 +1643,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get progressCalendarTab => 'Calendar';
 
   @override
+  String calendarDayLabel(String date, int count, int target) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count actions',
+      one: '1 action',
+    );
+    return '$date. $_temp0 logged. Daily goal: $target.';
+  }
+
+  @override
   String get ecoDexTab => 'Eco-Dex';
 
   @override
@@ -2124,8 +2165,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String transportChoiceLoggedMessage(String amount) {
-    return 'Logged. You banked $amount CO2e.';
+  String transportChoiceLoggedMessage(String amount, int points) {
+    final intl.NumberFormat pointsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String pointsString = pointsNumberFormat.format(points);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: 'Logged. You banked $amount CO2e and earned $pointsString points.',
+      one: 'Logged. You banked $amount CO2e and earned 1 point.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2422,8 +2473,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String foodChoiceLoggedMessage(String amount) {
-    return 'Logged. You banked $amount CO2e.';
+  String foodChoiceLoggedMessage(String amount, int points) {
+    final intl.NumberFormat pointsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String pointsString = pointsNumberFormat.format(points);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: 'Logged. You banked $amount CO2e and earned $pointsString points.',
+      one: 'Logged. You banked $amount CO2e and earned 1 point.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3203,6 +3264,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walkthroughNext => 'Next';
+
+  @override
+  String get walkthroughSkip => 'Skip the tour';
 
   @override
   String get walkthroughGotIt => 'Got it';

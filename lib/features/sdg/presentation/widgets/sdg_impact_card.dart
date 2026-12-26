@@ -104,7 +104,6 @@ class _StatTile extends StatelessWidget {
             value,
             style: theme.textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.bold,
-              color: color,
             ),
           ),
         ],

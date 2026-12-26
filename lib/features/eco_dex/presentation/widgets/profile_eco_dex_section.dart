@@ -126,22 +126,29 @@ class _ThumbRow extends StatelessWidget {
         for (final entry in recent)
           Padding(
             padding: const EdgeInsets.only(right: spacingMd),
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: () =>
-                  EcoDexEntrySheet.show(context, entry: entry, locale: locale),
-              child: Container(
-                width: 52,
-                height: 52,
-                padding: const EdgeInsets.all(spacingXs),
-                decoration: BoxDecoration(
-                  color: colorScheme.primaryContainer.withValues(
-                    alpha: opacityMedium,
-                  ),
-                  shape: BoxShape.circle,
+            child: Semantics(
+              button: true,
+              label: entry.name(locale),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: () => EcoDexEntrySheet.show(
+                  context,
+                  entry: entry,
+                  locale: locale,
                 ),
-                child: ClipOval(
-                  child: EcoDexEntryImage(iconName: entry.iconName, size: 40),
+                child: Container(
+                  width: 52,
+                  height: 52,
+                  padding: const EdgeInsets.all(spacingXs),
+                  decoration: BoxDecoration(
+                    color: colorScheme.primaryContainer.withValues(
+                      alpha: opacityMedium,
+                    ),
+                    shape: BoxShape.circle,
+                  ),
+                  child: ClipOval(
+                    child: EcoDexEntryImage(iconName: entry.iconName, size: 40),
+                  ),
                 ),
               ),
             ),

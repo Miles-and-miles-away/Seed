@@ -8,13 +8,13 @@ import 'package:seed_app/core/utils/haptics.dart';
 import 'package:seed_app/core/utils/log_error_message.dart';
 
 /// Runs [log] and reports the outcome on [context]'s messenger: on
-/// success [onSuccess] then [successMessage], otherwise the matching
+/// success [successMessage] then [onSuccess], otherwise the matching
 /// error. A null outcome means nothing was attempted, so nothing is
 /// shown. Nothing touches the tree once [context] is unmounted.
 Future<void> bankAndReport(
   BuildContext context, {
   required Future<AsyncValue<void>?> Function() log,
-  required String successMessage,
+  required String Function() successMessage,
   required VoidCallback onSuccess,
 }) async {
   // A stale Retry would bank the same saving again.
@@ -51,7 +51,7 @@ Future<void> bankAndReport(
       ),
     );
   } else {
+    messenger.showSnackBar(SnackBar(content: Text(successMessage())));
     onSuccess();
-    messenger.showSnackBar(SnackBar(content: Text(successMessage)));
   }
 }

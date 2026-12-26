@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -7,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart'
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:seed_app/core/utils/app_logger.dart';
+import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart'
     show actionLogRepositoryProvider;
 import 'package:seed_app/features/actions/presentation/providers/outbox_providers.dart';
@@ -101,6 +103,24 @@ Stream<Map<String, dynamic>?> currentUserData(Ref ref) {
   return ref.watch(authRepositoryProvider).watchCurrentUserData();
 }
 
+/// [user] with levels at least as high as the present curve gives. A log
+/// writes them, so a document can hold the levels of an older curve.
+AppUserModel? _atCurrentLevels(AppUserModel? user) => user?.copyWith(
+  level: max(user.level, calculateLevel(user.points)),
+  mascots: [
+    for (final mascot in user.mascots)
+      if (mascot.isFullyEvolved)
+        mascot
+      else
+        mascot.copyWith(
+          mascotLevel: max(
+            mascot.mascotLevel,
+            calculateLevel(mascot.mascotPoints),
+          ),
+        ),
+  ],
+);
+
 /// Stream of the current app user from Firestore, with the actions that
 /// wait on this device applied. Updates in real-time when user data or
 /// the outbox changes.
@@ -120,7 +140,7 @@ Stream<AppUserModel?> currentUser(Ref ref) {
     }
     if (!data.hasValue) return;
     try {
-      controller.add(projectUser(ref, userId, data.value));
+      controller.add(_atCurrentLevels(projectUser(ref, userId, data.value)));
     } on Object catch (error, stackTrace) {
       controller.addError(error, stackTrace);
       return;

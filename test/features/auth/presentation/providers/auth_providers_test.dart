@@ -46,6 +46,47 @@ void main() {
       expect(c.read(userIdProvider), 'abc');
     });
 
+    test('lifts stored levels of an older curve, never lowers them', () async {
+      final repo = _MockAuthRepository();
+      when(
+        () => repo.authStateChanges,
+      ).thenAnswer((_) => Stream.value(createMockUser(uid: 'abc')));
+      Map<String, Object> mascot(String id, int points, int level, bool done) =>
+          {
+            AppConstants.fieldId: id,
+            'speciesId': 'seed',
+            AppConstants.fieldMascotPoints: points,
+            AppConstants.fieldMascotLevel: level,
+            AppConstants.fieldIsFullyEvolved: done,
+          };
+      when(repo.watchCurrentUserData).thenAnswer(
+        (_) => Stream.value({
+          'email': 'e',
+          AppConstants.fieldPoints: 210,
+          AppConstants.fieldLevel: 3,
+          AppConstants.fieldMascots: [
+            mascot('growing', 210, 3, false),
+            mascot('ahead', 0, 5, false),
+            mascot('done', 20000, 50, true),
+          ],
+        }),
+      );
+      final c = ProviderContainer(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(repo),
+          ...outboxOverrides(),
+        ],
+      );
+      addTearDown(c.dispose);
+
+      c.listen(currentUserProvider, (_, _) {});
+      await settle();
+
+      final user = c.read(currentUserProvider).value!;
+      expect(user.level, 10);
+      expect(user.mascots.map((m) => m.mascotLevel), [10, 5, 50]);
+    });
+
     test('is null and never opens the user stream while signed out', () async {
       final repo = _MockAuthRepository();
       when(() => repo.authStateChanges).thenAnswer((_) => Stream.value(null));

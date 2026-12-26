@@ -113,6 +113,29 @@ Stream<List<ActionLogModel>> userActionLogs(Ref ref) async* {
       .map((logs) => mergeWaitingLogs(logs, waiting));
 }
 
+const _recentLogsRead = 30;
+const _maxRecentActions = 4;
+
+/// The library actions behind the latest logs, newest first. Read once per
+/// visit, so a log does not move the tiles under the user's finger.
+@riverpod
+Future<List<ActionModel>> recentActions(Ref ref) async {
+  final userId = ref.watch(userIdProvider);
+  if (userId == null) return const [];
+  final waiting = ref.read(waitingLogsProvider);
+  final (library, repo) = await (
+    ref.watch(actionLibraryProvider.future),
+    ref.watch(actionLogRepositoryProvider.future),
+  ).wait;
+  final logs = await repo
+      .watchUserActionLogs(userId, limit: _recentLogsRead)
+      .first;
+  final byId = {for (final action in library) action.id: action};
+  return {
+    for (final log in mergeWaitingLogs(logs, waiting)) ?byId[log.actionId],
+  }.take(_maxRecentActions).toList();
+}
+
 // =============================================================================
 // State Providers
 // =============================================================================
@@ -168,7 +191,7 @@ class SelectedSortOption extends _$SelectedSortOption {
   @override
   ActionSortOption build() {
     ref.watch(userIdProvider);
-    return ActionSortOption.random;
+    return ActionSortOption.alphabeticalAsc;
   }
 
   void select(ActionSortOption option) {
@@ -187,6 +210,8 @@ class PinnedActionId extends _$PinnedActionId {
 
   // ignore: use_setters_to_change_properties
   void pin(String id) => state = id;
+
+  void clear() => state = null;
 }
 
 /// Selected SDG for filtering actions.

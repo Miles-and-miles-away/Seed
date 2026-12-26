@@ -70,8 +70,21 @@ void main() {
       language: 'en',
     );
 
+    List<String> cardIds(WidgetTester tester) => [
+      for (final card in tester.widgetList<ActionCard>(find.byType(ActionCard)))
+        card.action.id,
+    ];
+
+    void useTallView(WidgetTester tester) {
+      tester.view.physicalSize = const Size(400, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+    }
+
     Widget buildScreen({
       List<ActionModel>? actions,
+      List<ActionModel> recent = const [],
+      VoidCallback? onRecentRead,
       String? initialCategory,
       int? initialSdg,
       bool isLoading = false,
@@ -91,6 +104,10 @@ void main() {
               return Completer<List<ActionModel>>().future;
             }
             return Future.value(actions ?? testActions);
+          }),
+          recentActionsProvider.overrideWith((_) async {
+            onRecentRead?.call();
+            return recent;
           }),
           filteredActionsProvider.overrideWith((ref) {
             if (isLoading) {
@@ -392,6 +409,134 @@ void main() {
       expect(find.byType(SdgFilterChips), findsOneWidget);
     });
 
+    testWidgets('recent actions sit above the list until a filter is on', (
+      tester,
+    ) async {
+      useTallView(tester);
+      await tester.pumpWidget(
+        buildScreen(recent: [testActions[2], testActions.first]),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Recent Actions'), findsOneWidget);
+      expect(find.text('All actions'), findsOneWidget);
+      expect(cardIds(tester).take(2), ['action3', 'action1']);
+      expect(find.byType(ActionCard), findsNWidgets(6));
+      expect(find.text('Clear filters'), findsNothing);
+
+      await tester.tap(find.text('Transport'));
+      await tester.pumpAndSettle();
+      expect(find.text('Recent Actions'), findsNothing);
+      expect(cardIds(tester), ['action2']);
+    });
+
+    testWidgets('recents are read once while filters go on and off', (
+      tester,
+    ) async {
+      var reads = 0;
+      await tester.pumpWidget(
+        buildScreen(recent: [testActions.first], onRecentRead: () => reads++),
+      );
+      await tester.pumpAndSettle();
+      final goal = ProviderScope.containerOf(
+        tester.element(find.byType(ActionLogScreen)),
+      ).read(selectedSdgFilterProvider.notifier)..select(11);
+      await tester.pumpAndSettle();
+      expect(find.text('Recent Actions'), findsNothing);
+
+      goal.clear();
+      await tester.pump();
+
+      expect(find.text('Recent Actions'), findsOneWidget);
+      expect(reads, 1);
+    });
+
+    testWidgets('no recent actions, no section titles', (tester) async {
+      await tester.pumpWidget(buildScreen());
+      await tester.pumpAndSettle();
+
+      expect(find.text('Recent Actions'), findsNothing);
+      expect(find.text('All actions'), findsNothing);
+    });
+
+    testWidgets('one tap clears category, goal and search', (tester) async {
+      useTallView(tester);
+      await tester.pumpWidget(
+        buildScreen(initialCategory: 'transport', initialSdg: 11),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, 'bike');
+      await tester.pump(const Duration(seconds: 1));
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(ActionLogScreen)),
+      );
+      expect(container.read(actionSearchQueryProvider), 'bike');
+      expect(container.read(selectedSdgFilterProvider), 11);
+
+      await tester.tap(find.text('Clear filters'));
+      await tester.pumpAndSettle();
+
+      expect(container.read(selectedCategoryProvider), isNull);
+      expect(container.read(selectedSdgFilterProvider), isNull);
+      expect(container.read(actionSearchQueryProvider), isEmpty);
+      expect(find.text('bike'), findsNothing);
+      expect(find.text('Clear filters'), findsNothing);
+      expect(find.byType(ActionCard), findsNWidgets(4));
+    });
+
+    for (final locale in const [Locale('ja'), Locale('es')]) {
+      for (final width in testPhoneWidths) {
+        testWidgets('recents and clear fit in $locale at $width pt', (
+          tester,
+        ) async {
+          sizeViewport(tester, size: Size(width, 900));
+          await tester.pumpWidget(
+            buildScreen(
+              locale: locale,
+              recent: testActions,
+              scaler: const TextScaler.linear(2),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+
+          ProviderScope.containerOf(
+            tester.element(find.byType(ActionLogScreen)),
+          ).read(selectedSdgFilterProvider.notifier).select(11);
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+
+    testWidgets('the goal chips scroll away, the search stays', (tester) async {
+      await tester.pumpWidget(
+        buildScreen(
+          actions: [
+            for (var i = 0; i < 30; i++)
+              testActions.first.copyWith(id: 'many$i'),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      double visibleChips() =>
+          tester
+              .getRect(find.byType(SdgFilterChips, skipOffstage: false))
+              .bottom -
+          tester.getRect(find.byType(NestedScrollView)).top;
+      expect(visibleChips(), isPositive);
+
+      await tester.fling(
+        find.byType(ActionCard).first,
+        const Offset(0, -400),
+        1500,
+      );
+      await tester.pumpAndSettle();
+
+      expect(visibleChips(), isNonPositive);
+      expect(find.byType(TextField).hitTestable(), findsOneWidget);
+    });
+
     testWidgets('the sort control shares the search row', (tester) async {
       tester.view.physicalSize = const Size(360, 800);
       tester.view.devicePixelRatio = 1.0;
@@ -402,7 +547,7 @@ void main() {
       // It used to sit on a row of its own, right-aligned, with dead
       // space beside it. Same row now, and icon-only so the search
       // field keeps its width.
-      expect(find.byIcon(Icons.shuffle), findsOneWidget);
+      expect(find.byIcon(Icons.sort), findsOneWidget);
       final search = tester.getRect(find.byType(TextField).first);
       final sort = tester.getRect(find.byType(ActionSortDropdown));
       expect(sort.center.dy, closeTo(search.center.dy, 1));
@@ -427,12 +572,6 @@ void main() {
     // The grid needs a tall viewport here: at the default 800x600 the
     // second row of tiles is never built, so a missing tile and an
     // off-screen one look the same.
-    void useTallView(WidgetTester tester) {
-      tester.view.physicalSize = const Size(400, 1600);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
-    }
-
     testWidgets('the energy category shows actions only, no calculator tile', (
       tester,
     ) async {
@@ -494,10 +633,9 @@ void main() {
     List<String> shuffledIds(List<ActionModel> actions, int seed) =>
         [for (final a in actions) a.id]..shuffle(Random(seed));
 
-    List<String> cardIds(WidgetTester tester) => [
-      for (final card in tester.widgetList<ActionCard>(find.byType(ActionCard)))
-        card.action.id,
-    ];
+    final startShuffled = selectedSortOptionProvider.overrideWithBuild(
+      (_, _) => ActionSortOption.random,
+    );
 
     testWidgets('one shuffle per mount, a chosen sort across mounts', (
       tester,
@@ -530,6 +668,7 @@ void main() {
             userIdProvider.overrideWithValue(testUser.uid),
             actionLibraryProvider.overrideWith((ref) async => testActions),
             actionShuffleSeedProvider.overrideWith((ref) => ++seedBuilds),
+            startShuffled,
           ],
           child: MaterialApp.router(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -584,6 +723,7 @@ void main() {
             userIdProvider.overrideWithValue(testUser.uid),
             actionLibraryProvider.overrideWith((ref) async => testActions),
             actionShuffleSeedProvider.overrideWith((ref) => ++seedBuilds),
+            startShuffled,
           ],
           child: const ActionLogScreen(),
         ),
@@ -629,6 +769,7 @@ void main() {
             userIdProvider.overrideWithValue(testUser.uid),
             actionLibraryProvider.overrideWith((ref) async => actions),
             actionShuffleSeedProvider.overrideWith((ref) => seed),
+            startShuffled,
           ],
           child: const ActionLogScreen(initialCategory: 'transport'),
         ),
@@ -702,6 +843,23 @@ void main() {
             ),
           )
           .shape;
+
+      testWidgets('counts as a filter that "Clear filters" removes', (
+        tester,
+      ) async {
+        await open(tester, category: '', action: 'transport3');
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(ActionLogScreen)),
+        );
+        expect(container.read(selectedCategoryProvider), isNull);
+        expect(container.read(pinnedActionIdProvider), 'transport3');
+
+        await tester.tap(find.text('Clear filters'));
+        await tester.pumpAndSettle();
+
+        expect(container.read(pinnedActionIdProvider), isNull);
+        expect(find.text('Clear filters'), findsNothing);
+      });
 
       testWidgets('leads the grid, ahead of the calculator entry', (
         tester,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,7 +9,7 @@ import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
-import 'package:seed_app/features/mascot/mascot.dart';
+import 'package:seed_app/features/actions/presentation/utils/handle_action_tap.dart';
 import 'package:seed_app/features/progress/domain/entities/impact_equivalency.dart';
 import 'package:seed_app/features/progress/domain/services/impact_equivalencies.dart';
 import 'package:seed_app/features/progress/presentation/providers/progress_providers.dart';
@@ -404,14 +406,19 @@ class _TransportCalculatorScreenState
           chosenIds: chosenIds,
           baselineIds: baselineIds,
         ),
-    successMessage: l10n.transportChoiceLoggedMessage(
-      formatCO2Compact(deltaGrams.round(), l10n.localeName),
+    successMessage: () => withLogNews(
+      l10n,
+      l10n.transportChoiceLoggedMessage(
+        formatCO2Compact(deltaGrams.round(), l10n.localeName),
+        choicePoints(deltaGrams.round()),
+      ),
+      ref.read(actionLogProvider).value,
     ),
     onSuccess: () {
-      MascotCheer.show(
-        context,
-        streakDays: ref.read(actionLogProvider).value?.firstLogStreakDays,
-      );
+      final result = ref.read(actionLogProvider).value;
+      if (result != null) {
+        unawaited(reportLogNews(context, ref, result, alwaysCheer: true));
+      }
       ref.read(journeyOptionsProvider.notifier).clear();
       setState(() {
         for (final cities in _legCities) {

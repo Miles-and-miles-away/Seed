@@ -101,6 +101,83 @@ Future<ActionLogResult?> logActionWithWaitMessage(
   return result;
 }
 
+/// [logged], with a line for a log that waits on this device.
+String withLogNews(
+  AppLocalizations l10n,
+  String logged,
+  ActionLogResult? result,
+) => [
+  logged,
+  if (result?.queuedOffline ?? false) l10n.actionSavedOffline,
+].join('\n');
+
+/// Reports the rest of [result] once its celebrations close: the mascot's
+/// cheer, a new level, and a completed daily challenge. The cheer marks the
+/// day's first log and the log that reaches the goal, or every log with
+/// [alwaysCheer].
+Future<void> reportLogNews(
+  BuildContext context,
+  WidgetRef ref,
+  ActionLogResult result, {
+  bool alwaysCheer = false,
+  double bottomClearance = 0,
+}) async {
+  // The shell queues this log's celebrations at a frame's end.
+  await WidgetsBinding.instance.endOfFrame;
+  if (!context.mounted) return;
+  await celebrationsDone(context);
+  if (!context.mounted) return;
+
+  // The day's first log dances and the other logs jump.
+  final firstLogStreakDays = result.firstLogStreakDays;
+  if (alwaysCheer ||
+      firstLogStreakDays != null ||
+      result.newGoalCount == ref.read(effectiveDailyGoalTargetProvider)) {
+    MascotCheer.show(
+      context,
+      bottomClearance: bottomClearance,
+      streakDays: firstLogStreakDays,
+      hatched: result.hatchedMascotId != null,
+    );
+  }
+
+  if (result.newLevel case final level?) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(AppLocalizations.of(context).levelReached(level)),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: Theme.of(context).colorScheme.primary,
+      ),
+    );
+  }
+
+  if (!result.challengeCompleted) return;
+  _showChallengeCompleted(context);
+  if (ref.read(mascotCelebrationPendingProvider)) return;
+  unawaited(ref.read(settingsProvider.notifier).confirmDailyReminder());
+}
+
+/// Says that the daily challenge is complete and offers its eco-fact.
+void _showChallengeCompleted(BuildContext context) {
+  final l10n = AppLocalizations.of(context);
+  final colorScheme = Theme.of(context).colorScheme;
+  // The message outlives the screen that shows it.
+  final router = GoRouter.of(context);
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(l10n.challengeCompletedSnackbar),
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: colorScheme.tertiary,
+      persist: false,
+      action: SnackBarAction(
+        label: l10n.challengeSeeFact,
+        textColor: colorScheme.onTertiary,
+        onPressed: () => router.go(appRoutes.dailyFact),
+      ),
+    ),
+  );
+}
+
 /// Handles tapping an action card: shows the appropriate
 /// dialog and logs the action if confirmed.
 Future<void> handleActionTap(
@@ -166,70 +243,28 @@ Future<void> _logAndReport(
     );
 
     final l10n = AppLocalizations.of(context);
-    final logged = l10n.actionLogged(action.points);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          logResult.queuedOffline
-              ? '$logged\n${l10n.actionSavedOffline}'
-              : logged,
+          withLogNews(l10n, l10n.actionLogged(action.points), logResult),
         ),
         behavior: SnackBarBehavior.floating,
         backgroundColor: Theme.of(context).colorScheme.primary,
       ),
     );
 
-    if (logResult.challengeCompleted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            AppLocalizations.of(context).challengeCompletedSnackbar,
-          ),
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: Theme.of(context).colorScheme.tertiary,
-        ),
-      );
-    }
-
-    final newIds = await discoverAndCelebrateEcoDex(
+    await discoverAndCelebrateEcoDex(
       context,
       ref,
       minActionsCount: logResult.newTotalActionsCount,
     );
     if (!context.mounted) return;
-
-    // The day's first log dances and the goal-crossing log jumps, but not
-    // when a dialog or the inbox follows: the overlay would float over it.
-    final firstLogStreakDays = logResult.firstLogStreakDays;
-    final goalReached =
-        logResult.newGoalCount == ref.read(effectiveDailyGoalTargetProvider);
-    if ((firstLogStreakDays != null || goalReached) &&
-        newIds.isEmpty &&
-        !logResult.shouldShowMilestone &&
-        !logResult.challengeCompleted) {
-      MascotCheer.show(
-        context,
-        bottomClearance: appBottomNavHeight(context),
-        streakDays: firstLogStreakDays,
-      );
-    }
-
-    if (!logResult.challengeCompleted ||
-        ref.read(mascotCelebrationPendingProvider)) {
-      return;
-    }
-    // The shell queues this route's celebrations at a frame's end; go drops them.
-    await WidgetsBinding.instance.endOfFrame;
-    if (!context.mounted) return;
-    await celebrationsDone(context);
-    if (!context.mounted) return;
-    unawaited(ref.read(settingsProvider.notifier).confirmDailyReminder());
-    // Pushing a Home-branch page from a root route duplicates the shell.
-    if (StatefulNavigationShell.maybeOf(context) != null) {
-      unawaited(context.push(appRoutes.dailyFact));
-    } else {
-      context.go(appRoutes.dailyFact);
-    }
+    await reportLogNews(
+      context,
+      ref,
+      logResult,
+      bottomClearance: appBottomNavHeight(context),
+    );
   } else {
     final logState = ref.read(actionLogProvider);
     // Null result with no error means this action is already being

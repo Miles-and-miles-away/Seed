@@ -46,6 +46,8 @@
   },
   "actionLogging": "記録中…",
   "noActionsFound": "アクションが見つかりません",
+  "clearFilters": "絞り込みを解除",
+  "actionLogAllActions": "すべてのアクション",
   "actionHistoryTitle": "アクション履歴",
   "today": "今日",
   "yesterday": "昨日",
@@ -69,6 +71,7 @@
       }
     }
   },
+  "levelReached": "レベル{level}に到達しました！",
   "stageWithLevel": "{stage}（レベル{level}）",
   "co2Saved": "{amount} CO₂削減",
   "@co2Saved": {
@@ -368,7 +371,7 @@
       }
     }
   },
-  "eggDiscoverySubtitle": "30日間毎日アクションを記録して孵化させよう。",
+  "eggDiscoverySubtitle": "7日間毎日アクションを記録して孵化させよう。",
   "eggDaysLeftHint": "{count, plural, other{あと{count}日アクションを記録するとタマゴが孵化します。}}1日でも空くと、カウントは最初からやり直しです。",
   "@eggDaysLeftHint": {
     "placeholders": {
@@ -377,6 +380,7 @@
       }
     }
   },
+  "eggHatchesIn": "あと{count}日でタマゴが孵化します。",
   "eggStreakResetMessage": "1日空いたため、タマゴのカウントは最初からやり直しです。",
   "speciesUnlockHint": "相棒がレベル{level}になると、タマゴが見つかります。タマゴからは新しい相棒が孵化します。",
   "@speciesUnlockHint": {
@@ -411,6 +415,7 @@
   "maxEvolutionTitle": "最大進化！",
   "maxEvolutionSubtitle": "相棒が最終形態になりました！",
   "maxEvolutionEggHint": "タマゴを育てて新しい相棒を見つけよう！",
+  "maxEvolutionSwitchHint": "相棒は最終形態です。「マイマスコット」から別の相棒を選んで育てよう！",
   "sdgAboutGoal": "この目標について",
   "sdgViewTargets": "ターゲットを見る",
   "sdgTargetsTitle": "国連ターゲット",
@@ -768,6 +773,7 @@
   "challengeAnyCategory": "全カテゴリ",
   "challengeLocked": "ロック中",
   "progressCalendarTab": "カレンダー",
+  "calendarDayLabel": "{date}。アクション{count}件を記録。1日の目標は{target}件。",
   "ecoDexTab": "エコ図鑑",
   "impactTab": "インパクト",
   "periodToday": "今日",
@@ -923,7 +929,7 @@
   "transportLogChoiceTitle": "環境に優しい方を選びますか？",
   "transportLogChoiceBody": "これを移動のアクションとして記録し、低炭素な選択で避けられた{amount}のCO2eを貯めましょう。",
   "transportLogChoiceCta": "{label}を今日の選択として記録",
-  "transportChoiceLoggedMessage": "記録しました。{amount}のCO2eを貯めました。",
+  "transportChoiceLoggedMessage": "記録しました。{amount}のCO2eを貯めて、{points}ポイント獲得しました。",
   "transportCustomActionName": "{worse}ではなく{greener}を選択",
   "transportChoseLabel": "選んだ手段",
   "transportInsteadOfLabel": "避けた手段",
@@ -1153,11 +1159,15 @@
       }
     }
   },
-  "foodChoiceLoggedMessage": "記録しました。{amount}のCO2eを貯めました。",
+  "foodChoiceLoggedMessage": "記録しました。{amount}のCO2eを貯めて、{points}ポイント獲得しました。",
   "@foodChoiceLoggedMessage": {
     "placeholders": {
       "amount": {
         "type": "String"
+      },
+      "points": {
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1340,6 +1350,7 @@
   "walkthroughComplete": "これで全部です。もうSeedのことはよく分かりましたね。エコ図鑑に新しい発見が待っています。一緒に育っていきましょう。",
   "walkthroughChecklistTitle": "見つけるもの",
   "walkthroughNext": "次へ",
+  "walkthroughSkip": "案内をスキップ",
   "walkthroughGotIt": "わかった",
   "walkthroughStart": "はじめる",
   "settingsReplayWalkthrough": "アプリ案内をもう一度見る",

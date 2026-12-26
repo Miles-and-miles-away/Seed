@@ -46,6 +46,8 @@
   },
   "actionLogging": "Logging your action...",
   "noActionsFound": "No actions found",
+  "clearFilters": "Clear filters",
+  "actionLogAllActions": "All actions",
   "actionHistoryTitle": "Action History",
   "today": "Today",
   "yesterday": "Yesterday",
@@ -62,6 +64,15 @@
   },
   "levelLabel": "Level {level}",
   "@levelLabel": {
+    "placeholders": {
+      "level": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "levelReached": "You reached Level {level}!",
+  "@levelReached": {
     "placeholders": {
       "level": {
         "type": "int",
@@ -406,9 +417,18 @@
       }
     }
   },
-  "eggDiscoverySubtitle": "Log actions every day for 30 days to hatch it.",
+  "eggDiscoverySubtitle": "Log actions every day for 7 days to hatch it.",
   "eggDaysLeftHint": "{count, plural, one{Log actions on {count} more day to hatch your egg.} other{Log actions on {count} more days to hatch your egg.}} Miss a day and the count starts again.",
   "@eggDaysLeftHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eggHatchesIn": "{count, plural, one{Your egg hatches in {count} more day.} other{Your egg hatches in {count} more days.}}",
+  "@eggHatchesIn": {
+    "description": "Line under the streak in the mascot's speech while the user has an egg",
     "placeholders": {
       "count": {
         "type": "int"
@@ -456,6 +476,7 @@
   "maxEvolutionTitle": "Maximum Evolution!",
   "maxEvolutionSubtitle": "Your companion has reached their full potential!",
   "maxEvolutionEggHint": "Nurture your egg to discover a new companion!",
+  "maxEvolutionSwitchHint": "Your companion is fully grown. Choose another one in My Mascots and help it grow!",
   "sdgAboutGoal": "About this Goal",
   "sdgViewTargets": "View targets",
   "sdgTargetsTitle": "UN Targets",
@@ -852,6 +873,21 @@
   "challengeAnyCategory": "Any category",
   "challengeLocked": "Locked",
   "progressCalendarTab": "Calendar",
+  "calendarDayLabel": "{date}. {count, plural, =1{1 action} other{{count} actions}} logged. Daily goal: {target}.",
+  "@calendarDayLabel": {
+    "description": "Screen reader label of a day in the progress calendar",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
   "ecoDexTab": "Eco-Dex",
   "impactTab": "Impact",
   "periodToday": "Today",
@@ -1234,11 +1270,15 @@
       }
     }
   },
-  "transportChoiceLoggedMessage": "Logged. You banked {amount} CO2e.",
+  "transportChoiceLoggedMessage": "{points, plural, one{Logged. You banked {amount} CO2e and earned 1 point.} other{Logged. You banked {amount} CO2e and earned {points} points.}}",
   "@transportChoiceLoggedMessage": {
     "placeholders": {
       "amount": {
         "type": "String"
+      },
+      "points": {
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1511,11 +1551,15 @@
       }
     }
   },
-  "foodChoiceLoggedMessage": "Logged. You banked {amount} CO2e.",
+  "foodChoiceLoggedMessage": "{points, plural, one{Logged. You banked {amount} CO2e and earned 1 point.} other{Logged. You banked {amount} CO2e and earned {points} points.}}",
   "@foodChoiceLoggedMessage": {
     "placeholders": {
       "amount": {
         "type": "String"
+      },
+      "points": {
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2200,6 +2244,7 @@
   "walkthroughComplete": "That's everything. You know Seed better than most now. Something new is waiting in the Eco-Dex. Let's grow.",
   "walkthroughChecklistTitle": "Things to find",
   "walkthroughNext": "Next",
+  "walkthroughSkip": "Skip the tour",
   "walkthroughGotIt": "Got it",
   "walkthroughStart": "Let's go",
   "settingsReplayWalkthrough": "Replay walkthrough",

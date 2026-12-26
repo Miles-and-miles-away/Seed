@@ -1,10 +1,25 @@
+import 'dart:async';
+
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mocktail/mocktail.dart';
 
+import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/utils/helpers.dart';
+import 'package:seed_app/features/actions/data/models/action_log_model.dart';
+import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
+import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
+import 'package:seed_app/features/settings/data/models/user_settings_model.dart';
+import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/features/transport/transport.dart';
+import 'package:seed_app/shared/domain/carbon_comparison.dart';
+import 'package:seed_app/shared/providers/notification_providers.dart';
+import 'package:seed_app/shared/services/fcm_service.dart';
+import 'package:seed_app/shared/widgets/celebration_overlay.dart';
 import 'package:seed_app/shared/widgets/comparison_widgets.dart';
 
 import '../../../../helpers/test_helpers.dart';
@@ -39,8 +54,48 @@ const _cityA = City(name: 'Alphaville', cc: 'AA', lat: 0, lon: 0, mass: 'T');
 const _cityB = City(name: 'Betatown', cc: 'BB', lat: 0, lon: 1, mass: 'T');
 const _cityC = City(name: 'Gammaburg', cc: 'CC', lat: 0, lon: 0.5, mass: 'T');
 
+final _bankedResult = ActionLogResult(
+  actionLog: ActionLogModel(
+    id: 'log',
+    actionId: 'choice',
+    actionName: 'Choice',
+    category: 'transport',
+    points: 1,
+    co2Grams: 1,
+    loggedAt: DateTime(2026),
+  ),
+  newLevel: 3,
+  newStreakDays: 1,
+  challengeCompleted: true,
+);
+
+class _BankedLog extends ActionLogNotifier {
+  @override
+  AsyncValue<ActionLogResult?> build() => AsyncValue.data(_bankedResult);
+}
+
+class _FakeChoiceLogger extends TransportChoiceLogger {
+  @override
+  Future<AsyncValue<void>?> logChoice({
+    required String name,
+    required int co2Grams,
+    required Iterable<String> chosenIds,
+    required Iterable<String> baselineIds,
+  }) async => const AsyncValue.data(null);
+}
+
+class _MockFcmService extends Mock implements FCMService {}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  final fcm = _MockFcmService();
+  when(
+    fcm.permissionStatus,
+  ).thenAnswer((_) async => AuthorizationStatus.notDetermined);
+  when(
+    fcm.requestPermissions,
+  ).thenAnswer((_) async => AuthorizationStatus.authorized);
 
   // Cities default to empty so the sheet holds exactly one TextField
   // (the distance); the prefill tests opt into a city list.
@@ -49,10 +104,22 @@ void main() {
     Set<String> waterBlocked = const {},
     Locale? locale,
     ThemeData? theme,
+    bool banked = false,
+    GoRouter? router,
   }) => createTestWidget(
+    router: router,
     locale: locale,
     theme: theme,
     overrides: [
+      if (banked) ...[
+        fcmServiceProvider.overrideWithValue(fcm),
+        mascotCelebrationPendingProvider.overrideWithValue(false),
+        userSettingsProvider.overrideWith(
+          (_) => Stream.value(const UserSettingsModel()),
+        ),
+        actionLogProvider.overrideWith(_BankedLog.new),
+        transportChoiceLoggerProvider.overrideWith(_FakeChoiceLogger.new),
+      ],
       transportModesProvider.overrideWith((_) async => _testModes),
       transportCitiesProvider.overrideWith((_) async => cities),
       transportCityLinksProvider.overrideWith((_) async => const <CityLink>[]),
@@ -219,6 +286,72 @@ void main() {
         find.textContaining(formatCO2Compact(expected.round(), 'en')),
         findsWidgets,
       );
+    });
+
+    testWidgets('a banked saving says its points, the level and the fact', (
+      tester,
+    ) async {
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => const TransportCalculatorScreen(),
+          ),
+          GoRoute(
+            path: appRoutes.dailyFact,
+            builder: (_, _) => const Scaffold(body: Text('inbox')),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(buildApp(banked: true, router: router));
+      await tester.pumpAndSettle();
+      // SeedApp keeps these settings alive.
+      ProviderScope.containerOf(
+        tester.element(find.byType(Scaffold).first),
+      ).listen(userSettingsProvider, (_, _) {});
+      await addLeg(tester, modeName: 'Test Rail', distance: '100');
+      await addLeg(tester, modeName: 'Test Car', distance: '100', column: 1);
+
+      const delta = 12500;
+      final log = find.text('Log Option A as a choice I took today');
+      await tester.ensureVisible(log);
+      await tester.tap(log);
+      late VoidCallback closeCelebration;
+      unawaited(
+        showCelebrationOverlay(tester.element(log), (close) {
+          closeCelebration = close;
+          return const SizedBox.shrink();
+        }),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(
+        find.text(
+          'Logged. You banked ${formatCO2Compact(delta, 'en')} CO2e and '
+          'earned ${choicePoints(delta)} points.',
+        ),
+        findsOneWidget,
+      );
+      final reached = find.text('You reached Level 3!');
+      await tester.pump(const Duration(seconds: 6));
+      expect(reached, findsNothing);
+      verifyNever(fcm.requestPermissions);
+      closeCelebration();
+      for (var i = 0; i < 20 && reached.evaluate().isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      expect(reached, findsOneWidget);
+      verify(fcm.requestPermissions).called(1);
+      final seeFact = find.text("See today's eco-fact");
+      for (var i = 0; i < 20 && seeFact.evaluate().isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      await tester.pumpAndSettle();
+      await tester.tap(seeFact);
+      await tester.pumpAndSettle();
+      expect(find.text('inbox'), findsOneWidget);
     });
 
     testWidgets('both columns built shows the delta and the bank action', (

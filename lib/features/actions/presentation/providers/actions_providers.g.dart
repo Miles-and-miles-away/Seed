@@ -326,6 +326,55 @@ final class UserActionLogsProvider
 
 String _$userActionLogsHash() => r'5a62cb7fd475f22ba42bcd41f5734c4189f6a2b2';
 
+/// The library actions behind the latest logs, newest first. Read once per
+/// visit, so a log does not move the tiles under the user's finger.
+
+@ProviderFor(recentActions)
+final recentActionsProvider = RecentActionsProvider._();
+
+/// The library actions behind the latest logs, newest first. Read once per
+/// visit, so a log does not move the tiles under the user's finger.
+
+final class RecentActionsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<ActionModel>>,
+          List<ActionModel>,
+          FutureOr<List<ActionModel>>
+        >
+    with
+        $FutureModifier<List<ActionModel>>,
+        $FutureProvider<List<ActionModel>> {
+  /// The library actions behind the latest logs, newest first. Read once per
+  /// visit, so a log does not move the tiles under the user's finger.
+  RecentActionsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'recentActionsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$recentActionsHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<List<ActionModel>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<ActionModel>> create(Ref ref) {
+    return recentActions(ref);
+  }
+}
+
+String _$recentActionsHash() => r'0b9fff7e5ef4dcbc7fc1c69fc8064130f30764be';
+
 /// Currently selected action category for filtering.
 /// Null means "All" categories.
 
@@ -579,7 +628,7 @@ final class SelectedSortOptionProvider
 }
 
 String _$selectedSortOptionHash() =>
-    r'399f2f7da0ebedda0560909c55d7f3e6ed78a219';
+    r'26c4353a0e5f5c7f80e8922f7a12480e0ac0ae9a';
 
 /// The Log Action sort for this app session, reset per signed-in user.
 
@@ -637,7 +686,7 @@ final class PinnedActionIdProvider
   }
 }
 
-String _$pinnedActionIdHash() => r'b7c3a41b142820ca0858d0131f1c86808d24201d';
+String _$pinnedActionIdHash() => r'136c91887856b239aae180a56b00d47d2140dea9';
 
 /// The daily challenge's action, shown first for this Log Action visit.
 

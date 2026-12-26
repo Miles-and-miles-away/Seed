@@ -145,7 +145,10 @@ class _ActionLogConfirmationDialogState
                 onPressed: () => Navigator.of(
                   context,
                 ).pop(const ActionLogConfirmationResult(confirmed: false)),
-                style: FilledButton.styleFrom(backgroundColor: categoryColor),
+                style: FilledButton.styleFrom(
+                  backgroundColor: categoryColor,
+                  foregroundColor: inkOnFill(categoryColor),
+                ),
                 child: Text(l10n.buttonClose),
               ),
             ]
@@ -165,7 +168,10 @@ class _ActionLogConfirmationDialogState
                         : _noteController.text.trim(),
                   ),
                 ),
-                style: FilledButton.styleFrom(backgroundColor: categoryColor),
+                style: FilledButton.styleFrom(
+                  backgroundColor: categoryColor,
+                  foregroundColor: inkOnFill(categoryColor),
+                ),
                 child: Text(l10n.buttonConfirm),
               ),
             ],

@@ -182,7 +182,7 @@ Key terms used throughout the codebase and documentation.
 | **Action Log** | A user's recorded instance of completing an action. Stored per-user in `users/{uid}/actionLog`. Immutable once created. |
 | **Action Category** | Grouping for actions: `recycling`, `transport`, `food`, `energy`, `consumption`, `water`, `community`, `advocacy`, `learning`. |
 | **Points** | Virtual currency earned by logging actions. Drives leveling and mascot evolution. |
-| **Level** | User progression tier calculated from total points. Geometric scaling: base 100 pts, 1.5x per level. |
+| **Level** | User progression tier calculated from total points. Geometric scaling: base 21 pts, 1.025x per level. |
 | **CO2 Savings** | Environmental impact measured in grams of CO2 saved per action. Aggregated per user and per SDG. |
 | **Daily Goal** | User-defined target number of actions to log per day. |
 | **Daily Summary** | Aggregated snapshot of a single day's activity (action count, points, CO2). Stored at `users/{uid}/dailySummaries/{YYYY-MM-DD}`. |
@@ -196,7 +196,7 @@ Key terms used throughout the codebase and documentation.
 | **Mascot Species** | Template defining a type of mascot (e.g., "seed"). Each has 4 evolution stages and SVG assets. Stored in `mascotSpecies` collection. |
 | **Evolution Stage** | Visual form of a mascot at a level threshold. 4 stages: Stage 1 (L1), Stage 2 (L10), Stage 3 (L25), Stage 4 (L50). |
 | **Evolution Celebration** | Full-screen confetti overlay shown when a mascot advances to the next stage. |
-| **Egg** | Reward received when a mascot reaches max evolution (level 50). Requires 30 consecutive days of activity to hatch into a new species. |
+| **Egg** | Reward received when a mascot reaches stage 3 (level 25). Requires 7 consecutive days of activity to hatch into a new species. |
 | **Cosmetic Item** | Optional decoration equippable on mascots (hats, accessories, backgrounds). Stored in `cosmeticItems` collection. |
 
 ### Streaks & Engagement
@@ -921,7 +921,7 @@ flutter build apk --dart-define=REVENUECAT_KEY=pk_xxxxx
 
 | Task | Description | Priority | Status |
 |------|-------------|----------|--------|
-| Level system (logic) | Points → levels with logarithmic scaling | P0 | ✅ Done |
+| Level system (logic) | Points → levels with geometric scaling | P0 | ✅ Done |
 | Evolution thresholds | 4 stages at levels 1, 10, 25, 50 | P0 | ✅ Done |
 | Mascot selection | Choose starter mascot + name on signup | P0 | ✅ Done |
 | Mascot display | Render mascot on home screen with quick stats | P0 | ✅ Done |
@@ -1353,7 +1353,7 @@ This keeps small actions rewarding while making big actions feel appropriately i
 7. ~~**User profile**~~ ✅ Done (stats cards, level progress, CO₂ saved)
 
 **Phase 2:**
-8. ~~**Level system logic**~~ ✅ Done (logarithmic scaling formula)
+8. ~~**Level system logic**~~ ✅ Done (geometric scaling formula)
 9. ~~**Mascot selection**~~ ✅ Done (species selection + naming)
 10. ~~**Mascot display**~~ ✅ Done (home screen + detail screen)
 11. ~~**Evolution stages**~~ ✅ Done (4 stages with SVG assets)
