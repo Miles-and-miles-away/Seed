@@ -86,6 +86,7 @@ Widget _worldScene(
   bool rain = false,
   double seconds = 1.6,
   GardenTile? sown,
+  Set<GardenTile> openBeds = const {},
 }) {
   final animator = GardenAnimator(random: math.Random(1))
     ..sync(
@@ -108,6 +109,7 @@ Widget _worldScene(
     _worldSize,
     world: world,
     dark: dark,
+    openBeds: openBeds,
   );
 }
 
@@ -326,6 +328,23 @@ void main() {
           _worldScene(_fullWorld, rain: true, seconds: 2.5),
           _worldScene(_world, dark: true, rain: true, seconds: 1.4),
         ],
+      ]);
+    });
+
+    testWidgets('the coast and the forest at night', (tester) async {
+      Widget night(Biome biome, GardenTile sown) {
+        final world = GardenWorld({biome: newBiomeSize});
+        final planted = {..._mixedGarden(world).keys, sown};
+        return _worldScene(
+          world,
+          dark: true,
+          sown: sown,
+          openBeds: world.beds.toSet().difference(planted),
+        );
+      }
+
+      await _expectSheet(tester, 'worlds_dark.png', _worldSize, [
+        [night(Biome.coast, (x: -1, y: 1)), night(Biome.forest, (x: 1, y: -1))],
       ]);
     });
 

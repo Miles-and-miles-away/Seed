@@ -55,7 +55,7 @@ typedef PlantMoment = ({
 });
 
 /// Moonlight over the colours of a plant.
-const Color _night = Color(0xFFBCC2F2);
+const Color plantMoonlight = Color(0xFFBCC2F2);
 
 /// The drawing of one kind, with the origin where the plant leaves the soil.
 abstract class PlantArt {
@@ -79,18 +79,20 @@ abstract class PlantArt {
 
 /// Draws plants in the garden's ink, in the colours of their health.
 class PlantBrush {
-  const PlantBrush(this.canvas, {this.witherStep = 0, this.dark = false});
+  const PlantBrush(this.canvas, {this.witherStep = 0, this.light});
 
   final Canvas canvas;
   final int witherStep;
-  final bool dark;
+
+  /// What shines on every colour but the outlines, or null by day.
+  final Color? light;
 
   /// Only a fresh plant plays.
   bool get fresh => witherStep == 0;
 
   Color _tint(Color color) {
     final shown = _wither(color);
-    return dark ? shown.shadedBy(_night) : shown;
+    return light == null ? shown : shown.shadedBy(light!);
   }
 
   Color _wither(Color color) {

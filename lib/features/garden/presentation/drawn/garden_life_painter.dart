@@ -188,28 +188,29 @@ class GardenLifePainter extends CustomPainter {
       .bedOutline(bed, inset: 0.1)
       .shift(Offset(0, -view.tileWidth * _bedRaise));
 
-  void _paintWetSoil(Canvas canvas, GardenTile bed) => canvas.drawPath(
-    _soilOutline(bed),
-    Paint()..color = terrainOf(biomeOf(bed)).wet,
-  );
+  void _paintWetSoil(Canvas canvas, GardenTile bed) =>
+      canvas.drawPath(_soilOutline(bed), Paint()..color = _terrainOf(bed).wet);
 
   Offset _soil(GardenTile bed) =>
       view.bedCentre(bed) - Offset(0, view.tileWidth * _bedRaise);
 
-  static final Map<Biome, LinearGradient> _sweeps = {
-    for (final biome in Biome.values)
-      biome: LinearGradient(
+  Terrain _terrainOf(GardenTile bed) => terrainOf(biomeOf(bed), dark: dark);
+
+  static final Map<Color, LinearGradient> _sweeps = {};
+
+  static LinearGradient _sweepOf(Color light) =>
+      _sweeps[light] ??= LinearGradient(
         colors: [
           for (final alpha in const [0.0, opacityModerate, 0.0])
-            terrainOf(biome).sweep.withValues(alpha: alpha),
+            light.withValues(alpha: alpha),
         ],
-      ),
-  };
+      );
 
   /// A clear line round free soil, and the walkthrough's sweep across it.
   void _paintOpen(Canvas canvas, GardenTile bed) {
     final soil = _soilOutline(bed);
-    canvas.stroke(soil, terrainOf(biomeOf(bed)).open, _openLine);
+    final terrain = _terrainOf(bed);
+    canvas.stroke(soil, terrain.open, _openLine);
     if (animator.reduceMotion) return;
     final sweep = shimmerSweepDuration.inMilliseconds / 1000;
     final rest = shimmerSweepGap.inMilliseconds / 1000;
@@ -221,9 +222,9 @@ class GardenLifePainter extends CustomPainter {
     canvas.drawPath(
       soil,
       Paint()
-        ..shader = _sweeps[biomeOf(bed)]!.createShader(
-          Rect.fromLTWH(left, bounds.top, band, bounds.height),
-        ),
+        ..shader = _sweepOf(
+          terrain.sweep,
+        ).createShader(Rect.fromLTWH(left, bounds.top, band, bounds.height)),
     );
   }
 
@@ -254,7 +255,7 @@ class GardenLifePainter extends CustomPainter {
       ..skew(_windLean * math.sin(phase), 0)
       ..scale(unit * width, unit * pop);
     final aside = view.project(animator.gardener.position).dx - soil.dx;
-    final terrain = terrainOf(biomeOf(bed));
+    final terrain = _terrainOf(bed);
     paintPlant(
       canvas,
       plant.kind,

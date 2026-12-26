@@ -8,6 +8,7 @@ import 'package:seed_app/features/garden/domain/garden_account.dart';
 import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_shop.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_ground_painter.dart';
+import 'package:seed_app/features/garden/presentation/drawn/garden_ink.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_view.dart';
 import 'package:seed_app/features/garden/presentation/garden_labels.dart';
 import 'package:seed_app/features/garden/presentation/widgets/shop_offer.dart';
@@ -106,6 +107,7 @@ class ShopSizeCard extends StatelessWidget {
                         size: size,
                         next: next,
                         added: Theme.of(context).colorScheme.primary,
+                        dark: Theme.of(context).brightness == Brightness.dark,
                       ),
                     ),
                   ),
@@ -190,6 +192,7 @@ class _GrowthPainter extends CustomPainter {
     required this.size,
     required this.next,
     required this.added,
+    required this.dark,
   });
 
   static const double _gapShare = 0.16;
@@ -199,9 +202,13 @@ class _GrowthPainter extends CustomPainter {
   final BiomeSize size;
   final BiomeSize next;
   final Color added;
+  final bool dark;
+
+  Color _lit(Color color) => dark ? color.shadedBy(moonlight) : color;
 
   @override
   void paint(Canvas canvas, Size area) {
+    final terrain = terrainOf(biome, dark: dark);
     final cell = area.shortestSide / math.max(next.cols, next.rows);
     final ground = Offset.zero & Size(cell * next.cols, cell * next.rows);
     canvas
@@ -211,12 +218,12 @@ class _GrowthPainter extends CustomPainter {
       )
       ..drawRRect(
         RRect.fromRectAndRadius(ground, const Radius.circular(radiusXs)),
-        Paint()..color = terrainOf(biome).top,
+        Paint()..color = _lit(terrain.top),
       );
     final rim = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = _rimWidth
-      ..color = bedRim;
+      ..color = _lit(bedRim);
     for (var col = 0; col < next.cols; col++) {
       for (var row = 0; row < next.rows; row++) {
         final isNew = col >= size.cols || row >= size.rows;
@@ -229,10 +236,7 @@ class _GrowthPainter extends CustomPainter {
           const Radius.circular(radiusXs / 2),
         );
         canvas
-          ..drawRRect(
-            bed,
-            Paint()..color = isNew ? added : terrainOf(biome).soil,
-          )
+          ..drawRRect(bed, Paint()..color = isNew ? added : _lit(terrain.soil))
           ..drawRRect(bed, rim);
       }
     }
@@ -242,5 +246,6 @@ class _GrowthPainter extends CustomPainter {
   bool shouldRepaint(_GrowthPainter oldDelegate) =>
       oldDelegate.size != size ||
       oldDelegate.next != next ||
-      oldDelegate.added != added;
+      oldDelegate.added != added ||
+      oldDelegate.dark != dark;
 }

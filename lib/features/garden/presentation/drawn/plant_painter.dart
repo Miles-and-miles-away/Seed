@@ -104,11 +104,12 @@ void paintPlant(
   PlantMoment moment = _still,
 }) {
   final dark = moment.dark;
+  final light = dark ? plantMoonlight : null;
   final (:stage, :witherStep, :dormant, wateringsToGrow: _) = health;
-  final brush = PlantBrush(canvas, witherStep: witherStep, dark: dark)
+  final brush = PlantBrush(canvas, witherStep: witherStep, light: light)
     ..oval(const Offset(0, 1), 24, 9, Color.alphaBlend(wet, soil.foot));
   Picture recorded(void Function(PlantBrush brush) paint) => _record(
-    (canvas) => paint(PlantBrush(canvas, witherStep: witherStep, dark: dark)),
+    (canvas) => paint(PlantBrush(canvas, witherStep: witherStep, light: light)),
   );
   if (dormant) {
     canvas.drawPicture(

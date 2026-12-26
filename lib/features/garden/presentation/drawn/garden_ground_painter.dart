@@ -66,11 +66,29 @@ const Terrain _meadow = (
 const Color _yellowSand = Color(0xFFFFD35C);
 const Color _yellowSandFurrow = Color(0xFFE0A93A);
 const Color _pathSand = Color(0xFFE9C48A);
-const Color _ripple = Color(0xFFD3A467);
-const Color _drying = Color(0xFFD3AB7C);
-const Color _shallows = Color(0xFF8FDCE0);
-const Color _deeper = Color(0xFF63C3D3);
-const Color _foam = Color(0xFFFDFEFA);
+
+typedef _Tide = ({
+  Color ripple,
+  Color drying,
+  Color foam,
+  Color shallows,
+  Color deeper,
+});
+
+const _Tide _dayTide = (
+  ripple: Color(0xFFD3A467),
+  drying: Color(0xFFD3AB7C),
+  foam: Color(0xFFFDFEFA),
+  shallows: Color(0xFF8FDCE0),
+  deeper: Color(0xFF63C3D3),
+);
+const _Tide _nightTide = (
+  ripple: Color(0xFFCDB371),
+  drying: Color(0xFFBCA76C),
+  foam: Color(0xFFFFFFE8),
+  shallows: Color(0xFF62B3AD),
+  deeper: Color(0xFF418790),
+);
 
 /// Sand stays yellow with water, and heaps up without a dark spot.
 const Terrain _coast = (
@@ -92,8 +110,36 @@ const Terrain _coast = (
   paving: _paveTide,
 );
 
+/// Sand by night. The moonlight goes over the ground, not over the marks.
+const Terrain _nightCoast = (
+  top: Color(0xFFFFF3A0),
+  edge: Color(0xFFC0AB6C),
+  path: Color(0xFFFFE78E),
+  soil: Color(0xFFFFCD4B),
+  furrow: Color(0xFFC49739),
+  wet: Color(0x73241E28),
+  plantSoil: (
+    foot: Color(0x00000000),
+    mound: Color(0xFF907539),
+    hollow: Color(0xFF644F2E),
+    bump: Color(0xFFC1A04C),
+    bumpLit: Color(0xFFE7C563),
+  ),
+  open: AppColors.gold,
+  sweep: AppColors.gold,
+  paving: _paveNightTide,
+);
+
 const Color _humus = Color(0xFF5A3D2E);
 const Color _humusFurrow = Color(0xFF3F2920);
+
+const PlantSoil _plantHumus = (
+  foot: Color(0xFF4A3125),
+  mound: Color(0xFF4A3125),
+  hollow: Color(0xFF2A1A12),
+  bump: Color(0xFF8E6242),
+  bumpLit: Color(0xFFA97A55),
+);
 
 const Terrain _forest = (
   top: Color(0xFF4F7F4A),
@@ -102,22 +148,29 @@ const Terrain _forest = (
   soil: _humus,
   furrow: _humusFurrow,
   wet: _wetEarth,
-  plantSoil: (
-    foot: Color(0xFF4A3125),
-    mound: Color(0xFF4A3125),
-    hollow: Color(0xFF2A1A12),
-    bump: Color(0xFF8E6242),
-    bumpLit: Color(0xFFA97A55),
-  ),
+  plantSoil: _plantHumus,
+  open: AppColors.gold,
+  sweep: AppColors.gold,
+  paving: _paveLeaves,
+);
+
+const Terrain _nightForest = (
+  top: Color(0xFF5C873E),
+  edge: Color(0xFF416431),
+  path: Color(0xFF795439),
+  soil: Color(0xFF6F5036),
+  furrow: Color(0xFF493424),
+  wet: Color(0x8C0E0806),
+  plantSoil: _plantHumus,
   open: AppColors.gold,
   sweep: AppColors.gold,
   paving: _paveLeaves,
 );
 
 /// The clearing is lawn, like the meadow.
-Terrain terrainOf(Biome? biome) => switch (biome) {
-  Biome.coast => _coast,
-  Biome.forest => _forest,
+Terrain terrainOf(Biome? biome, {bool dark = false}) => switch (biome) {
+  Biome.coast => dark ? _nightCoast : _coast,
+  Biome.forest => dark ? _nightForest : _forest,
   Biome.meadow || null => _meadow,
 };
 
@@ -138,13 +191,29 @@ bool _underBed(GardenWorld world, List<Offset> outline) =>
 /// Where the sea starts, past the path at the clearing.
 const double _shoreStart = 1.4;
 
-/// Sand with ripples, and the tide coming in from the open side.
 void _paveTide(
   Canvas canvas,
   GardenView view,
   _Land land,
   Path path,
   _Litter _,
+) => _paintTide(canvas, view, land, path, _dayTide);
+
+void _paveNightTide(
+  Canvas canvas,
+  GardenView view,
+  _Land land,
+  Path path,
+  _Litter _,
+) => _paintTide(canvas, view, land, path, _nightTide);
+
+/// Sand with ripples, and the tide coming in from the open side.
+void _paintTide(
+  Canvas canvas,
+  GardenView view,
+  _Land land,
+  Path path,
+  _Tide tide,
 ) {
   final rect = land.paved;
   Path shore(double reach, double wave) {
@@ -187,13 +256,16 @@ void _paveTide(
   canvas
     ..save()
     ..clipPath(path)
-    ..stroke(view.onGround(ripples), _ripple, unit * 1.3)
-    ..drawPath(sea(0.92, 0.2), Paint()..color = _drying)
-    ..drawPath(sea(0.72, 0.24), Paint()..color = _foam)
-    ..drawPath(sea(0.6, 0.24), Paint()..color = _shallows)
-    ..drawPath(sea(0.2, 0.2), Paint()..color = _deeper)
+    ..stroke(view.onGround(ripples), tide.ripple, unit * 1.3)
+    ..drawPath(sea(0.92, 0.2), Paint()..color = tide.drying)
+    ..drawPath(sea(0.72, 0.24), Paint()..color = tide.foam)
+    ..drawPath(sea(0.6, 0.24), Paint()..color = tide.shallows)
+    ..drawPath(sea(0.2, 0.2), Paint()..color = tide.deeper)
     ..restore();
 }
+
+/// Takes the violet out of shells in the moonlight.
+const Color _shellLight = Color(0xFFFFF3C0);
 
 /// Where shells lie on a tile of path, in turn.
 const List<List<Offset>> _shellSpots = [
@@ -320,7 +392,7 @@ const Color _moon = Color(0xFFF4F0D8);
 const Color _cloud = Color(0xB3FFFFFF);
 
 /// The light of the night on the ground.
-const Color _moonlight = Color(0xFF7A80C6);
+const Color moonlight = Color(0xFF7A80C6);
 
 const double _pathHalf = 0.4;
 const double _pathEdgeWidth = 1.5;
@@ -544,7 +616,12 @@ bool _hasRoom(
 
 /// What lies on the ground. Each thing keeps its distance from all before it.
 class _Litter {
-  _Litter(this.view, Map<Biome?, _Land> lands, List<_Edge> rim) {
+  _Litter(
+    this.view,
+    Map<Biome?, _Land> lands,
+    List<_Edge> rim, {
+    required this.dark,
+  }) {
     _plantTrees();
     _setRim(rim);
     _fixed = items.length;
@@ -556,6 +633,7 @@ class _Litter {
   }
 
   final GardenView view;
+  final bool dark;
   final List<GroundItem> items = [];
   late final int _fixed;
 
@@ -732,7 +810,7 @@ class _Litter {
       case Biome.forest when !onPath && kind == 0:
         _things.add((Decor.fern, index, at));
       case Biome.forest when !onPath && kind < 3:
-        _specks.add((_forest.top, at, 0.05 + size * 0.06));
+        _specks.add((terrainOf(from, dark: dark).top, at, 0.05 + size * 0.06));
       case Biome.forest:
         _loose.add(_leafFrom(at, random));
       case Biome.coast when kind == 0:
@@ -743,7 +821,11 @@ class _Litter {
           ..moveTo(at.dx, at.dy)
           ..relativeQuadraticBezierTo(0.09, 0.12, 0, 0.24);
       case Biome.coast:
-        _specks.add((_pathSand, at, 0.025 + size * 0.04));
+        _specks.add((
+          terrainOf(from, dark: dark).path,
+          at,
+          0.025 + size * 0.04,
+        ));
       case Biome.meadow when fromPath:
         _specks.add((_road, at, 0.03 + size * 0.04));
       case Biome.meadow:
@@ -788,7 +870,11 @@ class _Litter {
       (color, path) =>
           canvas.drawPath(view.onGround(path), Paint()..color = color),
     );
-    canvas.stroke(view.onGround(_ripples), _pathSand, view.designScale * 1.4);
+    canvas.stroke(
+      view.onGround(_ripples),
+      terrainOf(Biome.coast, dark: dark).path,
+      view.designScale * 1.4,
+    );
     _leaves.paint(canvas, view);
     _paint(canvas, items.skip(_fixed));
   }
@@ -802,7 +888,8 @@ class _Litter {
         ..save()
         ..translate(at.dx, at.dy)
         ..scale(view.designScale);
-      decor?.paint(canvas, index);
+      final isShell = pathShells.contains(decor);
+      decor?.paint(canvas, index, light: dark && isShell ? _shellLight : null);
       canvas.restore();
     }
   }
@@ -818,10 +905,7 @@ class GardenGroundPainter extends _StillPainter {
       canvas.saveLayer(
         Offset.zero & size,
         Paint()
-          ..colorFilter = const ColorFilter.mode(
-            _moonlight,
-            BlendMode.modulate,
-          ),
+          ..colorFilter = const ColorFilter.mode(moonlight, BlendMode.modulate),
       );
     }
     final lands = _lands;
@@ -841,12 +925,14 @@ class GardenGroundPainter extends _StillPainter {
     }
   }
 
+  Terrain _terrainOf(Biome? biome) => terrainOf(biome, dark: dark);
+
   Map<Biome?, _Land> get _lands => {
     for (final ground in view.grounds.skip(2)) ground.biome: _landOf(ground),
   };
 
   _Litter _litterOn(Map<Biome?, _Land> lands) =>
-      _Litter(view, lands, _edges(_decorInset, front: true));
+      _Litter(view, lands, _edges(_decorInset, front: true), dark: dark);
 
   @visibleForTesting
   List<GroundItem> get items => _litterOn(_lands).items;
@@ -968,7 +1054,7 @@ class GardenGroundPainter extends _StillPainter {
       canvas
         ..drawPath(
           slab(rect, depth * 0.3),
-          Paint()..color = terrainOf(biome).edge,
+          Paint()..color = _terrainOf(biome).edge,
         )
         ..restore();
     }
@@ -989,7 +1075,7 @@ class GardenGroundPainter extends _StillPainter {
         in lands.entries) {
       canvas.drawPath(
         Path.combine(PathOperation.intersect, lawn, land),
-        Paint()..color = terrainOf(biome).top,
+        Paint()..color = _terrainOf(biome).top,
       );
     }
     canvas.stroke(lawn, _lawnShine, 1.5);
@@ -1015,7 +1101,7 @@ class GardenGroundPainter extends _StillPainter {
       ..stroke(road, _roadEdge, _pathEdgeWidth);
     _paintPebbles(canvas, litter);
     for (final (:biome, rect: _) in view.grounds.skip(2)) {
-      final terrain = terrainOf(biome);
+      final terrain = _terrainOf(biome);
       final path = Path.combine(
         PathOperation.intersect,
         network,
@@ -1060,7 +1146,7 @@ class GardenGroundPainter extends _StillPainter {
           ..lineTo(bed.x + reach, bed.y + row);
       }
     }
-    final terrain = terrainOf(biome);
+    final terrain = _terrainOf(biome);
     final raise = Offset(0, -view.tileWidth * 0.07);
     final top = foot.shift(raise);
     final soil = bare.shift(raise);
@@ -1138,6 +1224,7 @@ class GardenGroundPainter extends _StillPainter {
           alongX ? Offset(to - _fenceEnd, line) : Offset(line, to - _fenceEnd),
         ),
         unit: view.designScale,
+        dark: dark,
       );
     }
   }

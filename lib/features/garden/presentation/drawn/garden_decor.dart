@@ -68,7 +68,8 @@ enum Decor {
   final double radius;
 
   /// [index] varies the picture.
-  void paint(Canvas canvas, int index) => _paint(PlantBrush(canvas), index);
+  void paint(Canvas canvas, int index, {Color? light}) =>
+      _paint(PlantBrush(canvas, light: light), index);
 }
 
 /// What stands at the rim of [biome], in turn.

@@ -10,6 +10,7 @@ const Color _driftwood = Color(0xFFCBB08A);
 const Color _rope = Color(0xFFE9D3A2);
 const Color _ropeLine = Color(0xFF8C7048);
 const Color _log = Color(0xFF9A6B45);
+const Color _nightLog = Color(0xFFC79570);
 const Color _logCut = Color(0xFFD9AE7C);
 const Color _logLine = Color(0xFF4E3521);
 
@@ -24,6 +25,7 @@ void paintFence(
   required Offset from,
   required Offset to,
   required double unit,
+  bool dark = false,
 }) {
   final gap = switch (biome) {
     Biome.coast || Biome.forest => _postGap,
@@ -40,7 +42,7 @@ void paintFence(
     case Biome.coast:
       _paintRope(canvas, feet);
     case Biome.forest:
-      _paintLogs(canvas, feet);
+      _paintLogs(canvas, feet, dark ? _nightLog : _log);
     case Biome.meadow || null:
       _paintPickets(canvas, feet);
   }
@@ -131,9 +133,9 @@ void _paintRope(Canvas canvas, List<Offset> feet) {
   canvas.inkedStroke(rope, _rope, 2.4, _ropeLine);
 }
 
-void _paintLogs(Canvas canvas, List<Offset> feet) {
-  _paintRails(canvas, feet, const [0.36, 0.7], _log, _logLine, 4);
+void _paintLogs(Canvas canvas, List<Offset> feet, Color log) {
+  _paintRails(canvas, feet, const [0.36, 0.7], log, _logLine, 4);
   for (final foot in feet) {
-    _paintPost(canvas, foot, 8.5, _height, const (_log, _logCut, _logLine));
+    _paintPost(canvas, foot, 8.5, _height, (log, _logCut, _logLine));
   }
 }
