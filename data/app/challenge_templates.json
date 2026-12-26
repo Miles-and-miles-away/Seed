@@ -108,7 +108,7 @@
       "titleJa": "ヴィーガンウィーク",
       "descriptionEn": "Skip meat or fish, choose plant milk or log a vegan day, every day for 7 days.",
       "descriptionEs": "Evita la carne o el pescado, elige bebida vegetal o registra un día vegano, cada día durante 7 días.",
-      "descriptionJa": "7日間毎日、肉や魚の料理をスキップするか、植物性ミルクを選ぶか、1日ヴィーガンで過ごそう。"
+      "descriptionJa": "7日間毎日、肉や魚をスキップ、植物性ミルク、1日ヴィーガンのどれかを記録しよう。"
     },
     {
       "id": "md_veganuary",
@@ -120,7 +120,7 @@
       "titleJa": "ヴィーガニュアリー",
       "descriptionEn": "Skip meat or fish, choose plant milk or log a vegan day, every day for 30 days.",
       "descriptionEs": "Evita la carne o el pescado, elige bebida vegetal o registra un día vegano, cada día durante 30 días.",
-      "descriptionJa": "30日間毎日、肉や魚の料理をスキップするか、植物性ミルクを選ぶか、1日ヴィーガンで過ごそう。"
+      "descriptionJa": "30日間毎日、肉や魚をスキップ、植物性ミルク、1日ヴィーガンのどれかを記録しよう。"
     },
     {
       "id": "md_zero_waste_week",
