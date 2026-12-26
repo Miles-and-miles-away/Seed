@@ -36,6 +36,7 @@ class SproutPainter extends DrawnMascotPainter {
     tongue: Color(0xFFFC9078),
   );
 
+  static const double _x = DrawnMascotPainter.designSize / 2;
   static const double _up = -math.pi / 2;
   static const double _stemWidth = 2.4;
   static const double _twigWidth = 3.2;
@@ -48,6 +49,8 @@ class SproutPainter extends DrawnMascotPainter {
 
   static const double _toeWidth = 0.7;
   static const double _toeSpread = 0.66;
+  static const double _leafDepth = 0.5;
+  static const double _shadeSide = 0.3;
 
   static const List<MascotRig> _rigs = [
     (
@@ -119,7 +122,7 @@ class SproutPainter extends DrawnMascotPainter {
     bodyPath(_bodies[0]),
     bodyPath(_bodies[1]),
     _trunkPath(_bodies[2], _hems[0]),
-    _trunkPath(_bodies[3], _hems[1]),
+    _treeAt(1, 0),
   ];
 
   static final List<Path> _bodyShades = _bodyPaths.map(shadeOf).toList();
@@ -180,9 +183,20 @@ class SproutPainter extends DrawnMascotPainter {
     ..moveTo(0.4, 0.5)
     ..quadraticBezierTo(2.8, -1, 5.4, -0.4);
 
+  // The root toes stand on four sides, so a turn never leaves a gap.
+  static Path _treeAt(double across, double slide) => _trunkPath(
+    _bodies[3],
+    _hems[1],
+    [-across, slide, across, if (slide != 0) -slide],
+  );
+
   // A domed top, straight sides and a flared hem, with root toes if any.
-  static Path _trunkPath(MascotBody body, _Hem hem) {
-    const x = DrawnMascotPainter.designSize / 2;
+  static Path _trunkPath(
+    MascotBody body,
+    _Hem hem, [
+    List<double> toes = const [],
+  ]) {
+    const x = _x;
     final (:top, :mid, bottom: toeTip, halfWidth: w) = body;
     final s = w * hem.waist;
     final bottom = toeTip - hem.toeHeight / 2;
@@ -195,8 +209,7 @@ class SproutPainter extends DrawnMascotPainter {
       ..cubicTo(x - s * 0.98, bottom - 9, x - s * 0.93, mid, x - s, top + s)
       ..cubicTo(x - s, top + s * 0.45, x - s * 0.55, top, x, top)
       ..close();
-    if (hem.toeHeight == 0) return trunk;
-    return const [-1.0, 0.0, 1.0].fold(
+    return toes.fold(
       trunk,
       (path, side) => Path.combine(
         PathOperation.union,
@@ -237,31 +250,51 @@ class SproutPainter extends DrawnMascotPainter {
   ];
 
   static const List<(double, double, double)> _canopyLobes = [
-    (50, 24, 20),
-    (27, 32, 15),
-    (73, 32, 15),
-    (36, 16, 13),
-    (64, 16, 13),
+    (0, 24, 20),
+    (-23, 32, 15),
+    (23, 32, 15),
+    (-14, 16, 13),
+    (14, 16, 13),
+  ];
+
+  // In front of the canopy and behind it; at rest the middle hides them.
+  static const List<(double, double, double)> _innerLobes = [
+    (-23, 32, 11.5),
+    (23, 32, 11.5),
+    (-14, 16, 11.5),
+    (14, 16, 11.5),
   ];
 
   static const double _canopyShadeTop = 18;
   static const double _canopyWidth = DrawnMascotPainter.designSize;
 
-  static final Path _canopy = _canopyLobes.fold(
-    Path(),
-    (path, lobe) => Path.combine(
-      PathOperation.union,
-      path,
-      Path()..addOval(
-        Rect.fromCircle(center: Offset(lobe.$1, lobe.$2), radius: lobe.$3),
-      ),
-    ),
-  );
+  static final Path _canopy = _canopyAt(1, 0);
+
+  static Path _canopyAt(double across, double slide) =>
+      [
+        for (final (x, y, r) in _canopyLobes) (x * across, y, r),
+        if (slide != 0)
+          for (final (x, y, r) in _innerLobes) (x * slide, y, r),
+      ].fold(
+        Path(),
+        (path, lobe) => Path.combine(
+          PathOperation.union,
+          path,
+          Path()..addOval(
+            Rect.fromCircle(
+              center: Offset(_x + lobe.$1, lobe.$2),
+              radius: lobe.$3,
+            ),
+          ),
+        ),
+      );
+
+  static final Path _canopyShade = _canopyShadeOf(_canopy);
 
   // The upper lobes would only catch a stray sliver of shade.
-  static final Path _canopyShade = Path.combine(
+  static Path _canopyShadeOf(Path canopy) => Path.combine(
     PathOperation.intersect,
-    shadeOf(_canopy),
+    shadeOf(canopy),
     Path()..addRect(
       const Rect.fromLTRB(0, _canopyShadeTop, _canopyWidth, _canopyWidth),
     ),
@@ -332,27 +365,31 @@ class SproutPainter extends DrawnMascotPainter {
   @override
   void paintGround(Canvas canvas) {
     if (stage == 1) return;
-    paintFeet(canvas, () => part(canvas, _foot, _limb), kick: true);
+    paintFeet(canvas, () => part(canvas, _foot, _limb));
   }
 
   @override
   void paintBody(Canvas canvas) {
-    final path = bodyOutline;
+    final turning = stage == 4 && pose.slide != 0;
+    final path = turning ? _treeAt(across, pose.slide) : bodyOutline;
+    final shade = turning ? shadeOf(path) : _bodyShades[stage - 1];
     paintArms(canvas, () => _paintArm(canvas));
     paintTop(canvas, () => _paintStem(canvas));
     weigh(canvas, path);
-    canvas
-      ..drawPath(path, fill(_body))
-      ..drawPath(
-        _bodyShades[stage - 1],
+    canvas.drawPath(path, fill(_body));
+    paintLight(canvas, () {
+      canvas.drawPath(
+        shade,
         fill(
           stage == 1
               ? _bodyShade.withValues(alpha: DrawnMascotPainter.seedShadeAlpha)
               : _bodyShade,
         ),
       );
-    if (stage < 4) paintBodyHighlight(canvas, _bodyLight);
+      if (stage < 4) paintBodyHighlight(canvas, _bodyLight);
+    });
     canvas.drawPath(path, ink(_body));
+    paintArms(canvas, () => _paintArm(canvas), inFront: true);
     if (stage == 4) paintTop(canvas, () => _paintCanopy(canvas));
   }
 
@@ -362,25 +399,27 @@ class SproutPainter extends DrawnMascotPainter {
       math.sin(pose.quirk * math.pi) *
       math.sin(pose.quirk * 2 * math.pi * rustleShakes);
 
-  ({Offset centre, double narrow}) _blossomAt(int index) {
+  ({Offset centre, double narrow}) _blossomAt(int index, Path canopy) {
     final (x: home, :y, :reach) = _blossoms[index];
     final (:x, :narrow) = roundDome(home, reach);
-    return (
-      centre: Offset(DrawnMascotPainter.designSize / 2 + x, y),
-      narrow: narrow,
-    );
+    final girth = canopy.getBounds().width / _canopy.getBounds().width;
+    return (centre: Offset(_x + x * girth, y), narrow: narrow);
   }
+
+  Path get _turnedCanopy =>
+      pose.slide == 0 ? _canopy : _canopyAt(across, pose.slide);
 
   // Only the tree lets petals go: a small sprout would seem to lose leaves.
   @override
   void paintFront(Canvas canvas) {
     if (stage < 4) return;
+    final canopy = _turnedCanopy;
     paintPieces(
       canvas,
       _blossoms.length,
       pose.quirk,
       at: (i, t) {
-        final from = _blossomAt(i).centre;
+        final from = _blossomAt(i, canopy).centre;
         return from +
             _petalFall.scale(from.dx < 50 ? -t : t, t) +
             Offset(_petalSwing * math.sin(t * 2 * math.pi), 0);
@@ -420,25 +459,29 @@ class SproutPainter extends DrawnMascotPainter {
   void _paintStem(Canvas canvas) {
     final rest = _stemTips[stage - 1];
     if (rest == null) return;
-    // The sapling's leaves grow all round, so a turn does not change them.
-    final side = stage == 3 ? mirror : swivel;
-    final tip = DrawnMascotPainter.swivelled(rest, side);
+    final tip = turned(rest);
     final top = rig.top;
-    final bend = top.dx - 0.6 * side;
+    final bend = top.dx - 0.6 * swivel;
     final stem = Path()
       ..moveTo(top.dx, top.dy + 1.5)
       ..quadraticBezierTo(bend, (top.dy + tip.dy) / 2, tip.dx, tip.dy);
     const around = _stemWidth + DrawnMascotPainter.outlineWidth * 2;
     weigh(canvas, stem, around);
     canvas.drawPath(stem, ink(_leafShade, around));
-    for (final (i, (:angle, :length, :width)) in _leaves[stage - 1].indexed) {
-      final blade = Offset.fromDirection(angle, length).scale(side, 1);
-      final leaf = (
-        angle: blade.direction,
-        length: blade.distance,
-        width: width,
-      );
-      _paintLeaf(canvas, tip, leaf, _leafFlutter * _flutter(i) * side);
+    for (final layer in const [-1, 0, 1]) {
+      for (final (i, (:angle, :length, :width)) in _leaves[stage - 1].indexed) {
+        final rest = Offset.fromDirection(angle, length);
+        if (layerOf(rest.dx.roundToDouble().sign) != layer) continue;
+        // The pairs stand across each other, so a turn never flattens all.
+        final depth = i ~/ 2 == 0 ? _leafDepth : -_leafDepth;
+        final blade = turnedReach(rest, rest.dx * depth);
+        final leaf = (
+          angle: blade.direction,
+          length: blade.distance,
+          width: width,
+        );
+        _paintLeaf(canvas, tip, leaf, _leafFlutter * _flutter(i) * swivel);
+      }
     }
     canvas.drawPath(stem, line(_leafShade, _stemWidth));
   }
@@ -457,12 +500,14 @@ class SproutPainter extends DrawnMascotPainter {
       ..moveTo(0, 0)
       ..quadraticBezierTo(length / 2, -width * 0.2, length, 0)
       ..extendWithPath(lower, Offset.zero);
+    final below =
+        math.cos(leaf.angle) - math.sin(leaf.angle) * mirror * _shadeSide;
     canvas
       ..save()
       ..translate(from.dx, from.dy)
       ..rotate(leaf.angle + turn)
-      // The shade stays on the lower side of a leaf that points left.
-      ..scale(1, math.cos(leaf.angle) < 0 ? -1 : 1);
+      // The light comes from above, a little from the left of the screen.
+      ..scale(1, below < 0 ? -1 : 1);
     weigh(canvas, blade);
     canvas
       ..drawPath(blade, fill(_leaf))
@@ -474,13 +519,14 @@ class SproutPainter extends DrawnMascotPainter {
   void _paintCanopy(Canvas canvas) {
     final flying = _birdFlying;
     if (!flying) _paintBird(canvas);
-    weigh(canvas, _canopy);
-    canvas
-      ..drawPath(_canopy, fill(_leaf))
-      ..drawPath(_canopyShade, fill(_leafShade))
-      ..drawPath(_canopy, ink(_leaf));
+    final canopy = _turnedCanopy;
+    final shade = pose.slide == 0 ? _canopyShade : _canopyShadeOf(canopy);
+    weigh(canvas, canopy);
+    canvas.drawPath(canopy, fill(_leaf));
+    paintLight(canvas, () => canvas.drawPath(shade, fill(_leafShade)));
+    canvas.drawPath(canopy, ink(_leaf));
     for (var i = 0; i < _blossoms.length; i++) {
-      final (:centre, :narrow) = _blossomAt(i);
+      final (:centre, :narrow) = _blossomAt(i, canopy);
       final spot = centre + Offset(0, _blossomJiggle * _flutter(i));
       final turned = Matrix4.translationValues(spot.dx, spot.dy, 0)
         ..scaleByDouble(narrow, 1, 1, 1);
@@ -494,8 +540,9 @@ class SproutPainter extends DrawnMascotPainter {
   double get _birdCross =>
       (pose.swim % _birdCycle - (_birdCycle - _birdFlight)) / _birdFlight;
 
-  // Off its perch for a hop, as the coral fish hide.
-  double get _birdUp => math.min(pose.hide, 2 - pose.hide);
+  // Off its perch for a hop, or while the tree turns below it.
+  double get _birdUp =>
+      math.max(math.min(pose.hide, 2 - pose.hide), pose.slide.abs());
 
   bool get _birdFlying => _birdCross > 0 || _birdUp > 0;
 

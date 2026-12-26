@@ -9,7 +9,13 @@ import 'package:seed_app/features/mascot/presentation/drawn/mascot_pose.dart';
 
 typedef _Branch = ({double angle, double length, int forks, double width});
 typedef _Fish = ({Offset centre, double facing});
-typedef _Tube = ({Offset centre, Size size, double turn, Offset root});
+typedef _Tube = ({
+  Offset centre,
+  double depth,
+  Size size,
+  double turn,
+  Offset root,
+});
 
 /// Coral: Polyp, Colony, Reef, Ecosystem.
 class CoralPainter extends DrawnMascotPainter {
@@ -39,6 +45,7 @@ class CoralPainter extends DrawnMascotPainter {
     tongue: Color(0xFFFF9C9C),
   );
 
+  static const double _x = DrawnMascotPainter.designSize / 2;
   static const double _forkTurn = 0.8;
   static const double _forkAt = 0.5;
   static const double _forkLength = 0.6;
@@ -51,6 +58,8 @@ class CoralPainter extends DrawnMascotPainter {
   static const double _dartDive = 9;
   static const double _dartDives = 3;
   static const double _reefSway = 0.35;
+  static const double _crownDepth = 0.5;
+  static const double _edgeOn = 1e-6;
   static const Offset _bubbleRoot = Offset(70, 48);
   static const Size _footSize = Size(13, 10);
 
@@ -123,25 +132,45 @@ class CoralPainter extends DrawnMascotPainter {
     ..._bodyPaths.skip(1).map(shadeOf),
   ];
 
-  // A scalloped fringe of the second colour along the base of the body.
-  static final List<Path> _fringes = [
-    for (final (index, body) in _bodies.indexed)
-      Path.combine(PathOperation.intersect, _bodyPaths[index], _scallops(body)),
+  // Angle from the front, half width and height of each lobe of the fringe.
+  static final List<(double, double, double)> _scallops = [
+    for (final (x, width, height) in const [
+      (-0.62, 0.42, 1.0),
+      (0.05, 0.36, 0.62),
+      (0.66, 0.4, 0.9),
+    ])
+      (math.asin(x), width / math.sqrt(1 - x * x), height),
+    (math.pi / 2, 0.5, 0.75),
   ];
 
-  static Path _scallops(MascotBody body) {
+  // A scalloped fringe of the second colour along the base of the body.
+  static Path _fringeAt(int index, double slide, double mirror) {
+    final body = _bodies[index];
     final w = body.halfWidth;
     final h = (body.bottom - body.mid) * _fringeHeight;
-    Rect lobe(double x, double width, double height) => Rect.fromCenter(
-      center: Offset(50 + w * x, body.bottom),
-      width: w * width * 2,
-      height: h * height * 2,
-    );
-    return Path()
-      ..addOval(lobe(-0.62, 0.42, 1))
-      ..addOval(lobe(0.05, 0.36, 0.62))
-      ..addOval(lobe(0.66, 0.4, 0.9));
+    final lobes = Path();
+    for (final (rest, width, height) in _scallops) {
+      final angle = rest * mirror + math.asin(slide);
+      final facing = math.cos(angle);
+      if (facing.abs() < _edgeOn) continue;
+      lobes.addOval(
+        Rect.fromCenter(
+          center: Offset(_x + w * math.sin(angle) * facing.sign, body.bottom),
+          width: w * width * facing.abs() * 2,
+          height: h * height * 2,
+        ),
+      );
+    }
+    return Path.combine(PathOperation.intersect, _bodyPaths[index], lobes);
   }
+
+  static final Map<double, List<Path>> _restFringes = {
+    for (final mirror in const [1.0, -1.0])
+      mirror: [
+        for (var index = 0; index < _bodies.length; index++)
+          _fringeAt(index, 0, mirror),
+      ],
+  };
 
   static const List<List<_Branch>> _crowns = [
     [
@@ -180,36 +209,39 @@ class CoralPainter extends DrawnMascotPainter {
     ..lineTo(8.5, 3.4)
     ..close();
 
-  static final Path _seaGrass = Path()
-    ..moveTo(8, -3)
-    ..quadraticBezierTo(8, -15, 18, -20)
-    ..moveTo(14, -3)
-    ..quadraticBezierTo(15, -10, 27, -12);
+  // Root, bend and tip of each blade, from a foot, and the depth.
+  static const List<List<(Offset, double)>> _seaGrass = [
+    [(Offset(8, -3), 4), (Offset(8, -15), 5), (Offset(18, -20), 10)],
+    [(Offset(14, -3), -4), (Offset(15, -10), -5), (Offset(27, -12), -12)],
+  ];
 
   // The stage 4 reef garden: tube sponges and a bubble coral beside the
   // branching coral, so the crown is a soft mass of several kinds.
   static const List<_Tube> _tubes = [
     (
       centre: Offset(28, 37),
+      depth: 6,
       size: Size(10, 24),
       turn: -0.45,
       root: Offset(33, 48),
     ),
     (
       centre: Offset(21, 45.5),
+      depth: -6,
       size: Size(8.5, 14),
       turn: -0.9,
       root: Offset(26, 50),
     ),
   ];
 
-  static const List<(double, double, double)> _bubbleLobes = [
-    (70, 40, 8.5),
-    (79, 46, 6.5),
-    (77.5, 33, 5.5),
+  static const List<({Offset centre, double depth, double radius})>
+  _bubbleLobes = [
+    (centre: Offset(70, 40), depth: 0, radius: 8.5),
+    (centre: Offset(79, 46), depth: -6, radius: 6.5),
+    (centre: Offset(77.5, 33), depth: 6, radius: 5.5),
   ];
 
-  static ({Path shape, Path shade}) _bubblesAt(double swivel) {
+  ({Path shape, Path shade}) get _bubbles {
     final shape = _bubbleLobes.fold(
       Path(),
       (path, lobe) => Path.combine(
@@ -217,33 +249,31 @@ class CoralPainter extends DrawnMascotPainter {
         path,
         Path()..addOval(
           Rect.fromCircle(
-            center: DrawnMascotPainter.swivelled(
-              Offset(lobe.$1, lobe.$2),
-              swivel,
-            ),
-            radius: lobe.$3,
+            center: turned(lobe.centre, lobe.depth),
+            radius: lobe.radius,
           ),
         ),
       ),
     );
-    return (shape: shape, shade: shadeOf(shape));
+    return (shape: shape, shade: shadeOf(shape, Offset(-3.5 * mirror, -5)));
   }
 
-  // The two rest positions; only a turn needs the ones in between.
-  static final Map<double, ({Path shape, Path shade})> _bubbles = {
-    for (final side in const [1.0, -1.0]) side: _bubblesAt(side),
-  };
+  // Only a turn needs new shapes; at rest there is one per side and light.
+  static final Map<(double, double), ({Path shape, Path shade})> _restBubbles =
+      {};
 
   // Adds a stalk with [forks] levels of side prongs; angle 0 points up.
-  static void _fork(
+  void _fork(
     Path path,
     Offset from,
     double angle,
     double length,
     int forks,
-    List<Offset> tips,
-  ) {
-    final reach = Offset(math.sin(angle), -math.cos(angle)) * length;
+    List<Offset> tips, [
+    double depth = _crownDepth,
+  ]) {
+    final rest = Offset(math.sin(angle), -math.cos(angle)) * length;
+    final reach = turnedReach(rest, rest.dx * depth);
     final to = from + reach;
     path
       ..moveTo(from.dx, from.dy)
@@ -258,6 +288,7 @@ class CoralPainter extends DrawnMascotPainter {
         length * _forkLength,
         forks - 1,
         tips,
+        -depth,
       );
     }
   }
@@ -360,9 +391,7 @@ class CoralPainter extends DrawnMascotPainter {
         ..restore();
     }
     if (stage == 1) return;
-    if (stage == 4) {
-      paintFeet(canvas, () => branch(canvas, _seaGrass, _grass, _grassWidth));
-    }
+    _paintSeaGrass(canvas, inFront: false);
     paintFeet(
       canvas,
       () => part(
@@ -376,25 +405,78 @@ class CoralPainter extends DrawnMascotPainter {
         ),
         _limb,
       ),
-      kick: true,
     );
+  }
+
+  @override
+  void paintFront(Canvas canvas) {
+    if (grounded) _paintSeaGrass(canvas, inFront: true);
+  }
+
+  void _paintSeaGrass(Canvas canvas, {required bool inFront}) {
+    if (stage < 4) return;
+    paintSides(canvas, inFront: inFront, (side, place) {
+      final blades = Path();
+      for (final blade in _seaGrass) {
+        final [root, bend, tip] = [
+          for (final (point, depth) in blade) place(point, depth),
+        ];
+        blades
+          ..moveTo(root.dx, root.dy)
+          ..quadraticBezierTo(bend.dx, bend.dy, tip.dx, tip.dy);
+      }
+      branch(canvas, blades, _grass, _grassWidth);
+    });
   }
 
   @override
   void paintBody(Canvas canvas) {
     final path = bodyOutline;
     final length = rig.armLength;
-    paintArms(
+    void arm() => part(
       canvas,
-      () => part(
-        canvas,
-        Path()
-          ..addOval(oval(Offset(0, length / 2), _finWidths[stage - 1], length)),
-        _limb,
+      Path()
+        ..addOval(oval(Offset(0, length / 2), _finWidths[stage - 1], length)),
+      _limb,
+    );
+    paintArms(canvas, arm);
+    _paintGarden(canvas, -1);
+    paintTop(
+      canvas,
+      () => _paintCrown(canvas),
+      share: stage < 3 ? 1 : _reefSway,
+    );
+    _paintGarden(canvas, 0);
+    weigh(canvas, path);
+    canvas.drawPath(path, fill(_body));
+    paintLight(
+      canvas,
+      () => canvas.drawPath(
+        _bodyShades[stage - 1],
+        fill(
+          stage == 1
+              ? _bodyShade.withValues(alpha: DrawnMascotPainter.seedShadeAlpha)
+              : _bodyShade,
+        ),
       ),
     );
-    paintTop(canvas, () {
+    canvas.drawPath(
+      pose.slide == 0
+          ? _restFringes[mirror]![stage - 1]
+          : _fringeAt(stage - 1, pose.slide, mirror),
+      fill(_fringe),
+    );
+    paintLight(canvas, () => paintBodyHighlight(canvas, _bodyLight));
+    canvas.drawPath(path, ink(_body));
+    _paintGarden(canvas, 1);
+    paintArms(canvas, arm, inFront: true);
+  }
+
+  // The branches behind the middle one come first.
+  void _paintCrown(Canvas canvas) {
+    for (final layer in const [-1, 0, 1]) {
       for (final shape in _crowns[stage - 1]) {
+        if (layerOf(shape.angle.sign) != layer) continue;
         final stalk = Path();
         final tips = <Offset>[];
         _fork(
@@ -410,36 +492,26 @@ class CoralPainter extends DrawnMascotPainter {
           canvas.drawCircle(tip, shape.width * 0.3, fill(_coralTip));
         }
       }
-    }, share: stage < 3 ? 1 : _reefSway);
-    if (stage == 4) _paintGarden(canvas);
-    weigh(canvas, path);
-    canvas
-      ..drawPath(path, fill(_body))
-      ..drawPath(
-        _bodyShades[stage - 1],
-        fill(
-          stage == 1
-              ? _bodyShade.withValues(alpha: DrawnMascotPainter.seedShadeAlpha)
-              : _bodyShade,
-        ),
-      )
-      ..drawPath(_fringes[stage - 1], fill(_fringe));
-    paintBodyHighlight(canvas, _bodyLight);
-    canvas.drawPath(path, ink(_body));
+    }
   }
 
   // Each piece sways a little about its own root on the body.
-  void _paintGarden(Canvas canvas) {
-    final swivel = this.swivel;
-    final bubbles = _bubbles[swivel] ?? _bubblesAt(swivel);
-    for (final tube in _tubes) {
-      paintTop(
-        canvas,
-        () => _paintTube(canvas, tube),
-        root: DrawnMascotPainter.swivelled(tube.root, swivel),
-        share: _reefSway,
-      );
+  void _paintGarden(Canvas canvas, int layer) {
+    if (stage < 4) return;
+    if (layerOf(-1) == layer) {
+      for (final tube in _tubes) {
+        paintTop(
+          canvas,
+          () => _paintTube(canvas, tube),
+          root: turned(tube.root, tube.depth),
+          share: _reefSway,
+        );
+      }
     }
+    if (layerOf(1) != layer) return;
+    final bubbles = pose.slide == 0
+        ? _restBubbles[(swivel, mirror)] ??= _bubbles
+        : _bubbles;
     paintTop(
       canvas,
       () {
@@ -449,14 +521,14 @@ class CoralPainter extends DrawnMascotPainter {
           ..drawPath(bubbles.shade, fill(_fringeShade))
           ..drawPath(bubbles.shape, ink(_fringe));
       },
-      root: DrawnMascotPainter.swivelled(_bubbleRoot, swivel),
+      root: turned(_bubbleRoot),
       share: _reefSway,
     );
   }
 
   void _paintTube(Canvas canvas, _Tube tube) {
-    final (:centre, :size, :turn, root: _) = tube;
-    final spot = DrawnMascotPainter.swivelled(centre, swivel);
+    final (:centre, :depth, :size, :turn, root: _) = tube;
+    final spot = turned(centre, depth);
     canvas
       ..save()
       ..translate(spot.dx, spot.dy)

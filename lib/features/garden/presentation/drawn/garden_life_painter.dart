@@ -295,13 +295,12 @@ class GardenLifePainter extends CustomPainter {
       ..scale(scale * animator.turn, scale)
       ..translate(-_feet.dx, -_feet.dy);
     const size = Size.square(DrawnMascotPainter.designSize);
-    if (animator.pose.away) {
-      _paintHeld(canvas, _handOf(painter));
-      painter.paint(canvas, size);
-    } else {
-      painter.paint(canvas, size);
-      _paintHeld(canvas, _handOf(painter));
-    }
+    final inFront = animator.pose.away
+        ? painter.isNear(1)
+        : !painter.isNear(-1);
+    if (!inFront) _paintHeld(canvas, _handOf(painter));
+    painter.paint(canvas, size);
+    if (inFront) _paintHeld(canvas, _handOf(painter));
     canvas.restore();
   }
 
@@ -311,7 +310,12 @@ class GardenLifePainter extends CustomPainter {
       case GardenerActivity.plant:
         paintSeedPouch(canvas, hand, pourTilt(progress ?? 0));
       case GardenerActivity.water:
-        paintWateringCan(canvas, hand, pourTilt(progress ?? 0));
+        paintWateringCan(
+          canvas,
+          hand,
+          pourTilt(progress ?? 0),
+          mirrored: animator.pose.mirrored,
+        );
       case _:
     }
   }

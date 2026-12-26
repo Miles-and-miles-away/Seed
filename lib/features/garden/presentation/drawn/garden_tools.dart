@@ -28,7 +28,12 @@ Offset canRose(Offset hand, double tilt) {
 }
 
 /// A watering can that hangs from [hand], with the spout to the right.
-void paintWateringCan(Canvas canvas, Offset hand, double tilt) {
+void paintWateringCan(
+  Canvas canvas,
+  Offset hand,
+  double tilt, {
+  bool mirrored = false,
+}) {
   final grip = hand + _canRaise * tilt;
   canvas
     ..save()
@@ -68,7 +73,7 @@ void paintWateringCan(Canvas canvas, Offset hand, double tilt) {
       _can,
       toolOutline,
     )
-    ..oval(const Offset(-3.6, 9.6), 5, 3, _canLit)
+    ..oval(Offset(mirrored ? 3.6 : -3.6, 9.6), 5, 3, _canLit)
     ..restore();
 }
 
