@@ -2,6 +2,7 @@ import 'package:flutter/material.dart' hide Durations;
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/theme/app_colors.dart';
@@ -47,6 +48,7 @@ class _EggHatchingCelebrationState
   final _nameController = TextEditingController();
   bool _isSubmitting = false;
   String? _error;
+  String? _nameError;
 
   @override
   void initState() {
@@ -67,7 +69,14 @@ class _EggHatchingCelebrationState
 
   Future<void> _handleConfirm() async {
     final name = _nameController.text.trim();
-    if (name.length < 2 || name.length > 20) return;
+    final l10n = AppLocalizations.of(context);
+    final nameError = name.isEmpty
+        ? l10n.mascotNameRequired
+        : name.length > AppConstants.maxMascotNameLength
+        ? l10n.mascotNameTooLong
+        : null;
+    setState(() => _nameError = nameError);
+    if (nameError != null) return;
 
     setState(() {
       _isSubmitting = true;
@@ -81,7 +90,6 @@ class _EggHatchingCelebrationState
       widget.onDismiss();
       return;
     }
-    final l10n = AppLocalizations.of(context);
     setState(() {
       _isSubmitting = false;
       _error = isOfflineError(error) ? l10n.errorNetwork : l10n.errorGeneric;
@@ -168,6 +176,11 @@ class _EggHatchingCelebrationState
                                     ),
                                     decoration: InputDecoration(
                                       hintText: l10n.mascotNameHint,
+                                      errorText: _nameError,
+                                      errorMaxLines: 2,
+                                      errorStyle: TextStyle(
+                                        color: theme.colorScheme.errorContainer,
+                                      ),
                                       hintStyle: TextStyle(
                                         color: Colors.white.withValues(
                                           alpha: opacityMedium,

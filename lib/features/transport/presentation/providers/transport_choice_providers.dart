@@ -1,6 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
+import 'package:seed_app/features/transport/presentation/providers/transport_providers.dart';
 import 'package:seed_app/shared/domain/bank_choice.dart';
 
 part 'transport_choice_providers.g.dart';
@@ -38,6 +39,8 @@ class TransportChoiceLogger extends _$TransportChoiceLogger {
       baselineIds: baselineIds,
     );
     if (result == null) return null;
+    // Here, not on the screen: the user may have left it mid-write.
+    if (!result.hasError) ref.read(journeyOptionsProvider.notifier).clear();
     state = result;
     return result;
   }

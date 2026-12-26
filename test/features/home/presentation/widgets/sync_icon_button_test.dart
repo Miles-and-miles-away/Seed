@@ -1,3 +1,5 @@
+import 'dart:io' show FileSystemException;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -68,9 +70,19 @@ class _RejectedOnTapOutbox extends _FailedOutbox {
   @override
   Future<void> drain({bool retryNow = false}) async {
     state = OutboxState(
-      contents: OutboxContents(rejected: [_entry('a').rejectedFor('refused')]),
+      contents: OutboxContents(
+        rejected: [_entry('a').copyWith(reason: 'refused')],
+      ),
     );
   }
+}
+
+class _ReadOnlyStore extends MemoryOutboxStore {
+  _ReadOnlyStore(super.contents);
+
+  @override
+  Future<void> save(OutboxContents contents) =>
+      Future.error(const FileSystemException('read-only'));
 }
 
 void main() {
@@ -80,8 +92,9 @@ void main() {
     WidgetTester tester,
     OutboxContents contents, {
     List<Override> overrides = const [],
+    MemoryOutboxStore? customStore,
   }) async {
-    store = MemoryOutboxStore(contents);
+    store = customStore ?? MemoryOutboxStore(contents);
     await tester.pumpWidget(
       createTestWidget(
         child: const SyncIconButton(),
@@ -224,7 +237,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('All actions synced.'), findsNothing);
-    expect(find.text('1 action could not be synced.'), findsOneWidget);
+    expect(find.textContaining('could not be synced.'), findsOneWidget);
   });
 
   testWidgets('a tap while offline says the actions still wait', (
@@ -243,14 +256,50 @@ void main() {
   testWidgets('reports refused actions once', (tester) async {
     await pumpButton(
       tester,
-      OutboxContents(rejected: [_entry('a').rejectedFor('expired')]),
+      OutboxContents(rejected: [_entry('a').copyWith(reason: 'expired')]),
     );
-    expect(find.text('1 action could not be synced.'), findsOneWidget);
-    expect(store.contents.rejectedSeen, 1);
+    expect(find.textContaining('could not be synced.'), findsOneWidget);
+    expect(find.textContaining('Walk'), findsOneWidget);
+    expect(find.textContaining('30 days'), findsOneWidget);
+    expect(store.contents.rejected, hasLength(1));
+
+    await tester.pump(const Duration(seconds: 8));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('could not be synced.'), findsNothing);
+    expect(store.contents.rejected, isEmpty);
 
     final seen = store.contents;
     await tester.pumpWidget(const SizedBox());
     await pumpButton(tester, seen);
-    expect(find.text('1 action could not be synced.'), findsNothing);
+    expect(find.textContaining('could not be synced.'), findsNothing);
+  });
+
+  testWidgets('a refusal the app closed on is reported again', (tester) async {
+    final refused = OutboxContents(
+      rejected: [_entry('a').copyWith(reason: 'expired')],
+    );
+    await pumpButton(tester, refused);
+    final kept = store.contents;
+    await tester.pumpWidget(const SizedBox());
+
+    await pumpButton(tester, kept);
+    expect(find.textContaining('could not be synced.'), findsOneWidget);
+  });
+
+  testWidgets('a failed save of the acknowledgement is handled', (
+    tester,
+  ) async {
+    await pumpButton(
+      tester,
+      const OutboxContents(),
+      customStore: _ReadOnlyStore(
+        OutboxContents(rejected: [_entry('a').copyWith(reason: 'expired')]),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 8));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('could not be synced.'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 }

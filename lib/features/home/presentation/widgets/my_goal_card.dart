@@ -28,11 +28,12 @@ class MyGoalCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final l10n = AppLocalizations.of(context);
-    final userAsync = ref.watch(currentUserProvider);
-    final goal = userAsync.value?.personalGoal;
+    final (loaded, goal) = ref.watch(
+      currentUserProvider.select((u) => (u.hasValue, u.value?.personalGoal)),
+    );
     // Until the user stream emits its first value, show a placeholder so an
     // existing goal doesn't flash the empty prompt on cold load.
-    final loading = !userAsync.hasValue;
+    final loading = !loaded;
 
     return Card(
       clipBehavior: Clip.antiAlias,

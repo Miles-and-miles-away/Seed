@@ -17,6 +17,7 @@ import 'package:seed_app/features/mascot/presentation/widgets/egg_discovery_cele
 import 'package:seed_app/features/mascot/presentation/widgets/egg_hatching_celebration.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/evolution_celebration.dart';
 import 'package:seed_app/shared/widgets/celebration_overlay.dart';
+import 'package:seed_app/shared/widgets/confetti_painter.dart';
 
 import '../../../../helpers/test_helpers.dart';
 
@@ -31,9 +32,8 @@ const _user = AppUserModel(
   eggPendingDiscovery: true,
 );
 
-/// Discovery and evolution close while their write is still pending:
-/// offline, a Firestore write only completes on server ack. Hatching
-/// waits for the name, which a transaction rejects fast offline.
+/// Discovery and evolution close while their write is still pending.
+/// Hatching waits for the name, which a transaction rejects fast offline.
 void main() {
   late _MockMascotRepository repo;
 
@@ -120,6 +120,21 @@ void main() {
       await flush(tester);
     });
 
+    testWidgets('the sparkles stop by themselves', (tester) async {
+      await pumpHost(tester, showEggDiscoveryCelebration);
+      ConfettiLayer layer() =>
+          tester.widget<ConfettiLayer>(find.byType(ConfettiLayer));
+      expect(layer().animating, isTrue);
+
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+
+      expect(layer().animating, isFalse);
+      await flush(tester);
+    });
+
     testWidgets('system back still writes the egg', (tester) async {
       await pumpHost(tester, showEggDiscoveryCelebration);
       await revealButton(tester);
@@ -171,7 +186,7 @@ void main() {
   group('egg hatching', () {
     var dismissed = false;
 
-    Future<void> nameIt(WidgetTester tester) async {
+    Future<void> nameIt(WidgetTester tester, {String name = 'Pip'}) async {
       dismissed = false;
       sizeViewport(tester);
       await tester.pumpWidget(
@@ -189,7 +204,7 @@ void main() {
       await tester.pump(eggHatchingPromptDelay);
       await tester.pump(const Duration(milliseconds: 500));
 
-      await tester.enterText(find.byType(TextField), 'Pip');
+      await tester.enterText(find.byType(TextField), name);
       tester.widget<FilledButton>(find.byType(FilledButton)).onPressed!();
       await settle(tester);
     }
@@ -207,6 +222,28 @@ void main() {
         tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
         isNull,
       );
+      await flush(tester);
+    });
+
+    testWidgets('an empty name says so and writes nothing', (tester) async {
+      await nameIt(tester, name: ' ');
+
+      expect(dismissed, isFalse);
+      expect(find.text('Please enter a name'), findsOneWidget);
+      verifyNever(() => repo.updateMascotName(any(), any(), any()));
+      await flush(tester);
+    });
+
+    testWidgets('a name of one character is stored', (tester) async {
+      when(
+        () => repo.updateMascotName(any(), any(), any()),
+      ).thenAnswer((_) async {});
+      when(() => repo.setActiveMascot(any(), any())).thenAnswer((_) async {});
+
+      await nameIt(tester, name: '花');
+
+      expect(dismissed, isTrue);
+      verify(() => repo.updateMascotName('u', 'm', '花')).called(1);
       await flush(tester);
     });
 

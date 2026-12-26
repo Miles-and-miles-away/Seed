@@ -1238,6 +1238,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authWelcomeBack => 'おかえりなさい';
 
   @override
+  String get authWelcomeNew => 'Seedへようこそ';
+
+  @override
   String get authSignInSubtitle => 'サステナビリティの旅を続けましょう';
 
   @override
@@ -1793,7 +1796,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get transportDistanceLabel => '距離（km）';
 
   @override
-  String get transportDistanceInvalid => '0km以上の距離を入力してください';
+  String get transportDistanceInvalid => '0kmより大きい距離を入力してください';
 
   @override
   String get transportDistanceEstimateNote =>
@@ -3125,6 +3128,25 @@ class AppLocalizationsJa extends AppLocalizations {
   String offlineSyncRejected(int count) {
     return 'アクション$count件を同期できませんでした。';
   }
+
+  @override
+  String offlineSyncRejectedItem(String action, String reason) {
+    return '$action：$reason';
+  }
+
+  @override
+  String offlineSyncReasonExpired(int days) {
+    return '$days日を超えて待機していました';
+  }
+
+  @override
+  String get offlineSyncReasonMismatch => 'アクションが変更されたか、存在しなくなりました';
+
+  @override
+  String get offlineSyncReasonLimit => '1日の上限を超えています';
+
+  @override
+  String get offlineSyncReasonOther => 'サーバーが受け付けませんでした';
 
   @override
   String offlineSyncExpiry(int days, int count) {

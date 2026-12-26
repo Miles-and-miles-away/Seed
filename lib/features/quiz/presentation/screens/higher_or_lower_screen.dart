@@ -50,6 +50,7 @@ const _bestBurstDuration = Duration(seconds: 1);
 
 /// Height assumed until the tokens have been laid out once.
 const _tokenHeightFallback = 140.0;
+const ({int? index, double turn}) _noDrag = (index: null, turn: 0);
 
 /// The transport calculator states no verdict bar of its own, so the
 /// transport deck uses the one energy and food share.
@@ -120,8 +121,7 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
 
   /// Index of the token being dragged, and how far it has turned the
   /// wheel. Positive means the right-hand token has come up.
-  int? _dragIndex;
-  double _dragTurn = 0;
+  final _drag = ValueNotifier<({int? index, double turn})>(_noDrag);
 
   /// The card the user claims is the bigger user, once they commit.
   int? _higherIndex;
@@ -145,6 +145,12 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
   /// clear of each other however tall the reveal makes them.
   final _tokenKey = GlobalKey();
   double _tokenHeight = _tokenHeightFallback;
+
+  @override
+  void dispose() {
+    _drag.dispose();
+    super.dispose();
+  }
 
   double get _verticalRadius => (_tokenHeight + spacingMd) / 2;
 
@@ -311,27 +317,25 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
   /// down on the left are the same motion.
   void _onDragUpdate(int index, DragUpdateDetails details) {
     if (_revealed) return;
-    setState(() {
-      _dragIndex = index;
-      final push = details.delta.dy * _dragToTurn * (index == 0 ? 1 : -1);
-      _dragTurn = (_dragTurn + push).clamp(
+    final push = details.delta.dy * _dragToTurn * (index == 0 ? 1 : -1);
+    _drag.value = (
+      index: index,
+      turn: (_drag.value.turn + push).clamp(
         -_wheelQuarterTurn,
         _wheelQuarterTurn,
-      );
-    });
+      ),
+    );
   }
 
   void _onDragEnd() {
     if (_revealed) return;
-    if (_dragTurn.abs() < _wheelCommitThreshold) {
-      setState(() {
-        _dragIndex = null;
-        _dragTurn = 0;
-      });
+    final turn = _drag.value.turn;
+    if (turn.abs() < _wheelCommitThreshold) {
+      _drag.value = _noDrag;
       return;
     }
     // Whichever token the turn has lifted is the claim.
-    _answer(_dragTurn > 0 ? 1 : 0);
+    _answer(turn > 0 ? 1 : 0);
   }
 
   void _answer(int higherIndex) {
@@ -351,8 +355,7 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
     setState(() {
       _hintVisible = false;
       _higherIndex = higherIndex;
-      _dragIndex = null;
-      _dragTurn = 0;
+      _drag.value = _noDrag;
       _revealed = true;
       _wasCorrect = correct;
       if (newBest) _bestBursts += 1;
@@ -394,7 +397,7 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
   /// otherwise wherever the finger has left it.
   double get _turn {
     final higher = _higherIndex;
-    if (higher == null) return _dragTurn;
+    if (higher == null) return _drag.value.turn;
     return higher == 1 ? _wheelQuarterTurn : -_wheelQuarterTurn;
   }
 
@@ -493,25 +496,28 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
               final radius = (constraints.maxWidth + spacingMd) / 4;
               final width = (constraints.maxWidth - spacingMd) / 2;
               // Both at the taller one's height, whatever their names do.
-              final row = QuizTokenPair(
-                gap: spacingMd,
-                left: _token(
-                  l10n,
-                  0,
-                  first,
-                  domain,
-                  factors,
-                  radius: radius,
-                  width: width,
-                ),
-                right: _token(
-                  l10n,
-                  1,
-                  second,
-                  domain,
-                  factors,
-                  radius: radius,
-                  width: width,
+              final row = ValueListenableBuilder(
+                valueListenable: _drag,
+                builder: (_, _, _) => QuizTokenPair(
+                  gap: spacingMd,
+                  left: _token(
+                    l10n,
+                    0,
+                    first,
+                    domain,
+                    factors,
+                    radius: radius,
+                    width: width,
+                  ),
+                  right: _token(
+                    l10n,
+                    1,
+                    second,
+                    domain,
+                    factors,
+                    radius: radius,
+                    width: width,
+                  ),
                 ),
               );
               // The hint sits in the swing room, so nothing moves when it
@@ -623,7 +629,7 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
     required double radius,
     required double width,
   }) {
-    final dragging = _dragIndex == index && !_revealed;
+    final dragging = _drag.value.index == index && !_revealed;
     // Left token rides the near end of the diameter, right the far end,
     // so the same turn moves them oppositely and both swing inward.
     final sign = index == 0 ? 1.0 : -1.0;

@@ -31,6 +31,8 @@ void main() {
       expect(run('alice@example.com'), isNull);
       expect(run('bob.smith@example.co.uk'), isNull);
       expect(run('user-name@sub.example.com'), isNull);
+      expect(run('alice+seed@example.com'), isNull);
+      expect(run("pat.o'neil@example.com"), isNull);
     });
 
     test('accepts TLDs longer than 4 characters', () {

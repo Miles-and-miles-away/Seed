@@ -34,7 +34,9 @@ class HomeScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final hasMascot = ref.watch(hasMascotProvider);
-    final mascotsLoaded = ref.watch(allMascotsProvider).hasValue;
+    final mascotsLoaded = ref.watch(
+      allMascotsProvider.select((mascots) => mascots.hasValue),
+    );
 
     return WalkthroughTrigger(
       item: WalkthroughItem.intro,
@@ -146,7 +148,11 @@ class HomeScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
 
-    final mascot = ref.watch(activeMascotProvider).value;
+    final (mascotName, mascotLevel) = ref.watch(
+      activeMascotProvider.select(
+        (m) => (m.value?.name ?? '', m.value?.mascotLevel ?? 1),
+      ),
+    );
     final (streak, lastActionDate, lastOffset, lastDay, points) = ref.watch(
       currentUserProvider.select((async) {
         final user = async.value;
@@ -192,7 +198,7 @@ class HomeScreen extends ConsumerWidget {
               children: [
                 // Mascot name
                 Text(
-                  mascot?.name ?? '',
+                  mascotName,
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: colorScheme.onPrimaryContainer,
@@ -204,11 +210,8 @@ class HomeScreen extends ConsumerWidget {
                 // Evolution stage badge
                 StageBadge(
                   label: stageName == null
-                      ? l10n.levelLabel(mascot?.mascotLevel ?? 1)
-                      : l10n.stageWithLevel(
-                          stageName,
-                          mascot?.mascotLevel ?? 1,
-                        ),
+                      ? l10n.levelLabel(mascotLevel)
+                      : l10n.stageWithLevel(stageName, mascotLevel),
                   background: colorScheme.primary.withValues(
                     alpha: opacitySubtle,
                   ),

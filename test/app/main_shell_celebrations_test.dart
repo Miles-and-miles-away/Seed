@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -143,6 +144,7 @@ Future<void> _pumpApp(
   Set<int> seenWeeks = const {},
   _FakeDiscovery? discovery,
   bool challengeLog = false,
+  bool Function()? syncDown,
   Widget app = const _RouterApp(),
 }) async {
   tester.view.physicalSize = const Size(800, 1400);
@@ -156,15 +158,21 @@ Future<void> _pumpApp(
       overrides: [
         languageStoreOverride(),
         ...outboxOverrides(),
-        syncOfflineLogsCallProvider.overrideWithValue(
-          (payload) => fs
+        syncOfflineLogsCallProvider.overrideWithValue((payload) async {
+          if (syncDown?.call() ?? false) {
+            throw FirebaseFunctionsException(
+              message: 'down',
+              code: 'unavailable',
+            );
+          }
+          await fs
               .collection(AppConstants.collectionUsers)
               .doc(_uid)
               .set(
                 _decodeTimes(payload['user'])! as Map<String, dynamic>,
                 SetOptions(merge: true),
-              ),
-        ),
+              );
+        }),
         crashlyticsProvider.overrideWithValue(_FakeCrashlytics()),
         firebaseAuthProvider.overrideWithValue(_auth(createMockUser())),
         firestoreProvider.overrideWithValue(fs),
@@ -332,6 +340,34 @@ void main() {
     expect(find.byType(EggDiscoveryCelebration), findsOneWidget);
 
     await _popTop(tester);
+    await _unmount(tester);
+  });
+
+  testWidgets('an egg closed before its log syncs is kept', (tester) async {
+    var down = true;
+    final fs = await _store(_userDoc());
+    await _pumpApp(tester, fs, syncDown: () => down);
+    await _log(tester);
+    await _popTop(tester);
+    expect(find.byType(EggDiscoveryCelebration), findsOneWidget);
+    await _popTop(tester);
+    await _settle(tester, 20);
+    final container = _container(tester);
+    expect(container.read(actionOutboxProvider).pending, hasLength(1));
+    expect(container.read(currentUserProvider).value!.egg, isNotNull);
+
+    down = false;
+    unawaited(
+      container.read(actionOutboxProvider.notifier).drain(retryNow: true),
+    );
+    await _settle(tester, 100);
+
+    expect(container.read(actionOutboxProvider).pending, isEmpty);
+    final stored = (await fs.collection('users').doc(_uid).get()).data()!;
+    expect(stored[AppConstants.fieldEgg], isNotNull);
+    expect(stored[AppConstants.fieldEggPendingDiscovery], isFalse);
+    expect(stored[AppConstants.fieldTotalActionsCount], 1);
+    expect(find.byType(EggDiscoveryCelebration), findsNothing);
     await _unmount(tester);
   });
 

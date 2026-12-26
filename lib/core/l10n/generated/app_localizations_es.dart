@@ -1325,6 +1325,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get authWelcomeBack => 'Hola de nuevo';
 
   @override
+  String get authWelcomeNew => 'Te damos la bienvenida a Seed';
+
+  @override
   String get authSignInSubtitle =>
       'Inicia sesión para continuar tu camino sostenible';
 
@@ -1916,7 +1919,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get transportDistanceInvalid =>
-      'Introduce una distancia de 0 km o más';
+      'Introduce una distancia superior a 0 km';
 
   @override
   String get transportDistanceEstimateNote =>
@@ -3311,6 +3314,26 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String offlineSyncRejectedItem(String action, String reason) {
+    return '$action: $reason';
+  }
+
+  @override
+  String offlineSyncReasonExpired(int days) {
+    return 'ha esperado más de $days días';
+  }
+
+  @override
+  String get offlineSyncReasonMismatch =>
+      'la acción ha cambiado o ya no existe';
+
+  @override
+  String get offlineSyncReasonLimit => 'supera el límite de un día';
+
+  @override
+  String get offlineSyncReasonOther => 'el servidor no la ha aceptado';
 
   @override
   String offlineSyncExpiry(int days, int count) {

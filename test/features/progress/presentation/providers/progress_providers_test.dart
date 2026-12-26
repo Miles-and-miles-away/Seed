@@ -210,6 +210,37 @@ void main() {
         ),
       ).called(1);
     });
+
+    test('a month already read is not read again', () async {
+      final repo = _MockProgressRepository();
+      stubCalendar(repo);
+      final c = await containerWith(
+        const AppUserModel(uid: 'u', email: 'e'),
+        repo,
+      );
+      c.listen(monthCalendarDataProvider, (_, _) {});
+      final month = c.read(selectedMonthProvider.notifier);
+      await c.read(monthCalendarDataProvider.future);
+      month.goToPreviousMonth();
+      await c.read(monthCalendarDataProvider.future);
+      await pumpEventQueue();
+      month.goToNextMonth();
+      await c.read(monthCalendarDataProvider.future);
+
+      int reads() => verify(
+        () => repo.getMonthCalendarData(
+          userId: 'u',
+          year: any(named: 'year'),
+          month: any(named: 'month'),
+          goalTarget: 3,
+        ),
+      ).callCount;
+      expect(reads(), 2);
+
+      c.invalidate(calendarMonthProvider);
+      await c.read(monthCalendarDataProvider.future);
+      expect(reads(), 1);
+    });
   });
 
   group('DailyTargetNotifier', () {

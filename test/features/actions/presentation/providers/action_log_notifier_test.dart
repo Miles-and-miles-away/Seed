@@ -11,9 +11,11 @@ import 'package:seed_app/features/actions/data/models/action_log_model.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/data/repositories/action_log_repository.dart';
 import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
+import 'package:seed_app/features/actions/presentation/providers/outbox_providers.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
 import 'package:seed_app/features/progress/data/models/daily_summary_model.dart';
+import 'package:seed_app/features/progress/data/repositories/progress_repository.dart';
 import 'package:seed_app/features/progress/domain/entities/calendar_day_data.dart';
 import 'package:seed_app/features/progress/domain/entities/co2_chart_data.dart';
 import 'package:seed_app/features/progress/domain/entities/co2_stats.dart';
@@ -30,6 +32,26 @@ import 'package:seed_app/shared/services/analytics_service.dart';
 import '../../../../helpers/test_helpers.dart';
 
 class _MockRepository extends Mock implements ActionLogRepository {}
+
+class _MockProgress extends Mock implements ProgressRepository {}
+
+class _RecordingOutbox extends ActionOutbox {
+  int? goalCountBefore;
+
+  @override
+  OutboxState build() => OutboxState();
+
+  @override
+  Future<ActionLogResult> enqueue(
+    OutboxEntry entry, {
+    required FutureOr<int> goalCountBefore,
+    bool offline = true,
+  }) async {
+    state = OutboxState(contents: OutboxContents(pending: [entry]));
+    this.goalCountBefore = await goalCountBefore;
+    return _result();
+  }
+}
 
 class _MockTemplates extends Mock implements CustomActionRepository {}
 
@@ -181,6 +203,39 @@ void main() {
           logId: 'log-1',
         ),
       ).called(1);
+    });
+
+    test('counts the goal from the repository, not a paused screen', () async {
+      final progress = _MockProgress();
+      when(() => progress.watchTodaySummary('u1')).thenAnswer(
+        (_) => Stream.value(
+          const DailySummaryModel(date: '2026-06-17', goalCount: 4),
+        ),
+      );
+      final outbox = _RecordingOutbox();
+      final c = await container(
+        extra: [
+          progressRepositoryProvider.overrideWithValue(progress),
+          todaySummaryProvider.overrideWith((_) => const Stream.empty()),
+          actionOutboxProvider.overrideWith(() => outbox),
+        ],
+      );
+
+      await c.read(actionLogProvider.notifier).logAction(_action);
+
+      expect(outbox.goalCountBefore, 4);
+    });
+
+    test('a queued log keeps the mascot that was active', () async {
+      final c = await container(
+        user: _user.copyWith(activeMascotId: 'm1'),
+        extra: [actionOutboxProvider.overrideWith(_RecordingOutbox.new)],
+      );
+
+      await c.read(actionLogProvider.notifier).logAction(_action);
+
+      final pending = c.read(actionOutboxProvider).pending;
+      expect(pending.single.mascotId, 'm1');
     });
 
     test('a live custom log writes its template first', () async {

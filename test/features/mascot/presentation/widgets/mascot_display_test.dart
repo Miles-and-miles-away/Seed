@@ -359,6 +359,32 @@ void main() {
       });
     });
 
+    testWidgets('the glow loop does not repaint the blur', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const MascotDisplay(size: 100),
+          assetPath: drawnMascotPath('seed', 2),
+        ),
+      );
+      final blurred = find.byWidgetPredicate(
+        (w) =>
+            w is Container &&
+            w.decoration is BoxDecoration &&
+            (w.decoration! as BoxDecoration).boxShadow != null,
+      );
+      expect(
+        find.ancestor(
+          of: blurred,
+          matching: find.descendant(
+            of: find.byType(Animate),
+            matching: find.byType(RepaintBoundary),
+          ),
+        ),
+        findsOneWidget,
+      );
+      await tearDownTree(tester);
+    });
+
     testWidgets('reduced motion drops the glow and float loops', (
       tester,
     ) async {

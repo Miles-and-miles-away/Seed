@@ -236,7 +236,11 @@ class SettingsRepository {
 
   /// Everything stored for [uid], as indented JSON for a data export.
   /// Reads the server, so offline it throws rather than export a partial cache.
-  Future<String> exportUserData(String uid) async {
+  /// [waitingLogs] are the logs the server does not have yet.
+  Future<String> exportUserData(
+    String uid, {
+    List<Map<String, dynamic>> waitingLogs = const [],
+  }) async {
     const server = GetOptions(source: Source.server);
     final userDoc = _userDoc(uid);
     final export = <String, Object?>{
@@ -247,6 +251,7 @@ class SettingsRepository {
       final snapshot = await userDoc.collection(name).get(server);
       export[name] = {for (final d in snapshot.docs) d.id: d.data()};
     }
+    if (waitingLogs.isNotEmpty) export['waitingLogs'] = waitingLogs;
     return const JsonEncoder.withIndent('  ', _toJsonValue).convert(export);
   }
 

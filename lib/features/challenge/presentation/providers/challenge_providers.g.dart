@@ -99,7 +99,7 @@ final class TodayChallengeProvider
   }
 }
 
-String _$todayChallengeHash() => r'922bb5df1fbfedd100140f05ce4a303cf6fe9546';
+String _$todayChallengeHash() => r'd33ad22ce70818a3015976265389843341c11ad3';
 
 /// Null action when the library failed to load or lacks the id in the
 /// challenge's category, so the card falls back to naming the category.
@@ -155,19 +155,22 @@ final class TodayChallengeActionProvider
 }
 
 String _$todayChallengeActionHash() =>
-    r'30b4616044bfb25cdc6dd24053c8a39ce9779db4';
+    r'd37443d94100e539a9d7ab7a2a2ea689279e8002';
 
-/// Whether today's daily challenge is completed.
+/// Whether today's daily challenge is completed. A completion on a later
+/// day, from a clock or timezone ahead, also blocks one today.
 
 @ProviderFor(isTodayChallengeCompleted)
 final isTodayChallengeCompletedProvider = IsTodayChallengeCompletedProvider._();
 
-/// Whether today's daily challenge is completed.
+/// Whether today's daily challenge is completed. A completion on a later
+/// day, from a clock or timezone ahead, also blocks one today.
 
 final class IsTodayChallengeCompletedProvider
     extends $FunctionalProvider<bool, bool, bool>
     with $Provider<bool> {
-  /// Whether today's daily challenge is completed.
+  /// Whether today's daily challenge is completed. A completion on a later
+  /// day, from a clock or timezone ahead, also blocks one today.
   IsTodayChallengeCompletedProvider._()
     : super(
         from: null,
@@ -202,7 +205,7 @@ final class IsTodayChallengeCompletedProvider
 }
 
 String _$isTodayChallengeCompletedHash() =>
-    r'18ae9cb590fb4c4526212a4bd0fe7fa68c080188';
+    r'd6529dfa8ce1a8bacd5cdfdaf0904272b5c91d39';
 
 /// Current challenge streak as the user should see it.
 ///
@@ -259,14 +262,16 @@ final class ChallengeStreakProvider extends $FunctionalProvider<int, int, int>
   }
 }
 
-String _$challengeStreakHash() => r'bafc196e011397b059b7d44313127b67330988bc';
+String _$challengeStreakHash() => r'bb80663175ad87c4f1e8e2ca6ce79e0d8fbef3eb';
 
-/// Active multi-day challenge data.
+/// Active multi-day challenge data. After a missed day the next log
+/// starts again at day 1, so the progress shown is 0.
 
 @ProviderFor(activeMultiDayChallenge)
 final activeMultiDayChallengeProvider = ActiveMultiDayChallengeProvider._();
 
-/// Active multi-day challenge data.
+/// Active multi-day challenge data. After a missed day the next log
+/// starts again at day 1, so the progress shown is 0.
 
 final class ActiveMultiDayChallengeProvider
     extends
@@ -276,7 +281,8 @@ final class ActiveMultiDayChallengeProvider
           ActiveMultiDayChallenge?
         >
     with $Provider<ActiveMultiDayChallenge?> {
-  /// Active multi-day challenge data.
+  /// Active multi-day challenge data. After a missed day the next log
+  /// starts again at day 1, so the progress shown is 0.
   ActiveMultiDayChallengeProvider._()
     : super(
         from: null,
@@ -312,7 +318,7 @@ final class ActiveMultiDayChallengeProvider
 }
 
 String _$activeMultiDayChallengeHash() =>
-    r'a8b6f4abcf309126a383c89ff5a250147c98acea';
+    r'f69a0c92ec66f25c32a5b2d1fb36716416951e3b';
 
 /// Session-scoped flag: has the challenge dialog been
 /// shown this session?

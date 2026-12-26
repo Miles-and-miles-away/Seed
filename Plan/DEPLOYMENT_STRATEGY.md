@@ -51,6 +51,10 @@ npm run firebase -- deploy --only functions --project prod
 npm run firebase -- deploy --only firestore:indexes --project dev
 ```
 
+Deploy the functions before an app release that adds a user field.
+`syncOfflineLogs` refuses a batch with a user field that it does not
+know, so an older function blocks the waiting logs of the new app.
+
 ---
 
 ## Legal Pages (Firebase Hosting)

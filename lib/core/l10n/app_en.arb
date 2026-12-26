@@ -681,6 +681,7 @@
   "buttonDelete": "Delete",
   "buttonSkip": "Skip",
   "authWelcomeBack": "Welcome Back",
+  "authWelcomeNew": "Welcome to Seed",
   "authSignInSubtitle": "Sign in to continue your sustainability journey",
   "authSignIn": "Sign In",
   "authOrContinueWith": "or continue with",
@@ -988,7 +989,7 @@
   "transportSelectMode": "Choose a transport mode",
   "transportChangeMode": "Change",
   "transportDistanceLabel": "Distance (km)",
-  "transportDistanceInvalid": "Enter a distance of 0 km or more",
+  "transportDistanceInvalid": "Enter a distance of more than 0 km",
   "transportDistanceEstimateNote": "Estimate derived from city locations. Edit it to match your route.",
   "transportDistanceUnknown": "Unknown",
   "@transportDistanceUnknown": {
@@ -2214,6 +2215,22 @@
       "count": {"type": "int"}
     }
   },
+  "offlineSyncRejectedItem": "{action}: {reason}",
+  "@offlineSyncRejectedItem": {
+    "placeholders": {
+      "action": {"type": "String"},
+      "reason": {"type": "String"}
+    }
+  },
+  "offlineSyncReasonExpired": "waited more than {days} days",
+  "@offlineSyncReasonExpired": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "offlineSyncReasonMismatch": "the action has changed or no longer exists",
+  "offlineSyncReasonLimit": "over the limit for one day",
+  "offlineSyncReasonOther": "the server did not accept it",
   "offlineSyncExpiry": "Go online within {days, plural, one{1 day} other{{days} days}} to keep {count, plural, one{1 action} other{{count} actions}}.",
   "@offlineSyncExpiry": {
     "placeholders": {

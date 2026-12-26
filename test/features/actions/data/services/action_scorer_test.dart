@@ -208,6 +208,85 @@ void main() {
     expect(scored.result.brokenStreak, isNull);
   });
 
+  test('a log scores for its own mascot, or the active one if gone', () {
+    int points(ScoredAction s, String id) =>
+        (s.userUpdates[AppConstants.fieldMascots] as List)
+                .cast<Map<String, dynamic>>()
+                .firstWhere((m) => m['id'] == id)['mascotPoints']
+            as int? ??
+        0;
+    ScoredAction scoreFor(String mascotId) => _scorer.score(
+      userId: _uid,
+      user: {
+        AppConstants.fieldActiveMascotId: 'm2',
+        AppConstants.fieldMascots: [
+          {'id': 'm1', 'speciesId': 'seed', 'mascotLevel': 1},
+          {'id': 'm2', 'speciesId': 'leaf', 'mascotLevel': 1},
+        ],
+      },
+      summary: null,
+      input: ScoringInput(
+        action: _action,
+        logId: 'l',
+        instant: _noonJst(10),
+        utcOffsetMinutes: _jst,
+        languageCode: 'en',
+        mascotId: mascotId,
+      ),
+    );
+
+    final own = scoreFor('m1');
+    expect(points(own, 'm1'), _action.points);
+    expect(points(own, 'm2'), 0);
+    final gone = scoreFor('removed');
+    expect(points(gone, 'm1'), 0);
+    expect(points(gone, 'm2'), _action.points);
+  });
+
+  test('a log from before a multi-day challenge started adds no day', () {
+    const scorer = ActionScorer(
+      dailyChallengeTemplates: [
+        DailyChallengeTemplate(actionId: 'bike', category: 'transport'),
+      ],
+      multiDayChallengeTemplates: [
+        MultiDayChallengeTemplate(
+          id: 'md',
+          category: 'transport',
+          targetDays: 3,
+          titleEn: '',
+          titleEs: '',
+          titleJa: '',
+          descriptionEn: '',
+          descriptionEs: '',
+          descriptionJa: '',
+        ),
+      ],
+      mascotSpecies: _species,
+    );
+    Object? progress(DateTime instant) => scorer
+        .score(
+          userId: _uid,
+          user: {
+            AppConstants.fieldActiveMultiDayChallenge: {
+              AppConstants.fieldTemplateId: 'md',
+              AppConstants.fieldCurrentDay: 0,
+              AppConstants.fieldTargetDays: 3,
+              AppConstants.fieldLastCompletionDate: '',
+              AppConstants.fieldStartDate: Timestamp.fromDate(_noonJst(10)),
+            },
+          },
+          summary: null,
+          input: _input(instant),
+        )
+        .userUpdates[AppConstants.fieldActiveMultiDayChallenge];
+
+    expect(progress(_noonJst(9)), isNull);
+    expect(
+      progress(_noonJst(10)),
+      containsPair(AppConstants.fieldCurrentDay, 1),
+    );
+  });
+
   test('a hatch uses the log id and the same species every time', () {
     final user = {
       AppConstants.fieldActiveMascotId: 'm1',

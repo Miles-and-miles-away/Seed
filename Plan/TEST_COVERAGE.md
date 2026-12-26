@@ -230,7 +230,6 @@ of its own.
 
 - [ ] `egg_discovery_celebration.dart`, `egg_hatching_celebration.dart`,
       `evolution_celebration.dart`
-- [ ] `zero_co2_action_ids.dart`
 - [ ] `eco_dex_entry_state.dart`
 - [ ] `package_info_provider.dart`
 
