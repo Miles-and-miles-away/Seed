@@ -7,6 +7,7 @@ import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/presentation/widgets/action_log_confirmation_dialog.dart';
 import 'package:seed_app/features/actions/presentation/widgets/action_science_bottom_sheet.dart';
+import 'package:seed_app/features/actions/presentation/widgets/sdg_badge.dart';
 import 'package:seed_app/shared/widgets/info_affordance.dart';
 
 import '../../../../helpers/test_helpers.dart';
@@ -68,6 +69,23 @@ void main() {
     final result = await future;
     expect(result?.confirmed, isTrue);
     expect(result?.note?.length, AppConstants.maxNoteLength);
+  });
+
+  testWidgets('shows a badge for each goal of the action', (tester) async {
+    await tester.pumpWidget(
+      createTestWidget(scaffold: true, child: const SizedBox()),
+    );
+    unawaited(
+      ActionLogConfirmationDialog.show(
+        tester.element(find.byType(Scaffold)),
+        action: _action.copyWith(relatedSdgs: ['13', '7']),
+        languageCode: 'en',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SdgBadgeRow), findsOneWidget);
+    expect(find.byType(SdgNumberBadge), findsNWidgets(2));
   });
 
   group('the science panel', () {

@@ -277,6 +277,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsTheme => 'テーマ';
 
   @override
+  String get settingsHaptics => '触覚フィードバック';
+
+  @override
+  String get settingsHapticsSubtitle => '記録やお祝いのときに振動します';
+
+  @override
   String get settingsThemeSystem => 'システム';
 
   @override
@@ -338,6 +344,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get errorGeneric => 'エラーが発生しました。もう一度お試しください。';
+
+  @override
+  String get loadingLabel => '読み込み中';
 
   @override
   String get startupFailed => 'Seedを起動できませんでした。アプリを閉じて、もう一度開いてください。';

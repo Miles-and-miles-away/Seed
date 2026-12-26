@@ -121,14 +121,19 @@ void main() {
         );
       });
 
-      test('malformed settings keep an analytics opt-out', () async {
+      test('malformed settings keep the opt-outs', () async {
         await userDoc(testUid).set({
-          'settings': {'analyticsEnabled': false, 'themeMode': 7},
+          'settings': {
+            'analyticsEnabled': false,
+            'hapticsEnabled': false,
+            'themeMode': 7,
+          },
         });
 
         final settings = await repository.watchSettings(testUid).first;
 
         expect(settings.analyticsEnabled, isFalse);
+        expect(settings.hapticsEnabled, isFalse);
       });
 
       test('a legacy reminder-off setting stays off', () async {

@@ -19,7 +19,6 @@ class SproutPainter extends DrawnMascotPainter {
   static const Color _limb = Color(0xFFA2664A);
   static const Color _leaf = Color(0xFF82B85A);
   static const Color _leafShade = Color(0xFF62993F);
-  static const Color _leafLight = Color(0xFFA9D67C);
   static const Color _petal = Color(0xFFF8A9C8);
   static const Color _pollen = Color(0xFFFFE08A);
 
@@ -178,6 +177,9 @@ class SproutPainter extends DrawnMascotPainter {
     (64, 16, 13),
   ];
 
+  static const double _canopyShadeTop = 18;
+  static const double _canopyWidth = DrawnMascotPainter.designSize;
+
   static final Path _canopy = _canopyLobes.fold(
     Path(),
     (path, lobe) => Path.combine(
@@ -189,7 +191,14 @@ class SproutPainter extends DrawnMascotPainter {
     ),
   );
 
-  static final Path _canopyShade = shadeOf(_canopy);
+  // The upper lobes would only catch a stray sliver of shade.
+  static final Path _canopyShade = Path.combine(
+    PathOperation.intersect,
+    shadeOf(_canopy),
+    Path()..addRect(
+      const Rect.fromLTRB(0, _canopyShadeTop, _canopyWidth, _canopyWidth),
+    ),
+  );
 
   // From the middle, with the half width of the canopy at that height.
   static const List<({double x, double y, double reach})> _blossoms = [
@@ -256,7 +265,7 @@ class SproutPainter extends DrawnMascotPainter {
               : _bodyShade,
         ),
       );
-    paintBodyHighlight(canvas, _bodyLight);
+    if (stage < 4) paintBodyHighlight(canvas, _bodyLight);
     canvas.drawPath(path, outlinePaint);
     if (stage == 4) paintTop(canvas, () => _paintCanopy(canvas));
   }
@@ -341,9 +350,8 @@ class SproutPainter extends DrawnMascotPainter {
   void _paintCanopy(Canvas canvas) {
     canvas
       ..drawPath(_canopy, fill(_leaf))
-      ..drawPath(_canopyShade, fill(_leafShade));
-    paintHighlight(canvas, const Offset(34, 14), _leafLight);
-    canvas.drawPath(_canopy, outlinePaint);
+      ..drawPath(_canopyShade, fill(_leafShade))
+      ..drawPath(_canopy, outlinePaint);
     for (final (x: home, :y, :reach) in _blossoms) {
       final (:x, :narrow) = roundDome(home, reach);
       final centre = Offset(DrawnMascotPainter.designSize / 2 + x, y);

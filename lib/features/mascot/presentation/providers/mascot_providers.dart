@@ -21,7 +21,9 @@ import 'package:seed_app/features/mascot/data/models/mascot_model.dart';
 import 'package:seed_app/features/mascot/data/models/mascot_species_model.dart';
 import 'package:seed_app/features/mascot/data/repositories/mascot_repository.dart';
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
+import 'package:seed_app/shared/providers/analytics_providers.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
+import 'package:seed_app/shared/services/analytics_service.dart';
 import 'package:seed_app/shared/services/streak_service.dart';
 
 part 'mascot_providers.g.dart';
@@ -222,6 +224,15 @@ class MascotNotifier extends _$MascotNotifier {
     state = result;
   }
 
+  /// Sends an analytics event; a failure never fails the mutation.
+  void _track(Future<void> Function(AnalyticsService analytics) send) {
+    unawaited(
+      send(ref.read(analyticsServiceProvider)).catchError(
+        (Object e) => appLogger.warning('Mascot analytics failed: $e'),
+      ),
+    );
+  }
+
   /// Selects a mascot for a new user.
   Future<void> selectMascot({
     required String speciesId,
@@ -245,9 +256,16 @@ class MascotNotifier extends _$MascotNotifier {
     final mascot = ref.read(activeMascotProvider).value;
     final stage = ref.read(activeMascotStageProvider);
     if (mascot == null) return;
-    await _run(
-      (repo, user) => repo.updateLastSeenStage(user.uid, mascot.id, stage),
-    );
+    await _run((repo, user) async {
+      await repo.updateLastSeenStage(user.uid, mascot.id, stage);
+      _track(
+        (analytics) => analytics.logMascotEvolved(
+          species: mascot.speciesId,
+          newStage: stage,
+          userLevel: user.level,
+        ),
+      );
+    });
   }
 
   /// Switches the active mascot.
@@ -270,6 +288,12 @@ class MascotNotifier extends _$MascotNotifier {
           throw TimeoutException('The hatching log has not synced yet');
         }
         await repo.updateMascotName(user.uid, mascotId, name);
+        final species = user.mascots
+            .firstWhereOrNull((m) => m.id == mascotId)
+            ?.speciesId;
+        if (species != null) {
+          _track((analytics) => analytics.logMascotUnlocked(species: species));
+        }
         // A plain update only completes on server ack, so offline it hangs.
         unawaited(
           repo

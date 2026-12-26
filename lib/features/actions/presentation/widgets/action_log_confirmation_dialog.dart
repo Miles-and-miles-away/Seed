@@ -9,6 +9,7 @@ import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/actions/presentation/widgets/action_dialog_header.dart';
 import 'package:seed_app/features/actions/presentation/widgets/action_science_bottom_sheet.dart';
+import 'package:seed_app/features/actions/presentation/widgets/sdg_badge.dart';
 import 'package:seed_app/shared/widgets/info_affordance.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
 
@@ -183,7 +184,9 @@ class _ActionLogConfirmationDialogState
         .descriptionLong(widget.languageCode)
         .isNotEmpty;
 
-    if (!hasDesc && !hasCo2) return const SizedBox.shrink();
+    final hasSdgs = widget.action.relatedSdgs.isNotEmpty;
+
+    if (!hasDesc && !hasCo2 && !hasSdgs) return const SizedBox.shrink();
 
     final descWidget = hasDesc
         ? PhraseText(
@@ -222,6 +225,10 @@ class _ActionLogConfirmationDialogState
         if (descWidget != null && co2Widget != null)
           const SizedBox(height: spacingSm),
         ?co2Widget,
+        if (hasSdgs) ...[
+          if (hasDesc || hasCo2) const SizedBox(height: spacingSm),
+          SdgBadgeRow(widget.action.relatedSdgs),
+        ],
       ],
     );
 

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/core/constants/app_constants.dart';
+import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/data/services/action_scorer.dart';
 import 'package:seed_app/features/challenge/domain/models/challenge_templates.dart';
@@ -174,6 +175,37 @@ void main() {
       input: _input(_noonJst(10)),
     );
     expect(scored.userUpdates[AppConstants.fieldCurrentStreak], 4);
+  });
+
+  test('the result reports a level rise and a broken streak', () {
+    final scored = _scorer.score(
+      userId: _uid,
+      user: {
+        AppConstants.fieldPoints: calculatePointsForLevel(2) - _action.points,
+        AppConstants.fieldLastActionDay: '2026-06-05',
+        AppConstants.fieldCurrentStreak: 4,
+      },
+      summary: null,
+      input: _input(_noonJst(10)),
+    );
+    expect(scored.result.newPoints, calculatePointsForLevel(2));
+    expect(scored.result.newLevel, 2);
+    expect(scored.result.brokenStreak, 4);
+  });
+
+  test('the result reports neither without a level rise or a break', () {
+    final scored = _scorer.score(
+      userId: _uid,
+      user: {
+        AppConstants.fieldPoints: calculatePointsForLevel(2),
+        AppConstants.fieldLastActionDay: '2026-06-09',
+        AppConstants.fieldCurrentStreak: 4,
+      },
+      summary: null,
+      input: _input(_noonJst(10)),
+    );
+    expect(scored.result.newLevel, isNull);
+    expect(scored.result.brokenStreak, isNull);
   });
 
   test('a hatch uses the log id and the same species every time', () {

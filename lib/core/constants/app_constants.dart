@@ -150,6 +150,7 @@ abstract class AppConstants {
   static const fieldActionReminders = 'actionReminders';
   static const fieldAnalyticsEnabled = 'analyticsEnabled';
   static const fieldThemeMode = 'themeMode';
+  static const fieldHapticsEnabled = 'hapticsEnabled';
   static const fieldSeenStreakMilestones = 'seenStreakMilestones';
   static const fieldWalkthroughFound = 'walkthroughFound';
   static const fieldGreetedDate = 'greetedDate';

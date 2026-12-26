@@ -288,6 +288,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsTheme => 'Tema';
 
   @override
+  String get settingsHaptics => 'Respuesta háptica';
+
+  @override
+  String get settingsHapticsSubtitle =>
+      'Vibra al registrar acciones y en las celebraciones';
+
+  @override
   String get settingsThemeSystem => 'Sistema';
 
   @override
@@ -349,6 +356,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get errorGeneric => 'Algo ha ido mal. Inténtalo de nuevo.';
+
+  @override
+  String get loadingLabel => 'Cargando';
 
   @override
   String get startupFailed =>

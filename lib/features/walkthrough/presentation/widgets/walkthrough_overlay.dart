@@ -430,6 +430,7 @@ Future<void> showWalkthroughItem(
       onPage: onPage,
       skipPages: skipPages,
     ),
+    haptic: false,
   );
 }
 

@@ -1026,7 +1026,7 @@ rule: closed items move to the archive); one remains:
 | `washup_electric` and `washup_gas` withdrawn: one figure cannot stand for technique that ranges from a cold bucket to a running hot tap (owner call). The dishwasher pair keeps its own eco-vs-normal comparison | sec 3 here |
 | `rice_keepwarm` rebased as `rice_cook_keepwarm`, one cycle + 4 h holding = 0.224 kWh: holding never happens without a cycle, and alone it ranked below the cycle and read as the cheaper option | sec 3 here |
 | Dryer entries renamed to name the same axis (conventional vs heat pump); both are electric, so "(electric)" would have been the wrong contrast. Water entries read "(electric/gas/heat-pump hot water)" | sec 3 here |
-| Quiz tokens stay upright and settle as a non-overlapping vertical stack: the wheel is an ellipse whose vertical radius is a measured token height, and a quarter turn is the whole travel | sec 8 here |
+| Quiz tokens stay upright and settle as a non-overlapping vertical stack: the wheel is an ellipse whose vertical radius follows the token height, and a quarter turn is the whole travel. A finger on either token shrinks both to their names, so the turn needs no reserved swing room and the page stays in view on a phone | sec 8 here |
 
 ## Appendix B: Where the Detail Went
 

@@ -549,6 +549,16 @@ class ActionLogNotifier extends _$ActionLogNotifier {
       if (result?.shouldShowMilestone ?? false) {
         await analytics.logStreakMilestone(days: result!.newStreakDays);
       }
+      final (newLevel, brokenStreak) = (result?.newLevel, result?.brokenStreak);
+      if (newLevel != null) {
+        await analytics.logLevelUp(
+          newLevel: newLevel,
+          totalPoints: result!.newPoints,
+        );
+      }
+      if (brokenStreak != null) {
+        await analytics.logStreakBroken(previousStreak: brokenStreak);
+      }
     } on Exception catch (e) {
       appLogger.error('ActionLog: analytics failed', error: e);
     }

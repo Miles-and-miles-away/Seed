@@ -19,7 +19,7 @@ class SdgCarousel extends StatefulWidget {
   final String locale;
 
   /// Re-centers the carousel on the first goal whenever this value changes,
-  /// so each fresh visit to the host screen starts from the middle.
+  /// so each fresh visit to the host screen starts there.
   final int resetSignal;
 
   @override
@@ -27,123 +27,55 @@ class SdgCarousel extends StatefulWidget {
 }
 
 class _SdgCarouselState extends State<SdgCarousel> {
-  // Created lazily once goals are loaded and the viewport width is known so
-  // the centered index resolves to goal 1 rather than the empty loading list.
-  ScrollController? _scrollController;
+  static const _cardSpacing = 12.0;
+  static const _firstGoal = ValueKey('first goal');
 
-  // Viewport width the current offset was computed for, so a rotation /
-  // resize can re-center the carousel instead of letting the goal drift.
-  double? _lastViewportWidth;
-  static const _itemWidth = 120.0;
-  static const _itemSpacing = 12.0;
-  static const _totalItemWidth = _itemWidth + _itemSpacing;
-  static const _multiplier = 1000;
-
-  /// Scroll offset that centers the first goal in the viewport, starting from
-  /// the middle of the virtual (infinitely repeating) list.
-  double _initialOffset(double viewportWidth) {
-    final centerIndex = widget.goals.length * (_multiplier ~/ 2);
-    return spacingXxl +
-        centerIndex * _totalItemWidth +
-        _itemWidth / 2 -
-        viewportWidth / 2;
-  }
-
-  @override
-  void didUpdateWidget(covariant SdgCarousel oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.resetSignal != oldWidget.resetSignal) {
-      _recenterOnFirstGoal();
-    }
-  }
-
-  /// Jumps back to the centered first goal after the host screen signals a
-  /// fresh visit. Runs post-frame so the list is attached before the jump.
-  void _recenterOnFirstGoal() {
-    final width = _lastViewportWidth;
-    if (width == null) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final controller = _scrollController;
-      if (controller == null || !controller.hasClients) return;
-      final position = controller.position;
-      controller.jumpTo(
-        _initialOffset(
-          width,
-        ).clamp(position.minScrollExtent, position.maxScrollExtent),
-      );
-    });
-  }
+  // Offset 0 is the left edge of goal 1, so half a card centers it.
+  final _controller = ScrollController(
+    initialScrollOffset: SdgCard.width / 2,
+    keepScrollOffset: false,
+  );
 
   @override
   void dispose() {
-    _scrollController?.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (widget.goals.isNotEmpty) {
-          _syncControllerToWidth(constraints.maxWidth);
-        }
-        return _buildList();
-      },
-    );
-  }
-
-  /// Lazily builds the [ScrollController] centered on the first goal, then
-  /// keeps whatever goal is centered centered after a viewport change by
-  /// shifting the offset by half the width delta on the next frame.
-  void _syncControllerToWidth(double width) {
-    if (_scrollController == null) {
-      _scrollController = ScrollController(
-        initialScrollOffset: _initialOffset(width),
-      );
-      _lastViewportWidth = width;
-      // A list that already laid out empty keeps its offset of 0 when the
-      // controller attaches, so the initial offset must be applied by hand.
-      _recenterOnFirstGoal();
-      return;
-    }
-    final previousWidth = _lastViewportWidth;
-    if (previousWidth == null || previousWidth == width) return;
-    _lastViewportWidth = width;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final controller = _scrollController;
-      if (controller == null || !controller.hasClients) return;
-      final position = controller.position;
-      final adjusted = (controller.offset + (previousWidth - width) / 2).clamp(
-        position.minScrollExtent,
-        position.maxScrollExtent,
-      );
-      controller.jumpTo(adjusted);
-    });
-  }
-
-  Widget _buildList() {
-    return ListView.builder(
-      controller: _scrollController,
+    final count = widget.goals.length;
+    if (count == 0) return const SizedBox.shrink();
+    // Two unbounded slivers meet at goal 1 in the middle of the viewport.
+    return CustomScrollView(
+      key: ValueKey(widget.resetSignal),
+      controller: _controller,
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: spacingXxl),
-      itemCount: widget.goals.length * _multiplier,
-      itemBuilder: (context, index) {
-        final goalIndex = index % widget.goals.length;
-        final goal = widget.goals[goalIndex];
-
-        return Padding(
-          padding: const EdgeInsets.only(right: _itemSpacing),
-          child: SdgCard(
-            goal: goal,
-            locale: widget.locale,
-            onTap: () => widget.onGoalTap(goal),
-          ),
-        );
-      },
+      anchor: 0.5,
+      center: _firstGoal,
+      slivers: [
+        _goalSliver((index) => count - 1 - index % count),
+        _goalSliver((index) => index % count, key: _firstGoal),
+      ],
     );
   }
+
+  Widget _goalSliver(int Function(int index) goalIndex, {Key? key}) =>
+      SliverFixedExtentList.builder(
+        key: key,
+        itemExtent: SdgCard.width + _cardSpacing,
+        itemBuilder: (context, index) {
+          final goal = widget.goals[goalIndex(index)];
+          return Padding(
+            padding: const EdgeInsets.only(right: _cardSpacing),
+            child: SdgCard(
+              goal: goal,
+              locale: widget.locale,
+              onTap: () => widget.onGoalTap(goal),
+            ),
+          );
+        },
+      );
 }
 
 /// A single SDG goal card showing icon and number.
@@ -155,6 +87,8 @@ class SdgCard extends StatelessWidget {
     super.key,
   });
 
+  static const double width = 120;
+
   final SdgGoal goal;
   final VoidCallback onTap;
   final String locale;
@@ -164,7 +98,7 @@ class SdgCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 120,
+        width: width,
         decoration: BoxDecoration(
           color: goal.color,
           borderRadius: borderRadiusLg,

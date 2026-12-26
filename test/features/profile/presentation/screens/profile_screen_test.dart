@@ -10,6 +10,7 @@ import 'package:seed_app/features/mascot/data/models/mascot_model.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
 import 'package:seed_app/features/profile/presentation/screens/profile_screen.dart';
 import 'package:seed_app/features/settings/settings.dart';
+import 'package:seed_app/shared/widgets/widgets.dart';
 
 import '../../../../helpers/test_helpers.dart';
 
@@ -51,6 +52,7 @@ void main() {
       );
       await tester.pump();
 
+      expect(find.byType(SkeletonGrid), findsOneWidget);
       expect(find.byType(SettingsIconButton), findsOneWidget);
       expect(find.byTooltip('Settings'), findsOneWidget);
 

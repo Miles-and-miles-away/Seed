@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:seed_app/core/theme/app_colors.dart';
+import 'package:seed_app/features/sdg/presentation/providers/sdg_providers.dart';
 
 /// The SDG numbers in 1..17, ascending; anything else is dropped.
 List<int> parsedSdgNumbers(List<String> sdgNumbers) =>
@@ -37,4 +39,37 @@ class SdgNumberBadge extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// A row of small badges for the goals an action supports; past four
+/// goals it shows three and a "+n" badge.
+class SdgBadgeRow extends ConsumerWidget {
+  const SdgBadgeRow(this.sdgNumbers, {super.key});
+
+  final List<String> sdgNumbers;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final goalMap = ref.watch(sdgGoalsDataProvider).value?.goalMap ?? {};
+    final parsedNumbers = parsedSdgNumbers(sdgNumbers);
+    final visibleCount = parsedNumbers.length > 4 ? 3 : parsedNumbers.length;
+    final remainingCount = parsedNumbers.length - visibleCount;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < visibleCount; i++) ...[
+          if (i > 0) const SizedBox(width: 3),
+          SdgNumberBadge(
+            '${parsedNumbers[i]}',
+            goalMap[parsedNumbers[i]]?.color ?? Colors.grey,
+          ),
+        ],
+        if (remainingCount > 0) ...[
+          const SizedBox(width: 3),
+          SdgNumberBadge('+$remainingCount', Colors.grey.shade400),
+        ],
+      ],
+    );
+  }
 }

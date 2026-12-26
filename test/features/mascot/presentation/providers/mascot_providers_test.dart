@@ -14,10 +14,37 @@ import 'package:seed_app/features/mascot/data/models/egg_model.dart';
 import 'package:seed_app/features/mascot/data/models/evolution_stage_model.dart';
 import 'package:seed_app/features/mascot/data/models/mascot_model.dart';
 import 'package:seed_app/features/mascot/data/models/mascot_species_model.dart';
+import 'package:seed_app/features/mascot/data/repositories/mascot_repository.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
+import 'package:seed_app/shared/providers/analytics_providers.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
+import 'package:seed_app/shared/services/analytics_service.dart';
 
 import '../../../../helpers/test_helpers.dart';
+
+class _FailingRepository extends Fake implements MascotRepository {
+  @override
+  Future<void> updateLastSeenStage(
+    String userId,
+    String mascotId,
+    int stage,
+  ) async => throw StateError('write failed');
+}
+
+class _RecordingAnalytics extends Fake implements AnalyticsService {
+  final events = <String>[];
+
+  @override
+  Future<void> logMascotEvolved({
+    required String species,
+    required int newStage,
+    required int userLevel,
+  }) async => events.add('evolved $species $newStage');
+
+  @override
+  Future<void> logMascotUnlocked({required String species}) async =>
+      events.add('unlocked $species');
+}
 
 /// An outbox whose hatching log for mascot m1 never syncs.
 class _StuckOutbox extends ActionOutbox {
@@ -344,8 +371,10 @@ void main() {
     );
 
     late FakeFirebaseFirestore firestore;
+    late _RecordingAnalytics analytics;
 
     setUp(() async {
+      analytics = _RecordingAnalytics();
       firestore = FakeFirebaseFirestore();
       await firestore.collection(AppConstants.collectionUsers).doc('u').set({
         'uid': 'u',
@@ -363,6 +392,7 @@ void main() {
         ...overrides,
         userOverride(signedIn),
         firestoreProvider.overrideWithValue(firestore),
+        analyticsServiceProvider.overrideWithValue(analytics),
         mascotSpeciesDataProvider.overrideWith((_) async => species),
       ]);
       c
@@ -417,6 +447,7 @@ void main() {
 
       expect((await storedMascot('m1'))[AppConstants.fieldName], 'Sprout');
       expect((await userDoc())[AppConstants.fieldActiveMascotId], 'm1');
+      expect(analytics.events, ['unlocked seed']);
     });
 
     test('nameHatchedMascot fails for a mascot the server lacks', () async {
@@ -425,6 +456,7 @@ void main() {
       await c.read(mascotProvider.notifier).nameHatchedMascot('gone', 'Bud');
 
       expect(c.read(mascotProvider).error, isA<StateError>());
+      expect(analytics.events, isEmpty);
       expect(
         (await userDoc())[AppConstants.fieldActiveMascotId],
         isNot('gone'),
@@ -465,7 +497,22 @@ void main() {
       await c.read(mascotProvider.notifier).markEvolutionSeen();
 
       expect((await storedMascot('m1'))[AppConstants.fieldLastSeenStage], 2);
+      expect(analytics.events, ['evolved seed 2']);
       expect((await storedMascot('m2'))[AppConstants.fieldLastSeenStage], 1);
+    });
+
+    test('markEvolutionSeen sends no event when the write fails', () async {
+      final c = await notifierContainer(
+        signedIn: user.copyWith(activeMascotId: 'm1'),
+        overrides: [
+          mascotRepositoryProvider.overrideWithValue(_FailingRepository()),
+        ],
+      );
+
+      await c.read(mascotProvider.notifier).markEvolutionSeen();
+
+      expect(c.read(mascotProvider).error, isA<StateError>());
+      expect(analytics.events, isEmpty);
     });
 
     test(

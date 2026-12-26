@@ -286,6 +286,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTheme => 'Theme';
 
   @override
+  String get settingsHaptics => 'Haptic feedback';
+
+  @override
+  String get settingsHapticsSubtitle => 'Vibrate on logs and celebrations';
+
+  @override
   String get settingsThemeSystem => 'System';
 
   @override
@@ -347,6 +353,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorGeneric => 'Something went wrong. Please try again.';
+
+  @override
+  String get loadingLabel => 'Loading';
 
   @override
   String get startupFailed =>
