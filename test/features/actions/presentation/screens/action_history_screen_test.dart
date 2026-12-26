@@ -142,6 +142,48 @@ void main() {
     expect(container.read(actionHistoryPagesProvider), greaterThan(1));
   });
 
+  testWidgets('loading the next page keeps the scroll position', (
+    tester,
+  ) async {
+    late ProviderContainer container;
+    await tester.pumpWidget(
+      _wrap((ref) async* {
+        container = ref.container;
+        final pages = ref.watch(actionHistoryPagesProvider);
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        yield [
+          for (var i = 0; i < pages * actionHistoryPageSize; i++)
+            _log(
+              '$i',
+              at: _now.subtract(Duration(days: i)),
+              name: 'Walk $i',
+            ),
+        ];
+      }),
+    );
+    expect(find.byType(CircularProgressIndicator), findsOne);
+    await tester.pump(const Duration(milliseconds: 10));
+
+    final lastOfFirstPage = find.text('Walk ${actionHistoryPageSize - 1}');
+    for (
+      var i = 0;
+      i < 50 && container.read(actionHistoryPagesProvider) == 1;
+      i++
+    ) {
+      await tester.drag(find.byType(ListView), const Offset(0, -500));
+      await tester.pump();
+    }
+    await tester.pump();
+    expect(lastOfFirstPage, findsOne);
+    expect(find.byType(CircularProgressIndicator), findsOne);
+
+    await tester.pump(const Duration(milliseconds: 10));
+    await tester.pump();
+    expect(lastOfFirstPage, findsOne);
+    expect(find.text('Walk $actionHistoryPageSize'), findsOne);
+    expect(container.read(actionHistoryPagesProvider), 2);
+  });
+
   testWidgets('a failed load offers a retry that reloads', (tester) async {
     var loads = 0;
     await tester.pumpWidget(

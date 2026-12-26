@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/theme/app_theme.dart';
 import 'package:seed_app/features/sdg/data/sdg_data.dart';
 import 'package:seed_app/features/sdg/presentation/widgets/sdg_carousel.dart';
@@ -45,24 +44,10 @@ void main() {
         ),
       );
 
-      final list = tester.widget<ListView>(find.byType(ListView));
-      expect(list.scrollDirection, Axis.horizontal);
-    });
-
-    testWidgets('renders horizontally scrollable list', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: SizedBox(
-              height: 200,
-              child: SdgCarousel(goals: testGoals, onGoalTap: (_) {}),
-            ),
-          ),
-        ),
+      final list = tester.widget<CustomScrollView>(
+        find.byType(CustomScrollView),
       );
-
-      final listView = tester.widget<ListView>(find.byType(ListView));
-      expect(listView.scrollDirection, Axis.horizontal);
+      expect(list.scrollDirection, Axis.horizontal);
     });
 
     testWidgets('displays SdgCard widgets', (tester) async {
@@ -81,68 +66,98 @@ void main() {
       expect(find.byType(SdgCard), findsWidgets);
     });
 
+    Widget sized(List<SdgGoal> goals, {double width = 400, int signal = 0}) =>
+        MaterialApp(
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                height: 200,
+                width: width,
+                child: SdgCarousel(
+                  goals: goals,
+                  onGoalTap: (_) {},
+                  resetSignal: signal,
+                ),
+              ),
+            ),
+          ),
+        );
+
+    // Goal numbers on screen, keyed by the horizontal centre of the card.
+    Map<double, int> goalsByCentre(WidgetTester tester) => {
+      for (final element in find.byType(SdgCard).evaluate())
+        tester.getCenter(find.byElementPredicate((e) => e == element)).dx:
+            (element.widget as SdgCard).goal.number,
+    };
+
     testWidgets('recenters on the first goal when resetSignal changes', (
       tester,
     ) async {
-      Widget build(int signal) => MaterialApp(
-        home: Scaffold(
-          body: SizedBox(
-            height: 200,
-            width: 400,
-            child: SdgCarousel(
-              goals: testGoals,
-              onGoalTap: (_) {},
-              resetSignal: signal,
-            ),
-          ),
-        ),
-      );
+      await tester.pumpWidget(sized(testGoals));
+      expect(goalsByCentre(tester)[200], 1);
 
-      await tester.pumpWidget(build(0));
+      await tester.drag(find.byType(SdgCarousel), const Offset(-300, 0));
       await tester.pump();
+      expect(goalsByCentre(tester)[200], isNull);
 
-      final controller = tester
-          .widget<ListView>(find.byType(ListView))
-          .controller!;
-      final centered = controller.offset;
-
-      // Scroll away from the centered first goal.
-      await tester.drag(find.byType(ListView), const Offset(-300, 0));
-      await tester.pump();
-      expect(controller.offset, isNot(closeTo(centered, 0.5)));
-
-      // Bumping the reset signal jumps back to the centered offset.
-      await tester.pumpWidget(build(1));
-      await tester.pump();
-      expect(controller.offset, closeTo(centered, 0.5));
+      await tester.pumpWidget(sized(testGoals, signal: 1));
+      expect(goalsByCentre(tester)[200], 1);
     });
 
-    testWidgets('starts centred when goals arrive after an empty frame', (
+    testWidgets('keeps the first goal centred when the width changes', (
       tester,
     ) async {
-      Widget build(List<SdgGoal> goals) => MaterialApp(
-        home: Scaffold(
-          body: SizedBox(
-            height: 200,
-            width: 400,
-            child: SdgCarousel(goals: goals, onGoalTap: (_) {}),
-          ),
-        ),
-      );
+      await tester.pumpWidget(sized(testGoals));
+      await tester.pumpWidget(sized(testGoals, width: 700));
 
-      // Cold start: the list lays out once with no goals, then data lands.
-      await tester.pumpWidget(build(const []));
-      await tester.pumpWidget(build(testGoals));
-      await tester.pump();
-
-      const itemExtent = 120.0 + 12.0;
-      final centred =
-          spacingXxl + testGoals.length * 500 * itemExtent + 60 - 200;
-      final controller = tester
-          .widget<ListView>(find.byType(ListView))
-          .controller!;
-      expect(controller.offset, closeTo(centred, 0.5));
+      expect(goalsByCentre(tester)[350], 1);
     });
+
+    testWidgets('repeats the goals in order in both directions', (
+      tester,
+    ) async {
+      await tester.pumpWidget(sized(testGoals, width: 800));
+      expect(goalsByCentre(tester), containsPair(400 - 132.0, 3));
+
+      for (final cycles in [4, -8]) {
+        final cycle = 132.0 * testGoals.length;
+        await tester.timedDrag(
+          find.byType(SdgCarousel),
+          Offset(cycle * cycles, 0),
+          const Duration(seconds: 1),
+        );
+        await tester.pumpAndSettle();
+        final goals = goalsByCentre(tester);
+        final centres = goals.keys.toList()..sort();
+        for (var i = 1; i < centres.length; i++) {
+          expect(centres[i] - centres[i - 1], closeTo(132, 0.01));
+          expect(goals[centres[i]], goals[centres[i - 1]]! % 3 + 1);
+        }
+        expect(centres.first, lessThan(100));
+        expect(centres.last, greaterThan(700));
+      }
+    });
+
+    for (final emptyFirst in [true, false]) {
+      final start = emptyFirst ? 'after an empty frame' : 'on the first frame';
+      testWidgets('starts centred on few cards with goals $start', (
+        tester,
+      ) async {
+        var cardBuilds = 0;
+        debugOnRebuildDirtyWidget = (element, _) {
+          if (element.widget is SdgCard) cardBuilds++;
+        };
+        addTearDown(() => debugOnRebuildDirtyWidget = null);
+
+        if (emptyFirst) await tester.pumpWidget(sized(const []));
+        await tester.pumpWidget(sized(testGoals));
+        await tester.pump();
+
+        expect(goalsByCentre(tester)[200], 1);
+        expect(cardBuilds, inInclusiveRange(1, 50));
+      });
+    }
 
     testWidgets('calls onGoalTap when card is tapped', (tester) async {
       SdgGoal? tappedGoal;
