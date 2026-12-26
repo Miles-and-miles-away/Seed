@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/theme/app_theme.dart';
 import 'package:seed_app/features/auth/presentation/widgets/social_sign_in_button.dart';
 
@@ -52,6 +53,22 @@ void main() {
       final paragraph = tester.renderObject<RenderParagraph>(find.text(label));
       expect(paragraph.text.style?.color, expected);
       expect(paragraph.text.style?.fontSize, fontSizeTitle);
+    });
+
+    testWidgets('disabled $label label dims the button colour in '
+        '${brightness.name}', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: appTheme(brightness),
+          home: Scaffold(body: SocialSignInButton(provider: provider)),
+        ),
+      );
+
+      final paragraph = tester.renderObject<RenderParagraph>(find.text(label));
+      expect(
+        paragraph.text.style?.color,
+        expected.withValues(alpha: opacityModerate),
+      );
     });
   }
 

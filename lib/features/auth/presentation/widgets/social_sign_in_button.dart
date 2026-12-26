@@ -45,6 +45,9 @@ class SocialSignInButton extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           backgroundColor: backgroundColor,
           foregroundColor: foregroundColor,
+          disabledForegroundColor: foregroundColor.withValues(
+            alpha: opacityModerate,
+          ),
           textStyle: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w500,
           ),
