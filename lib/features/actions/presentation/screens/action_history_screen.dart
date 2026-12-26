@@ -26,6 +26,7 @@ class ActionHistoryScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.actionHistoryTitle)),
       body: actionLogsAsync.when(
+        skipLoadingOnReload: true,
         data: (logs) {
           if (logs.isEmpty) {
             return EmptyState(icon: Icons.history, message: l10n.homeNoActions);
