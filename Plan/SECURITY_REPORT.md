@@ -17,7 +17,7 @@ inline. The March audit's finding bodies had gone stale: they still read
 as open long after the fixes landed.
 
 **Open:** 0 critical, 0 high, 0 medium. The fourth pass below is
-fixed in code; `cleanupUnverifiedUsers` waits on a deploy.
+fixed in code, and `cleanupUnverifiedUsers` is deployed.
 One finding (H3, mascot array) is accepted by design with a documented
 revisit trigger. Two (H2, M6) are not applicable to the current feature
 set.
