@@ -80,11 +80,22 @@ void main() {
     final modes = {
       'flight_domestic': _mode(id: 'flight_domestic', gCo2ePerKm: 260),
       'flight_shorthaul': _mode(id: 'flight_shorthaul', gCo2ePerKm: 150),
+      'flight_longhaul': _mode(id: 'flight_longhaul', gCo2ePerKm: 140),
     };
     double factor(String id, double km) => TransportCalculator.pricedMode(
       modes,
       JourneyLeg(modeId: id, distanceKm: km),
     )!.gCo2ePerKm;
+
+    test('both short flight modes share one factor for each distance', () {
+      for (final km in [300.0, 434.0, 959.0, 1484.0, 3000.0]) {
+        expect(
+          factor('flight_shorthaul', km),
+          factor('flight_domestic', km),
+          reason: '$km km',
+        );
+      }
+    });
 
     test('a domestic flight blends towards the short-haul factor', () {
       expect(factor('flight_domestic', 300), 260);
@@ -99,7 +110,7 @@ void main() {
     });
 
     test('other modes keep their own factor', () {
-      expect(factor('flight_shorthaul', 300), 150);
+      expect(factor('flight_longhaul', 300), 140);
     });
   });
 

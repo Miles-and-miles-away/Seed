@@ -308,7 +308,8 @@ RESEARCH_TRANSPORT.md section 4), then **both ends in one country and
 <= 1,484 km = domestic**, then **any other pair = short-haul**. The rule
 is the same in every country. The UK, Isle of Man and Channel Islands
 count as one country.
-A domestic leg blends two factors by its distance. It uses the domestic
+A domestic or short-haul leg blends two factors by its distance, so a
+border never changes the figure. It uses the domestic
 factor up to 434 km (`flightDomesticAvgKm`) and the short-haul factor
 from 1,484 km (`flightShortHaulAvgKm`). Between them the factor moves in
 a straight line (`flightShortHaulShare`, applied by

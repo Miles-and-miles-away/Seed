@@ -30,21 +30,21 @@ class TransportCalculator {
 
   /// The mode that prices [leg], or null for an unknown mode id.
   ///
-  /// A domestic flight moves from the domestic factor to the short-haul
-  /// factor as it gets longer (see [flightShortHaulShare]).
+  /// Domestic and short-haul flights share one factor, which moves from
+  /// domestic to short-haul with distance (see [flightShortHaulShare]).
   static TransportMode? pricedMode(
     Map<String, TransportMode> modesById,
     JourneyLeg leg,
   ) {
     final mode = modesById[leg.modeId];
-    final shortHaul = modesById[flightModeShortHaul];
-    if (mode == null || mode.id != flightModeDomestic || shortHaul == null) {
-      return mode;
-    }
+    final domestic = modesById[flightModeDomestic]?.gCo2ePerKm;
+    final shortHaul = modesById[flightModeShortHaul]?.gCo2ePerKm;
+    final blended =
+        mode?.id == flightModeDomestic || mode?.id == flightModeShortHaul;
+    if (!blended || domestic == null || shortHaul == null) return mode;
     final share = flightShortHaulShare(leg.distanceKm);
-    return mode.copyWith(
-      gCo2ePerKm:
-          mode.gCo2ePerKm + (shortHaul.gCo2ePerKm - mode.gCo2ePerKm) * share,
+    return mode?.copyWith(
+      gCo2ePerKm: domestic + (shortHaul - domestic) * share,
     );
   }
 

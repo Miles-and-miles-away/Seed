@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:seed_app/core/utils/helpers.dart';
+import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/progress/data/impact_equivalencies_data.dart';
 import 'package:seed_app/features/progress/domain/entities/co2_chart_data.dart';
 import 'package:seed_app/features/progress/domain/entities/co2_stats.dart';
@@ -205,6 +208,54 @@ void main() {
       expect(find.text('0${unitSpace}g'), findsOneWidget);
       expect(find.text('EQUIVALENT TO'), findsNothing);
       expect(find.byType(EquivalencyRow), findsNothing);
+    });
+
+    testWidgets('the category title keeps its days while a period loads', (
+      tester,
+    ) async {
+      const category = Co2CategoryData(
+        slices: [
+          Co2CategorySlice(
+            category: ActionCategory.food,
+            grams: 1000,
+            percentage: 100,
+          ),
+        ],
+        totalGrams: 1000,
+      );
+      final month = Completer<Co2CategoryData>();
+      await tester.pumpWidget(
+        createTestWidget(
+          scaffold: true,
+          overrides: [
+            co2StatsProvider.overrideWith(
+              (ref, period) async => _statsFor(period),
+            ),
+            impactEquivalenciesDataProvider.overrideWith(
+              (_) async => _equivalencyFixture,
+            ),
+            co2TrendDataProvider.overrideWith(
+              (ref, period) async => _emptyTrend(period),
+            ),
+            co2CategoryDataProvider.overrideWith(
+              (ref, period) => period == TimePeriod.thisMonth
+                  ? month.future
+                  : Future.value(category),
+            ),
+          ],
+          child: const ImpactDashboard(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('By category, last 7 days'), findsOneWidget);
+
+      await tester.tap(find.text('This Month'));
+      await tester.pumpAndSettle();
+      expect(find.text('By category, last 7 days'), findsOneWidget);
+
+      month.complete(category);
+      await tester.pumpAndSettle();
+      expect(find.text('By category, last 30 days'), findsOneWidget);
     });
 
     for (final (part, target) in [

@@ -14,7 +14,7 @@ const flightLongHaulMinKm = 3700.0;
 const flightDomesticAvgKm = 434.0;
 const flightShortHaulAvgKm = 1484.0;
 
-/// Share of the short-haul factor in a domestic flight of [km]: none up
+/// Share of the short-haul factor in a flight of [km]: none up
 /// to [flightDomesticAvgKm], all of it from [flightShortHaulAvgKm].
 double flightShortHaulShare(double km) =>
     ((km - flightDomesticAvgKm) / (flightShortHaulAvgKm - flightDomesticAvgKm))
@@ -30,9 +30,11 @@ const _ukCountryCodes = {'GB', 'IM', 'JE', 'GG'};
 /// - Beyond [flightLongHaulMinKm]: long-haul regardless of country
 ///   -- a long within-country flight is cruise-dominated, not the
 ///   takeoff-dominated profile the domestic factor describes.
-/// - Same country, up to [flightShortHaulAvgKm]: domestic, priced by
-///   `TransportCalculator.pricedMode` with [flightShortHaulShare].
+/// - Same country, up to [flightShortHaulAvgKm]: domestic.
 /// - Otherwise (longer, cross-border or unknown country): short-haul.
+///
+/// Domestic and short-haul differ in name only:
+/// `TransportCalculator.pricedMode` prices both by distance.
 String flightBandModeId({
   required double straightLineKm,
   String? fromCc,

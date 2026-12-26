@@ -317,7 +317,7 @@ void main() {
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
       await addLeg(tester, modeName: 'Test Rail', distance: '10');
-      await addLeg(tester, modeName: 'Test Car', distance: '19', column: 1);
+      await addLeg(tester, modeName: 'Test Car', distance: '20', column: 1);
       expect(find.text(note), findsNothing);
 
       await tester.tap(find.byType(OptionEntryCard).last);
