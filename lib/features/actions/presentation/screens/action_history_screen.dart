@@ -41,16 +41,19 @@ class ActionHistoryScreen extends ConsumerWidget {
           final hasMore =
               logs.length >=
               ref.watch(actionHistoryPagesProvider) * actionHistoryPageSize;
+          final isLoadingMore = actionLogsAsync.isLoading;
 
           return ListView.builder(
             padding: const EdgeInsets.symmetric(vertical: spacingSm),
-            itemCount: groupedLogs.length + (hasMore ? 1 : 0),
+            itemCount: groupedLogs.length + (hasMore || isLoadingMore ? 1 : 0),
             itemBuilder: (context, index) {
               if (index == groupedLogs.length) {
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (!context.mounted) return;
-                  ref.read(actionHistoryPagesProvider.notifier).loadMore();
-                });
+                if (!isLoadingMore) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (!context.mounted) return;
+                    ref.read(actionHistoryPagesProvider.notifier).loadMore();
+                  });
+                }
                 return const Padding(
                   padding: EdgeInsets.all(spacingLg),
                   child: Center(child: CircularProgressIndicator()),

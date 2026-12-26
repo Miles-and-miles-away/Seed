@@ -175,6 +175,7 @@ void main() {
     }
     await tester.pump();
     expect(lastOfFirstPage, findsOne);
+    expect(find.byType(CircularProgressIndicator), findsOne);
 
     await tester.pump(const Duration(milliseconds: 10));
     await tester.pump();
