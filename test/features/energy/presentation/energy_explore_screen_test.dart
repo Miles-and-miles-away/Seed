@@ -440,6 +440,9 @@ void main() {
 
       // Far right of a 1-10 use range: 10 x 4.5 kWh.
       await tester.drag(find.byType(Slider), const Offset(500, 0));
+      await tester.pump();
+      // One layout per change: no tween lays out the counts between.
+      expect(wallCount(), 5294);
       await tester.pumpAndSettle();
 
       // 45 / 0.0085 = 5,294x; 45 kWh x 458 g = 20.6kg.

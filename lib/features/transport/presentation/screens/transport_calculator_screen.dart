@@ -441,7 +441,6 @@ class _TransportCalculatorScreenState
         context,
         streakDays: ref.read(actionLogProvider).value?.firstLogStreakDays,
       );
-      ref.read(journeyOptionsProvider.notifier).clear();
       setState(() {
         for (final cities in _legCities) {
           cities.clear();

@@ -613,6 +613,7 @@
   "buttonDelete": "削除",
   "buttonSkip": "スキップ",
   "authWelcomeBack": "おかえりなさい",
+  "authWelcomeNew": "Seedへようこそ",
   "authSignInSubtitle": "サステナビリティの旅を続けましょう",
   "authSignIn": "サインイン",
   "authOrContinueWith": "または次の方法で続ける",
@@ -870,7 +871,7 @@
   "transportSelectMode": "移動手段を選ぶ",
   "transportChangeMode": "変更",
   "transportDistanceLabel": "距離（km）",
-  "transportDistanceInvalid": "0km以上の距離を入力してください",
+  "transportDistanceInvalid": "0kmより大きい距離を入力してください",
   "transportDistanceEstimateNote": "都市の位置からの概算です。実際の経路に合わせて編集してください。",
   "transportDistanceUnknown": "不明",
   "transportFlightBandNote": "この路線は「{band}」として扱います。短距離を長距離便の係数で計算することはありません。",
@@ -1368,6 +1369,11 @@
       "count": {"type": "int"}
     }
   },
+  "offlineSyncRejectedItem": "{action}：{reason}",
+  "offlineSyncReasonExpired": "{days}日を超えて待機していました",
+  "offlineSyncReasonMismatch": "アクションが変更されたか、存在しなくなりました",
+  "offlineSyncReasonLimit": "1日の上限を超えています",
+  "offlineSyncReasonOther": "サーバーが受け付けませんでした",
   "offlineSyncExpiry": "{count}件のアクションを残すには、{days}日以内にオンラインにしてください。",
   "@offlineSyncExpiry": {
     "placeholders": {

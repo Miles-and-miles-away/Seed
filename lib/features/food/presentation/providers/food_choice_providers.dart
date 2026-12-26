@@ -1,6 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
+import 'package:seed_app/features/food/presentation/providers/food_providers.dart';
 import 'package:seed_app/shared/domain/bank_choice.dart';
 
 part 'food_choice_providers.g.dart';
@@ -31,6 +32,7 @@ class FoodChoiceLogger extends _$FoodChoiceLogger {
     if (ref.read(userIdProvider) == null) return null;
     state = const AsyncValue.loading();
 
+    final banked = ref.read(mealOptionsProvider);
     final result = await bankChoice(
       ref,
       name: name,
@@ -41,6 +43,10 @@ class FoodChoiceLogger extends _$FoodChoiceLogger {
       baselineIds: baselineIds,
     );
     if (result == null) return null;
+    // Here, not on the screen: the user may have left or edited it mid-write.
+    if (!result.hasError && identical(ref.read(mealOptionsProvider), banked)) {
+      ref.read(mealOptionsProvider.notifier).clear();
+    }
     state = result;
     return result;
   }

@@ -2244,9 +2244,9 @@
         "type": "uniqueZeroCo2Actions",
         "count": 21
       },
-      "hintEn": "Log every zero-CO2 action in the library at least once",
-      "hintJa": "ライブラリのCO2ゼロのアクションをすべて1回以上記録しましょう",
-      "hintEs": "Registra cada acción sin CO2 de la biblioteca al menos una vez"
+      "hintEn": "Log 21 different zero-CO2 actions from the library",
+      "hintJa": "ライブラリのCO2ゼロのアクションを21種類記録しましょう",
+      "hintEs": "Registra 21 acciones distintas sin CO2 de la biblioteca"
     },
     {
       "id": "journey_01",

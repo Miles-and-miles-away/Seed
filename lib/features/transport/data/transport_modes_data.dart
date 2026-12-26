@@ -10,11 +10,14 @@ const _ASSET_PATH = 'data/app/transport_modes.json';
 /// The asset also carries a `metadata` block (scope statement,
 /// grid factor); load it via [loadTransportMetadata] when the
 /// methodology sheet needs it.
-Future<List<TransportMode>> loadTransportModes() =>
-    loadJsonListUnder(_ASSET_PATH, 'modes', TransportMode.fromJson);
+Future<List<TransportMode>> loadTransportModes() async => jsonListUnder(
+  await loadJsonRootOnce(_ASSET_PATH),
+  'modes',
+  TransportMode.fromJson,
+);
 
 /// Loads the dataset metadata block (version, scope, sources).
 Future<Map<String, dynamic>> loadTransportMetadata() async {
-  final root = await loadJsonRoot(_ASSET_PATH);
+  final root = await loadJsonRootOnce(_ASSET_PATH);
   return root['metadata'] as Map<String, dynamic>;
 }

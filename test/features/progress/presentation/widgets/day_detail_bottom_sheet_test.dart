@@ -24,12 +24,13 @@ ActionLogModel _log({
   required DateTime loggedAt,
   int points = 10,
   int co2Grams = 100,
+  String category = 'food',
 }) {
   return ActionLogModel(
     id: id,
     actionId: 'action-$id',
     actionName: 'Action $id',
-    category: 'food',
+    category: category,
     points: points,
     loggedAt: loggedAt,
     co2Grams: co2Grams,
@@ -295,6 +296,34 @@ void main() {
       expect(find.text('No eco-fact unlocked this day'), findsOneWidget);
     });
   });
+
+  for (final (category, text) in [
+    ('food', 'choosing the lower-carbon meal'),
+    ('transport', 'choosing the lower-carbon option'),
+  ]) {
+    testWidgets('a $category log is repeated as $category', (tester) async {
+      final date = DateTime(2024, 5, 10);
+      await tester.pumpWidget(
+        buildHarness(
+          user: baseUser,
+          logs: [
+            _log(
+              id: 'a',
+              loggedAt: DateTime(2024, 5, 10, 9),
+              category: category,
+            ),
+          ],
+          date: date,
+        ),
+      );
+      await openSheet(tester);
+      await tester.tap(find.text('Action a'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('as a $category action'), findsOneWidget);
+      expect(find.textContaining(text), findsOneWidget);
+    });
+  }
 
   testWidgets('an offline reproduce says offline, not the generic error', (
     tester,

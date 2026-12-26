@@ -9,11 +9,15 @@ part of 'food_providers.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// All food items from the bundled dataset.
+///
+/// Kept alive: the asset is over 1 MB, too much to decode on each visit.
 
 @ProviderFor(foodItems)
 final foodItemsProvider = FoodItemsProvider._();
 
 /// All food items from the bundled dataset.
+///
+/// Kept alive: the asset is over 1 MB, too much to decode on each visit.
 
 final class FoodItemsProvider
     extends
@@ -24,13 +28,15 @@ final class FoodItemsProvider
         >
     with $FutureModifier<List<FoodItem>>, $FutureProvider<List<FoodItem>> {
   /// All food items from the bundled dataset.
+  ///
+  /// Kept alive: the asset is over 1 MB, too much to decode on each visit.
   FoodItemsProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
         name: r'foodItemsProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -50,7 +56,7 @@ final class FoodItemsProvider
   }
 }
 
-String _$foodItemsHash() => r'c46c8410ce27dee48259d9c3983f8c3c5dc40f92';
+String _$foodItemsHash() => r'9506f99812ba1afeda3a70c903e8e67e05e725bf';
 
 /// Ids of items picked this session, most recent first.
 ///

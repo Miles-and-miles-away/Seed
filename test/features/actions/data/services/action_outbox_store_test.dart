@@ -24,6 +24,7 @@ OutboxEntry _entry(String id, {CustomAction? custom}) => OutboxEntry(
   note: 'note $id',
   uniqueKey: 'key',
   customAction: custom,
+  mascotId: 'm1',
 );
 
 void main() {
@@ -55,8 +56,7 @@ void main() {
           _entry('b', custom: custom),
           _entry('c'),
         ],
-        rejected: [_entry('x').rejectedFor('expired')],
-        rejectedSeen: 1,
+        rejected: [_entry('x').copyWith(reason: 'expired')],
       ),
     );
 
@@ -67,7 +67,24 @@ void main() {
     expect(loaded.pending[0].utcOffsetMinutes, 540);
     expect(loaded.pending[0].action, _walk);
     expect(loaded.rejected.single.reason, 'expired');
-    expect(loaded.rejectedSeen, 1);
+    expect(loaded.pending[0].mascotId, 'm1');
+    expect(loaded.pending[0].toInput().mascotId, 'm1');
+  });
+
+  test('reported entries of an older file are dropped', () async {
+    await store().save(
+      OutboxContents(
+        rejected: [
+          _entry('told').copyWith(reason: 'expired'),
+          _entry('new').copyWith(reason: 'expired'),
+        ],
+      ),
+    );
+    final file = File('${dir.path}/action_outbox_u1.json');
+    final json = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+    file.writeAsStringSync(jsonEncode({...json, 'rejectedSeen': 1}));
+
+    expect((await store().load()).rejected.single.logId, 'new');
   });
 
   test('a corrupt file gives an empty outbox and is kept aside', () async {
@@ -123,10 +140,20 @@ void main() {
     },
   );
 
-  test('delete removes the file', () async {
+  test('delete removes every file of the user and no other', () async {
     final s = store();
     await s.save(OutboxContents(pending: [_entry('a')]));
+    for (final name in [
+      'action_outbox_u1.json.tmp',
+      'action_outbox_u1.json.corrupt-1',
+      'action_outbox_u12.json',
+    ]) {
+      File('${dir.path}/$name').writeAsStringSync('{}');
+    }
+
     await s.delete();
-    expect((await store().load()).pending, isEmpty);
+
+    final names = dir.listSync().map((f) => f.uri.pathSegments.last);
+    expect(names, ['action_outbox_u12.json']);
   });
 }

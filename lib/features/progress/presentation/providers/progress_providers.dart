@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ProviderListenableSelect;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -98,25 +100,43 @@ class SelectedMonth extends _$SelectedMonth {
   }
 }
 
+const _summaryCacheDuration = Duration(minutes: 5);
+
+extension SummaryCache on Ref {
+  /// Keeps a loaded period for a few minutes, so switching back to it
+  /// reads nothing. The limit lets logs from another device show.
+  void keepBriefly() {
+    if (!mounted) return;
+    final timer = Timer(_summaryCacheDuration, keepAlive().close);
+    onDispose(timer.cancel);
+  }
+}
+
 /// Calendar data for the selected month.
+@riverpod
+Future<List<CalendarDayData>> monthCalendarData(Ref ref) =>
+    ref.watch(calendarMonthProvider(ref.watch(selectedMonthProvider)).future);
+
+/// Calendar data for one month.
 ///
 /// Keyed on the user id; refreshed explicitly after logging an action
 /// and at day change instead of on every user-doc write.
 @riverpod
-Future<List<CalendarDayData>> monthCalendarData(Ref ref) async {
+Future<List<CalendarDayData>> calendarMonth(Ref ref, DateTime month) async {
   final userId = ref.watch(userIdProvider);
   if (userId == null) return [];
 
-  final selectedMonth = ref.watch(selectedMonthProvider);
   final goalTarget = ref.watch(effectiveDailyGoalTargetProvider);
 
   final repository = ref.watch(progressRepositoryProvider);
-  return repository.getMonthCalendarData(
+  final days = await repository.getMonthCalendarData(
     userId: userId,
-    year: selectedMonth.year,
-    month: selectedMonth.month,
+    year: month.year,
+    month: month.month,
     goalTarget: goalTarget,
   );
+  ref.keepBriefly();
+  return days;
 }
 
 /// Notifier to save the daily goal target.

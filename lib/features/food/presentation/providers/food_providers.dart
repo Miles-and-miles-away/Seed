@@ -9,13 +9,10 @@ import 'package:seed_app/shared/domain/option_lists.dart';
 
 part 'food_providers.g.dart';
 
-// Pure data loads stay autoDispose: rootBundle caches the source
-// string and drops it under memory pressure, which a decoded cache
-// here would not. The 838 KB parse runs in an isolate, so a revisit
-// costs no jank (json_asset_loader).
-
 /// All food items from the bundled dataset.
-@riverpod
+///
+/// Kept alive: the asset is over 1 MB, too much to decode on each visit.
+@Riverpod(keepAlive: true)
 Future<List<FoodItem>> foodItems(Ref ref) => loadFoodItems();
 
 /// Ids of items picked this session, most recent first.

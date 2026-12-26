@@ -370,7 +370,6 @@ class _FoodCalculatorScreenState extends ConsumerState<FoodCalculatorScreen> {
         context,
         streakDays: ref.read(actionLogProvider).value?.firstLogStreakDays,
       );
-      ref.read(mealOptionsProvider.notifier).clear();
     },
   );
 }

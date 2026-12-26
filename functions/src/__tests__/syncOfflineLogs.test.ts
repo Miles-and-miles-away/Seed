@@ -471,6 +471,34 @@ describe('handleSyncOfflineLogs', () => {
     expect(db.writes).toBe(0);
   });
 
+  it('rejects only the logs that pass the limit of the day', async () => {
+    const db = seeded();
+    db.docs.set(`users/${UID}/dailySummaries/2026-06-19`, {
+      date: '2026-06-19', goalCount: 99999, totalPoints: 0,
+      totalCo2Grams: 0,
+    });
+    const err = await rejection(
+      call(db, payload([log('l1', 1.1), log('l2', 1)])),
+    );
+    expect(err.details).toEqual({
+      rejected: [{ id: 'l2', reason: 'summary-limit' }],
+    });
+    expect(db.writes).toBe(0);
+  });
+
+  it('does not count a lifetime saving towards the CO2 limit', async () => {
+    const db = seeded();
+    const id = 'electric_car_purchase';
+    db.docs.set(`actionLibrary/${id}`, { points: 10, co2Grams: 25000 });
+    db.docs.set(`users/${UID}/dailySummaries/2026-06-19`, {
+      date: '2026-06-19', goalCount: 1, totalPoints: 0,
+      totalCo2Grams: 1000000000,
+    });
+    await expect(call(db, payload(
+      [log('l1', 1, { actionId: id, co2Grams: 25000 })],
+    ))).resolves.toEqual({ ok: true });
+  });
+
   it('allows one sync in the gap, and reports a repeat as existing',
     async () => {
       const db = seeded();

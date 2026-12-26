@@ -161,7 +161,16 @@ void main() {
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Enter a distance of 0 km or more'), findsOneWidget);
+      expect(find.text('Enter a distance of more than 0 km'), findsOneWidget);
+      expect(find.byType(OptionEntryCard), findsNothing);
+    });
+
+    testWidgets('rejects a distance of 0 km', (tester) async {
+      await tester.pumpWidget(buildApp());
+      await tester.pumpAndSettle();
+      await addLeg(tester, modeName: 'Test Rail', distance: '0');
+
+      expect(find.text('Enter a distance of more than 0 km'), findsOneWidget);
       expect(find.byType(OptionEntryCard), findsNothing);
     });
 
@@ -378,6 +387,14 @@ void main() {
           .controller!
           .text;
       expect(double.parse(text), closeTo(111.2 * 1.3, 3));
+
+      // Clearing the field to type must not bring the estimate back.
+      await tester.enterText(find.byType(TextField).last, '');
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextField>(find.byType(TextField).last).controller!.text,
+        isEmpty,
+      );
     });
 
     testWidgets('a built column seeds the other, chaining to its destination', (

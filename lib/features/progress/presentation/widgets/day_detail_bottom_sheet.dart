@@ -10,6 +10,7 @@ import 'package:seed_app/core/utils/log_error_message.dart';
 import 'package:seed_app/features/actions/data/models/action_log_model.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/domain/constants/lifetime_savings.dart';
+import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
 import 'package:seed_app/features/actions/presentation/utils/handle_action_tap.dart';
 import 'package:seed_app/features/actions/presentation/widgets/action_log_confirmation_dialog.dart';
@@ -216,12 +217,13 @@ class _DayDetailBottomSheetState extends ConsumerState<DayDetailBottomSheet> {
 
   Future<void> _confirmReproduce(ActionLogModel log) async {
     final l10n = AppLocalizations.of(context);
+    final amount = formatCO2Compact(log.co2Grams, l10n.localeName);
     final confirmed = await showConfirmDialog(
       context,
       title: log.actionName,
-      message: l10n.transportLogChoiceBody(
-        formatCO2Compact(log.co2Grams, l10n.localeName),
-      ),
+      message: log.category == ActionCategory.food.name
+          ? l10n.foodLogChoiceBody(amount)
+          : l10n.transportLogChoiceBody(amount),
       confirmLabel: l10n.actionReproduce,
     );
     if (!confirmed || !mounted) return;
