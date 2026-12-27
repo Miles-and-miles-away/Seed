@@ -460,9 +460,9 @@ void main() {
     (
       Locale('es'),
       'Parterre 5: Calabaza vinatera, Dormida. Un riego la despierta. '
-          'Lista para regar',
+          'Se puede regar',
       'Pradera, fila 2, columna 2, Calabaza vinatera, '
-          'Dormida. Un riego la despierta. Lista para regar',
+          'Dormida. Un riego la despierta. Se puede regar',
     ),
   ]) {
     testWidgets('a sleeping plant reads well in ${locale.languageCode}', (
