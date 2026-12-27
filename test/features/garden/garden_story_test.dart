@@ -636,7 +636,7 @@ void main() {
       await settle(tester);
       expect(
         find.textContaining(
-          'Happy birthday to Pip, who brought you a golden lavender seed!',
+          'Pip had a birthday and brought you a golden lavender seed!',
         ),
         findsOneWidget,
       );

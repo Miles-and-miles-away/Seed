@@ -3380,7 +3380,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String gardenGiftOpened(int count, String name) {
-    return '今日は$nameのお誕生日！金色のラベンダーの種を$count⁠個くれました。';
+    return '$nameがお誕生日を迎えて、金色のラベンダーの種を$count⁠個くれました！';
   }
 
   @override
@@ -3517,7 +3517,8 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get gardenShopLevelSafe => 'ポイントを使ってもレベルは下がりません。獲得したポイントはすべて残ります。';
+  String get gardenShopLevelSafe =>
+      'ポイントを使ってもレベルは下がりません。獲得したポイントは、これからもすべてレベルに数えられます。';
 
   @override
   String get gardenShopSeeds => '種';
@@ -3786,7 +3787,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gardenNoWaterToday => '今日は水やりをお休みできます。';
 
   @override
-  String get gardenWelcomeBack => 'おかえりなさい。一度の水やりで、みんな元気になります。';
+  String get gardenWelcomeBack => 'おかえりなさい。水をあげると、その植物は元気になります。';
 
   @override
   String get gardenDryHint => 'エコアクションを1回記録すると、乾いた植物がみんな元気になります。';

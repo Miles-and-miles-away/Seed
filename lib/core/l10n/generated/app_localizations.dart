@@ -5234,7 +5234,7 @@ abstract class AppLocalizations {
   /// No description provided for @gardenGiftOpened.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{Happy birthday to {name}, who brought you a golden lavender seed!} other{Happy birthday to {name}, who brought you {count} golden lavender seeds!}}'**
+  /// **'{count, plural, one{{name} had a birthday and brought you a golden lavender seed!} other{{name} had a birthday and brought you {count} golden lavender seeds!}}'**
   String gardenGiftOpened(int count, String name);
 
   /// No description provided for @gardenGiftLater.
@@ -5762,7 +5762,7 @@ abstract class AppLocalizations {
   /// No description provided for @gardenWelcomeBack.
   ///
   /// In en, this message translates to:
-  /// **'Good to see you. One watering perks things up.'**
+  /// **'Good to see you. A watering perks each plant up.'**
   String get gardenWelcomeBack;
 
   /// No description provided for @gardenDryHint.

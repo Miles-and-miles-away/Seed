@@ -813,6 +813,40 @@ void main() {
     expect(drops, greaterThan(0));
   });
 
+  test('a can in the hand goes behind the body in a turn', () async {
+    final view = GardenView.fit(const Size(900, 1170), _world);
+    const bed = (x: 1, y: 1);
+    animator
+      ..sync(const {bed: _thirsty}, world: _world, today: _day)
+      ..water(bed)
+      ..sync({bed: _thirsty.wateredOn(_day)}, world: _world, today: _day);
+    final facing = {for (final id in drawnSpeciesIds) id: <int>[]};
+    final leaving = {for (final id in drawnSpeciesIds) id: <int>[]};
+    while (animator.gardener.task?.activity == GardenerActivity.water) {
+      animator.tick(1 / 60);
+      final MascotPose(:slide, :away) = animator.pose;
+      if (away ? slide > -0.9 : slide < 0.9) continue;
+      for (final id in drawnSpeciesIds) {
+        final life = GardenLifePainter(
+          view: view,
+          animator: animator,
+          speciesId: id,
+          stage: 3,
+          today: _day,
+          openBeds: const {},
+          selected: null,
+          dark: false,
+        );
+        final can = _count(await _pixels(life, view.size), _canBlue);
+        (away ? leaving : facing)[id]!.add(can);
+      }
+    }
+    for (final id in drawnSpeciesIds) {
+      final most = leaving[id]!.reduce(math.min) / 2;
+      expect(facing[id]!.reduce(math.min), lessThan(most), reason: id);
+    }
+  });
+
   group('a mascot with no arms', () {
     final view = GardenView.fit(const Size(900, 1170), _world);
     final unit = view.designScale * 0.85;

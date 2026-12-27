@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/shared/widgets/celebration_overlay.dart';
@@ -16,7 +15,6 @@ Future<bool> showGardenCelebration(
   required Widget art,
   String? laterLabel,
 }) async {
-  HapticFeedback.mediumImpact().ignore();
   var acted = false;
   await showCelebrationOverlay(
     context,

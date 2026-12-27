@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
+import 'package:seed_app/core/utils/haptics.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/garden/data/garden_repository.dart';
 import 'package:seed_app/features/garden/domain/garden_grid.dart';
@@ -86,6 +87,19 @@ void main() {
     await tester.tap(find.text('Sunflower'));
     await settle(tester);
     expect((await garden.beds()).keys, ['meadow_1_1']);
+    await closeGarden(tester);
+  });
+
+  testWidgets('a watering does not vibrate with haptics off', (tester) async {
+    final haptics = recordHaptics(tester);
+    hapticsEnabled = false;
+    addTearDown(() => hapticsEnabled = true);
+    await garden.haveBed('meadow_1_1', 'lavender');
+    await garden.pump(tester);
+    await tapBed(tester, _bed);
+    await letMascotWork(tester);
+    expect(find.text('Watered today'), findsOneWidget);
+    expect(haptics, isEmpty);
     await closeGarden(tester);
   });
 
@@ -1131,7 +1145,7 @@ void main() {
         await garden.haveBed('meadow_1_1', 'gourd', lastWatered: day);
         await garden.pump(tester);
         expect(
-          find.text('Good to see you. One watering perks things up.'),
+          find.text('Good to see you. A watering perks each plant up.'),
           away ? findsOneWidget : findsNothing,
         );
         await closeGarden(tester);
@@ -1150,7 +1164,7 @@ void main() {
       await garden.haveBed('meadow_0_1', 'gourd', lastWatered: days.last);
       await garden.pump(tester, lastActionDay: action);
       expect(
-        find.text('Good to see you. One watering perks things up.'),
+        find.text('Good to see you. A watering perks each plant up.'),
         away ? findsOneWidget : findsNothing,
       );
       expect(find.byType(ThirstHint), findsOneWidget);

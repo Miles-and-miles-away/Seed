@@ -3565,8 +3565,8 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Happy birthday to $name, who brought you $count golden lavender seeds!',
-      one: 'Happy birthday to $name, who brought you a golden lavender seed!',
+          '$name had a birthday and brought you $count golden lavender seeds!',
+      one: '$name had a birthday and brought you a golden lavender seed!',
     );
     return '$_temp0';
   }
@@ -4023,7 +4023,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gardenWelcomeBack =>
-      'Good to see you. One watering perks things up.';
+      'Good to see you. A watering perks each plant up.';
 
   @override
   String get gardenDryHint => 'Log one eco action to freshen every dry plant.';

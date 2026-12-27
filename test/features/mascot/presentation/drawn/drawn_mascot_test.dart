@@ -385,6 +385,55 @@ void main() {
     }
   });
 
+  for (final id in drawnSpeciesIds) {
+    test('$id closes its feet in a turn and steps the way it faces', () {
+      Offset gap(MascotPose pose) {
+        final joints = drawnMascotPainter(id, 3, pose).joints;
+        return joints.footR - joints.footL;
+      }
+
+      final edgeOn = gap(const MascotPose(slide: 0.9)).dx;
+      expect(edgeOn / gap(const MascotPose()).dx, closeTo(0.436, 0.001));
+
+      double step({required bool away}) {
+        MascotJoints at(double kick) => drawnMascotPainter(
+          id,
+          3,
+          MascotPose(slide: 0.99, away: away, kickL: kick),
+        ).joints;
+        return at(1).footL.dx - at(0).footL.dx;
+      }
+
+      expect(step(away: false), greaterThan(1));
+      expect(step(away: true), lessThan(-1));
+    });
+
+    test('$id swaps its sides with the back view and the mirror', () {
+      for (final (away, mirrored) in const [
+        (false, false),
+        (false, true),
+        (true, false),
+        (true, true),
+      ]) {
+        DrawnMascotPainter at(double slide) => drawnMascotPainter(
+          id,
+          3,
+          MascotPose(slide: slide, away: away, mirrored: mirrored),
+        );
+        final way = away == mirrored ? 1 : -1;
+        final reason = 'away $away mirrored $mirrored';
+        expect(at(0).swivel, way, reason: reason);
+        expect([at(0).layerOf(-1), at(0).layerOf(1)], [0, 0], reason: reason);
+        final turned = at(0.9);
+        expect(
+          [turned.layerOf(-1), turned.layerOf(1)],
+          [way, -way],
+          reason: reason,
+        );
+      }
+    });
+  }
+
   testWidgets('a turn brings the near arm in front and hides the far one', (
     tester,
   ) async {

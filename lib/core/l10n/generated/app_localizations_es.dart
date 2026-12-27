@@ -3644,8 +3644,9 @@ class AppLocalizationsEs extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '¡$name cumple años! Te ha traído $count semillas de lavanda dorada.',
-      one: '¡$name cumple años! Te ha traído una semilla de lavanda dorada.',
+          '¡$name ha cumplido años y te ha traído $count semillas de lavanda dorada!',
+      one:
+          '¡$name ha cumplido años y te ha traído una semilla de lavanda dorada!',
     );
     return '$_temp0';
   }
@@ -4120,7 +4121,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get gardenWelcomeBack =>
-      'Qué alegría verte. Un riego lo reanima todo.';
+      'Qué alegría verte. Un riego reanima cada planta.';
 
   @override
   String get gardenDryHint =>

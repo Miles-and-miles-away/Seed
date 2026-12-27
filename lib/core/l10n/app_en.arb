@@ -2445,7 +2445,7 @@
   "gardenBiomeCoast": "Coast",
   "gardenBiomeForest": "Forest",
   "gardenGiftWaits": "A birthday present is waiting. Open it!",
-  "gardenGiftOpened": "{count, plural, one{Happy birthday to {name}, who brought you a golden lavender seed!} other{Happy birthday to {name}, who brought you {count} golden lavender seeds!}}",
+  "gardenGiftOpened": "{count, plural, one{{name} had a birthday and brought you a golden lavender seed!} other{{name} had a birthday and brought you {count} golden lavender seeds!}}",
   "@gardenGiftOpened": {
     "placeholders": {
       "count": {"type": "int"},
@@ -2708,7 +2708,7 @@
   "gardenFreshByAction": "Your action today keeps the garden fresh.",
   "gardenHappy": "Happy and well.",
   "gardenNoWaterToday": "Nothing needs water today.",
-  "gardenWelcomeBack": "Good to see you. One watering perks things up.",
+  "gardenWelcomeBack": "Good to see you. A watering perks each plant up.",
   "gardenDryHint": "Log one eco action to freshen every dry plant.",
   "gardenThirstyAbout": "It is a little thirsty.",
   "gardenDryAbout": "It is very dry. A watering perks it up.",

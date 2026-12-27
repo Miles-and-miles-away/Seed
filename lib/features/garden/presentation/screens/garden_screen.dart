@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -12,6 +11,7 @@ import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/utils/app_logger.dart';
+import 'package:seed_app/core/utils/haptics.dart';
 import 'package:seed_app/core/utils/reduce_motion.dart';
 import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
@@ -411,7 +411,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     if (plant == null || !plant.thirstyOn(today)) return;
     _beforeWater = plant.healthOn(today);
     _animator.water(bed);
-    unawaited(HapticFeedback.lightImpact());
+    hapticLight();
     _waterings.water(bed, plant.wateredOn(today), onError: _onWaterFailed);
   }
 
@@ -443,7 +443,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
   void _save(Future<void> Function(GardenRepository garden, String uid) write) {
     final uid = ref.read(userIdProvider);
     if (uid == null) return;
-    unawaited(HapticFeedback.lightImpact());
+    hapticLight();
     unawaited(
       write(ref.read(gardenRepositoryProvider), uid).catchError(_onSaveFailed),
     );
