@@ -362,12 +362,39 @@ void main() {
     await tester.tap(find.text('tap'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Confirm'));
-    const message =
-        'Action logged! 20 points earned\n'
-        'Your action brought your garden a golden drop!';
-    await pumpUntil(tester, find.text(message));
+    final news = find.text('Your action brought your garden a golden drop!');
+    await pumpUntil(tester, find.text('Action logged! 20 points earned'));
+    expect(find.text('Action logged! 20 points earned'), findsOneWidget);
+    for (var i = 0; i < 20 && news.evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
 
-    expect(find.text(message), findsOneWidget);
+    expect(news, findsOneWidget);
+    await drain(tester);
+  });
+
+  testWidgets('a golden drop is said once the celebration closes', (
+    tester,
+  ) async {
+    log.result = _result(goldenDrop: true);
+    discovery.newIds = ['forests_01'];
+    await pumpHost(tester);
+    final news = find.text(
+      'Your action brought your garden a golden drop!',
+      skipOffstage: false,
+    );
+
+    await tapAndConfirm(tester, until: find.byType(EcoDexCelebrationScreen));
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(news, findsNothing);
+    }
+    await tester.tap(find.text('Awesome!'));
+    for (var i = 0; i < 20 && news.evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+
+    expect(news, findsOneWidget);
     await drain(tester);
   });
 
