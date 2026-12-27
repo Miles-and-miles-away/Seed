@@ -991,6 +991,7 @@ One document per user, `users/{uid}/garden/state` (`GardenAccount`):
 | `wateredOn` | Latest day with a watering (yyyy-MM-dd) |
 | `goldenDrop` | `day`, `bed` and `kind` of the last golden drop. `bed` is empty after its use |
 | `planted` | Id of the bed that the last planting filled. The rules check this bed |
+| `moved` | `from` and `to`, the bed ids of the last move. The rules check both |
 
 The user document has one more field, `pointsSpent`. The app derives the
 stage, the withering and the balance. The withering also reads the day of
@@ -1033,6 +1034,11 @@ reads the bed again, plants the later seed and puts the earlier seed back
 in the bag. "Later" is the order in which the writes reach the server. If
 the app closed before the refusal, the earlier plant stays and the later
 seed is back in the bag. In both cases the number of seeds is right.
+
+The rules also refuse a late move. The bed `moved.to` must be free, and
+the plant of that kind must still be in `moved.from`. The app then tells
+the user that the change failed, and the plants stay where they are. No
+other write can empty a bed.
 
 Two devices can still lose a little, because the last write wins:
 

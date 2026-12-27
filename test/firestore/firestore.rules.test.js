@@ -866,12 +866,19 @@ describe('users/{userId} update — large established document', () => {
         planted: 'right_3_4',
         beds: {right_3_4: {kind, waterings: 0, lastWatered: ''}},
       }));
-      await assertSucceeds(changeGarden(db, {beds: {right_4_4: deleteField()}}));
+      await paddedEnv.withSecurityRulesDisabled((context) => changeGarden(
+        context.firestore(), {beds: {right_4_4: deleteField()}},
+      ));
+      const moving = (await getDoc(doc(db, GARDEN_PATH))).data().beds.right_4_3;
+      await assertSucceeds(changeGarden(db, {
+        moved: {from: 'right_4_3', to: 'right_4_4'},
+        beds: {right_4_3: deleteField(), right_4_4: moving},
+      }));
       await assertSucceeds(changeGarden(db, {
         seeds: {fiddlehead: increment(-1)},
-        planted: 'right_4_4',
+        planted: 'right_4_3',
         beds: {
-          right_4_4: {kind: 'fiddlehead', waterings: 0, lastWatered: ''},
+          right_4_3: {kind: 'fiddlehead', waterings: 0, lastWatered: ''},
         },
       }));
     });
@@ -1332,6 +1339,7 @@ describe('users/{userId}/garden/state', () => {
     const watered = {waterings: 1, lastWatered: '2026-02-01'};
     await assertSucceeds(change({beds: {home_1_1: watered}}));
     await assertSucceeds(change({
+      moved: {from: 'home_1_1', to: 'left_1_1'},
       beds: {home_1_1: deleteField(), left_1_1: {...plant, ...watered}},
     }));
     expect((await stored()).beds)
@@ -1429,6 +1437,72 @@ describe('users/{userId}/garden/state', () => {
         beds: {home_0_1: {waterings: 2, lastWatered: '2026-01-30'}},
       });
       await assertSucceeds(plantIn('home_0_1', 'sunflower'));
+    });
+  });
+
+  describe('two devices that move plants', () => {
+    const grown = {...plant, waterings: 7, lastWatered: '2026-01-30'};
+    const gourd = garden.beds.home_0_1;
+    const move = (from, to, moving) => change({
+      moved: {from, to},
+      beds: {[from]: deleteField(), [to]: moving},
+    });
+
+    test('never replace a plant', async () => {
+      await seed(GARDEN_PATH, {
+        ...garden, beds: {...garden.beds, home_1_1: grown},
+      });
+      await assertFails(move('home_0_1', 'home_1_1', gourd));
+      expect((await stored()).beds).toEqual({...garden.beds, home_1_1: grown});
+    });
+
+    test('never copy a plant', async () => {
+      await seed(GARDEN_PATH, garden);
+      await assertSucceeds(move('home_0_1', 'home_1_1', gourd));
+      await assertFails(move('home_0_1', 'home_2_2', gourd));
+      expect((await stored()).beds).toEqual({home_1_1: gourd});
+    });
+
+    test('never take a newer plant for the one that has gone', async () => {
+      await seed(GARDEN_PATH, garden);
+      await assertSucceeds(move('home_0_1', 'home_1_1', gourd));
+      await assertSucceeds(change({
+        planted: 'home_0_1',
+        seeds: {sunflower: increment(-1)},
+        beds: {home_0_1: plant},
+      }));
+      await assertFails(move('home_0_1', 'home_2_2', gourd));
+      await assertFails(move('home_0_1', 'home_1_1', gourd));
+      expect((await stored()).beds)
+        .toEqual({home_0_1: plant, home_1_1: gourd});
+    });
+
+    test('may use a bed where late water left no plant', async () => {
+      await seed(GARDEN_PATH, {
+        ...garden,
+        beds: {...garden.beds, home_1_1: {waterings: 2, lastWatered: ''}},
+      });
+      await assertSucceeds(move('home_0_1', 'home_1_1', gourd));
+      await assertSucceeds(move('home_1_1', 'home_0_1', gourd));
+      await assertSucceeds(move('home_0_1', 'home_1_1', gourd));
+    });
+
+    test('empty only the bed that the move names', async () => {
+      await seed(GARDEN_PATH, {
+        ...garden, beds: {...garden.beds, home_1_1: grown},
+      });
+      await assertFails(change({beds: {home_1_1: deleteField()}}));
+      await assertFails(change({
+        moved: {from: 'home_0_1', to: 'home_2_2'},
+        beds: {
+          home_0_1: deleteField(), home_1_1: deleteField(), home_2_2: gourd,
+        },
+      }));
+      await assertFails(change({
+        moved: {from: 'home_0_1', to: 'home_2_2', by: 'x'},
+        beds: {home_0_1: deleteField(), home_2_2: gourd},
+      }));
+      await assertFails(change({moved: 'home_0_1'}));
     });
   });
 
@@ -1609,10 +1683,14 @@ describe('users/{userId}/garden/state', () => {
       }, 15),
     );
     await assertFails(change({beds: {home_5_0: plant}}));
-    await assertSucceeds(change({beds: {right_4_4: deleteField()}}));
-    await assertSucceeds(change({beds: {
-      right_4_4: plant, right_4_3: deleteField(),
-    }}));
+    await testEnv.withSecurityRulesDisabled((context) => changeGarden(
+      context.firestore(), {beds: {right_4_4: deleteField()}},
+    ));
+    const moving = (await stored()).beds.right_4_3;
+    await assertSucceeds(change({
+      moved: {from: 'right_4_3', to: 'right_4_4'},
+      beds: {right_4_4: moving, right_4_3: deleteField()},
+    }));
   });
 
   test.each([

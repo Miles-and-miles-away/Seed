@@ -110,6 +110,10 @@ void main() {
     expect(await stored(), containsPair('wateredOn', _today));
     await repository.move(_uid, _bed, _otherBed, watered);
     expect(await garden(), {_otherBed: watered});
+    expect((await stored())['moved'], {
+      'from': bedId(_bed),
+      'to': bedId(_otherBed),
+    });
   });
 
   group('a planting that the server refuses', () {

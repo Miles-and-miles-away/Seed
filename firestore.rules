@@ -527,7 +527,7 @@ service cloud.firestore {
         function validGarden(d, old) {
           return d.keys().hasOnly(
                  ['beds', 'seeds', 'biomes', 'birthdaySeeds', 'welcomed',
-                  'wateredOn', 'goldenDrop', 'planted'])
+                  'wateredOn', 'goldenDrop', 'planted', 'moved'])
             && d.get('planted', '') is string
             && d.diff(old).removedKeys().size() == 0
             && d.get('welcomed', false) is bool
@@ -536,8 +536,22 @@ service cloud.firestore {
             && goldenDropOk(d.get('goldenDrop', {}), old.get('goldenDrop', {}))
             && bedsOk(d.get('beds', {}), old.get('beds', {}),
                       d.get('biomes', {}))
+            && movesOk(d.get('moved', {}), old.get('moved', {}),
+                       d.get('beds', {}), old.get('beds', {}))
             && biomesOk(d.get('biomes', {}), old.get('biomes', {}))
             && seedsOk(d, old);
+        }
+
+        // Only a move empties a bed. It takes the plant that is there to a
+        // free bed.
+        function movesOk(move, was, beds, oldBeds) {
+          let emptied = beds.diff(oldBeds).removedKeys();
+          return move == was
+            ? emptied.size() == 0
+            : move.keys().hasOnly(['from', 'to'])
+              && emptied == [move.from].toSet()
+              && oldBeds.get(move.to, {}).get('kind', '') == ''
+              && beds[move.to].kind == oldBeds[move.from].kind;
         }
 
         // Water that syncs late must not replace newer water.

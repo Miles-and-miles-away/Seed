@@ -32,6 +32,9 @@ const _fieldRows = 'rows';
 const _fieldBirthdaySeeds = 'birthdaySeeds';
 const _fieldWelcomed = 'welcomed';
 const _fieldPlanted = 'planted';
+const _fieldMoved = 'moved';
+const _fieldFrom = 'from';
+const _fieldTo = 'to';
 
 /// A purchase that the shop refuses before any write.
 class PurchaseRefused implements Exception {
@@ -168,12 +171,16 @@ class GardenRepository {
     _fieldGoldenDrop: {_fieldDay: drop.day, _fieldBed: ''},
   };
 
+  /// The rules refuse a move of a plant that has gone, or into a bed that
+  /// another device has filled.
   Future<void> move(
     String uid,
     GardenTile from,
     GardenTile to,
     GardenPlant plant,
   ) => _change(uid, {
+    // Tells the rules which beds to check.
+    _fieldMoved: {_fieldFrom: bedId(from), _fieldTo: bedId(to)},
     _fieldBeds: {bedId(from): FieldValue.delete(), bedId(to): _dataOf(plant)},
   });
 
