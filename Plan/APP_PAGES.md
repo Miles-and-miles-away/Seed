@@ -43,7 +43,8 @@ turn. The garden screen explains the garden in five pages and gives the
 first seed. Its pages before the last have a Skip button that goes to
 the last page, in place of "Skip the tour". The last page has no skip
 button. A user who already has that
-seed does not see the gift page and the planting page. A user who skips
+seed does not see the gift page. When the garden also has a plant, the
+planting page does not show. A user who skips
 the tour still gets the first seed in the garden. Nothing is pending
 until a mascot exists and any evolution or egg celebration has been
 shown; the intro then pops on Home, and only after it do the items
@@ -400,7 +401,8 @@ one-line description. Every tile pushes its full-screen route.
     `/fact-recall` (Fact recall)
 - Garden card: a still picture of the garden with one line of text. The
   text is the first that applies: a birthday gift, the first seed
-  that waits, the number of thirsty plants, or a subtitle. The card
+  that waits, a golden drop, the number of thirsty plants, or a
+  subtitle. The card
   shimmers until the garden is found. It is hidden without a mascot,
   while the settings load and while the calculators walkthrough is
   pending.
@@ -477,7 +479,8 @@ watering and moving that the user asks for.
   garden opens on the nearest thirsty plant. Drag to pan, pinch to zoom.
   The Follow button returns to the mascot. So do 4 seconds with no touch
   after a drag or a pinch, and 10 seconds after a look at a place from the
-  map or a button. The camera stays on a plant whose details are open.
+  map or a button. The camera stays on a plant whose details are open, and
+  first brings the whole plant into view.
 - Garden map: the Map button opens it. It marks the place of the mascot
   and the thirsty plants. A tap on a bed moves the camera there at once
   and sends the mascot there for a look. The camera shows the flowerbed
