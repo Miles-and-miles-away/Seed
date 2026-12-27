@@ -2699,6 +2699,12 @@
       "plant": {"type": "String"}
     }
   },
+  "gardenPlantGolden": "{plant}. Golden drop: a growth boost is ready",
+  "@gardenPlantGolden": {
+    "placeholders": {
+      "plant": {"type": "String"}
+    }
+  },
   "gardenFreshByAction": "Your action today keeps the garden fresh.",
   "gardenHappy": "Happy and well.",
   "gardenNoWaterToday": "Nothing needs water today.",
@@ -2785,11 +2791,19 @@
   },
   "gardenShopBirthday": "Birthday gift",
   "gardenShopGrowth": "How it grows",
-  "gardenShopGrowthEffort": "{count, plural, one{Fully grown after 1 watering, one a day at most.} other{Fully grown after {count} waterings, one a day at most.}}",
+  "gardenShopGrowthEffort": "{count, plural, one{Fully grown after 1 watering, one a day.} other{Fully grown after {count} waterings, one a day.}}",
   "@gardenShopGrowthEffort": {
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "gardenShopGrowthBonus": "If your first action of the day is in {category}, it can bring one growing plant of this kind a golden drop: one extra watering.",
+  "@gardenShopGrowthBonus": {
+    "placeholders": {
+      "category": {
+        "type": "String"
       }
     }
   },

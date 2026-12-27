@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart' show Provider;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:seed_app/core/utils/app_logger.dart';
+import 'package:seed_app/core/utils/date_helpers.dart';
 import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/core/utils/log_error_message.dart';
 import 'package:seed_app/features/actions/data/datasources/action_library_remote_datasource.dart';
@@ -17,6 +18,7 @@ import 'package:seed_app/features/actions/domain/enums/action_sort_option.dart';
 import 'package:seed_app/features/actions/presentation/providers/outbox_providers.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/challenge/challenge.dart';
+import 'package:seed_app/features/garden/presentation/providers/garden_providers.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
 import 'package:seed_app/features/progress/presentation/providers/co2_chart_data_provider.dart';
 import 'package:seed_app/features/progress/presentation/providers/co2_stats_provider.dart';
@@ -457,6 +459,8 @@ class ActionLogNotifier extends _$ActionLogNotifier {
     _lastWrite = written.future;
     await previous;
 
+    String? firstOf;
+
     // The repository future loads bundled JSON and can reject, so it
     // stays inside the guard or state strands in loading forever.
     // The daily summary is written inside the logAction transaction,
@@ -465,6 +469,9 @@ class ActionLogNotifier extends _$ActionLogNotifier {
       final actionLogRepo = await ref.read(actionLogRepositoryProvider.future);
       final outbox = ref.read(actionOutboxProvider.notifier);
       final now = ref.read(clockProvider)();
+      final day = formatDateKey(now);
+      final lastDay = lastActionOf(ref.read(currentUserProvider).value);
+      if (lastDay.compareTo(day) < 0) firstOf = day;
       final entry = OutboxEntry(
         logId: actionLogRepo.newLogId(user.uid),
         action: action,
@@ -531,6 +538,18 @@ class ActionLogNotifier extends _$ActionLogNotifier {
           stackTrace: result.stackTrace,
         );
       }
+    }
+
+    if (firstOf case final day?
+        when result.asData?.value != null && ref.mounted) {
+      unawaited(
+        offerGoldenDrop(
+          ref,
+          user.uid,
+          ActionCategory.fromString(action.category),
+          day: day,
+        ),
+      );
     }
 
     if (result.hasValue && result.asData?.value != null) {

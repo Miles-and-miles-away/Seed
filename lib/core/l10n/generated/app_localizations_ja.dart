@@ -3772,6 +3772,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String gardenPlantGolden(String plant) {
+    return '$plant。金のしずくで成長を早められます';
+  }
+
+  @override
   String get gardenFreshByAction => '今日のアクションのおかげで、ガーデンは元気です。';
 
   @override
@@ -3892,9 +3897,14 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '水やり$count回で大人の株になります。水やりは1日1回までです。',
+      other: '水やり$count回で大人の株になります。水やりは1日1回です。',
     );
     return '$_temp0';
+  }
+
+  @override
+  String gardenShopGrowthBonus(String category) {
+    return 'その日最初のアクションが「$category」なら、育っているこの種類の株のひとつに、水やり1回分の金のしずくが現れることがあります。';
   }
 
   @override

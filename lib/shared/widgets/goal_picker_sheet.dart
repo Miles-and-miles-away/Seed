@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:seed_app/core/constants/app_constants.dart';
@@ -80,6 +82,9 @@ class _GoalPickerSheetState extends State<GoalPickerSheet> {
   final _customController = TextEditingController();
   String? _selected;
 
+  /// Length of the stored custom goal, which can be over the limit.
+  var _storedLength = 0;
+
   @override
   void initState() {
     super.initState();
@@ -95,6 +100,7 @@ class _GoalPickerSheetState extends State<GoalPickerSheet> {
       _selected = _customOption;
       _customController.text = goal;
     }
+    _storedLength = _customController.text.length;
   }
 
   @override
@@ -118,6 +124,7 @@ class _GoalPickerSheetState extends State<GoalPickerSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
+    final maxLength = math.max(maxCustomGoalTextLength(l10n), _storedLength);
 
     return SafeArea(
       child: Padding(
@@ -146,11 +153,9 @@ class _GoalPickerSheetState extends State<GoalPickerSheet> {
                   child: TextField(
                     controller: _customController,
                     autofocus: true,
-                    maxLength: maxCustomGoalTextLength(l10n),
+                    maxLength: maxLength,
                     inputFormatters: [
-                      Utf16LengthLimitingTextInputFormatter(
-                        maxCustomGoalTextLength(l10n),
-                      ),
+                      Utf16LengthLimitingTextInputFormatter(maxLength),
                     ],
                     decoration: InputDecoration(
                       hintText: l10n.goalPickerCustomHint,

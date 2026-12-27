@@ -4104,6 +4104,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String gardenPlantGolden(String plant) {
+    return '$plant. Gota dorada: puede crecer un paso más';
+  }
+
+  @override
   String get gardenFreshByAction =>
       'Tu acción de hoy mantiene fresco el jardín.';
 
@@ -4366,11 +4371,15 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'La planta será adulta tras $count riegos, uno al día como máximo.',
-      one: 'La planta será adulta tras 1 riego, uno al día como máximo.',
+      other: 'La planta será adulta tras $count riegos, uno al día.',
+      one: 'La planta será adulta tras 1 riego, uno al día.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String gardenShopGrowthBonus(String category) {
+    return 'Si tu primera acción del día es de la categoría $category, puede dar una gota dorada a una planta de este tipo que esté creciendo: un riego extra.';
   }
 
   @override

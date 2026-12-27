@@ -6,13 +6,10 @@ import 'package:seed_app/features/garden/presentation/drawn/plants/plant_brush.d
 
 const Color _sage = Color(0xFF8FA98A);
 const Color _sageLit = Color(0xFFB3C7A6);
-const Color _gold = Color(0xFFF6B91C);
-const Color _goldLit = Color(0xFFFFEE9C);
 const Color _goldWarm = Color(0xFFFFCB3D);
 const Color _lilac = Color(0xFFC3A4F5);
 const Color _bud = Color(0xFFB9BE78);
 final Shader _haloLight = glowLight(const Color(0xFFFFE27A));
-const Color _glint = Color(0xFFFFFDEB);
 
 const int _fullStems = 5;
 
@@ -97,9 +94,9 @@ class GoldenLavender extends PlantArt {
       }
       brush
         ..stroke(florets, plantOutline, 1.8)
-        ..fill(florets, row.isEven ? _gold : _goldWarm);
+        ..fill(florets, row.isEven ? goldColor : _goldWarm);
       for (final side in const [-1.0, 0.0, 1.0]) {
-        brush.oval(at(side) - const Offset(0.4, 0.8), 1.3, 1.7, _goldLit);
+        brush.oval(at(side) - const Offset(0.4, 0.8), 1.3, 1.7, goldLitColor);
       }
     }
     brush
@@ -128,6 +125,6 @@ class GoldenLavender extends PlantArt {
     final glint = starPath(centre, size);
     brush.canvas
       ..stroke(glint, plantOutline, 2)
-      ..drawPath(glint, Paint()..color = _glint);
+      ..drawPath(glint, Paint()..color = goldGlintColor);
   }
 }

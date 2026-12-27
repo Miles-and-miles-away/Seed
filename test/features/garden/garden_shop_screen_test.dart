@@ -276,7 +276,7 @@ void main() {
     expect(
       find.text(
         'Fully grown after ${plantStageWaterings.last} waterings, '
-        'one a day at most.',
+        'one a day.',
       ),
       findsOneWidget,
     );
@@ -298,6 +298,29 @@ void main() {
     );
     await closeGarden(tester);
   });
+
+  for (final (kind, helped) in const [
+    (PlantKind.pinwheel, true),
+    (PlantKind.sunflower, false),
+  ]) {
+    testWidgets('a golden drop for a ${kind.name}: $helped', (tester) async {
+      await openShop(tester);
+      await openSeed(tester, kind);
+      expect(
+        find.text(
+          'If your first action of the day is in Recycling, it can '
+          'bring one growing plant of this kind a golden drop: '
+          'one extra watering.',
+        ),
+        helped ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.textContaining('golden drop'),
+        helped ? findsOneWidget : findsNothing,
+      );
+      await closeGarden(tester);
+    });
+  }
 
   testWidgets('a locked seed shows its progress and leads to its actions', (
     tester,

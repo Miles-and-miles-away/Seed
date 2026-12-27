@@ -11,21 +11,39 @@ import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/garden/data/garden_repository.dart';
 import 'package:seed_app/features/garden/domain/garden_grid.dart';
+import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/domain/garden_shop.dart';
+import 'package:seed_app/features/garden/domain/gardener.dart';
 import 'package:seed_app/features/garden/garden.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_ground_painter.dart';
+import 'package:seed_app/features/garden/presentation/drawn/garden_life_painter.dart';
+import 'package:seed_app/features/garden/presentation/garden_animator.dart';
 import 'package:seed_app/features/garden/presentation/garden_labels.dart';
 import 'package:seed_app/features/garden/presentation/providers/garden_providers.dart';
 import 'package:seed_app/features/garden/presentation/widgets/garden_map.dart';
 import 'package:seed_app/features/garden/presentation/widgets/garden_panel.dart';
 import 'package:seed_app/features/garden/presentation/widgets/garden_scene.dart';
 import 'package:seed_app/features/garden/presentation/widgets/thirst_hint.dart';
+import 'package:seed_app/features/mascot/presentation/drawn/mascot_gesture.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
+import 'package:seed_app/features/walkthrough/walkthrough.dart';
 
 import '../../helpers/test_helpers.dart';
 import 'garden_test_support.dart';
 
 class _MockGardenRepository extends Mock implements GardenRepository {}
+
+class _RefusesClear extends GardenRepository {
+  _RefusesClear(super._firestore);
+
+  int asked = 0;
+
+  @override
+  Future<void> dropGoldenDrop(String uid, GoldenDrop drop) async {
+    asked++;
+    throw StateError('refused');
+  }
+}
 
 const GardenTile _bed = (x: 3, y: 3);
 const GardenTile _other = (x: 5, y: 1);
@@ -168,6 +186,30 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pump(Waterings.saveDelay);
     expect((await garden.beds())['meadow_1_1']!['waterings'], 2);
+    await closeGarden(tester);
+  });
+
+  testWidgets('a tap at a faded drop waters its plant', (tester) async {
+    await garden.haveBed('meadow_1_1', 'lavender');
+    await garden.haveBed('meadow_1_2', 'gourd');
+    await garden.pump(tester);
+    await tapBed(tester, _bed);
+    final GardenScene(:animator) = tester.widget(find.byType(GardenScene));
+    for (var i = 0; animator.taskProgress == null && i < 900; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    final life = tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((paint) => paint.painter)
+        .whereType<GardenLifePainter>()
+        .single;
+    const hidden = (x: 3, y: 5);
+    expect(life.dropOpacity(hidden), lessThan(1));
+    await tester.tapAt(
+      onScreen(tester, (_) => life.dropCentre(hidden) - const Offset(0, 12)),
+    );
+    await tester.pump(Waterings.saveDelay);
+    expect((await garden.beds())['meadow_1_2']!['waterings'], 2);
     await closeGarden(tester);
   });
 
@@ -839,6 +881,164 @@ void main() {
     });
   });
 
+  group('a golden drop', () {
+    const golden =
+        'Flowerbed 5: Pinwheel flower, Sprout. '
+        'Golden drop: a growth boost is ready';
+    Future<void> haveGolden({
+      int waterings = 1,
+      String lastWatered = '2026-01-01',
+      String dropKind = 'pinwheel',
+    }) async {
+      await garden.haveBed(
+        'meadow_1_1',
+        'pinwheel',
+        waterings: waterings,
+        lastWatered: lastWatered,
+      );
+      await garden.haveGarden(goldenDropOn('meadow_1_1', dropKind));
+    }
+
+    Future<Object?> dropBed() async =>
+        (await garden.storedMap('goldenDrop'))['bed'];
+
+    testWidgets('gives one step, and then the plant takes water', (
+      tester,
+    ) async {
+      await haveGolden();
+      await garden.pump(tester, bag: _emptyBag);
+      expect(find.byType(ThirstHint), findsOneWidget);
+      expect(find.bySemanticsLabel(golden), findsOneWidget);
+
+      await tapBed(tester, _bed);
+      expect((await garden.beds())['meadow_1_1'], {
+        'kind': 'pinwheel',
+        'waterings': 2,
+        'lastWatered': '2026-01-01',
+      });
+      expect(await dropBed(), '');
+      expect(find.bySemanticsLabel(golden), findsNothing);
+      expect(
+        find.bySemanticsLabel(RegExp(r'^Flowerbed 5: .*Ready for water$')),
+        findsOneWidget,
+      );
+
+      await tapBed(tester, _bed);
+      await tester.pump(Waterings.saveDelay);
+      await settle(tester);
+      expect((await garden.beds())['meadow_1_1'], {
+        'kind': 'pinwheel',
+        'waterings': 3,
+        'lastWatered': '2026-01-02',
+      });
+      await closeGarden(tester);
+    });
+
+    testWidgets('shows on a plant that had its water', (tester) async {
+      await haveGolden(lastWatered: '2026-01-02');
+      await garden.pump(tester, bag: _emptyBag);
+      expect(find.byType(ThirstHint), findsOneWidget);
+      await tapBed(tester, _bed);
+      expect((await garden.beds())['meadow_1_1']!['waterings'], 2);
+      expect(find.text('Water'), findsNothing);
+      expect(find.text('Watered today'), findsOneWidget);
+      await closeGarden(tester);
+    });
+
+    testWidgets('keeps the day of a later water', (tester) async {
+      await haveGolden();
+      await garden.haveGarden({'wateredOn': '2026-01-02'});
+      await garden.pump(tester, bag: _emptyBag);
+      await tapBed(tester, _bed);
+      expect(await dropBed(), '');
+      expect((await garden.garden.get()).data()?['wateredOn'], '2026-01-02');
+      await closeGarden(tester);
+    });
+
+    testWidgets('and unsaved water both count', (tester) async {
+      await garden.haveBed('meadow_1_1', 'pinwheel');
+      await garden.pump(tester, bag: _emptyBag);
+      await tapBed(tester, _bed);
+      expect((await garden.beds())['meadow_1_1']!['waterings'], 1);
+      await garden.haveGarden(goldenDropOn('meadow_1_1', 'pinwheel'));
+      await settle(tester);
+      await tapBed(tester, _bed);
+      await tester.pump(Waterings.saveDelay);
+      await settle(tester);
+      expect((await garden.beds())['meadow_1_1'], {
+        'kind': 'pinwheel',
+        'waterings': 3,
+        'lastWatered': '2026-01-02',
+      });
+      expect(await dropBed(), '');
+      await closeGarden(tester);
+    });
+
+    testWidgets('gives the Water button back to a watered plant', (
+      tester,
+    ) async {
+      await garden.haveBed('meadow_1_1', 'pinwheel', lastWatered: '2026-01-02');
+      await garden.pump(tester, bag: _emptyBag);
+      await tapBed(tester, _bed);
+      expect(find.text('Water'), findsNothing);
+      await garden.haveGarden(goldenDropOn('meadow_1_1', 'pinwheel'));
+      await settle(tester);
+      await tester.tap(find.text('Water'));
+      await settle(tester);
+      expect((await garden.beds())['meadow_1_1']!['waterings'], 2);
+      await closeGarden(tester);
+    });
+
+    testWidgets('has its own sign on the map', (tester) async {
+      await haveGolden(lastWatered: '2026-01-02');
+      await garden.haveBed('meadow_0_1', 'gourd');
+      await garden.haveBed('meadow_2_1', 'gourd', lastWatered: '2026-01-02');
+      await garden.pump(tester, bag: _emptyBag);
+      await tester.tap(find.byTooltip('Garden map'));
+      await settle(tester);
+      expect(
+        find.bySemanticsLabel(
+          RegExp('^Meadow, row 2, column 2, .*Golden drop'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widgetList<ThirstSign>(find.byType(ThirstSign))
+            .map((sign) => sign.golden),
+        unorderedEquals([true, false]),
+      );
+      await closeGarden(tester);
+    });
+
+    for (final (why, waterings, dropKind) in const [
+      ('is full grown', 6, 'pinwheel'),
+      ('has gone', 2, 'gourd'),
+    ]) {
+      testWidgets('goes when its plant $why', (tester) async {
+        await haveGolden(waterings: waterings, dropKind: dropKind);
+        await garden.pump(tester);
+        await settle(tester);
+        expect(await dropBed(), '');
+        expect((await garden.beds())['meadow_1_1']!['waterings'], waterings);
+        await closeGarden(tester);
+      });
+    }
+
+    testWidgets('that has no plant is cleared once, even if refused', (
+      tester,
+    ) async {
+      await haveGolden(dropKind: 'gourd');
+      final repository = _RefusesClear(garden.firestore);
+      await garden.pump(tester, repository: repository);
+      await garden.haveGarden({'birthdaySeeds': 1});
+      await settle(tester);
+      expect(repository.asked, 1);
+      expect(find.byType(SnackBar), findsNothing);
+      await closeGarden(tester);
+    });
+  });
+
   testWidgets('a thirsty garden with an empty bag asks only for water', (
     tester,
   ) async {
@@ -1251,4 +1451,138 @@ void main() {
       });
     }
   }
+
+  group('night', () {
+    GardenAnimator animator(WidgetTester tester) =>
+        tester.widget<GardenScene>(find.byType(GardenScene)).animator;
+    GardenerActivity activity(WidgetTester tester) =>
+        animator(tester).gardener.activity;
+
+    for (final (hour, minute, asleep) in const [
+      (20, 59, false),
+      (21, 0, true),
+      (5, 59, true),
+      (6, 0, false),
+    ]) {
+      testWidgets('at $hour:$minute the mascot is '
+          '${asleep ? 'asleep' : 'awake'}', (tester) async {
+        garden.now = DateTime(2026, 1, 2, hour, minute);
+        await garden.pump(tester);
+        expect(activity(tester) == GardenerActivity.sleep, asleep);
+        await closeGarden(tester);
+      });
+    }
+
+    testWidgets('sends the mascot to bed and wakes it', (tester) async {
+      garden.now = DateTime(2026, 1, 2, 20, 59);
+      await garden.pump(tester);
+      garden.now = DateTime(2026, 1, 2, 21);
+      await tester.pump(const Duration(minutes: 1));
+      expect(activity(tester), isNot(GardenerActivity.sleep));
+      await settle(tester, 200);
+      expect(activity(tester), GardenerActivity.sleep);
+
+      garden.now = DateTime(2026, 1, 3, 6);
+      await tester.pump(const Duration(hours: 9));
+      await settle(tester);
+      expect(activity(tester), GardenerActivity.walk);
+      await closeGarden(tester);
+    });
+
+    testWidgets('ends when the app resumes after a clock change', (
+      tester,
+    ) async {
+      garden.now = DateTime(2026, 1, 2, 22);
+      await garden.pump(tester);
+      expect(activity(tester), GardenerActivity.sleep);
+      garden.now = DateTime(2026, 1, 2, 12);
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await settle(tester);
+      expect(activity(tester), isNot(GardenerActivity.sleep));
+      await closeGarden(tester);
+    });
+
+    testWidgets('that starts in the shop shows the mascot asleep on return', (
+      tester,
+    ) async {
+      garden.now = DateTime(2026, 1, 2, 20, 59);
+      await garden.pump(tester);
+      tapHut(tester);
+      await settle(tester);
+      garden.now = DateTime(2026, 1, 2, 21);
+      await tester.pump(const Duration(minutes: 1));
+      await tester.pageBack();
+      await settle(tester);
+      expect(find.byType(GardenShopScreen), findsNothing);
+      expect(activity(tester), GardenerActivity.sleep);
+      await closeGarden(tester);
+    });
+
+    testWidgets('without motion puts the mascot in its bed at once', (
+      tester,
+    ) async {
+      garden.now = DateTime(2026, 1, 2, 20, 59);
+      await garden.pump(tester, still: true);
+      expect(activity(tester), isNot(GardenerActivity.sleep));
+      garden.now = DateTime(2026, 1, 2, 21);
+      await tester.pump(const Duration(minutes: 1));
+      await settle(tester);
+      final GardenScene(:world) = tester.widget(find.byType(GardenScene));
+      expect(activity(tester), GardenerActivity.sleep);
+      expect(animator(tester).gardener.position, sleepSpotOf(world));
+      await closeGarden(tester);
+    });
+
+    testWidgets('has nothing to do with the dark theme', (tester) async {
+      await garden.pump(tester, brightness: Brightness.dark);
+      expect(activity(tester), isNot(GardenerActivity.sleep));
+      await closeGarden(tester);
+    });
+
+    testWidgets('a tap on the sleeper brings a yawn', (tester) async {
+      garden.now = DateTime(2026, 1, 2, 22);
+      await garden.pump(tester);
+      final GardenScene(:world) = tester.widget(find.byType(GardenScene));
+      final at = onScreen(
+        tester,
+        (view) =>
+            view.project(sleepSpotOf(world)) - Offset(0, 14 * view.designScale),
+      );
+      await tester.tapAt(at);
+      await settle(tester, 2);
+      expect(animator(tester).gesture, MascotGesture.yawn);
+      expect(find.byType(GardenShopScreen), findsNothing);
+      await settle(tester, 40);
+      expect(activity(tester), GardenerActivity.sleep);
+      await closeGarden(tester);
+    });
+
+    testWidgets('without motion it sits asleep at the shop', (tester) async {
+      garden.now = DateTime(2026, 1, 2, 22);
+      await garden.pump(tester, still: true);
+      expect(activity(tester), GardenerActivity.sleep);
+      expect(animator(tester).pose.eyeOpen, 0);
+      await closeGarden(tester);
+    });
+
+    testWidgets('waits for the walkthrough', (tester) async {
+      garden.now = DateTime(2026, 1, 2, 22);
+      await garden.pump(tester, toFind: const [WalkthroughItem.garden]);
+      await settle(tester, 20);
+      expect(activity(tester), isNot(GardenerActivity.sleep));
+      await closeGarden(tester);
+    });
+
+    testWidgets('waits for the birthday present', (tester) async {
+      garden.now = DateTime(2026, 1, 2, 22);
+      await garden.pump(tester, birth: DateTime(2025, 1, 2));
+      expect(activity(tester), isNot(GardenerActivity.sleep));
+      await closeGarden(tester);
+    });
+  });
 }

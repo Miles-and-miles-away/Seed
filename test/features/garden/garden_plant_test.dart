@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:seed_app/core/utils/date_helpers.dart';
+import 'package:seed_app/features/actions/domain/enums/action_category.dart';
+import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
 
 const _planted = '2026-01-31';
@@ -271,4 +273,101 @@ void main() {
       expect(_plant(6, from).healthOn(_on(to)).witherStep, 1);
     }
   });
+
+  group('the plant that an action helps', () {
+    const near = (x: 1, y: 1);
+    const middle = (x: 3, y: 1);
+    const far = (x: 5, y: 1);
+    GardenPlant plant(PlantKind? kind, int waterings) =>
+        (kind: kind, waterings: waterings, lastWatered: _planted);
+    GardenTile? helpedBy(
+      ActionCategory? category,
+      Garden garden, {
+      String lastDay = '',
+    }) => bedHelpedBy(category, garden, day: _planted, lastDay: lastDay);
+
+    for (final (why, garden, helped) in <(String, Garden, GardenTile?)>[
+      (
+        'has the category of the action',
+        {
+          near: plant(PlantKind.gourd, 1),
+          middle: plant(PlantKind.pinwheel, 1),
+          far: plant(PlantKind.sunflower, 1),
+        },
+        middle,
+      ),
+      (
+        'is the closest to its next stage',
+        {
+          near: plant(PlantKind.pinwheel, 2),
+          middle: plant(PlantKind.pinwheel, 5),
+          far: plant(PlantKind.pinwheel, 4),
+        },
+        middle,
+      ),
+      (
+        'is the first bed of two that are equal',
+        {far: plant(PlantKind.pinwheel, 3), near: plant(PlantKind.pinwheel, 5)},
+        near,
+      ),
+      (
+        'is not full grown',
+        {
+          near: plant(PlantKind.pinwheel, 6),
+          middle: plant(PlantKind.pinwheel, 2),
+        },
+        middle,
+      ),
+      (
+        'is never one of another category or of none',
+        {
+          near: plant(PlantKind.lavender, 1),
+          middle: plant(PlantKind.gourd, 1),
+          far: plant(PlantKind.sunflower, 1),
+          (x: 1, y: 3): plant(null, 1),
+        },
+        null,
+      ),
+    ]) {
+      test(
+        why,
+        () => expect(helpedBy(ActionCategory.recycling, garden), helped),
+      );
+    }
+
+    test('is none for an unknown category', () {
+      expect(helpedBy(null, {near: plant(PlantKind.sunflower, 1)}), isNull);
+    });
+
+    test('is one a day, and none after the clock goes back', () {
+      final garden = {near: plant(PlantKind.pinwheel, 1)};
+      for (final (lastDay, helped) in [
+        (_day(-1), near),
+        (_day(0), null),
+        (_day(1), null),
+      ]) {
+        expect(
+          helpedBy(ActionCategory.recycling, garden, lastDay: lastDay),
+          helped,
+        );
+      }
+    });
+  });
+
+  test('a golden drop needs its own plant, which still grows', () {
+    const bed = (x: 1, y: 1);
+    const drop = (day: '2026-01-31', bed: bed, kind: PlantKind.pinwheel);
+    for (final (garden, found) in <(Garden, GardenTile?)>[
+      ({bed: _plantOf(PlantKind.pinwheel, 5)}, bed),
+      ({bed: _plantOf(PlantKind.pinwheel, 6)}, null),
+      ({bed: _plantOf(PlantKind.gourd, 1)}, null),
+      ({(x: 3, y: 1): _plantOf(PlantKind.pinwheel, 1)}, null),
+    ]) {
+      expect(goldenBedOf(drop, garden), found);
+    }
+    expect(goldenBedOf(null, {bed: _plantOf(PlantKind.pinwheel, 1)}), isNull);
+  });
 }
+
+GardenPlant _plantOf(PlantKind kind, int waterings) =>
+    (kind: kind, waterings: waterings, lastWatered: _planted);

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -76,8 +77,18 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
 
   /// The selected plant before its last water, or null without one.
   PlantHealth? _beforeWater;
+
+  /// The bed under a golden drop, if any.
+  GardenTile? _goldenBed;
+
+  /// The last golden drop without a plant, which gets one save.
+  GoldenDrop? _lostDrop;
   bool _welcomeAsked = false;
   bool _onScreen = true;
+
+  /// Whether a page of the walkthrough is open.
+  bool _onTour = false;
+  bool? _asleep;
   late final Waterings _waterings;
   late ScaffoldMessengerState _messenger;
   late AppLocalizations _l10n;
@@ -88,6 +99,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     _waterings = ref.read(wateringsProvider.notifier);
     ref
       ..listenManual(gardenProvider, (_, _) => _sync())
+      ..listenManual(goldenBedProvider, (_, _) => _sync())
       ..listenManual(gardenWorldProvider, (_, _) => _sync())
       ..listenManual(gardenDayProvider, (_, _) => _sync())
       ..listenManual(gardenAccountProvider, (_, _) => _welcome())
@@ -103,27 +115,63 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
         fireImmediately: true,
       );
     _sync();
+    ref.listenManual(
+      mascotAsleepProvider,
+      (_, _) => _syncNight(),
+      fireImmediately: true,
+    );
+  }
+
+  /// A garden that opens at night shows the mascot asleep already.
+  void _syncNight() {
+    final night = ref.read(mascotAsleepProvider);
+    if (night == null) return;
+    final asleep = night && !_onTour;
+    if (asleep == _asleep) return;
+    _animator.setNight(enabled: asleep, atOnce: _asleep == null || !_onScreen);
+    _asleep = asleep;
   }
 
   void _sync() {
     _garden = ref.read(gardenProvider).value ?? const {};
+    _goldenBed = ref.read(goldenBedProvider);
     _animator.sync(
       _garden,
       world: ref.read(gardenWorldProvider),
       today: ref.read(gardenDayProvider),
+      goldenBed: _goldenBed,
+    );
+    _forgetLostDrop();
+  }
+
+  GoldenDrop? get _goldenDrop =>
+      goldenDropOf(ref.read(gardenDocProvider).value ?? const {});
+
+  /// A golden drop whose plant has gone, or is full grown, goes too.
+  void _forgetLostDrop() {
+    final drop = _goldenDrop;
+    final uid = ref.read(userIdProvider);
+    if (uid == null || drop == null || _goldenBed != null) return;
+    if (drop == _lostDrop) return;
+    _lostDrop = drop;
+    unawaited(
+      ref
+          .read(gardenRepositoryProvider)
+          .dropGoldenDrop(uid, drop)
+          .catchError(
+            (Object error) =>
+                appLogger.warning('Lost golden drop not cleared: $error'),
+          ),
     );
   }
 
   /// Once the walkthrough that hands it over has passed, the first seed
   /// just arrives.
   void _welcome() {
-    if (_hasPassed(ref.read(walkthroughFoundProvider))) _giveFirstSeed();
+    if (hasPassedGardenTour(ref.read(walkthroughFoundProvider))) {
+      _giveFirstSeed();
+    }
   }
-
-  bool _hasPassed(Set<String>? found) =>
-      found != null &&
-      (found.contains(WalkthroughItem.garden.name) ||
-          found.contains(walkthroughSkipped));
 
   void _giveFirstSeed() {
     final uid = ref.read(userIdProvider);
@@ -136,6 +184,11 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
       ref
           .read(gardenRepositoryProvider)
           .claimWelcomeSeed(uid)
+          // The rules refuse a seed that another device has claimed.
+          .onError<FirebaseException>(
+            (error, _) => appLogger.info('First seed refused: $error'),
+            test: (error) => error.code == 'permission-denied',
+          )
           .catchError(_onSaveFailed),
     );
   }
@@ -272,6 +325,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
       world: ref.read(gardenWorldProvider),
       garden: _garden,
       today: ref.read(gardenDayProvider),
+      goldenBed: _goldenBed,
       liveBeds: liveBeds,
       mascotPath: mascotPath,
       mascotAt: _animator.gardener.position,
@@ -337,10 +391,23 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     if (plants && mounted) await _plantSeed(PlantKind.lavender);
   }
 
-  /// Waters the plant in the selected [bed], if it wants water.
+  /// Takes the golden drop on the plant in the selected [bed], or else waters
+  /// the plant if it wants water.
   void _water(GardenTile bed) {
     final plant = _garden[bed];
     final today = ref.read(gardenDayProvider);
+    final drop = _goldenDrop;
+    if (plant != null && drop != null && bed == _goldenBed) {
+      _beforeWater = null;
+      _animator.water(bed);
+      _waterings.save();
+      final lastDay = ref.read(gardenAccountProvider).value?.wateredOn ?? '';
+      _save(
+        (garden, uid) =>
+            garden.claimGoldenDrop(uid, drop, _garden, lastDay: lastDay),
+      );
+      return;
+    }
     if (plant == null || !plant.thirstyOn(today)) return;
     _beforeWater = plant.healthOn(today);
     _animator.water(bed);
@@ -407,6 +474,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     final assetPath = ref.watch(activeMascotAssetPathProvider);
     final mascot = assetPath == null ? null : drawnMascotStage(assetPath);
     final loaded = stored.hasValue && account.hasValue;
+    _animator.speciesId = mascot?.speciesId;
     if (mascot != null) _animator.gardener.mascotStage = mascot.stage;
     return Scaffold(
       appBar: AppBar(title: Text(_l10n.gardenTitle), centerTitle: true),
@@ -416,6 +484,8 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
         spotlight: _spotlight,
         onPage: (page) {
           _camera.setFrozen(enabled: page != null);
+          _onTour = page != null;
+          _syncNight();
           if (page != 0) _giveFirstSeed();
         },
         skipPages: account.value?.welcomed ?? false
@@ -526,14 +596,16 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
         beforeWater: _beforeWater,
         today: today,
         logged: account?.actionCounts[kind.category] ?? 0,
-        onWater: plant.thirstyOn(today) ? () => _water(selected) : null,
+        onWater: selected == _goldenBed || plant.thirstyOn(today)
+            ? () => _water(selected)
+            : null,
         onMove: pending ? null : () => _move(selected),
         onClose: _clear,
       );
     }
     final thirsty = [
       for (final MapEntry(key: bed, value: plant) in garden.entries)
-        if (plant.thirstyOn(today)) bed,
+        if (bed == _goldenBed || plant.thirstyOn(today)) bed,
     ];
     ThirstHint thirstHint() => ThirstHint(
       camera: _camera,
@@ -545,7 +617,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     if (seeds.isEmpty &&
         garden.isEmpty &&
         account?.welcomed == false &&
-        !_hasPassed(ref.watch(walkthroughFoundProvider))) {
+        !hasPassedGardenTour(ref.watch(walkthroughFoundProvider))) {
       return const SizedBox.shrink();
     }
     if (seeds.isEmpty && (garden.isEmpty || selected != null)) {
@@ -595,7 +667,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
         _ when thirsty.isNotEmpty => thirstHint(),
         _
             when garden.isEmpty &&
-                !_hasPassed(ref.watch(walkthroughFoundProvider)) =>
+                !hasPassedGardenTour(ref.watch(walkthroughFoundProvider)) =>
           const SizedBox.shrink(),
         _ when garden.isEmpty => PanelHint(_l10n.gardenFirstSeed),
         _ when _freeBeds.isEmpty => PanelHint(_l10n.gardenNoFreeBed),

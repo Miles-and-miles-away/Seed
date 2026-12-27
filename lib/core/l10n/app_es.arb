@@ -1608,6 +1608,12 @@
       "plant": {"type": "String"}
     }
   },
+  "gardenPlantGolden": "{plant}. Gota dorada: puede crecer un paso más",
+  "@gardenPlantGolden": {
+    "placeholders": {
+      "plant": {"type": "String"}
+    }
+  },
   "gardenFreshByAction": "Tu acción de hoy mantiene fresco el jardín.",
   "gardenHappy": "Está feliz y sana.",
   "gardenNoWaterToday": "Hoy nada necesita agua.",
@@ -1630,7 +1636,8 @@
   "gardenShopLocked": "Bloqueada. {progress}",
   "gardenShopBirthday": "Regalo de cumpleaños",
   "gardenShopGrowth": "Cómo crece",
-  "gardenShopGrowthEffort": "{count, plural, one{La planta será adulta tras 1 riego, uno al día como máximo.} other{La planta será adulta tras {count} riegos, uno al día como máximo.}}",
+  "gardenShopGrowthEffort": "{count, plural, one{La planta será adulta tras 1 riego, uno al día.} other{La planta será adulta tras {count} riegos, uno al día.}}",
+  "gardenShopGrowthBonus": "Si tu primera acción del día es de la categoría {category}, puede dar una gota dorada a una planta de este tipo que esté creciendo: un riego extra.",
   "gardenShopWhatCounts": "Cuenta cualquier acción de la categoría {category}.",
   "gardenYourMascot": "Tu mascota",
   "gardenStorySunflower": "Con él empieza cada jardín. Los girasoles jóvenes giran para seguir al sol.",

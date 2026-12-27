@@ -468,7 +468,8 @@ class ActionScorer {
         newLevel: newLevel > calculateLevel(oldPoints) ? newLevel : null,
         newMascotLevel: risenMascotLevel,
         isLongestStreak:
-            streakResult.currentStreak == streakResult.longestStreak,
+            streakResult.currentStreak >
+            ((user[AppConstants.fieldLongestStreak] as int?) ?? 0),
         brokenStreak: streakResult.streakWasBroken
             ? streakResult.previousStreak
             : null,

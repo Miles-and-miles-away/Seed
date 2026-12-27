@@ -313,15 +313,14 @@ void _paintCoil(PlantBrush brush) {
 }
 
 void _paintGold(PlantBrush brush) {
-  const gold = Color(0xFFF6B91C);
   brush
-    ..inkedOval(Offset.zero, 25, 40, gold)
+    ..inkedOval(Offset.zero, 25, 40, goldColor)
     ..oval(const Offset(1.4, 3), 17, 29, const Color(0xFFFFD65A))
     ..stroke(
       Path()
         ..moveTo(-7, 6)
         ..quadraticBezierTo(-9, -5, -4, -12),
-      const Color(0xFFFFFDEB),
+      goldGlintColor,
       2.8,
     );
   for (final (at, size) in const [
@@ -332,6 +331,6 @@ void _paintGold(PlantBrush brush) {
     final star = starPath(at, size);
     brush.canvas
       ..stroke(star, plantOutline, 2)
-      ..drawPath(star, Paint()..color = const Color(0xFFFFFDEB));
+      ..drawPath(star, Paint()..color = goldGlintColor);
   }
 }

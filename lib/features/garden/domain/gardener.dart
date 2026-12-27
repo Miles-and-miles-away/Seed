@@ -4,7 +4,7 @@ import 'dart:ui' show Offset;
 import 'package:seed_app/features/garden/domain/garden_grid.dart';
 
 /// What the mascot is doing right now.
-enum GardenerActivity { rest, walk, admire, plant, water, cheer }
+enum GardenerActivity { rest, walk, admire, plant, water, cheer, sleep }
 
 /// Strolling speed at each evolution stage of the mascot.
 const List<double> gardenerTilesPerSecond = [1.7, 2.0, 2.3, 2.6];
@@ -31,6 +31,15 @@ const double _maxRestSeconds = 3.4;
 const double _admireSeconds = 2.6;
 const double _admireChance = 0.55;
 
+/// Where the mascot sleeps: on the lawn beside the shop hut. Between two
+/// biomes it lies further back, clear of the plants in front.
+Offset sleepSpotOf(GardenWorld world) =>
+    switch ((world.sizes[Biome.coast], world.sizes[Biome.forest])) {
+      (null, _?) => const Offset(-2.3, 0),
+      (_?, _?) => const Offset(-0.6, -3),
+      _ => const Offset(0, -2.3),
+    };
+
 /// One thing to do at a bed. [onStart] runs as the mascot sets off, and
 /// [onReveal] when the bed should change.
 class GardenerTask {
@@ -56,6 +65,9 @@ class Gardener {
   /// A path of the meadow, which every garden has, beside the beds.
   static const GardenTile _home = (x: 3, y: 6);
 
+  /// The crossroads, which every garden has in front of the shop hut.
+  static const GardenTile _crossroads = (x: 0, y: 0);
+
   final math.Random _random;
   final List<GardenerTask> _tasks = [];
   final List<GardenTile> _route = [];
@@ -68,6 +80,12 @@ class Gardener {
 
   /// The evolution stage of the mascot, from 1.
   int mascotStage = 1;
+
+  /// Whether the mascot sleeps when it has nothing to do.
+  bool night = false;
+
+  /// How far the mascot has gone from the crossroads to its sleep spot.
+  double _bedShare = 0;
 
   GardenWorld _world;
   GardenTile _tile;
@@ -89,10 +107,12 @@ class Gardener {
 
   /// Walking up the screen. At every stop and every task it faces the user.
   bool get facingAway {
-    if (_route.isEmpty) return false;
+    if (_route.isEmpty) return activity == GardenerActivity.walk && _isBedtime;
     final next = _route.first;
     return next.x < _tile.x || next.y < _tile.y;
   }
+
+  bool get _isBedtime => night && _tasks.isEmpty;
 
   /// The bed the mascot works at or looks at, if any.
   GardenTile? get focus => _focus;
@@ -105,6 +125,7 @@ class Gardener {
 
   Offset get position {
     final from = Offset(_tile.x.toDouble(), _tile.y.toDouble());
+    if (_bedShare > 0) return sleepSpotOf(_world) * _bedShare;
     if (_route.isEmpty) return from;
     final next = _route.first;
     final to = Offset(next.x.toDouble(), next.y.toDouble());
@@ -124,6 +145,7 @@ class Gardener {
       _begin(GardenerActivity.rest);
     }
     _world = next;
+    if (activity == GardenerActivity.sleep) _faceSpot(toBed: true);
   }
 
   double get _strollSpeed => gardenerTilesPerSecond[mascotStage - 1];
@@ -151,6 +173,7 @@ class Gardener {
   /// Does every task at once, for people who prefer no motion.
   void finishTasks() {
     if (_tasks.isEmpty) return;
+    _bedShare = 0;
     while (_tasks.isNotEmpty) {
       final task = _tasks.removeAt(0);
       _route.clear();
@@ -164,6 +187,22 @@ class Gardener {
     _begin(GardenerActivity.rest);
   }
 
+  /// Puts the mascot asleep at its spot by night, or on its feet by day.
+  void settleNight() {
+    if (night == (activity == GardenerActivity.sleep)) return;
+    if (!night && _bedShare == 0) return;
+    _route.clear();
+    _stepShare = 0;
+    _focus = null;
+    _tile = _crossroads;
+    _bedShare = night ? 1 : 0;
+    _faceSpot(toBed: night);
+    _begin(night ? GardenerActivity.sleep : GardenerActivity.rest);
+  }
+
+  /// Makes a rest or a look at a plant last for [seconds] or more.
+  void restAtLeast(double seconds) => _restFor = math.max(_restFor, seconds);
+
   void update(double dt) {
     _timeLeft -= dt;
     seconds += taskTimings.containsKey(activity) ? dt * _workPace : dt;
@@ -176,6 +215,8 @@ class Gardener {
         if (seconds >= cheerSeconds) _next();
       case GardenerActivity.plant || GardenerActivity.water:
         _work();
+      case GardenerActivity.sleep:
+        if (!_isBedtime) _next();
     }
   }
 
@@ -186,9 +227,22 @@ class Gardener {
 
   void _next() {
     _focus = null;
+    if (_bedShare > 0) {
+      _speed = _strollSpeed;
+      _begin(GardenerActivity.walk);
+      return;
+    }
     final task = _tasks.firstOrNull;
     if (task != null) {
       _headFor(task);
+      return;
+    }
+    if (night) {
+      if (activity == GardenerActivity.cheer) {
+        _rest();
+      } else {
+        _goToBed();
+      }
       return;
     }
     final spots = [
@@ -200,18 +254,28 @@ class Gardener {
         : paths;
     final target = stops[_random.nextInt(stops.length)];
     _speed = _strollSpeed;
+    final way = _world.route(_tile, target, _random);
+    final reach = (_speed * maxWalkSeconds).floor();
+    var stop = way.take(reach).toList().lastIndexWhere(_isClear);
+    if (stop < 0) stop = way.indexWhere(_isClear);
     _route
       ..clear()
-      ..addAll(
-        _world
-            .route(_tile, target, _random)
-            .take((_speed * maxWalkSeconds).floor()),
-      );
-    while (_route.isNotEmpty && !_isClear(_route.last)) {
-      _route.removeLast();
-    }
+      ..addAll(way.take(stop + 1));
     if (_route.isEmpty) {
       _arrive();
+    } else {
+      _step();
+    }
+  }
+
+  void _goToBed() {
+    final way = _world.route(_tile, _crossroads, _random);
+    _speed = math.max(_strollSpeed, way.length / maxWalkSeconds);
+    _route
+      ..clear()
+      ..addAll(way);
+    if (_route.isEmpty) {
+      _begin(GardenerActivity.walk);
     } else {
       _step();
     }
@@ -257,7 +321,23 @@ class Gardener {
 
   void _face(GardenTile to) => facingLeft = to.x < _tile.x || to.y > _tile.y;
 
+  void _faceSpot({required bool toBed}) {
+    final Offset(:dx, :dy) = sleepSpotOf(_world);
+    facingLeft = (dx < dy) == toBed;
+  }
+
+  /// Between the crossroads and the sleep spot, where there is no path.
+  void _walkToSpot(double dt) {
+    final toBed = _isBedtime;
+    final step = dt * _speed / sleepSpotOf(_world).distance;
+    _bedShare = (_bedShare + (toBed ? step : -step)).clamp(0, 1);
+    _faceSpot(toBed: toBed);
+    if (toBed && _bedShare == 1) _begin(GardenerActivity.sleep);
+    if (!toBed && _bedShare == 0) _next();
+  }
+
   void _walk(double dt) {
+    if (_route.isEmpty) return _walkToSpot(dt);
     _stepShare += dt * _speed;
     while (_stepShare >= 1) {
       _stepShare -= 1;
@@ -271,7 +351,7 @@ class Gardener {
       if (activity != GardenerActivity.walk) return;
       if (_route.isEmpty) {
         _stepShare = 0;
-        _arrive();
+        if (!_isBedtime || _tile != _crossroads) _arrive();
         return;
       }
       _face(_route.first);
@@ -293,17 +373,18 @@ class Gardener {
       return;
     }
     final beds = planted.where((bed) => tendingTiles(bed).contains(_tile));
-    if (beds.isEmpty) {
-      _restFor =
-          _minRestSeconds +
-          _random.nextDouble() * (_maxRestSeconds - _minRestSeconds);
-      _begin(GardenerActivity.rest);
-      return;
-    }
+    if (beds.isEmpty) return _rest();
     _focus = beds.first;
     _face(beds.first);
     _restFor = _admireSeconds;
     _begin(GardenerActivity.admire);
+  }
+
+  void _rest() {
+    _restFor =
+        _minRestSeconds +
+        _random.nextDouble() * (_maxRestSeconds - _minRestSeconds);
+    _begin(GardenerActivity.rest);
   }
 
   void _work() {
