@@ -180,8 +180,13 @@ Future<void> _runCase(
     ),
   );
   _open(kind, context);
+  final title = find.byType(CelebrationTitle);
+  final offCentre = <double>{};
   for (var i = 0; i < 30; i++) {
     await tester.pump(const Duration(milliseconds: 100));
+    if (title.evaluate().isEmpty) continue;
+    final dx = tester.getCenter(title).dx - size.width / 2;
+    if (dx.abs() > 0.5) offCentre.add(dx);
   }
 
   final l10n = lookupAppLocalizations(Locale(lang));
@@ -206,6 +211,7 @@ Future<void> _runCase(
 
   FlutterError.onError = previous;
   expect(overflows, isEmpty);
+  expect(offCentre, isEmpty);
   expect(_root(kind), findsNothing);
 
   await tester.pumpWidget(const SizedBox.shrink());
@@ -221,7 +227,7 @@ void main() {
         for (final lang in _langs) {
           testWidgets(
             '${kind.name} ${size.width.round()}x${size.height.round()} '
-            'scale $scale $lang has no overflow and closes',
+            'scale $scale $lang is centred, has no overflow and closes',
             (tester) => _runCase(tester, kind, size, scale, lang),
           );
         }

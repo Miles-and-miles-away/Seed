@@ -111,7 +111,7 @@ class CelebrationButton extends StatelessWidget {
   }
 }
 
-/// Full-height column for a celebration body. Free space is split evenly
+/// Full-size column for a celebration body. Free space is split evenly
 /// between [children], as equal [Spacer]s would (a `SizedBox.shrink()`
 /// adds one more share), and the body scrolls instead of overflowing
 /// when large text does not fit.
@@ -125,7 +125,10 @@ class CelebrationScrollBody extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          constraints: BoxConstraints(
+            minWidth: constraints.maxWidth,
+            minHeight: constraints.maxHeight,
+          ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: children,
