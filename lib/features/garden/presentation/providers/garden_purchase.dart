@@ -10,6 +10,7 @@ import 'package:seed_app/features/garden/domain/garden_account.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/domain/garden_shop.dart';
 import 'package:seed_app/features/garden/presentation/providers/garden_providers.dart';
+import 'package:seed_app/shared/providers/analytics_providers.dart';
 
 part 'garden_purchase.g.dart';
 
@@ -91,6 +92,7 @@ class GardenPurchase extends _$GardenPurchase {
       if (before == null) return PurchaseOutcome.failed;
       if (priceOf(item, before) != price) return PurchaseOutcome.refused;
       await _buy(uid, item, before, garden.read().value ?? const {});
+      _report(item, price);
       return PurchaseOutcome.bought;
     } on PurchaseRefused {
       return PurchaseOutcome.refused;
@@ -101,6 +103,27 @@ class GardenPurchase extends _$GardenPurchase {
       account.close();
       garden.close();
     }
+  }
+
+  void _report(ShopItem item, int price) {
+    final (type, id) = switch (item) {
+      SeedItem(:final kind) => ('seed', kind.name),
+      RainItem() => ('rain', 'rain'),
+      ExpansionItem(:final biome, :final line) => (
+        'expansion',
+        '${biome.name}_${line.name}',
+      ),
+      BiomeItem(:final biome) => ('biome', biome.name),
+    };
+    unawaited(
+      ref
+          .read(analyticsServiceProvider)
+          .logShopItemPurchased(itemId: id, itemType: type, pointsSpent: price)
+          .catchError(
+            (Object error) =>
+                appLogger.warning('Purchase event not logged: $error'),
+          ),
+    );
   }
 
   Future<void> _buy(

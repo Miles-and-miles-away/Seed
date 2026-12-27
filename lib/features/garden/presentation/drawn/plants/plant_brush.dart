@@ -84,7 +84,7 @@ class PlantBrush {
   final Canvas canvas;
   final int witherStep;
 
-  /// What shines on every colour but the outlines, or null by day.
+  /// What shines on every colour but the outline of [inked], or null by day.
   final Color? light;
 
   /// Only a fresh plant plays.

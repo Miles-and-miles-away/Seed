@@ -3412,7 +3412,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get walkthroughGarden1 =>
-      'Este es nuestro jardín. Siempre lo encontrarás en la parte superior de Explorar. Desliza un dedo para mirar alrededor y pellizca para hacer zoom.';
+      'Este es nuestro jardín. Siempre lo encontrarás en la parte superior de «Explorar». Desliza un dedo para mirar alrededor y pellizca para hacer zoom.';
 
   @override
   String get walkthroughGarden2 =>
@@ -3428,7 +3428,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get walkthroughGarden5 =>
-      'En la tienda hay más semillas, lluvia y terreno nuevo. Pagas con los puntos que ganas con tus acciones ecológicas y tu nivel nunca baja.';
+      'En la tienda hay más semillas, lluvia y terreno nuevo. Pagas con los puntos que ganas con tus acciones y tu nivel nunca baja.';
 
   @override
   String get walkthroughProgress1 =>
@@ -3585,7 +3585,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get gardenOffline =>
-      'El jardín necesita conexión en la primera visita. Inténtalo de nuevo cuando tengas conexión.';
+      'Está tardando más de lo habitual. Comprueba tu conexión.';
 
   @override
   String get gardenFirstSeed => 'Toca tu semilla para plantarla';
@@ -3602,7 +3602,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get gardenEarnSeed =>
-      'Registra acciones ecológicas y gana puntos para una semilla nueva.';
+      'Registra acciones y gana puntos para una semilla nueva.';
 
   @override
   String get gardenNoFreeBed =>
@@ -3774,8 +3774,8 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count plantas con sed por aquí',
-      one: '1 planta con sed por aquí',
+      other: '$count plantas con sed en esta dirección',
+      one: '1 planta con sed en esta dirección',
     );
     return '$_temp0';
   }
@@ -3964,6 +3964,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Toca una planta con una gota de agua para regarla';
 
   @override
+  String get gardenGoldenNews =>
+      '¡Tu acción ha traído una gota dorada a tu jardín!';
+
+  @override
+  String get gardenGoldenAbout =>
+      'La gota dorada le ha dado un riego extra a esta planta.';
+
+  @override
   String get gardenAllWatered => 'Todo está regado por hoy.';
 
   @override
@@ -3973,7 +3981,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get gardenInviteButterfly =>
-      'Registra una acción ecológica y una mariposa visitará hoy tu jardín.';
+      'Registra una acción y una mariposa visitará hoy tu jardín.';
 
   @override
   String gardenButterflies(int count) {
@@ -3981,9 +3989,8 @@ class AppLocalizationsEs extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count mariposas han venido a darte las gracias por tus acciones ecológicas de hoy',
-      one:
-          'Una mariposa ha venido a darte las gracias por tu acción ecológica de hoy',
+          '$count mariposas han venido a darte las gracias por tus acciones de hoy',
+      one: 'Una mariposa ha venido a darte las gracias por tu acción de hoy',
     );
     return '$_temp0';
   }
@@ -4124,7 +4131,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get gardenDryHint =>
-      'Registra una acción ecológica y reanimarás todas las plantas secas.';
+      'Registra una acción y reanimarás todas las plantas secas.';
 
   @override
   String get gardenThirstyAbout => 'Tiene un poco de sed.';
@@ -4138,64 +4145,68 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String gardenLoggedActions(int count, String category) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count acciones de reciclaje',
+      other: '$countString acciones de reciclaje',
       one: '1 acción de reciclaje',
     );
     String _temp1 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count acciones de transporte',
+      other: '$countString acciones de transporte',
       one: '1 acción de transporte',
     );
     String _temp2 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count acciones de alimentación',
+      other: '$countString acciones de alimentación',
       one: '1 acción de alimentación',
     );
     String _temp3 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count acciones de energía',
+      other: '$countString acciones de energía',
       one: '1 acción de energía',
     );
     String _temp4 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count acciones de consumo',
+      other: '$countString acciones de consumo',
       one: '1 acción de consumo',
     );
     String _temp5 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count acciones relacionadas con el agua',
+      other: '$countString acciones relacionadas con el agua',
       one: '1 acción relacionada con el agua',
     );
     String _temp6 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count acciones comunitarias',
+      other: '$countString acciones comunitarias',
       one: '1 acción comunitaria',
     );
     String _temp7 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count acciones de activismo',
+      other: '$countString acciones de activismo',
       one: '1 acción de activismo',
     );
     String _temp8 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count acciones de aprendizaje',
+      other: '$countString acciones de aprendizaje',
       one: '1 acción de aprendizaje',
     );
     String _temp9 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count acciones de esta categoría',
+      other: '$countString acciones de esta categoría',
       one: '1 acción de esta categoría',
     );
     String _temp10 = intl.Intl.selectLogic(category, {
@@ -4287,7 +4298,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'learning': '$_temp8',
       'other': '$_temp9',
     });
-    return '$_temp10 para desbloquear esta planta: $plant.';
+    return '$_temp10 para desbloquear en la tienda la semilla de $plant.';
   }
 
   @override

@@ -371,7 +371,6 @@ void main() {
     }
   });
 
-  // A flat translucent fill shows a doubled or a missed strip at the split.
   test('the front view keeps its hands and feet', () {
     const pose = MascotPose(armL: 0.3, armR: -0.2, kickL: 0.5);
     final joints = drawnMascotPainter('coral', 3, pose).joints;
@@ -469,6 +468,7 @@ void main() {
     expect(left.colourAt(shine), isNot(left.colourAt(opposite)));
   });
 
+  // A flat translucent fill shows a doubled or a missed strip at the split.
   testWidgets('the two wiggle passes meet with no seam', (tester) async {
     for (final lean in const [0.0, 0.1]) {
       final raster = await _rasterise(

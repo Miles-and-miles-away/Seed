@@ -3217,7 +3217,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkthroughGarden5 =>
-      'ショップには、他の種や雨、新しい土地があります。エコアクションで貯めたポイントで交換できます。交換しても、レベルは下がりません。';
+      'ショップには、他の種や雨、新しい土地があります。アクションで貯めたポイントで交換できます。交換しても、レベルは下がりません。';
 
   @override
   String get walkthroughProgress1 => 'カレンダー：記録した日と、1日の目標。';
@@ -3328,8 +3328,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gardenCardWelcome => 'ようこそ！ひまわりの種があなたを待っています。';
 
   @override
-  String get gardenOffline =>
-      'はじめてガーデンに入るときは、インターネットにつないでください。オンラインになったら、もう一度お試しください。';
+  String get gardenOffline => 'いつもより時間がかかっています。インターネット接続を確認してください。';
 
   @override
   String get gardenFirstSeed => '種をタップして植えましょう';
@@ -3344,7 +3343,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gardenBuySeed => '新しい種と交換できるポイントがあります。';
 
   @override
-  String get gardenEarnSeed => 'エコアクションを記録してポイントを貯めると、新しい種と交換できます。';
+  String get gardenEarnSeed => 'アクションを記録してポイントを貯めると、新しい種と交換できます。';
 
   @override
   String get gardenNoFreeBed => '花壇はいっぱいです。ショップで増やせます。';
@@ -3607,7 +3606,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String gardenShopNewBiome(int count) {
-    return '地面の色が違う、新しい場所です。最初から花壇が$countか所あります。';
+    return '独自の地面がある、新しい場所です。最初から花壇が$countか所あります。';
   }
 
   @override
@@ -3641,6 +3640,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gardenTapThirsty => 'しずくマークの植物をタップして水をあげましょう';
 
   @override
+  String get gardenGoldenNews => 'アクションのおかげで、ガーデンに金のしずくが現れました！';
+
+  @override
+  String get gardenGoldenAbout => '金のしずくのおかげで、水やり1回分多く育ちました。';
+
+  @override
   String get gardenAllWatered => '今日の水やりは全部終わりました。';
 
   @override
@@ -3649,14 +3654,14 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get gardenInviteButterfly => 'エコアクションを記録すると、今日のガーデンに蝶が遊びに来ます。';
+  String get gardenInviteButterfly => 'アクションを記録すると、今日のガーデンに蝶が遊びに来ます。';
 
   @override
   String gardenButterflies(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '今日のエコアクションのお礼に、蝶が$count匹来ました',
+      other: '今日のアクションのお礼に、蝶が$count匹来ました',
     );
     return '$_temp0';
   }
@@ -3790,7 +3795,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gardenWelcomeBack => 'おかえりなさい。水をあげた植物から元気になります。';
 
   @override
-  String get gardenDryHint => 'エコアクションを1回記録すると、乾いた植物がみんな元気になります。';
+  String get gardenDryHint => 'アクションを1回記録すると、乾いた植物がみんな元気になります。';
 
   @override
   String get gardenThirstyAbout => '少しのどが渇いています。';
@@ -3803,6 +3808,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String gardenLoggedActions(int count, String category) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.selectLogic(category, {
       'recycling': '「リサイクル」',
       'transport': '「移動」',
@@ -3815,7 +3824,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'learning': '「学習」',
       'other': '「このカテゴリ」',
     });
-    return '$_temp0のアクションを、これまでに$count回記録しました。';
+    return '$_temp0のアクションを、これまでに$countString回記録しました。';
   }
 
   @override

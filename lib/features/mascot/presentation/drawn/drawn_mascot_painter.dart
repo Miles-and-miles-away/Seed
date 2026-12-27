@@ -227,8 +227,9 @@ abstract class DrawnMascotPainter extends CustomPainter {
   // The way the face points along the canvas, -1..1.
   double get _forwards => pose.away ? -pose.slide : pose.slide;
 
-  /// Whether a turn has brought the arm on [side] in front of the body.
-  bool isNear(double side) => -side * pose.slide > _nearSide;
+  /// Whether a turn has brought the arm on [canvasSide] in front of the
+  /// body.
+  bool isNear(double canvasSide) => -canvasSide * pose.slide > _nearSide;
 
   // The swings of a pair meet edge on, where left and right change places.
   ({Offset shoulder, double angle}) _arm(double side) {
@@ -262,9 +263,10 @@ abstract class DrawnMascotPainter extends CustomPainter {
   // How near a part drawn on [side] has come: -1 far, 0 beside, 1 near.
   double _nearness(double side) => -side * mirror * _forwards;
 
-  /// A part on [side] is behind the body (-1), beside it (0) or in front (1).
-  int layerOf(double side) {
-    final nearness = _nearness(side);
+  /// A part drawn on [bodySide] is behind the body (-1), beside it (0) or in
+  /// front (1).
+  int layerOf(double bodySide) {
+    final nearness = _nearness(bodySide);
     return nearness.abs() < _nearSide ? 0 : nearness.sign.toInt();
   }
 

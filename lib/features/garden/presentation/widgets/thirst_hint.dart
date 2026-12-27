@@ -32,7 +32,7 @@ class ThirstHint extends StatefulWidget {
 }
 
 class _ThirstHintState extends State<ThirstHint> {
-  ({GardenTile bed, IconData arrow})? _way;
+  ({GardenTile bed, IconData arrow, int count})? _way;
 
   @override
   void initState() {
@@ -62,24 +62,28 @@ class _ThirstHintState extends State<ThirstHint> {
     if (way != _way) setState(() => _way = way);
   }
 
-  ({GardenTile bed, IconData arrow})? _wayToNearest() {
+  ({GardenTile bed, IconData arrow, int count})? _wayToNearest() {
     ({GardenTile bed, Offset way})? nearest;
+    final counts = <IconData, int>{};
     for (final bed in widget.thirsty) {
       final way = widget.camera.wayTo(
         Offset(bed.x.toDouble(), bed.y.toDouble()),
       );
       if (way == null) return null;
+      counts.update(_arrowOf(way), (count) => count + 1, ifAbsent: () => 1);
       if (nearest == null || way.distance < nearest.way.distance) {
         nearest = (bed: bed, way: way);
       }
     }
     if (nearest == null) return null;
     final (:bed, :way) = nearest;
-    final arrow = way.dx.abs() > way.dy.abs()
-        ? (way.dx < 0 ? Icons.west : Icons.east)
-        : (way.dy < 0 ? Icons.north : Icons.south);
-    return (bed: bed, arrow: arrow);
+    final arrow = _arrowOf(way);
+    return (bed: bed, arrow: arrow, count: counts[arrow]!);
   }
+
+  static IconData _arrowOf(Offset way) => way.dx.abs() > way.dy.abs()
+      ? (way.dx < 0 ? Icons.west : Icons.east)
+      : (way.dy < 0 ? Icons.north : Icons.south);
 
   @override
   Widget build(BuildContext context) => widget.welcomeBack
@@ -109,7 +113,7 @@ class _ThirstHintState extends State<ThirstHint> {
         ),
       ),
       icon: Icon(way.arrow),
-      label: Text(l10n.gardenThirstyAway(widget.thirsty.length)),
+      label: Text(l10n.gardenThirstyAway(way.count)),
     );
   }
 }

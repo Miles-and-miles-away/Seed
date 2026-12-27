@@ -185,13 +185,27 @@ void main() {
       await closeGarden(tester);
     });
 
-    testWidgets('ten idle seconds bring it back', (tester) async {
+    testWidgets('four idle seconds bring it back', (tester) async {
       await garden.haveGarden(_large);
       await garden.pump(tester);
       await tester.drag(find.byType(GardenScene), const Offset(-120, -60));
-      await settle(tester, 90);
+      await settle(tester, 30);
       expect(cameraOf(tester).following.value, isFalse);
       await settle(tester, 20);
+      expect(cameraOf(tester).following.value, isTrue);
+      await closeGarden(tester);
+    });
+
+    testWidgets('it stays at a plant whose details are open', (tester) async {
+      await garden.haveGarden(_large);
+      await garden.haveBed('meadow_0_4', 'gourd', lastWatered: '2026-01-02');
+      await garden.pump(tester);
+      await tapBed(tester, (x: 1, y: 9));
+      await settle(tester, 300);
+      expect(cameraOf(tester).following.value, isFalse);
+      expect(cameraOf(tester).wayTo(const Offset(1, 9)), isNull);
+      await tester.tap(find.byTooltip('Close'));
+      await settle(tester, 110);
       expect(cameraOf(tester).following.value, isTrue);
       await closeGarden(tester);
     });
@@ -324,7 +338,7 @@ void main() {
       expect(cameraOf(tester).following.value, isFalse);
       expect(cameraOf(tester).value, place);
       await finger.up();
-      await tester.pump(GardenCamera.idleTime);
+      await tester.pump(GardenCamera.scrollIdleTime);
       expect(cameraOf(tester).following.value, isTrue);
       await closeGarden(tester);
     });
@@ -493,7 +507,7 @@ void main() {
         tester,
       ) async {
         await garden.pump(tester, size: size, still: true, toFind: _garden);
-        for (var page = 0; page < 2; page++) {
+        for (var page = 0; page < 3; page++) {
           await next(tester);
         }
         final lit = tester
@@ -512,7 +526,7 @@ void main() {
     ) async {
       await garden.haveGarden(_large);
       await garden.pump(tester, toFind: _garden, discovered: const ['bio_10']);
-      for (var page = 0; page < 2; page++) {
+      for (var page = 0; page < 3; page++) {
         await next(tester);
       }
       final camera = cameraOf(tester);
@@ -550,12 +564,31 @@ void main() {
     });
 
     testWidgets('who already has a garden gets no second seed', (tester) async {
+      await garden.haveBed('meadow_0_0', 'sunflower');
       await garden.pump(tester, bag: const {'welcomed': true}, toFind: _garden);
-      expect(find.textContaining('This is our garden'), findsOneWidget);
+      final words = find.textContaining('This is our garden');
+      expect(tester.getSemantics(words), isSemantics(isLiveRegion: true));
       await next(tester);
       expect(find.textContaining('water drop'), findsWidgets);
       expect(find.textContaining('a sunflower seed'), findsNothing);
       expect(await garden.bag(), isEmpty);
+      await closeGarden(tester);
+    });
+
+    testWidgets('who left after the gift still learns to plant', (
+      tester,
+    ) async {
+      await garden.pump(
+        tester,
+        bag: const {
+          'welcomed': true,
+          'seeds': {'sunflower': 1},
+        },
+        toFind: _garden,
+      );
+      await next(tester);
+      expect(find.textContaining("I'll plant it for you"), findsOneWidget);
+      expect(await garden.bag(), {'sunflower': 1});
       await closeGarden(tester);
     });
 
@@ -582,6 +615,7 @@ void main() {
       }
       expect(find.text('Next'), findsNothing);
       expect(find.text('Skip'), findsNothing);
+      expect(find.text('Skip the tour'), findsNothing);
       await tester.tap(find.text('Got it'));
       await settle(tester, 10);
       expect(find.textContaining("That's everything"), findsNothing);
@@ -896,7 +930,7 @@ void main() {
       await settle(tester, 120);
       expect(cameraOf(tester).following.value, isFalse);
       await first.cancel();
-      await settle(tester, 90);
+      await settle(tester, 30);
       expect(cameraOf(tester).following.value, isFalse);
       await settle(tester, 20);
       expect(cameraOf(tester).following.value, isTrue);
@@ -912,7 +946,7 @@ void main() {
         500,
       );
       expect(cameraOf(tester).following.value, isFalse);
-      await settle(tester, 110);
+      await settle(tester, 50);
       expect(cameraOf(tester).following.value, isTrue);
       await closeGarden(tester);
     });

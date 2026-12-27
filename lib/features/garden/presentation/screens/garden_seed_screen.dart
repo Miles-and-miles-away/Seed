@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -33,8 +35,24 @@ class _GardenSeedScreenState extends ConsumerState<GardenSeedScreen>
   static const double _maxWidth = 480;
   static const double _seedSize = 128;
 
+  bool _isOpening = false;
+
   @override
   void leaveWith(ShopItem item) => closeWith(true, seed: widget.kind);
+
+  Future<void> _logAction([ActionCategory? category]) async {
+    if (_isOpening || !isInFront) return;
+    _isOpening = true;
+    unawaited(
+      context.push(
+        category == null
+            ? appRoutes.actionLog
+            : appRoutes.actionLogForCategory(category.name),
+      ),
+    );
+    await WidgetsBinding.instance.endOfFrame;
+    _isOpening = false;
+  }
 
   @override
   void showLand() => closeWith(false);
@@ -126,13 +144,19 @@ class _GardenSeedScreenState extends ConsumerState<GardenSeedScreen>
         _GiftNote(ref.watch(nextBirthdaySeedProvider))
       else if (category != null &&
           !ref.watch(unlockedSeedsProvider).contains(kind))
-        _SeedLock(kind: kind, category: category, account: account)
+        _SeedLock(
+          kind: kind,
+          category: category,
+          account: account,
+          onLog: () => _logAction(category),
+        )
       else
         ShopBuyButton(
           item: SeedItem(kind),
           account: account,
           main: owned == 0,
           onBuy: (item) => buy(item, account),
+          onEarn: _logAction,
         ),
     ];
   }
@@ -283,11 +307,13 @@ class _SeedLock extends StatelessWidget {
     required this.kind,
     required this.category,
     required this.account,
+    required this.onLog,
   });
 
   final PlantKind kind;
   final ActionCategory category;
   final GardenAccount account;
+  final VoidCallback onLog;
 
   @override
   Widget build(BuildContext context) {
@@ -337,8 +363,7 @@ class _SeedLock extends StatelessWidget {
         ),
         const SizedBox(height: spacingMd),
         FilledButton.icon(
-          onPressed: () =>
-              context.push(appRoutes.actionLogForCategory(category.name)),
+          onPressed: onLog,
           icon: const Icon(Icons.add),
           label: Text(l10n.homeLogAction),
         ),

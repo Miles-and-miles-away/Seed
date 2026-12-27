@@ -27,7 +27,9 @@ import 'package:seed_app/features/mascot/presentation/widgets/mascot_image.dart'
 import 'package:seed_app/features/settings/data/models/user_settings_model.dart';
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
+import 'package:seed_app/shared/providers/analytics_providers.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
+import 'package:seed_app/shared/services/analytics_service.dart';
 
 import '../../helpers/test_helpers.dart';
 
@@ -43,12 +45,31 @@ Map<String, Object> goldenDropOn(
   'goldenDrop': {'day': day, 'bed': bed, 'kind': kind},
 };
 
+class RecordingAnalytics implements AnalyticsService {
+  final List<String> events = [];
+
+  @override
+  Future<void> logShopItemPurchased({
+    required String itemId,
+    required String itemType,
+    required int pointsSpent,
+  }) async => events.add('bought $itemType $itemId for $pointsSpent');
+
+  @override
+  Future<void> logSeedPlanted({required String kind}) async =>
+      events.add('planted $kind');
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
+}
+
 /// Explore, the garden and the shop on their real routes, over a fake
 /// database that answers like the server.
 class GardenHarness {
   final FakeFirebaseFirestore firestore = FakeFirebaseFirestore();
   DateTime now = DateTime(2026, 1, 2, 12);
   bool offline = false;
+  final RecordingAnalytics analytics = RecordingAnalytics();
 
   DocumentReference<Map<String, dynamic>> get user =>
       firestore.collection('users').doc(gardenTestUid);
@@ -190,6 +211,7 @@ class GardenHarness {
           if (repository != null)
             gardenRepositoryProvider.overrideWithValue(repository),
           clockProvider.overrideWithValue(() => now),
+          analyticsServiceProvider.overrideWithValue(analytics),
           offlineProbeProvider.overrideWithValue(() async => offline),
           userSettingsProvider.overrideWith(
             (_) => Stream.value(

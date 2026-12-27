@@ -1,10 +1,12 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:seed_app/app/router.dart';
 import 'package:seed_app/features/garden/domain/gardener.dart';
 import 'package:seed_app/features/garden/garden.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_life_painter.dart';
+import 'package:seed_app/features/garden/presentation/providers/garden_providers.dart';
 
 import '../../helpers/test_helpers.dart';
 import 'garden_test_support.dart';
@@ -37,17 +39,37 @@ void main() {
     await closeGarden(tester);
   });
 
-  testWidgets('it counts and shows a golden drop', (tester) async {
+  testWidgets('it names and shows a golden drop', (tester) async {
     await garden.haveBed('meadow_0_0', 'pinwheel', lastWatered: '2026-01-02');
     await garden.haveGarden(goldenDropOn('meadow_0_0', 'pinwheel'));
     await garden.pump(tester, route: appRoutes.explore);
-    expect(onCard('1 plant is ready for water'), findsOneWidget);
+    expect(
+      onCard('Your action brought your garden a golden drop!'),
+      findsOneWidget,
+    );
     final life = tester
         .widgetList<CustomPaint>(find.byType(CustomPaint))
         .map((it) => it.painter)
         .whereType<GardenLifePainter>()
         .single;
     expect(life.animator.goldenBed, (x: 1, y: 1));
+    await closeGarden(tester);
+  });
+
+  testWidgets('it does not claim an empty garden before it knows', (
+    tester,
+  ) async {
+    await garden.pump(
+      tester,
+      route: appRoutes.explore,
+      overrides: [
+        gardenProvider.overrideWith(
+          (_) => AsyncError(Exception('refused'), StackTrace.empty),
+        ),
+      ],
+    );
+    expect(find.byType(GardenCard), findsOneWidget);
+    expect(onCard('Plant seeds and watch them grow.'), findsNothing);
     await closeGarden(tester);
   });
 
@@ -62,14 +84,14 @@ void main() {
     await closeGarden(tester);
   });
 
-  testWidgets('a birthday present comes first', (tester) async {
+  testWidgets('a birthday gift comes first', (tester) async {
     await garden.haveBed('meadow_0_0', 'lavender');
     await garden.pump(
       tester,
       route: appRoutes.explore,
       birth: DateTime(2025, 1, 2),
     );
-    expect(onCard('A birthday present is waiting. Open it!'), findsOneWidget);
+    expect(onCard('A birthday gift is waiting. Open it!'), findsOneWidget);
     await closeGarden(tester);
   });
 

@@ -205,8 +205,8 @@ void main() {
         final found = (mascot: false, bed: bed);
         expect(painter.hits(soil + top * 0.5 * view.designScale), found);
         final drop = painter.dropCentre(bed);
-        final thirsty = plant.thirstyOn(_day);
-        expect(painter.hits(drop) == found, thirsty, reason: '$plant');
+        final shown = plant.thirstyOn(_day) && painter.dropOpacity(bed) > 0;
+        expect(painter.hits(drop) == found, shown, reason: '$plant');
       }
     }
   });
@@ -507,6 +507,85 @@ void main() {
     final part = await _pixels(fullPainter(view, visible: visible), view.size);
     expect(petals(all), greaterThan(0));
     expect(petals(part), petals(all));
+  });
+
+  test('a plant shows while any of its ink is in view', () async {
+    animator.sync(const {}, world: _world, today: _day);
+    final bare = await _pixels(fullPainter(view), view.size);
+    int inkOf(Rect? visible) {
+      final recorder = PictureRecorder();
+      fullPainter(view, visible: visible).paint(Canvas(recorder), view.size);
+      return recorder.endRecording().approximateBytesUsed;
+    }
+
+    final width = view.size.width.ceil();
+    for (final kind in PlantKind.values) {
+      final plant = (kind: kind, waterings: 9, lastWatered: _today);
+      animator.sync({_front: plant}, world: _world, today: _day);
+      for (var second = 0; second < 12; second += 2) {
+        animator.seconds = second.toDouble();
+        final pixels = await _pixels(fullPainter(view), view.size);
+        var ink = Rect.fromCenter(
+          center: view.bedCentre(_front),
+          width: 0,
+          height: 0,
+        );
+        for (var i = 0; i < pixels.length; i += 4) {
+          if (pixels[i + 3] == bare[i + 3]) continue;
+          final at = Offset(i ~/ 4 % width + 0.5, i ~/ 4 ~/ width + 0.5);
+          ink = ink.expandToInclude(at & Size.zero);
+        }
+        final whole = inkOf(null);
+        final all = Offset.zero & view.size;
+        for (final edge in [
+          Rect.fromLTRB(0, 0, ink.left, all.bottom),
+          Rect.fromLTRB(ink.right, 0, all.right, all.bottom),
+          Rect.fromLTRB(0, 0, all.right, ink.top),
+          Rect.fromLTRB(0, ink.bottom, all.right, all.bottom),
+        ]) {
+          expect(inkOf(edge), whole, reason: '${kind.name} $second $edge');
+        }
+      }
+    }
+  });
+
+  test('a plant in front covers the plant behind it', () async {
+    const vine = (kind: PlantKind.twinVine, waterings: 9, lastWatered: _today);
+    Future<Uint8List> paint(Garden garden) {
+      animator.sync(garden, world: _world, today: _day);
+      return _pixels(fullPainter(view), view.size);
+    }
+
+    int pixel(Uint8List bytes, int i) =>
+        bytes.buffer.asByteData().getUint32(i * 4);
+    final none = await paint(const {});
+    final back = await paint({_back: vine});
+    final front = await paint({_front: vine});
+    final both = await paint({_front: vine, _back: vine});
+    final shared = [
+      for (var i = 0; i < none.length ~/ 4; i++)
+        if (pixel(back, i) != pixel(none, i) &&
+            pixel(front, i) != pixel(none, i) &&
+            pixel(front, i) != pixel(back, i) &&
+            front[i * 4 + 3] == 0xFF)
+          i,
+    ];
+    expect(shared, hasLength(greaterThan(10)));
+    for (final i in shared) {
+      expect(pixel(both, i), pixel(front, i));
+    }
+  });
+
+  test('a seed lies in the soil of its biome', () async {
+    const seed = (kind: PlantKind.sunflower, waterings: 0, lastWatered: '');
+    final view = GardenView.fit(const Size(1200, 1200), _fullWorld);
+    for (final biome in Biome.values) {
+      final bed = _fullWorld.beds.firstWhere((bed) => biomeOf(bed) == biome);
+      animator.sync({bed: seed}, world: _fullWorld, today: _day);
+      final pixels = await _pixels(fullPainter(view), view.size);
+      final PlantSoil(:mound) = terrainOf(biome, dark: false).plantSoil;
+      expect(_count(pixels, mound), isPositive, reason: biome.name);
+    }
   });
 
   test('a thirsty plant shows a drop', () async {

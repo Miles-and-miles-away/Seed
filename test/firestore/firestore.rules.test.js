@@ -827,7 +827,7 @@ describe('users/{userId} update — large established document', () => {
     });
 
     test('a purchase in the largest garden keeps headroom', async () => {
-      const size = {cols: 4, rows: 5};
+      const size = {cols: 5, rows: 5};
       await paddedEnv.withSecurityRulesDisabled(async (context) => {
         const db = context.firestore();
         await setDoc(doc(db, `users/${ALICE}`), {
@@ -841,7 +841,7 @@ describe('users/{userId} update — large established document', () => {
             day: '2026-01-30', bed: 'meadow_0_1', kind: 'gourd',
           },
           seeds: Object.fromEntries(SEED_KINDS.map((kind) => [kind, 3])),
-          biomes: {meadow: size, coast: size, forest: size},
+          biomes: {meadow: size, coast: size, forest: {cols: 4, rows: 5}},
         });
       });
       const db = paddedDb();
@@ -851,6 +851,29 @@ describe('users/{userId} update — large established document', () => {
       await assertSucceeds(buyInGarden(
         db, {biomes: {forest: {cols: increment(1), rows: increment(0)}}}, 200,
       ));
+      const day = '2026-01-31';
+      await assertSucceeds(buyInGarden(
+        db, {wateredOn: day, beds: allBeds(10, day)}, 15,
+      ));
+      const kind = 'lavender';
+      await assertSucceeds(changeGarden(db, {
+        wateredOn: day,
+        beds: {meadow_0_1: {waterings: 11}},
+        goldenDrop: {day: '2026-01-30', bed: ''},
+      }));
+      await assertSucceeds(changeGarden(db, {
+        seeds: {[kind]: increment(-1), gourd: increment(1)},
+        planted: 'forest_3_4',
+        beds: {forest_3_4: {kind, waterings: 0, lastWatered: ''}},
+      }));
+      await assertSucceeds(changeGarden(db, {beds: {forest_4_4: deleteField()}}));
+      await assertSucceeds(changeGarden(db, {
+        seeds: {fiddlehead: increment(-1)},
+        planted: 'forest_4_4',
+        beds: {
+          forest_4_4: {kind: 'fiddlehead', waterings: 0, lastWatered: ''},
+        },
+      }));
     });
 
     test('a log with egg, challenge and multi-day progress keeps headroom',
@@ -1347,6 +1370,73 @@ describe('users/{userId}/garden/state', () => {
     expect(Object.keys((await stored()).beds)).not.toContain('meadow_2_0');
   });
 
+  describe('two devices that plant in one bed', () => {
+    const plantIn = (bed, kind, back = {}) => change({
+      planted: bed,
+      seeds: {[kind]: increment(-1), ...back},
+      beds: {[bed]: {...plant, kind}},
+    });
+    const gourdBack = {gourd: increment(1)};
+
+    test('lose no seed: the second one waits in the bag', async () => {
+      await seed(GARDEN_PATH, {...garden, seeds: {...garden.seeds, gourd: 1}});
+      const before = await stored();
+      for (const kind of ['sunflower', 'lavender', 'gourd']) {
+        await assertFails(plantIn('meadow_0_1', kind));
+      }
+      expect(await stored()).toEqual(before);
+    });
+
+    test.each(['sunflower', 'lavender'])(
+      'may change the plant for a %s, once', async (kind) => {
+        await seed(GARDEN_PATH, garden);
+        await assertSucceeds(plantIn('meadow_0_1', kind, gourdBack));
+        await assertFails(plantIn('meadow_0_1', kind, gourdBack));
+        const {seeds, beds} = await stored();
+        expect(beds).toEqual({meadow_0_1: {...plant, kind}});
+        expect(seeds).toEqual(
+          {...garden.seeds, gourd: 1, [kind]: garden.seeds[kind] - 1});
+      });
+
+    test('give a golden lavender back', async () => {
+      await seed(GARDEN_PATH, {
+        ...garden, beds: {meadow_0_1: {...plant, kind: 'lavender'}},
+      });
+      await assertSucceeds(
+        plantIn('meadow_0_1', 'sunflower', {lavender: increment(1)}));
+      expect((await stored()).seeds.lavender).toBe(2);
+    });
+
+    test('get no more than the seed in the bed', async () => {
+      await seed(GARDEN_PATH, garden);
+      await assertFails(
+        plantIn('meadow_0_1', 'sunflower', {gourd: increment(2)}));
+      await assertFails(
+        plantIn('meadow_0_1', 'sunflower', {pinwheel: increment(1)}));
+      await assertFails(plantIn('meadow_0_1', 'sunflower',
+        {...gourdBack, pinwheel: increment(1)}));
+      await assertFails(plantIn('meadow_1_1', 'sunflower', gourdBack));
+      await assertFails(change({
+        planted: 'meadow_0_1',
+        seeds: {sunflower: increment(-1), ...gourdBack},
+      }));
+      await assertFails(change({planted: 'meadow_0_1', seeds: gourdBack}));
+    });
+
+    test('may use a bed where late water left no plant', async () => {
+      await seed(GARDEN_PATH, {
+        ...garden,
+        beds: {meadow_0_1: {waterings: 2, lastWatered: '2026-01-30'}},
+      });
+      await assertSucceeds(plantIn('meadow_0_1', 'sunflower'));
+    });
+  });
+
+  test('a plant without a seed passes, since rules cannot loop', async () => {
+    await seed(GARDEN_PATH, garden);
+    await assertSucceeds(change({beds: {meadow_1_1: plant}}));
+  });
+
   test('devices that water other beds keep the water of both', async () => {
     await seed(GARDEN_PATH, {
       ...garden, beds: {...garden.beds, meadow_1_1: plant},
@@ -1563,6 +1653,7 @@ describe('users/{userId}/garden/state', () => {
     ['an emptied bag', {seeds: {}}],
     ['a lost seed kind', {seeds: {gourd: deleteField()}}],
     ['an unknown field', {bonus: 1}],
+    ['a number as the planted bed', {planted: 1}],
     ['beds that are no map', {beds: 'big'}],
     ['beds that are a list', {beds: ['meadow_0_0']}],
     ['seeds that are no map', {seeds: [1]}],

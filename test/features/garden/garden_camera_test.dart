@@ -194,13 +194,13 @@ void main() {
       });
     });
 
-    test('ten seconds without a touch bring it back', () {
+    test('four seconds without a touch bring it back', () {
       fakeAsync((async) {
         show(_large);
         drag();
-        async.elapse(const Duration(seconds: 9));
+        async.elapse(const Duration(milliseconds: 3900));
         expect(camera.following.value, isFalse);
-        async.elapse(const Duration(seconds: 1));
+        async.elapse(const Duration(milliseconds: 100));
         expect(camera.following.value, isTrue);
       });
     });
@@ -213,7 +213,7 @@ void main() {
         async.elapse(const Duration(minutes: 1));
         expect(camera.following.value, isFalse);
         camera.release();
-        async.elapse(GardenCamera.idleTime);
+        async.elapse(GardenCamera.scrollIdleTime);
         expect(camera.following.value, isTrue);
       });
     });
@@ -230,7 +230,7 @@ void main() {
       async.elapse(const Duration(minutes: 1));
       expect(camera.following.value, isFalse);
       camera.release();
-      async.elapse(GardenCamera.idleTime);
+      async.elapse(GardenCamera.scrollIdleTime);
       expect(camera.following.value, isTrue);
     });
   });
@@ -239,7 +239,7 @@ void main() {
     fakeAsync((async) {
       show(_large);
       camera.drag(const Offset(-80, -60), at: _middle);
-      async.elapse(GardenCamera.idleTime);
+      async.elapse(GardenCamera.scrollIdleTime);
       expect(camera.following.value, isTrue);
     });
   });
@@ -258,9 +258,81 @@ void main() {
       camera.lookAt(_far);
       run(4);
       expect(camera.value.contains(view.project(_far)), isTrue);
+      async.elapse(const Duration(milliseconds: 9900));
+      expect(camera.following.value, isFalse);
       async.elapse(GardenCamera.idleTime);
       expect(camera.following.value, isTrue);
     });
+  });
+
+  group('with the details of a plant open', () {
+    void open() => camera
+      ..lookAt(_far)
+      ..showDetails(_far);
+
+    test('it stays until they close, then returns', () {
+      fakeAsync((async) {
+        show(_large);
+        open();
+        run(4);
+        async.elapse(const Duration(minutes: 5));
+        expect(camera.following.value, isFalse);
+        camera
+          ..hold()
+          ..drag(const Offset(-20, -20), at: _middle)
+          ..release();
+        async.elapse(const Duration(minutes: 5));
+        expect(camera.following.value, isFalse);
+        camera.showDetails(null);
+        async.elapse(GardenCamera.scrollIdleTime);
+        expect(camera.following.value, isTrue);
+      });
+    });
+
+    test('a walking mascot does not take the picture away', () {
+      show(_large);
+      run(4);
+      final place = camera.value;
+      camera.showDetails(_near);
+      run(4, mascot: _far);
+      expect(camera.value, place);
+      camera.follow();
+    });
+
+    test('a look at another place returns as always', () {
+      fakeAsync((async) {
+        show(_large);
+        open();
+        camera.lookAt(const Offset(-7, 7));
+        async.elapse(GardenCamera.idleTime);
+        expect(camera.following.value, isTrue);
+      });
+    });
+
+    test('a panel that grows does not hide the plant', () {
+      show(_large);
+      final low = view.unproject(
+        camera.value.bottomCenter - const Offset(0, 1),
+      );
+      camera.showDetails(low);
+      view = GardenView.fit(const Size(390, 300), _large);
+      camera.show(view, mascot: _near);
+      expect(camera.wayTo(low), isNull);
+      camera.follow();
+    });
+  });
+
+  test('without a size it shows nothing and does not fail', () {
+    expect(camera.value, Rect.zero);
+    expect(camera.zoom, 1);
+    expect(camera.shopOnScreen, isNull);
+    camera
+      ..show(GardenView.fit(const Size(390, 0), _large), mascot: _near)
+      ..drag(const Offset(1, 1), at: _middle)
+      ..showDetails(_near)
+      ..showDetails(null);
+    show(_large);
+    expect(camera.value.isEmpty, isFalse);
   });
 
   test('the walk to a bed starts no follow once the user looks away', () {

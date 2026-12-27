@@ -71,6 +71,7 @@ void main() {
     await tester.tap(mapBed(_bedOnMap));
     await settle(tester);
     expect(find.byType(GardenMap), findsNothing);
+    expect(garden.analytics.events, ['planted lavender']);
     expect(await garden.beds(), {
       'meadow_1_1': {'kind': 'lavender', 'waterings': 0, 'lastWatered': ''},
     });
@@ -652,6 +653,40 @@ void main() {
     });
   });
 
+  testWidgets('a flowerbed under the mascot wins over its greeting', (
+    tester,
+  ) async {
+    await garden.pump(tester);
+    final GardenScene(:animator, :liveBeds) = tester.widget(
+      find.byType(GardenScene),
+    );
+    final life = tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((paint) => paint.painter)
+        .whereType<GardenLifePainter>()
+        .single;
+    Offset? overlap() => liveBeds
+        .map(life.view.bedCentre)
+        .where((soil) => life.hits(soil)?.mascot ?? false)
+        .firstOrNull;
+    for (var i = 0; overlap() == null && i < 900; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    final soil = overlap()!;
+    await tester.tapAt(onScreen(tester, (_) => soil));
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(animator.gesture, isNot(MascotGesture.wave));
+    expect(find.text('Cancel'), findsOneWidget);
+    await closeGarden(tester);
+  });
+
+  testWidgets('a low window keeps room for the panel', (tester) async {
+    await garden.pump(tester, size: const Size(700, 260));
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byType(GardenPanel)).height, 120);
+    await closeGarden(tester);
+  });
+
   testWidgets('Close and a tap beside the beds both clear the choice', (
     tester,
   ) async {
@@ -791,7 +826,10 @@ void main() {
         actionCounts: const {'recycling': 6, 'food': 2},
       );
       expect(
-        find.text('4 more recycling actions unlock the pinwheel flower.'),
+        find.text(
+          '4 more recycling actions unlock the pinwheel flower '
+          'seed in the shop.',
+        ),
         findsOneWidget,
       );
       await closeGarden(tester);
@@ -930,6 +968,10 @@ void main() {
         'waterings': 2,
         'lastWatered': '2026-01-01',
       });
+      expect(
+        find.text('The golden drop gave this plant one extra watering.'),
+        findsOneWidget,
+      );
       expect(await dropBed(), '');
       expect(find.bySemanticsLabel(golden), findsNothing);
       expect(
@@ -1064,7 +1106,7 @@ void main() {
   });
 
   group('the notes of a thirsty garden', () {
-    const dryHint = 'Log one eco action to freshen every dry plant.';
+    const dryHint = 'Log one action to freshen every dry plant.';
 
     for (final (state, lastWatered, shown) in const [
       ('fresh', '2026-01-01', false),
@@ -1367,7 +1409,7 @@ void main() {
     expect(find.text('Your seed bag is empty'), findsOneWidget);
     expect(find.byType(CloseButton), findsOneWidget);
     expect(
-      find.text('Log eco actions to earn points for a new seed.'),
+      find.text('Log actions to earn points for a new seed.'),
       findsOneWidget,
     );
     await tester.tap(find.text('Log Action'));
@@ -1388,10 +1430,7 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
     expect(
-      find.text(
-        'The garden needs a connection for its first visit. '
-        'Please try again when you are online.',
-      ),
+      find.text('This takes longer than usual. Check your connection.'),
       findsOneWidget,
     );
     expect(find.byType(CircularProgressIndicator), findsNothing);
@@ -1403,10 +1442,7 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
     expect(
-      find.text(
-        'The garden needs a connection for its first visit. '
-        'Please try again when you are online.',
-      ),
+      find.text('This takes longer than usual. Check your connection.'),
       findsOneWidget,
     );
     verifyNoMoreInteractions(repository);

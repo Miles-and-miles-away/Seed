@@ -86,6 +86,7 @@ class ShopBuyButton extends ConsumerWidget {
     required this.account,
     required this.onBuy,
     this.main = false,
+    this.onEarn,
     super.key,
   });
 
@@ -97,6 +98,9 @@ class ShopBuyButton extends ConsumerWidget {
 
   /// Whether it is the main button of its screen.
   final bool main;
+
+  /// Leads to more points when the user has too few. Null shows no way.
+  final VoidCallback? onEarn;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -147,6 +151,12 @@ class ShopBuyButton extends ConsumerWidget {
           ),
         ),
         if (reason != null) ShopNote(reason),
+        if (onEarn != null && !buying && refusal == ShopRefusal.balanceTooLow)
+          TextButton.icon(
+            onPressed: onEarn,
+            icon: const Icon(Icons.add),
+            label: Text(l10n.homeLogAction),
+          ),
       ],
     );
   }

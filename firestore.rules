@@ -527,7 +527,8 @@ service cloud.firestore {
         function validGarden(d, old) {
           return d.keys().hasOnly(
                  ['beds', 'seeds', 'biomes', 'birthdaySeeds', 'welcomed',
-                  'wateredOn', 'goldenDrop'])
+                  'wateredOn', 'goldenDrop', 'planted'])
+            && d.get('planted', '') is string
             && d.diff(old).removedKeys().size() == 0
             && d.get('welcomed', false) is bool
             && (d.get('welcomed', false) || !old.get('welcomed', false))
@@ -621,19 +622,34 @@ service cloud.firestore {
             && countOk('lavender', seeds, changed)
             // A golden lavender comes only as a birthday gift.
             && (!('lavender' in changed)
-                || seeds.lavender <= oldSeeds.get('lavender', 0) + newGifts);
+                || plantsOk('lavender', seeds, oldSeeds, changed, d, old)
+                || (newGifts > 0 && seeds.lavender
+                      <= oldSeeds.get('lavender', 0) + newGifts));
         }
 
         // More seeds come only with the welcome, or one kind for its price.
         function seedOk(kind, seeds, oldSeeds, changed, d, old) {
           return !(kind in changed)
             || (countOk(kind, seeds, changed)
-                && (seeds[kind] < oldSeeds.get(kind, 0)
+                && (plantsOk(kind, seeds, oldSeeds, changed, d, old)
                     || isWelcome(kind, seeds, oldSeeds, d, old)
                     || (changed.size() == 1
                         && d.get('biomes', {}) == old.get('biomes', {})
                         && pays(seedPrice()
                                 * (seeds[kind] - oldSeeds.get(kind, 0))))));
+        }
+
+        // A seed goes in a free bed, or gives back the one that it replaces.
+        function plantsOk(kind, seeds, oldSeeds, changed, d, old) {
+          let bed = d.get('planted', '');
+          let held = old.get('beds', {}).get(bed, {}).get('kind', '');
+          let taken = seeds[kind] < oldSeeds.get(kind, 0);
+          return held == ''
+            ? taken
+            : (taken || kind == held)
+              && changed.size() == 2
+              && seeds.get(held, 0) == oldSeeds.get(held, 0) + 1
+              && d.beds[bed].kind != held;
         }
 
         function isWelcome(kind, seeds, oldSeeds, d, old) {

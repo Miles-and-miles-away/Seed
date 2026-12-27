@@ -466,6 +466,23 @@ void main() {
     expect(animator.seconds, seconds);
   });
 
+  testWidgets('without motion a greeting is a short smile', (tester) async {
+    animator
+      ..setReduceMotion(enabled: true)
+      ..greet();
+    expect(animator.gesture, isNull);
+    expect(animator.pose.smile, 1);
+    await tester.pump(const Duration(seconds: 1));
+    expect(animator.pose.smile, 1);
+    await tester.pump(const Duration(seconds: 1));
+    expect(animator.pose.smile, 0);
+  });
+
+  test('a long frame counts as a tenth of a second', () {
+    animator.tick(60);
+    expect(animator.seconds, closeTo(0.1, 1e-9));
+  });
+
   test('a dormant plant sparkles when water wakes it', () {
     const asleep = (
       kind: PlantKind.lavender,

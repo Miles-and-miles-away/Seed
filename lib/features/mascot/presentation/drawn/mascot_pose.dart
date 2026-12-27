@@ -37,7 +37,7 @@ class MascotPose {
     this.stars = 0,
     this.glow = 0,
     this.quirk = 0,
-  });
+  }) : assert(slide >= -1 && slide <= 1);
 
   /// The pose between [a] and [b]. What counts progress comes from [b],
   /// and so does the back, which has no halfway.

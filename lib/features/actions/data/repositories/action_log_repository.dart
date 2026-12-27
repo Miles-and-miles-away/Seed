@@ -151,6 +151,7 @@ class ActionLogResult {
     this.newMascotLevel,
     this.isLongestStreak = false,
     this.brokenStreak,
+    this.goldenDrop = false,
   });
 
   final ActionLogModel actionLog;
@@ -194,6 +195,27 @@ class ActionLogResult {
 
   /// The streak a missed day ended with this log, or null.
   final int? brokenStreak;
+
+  /// Whether this log brought the garden a golden drop.
+  final bool goldenDrop;
+
+  ActionLogResult withGoldenDrop() => ActionLogResult(
+    actionLog: actionLog,
+    newStreakDays: newStreakDays,
+    crossedMilestoneWeek: crossedMilestoneWeek,
+    hatchedMascotId: hatchedMascotId,
+    eggStreakReset: eggStreakReset,
+    challengeCompleted: challengeCompleted,
+    newTotalActionsCount: newTotalActionsCount,
+    newGoalCount: newGoalCount,
+    queuedOffline: queuedOffline,
+    newPoints: newPoints,
+    newLevel: newLevel,
+    newMascotLevel: newMascotLevel,
+    isLongestStreak: isLongestStreak,
+    brokenStreak: brokenStreak,
+    goldenDrop: true,
+  );
 
   bool get shouldShowMilestone => crossedMilestoneWeek != null;
 

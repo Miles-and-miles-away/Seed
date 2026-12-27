@@ -11,6 +11,7 @@ import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/domain/garden_shop.dart';
 import 'package:seed_app/features/garden/presentation/providers/garden_providers.dart';
 import 'package:seed_app/features/garden/presentation/providers/garden_purchase.dart';
+import 'package:seed_app/shared/providers/analytics_providers.dart';
 
 import 'garden_test_support.dart';
 
@@ -42,6 +43,7 @@ void main() {
   late _Repository repository;
   late ProviderContainer container;
   late List<PurchaseOutcome> outcomes;
+  late RecordingAnalytics analytics;
 
   setUp(() async {
     final firestore = GardenHarness().firestore;
@@ -51,6 +53,7 @@ void main() {
     }
     repository = _Repository(firestore);
     outcomes = [];
+    analytics = RecordingAnalytics();
     container =
         ProviderContainer(
             overrides: [
@@ -64,6 +67,7 @@ void main() {
               ),
               gardenRepositoryProvider.overrideWithValue(repository),
               offlineProbeProvider.overrideWithValue(() async => false),
+              analyticsServiceProvider.overrideWithValue(analytics),
             ],
           )
           ..listen(gardenAccountProvider, (_, _) {})
@@ -80,6 +84,28 @@ void main() {
     );
     await pumpEventQueue();
   }
+
+  test('only a purchase that succeeds counts as an event', () async {
+    await buy();
+    expect(analytics.events, isEmpty);
+    final firestore = container.read(firestoreProvider);
+    await firestore.doc('users/a').update({'pointsSpent': seedPrice});
+    await firestore.doc('users/a/garden/state').update({
+      'seeds': {'sunflower': 1},
+    });
+    repository.answer.complete();
+    await pumpEventQueue();
+    expect(outcomes, [PurchaseOutcome.bought]);
+    expect(analytics.events, ['bought seed sunflower for $seedPrice']);
+  });
+
+  test('a purchase that fails is no event', () async {
+    await buy();
+    repository.answer.completeError(Exception('refused'));
+    await pumpEventQueue();
+    expect(outcomes, [PurchaseOutcome.failed]);
+    expect(analytics.events, isEmpty);
+  });
 
   test('no purchase starts while another is under way', () async {
     await buy();

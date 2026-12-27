@@ -10,6 +10,7 @@ import 'package:seed_app/features/garden/presentation/widgets/thirst_hint.dart';
 const GardenTile _here = (x: 1, y: 1);
 const GardenTile _near = (x: 9, y: 1);
 const GardenTile _far = (x: 9, y: 9);
+const GardenTile _beside = (x: 11, y: 1);
 const _inView = 'Tap a plant with a water drop to water it';
 
 void main() {
@@ -66,8 +67,16 @@ void main() {
       await pump(tester, thirsty);
       expect(find.text(_inView), findsNothing);
       expect(find.byIcon(Icons.east), findsOneWidget);
-      await tester.tap(find.text('2 thirsty plants this way'));
+      await tester.tap(find.text('1 thirsty plant this way'));
       expect(asked, [_near]);
     });
   }
+
+  testWidgets('the count leaves out a plant in another direction', (
+    tester,
+  ) async {
+    await pump(tester, [_near, _beside, _far]);
+    expect(find.byIcon(Icons.east), findsOneWidget);
+    expect(find.text('2 thirsty plants this way'), findsOneWidget);
+  });
 }

@@ -214,8 +214,10 @@ class GardenLifePainter extends CustomPainter {
       .bedOutline(bed, inset: 0.1)
       .shift(Offset(0, -view.tileWidth * _bedRaise));
 
-  void _paintWetSoil(Canvas canvas, GardenTile bed) =>
-      canvas.drawPath(_soilOutline(bed), Paint()..color = _terrainOf(bed).wet);
+  void _paintWetSoil(Canvas canvas, GardenTile bed) {
+    final wet = _terrainOf(bed).wet;
+    if (wet.a > 0) canvas.drawPath(_soilOutline(bed), Paint()..color = wet);
+  }
 
   Offset _soil(GardenTile bed) =>
       view.bedCentre(bed) - Offset(0, view.tileWidth * _bedRaise);
@@ -460,9 +462,7 @@ class GardenLifePainter extends CustomPainter {
     return plantTop(garden[bed]!.kind, health[bed]!) * _plantUnit(garden[bed]!);
   }
 
-  bool _showsDrop(GardenTile bed) =>
-      bed == animator.goldenBed ||
-      animator.picture.value.garden[bed]!.thirstyOn(today);
+  bool _showsDrop(GardenTile bed) => animator.gardener.thirsty.contains(bed);
 
   Iterable<GardenTile> get thirstyBeds =>
       animator.picture.value.garden.keys.where(_showsDrop);
@@ -579,7 +579,8 @@ class GardenLifePainter extends CustomPainter {
     double toDrop(GardenTile bed) => (dropCentre(bed) - point).distance;
 
     final near =
-        (thirstyBeds.toList()..sort((a, b) => toDrop(a).compareTo(toDrop(b))))
+        (thirstyBeds.where((bed) => dropOpacity(bed) > 0).toList()
+              ..sort((a, b) => toDrop(a).compareTo(toDrop(b))))
             .firstOrNull;
     final onSoil = view.nearestBed(
       point,

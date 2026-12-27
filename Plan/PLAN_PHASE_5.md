@@ -950,7 +950,7 @@ three screens.
   sits asleep on the lawn beside the shop hut (`sleepSpotOf`). The dark
   theme has no effect on this. A garden that opens at night shows it asleep
   already. A task wakes it, and it goes back to sleep after a short rest.
-  A tap brings a sleepy yawn. The walkthrough and a birthday present keep
+  A tap brings a sleepy yawn. The walkthrough and a birthday gift keep
   it awake. The garden card in Explore also shows it asleep.
 - **Growth.** A planted seed stays a seed in the soil until its first
   watering. The four plant stages start at 1, 2, 4 and 6 waterings
@@ -961,7 +961,7 @@ three screens.
 - **Little guilt.** A plant without water withers, but it never dies.
   Withering never discards growth. One watering or one logged action
   brings back the full stage. The mascot is never sad.
-- **Butterflies.** One visits for each eco action logged today, up to
+- **Butterflies.** One visits for each action logged today, up to
   five. This only reads today's log. It changes no growth.
 - **Art.** Code-drawn, like the mascots. The walk, sow and pour
   gestures are pure functions on `MascotPose`, so they work for every
@@ -990,6 +990,7 @@ One document per user, `users/{uid}/garden/state` (`GardenAccount`):
 | `welcomed` | The user has the walkthrough's sunflower seed |
 | `wateredOn` | Latest day with a watering (yyyy-MM-dd) |
 | `goldenDrop` | `day`, `bed` and `kind` of the last golden drop. `bed` is empty after its use |
+| `planted` | Id of the bed that the last planting filled. The rules check this bed |
 
 The user document has one more field, `pointsSpent`. The app derives the
 stage, the withering and the balance. The withering also reads the day of
@@ -1026,11 +1027,15 @@ The rules do not hold the price of rain, the growth of a plant, the
 unlock at 10 actions, the true number of birthdays or the use of a seed
 for each new plant. Each of these changes only the user's own garden.
 
-Two devices of one user can also lose a little, because the last write
-wins:
+Two devices of one user can plant in the same empty bed. The rules refuse
+the second planting, because `planted` names a filled bed. The app then
+reads the bed again, plants the later seed and puts the earlier seed back
+in the bag. "Later" is the order in which the writes reach the server. If
+the app closed before the refusal, the earlier plant stays and the later
+seed is back in the bag. In both cases the number of seeds is right.
 
-- Both plant in the same empty bed: one plant stays, and both seeds are
-  used.
+Two devices can still lose a little, because the last write wins:
+
 - One device saves a watering or a golden drop late on the same day: a
   newer growth step can be lost.
 
@@ -1079,6 +1084,8 @@ can add one more step. Actions do five things for the garden:
 
 The golden drop:
 
+- A later action of the day brings no drop, also when it matches a plant.
+  This is intended, and the app shows no message.
 - `bedHelpedBy` chooses the plant. With no growing plant of the category,
   no drop comes. The sunflower and the golden lavender have no category,
   so they never get one.
@@ -1101,8 +1108,9 @@ The golden drop:
 When nothing is thirsty and no seed is left, the garden panel gives
 information only and has no buttons. It invites the user to log an action,
 or thanks the user for the actions of today. It also names the locked seed
-that needs the fewest actions. When the user has no seed and too few
-points for one, an empty garden or an empty bed shows a Log Action button.
+that needs the fewest actions. When the user has no seed, an empty
+garden or an empty bed shows a button to the shop, or a Log Action button
+if the points are too few for a seed.
 
 #### Story and flow
 
@@ -1229,8 +1237,10 @@ user cannot water or move it, and the panel asks for an app update.
 - When the camera shows only a part of the garden and no thirsty plant is
   in view, the garden opens on the nearest thirsty plant.
 - A drag pans and a pinch zooms. Both stop the follow. The Follow button,
-  10 seconds with no touch, or leaving the screen starts the follow
-  again.
+  4 seconds with no touch, or leaving the screen starts the follow again.
+  After a look at a place from the map or a button the wait is 10
+  seconds, so that the mascot has time to walk there. The camera stays on
+  a plant whose details are open.
 - A 2D map shows free and filled beds. The user chooses a seed and then
   a bed on the map, and the view changes to the mascot at that bed. The
   same map is the overview of a large garden, and it marks the place of
@@ -1543,7 +1553,7 @@ refinements. Ordered by priority:
 | EcoDexEntrySheet | Detail content, discovered date |
 | EcoDexLockedSheet | Hint text for locked entry |
 | GardenScreen | Plant, water, move, cancel, butterflies, golden drop, night, semantics, layout |
-| GardenScreen story | Walkthrough, birthday present, garden map |
+| GardenScreen story | Walkthrough, birthday gift, garden map |
 | GardenShopScreen | Seed tiles, confirm dialog, too few points, celebration |
 | GardenSeedScreen | Growth stages, locked progress, golden lavender, Plant |
 | GardenCard | Opens the garden, text by priority |
@@ -1614,7 +1624,7 @@ refinements. Ordered by priority:
   blocking on this; remaining generation is gated on Recraft API
   token budget.)
 
-### 5.4 Growing Ecosystem -- COMPLETE
+### 5.4 Growing Ecosystem -- BUILT, rules not deployed
 - [x] The user chooses which seed goes in which flowerbed
 - [x] The mascot moves by itself and plants, waters and moves plants
 - [x] Every species and stage has a walk, sow and pour gesture

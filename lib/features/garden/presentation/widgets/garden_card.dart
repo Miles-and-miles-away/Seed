@@ -28,10 +28,11 @@ class GardenCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final today = ref.watch(gardenDayProvider);
-    final garden = ref.watch(gardenProvider).value ?? const {};
+    final stored = ref.watch(gardenProvider);
+    final garden = stored.value ?? const <GardenTile, GardenPlant>{};
     final goldenBed = ref.watch(goldenBedProvider);
     final thirsty = garden.entries
-        .where((it) => it.key == goldenBed || it.value.thirstyOn(today))
+        .where((it) => it.value.thirstyOn(today))
         .length;
     final welcomed = ref.watch(
       gardenAccountProvider.select((account) => account.value?.welcomed),
@@ -74,9 +75,13 @@ class GardenCard extends ConsumerWidget {
                                 l10n.gardenGiftWaits,
                               _ when welcomed == false =>
                                 l10n.gardenCardWelcome,
+                              _ when goldenBed != null => l10n.gardenGoldenNews,
                               _ when thirsty > 0 => l10n.gardenCardThirsty(
                                 thirsty,
                               ),
+                              // An empty line, so that a user with plants does
+                              // not read that there are none.
+                              _ when !stored.hasValue => '',
                               _ => l10n.gardenCardSubtitle,
                             },
                             style: theme.textTheme.bodyMedium?.copyWith(

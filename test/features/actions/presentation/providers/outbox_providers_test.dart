@@ -105,7 +105,7 @@ class _FakeLibrary extends ActionLibraryRemoteDataSource {
 
 class _BrokenGarden extends Fake implements GardenRepository {
   @override
-  Future<void> offerGoldenDrop(
+  Future<bool> offerGoldenDrop(
     String uid,
     ActionCategory? category, {
     required String day,
@@ -116,13 +116,13 @@ class _SlowGarden extends Fake implements GardenRepository {
   int offers = 0;
 
   @override
-  Future<void> offerGoldenDrop(
+  Future<bool> offerGoldenDrop(
     String uid,
     ActionCategory? category, {
     required String day,
   }) {
     offers++;
-    return Completer<void>().future;
+    return Completer<bool>().future;
   }
 }
 
@@ -1207,7 +1207,7 @@ void main() {
         (await garden().get()).data()!['goldenDrop'] as Map<Object?, Object?>?;
     String today() => formatDateKey(now);
 
-    Future<void> log(
+    Future<bool> log(
       ProviderContainer c,
       ActionModel action, [
       CustomAction? custom,
@@ -1217,16 +1217,17 @@ void main() {
           .logAction(action, customAction: custom);
       expect(logged, isNotNull);
       await pumpEventQueue();
+      return logged!.goldenDrop;
     }
 
     test('gets one golden drop a day, retries or not', () async {
       offline = true;
       await plant();
       final c = await container();
-      await log(c, recycle);
+      expect(await log(c, recycle), isTrue);
       final first = {'day': today(), 'bed': 'meadow_1_1', 'kind': 'pinwheel'};
       expect(await drop(), first);
-      await log(c, calculated.toActionModel(), calculated);
+      expect(await log(c, calculated.toActionModel(), calculated), isFalse);
       expect(await drop(), first);
 
       final taken = {...first, 'bed': ''};
@@ -1265,7 +1266,7 @@ void main() {
       offline = true;
       await plant();
       final c = await container();
-      await log(c, _walk.copyWith(category: 'water'));
+      expect(await log(c, _walk.copyWith(category: 'water')), isFalse);
       expect(await drop(), isNull);
     });
 

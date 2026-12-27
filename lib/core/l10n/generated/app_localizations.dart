@@ -4952,7 +4952,7 @@ abstract class AppLocalizations {
   /// No description provided for @walkthroughGarden5.
   ///
   /// In en, this message translates to:
-  /// **'The shop has more seeds, rain and new ground. You pay with the points your eco actions earn, and your level never goes down.'**
+  /// **'The shop has more seeds, rain and new ground. You pay with the points your actions earn, and your level never goes down.'**
   String get walkthroughGarden5;
 
   /// No description provided for @walkthroughProgress1.
@@ -5138,7 +5138,7 @@ abstract class AppLocalizations {
   /// No description provided for @gardenOffline.
   ///
   /// In en, this message translates to:
-  /// **'The garden needs a connection for its first visit. Please try again when you are online.'**
+  /// **'This takes longer than usual. Check your connection.'**
   String get gardenOffline;
 
   /// No description provided for @gardenFirstSeed.
@@ -5168,7 +5168,7 @@ abstract class AppLocalizations {
   /// No description provided for @gardenEarnSeed.
   ///
   /// In en, this message translates to:
-  /// **'Log eco actions to earn points for a new seed.'**
+  /// **'Log actions to earn points for a new seed.'**
   String get gardenEarnSeed;
 
   /// No description provided for @gardenNoFreeBed.
@@ -5228,7 +5228,7 @@ abstract class AppLocalizations {
   /// No description provided for @gardenGiftWaits.
   ///
   /// In en, this message translates to:
-  /// **'A birthday present is waiting. Open it!'**
+  /// **'A birthday gift is waiting. Open it!'**
   String get gardenGiftWaits;
 
   /// No description provided for @gardenGiftOpened.
@@ -5537,6 +5537,18 @@ abstract class AppLocalizations {
   /// **'Tap a plant with a water drop to water it'**
   String get gardenTapThirsty;
 
+  /// No description provided for @gardenGoldenNews.
+  ///
+  /// In en, this message translates to:
+  /// **'Your action brought your garden a golden drop!'**
+  String get gardenGoldenNews;
+
+  /// No description provided for @gardenGoldenAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'The golden drop gave this plant one extra watering.'**
+  String get gardenGoldenAbout;
+
   /// No description provided for @gardenAllWatered.
   ///
   /// In en, this message translates to:
@@ -5552,13 +5564,13 @@ abstract class AppLocalizations {
   /// No description provided for @gardenInviteButterfly.
   ///
   /// In en, this message translates to:
-  /// **'Log an eco action and a butterfly visits your garden today.'**
+  /// **'Log an action and a butterfly visits your garden today.'**
   String get gardenInviteButterfly;
 
   /// No description provided for @gardenButterflies.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{A butterfly came to thank you for today\'s eco action} other{{count} butterflies came to thank you for today\'s eco actions}}'**
+  /// **'{count, plural, one{A butterfly came to thank you for today\'s action} other{{count} butterflies came to thank you for today\'s actions}}'**
   String gardenButterflies(int count);
 
   /// No description provided for @gardenPlantSunflower.
@@ -5768,7 +5780,7 @@ abstract class AppLocalizations {
   /// No description provided for @gardenDryHint.
   ///
   /// In en, this message translates to:
-  /// **'Log one eco action to freshen every dry plant.'**
+  /// **'Log one action to freshen every dry plant.'**
   String get gardenDryHint;
 
   /// No description provided for @gardenThirstyAbout.
@@ -5798,7 +5810,7 @@ abstract class AppLocalizations {
   /// No description provided for @gardenNearestUnlock.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{1 more {category} action unlocks the {plant}.} other{{count} more {category} actions unlock the {plant}.}}'**
+  /// **'{count, plural, one{1 more {category} action unlocks the {plant} seed in the shop.} other{{count} more {category} actions unlock the {plant} seed in the shop.}}'**
   String gardenNearestUnlock(int count, String category, String plant);
 
   /// No description provided for @gardenStageSeed.
@@ -6020,7 +6032,7 @@ abstract class AppLocalizations {
   /// No description provided for @gardenStoryLavender.
   ///
   /// In en, this message translates to:
-  /// **'A golden birthday present from your mascot. No points can buy it.'**
+  /// **'A golden birthday gift from your mascot. No points can buy it.'**
   String get gardenStoryLavender;
 
   /// No description provided for @gardenGrownLavender.

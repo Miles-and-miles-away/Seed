@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:collection/collection.dart';
 
 import 'package:seed_app/core/constants/app_constants.dart';
+import 'package:seed_app/core/utils/app_logger.dart';
 import 'package:seed_app/core/utils/date_helpers.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/garden/domain/garden_account.dart';
@@ -27,6 +31,7 @@ const _fieldCols = 'cols';
 const _fieldRows = 'rows';
 const _fieldBirthdaySeeds = 'birthdaySeeds';
 const _fieldWelcomed = 'welcomed';
+const _fieldPlanted = 'planted';
 
 /// A purchase that the shop refuses before any write.
 class PurchaseRefused implements Exception {
@@ -56,19 +61,50 @@ class GardenRepository {
   Stream<Map<String, dynamic>> watch(String uid) => _garden(uid)
       .snapshots(includeMetadataChanges: true)
       .where((doc) => doc.exists || !doc.metadata.isFromCache)
-      .map((doc) => doc.data() ?? const {});
+      .map((doc) => doc.data() ?? const {})
+      .distinct(const DeepCollectionEquality().equals);
 
   Future<void> _change(String uid, Map<String, Object> fields) =>
       _garden(uid).set(fields, SetOptions(merge: true));
 
-  /// Takes a seed of [kind] from the bag and fills [bed] with it.
-  Future<void> plant(String uid, GardenTile bed, PlantKind kind) =>
-      _change(uid, {
-        ..._seedChange(kind, -1),
-        _fieldBeds: {
-          bedId(bed): _dataOf((kind: kind, waterings: 0, lastWatered: '')),
-        },
+  /// Takes a seed of [kind] from the bag and fills [bed] with it. The rules
+  /// refuse a bed that another device has filled, and then the seeds change
+  /// places.
+  Future<void> plant(String uid, GardenTile bed, PlantKind kind) async {
+    try {
+      await _change(uid, _planting(bed, kind));
+    } on FirebaseException catch (error) {
+      if (error.code != 'permission-denied') rethrow;
+      if (!await _replace(uid, bed, kind)) rethrow;
+    }
+  }
+
+  /// Plants [kind] in the filled [bed] and gives the seed there back. False
+  /// when the bed is free.
+  Future<bool> _replace(String uid, GardenTile bed, PlantKind kind) =>
+      _firestore.runTransaction((transaction) async {
+        final doc = (await transaction.get(_garden(uid))).data() ?? const {};
+        final held = _mapOf(_mapOf(doc[_fieldBeds])[bedId(bed)])[_fieldKind];
+        if (held is! String) return false;
+        if (held == kind.name) return true;
+        transaction.set(_garden(uid), {
+          ..._planting(bed, kind),
+          _fieldSeeds: {
+            kind.name: FieldValue.increment(-1),
+            held: FieldValue.increment(1),
+          },
+        }, SetOptions(merge: true));
+        return true;
       });
+
+  static Map<String, Object> _planting(GardenTile bed, PlantKind kind) => {
+    ..._seedChange(kind, -1),
+    // Tells the rules which bed to check.
+    _fieldPlanted: bedId(bed),
+    _fieldBeds: {
+      bedId(bed): _dataOf((kind: kind, waterings: 0, lastWatered: '')),
+    },
+  };
 
   /// Saves plants that just had water, as [GardenPlant.wateredOn] gives them.
   /// [lastDay] is the stored day of the last water.
@@ -76,29 +112,35 @@ class GardenRepository {
       _change(uid, _waterChange(watered, lastDay));
 
   /// Puts a golden drop on the plant that an action of [category] helps, once
-  /// for each [day], and only while no other drop waits.
-  Future<void> offerGoldenDrop(
+  /// for each [day], and only while no other drop waits. True once a drop is
+  /// on its way.
+  Future<bool> offerGoldenDrop(
     String uid,
     ActionCategory? category, {
     required String day,
   }) async {
     final doc = (await _garden(uid).get()).data() ?? const {};
     final garden = gardenOf(doc);
-    if (goldenBedOf(goldenDropOf(doc), garden) != null) return;
+    if (goldenBedOf(goldenDropOf(doc), garden) != null) return false;
     final bed = bedHelpedBy(
       category,
       garden,
       day: day,
       lastDay: '${_mapOf(doc[_fieldGoldenDrop])[_fieldDay] ?? ''}',
     );
-    if (bed == null) return;
-    await _change(uid, {
-      _fieldGoldenDrop: {
-        _fieldDay: day,
-        _fieldBed: bedId(bed),
-        _fieldKind: garden[bed]!.kind!.name,
-      },
-    });
+    if (bed == null) return false;
+    unawaited(
+      _change(uid, {
+        _fieldGoldenDrop: {
+          _fieldDay: day,
+          _fieldBed: bedId(bed),
+          _fieldKind: garden[bed]!.kind!.name,
+        },
+      }).catchError(
+        (Object error) => appLogger.warning('Golden drop not saved: $error'),
+      ),
+    );
+    return true;
   }
 
   /// Gives the extra step of [drop] to its plant in [garden]. The rules refuse

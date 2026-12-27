@@ -465,7 +465,7 @@ class ActionLogNotifier extends _$ActionLogNotifier {
     // stays inside the guard or state strands in loading forever.
     // The daily summary is written inside the logAction transaction,
     // so only analytics remain as follow-up work here.
-    final result = await AsyncValue.guard(() async {
+    var result = await AsyncValue.guard(() async {
       final actionLogRepo = await ref.read(actionLogRepositoryProvider.future);
       final outbox = ref.read(actionOutboxProvider.notifier);
       final now = ref.read(clockProvider)();
@@ -540,16 +540,14 @@ class ActionLogNotifier extends _$ActionLogNotifier {
       }
     }
 
-    if (firstOf case final day?
-        when result.asData?.value != null && ref.mounted) {
-      unawaited(
-        offerGoldenDrop(
-          ref,
-          user.uid,
-          ActionCategory.fromString(action.category),
-          day: day,
-        ),
-      );
+    if ((firstOf, result.asData?.value) case (
+      final day?,
+      final logged?,
+    ) when ref.mounted) {
+      final category = ActionCategory.fromString(action.category);
+      if (await offerGoldenDrop(ref, user.uid, category, day: day)) {
+        result = AsyncData(logged.withGoldenDrop());
+      }
     }
 
     if (result.hasValue && result.asData?.value != null) {

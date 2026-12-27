@@ -204,11 +204,14 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay> {
         Card(
           child: Padding(
             padding: EdgeInsets.all(tight ? spacingMd : spacingLg),
-            child: PhraseText(
-              pages[_page],
-              minLineWidth: _bubbleMinLineWidth,
-              style: theme.textTheme.bodyLarge,
-              textAlign: TextAlign.center,
+            child: Semantics(
+              liveRegion: true,
+              child: PhraseText(
+                pages[_page],
+                minLineWidth: _bubbleMinLineWidth,
+                style: theme.textTheme.bodyLarge,
+                textAlign: TextAlign.center,
+              ),
             ),
           ),
         ).animate(key: ValueKey(_page)).fadeIn(duration: durationNormal),
@@ -269,7 +272,8 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay> {
                               ),
                               child: Text(l10n.buttonSkip),
                             )
-                          else if (!_completes)
+                          else if (item != WalkthroughItem.garden &&
+                              !_completes)
                             TextButton(
                               onPressed: _skip,
                               style: TextButton.styleFrom(

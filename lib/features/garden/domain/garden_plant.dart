@@ -49,8 +49,8 @@ GardenTile? goldenBedOf(GoldenDrop? drop, Garden garden) {
 }
 
 /// The bed of the plant that an action of [category] on [day] helps, or null.
-/// It is the growing plant of that category closest to its next stage. There is
-/// one a day, and [lastDay] is the day of the last one.
+/// It is the growing plant of that category closest to its next stage. Only the
+/// first action of a day helps, on purpose. [lastDay] is the last such day.
 GardenTile? bedHelpedBy(
   ActionCategory? category,
   Garden garden, {

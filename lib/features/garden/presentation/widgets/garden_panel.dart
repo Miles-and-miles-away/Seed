@@ -313,6 +313,7 @@ class PlantDetails extends StatelessWidget {
     required this.kind,
     required this.plant,
     required this.beforeWater,
+    required this.hadGolden,
     required this.today,
     required this.logged,
     required this.onWater,
@@ -329,6 +330,9 @@ class PlantDetails extends StatelessWidget {
 
   /// How the plant was before the water that the user just gave.
   final PlantHealth? beforeWater;
+
+  /// Whether the user just gave the plant its golden drop.
+  final bool hadGolden;
   final GardenDay today;
 
   /// Lifetime actions in the category of the plant.
@@ -342,6 +346,7 @@ class PlantDetails extends StatelessWidget {
   final VoidCallback onClose;
 
   String? _about(AppLocalizations l10n, PlantHealth health) {
+    if (hadGolden) return l10n.gardenGoldenAbout;
     // A refused save takes the water back.
     if (plant.hadWaterOn(today.date)) {
       switch (beforeWater) {

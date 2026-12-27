@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/animation.dart';
@@ -32,6 +33,7 @@ class GardenAnimator extends ChangeNotifier {
 
   static const double _maxFrameSeconds = 0.1;
   static const double _blendSeconds = 0.22;
+  static const Duration _smileHold = Duration(milliseconds: 1200);
   static const double _spinsPerSecond = 4;
   static const double _maxCadence = 2;
   static const double _mouthSlide = 0.52;
@@ -116,9 +118,11 @@ class GardenAnimator extends ChangeNotifier {
   double _gestureAt = 0;
   MascotGesture? _lastGesture;
   double? _rainAt;
+  Timer? _smile;
 
   void setReduceMotion({required bool enabled}) {
     _reduceMotion = enabled;
+    _smile?.cancel();
     if (enabled) _settle();
   }
 
@@ -200,15 +204,24 @@ class GardenAnimator extends ChangeNotifier {
     return t >= 1 ? null : t;
   }
 
-  /// A wave, or a sleepy yawn from a mascot that sleeps on.
+  /// A wave, or a sleepy yawn from a mascot that sleeps on. Without motion,
+  /// a mascot that is awake smiles for a moment.
   void greet() {
-    if (_reduceMotion) return;
+    if (_reduceMotion) return _smileAtRest();
     final greeting = _activity == GardenerActivity.sleep
         ? MascotGesture.yawn
         : MascotGesture.wave;
     if (_gesture == greeting) return;
     if (_gesture != null) _startBlend();
     _play(greeting);
+  }
+
+  void _smileAtRest() {
+    if (_activity == GardenerActivity.sleep) return;
+    pose = pose.copyWith(smile: 1);
+    notifyListeners();
+    _smile?.cancel();
+    _smile = Timer(_smileHold, _settle);
   }
 
   void _play(MascotGesture gesture) {
@@ -285,6 +298,7 @@ class GardenAnimator extends ChangeNotifier {
   }
 
   void _settle() {
+    _smile?.cancel();
     gardener
       ..finishTasks()
       ..settleNight();
@@ -473,6 +487,7 @@ class GardenAnimator extends ChangeNotifier {
 
   @override
   void dispose() {
+    _smile?.cancel();
     picture.dispose();
     super.dispose();
   }

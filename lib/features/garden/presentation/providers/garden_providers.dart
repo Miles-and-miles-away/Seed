@@ -117,20 +117,25 @@ extension on GardenPlant {
       stored != null && stored.kind == kind && !stored.hadWaterOn(lastWatered);
 }
 
-/// Lets the first eco action of [day] bring a golden drop. Never fails, since
-/// the action itself is safe already.
-Future<void> offerGoldenDrop(
+/// How long the news of an action waits to hear of a golden drop.
+const Duration goldenDropPatience = Duration(seconds: 1);
+
+/// Lets the first eco action of [day] bring a golden drop, and tells whether
+/// it does. Never fails, since the action itself is safe already.
+Future<bool> offerGoldenDrop(
   Ref ref,
   String uid,
   ActionCategory? category, {
   required String day,
 }) async {
   try {
-    await ref
+    return await ref
         .read(gardenRepositoryProvider)
-        .offerGoldenDrop(uid, category, day: day);
+        .offerGoldenDrop(uid, category, day: day)
+        .timeout(goldenDropPatience, onTimeout: () => false);
   } on Object catch (e) {
-    appLogger.warning('Golden drop not saved: $e');
+    appLogger.warning('Golden drop not offered: $e');
+    return false;
   }
 }
 
@@ -263,7 +268,11 @@ bool gardenNight(Ref ref) {
     isLate ? now.day + 1 : now.day,
     night ? _nightEndHour : _nightStartHour,
   );
-  final timer = Timer(edge.difference(now), ref.invalidateSelf);
+  final timer = Timer(
+    // A timer that fires a moment early would read the old hour.
+    edge.difference(now) + const Duration(seconds: 1),
+    ref.invalidateSelf,
+  );
   final listener = AppLifecycleListener(onResume: ref.invalidateSelf);
   ref.onDispose(() {
     timer.cancel();

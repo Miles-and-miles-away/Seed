@@ -589,7 +589,7 @@ final class GardenNightProvider extends $FunctionalProvider<bool, bool, bool>
   }
 }
 
-String _$gardenNightHash() => r'3346e4a33e4832c48f19013a6f73616b6ce509b1';
+String _$gardenNightHash() => r'cda48fdb249c81f955fb870d1efc18b5b81a62ec';
 
 /// Whether the mascot is asleep, or null while the garden loads. The
 /// walkthrough and a birthday present keep it awake.

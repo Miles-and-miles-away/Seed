@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot_painter.dart';
+import 'package:seed_app/features/mascot/presentation/drawn/mascot_pose.dart';
 import 'package:seed_app/features/mascot/presentation/screens/mascot_lab_screen.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_image.dart';
 
@@ -21,13 +22,12 @@ void main() {
         ),
       ),
     );
-    double heroSmile() => tester
+    MascotPose heroPose() => tester
         .widgetList<CustomPaint>(find.byType(CustomPaint))
         .map((paint) => paint.painter)
         .whereType<DrawnMascotPainter>()
         .first
-        .pose
-        .smile;
+        .pose;
     Future<void> play(String name, int frames) async {
       final chip = find.widgetWithText(ChoiceChip, name);
       await tester.ensureVisible(chip);
@@ -59,7 +59,7 @@ void main() {
       ...['idle', 'dance', 'cheer', 'sleep', 'yawn'],
       ...['look around', 'nuzzle', 'nod', 'proud', 'sparkle'],
       ...['smile', 'greet', 'first log', 'jump'],
-      ...['stroll', 'sow', 'pour'],
+      ...['stroll', 'sow', 'pour', 'turn'],
     ];
     const second = ['evolve', 'giggle', 'hum'];
     const third = [...second, 'wink'];
@@ -84,13 +84,20 @@ void main() {
       }
     }
 
+    await play('turn', 30);
+    expect((heroPose().away, heroPose().mirrored), (true, true));
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(_frame);
+    }
+    expect((heroPose().away, heroPose().mirrored), (false, true));
+
     for (var click = 0; click < 2; click++) {
       await play('smile', 15);
-      expect(heroSmile(), greaterThan(0.8), reason: 'click $click');
+      expect(heroPose().smile, greaterThan(0.8), reason: 'click $click');
       for (var i = 0; i < 60; i++) {
         await tester.pump(_frame);
       }
-      expect(heroSmile(), lessThan(0.05), reason: 'click $click');
+      expect(heroPose().smile, lessThan(0.05), reason: 'click $click');
     }
   });
 }

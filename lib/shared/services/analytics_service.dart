@@ -204,9 +204,6 @@ class AnalyticsService {
   }
 
   /// Log when a user purchases a shop item.
-  ///
-  /// NOTE(planned): uncalled until the Phase 7 shop ships -- keep,
-  /// do not flag as dead code.
   Future<void> logShopItemPurchased({
     required String itemId,
     required String itemType,
@@ -218,6 +215,10 @@ class AnalyticsService {
       'points_spent': pointsSpent,
     });
   }
+
+  /// Log when a user plants a seed in the garden.
+  Future<void> logSeedPlanted({required String kind}) =>
+      _log('seed_planted', {'kind': kind});
 
   // ============================================================
   // Transport Calculator Events (Phase 8)

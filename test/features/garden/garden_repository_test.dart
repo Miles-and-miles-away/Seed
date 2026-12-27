@@ -99,6 +99,7 @@ void main() {
     });
     expect((await gardenDoc().get()).data(), {
       'seeds': {'sunflower': 1, 'gourd': 1},
+      'planted': 'meadow_0_1',
       'beds': {
         'meadow_0_1': {'kind': 'sunflower', 'waterings': 0, 'lastWatered': ''},
       },
@@ -109,6 +110,77 @@ void main() {
     expect(await stored(), containsPair('wateredOn', _today));
     await repository.move(_uid, _bed, _otherBed, watered);
     expect(await garden(), {_otherBed: watered});
+  });
+
+  group('a planting that the server refuses', () {
+    late GardenRepository refused;
+
+    setUp(() {
+      registerFallbackValue(SetOptions(merge: true));
+      final (mock, collection, doc) = (
+        _MockFirestore(),
+        _MockCollection(),
+        _MockDoc(),
+      );
+      var writes = 0;
+      when(() => mock.collection(any())).thenReturn(collection);
+      when(() => collection.doc(any())).thenReturn(doc);
+      when(() => doc.collection(any())).thenReturn(collection);
+      when(doc.get).thenAnswer((_) => gardenDoc().get());
+      when(() => doc.set(any(), any())).thenAnswer((call) async {
+        if (writes++ == 0) {
+          throw FirebaseException(plugin: 'x', code: 'permission-denied');
+        }
+        // The fake transaction drops the options.
+        await gardenDoc().set(
+          call.positionalArguments.first as Map<String, dynamic>,
+          SetOptions(merge: true),
+        );
+      });
+      when(() => mock.runTransaction<bool>(any())).thenAnswer(
+        (call) => firestore.runTransaction(
+          call.positionalArguments.single as TransactionHandler<bool>,
+        ),
+      );
+      refused = GardenRepository(mock);
+    });
+
+    test('gives the earlier seed back and keeps the later plant', () async {
+      await have({}, {
+        ...bedsOf({_bed: _plant(4)}),
+        'seeds': {'sunflower': 0, 'gourd': 1},
+      });
+      await refused.plant(_uid, _bed, PlantKind.gourd);
+      expect(await garden(), {
+        _bed: (kind: PlantKind.gourd, waterings: 0, lastWatered: ''),
+      });
+      expect(
+        await stored(),
+        containsPair('seeds', {'sunflower': 1, 'gourd': 0}),
+      );
+    });
+
+    test('keeps the seed when the same kind grows there', () async {
+      final before = {
+        ...bedsOf({_bed: _plant(4)}),
+        'seeds': {'sunflower': 1},
+      };
+      await have({}, before);
+      await refused.plant(_uid, _bed, PlantKind.sunflower);
+      expect(await stored(), before);
+    });
+
+    test('fails when the bed is free', () async {
+      const before = {
+        'seeds': {'gourd': 0},
+      };
+      await have({}, before);
+      await expectLater(
+        refused.plant(_uid, _bed, PlantKind.gourd),
+        throwsA(isA<FirebaseException>()),
+      );
+      expect(await stored(), before);
+    });
   });
 
   test('two devices that water other beds keep both waterings', () async {
@@ -183,6 +255,8 @@ void main() {
       snapshot(null, cached: true),
       snapshot(null, cached: false),
       snapshot({'welcomed': true}, cached: true),
+      // Only the metadata changes, so nobody hears of it.
+      snapshot({'welcomed': true}, cached: false),
     ];
     when(() => mock.collection(any())).thenReturn(collection);
     when(() => collection.doc(any())).thenReturn(doc);
@@ -852,7 +926,7 @@ void main() {
       waterings: waterings,
       lastWatered: lastWatered,
     );
-    Future<void> act(String day) =>
+    Future<bool> act(String day) =>
         repository.offerGoldenDrop(_uid, ActionCategory.recycling, day: day);
     Future<void> claim(String day, Garden garden, {String lastDay = ''}) =>
         repository.claimGoldenDrop(
@@ -872,7 +946,7 @@ void main() {
     test('comes once a day and changes no plant', () async {
       final plants = {_bed: pinwheel(2)};
       await have({}, bedsOf(plants));
-      await act(_today);
+      expect(await act(_today), isTrue);
       expect(await marker(), waitsIn(_bed, _today));
       expect(goldenDropOf(await stored()), (
         day: _today,
@@ -882,7 +956,7 @@ void main() {
       expect(await garden(), plants);
 
       await claim(_today, plants);
-      await act(_today);
+      expect(await act(_today), isFalse);
       expect(goldenDropOf(await stored()), isNull);
       await act(next);
       expect(await marker(), waitsIn(_bed, next));

@@ -1404,7 +1404,7 @@
   "walkthroughGarden2": "あなたへの贈り物があります。ひまわりの種です。種袋に入れておきました。",
   "walkthroughGarden3": "種をタップして花壇を選んでください。わたしが植えます。",
   "walkthroughGarden4": "しずくマークは、種や植物ののどが渇いたしるしです。タップしてくれれば、わたしが水をあげます。種は、最初の水で芽を出しますよ！",
-  "walkthroughGarden5": "ショップには、他の種や雨、新しい土地があります。エコアクションで貯めたポイントで交換できます。交換しても、レベルは下がりません。",
+  "walkthroughGarden5": "ショップには、他の種や雨、新しい土地があります。アクションで貯めたポイントで交換できます。交換しても、レベルは下がりません。",
   "walkthroughProgress1": "カレンダー：記録した日と、1日の目標。",
   "walkthroughProgress2": "インパクト：減らせたCO2を、木、車の走行距離、スマホの充電回数、ハンバーガーの個数に換算。",
   "walkthroughProgress3": "エコ図鑑：Seedを使うなかで見つかる地球の豆知識。一つ一つが小さな知識で、ポイントではありません。",
@@ -1461,12 +1461,12 @@
   },
   "gardenTitle": "ガーデン",
   "gardenCardWelcome": "ようこそ！ひまわりの種があなたを待っています。",
-  "gardenOffline": "はじめてガーデンに入るときは、インターネットにつないでください。オンラインになったら、もう一度お試しください。",
+  "gardenOffline": "いつもより時間がかかっています。インターネット接続を確認してください。",
   "gardenFirstSeed": "種をタップして植えましょう",
   "gardenNothingYet": "花壇が種を待っています",
   "gardenBagEmpty": "種袋は空です",
   "gardenBuySeed": "新しい種と交換できるポイントがあります。",
-  "gardenEarnSeed": "エコアクションを記録してポイントを貯めると、新しい種と交換できます。",
+  "gardenEarnSeed": "アクションを記録してポイントを貯めると、新しい種と交換できます。",
   "gardenNoFreeBed": "花壇はいっぱいです。ショップで増やせます。",
   "gardenDormantAbout": "ひと休みしています。一度の水やりで目を覚まします。",
   "gardenFollow": "マスコットを追いかける",
@@ -1520,7 +1520,7 @@
   "gardenShopPlantOwned": "{count, plural, other{植える（種袋に{count}個）}}",
   "gardenShopSize": "{beds, plural, other{現在の花壇：{beds}か所}}",
   "gardenShopNewBeds": "{count, plural, other{花壇を{count}か所追加}}",
-  "gardenShopNewBiome": "地面の色が違う、新しい場所です。最初から花壇が{count}か所あります。",
+  "gardenShopNewBiome": "独自の地面がある、新しい場所です。最初から花壇が{count}か所あります。",
   "gardenCardSubtitle": "種を植えて、成長を見守ろう。",
   "gardenCardThirsty": "{count, plural, other{{count}株の植物に水やりできます}}",
   "@gardenCardThirsty": {
@@ -1538,6 +1538,8 @@
     }
   },
   "gardenTapThirsty": "しずくマークの植物をタップして水をあげましょう",
+  "gardenGoldenNews": "アクションのおかげで、ガーデンに金のしずくが現れました！",
+  "gardenGoldenAbout": "金のしずくのおかげで、水やり1回分多く育ちました。",
   "gardenAllWatered": "今日の水やりは全部終わりました。",
   "gardenGrowsTomorrow": "{plant}は次の水やりで成長します！",
   "@gardenGrowsTomorrow": {
@@ -1545,8 +1547,8 @@
       "plant": {"type": "String"}
     }
   },
-  "gardenInviteButterfly": "エコアクションを記録すると、今日のガーデンに蝶が遊びに来ます。",
-  "gardenButterflies": "{count, plural, other{今日のエコアクションのお礼に、蝶が{count}匹来ました}}",
+  "gardenInviteButterfly": "アクションを記録すると、今日のガーデンに蝶が遊びに来ます。",
+  "gardenButterflies": "{count, plural, other{今日のアクションのお礼に、蝶が{count}匹来ました}}",
   "@gardenButterflies": {
     "placeholders": {
       "count": {"type": "int"}
@@ -1618,7 +1620,7 @@
   "gardenHappy": "元気いっぱいです。",
   "gardenNoWaterToday": "今日は水やりをお休みできます。",
   "gardenWelcomeBack": "おかえりなさい。水をあげた植物から元気になります。",
-  "gardenDryHint": "エコアクションを1回記録すると、乾いた植物がみんな元気になります。",
+  "gardenDryHint": "アクションを1回記録すると、乾いた植物がみんな元気になります。",
   "gardenThirstyAbout": "少しのどが渇いています。",
   "gardenDryAbout": "からからに乾いています。水をあげると元気になります。",
   "gardenLostGrowthAbout": "水が足りず、少し小さくなりました。一度の水やりで、元の大きさに戻ります。",

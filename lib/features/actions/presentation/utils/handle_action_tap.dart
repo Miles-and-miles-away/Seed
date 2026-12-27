@@ -101,13 +101,15 @@ Future<ActionLogResult?> logActionWithWaitMessage(
   return result;
 }
 
-/// [logged], with a line for a log that waits on this device.
+/// [logged], with a line for a golden drop and one for a log that waits on
+/// this device.
 String withLogNews(
   AppLocalizations l10n,
   String logged,
   ActionLogResult? result,
 ) => [
   logged,
+  if (result?.goldenDrop ?? false) l10n.gardenGoldenNews,
   if (result?.queuedOffline ?? false) l10n.actionSavedOffline,
 ].join('\n');
 

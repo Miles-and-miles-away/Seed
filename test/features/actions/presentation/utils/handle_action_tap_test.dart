@@ -137,6 +137,7 @@ ActionLogResult _result({
   int newTotalActionsCount = 1,
   int newGoalCount = 1,
   bool queuedOffline = false,
+  bool goldenDrop = false,
   int newStreakDays = 7,
   int? newMascotLevel,
   bool isLongestStreak = false,
@@ -160,6 +161,7 @@ ActionLogResult _result({
   newTotalActionsCount: newTotalActionsCount,
   newGoalCount: newGoalCount,
   queuedOffline: queuedOffline,
+  goldenDrop: goldenDrop,
   newLevel: newLevel,
   hatchedMascotId: hatchedMascotId,
 );
@@ -350,6 +352,22 @@ void main() {
 
     expect(find.text(message), findsOneWidget);
     expect(find.byType(PointsAnimationOverlay), findsOneWidget);
+    await drain(tester);
+  });
+
+  testWidgets('a log that brings a golden drop says so', (tester) async {
+    log.result = _result(goldenDrop: true);
+    await pumpHost(tester);
+
+    await tester.tap(find.text('tap'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm'));
+    const message =
+        'Action logged! 20 points earned\n'
+        'Your action brought your garden a golden drop!';
+    await pumpUntil(tester, find.text(message));
+
+    expect(find.text(message), findsOneWidget);
     await drain(tester);
   });
 

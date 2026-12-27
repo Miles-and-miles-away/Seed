@@ -2353,7 +2353,7 @@
   "walkthroughGarden2": "I have a gift for you: a sunflower seed. It's in your seed bag.",
   "walkthroughGarden3": "Tap the seed, choose a flowerbed, and I'll plant it for you.",
   "walkthroughGarden4": "A water drop shows that a seed or plant is thirsty. Tap it and I'll water it. With its first water, your seed sprouts!",
-  "walkthroughGarden5": "The shop has more seeds, rain and new ground. You pay with the points your eco actions earn, and your level never goes down.",
+  "walkthroughGarden5": "The shop has more seeds, rain and new ground. You pay with the points your actions earn, and your level never goes down.",
   "walkthroughProgress1": "Calendar: every day you logged something, and your daily goal.",
   "walkthroughProgress2": "Impact: the carbon you've saved, translated into trees, car kilometres, phone charges and burgers.",
   "walkthroughProgress3": "Eco-Dex: planet facts you discover as you use Seed. Each one is a small piece of knowledge, never points.",
@@ -2421,12 +2421,12 @@
   },
   "gardenTitle": "Garden",
   "gardenCardWelcome": "Come in! A sunflower seed is waiting for you.",
-  "gardenOffline": "The garden needs a connection for its first visit. Please try again when you are online.",
+  "gardenOffline": "This takes longer than usual. Check your connection.",
   "gardenFirstSeed": "Tap your seed to plant it",
   "gardenNothingYet": "Your flowerbeds are ready for a seed",
   "gardenBagEmpty": "Your seed bag is empty",
   "gardenBuySeed": "You have enough points for a new seed.",
-  "gardenEarnSeed": "Log eco actions to earn points for a new seed.",
+  "gardenEarnSeed": "Log actions to earn points for a new seed.",
   "gardenNoFreeBed": "Every flowerbed is planted. The shop has room for more.",
   "gardenDormantAbout": "It is having a rest. One watering wakes it up.",
   "gardenFollow": "Follow your mascot",
@@ -2444,7 +2444,7 @@
   "gardenBiomeMeadow": "Meadow",
   "gardenBiomeCoast": "Coast",
   "gardenBiomeForest": "Forest",
-  "gardenGiftWaits": "A birthday present is waiting. Open it!",
+  "gardenGiftWaits": "A birthday gift is waiting. Open it!",
   "gardenGiftOpened": "{count, plural, one{{name} had a birthday and brought you a golden lavender seed!} other{{name} had a birthday and brought you {count} golden lavender seeds!}}",
   "@gardenGiftOpened": {
     "placeholders": {
@@ -2619,6 +2619,8 @@
     }
   },
   "gardenTapThirsty": "Tap a plant with a water drop to water it",
+  "gardenGoldenNews": "Your action brought your garden a golden drop!",
+  "gardenGoldenAbout": "The golden drop gave this plant one extra watering.",
   "gardenAllWatered": "Everything is watered for today.",
   "gardenGrowsTomorrow": "Your {plant} grows with the next watering!",
   "@gardenGrowsTomorrow": {
@@ -2626,8 +2628,8 @@
       "plant": {"type": "String"}
     }
   },
-  "gardenInviteButterfly": "Log an eco action and a butterfly visits your garden today.",
-  "gardenButterflies": "{count, plural, one{A butterfly came to thank you for today's eco action} other{{count} butterflies came to thank you for today's eco actions}}",
+  "gardenInviteButterfly": "Log an action and a butterfly visits your garden today.",
+  "gardenButterflies": "{count, plural, one{A butterfly came to thank you for today's action} other{{count} butterflies came to thank you for today's actions}}",
   "@gardenButterflies": {
     "placeholders": {
       "count": {"type": "int"}
@@ -2709,7 +2711,7 @@
   "gardenHappy": "Happy and well.",
   "gardenNoWaterToday": "Nothing needs water today.",
   "gardenWelcomeBack": "Good to see you. A watering perks each plant up.",
-  "gardenDryHint": "Log one eco action to freshen every dry plant.",
+  "gardenDryHint": "Log one action to freshen every dry plant.",
   "gardenThirstyAbout": "It is a little thirsty.",
   "gardenDryAbout": "It is very dry. A watering perks it up.",
   "gardenLostGrowthAbout": "It lost some growth while dry. One watering brings it all back.",
@@ -2717,14 +2719,15 @@
   "@gardenLoggedActions": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "category": {
         "type": "String"
       }
     }
   },
-  "gardenNearestUnlock": "{count, plural, one{1 more {category} action unlocks the {plant}.} other{{count} more {category} actions unlock the {plant}.}}",
+  "gardenNearestUnlock": "{count, plural, one{1 more {category} action unlocks the {plant} seed in the shop.} other{{count} more {category} actions unlock the {plant} seed in the shop.}}",
   "@gardenNearestUnlock": {
     "placeholders": {
       "count": {
@@ -2836,7 +2839,7 @@
   "gardenGrownTrumpet": "When full-grown, it turns to your mascot and plays a tune.",
   "gardenStoryFiddlehead": "It unrolls into an open book. There is always more to learn.",
   "gardenGrownFiddlehead": "When full-grown, it turns its pages.",
-  "gardenStoryLavender": "A golden birthday present from your mascot. No points can buy it.",
+  "gardenStoryLavender": "A golden birthday gift from your mascot. No points can buy it.",
   "gardenGrownLavender": "When full-grown, it glows and sparkles.",
   "gardenMapShort": "Map",
   "gardenFollowShort": "Follow",

@@ -41,7 +41,8 @@ the Garden card and the quiz tile on the Explore screen. The Explore
 screen itself explains the calculators, with a spotlight on each tile in
 turn. The garden screen explains the garden in five pages and gives the
 first seed. Its pages before the last have a Skip button that goes to
-the last page, in place of "Skip the tour". A user who already has that
+the last page, in place of "Skip the tour". The last page has no skip
+button. A user who already has that
 seed does not see the gift page and the planting page. A user who skips
 the tour still gets the first seed in the garden. Nothing is pending
 until a mascot exists and any evolution or egg celebration has been
@@ -398,7 +399,7 @@ one-line description. Every tile pushes its full-screen route.
     `/quiz` (Higher or lower?), `/fact-pairs` (Fact pairs),
     `/fact-recall` (Fact recall)
 - Garden card: a still picture of the garden with one line of text. The
-  text is the first that applies: a birthday present, the first seed
+  text is the first that applies: a birthday gift, the first seed
   that waits, the number of thirsty plants, or a subtitle. The card
   shimmers until the garden is found. It is hidden without a mascot,
   while the settings load and while the calculators walkthrough is
@@ -460,6 +461,8 @@ the user asks for.
 - Golden drop: the first logged action of a day can bring a blue drop with
   a gold rim to a growing plant of the same category. It waits until the
   user taps it, and adds one growth step on top of the daily watering.
+  The message after the log says that a drop came, and the panel explains
+  the drop while it waits.
 - Plant details: a tap on any plant shows its stage, the waterings to the
   next stage, Water, and Move, which keeps the growth. After a tap that
   waters, a note says what the water did: the seed sprouted, the growth
@@ -470,7 +473,9 @@ the user asks for.
 - Camera: shows the whole garden while it is small, else follows the
   mascot. When it shows only a part and no thirsty plant is in view, the
   garden opens on the nearest thirsty plant. Drag to pan, pinch to zoom.
-  The Follow button or 10 seconds with no touch returns to the mascot.
+  The Follow button returns to the mascot. So do 4 seconds with no touch
+  after a drag or a pinch, and 10 seconds after a look at a place from the
+  map or a button. The camera stays on a plant whose details are open.
 - Garden map: the Map button opens it. It marks the place of the mascot
   and the thirsty plants. A tap on a bed moves the camera there at once
   and sends the mascot there for a look. The camera shows the flowerbed
@@ -478,14 +483,17 @@ the user asks for.
   there. It does not follow if the user looks somewhere else first. The
   Map and Follow buttons carry words up to text scale 1.3, then only
   icons. The Shop button always carries its word.
-- Birthday present: a button at the top left while a golden lavender seed
+- Birthday gift: a button at the top left while a golden lavender seed
   waits. It opens a celebration with "plant now" or "keep it for later".
 - Eco actions: a butterfly visits for each action logged today, up to
   five.
-- Panel at rest (nothing is thirsty and no seed is left): it names a plant
-  that grows with the next watering, and thanks the user for today's
-  actions or invites them to log one. It also names the locked seed that
-  needs the fewest actions. It has no buttons.
+- Panel with a thirsty plant: it names a plant that grows with the next
+  watering.
+- Panel at rest (nothing is thirsty and no seed is left): it thanks the
+  user for today's actions or invites them to log one. It also names the
+  locked seed that needs the fewest actions. It has no buttons.
+- Empty garden or empty bed with no seed in the bag: a button to the shop
+  when the user can pay for a seed, else a Log Action button.
 - Withering: a plant without water loses colour, then shows a lower
   stage, and at last is dormant. It never dies, and a seed never withers.
   The loss is temporary. One watering or one logged action brings back

@@ -412,7 +412,7 @@ class SproutPainter extends DrawnMascotPainter {
   // Only the tree lets petals go: a small sprout would seem to lose leaves.
   @override
   void paintFront(Canvas canvas) {
-    if (stage < 4) return;
+    if (stage < 4 || pose.quirk == 0) return;
     final canopy = _turnedCanopy;
     paintPieces(
       canvas,

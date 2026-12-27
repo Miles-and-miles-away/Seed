@@ -398,6 +398,25 @@ void main() {
     await closeGarden(tester);
   });
 
+  for (final kind in [PlantKind.sunflower, PlantKind.pinwheel]) {
+    testWidgets('two taps on Log Action for a ${kind.name} open one page', (
+      tester,
+    ) async {
+      await openShop(tester, points: 74);
+      await openSeed(tester, kind);
+      final log = find.text('Log Action');
+      await tester.ensureVisible(log);
+      await tester.tap(log);
+      await tester.tap(log, warnIfMissed: false);
+      await settle(tester);
+      expect(
+        find.textContaining('the action log', skipOffstage: false),
+        findsOneWidget,
+      );
+      await closeGarden(tester);
+    });
+  }
+
   testWidgets('a double tap buys once', (tester) async {
     await openShop(tester);
     await openSeed(tester);
