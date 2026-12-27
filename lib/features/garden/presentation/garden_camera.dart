@@ -203,13 +203,17 @@ class GardenCamera extends ChangeNotifier implements ValueListenable<Rect> {
   }
 
   /// Stays at the plant at [tile] while its details are open, until the user
-  /// goes to another place. Null when the details close.
+  /// goes to another place. A plant outside the picture first comes into view.
+  /// Null when the details close.
   void showDetails(Offset? tile) {
     if (tile == _details) return;
     _details = tile;
     if (tile != null && _view != null && _hasRoom) {
-      if (_lookedAt != tile) _lookedAt = null;
       _following.value = false;
+      if (_lookedAt != tile) {
+        _lookedAt = wayTo(tile) == null ? null : tile;
+        _begin();
+      }
     }
     _awaitIdle();
   }

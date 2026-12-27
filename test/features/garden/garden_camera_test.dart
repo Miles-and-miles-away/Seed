@@ -301,6 +301,18 @@ void main() {
       camera.follow();
     });
 
+    test('a plant partly outside the picture comes into view', () {
+      show(_large);
+      run(4);
+      final edge = view.unproject(camera.value.topCenter + const Offset(0, 1));
+      expect(camera.wayTo(edge), isNotNull);
+      camera.showDetails(edge);
+      run(4, mascot: _far);
+      expect(camera.wayTo(edge), isNull);
+      expect(camera.following.value, isFalse);
+      camera.follow();
+    });
+
     test('a look at another place returns as always', () {
       fakeAsync((async) {
         show(_large);

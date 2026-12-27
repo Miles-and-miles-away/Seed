@@ -721,6 +721,31 @@ void main() {
     await closeGarden(tester);
   });
 
+  testWidgets('the camera stays at a plant with open details while the garden '
+      'is out of view', (tester) async {
+    const largest = {'cols': 5, 'rows': 5};
+    await garden.haveGarden({
+      'biomes': {for (final place in GardenPlace.values) place.name: largest},
+    });
+    await garden.haveBed(bedId(_bed), 'sunflower');
+    await garden.pump(tester);
+    await tapBed(tester, _bed);
+    final camera = tester.widget<GardenScene>(find.byType(GardenScene)).camera;
+    for (final hasDetails in [true, false]) {
+      if (!hasDetails) {
+        await tester.tap(find.bySemanticsLabel('Close'));
+        await settle(tester);
+      }
+      expect(camera.following.value, isFalse);
+      tapHut(tester);
+      await settle(tester);
+      await tester.pageBack();
+      await settle(tester);
+      expect(camera.following.value, !hasDetails);
+    }
+    await closeGarden(tester);
+  });
+
   testWidgets('a closed map plants nothing', (tester) async {
     await garden.pump(tester);
     await tester.tap(find.text('Golden lavender'));
