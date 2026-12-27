@@ -118,6 +118,35 @@ void main() {
       }
     });
 
+    test('strolls in a full garden where every plant is thirsty', () {
+      const size = (cols: maxBiomeSide, rows: maxBiomeSide);
+      final world = GardenWorld({
+        for (final biome in Biome.values) biome: size,
+      });
+      for (var stage = 1; stage <= gardenerTilesPerSecond.length; stage++) {
+        for (var seed = 0; seed < 10; seed++) {
+          final gardener = Gardener(random: math.Random(seed), world: world)
+            ..mascotStage = stage
+            ..planted = world.beds.toSet()
+            ..thirsty = world.beds.toSet();
+          final reason = 'stage $stage seed $seed';
+          _run(gardener, 10);
+          expect(gardener.position, isNot(const Offset(3, 6)), reason: reason);
+          var walked = false;
+          _run(gardener, 60, () {
+            if (gardener.activity == GardenerActivity.walk) {
+              walked = true;
+            } else if (walked) {
+              final spot = _tileOf(gardener);
+              final hidden = gardener.thirsty.any((bed) => hidesBed(spot, bed));
+              expect(hidden, isFalse, reason: reason);
+            }
+          });
+          expect(walked, isTrue, reason: reason);
+        }
+      }
+    });
+
     test('does its tasks in order, beside each bed, once each', () {
       for (var seed = 0; seed < 50; seed++) {
         final gardener = Gardener(random: math.Random(seed));

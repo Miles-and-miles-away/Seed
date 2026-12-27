@@ -457,6 +457,9 @@ the user asks for.
   number and the direction, and moves the camera there.
   The garden map also shows the drop, and its screen reader labels give
   the same state as the garden.
+- Golden drop: the first logged action of a day can bring a blue drop with
+  a gold rim to a growing plant of the same category. It waits until the
+  user taps it, and adds one growth step on top of the daily watering.
 - Plant details: a tap on any plant shows its stage, the waterings to the
   next stage, Water, and Move, which keeps the growth. After a tap that
   waters, a note says what the water did: the seed sprouted, the growth
@@ -493,6 +496,8 @@ the user asks for.
   Under reduced motion the mascot's work is done at once and the camera
   jumps. With a screen reader the camera shows the whole garden.
 - Tapping the mascot makes it wave.
+- From 21:00 to 06:00 the mascot sleeps beside the shop hut when it has
+  nothing to do.
 - A load over 5 seconds shows an offline message with a retry. A failed
   load shows an error with a retry. A failed save shows a snackbar.
 

@@ -1023,8 +1023,16 @@ the last logged action from the user document.
   `birthdaySeeds`.
 
 The rules do not hold the price of rain, the growth of a plant, the
-unlock at 10 actions or the true number of birthdays. Each of these
-changes only the user's own garden.
+unlock at 10 actions, the true number of birthdays or the use of a seed
+for each new plant. Each of these changes only the user's own garden.
+
+Two devices of one user can also lose a little, because the last write
+wins:
+
+- Both plant in the same empty bed: one plant stays, and both seeds are
+  used.
+- One device saves a watering or a golden drop late on the same day: a
+  newer growth step can be lost.
 
 The deploy of the rules and of the index exemption is manual. The rules
 deploy comes first, and the release of the app with the garden comes after
@@ -1085,8 +1093,8 @@ The golden drop:
   sweep of the walkthrough. The body and the poured water stay blue.
 - Water or rain that makes its plant full grown also ends the drop.
 - The claim sends the day of the drop and the latest day with a watering.
-  So the rules refuse a late claim from a second device, and newer growth
-  stays.
+  So the rules refuse a claim for an older drop, or one sent after a
+  watering on a later day. They accept a late claim on the same day.
 - `ActionLogNotifier` offers the drop after the log succeeds. The write is
   separate from the log, so a retry of the outbox cannot add a second one.
 

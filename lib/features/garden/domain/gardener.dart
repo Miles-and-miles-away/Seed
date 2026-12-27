@@ -254,16 +254,13 @@ class Gardener {
         : paths;
     final target = stops[_random.nextInt(stops.length)];
     _speed = _strollSpeed;
+    final way = _world.route(_tile, target, _random);
+    final reach = (_speed * maxWalkSeconds).floor();
+    var stop = way.take(reach).toList().lastIndexWhere(_isClear);
+    if (stop < 0) stop = way.indexWhere(_isClear);
     _route
       ..clear()
-      ..addAll(
-        _world
-            .route(_tile, target, _random)
-            .take((_speed * maxWalkSeconds).floor()),
-      );
-    while (_route.isNotEmpty && !_isClear(_route.last)) {
-      _route.removeLast();
-    }
+      ..addAll(way.take(stop + 1));
     if (_route.isEmpty) {
       _arrive();
     } else {

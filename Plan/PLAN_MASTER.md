@@ -631,6 +631,7 @@ users/{userId}/garden/state           # One document per user
 ├── biomes: map                       # {biome}: { cols, rows }
 ├── birthdaySeeds: number
 ├── welcomed: boolean
+├── goldenDrop: map                   # { day, bed, kind }
 └── wateredOn: string (yyyy-MM-dd)
 
 actionLibrary/                    # Read-only, admin-managed

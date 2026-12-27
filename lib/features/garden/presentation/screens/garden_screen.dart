@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -183,6 +184,11 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
       ref
           .read(gardenRepositoryProvider)
           .claimWelcomeSeed(uid)
+          // The rules refuse a seed that another device has claimed.
+          .onError<FirebaseException>(
+            (error, _) => appLogger.info('First seed refused: $error'),
+            test: (error) => error.code == 'permission-denied',
+          )
           .catchError(_onSaveFailed),
     );
   }

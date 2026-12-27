@@ -46,6 +46,8 @@ const Color _rainBlue = Color(0xFF4FB2EA);
 const Color _canBlue = Color(0xFF5DB7C9);
 const Color _roseBlue = Color(0xFF8AD3DF);
 const Color _grain = Color(0xFF6B4A2B);
+const Color _paper = Color(0xFFF7E3B5);
+const double _hop = 7;
 
 final _world = GardenWorld();
 const BiomeSize _largest = (cols: maxBiomeSide, rows: maxBiomeSide);
@@ -264,27 +266,208 @@ void main() {
     }
   });
 
-  test('a drop rises as the mascot passes, without a jump', () {
+  /// The eyes and the mouth on the screen, with the mascot [lift] up.
+  Rect faceOf(GardenLifePainter painter, {double lift = 0}) {
+    final mascot = painter.mascot;
+    final eyes = mascot.eyeBounds.reduce((a, b) => a.expandToInclude(b));
+    final face = MatrixUtils.transformRect(
+      mascot.bodyTransform,
+      eyes.expandToInclude(Offset(50, mascot.mouthLine) & const Size(1, 3)),
+    ).translate(-50, -96 - lift);
+    final scale = 0.85 * view.designScale;
+    final foot = view.project(painter.animator.gardener.position);
+    return Rect.fromLTRB(
+      foot.dx + face.left * scale,
+      foot.dy + face.top * scale,
+      foot.dx + face.right * scale,
+      foot.dy + face.bottom * scale,
+    );
+  }
+
+  Rect dropShape(GardenLifePainter painter, GardenTile bed) => waterDropPath(
+    painter.dropCentre(bed),
+    1.25 * view.designScale,
+  ).getBounds();
+
+  test('no drop covers the face of a mascot behind its bed', () {
+    for (final id in drawnSpeciesIds) {
+      for (var stage = 1; stage <= 4; stage++) {
+        final animator = GardenAnimator(random: math.Random(1))
+          ..speciesId = id
+          ..gardener.mascotStage = stage
+          ..sync({_back: _strawberry}, world: _world, today: _day)
+          ..water(_back);
+        addTearDown(animator.dispose);
+        for (var i = 0; animator.taskProgress == null && i < 600; i++) {
+          animator.tick(1 / 60);
+        }
+        final at = animator.gardener.position;
+        expect(at, const Offset(2, 4), reason: '$id $stage');
+        final painter = GardenLifePainter(
+          view: view,
+          animator: animator,
+          speciesId: id,
+          stage: stage,
+          today: _day,
+          openBeds: const {},
+          selected: null,
+          dark: false,
+        );
+        final face = faceOf(painter);
+        for (final kind in PlantKind.values) {
+          for (var waterings = 0; waterings <= 6; waterings++) {
+            final plant = (
+              kind: kind,
+              waterings: waterings,
+              lastWatered: '2025-12-29',
+            );
+            animator.sync(
+              {_back: _strawberry, _mascotBed: plant},
+              world: _world,
+              today: _day,
+            );
+            expect(painter.thirstyBeds, contains(_mascotBed));
+            if (!dropShape(painter, _mascotBed).overlaps(face)) continue;
+            expect(
+              painter.dropOpacity(_mascotBed),
+              lessThan(0.05),
+              reason: '$id $stage ${kind.name} $waterings',
+            );
+          }
+        }
+      }
+    }
+  });
+
+  test('no drop covers the face of a mascot that hops past', () {
+    final beds = _world.beds;
+    animator.sync(
+      {
+        for (final (index, bed) in beds.indexed)
+          bed: (
+            kind: PlantKind.values[index % PlantKind.values.length],
+            waterings: index % 6,
+            lastWatered: '2026-01-01',
+          ),
+      },
+      world: _world,
+      today: _day,
+    );
+    final painter = GardenLifePainter(
+      view: view,
+      animator: animator,
+      speciesId: 'seed',
+      stage: 1,
+      today: _day,
+      openBeds: const {},
+      selected: null,
+      dark: false,
+    );
+    animator.gardener.mascotStage = 1;
+    var met = 0;
+    for (var frame = 0; frame < 60 * 600; frame++) {
+      animator.tick(1 / 60);
+      if (animator.gardener.activity != GardenerActivity.walk) continue;
+      final lift = strollBounce(animator.walkSeconds) * _hop * animator.stride;
+      final face = faceOf(painter, lift: lift);
+      for (final bed in beds) {
+        if (!dropShape(painter, bed).overlaps(face)) continue;
+        met++;
+        expect(painter.dropOpacity(bed), lessThan(0.05));
+      }
+    }
+    expect(met, isPositive);
+  });
+
+  test('a drop fades and comes back without a jump on a walk past', () {
     const beds = [_back, _front, _mascotBed];
+    for (var stage = 1; stage <= 4; stage++) {
+      final animator = GardenAnimator(random: math.Random(1))
+        ..gardener.mascotStage = stage
+        ..sync(
+          {for (final bed in beds) bed: _thirsty},
+          world: _world,
+          today: _day,
+        );
+      addTearDown(animator.dispose);
+      final painter = GardenLifePainter(
+        view: view,
+        animator: animator,
+        speciesId: 'seed',
+        stage: stage,
+        today: _day,
+        openBeds: const {},
+        selected: null,
+        dark: false,
+      );
+      final places = beds.map(painter.dropCentre).toList();
+      final shown = <double>{};
+      var before = beds.map(painter.dropOpacity).toList();
+      var at = animator.gardener.position;
+      for (var frame = 0; frame < 60 * 120; frame++) {
+        animator.tick(1 / 60);
+        final now = beds.map(painter.dropOpacity).toList();
+        final still = animator.gardener.position == at;
+        for (var i = 0; i < beds.length; i++) {
+          expect(now[i], closeTo(before[i], still ? 0 : 0.12));
+        }
+        shown.addAll(now);
+        before = now;
+        at = animator.gardener.position;
+      }
+      expect(shown, containsAll([0.0, 1.0]), reason: '$stage');
+      expect(beds.map(painter.dropCentre), places);
+    }
+  });
+
+  test('a drop away from the face shows in full', () {
+    final beds = _world.beds;
     animator.sync(
       {for (final bed in beds) bed: _thirsty},
       world: _world,
       today: _day,
     );
     final painter = fullPainter(view);
-    final still = {for (final bed in beds) bed: painter.dropCentre(bed).dy};
-    var before = still;
-    var highest = 0.0;
+    var crown = false;
     for (var frame = 0; frame < 60 * 120; frame++) {
       animator.tick(1 / 60);
-      final now = {for (final bed in beds) bed: painter.dropCentre(bed).dy};
+      final foot = view.project(animator.gardener.position);
       for (final bed in beds) {
-        expect(now[bed], closeTo(before[bed]!, 5));
-        highest = math.max(highest, still[bed]! - now[bed]!);
+        final units = (painter.dropCentre(bed) - foot) / view.designScale;
+        if (units.dx.abs() < 50 && units.dy < 25 && units.dy > -75) {
+          continue;
+        }
+        crown |= units.dx.abs() < 12 && units.dy > -85 && units.dy < 0;
+        expect(painter.dropOpacity(bed), 1, reason: '$units');
       }
-      before = now;
     }
-    expect(highest, greaterThan(5));
+    expect(crown, isTrue);
+  });
+
+  test('a faded drop is pale and a hidden drop is not drawn', () async {
+    animator.sync({_mascotBed: _thirsty}, world: _world, today: _day);
+    final painter = fullPainter(view);
+    Future<Uint8List> when(bool Function(double opacity) shows) {
+      for (var i = 0; i < 60 * 300; i++) {
+        if (shows(painter.dropOpacity(_mascotBed))) break;
+        animator.tick(1 / 60);
+      }
+      expect(shows(painter.dropOpacity(_mascotBed)), isTrue);
+      return _pixels(painter, view.size);
+    }
+
+    bool drop(Uint8List pixels) => _count(pixels, _dropBlue) > 0;
+    bool trace(Uint8List pixels) {
+      final at = painter.dropCentre(_mascotBed);
+      final index =
+          (at.dy.round() * view.size.width.ceil() + at.dx.round()) * 4;
+      return pixels[index + 3] > 0;
+    }
+
+    expect(drop(await when((opacity) => opacity == 1)), isTrue);
+    final pale = await when((opacity) => opacity > 0.3 && opacity < 0.7);
+    expect((drop(pale), trace(pale)), (false, true));
+    expect(drop(await when((opacity) => opacity == 0)), isFalse);
   });
 
   test('a drop in front of the mascot wins the tap', () {
@@ -664,50 +847,70 @@ void main() {
       _ => false,
     };
 
-    test('keeps the can at its mouth and above the ground', () async {
+    test('keeps each tool at its mouth and above the ground', () async {
+      var hops = 0;
       for (final id in drawnSpeciesIds) {
-        start(_mascotBed, can: true);
-        var seen = 0;
-        for (var frame = 0; holding(); frame++) {
-          animator.tick(1 / 60);
-          if (!holding() || animator.pose.away) continue;
-          final life = painterOf(id);
-          final mascot = life.mascot;
-          if (animator.taskProgress case final progress?) {
+        for (final (can, bed, color) in const [
+          (true, _front, _canBlue),
+          (false, _back, _paper),
+        ]) {
+          start(bed, can: can);
+          var seen = 0;
+          for (var frame = 0; holding(); frame++) {
+            animator.tick(1 / 60);
+            if (!holding() || animator.pose.away || frame % 6 != 0) continue;
+            final reason = '$id can $can $frame';
+            final life = painterOf(id);
+            final mascot = life.mascot;
+            final walking = animator.gardener.activity == GardenerActivity.walk;
+            final lift = walking
+                ? strollBounce(animator.walkSeconds) * _hop * animator.stride
+                : 0.0;
+            final ground = view.project(animator.gardener.position);
+            final foot = ground - Offset(0, lift * unit);
+            final mouth = MatrixUtils.transformPoint(
+              mascot.bodyTransform,
+              Offset(
+                50 + mascot.pose.slide * mascot.body.halfWidth,
+                mascot.mouthLine,
+              ),
+            );
+            final at =
+                foot +
+                (mouth - const Offset(50, 96)).scale(
+                  unit * animator.turn,
+                  unit,
+                );
+            final tool = _spots(await _pixels(life, view.size), color, 900);
+            final gap = tool
+                .map((spot) => (spot - at).distance)
+                .reduce(math.min);
+            expect(gap / unit, lessThan(3), reason: reason);
+            final middle =
+                tool.reduce((a, b) => a + b) / tool.length.toDouble();
+            expect((middle - at).distance / unit, lessThan(10), reason: reason);
+            final low = tool.map((spot) => spot.dy).reduce(math.max);
+            expect(low, lessThanOrEqualTo(ground.dy), reason: reason);
+            seen++;
+            if (!can || !walking) continue;
             final place = GardenLifePainter.inMouth(
               mascot,
-              pourTilt(progress),
+              0,
               can: true,
+              lift: lift,
             );
-            final base = MatrixUtils.transformRect(
-              place,
-              canBody.deflate(canCorner),
-            ).bottom;
-            expect(base + canCorner * 0.75, lessThan(96), reason: '$id $frame');
+            final base = MatrixUtils.transformRect(place, canBody).bottom - 96;
+            expect(
+              (low - foot.dy) / unit - base,
+              closeTo(-1.8, 0.8),
+              reason: reason,
+            );
+            hops++;
           }
-          if (frame % 8 != 0) continue;
-          final ground = view.project(animator.gardener.position);
-          final mouth = MatrixUtils.transformPoint(
-            mascot.bodyTransform,
-            Offset(
-              50 + mascot.pose.slide * mascot.body.halfWidth,
-              mascot.mouthLine,
-            ),
-          );
-          final can = _spots(await _pixels(life, view.size), _canBlue, 900);
-          final middle = can.reduce((a, b) => a + b) / can.length.toDouble();
-          final aside = (middle.dx - ground.dx) / unit * animator.turn;
-          expect(aside, closeTo(mouth.dx - 50, 6), reason: '$id $frame');
-          final low = can.map((spot) => spot.dy).reduce(math.max);
-          expect(low, lessThanOrEqualTo(ground.dy), reason: '$id $frame');
-          if (animator.taskProgress != null) {
-            final height = (middle.dy - ground.dy) / unit;
-            expect(height, closeTo(mouth.dy - 89, 5), reason: '$id $frame');
-          }
-          seen++;
+          expect(seen, greaterThan(10));
         }
-        expect(seen, greaterThan(10));
       }
+      expect(hops, greaterThan(10));
     });
 
     test('hides the can behind its back', () async {
@@ -763,22 +966,43 @@ void main() {
     });
 
     test('turns its face to the bed and back without a jump', () {
-      double face() =>
-          animator.mouthPose.slide *
-          animator.turn *
-          (animator.pose.away ? -1 : 1);
-      start(_mascotBed, can: true);
-      var last = face();
-      var most = 0.0;
-      for (var frame = 0; frame < 60 * 60; frame++) {
-        animator.tick(1 / 60);
-        expect(face(), closeTo(last, 0.3), reason: 'frame $frame');
-        last = face();
-        if (holding() && (animator.taskProgress ?? 0) > 0.5) {
-          most = math.max(most, animator.mouthPose.slide);
-        }
+      final life = painterOf('coral');
+      double toolSide() {
+        final mascot = life.mascot;
+        final hold = MatrixUtils.transformPoint(
+          GardenLifePainter.inMouth(mascot, 0, can: true),
+          Offset.zero,
+        );
+        return (hold.dx - 50) / mascot.body.halfWidth * animator.turn;
       }
-      expect(most, closeTo(0.52, 1e-9));
+
+      var turnedBack = 0;
+      for (final (can, bed) in const [
+        (true, _mascotBed),
+        (false, (x: 1, y: 5)),
+        (true, _front),
+      ]) {
+        start(bed, can: can);
+        var last = toolSide();
+        var most = 0.0;
+        var idle = 0;
+        for (var frame = 0; frame < 20 * 60; frame++) {
+          animator.tick(1 / 60);
+          final reason = '$bed $frame';
+          expect(toolSide(), closeTo(last, 0.5), reason: reason);
+          last = toolSide();
+          idle = holding() ? 0 : idle + 1;
+          if (animator.pose.away || animator.pose.slide != 0) continue;
+          final MascotPose(:slide, :gaze) = life.mascot.pose;
+          if (idle > 20) expect(slide, 0, reason: reason);
+          if (animator.taskProgress != null) most = math.max(most, slide);
+          if (slide >= 0) continue;
+          expect(gaze.dx, lessThan(animator.pose.gaze.dx), reason: reason);
+          turnedBack++;
+        }
+        expect(most, greaterThan(0.4), reason: '$bed');
+      }
+      expect(turnedBack, greaterThan(0));
       start(_front, can: true);
       while (animator.mouthPose.slide < 0.5) {
         animator.tick(1 / 60);

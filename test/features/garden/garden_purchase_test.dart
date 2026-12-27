@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -85,6 +86,21 @@ void main() {
     await buy();
     expect(repository.sent, 1);
     expect(outcomes, isEmpty);
+  });
+
+  test('no purchase starts while the one before is late', () {
+    fakeAsync((async) {
+      void buyLate() {
+        unawaited(buy());
+        async.elapse(const Duration(seconds: 11));
+      }
+
+      buyLate();
+      expect(outcomes, [PurchaseOutcome.late]);
+      buyLate();
+      expect(repository.sent, 1);
+      expect(outcomes, [PurchaseOutcome.late]);
+    });
   });
 
   test('another user is not held by the purchase before', () async {

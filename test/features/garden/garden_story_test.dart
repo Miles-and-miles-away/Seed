@@ -52,9 +52,10 @@ Matrix4 _toScreen(SemanticsNode node) {
 
 /// Shows a write at once, then takes it back, like a refusal of the rules.
 class _Refusing extends GardenRepository {
-  _Refusing(this.garden) : super(garden.firestore);
+  _Refusing(this.garden, {this.firstSeedError}) : super(garden.firestore);
 
   final GardenHarness garden;
+  final Exception? firstSeedError;
   int claims = 0;
 
   @override
@@ -63,7 +64,7 @@ class _Refusing extends GardenRepository {
     await super.claimWelcomeSeed(uid);
     await Future<void>.delayed(const Duration(milliseconds: 200));
     await garden.garden.set({'welcomed': false});
-    throw StateError('refused');
+    throw firstSeedError ?? Exception('refused');
   }
 
   @override
@@ -735,6 +736,29 @@ void main() {
       expect(find.textContaining('Something went wrong'), findsOneWidget);
       await settle(tester, 90);
       expect(repository.claims, 1);
+      await closeGarden(tester);
+    });
+
+    testWidgets('of a first seed that another device claimed shows no error', (
+      tester,
+    ) async {
+      final repository = _Refusing(
+        garden,
+        firstSeedError: FirebaseException(
+          plugin: 'cloud_firestore',
+          code: 'permission-denied',
+        ),
+      );
+      await garden.haveGarden({'welcomed': false});
+      await garden.pump(
+        tester,
+        still: true,
+        bag: const {},
+        repository: repository,
+      );
+      await settle(tester, 10);
+      expect(repository.claims, 1);
+      expect(find.textContaining('Something went wrong'), findsNothing);
       await closeGarden(tester);
     });
 

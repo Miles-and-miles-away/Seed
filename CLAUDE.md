@@ -165,7 +165,7 @@ data/
 ### Firebase Collections
 Defined in `lib/core/constants/app_constants.dart`:
 - `users` - User profiles with subcollections `actionLog`,
-  `customActions`, `dailySummaries`, and `gardenBeds`
+  `customActions`, `dailySummaries`, and `garden`
 - `actionLibrary` - Read-only action definitions
 - `mascotSpecies` - Read-only mascot data
 - `cosmeticItems` - Read-only shop items

@@ -77,12 +77,15 @@ class GardenLifePainter extends CustomPainter {
   static const List<double> _mascotHeights = [44, 66, 78, 88];
   static const double _dropScale = 1.25;
   static const double _dropGap = 15;
+  static const double _dropGlow = 2.5;
 
   /// A golden drop with its rim against the plain drop.
   static const double _rimScale = 1.35;
   static const double _dropRadius = 9 * _dropScale;
   static const Offset _dropAside = Offset(10, 12);
-  static const double _dropRisePerOverlap = 6;
+
+  /// The way over which a drop fades, to be gone where it reaches a face.
+  static const double _dropFade = 12;
   static const double _openLine = 1.5;
 
   /// The width of the light sweep, as a share of the shape that it crosses.
@@ -102,7 +105,6 @@ class GardenLifePainter extends CustomPainter {
   /// the mouth, its size and its tip.
   static const double _canPastMouth = 2.5;
   static const double _canSize = 0.75;
-  static const double _canTip = 0.5;
   static const double _pouchPastMouth = 1.5;
   static const double _pouchSize = 0.8;
   static const double _pouchRest = 1.25;
@@ -176,6 +178,19 @@ class GardenLifePainter extends CustomPainter {
       view.project(animator.gardener.position),
       _mascotReach * scale,
       _mascotHeights[stage - 1] * scale,
+    );
+  }
+
+  /// From the eyes at the top of a hop to the chin, as wide as the body.
+  Rect get _faceRect {
+    final mascot = drawnMascotPainter(speciesId, stage);
+    final scale = view.designScale * _mascotScale;
+    final foot = view.project(animator.gardener.position);
+    return Rect.fromLTRB(
+      foot.dx - mascot.body.halfWidth * scale,
+      foot.dy + (mascot.eyeBounds.first.top - _hopBounce - _feet.dy) * scale,
+      foot.dx + mascot.body.halfWidth * scale,
+      foot.dy + (mascot.chin - _feet.dy) * scale,
     );
   }
 
@@ -316,7 +331,7 @@ class GardenLifePainter extends CustomPainter {
         0,
         1,
       )
-      ..rotateZ(can ? _canTip * tilt : _pouchRest + _pouchTip * tilt)
+      ..rotateZ(can ? canTip * tilt : _pouchRest + _pouchTip * tilt)
       ..scaleByDouble(size, size, 1, 1)
       ..translateByDouble(-hold.dx, -hold.dy, 0, 1);
     if (!can) return place;
@@ -461,21 +476,19 @@ class GardenLifePainter extends CustomPainter {
         : over;
     final behind = (x: bed.x - 2, y: bed.y - 2);
     final foot = _soil(behind).dy + _dropRadius * unit;
-    final low = animator.picture.value.garden.containsKey(behind)
+    return animator.picture.value.garden.containsKey(behind)
         ? Offset(beside.dx, math.max(beside.dy, foot))
         : beside;
-    return low - Offset(0, _riseOf(_dropRect(low)));
   }
 
-  /// How far [drop] rises to clear the mascot, without a jump as it passes.
-  double _riseOf(Rect drop) {
-    final shared = drop.intersect(_mascotRect);
-    return shared.isEmpty
-        ? 0
-        : math.min(
-            drop.bottom - _mascotRect.top,
-            shared.shortestSide * _dropRisePerOverlap,
-          );
+  /// How much of the drop shows: none of it over the face of the mascot.
+  @visibleForTesting
+  double dropOpacity(GardenTile bed) {
+    final fade = _dropFade * view.designScale;
+    final glow = _dropGlow * _dropScale * view.designScale;
+    final drop = _dropRect(dropCentre(bed)).inflate(glow);
+    final near = _faceRect.inflate(fade).intersect(drop);
+    return near.isEmpty ? 1 : 1 - math.min(near.shortestSide / fade, 1);
   }
 
   Rect _dropRect(Offset centre) {
@@ -489,15 +502,24 @@ class GardenLifePainter extends CustomPainter {
   }
 
   void _paintThirst(Canvas canvas, GardenTile bed) {
+    final opacity = dropOpacity(bed);
+    if (opacity == 0) return;
     final unit = view.designScale * _dropScale;
     final bob = 1.5 * math.sin(animator.seconds * 2.6 + bed.x);
     final at = dropCentre(bed) - Offset(0, bob * unit);
     final golden = bed == animator.goldenBed;
+    if (opacity < 1) {
+      canvas.saveLayer(
+        _dropRect(at).inflate(waterDropHeight / 2 * unit),
+        Paint()..color = Color.fromRGBO(0, 0, 0, opacity),
+      );
+    }
     paintWaterDrop(canvas, at, unit, golden: golden);
     // Gold light would turn the blue water yellow.
     if (golden) {
       _paintSweep(canvas, waterDropPath(at, unit * _rimScale), goldGlintColor);
     }
+    if (opacity < 1) canvas.restore();
   }
 
   void _paintSparkles(Canvas canvas, GardenTile bed, double t) {

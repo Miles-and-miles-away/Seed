@@ -10,7 +10,8 @@ const Color _paper = Color(0xFFF7E3B5);
 const Color _paperFold = Color(0xFFE3C584);
 const Color _emblem = Color(0xFF6DB33F);
 
-const double _canTip = 0.5;
+/// How far a can turns to pour, in radians.
+const double canTip = 0.5;
 const Offset _canRaise = Offset(1, -12);
 const Offset _rose = Offset(17, 2);
 const double _pouchTip = 2.1;
@@ -33,7 +34,7 @@ const List<(Offset, double)> _dropStars = [
 
 /// Where the water leaves a can held at [hand] and tipped by [tilt] 0..1.
 Offset canRose(Offset hand, double tilt) {
-  final angle = tilt * _canTip;
+  final angle = tilt * canTip;
   final (cos, sin) = (math.cos(angle), math.sin(angle));
   return hand +
       _canRaise * tilt +
@@ -46,7 +47,7 @@ void paintWateringCan(Canvas canvas, Offset hand, double tilt) {
   canvas
     ..save()
     ..translate(grip.dx, grip.dy)
-    ..rotate(tilt * _canTip)
+    ..rotate(tilt * canTip)
     ..inkedStroke(
       Path()
         ..moveTo(6, 12)
