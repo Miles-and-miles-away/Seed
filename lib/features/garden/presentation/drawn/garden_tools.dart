@@ -32,39 +32,43 @@ const List<(Offset, double)> _dropStars = [
   (Offset(-9.5, -3), 3),
 ];
 
-/// Where the water leaves a can held at [hand] and tipped by [tilt] 0..1.
-Offset canRose(Offset hand, double tilt) {
-  final angle = tilt * canTip;
+/// Where the water leaves a can held at [hand] and tipped by [tilt] 0..1,
+/// with the spout to the right at [facing] 1 and to the left at -1.
+Offset canRose(Offset hand, double tilt, {double facing = 1}) {
+  final angle = tilt * canTip * facing;
   final (cos, sin) = (math.cos(angle), math.sin(angle));
+  final rose = _rose.scale(facing, 1);
   return hand +
       _canRaise * tilt +
-      Offset(_rose.dx * cos - _rose.dy * sin, _rose.dx * sin + _rose.dy * cos);
+      Offset(rose.dx * cos - rose.dy * sin, rose.dx * sin + rose.dy * cos);
 }
 
-/// A watering can that hangs from [hand], with the spout to the right.
+/// A watering can that hangs from [hand], with the spout to the right at
+/// [facing] 1 and to the left at -1.
 void paintWateringCan(
   Canvas canvas,
   Offset hand,
   double tilt, {
+  double facing = 1,
   bool mirrored = false,
 }) {
   final grip = hand + _canRaise * tilt;
   canvas
     ..save()
     ..translate(grip.dx, grip.dy)
-    ..rotate(tilt * canTip)
+    ..rotate(tilt * canTip * facing)
     ..inkedStroke(
       Path()
-        ..moveTo(6, 12)
-        ..lineTo(15.4, 3.2),
+        ..moveTo(6 * facing, 12)
+        ..lineTo(15.4 * facing, 3.2),
       _can,
       2.4,
       toolOutline,
     )
     ..inkedStroke(
       Path()
-        ..moveTo(14.2, 0)
-        ..lineTo(17.8, 4.8),
+        ..moveTo(14.2 * facing, 0)
+        ..lineTo(17.8 * facing, 4.8),
       _canLit,
       1.8,
       toolOutline,

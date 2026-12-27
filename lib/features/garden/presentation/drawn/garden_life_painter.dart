@@ -321,20 +321,21 @@ class GardenLifePainter extends CustomPainter {
     double tilt, {
     required bool can,
     double lift = 0,
+    double shift = 1,
   }) {
     final DrawnMascotPainter(:pose, :body, :mouthLine) = painter;
     final mouth =
         _feet.dx + (pose.away ? -pose.slide : pose.slide) * body.halfWidth;
     final size = can ? _canSize : _pouchSize;
-    final hold = can ? Offset.zero : _pouchCorner;
+    final hold = can ? Offset.zero : _pouchCorner.scale(shift, 1);
     final place = painter.bodyTransform
       ..translateByDouble(
-        mouth + (can ? _canPastMouth : _pouchPastMouth),
+        mouth + (can ? _canPastMouth : _pouchPastMouth) * shift,
         mouthLine,
         0,
         1,
       )
-      ..rotateZ(can ? canTip * tilt : _pouchRest + _pouchTip * tilt)
+      ..rotateZ((can ? canTip * tilt : _pouchRest + _pouchTip * tilt) * shift)
       ..scaleByDouble(size, size, 1, 1)
       ..translateByDouble(-hold.dx, -hold.dy, 0, 1);
     if (!can) return place;
@@ -380,30 +381,46 @@ class GardenLifePainter extends CustomPainter {
     final activity = animator.gardener.task?.activity;
     final can = activity == GardenerActivity.water;
     if (!can && activity != GardenerActivity.plant) return;
+    final shift = animator.toolShift;
+    final armless = _armless(painter);
     void paintTool(Offset hand, double tilt) => can
-        ? paintWateringCan(canvas, hand, tilt, mirrored: painter.pose.mirrored)
+        ? paintWateringCan(
+            canvas,
+            hand,
+            tilt,
+            facing: armless ? shift : shift * painter.across,
+            mirrored: painter.pose.mirrored,
+          )
         : paintSeedPouch(canvas, hand, tilt);
     final tilt = pourTilt(animator.taskProgress ?? 0);
-    if (!_armless(painter)) return paintTool(painter.joints.handR, tilt);
+    if (!armless) return paintTool(_holdingHand(painter), tilt);
     canvas
       ..save()
-      ..transform(inMouth(painter, tilt, can: can, lift: lift).storage);
+      ..transform(
+        inMouth(painter, tilt, can: can, lift: lift, shift: shift).storage,
+      );
     paintTool(Offset.zero, 0);
     canvas.restore();
   }
+
+  Offset _holdingHand(DrawnMascotPainter painter) =>
+      DrawnMascotPainter.swivelled(painter.joints.handR, animator.toolShift);
 
   /// Where the water or the seeds leave the tool, in design units.
   Offset _toolOpening(double progress, {required bool can}) {
     final painter = mascot;
     final tilt = pourTilt(progress);
+    final shift = animator.toolShift;
     if (_armless(painter)) {
       return MatrixUtils.transformPoint(
-        inMouth(painter, tilt, can: can),
-        can ? canRose(Offset.zero, 0) : pouchOpening,
+        inMouth(painter, tilt, can: can, shift: shift),
+        can ? canRose(Offset.zero, 0, facing: shift) : pouchOpening,
       );
     }
-    final hand = painter.joints.handR;
-    return can ? canRose(hand, tilt) : hand + const Offset(9, 4);
+    final hand = _holdingHand(painter);
+    return can
+        ? canRose(hand, tilt, facing: shift)
+        : hand + Offset(9 * shift, 4);
   }
 
   /// The water or seeds in the air.

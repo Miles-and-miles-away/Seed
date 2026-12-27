@@ -34,6 +34,7 @@ class GardenAnimator extends ChangeNotifier {
   static const double _maxFrameSeconds = 0.1;
   static const double _blendSeconds = 0.22;
   static const Duration _smileHold = Duration(milliseconds: 1200);
+  static const double _handOverSeconds = 0.25;
   static const double _spinsPerSecond = 4;
   static const double _maxCadence = 2;
   static const double _mouthSlide = 0.52;
@@ -99,10 +100,19 @@ class GardenAnimator extends ChangeNotifier {
 
   /// 1 faces right and -1 left.
   double turn = 1;
+
+  /// The side of a tool in the hand. It follows [turn], but crosses over
+  /// behind the body when the mirror swaps on the back.
+  double _toolSide = 1;
   bool _away = false;
 
-  /// 0 shows the front and 1 the back; in between, the mascot is turning.
+  /// 0 shows the front, 1 the back and 2 the front again after a full turn;
+  /// in between, the mascot is turning.
   double _spin = 0;
+
+  /// A full turn is under way, so that a tool changes sides out of sight.
+  bool _spinsRound = false;
+  bool _heldTool = false;
 
   /// How far the face has turned to a bed on the right, or below 0 the left.
   double _toBed = 0;
@@ -310,7 +320,9 @@ class GardenAnimator extends ChangeNotifier {
     turn = gardener.facingLeft ? -1 : 1;
     _away = false;
     _spin = 0;
+    _spinsRound = false;
     _toBed = 0;
+    _toolSide = turn;
     pose = MascotPose(mirrored: turn < 0);
     if (_activity == GardenerActivity.sleep) {
       gardener.seconds = math.max(gardener.seconds, _asleepSeconds);
@@ -378,9 +390,12 @@ class GardenAnimator extends ChangeNotifier {
     if (_reduceMotion) return;
     final dt = math.min(frameSeconds, _maxFrameSeconds);
     seconds += dt;
-    gardener.update(dt);
+    final atWork = taskTimings.containsKey(gardener.activity);
+    if (!_spinsRound || !atWork) gardener.update(dt);
     _turn(dt);
     _faceBed(dt);
+    final step = dt / _handOverSeconds * 2;
+    _toolSide += (turn - _toolSide).clamp(-step, step);
     if (gardener.activity != _activity) {
       _changeActivity();
     } else {
@@ -404,18 +419,40 @@ class GardenAnimator extends ChangeNotifier {
     stride = math.min(hurry / cadence, _maxStride);
   }
 
+  bool get _holdsTool => switch (gardener.task?.activity) {
+    GardenerActivity.plant || GardenerActivity.water => true,
+    _ => false,
+  };
+
   // Front and back, and the mirror, swap only when the face is edge on.
   void _turn(double dt) {
-    final target = gardener.facingAway && _gesture != MascotGesture.wave
+    final facing = gardener.facingLeft ? -1.0 : 1.0;
+    final toBack = gardener.facingAway && _gesture != MascotGesture.wave;
+    final holds = _heldTool && _holdsTool;
+    _heldTool = _holdsTool;
+    if (_spin == 0 && !toBack) _spinsRound = holds && turn != facing;
+    final target = toBack
         ? 1.0
+        : _spinsRound
+        ? 2.0
         : 0.0;
     final step = dt * _spinsPerSecond;
     final next = _spin + (target - _spin).clamp(-step, step);
-    final edgeOn = (_spin - 0.5) * (next - 0.5) <= 0;
+    final edgeOn = [
+      0.5,
+      1.5,
+    ].any((edge) => (_spin - edge) * (next - edge) <= 0);
     _spin = next;
-    _away = _spin > 0.5;
-    if (edgeOn || _spin == target) turn = gardener.facingLeft ? -1 : 1;
+    _away = _spin > 0.5 && _spin < 1.5;
+    if (edgeOn || (_spin == target && !_spinsRound)) turn = facing;
+    if (edgeOn || !holds) _toolSide = turn;
+    if (_spin != target) return;
+    if (_spin == 2) _spin = 0;
+    _spinsRound = false;
   }
+
+  /// 1 with the tool in its hand, and -1 as the mirror has just swapped.
+  double get toolShift => _toolSide * turn;
 
   void _faceBed(double dt) {
     final target = switch (gardener.task?.activity) {

@@ -929,6 +929,46 @@ void main() {
     }
   });
 
+  test('the mascot spins round to change the side of its tool', () {
+    double handSide(String id) {
+      final hand = drawnMascotPainter(id, 3, animator.pose).joints.handR;
+      return (hand.dx - 50) * animator.toolShift * animator.turn;
+    }
+
+    var spins = 0;
+    for (final can in const [true, false]) {
+      for (final bed in _world.beds) {
+        animator.sync({if (can) bed: _thirsty}, world: _world, today: _day);
+        can ? animator.water(bed) : animator.plant(bed);
+        animator.tick(1 / 60);
+        var seen = <bool>[];
+        while (animator.gardener.task != null) {
+          final before = animator.turn;
+          final last = {for (final id in drawnSpeciesIds) id: handSide(id)};
+          animator.tick(1 / 60);
+          final reason = '$bed can $can';
+          final MascotPose(:away, :slide) = animator.pose;
+          if (animator.turn != before) {
+            for (final id in drawnSpeciesIds) {
+              expect(handSide(id), closeTo(last[id]!, 10), reason: reason);
+            }
+            if (!away) expect(slide.abs(), greaterThan(0.9), reason: reason);
+          }
+          if ((animator.taskProgress ?? 0) > 0.16) {
+            expect((away, slide), (false, 0), reason: reason);
+            expect(animator.turn < 0, animator.gardener.facingLeft);
+          }
+          if (slide == 0 && !away) {
+            if (seen.contains(true) && seen.first == false) spins++;
+            seen = [];
+          }
+          seen.add(away);
+        }
+      }
+    }
+    expect(spins, greaterThanOrEqualTo(5));
+  });
+
   group('a mascot with no arms', () {
     final view = GardenView.fit(const Size(900, 1170), _world);
     final unit = view.designScale * 0.85;
