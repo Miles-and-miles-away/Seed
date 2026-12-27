@@ -12,10 +12,11 @@ import 'package:seed_app/features/garden/presentation/drawn/garden_view.dart';
 import 'package:seed_app/features/garden/presentation/garden_labels.dart';
 import 'package:seed_app/features/garden/presentation/widgets/shop_offer.dart';
 
-/// The ground of [biome] as the garden shows it.
+/// The ground at [place] in a garden that starts on [home].
 class BiomePreview extends StatelessWidget {
   const BiomePreview({
-    required this.biome,
+    required this.place,
+    required this.home,
     required this.size,
     required this.width,
     super.key,
@@ -23,15 +24,16 @@ class BiomePreview extends StatelessWidget {
 
   static const double _flatness = 0.75;
 
-  final Biome biome;
+  final GardenPlace place;
+  final Biome home;
   final BiomeSize size;
   final double width;
 
   @override
   Widget build(BuildContext context) {
     final area = Size(width, width * _flatness);
-    final view = GardenView.fit(area, GardenWorld({biome: size}));
-    final ground = view.grounds.firstWhere((g) => g.biome == biome).rect;
+    final view = GardenView.fit(area, GardenWorld({place: size}, home));
+    final ground = view.grounds.firstWhere((g) => g.place == place).rect;
     final shown = view
         .onGround(Path()..addRect(ground.inflate(GardenView.lawnMargin)))
         .getBounds();
@@ -60,14 +62,14 @@ class BiomePreview extends StatelessWidget {
 /// A biome that the user has, with a row and a column to add.
 class ShopSizeCard extends StatelessWidget {
   const ShopSizeCard({
-    required this.biome,
+    required this.place,
     required this.size,
     required this.account,
     required this.onBuy,
     super.key,
   });
 
-  final Biome biome;
+  final GardenPlace place;
   final BiomeSize size;
   final GardenAccount account;
   final ValueChanged<ShopItem> onBuy;
@@ -87,7 +89,7 @@ class ShopSizeCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              l10n.biomeName(biome),
+              l10n.biomeName(biomeAt(place, account.home)),
               style: Theme.of(
                 context,
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
@@ -102,7 +104,8 @@ class ShopSizeCard extends StatelessWidget {
                     child: CustomPaint(
                       size: const Size.square(shopArtSize),
                       painter: _GrowthPainter(
-                        biome: biome,
+                        place: place,
+                        biome: biomeAt(place, account.home),
                         size: size,
                         next: next,
                         added: Theme.of(context).colorScheme.primary,
@@ -116,7 +119,10 @@ class ShopSizeCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          l10n.shopItemName(ExpansionItem(biome, line)),
+                          l10n.shopItemName(
+                            ExpansionItem(place, line),
+                            account.home,
+                          ),
                           style: Theme.of(context).textTheme.bodyLarge,
                         ),
                         ShopNote(
@@ -125,7 +131,7 @@ class ShopSizeCard extends StatelessWidget {
                           ),
                         ),
                         ShopBuyButton(
-                          item: ExpansionItem(biome, line),
+                          item: ExpansionItem(place, line),
                           account: account,
                           onBuy: onBuy,
                         ),
@@ -145,7 +151,7 @@ class ShopSizeCard extends StatelessWidget {
 /// A biome that is still to be bought.
 class ShopBiomeCard extends StatelessWidget {
   const ShopBiomeCard({
-    required this.biome,
+    required this.place,
     required this.account,
     required this.onBuy,
     super.key,
@@ -153,7 +159,7 @@ class ShopBiomeCard extends StatelessWidget {
 
   static const double _previewWidth = 112;
 
-  final Biome biome;
+  final GardenPlace place;
   final GardenAccount account;
   final ValueChanged<ShopItem> onBuy;
 
@@ -161,8 +167,13 @@ class ShopBiomeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return ShopCard(
-      art: BiomePreview(biome: biome, size: newBiomeSize, width: _previewWidth),
-      title: l10n.biomeName(biome),
+      art: BiomePreview(
+        place: place,
+        home: account.home,
+        size: newBiomeSize,
+        width: _previewWidth,
+      ),
+      title: l10n.biomeName(biomeAt(place, account.home)),
       children: [
         ShopNote(
           l10n.gardenShopNewBiome(newBiomeSize.cols * newBiomeSize.rows),
@@ -178,7 +189,7 @@ class ShopBiomeCard extends StatelessWidget {
           ),
           const SizedBox(height: spacingXs),
         ],
-        ShopBuyButton(item: BiomeItem(biome), account: account, onBuy: onBuy),
+        ShopBuyButton(item: BiomeItem(place), account: account, onBuy: onBuy),
       ],
     );
   }
@@ -187,6 +198,7 @@ class ShopBiomeCard extends StatelessWidget {
 /// The beds of a biome from above, with the new ones lit.
 class _GrowthPainter extends CustomPainter {
   const _GrowthPainter({
+    required this.place,
     required this.biome,
     required this.size,
     required this.next,
@@ -197,6 +209,7 @@ class _GrowthPainter extends CustomPainter {
   static const double _gapShare = 0.16;
   static const double _rimWidth = 1.5;
 
+  final GardenPlace place;
   final Biome biome;
   final BiomeSize size;
   final BiomeSize next;
@@ -227,8 +240,8 @@ class _GrowthPainter extends CustomPainter {
       for (var row = 0; row < next.rows; row++) {
         final isNew = col >= size.cols || row >= size.rows;
         final at = Offset(
-          (biome.xSign > 0 ? col : next.cols - 1 - col) * cell,
-          (biome.ySign > 0 ? row : next.rows - 1 - row) * cell,
+          (place.xSign > 0 ? col : next.cols - 1 - col) * cell,
+          (place.ySign > 0 ? row : next.rows - 1 - row) * cell,
         );
         final bed = RRect.fromRectAndRadius(
           (at & Size.square(cell)).deflate(cell * _gapShare),
@@ -243,6 +256,7 @@ class _GrowthPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_GrowthPainter oldDelegate) =>
+      oldDelegate.biome != biome ||
       oldDelegate.size != size ||
       oldDelegate.next != next ||
       oldDelegate.added != added ||

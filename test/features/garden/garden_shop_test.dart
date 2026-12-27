@@ -84,16 +84,16 @@ void main() {
 
   test('every item has its price', () {
     const lines = [
-      ExpansionItem(Biome.meadow, BedLine.column),
-      ExpansionItem(Biome.meadow, BedLine.row),
+      ExpansionItem(GardenPlace.home, BedLine.column),
+      ExpansionItem(GardenPlace.home, BedLine.row),
     ];
-    final wide = _rich.copyWith(biomes: {Biome.meadow: (cols: 4, rows: 3)});
+    final wide = _rich.copyWith(biomes: {GardenPlace.home: (cols: 4, rows: 3)});
     expect(
       [
         for (final item in [
           const SeedItem(PlantKind.sunflower),
           const RainItem(),
-          const BiomeItem(Biome.coast),
+          const BiomeItem(GardenPlace.left),
           ...lines,
         ])
           priceOf(item, wide),
@@ -113,27 +113,30 @@ void main() {
   });
 
   test('an expansion costs by the bed and stops at the largest size', () {
-    const item = ExpansionItem(Biome.meadow, BedLine.row);
+    const item = ExpansionItem(GardenPlace.home, BedLine.row);
     expect(priceOf(item, _rich), 3 * bedPrice);
-    final wide = _rich.copyWith(biomes: {Biome.meadow: (cols: 5, rows: 3)});
+    final wide = _rich.copyWith(biomes: {GardenPlace.home: (cols: 5, rows: 3)});
     expect(priceOf(item, wide), 5 * bedPrice);
     expect(_refusal(item, wide), isNull);
     expect(
-      _refusal(const ExpansionItem(Biome.meadow, BedLine.column), wide),
+      _refusal(const ExpansionItem(GardenPlace.home, BedLine.column), wide),
       ShopRefusal.largestSize,
     );
     expect(
-      _refusal(const ExpansionItem(Biome.coast, BedLine.row)),
+      _refusal(const ExpansionItem(GardenPlace.left, BedLine.row)),
       ShopRefusal.biomeMissing,
     );
   });
 
   test('a biome sells once', () {
-    const coast = BiomeItem(Biome.coast);
+    const coast = BiomeItem(GardenPlace.left);
     expect(_refusal(coast), isNull);
-    final owner = _rich.copyWith(biomes: {Biome.coast: newBiomeSize});
+    final owner = _rich.copyWith(biomes: {GardenPlace.left: newBiomeSize});
     expect(_refusal(coast, owner), ShopRefusal.alreadyOwned);
-    expect(_refusal(const BiomeItem(Biome.meadow)), ShopRefusal.alreadyOwned);
+    expect(
+      _refusal(const BiomeItem(GardenPlace.home)),
+      ShopRefusal.alreadyOwned,
+    );
     expect(shopItems(_rich).whereType<BiomeItem>(), hasLength(2));
     expect(shopItems(owner).whereType<BiomeItem>(), hasLength(1));
     expect(shopItems(owner).whereType<ExpansionItem>(), hasLength(4));

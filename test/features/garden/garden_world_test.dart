@@ -8,23 +8,23 @@ import 'package:seed_app/features/garden/domain/gardener.dart';
 const BiomeSize _largest = (cols: maxBiomeSide, rows: maxBiomeSide);
 
 GardenWorld _largestWorld() =>
-    GardenWorld({for (final biome in Biome.values) biome: _largest});
+    GardenWorld({for (final place in GardenPlace.values) place: _largest});
 
 void main() {
   test('a bed id leads to its tile and back', () {
     for (final bed in _largestWorld().beds) {
       expect(bedOfId(bedId(bed)), bed);
     }
-    expect(bedOfId('meadow_0_0'), (x: 1, y: 1));
-    expect(bedOfId('coast_2_1'), (x: -5, y: 3));
-    expect(bedOfId('forest_1_4'), (x: 3, y: -9));
-    for (final id in ['1_1', 'meadow_5_0', 'coast_0', 'desert_0_0', '']) {
+    expect(bedOfId('home_0_0'), (x: 1, y: 1));
+    expect(bedOfId('left_2_1'), (x: -5, y: 3));
+    expect(bedOfId('right_1_4'), (x: 3, y: -9));
+    for (final id in ['1_1', 'home_5_0', 'left_0', 'desert_0_0', '']) {
       expect(bedOfId(id), isNull);
     }
   });
 
   test('a biome keeps its beds and their ids when it grows', () {
-    for (final biome in Biome.values) {
+    for (final place in GardenPlace.values) {
       var before = <GardenTile, String>{};
       for (var side = 2; side <= maxBiomeSide; side++) {
         for (final size in [
@@ -32,7 +32,7 @@ void main() {
           (cols: side, rows: side),
         ]) {
           final beds = {
-            for (final bed in GardenWorld({biome: size}).beds) bed: bedId(bed),
+            for (final bed in GardenWorld({place: size}).beds) bed: bedId(bed),
           };
           for (final MapEntry(:key, :value) in before.entries) {
             expect(beds[key], value);
@@ -45,10 +45,10 @@ void main() {
 
   test('the biomes lie in front, on the left and on the right', () {
     final world = GardenWorld(const {
-      Biome.coast: newBiomeSize,
-      Biome.forest: newBiomeSize,
+      GardenPlace.left: newBiomeSize,
+      GardenPlace.right: newBiomeSize,
     });
-    expect(world.sizes[Biome.meadow], meadowStartSize);
+    expect(world.sizes[GardenPlace.home], homeStartSize);
     expect(world.beds, hasLength(9 + 4 + 4));
     expect(world.beds.toSet(), hasLength(17));
     for (final (:x, :y) in world.beds) {
@@ -56,13 +56,26 @@ void main() {
     }
     // The screen has x - y to the right and x + y down.
     for (var i = 0; i < 2; i++) {
-      final coast = bedTile(Biome.coast, i, i);
-      final forest = bedTile(Biome.forest, i, i);
-      final meadow = bedTile(Biome.meadow, i, i);
+      final coast = bedTile(GardenPlace.left, i, i);
+      final forest = bedTile(GardenPlace.right, i, i);
+      final meadow = bedTile(GardenPlace.home, i, i);
       expect(coast.x - coast.y, isNegative);
       expect(forest.x - forest.y, isPositive);
       expect((meadow.x - meadow.y, meadow.x + meadow.y), (0, 4 * i + 2));
     }
+  });
+
+  test('the home follows the first mascot and the others move round it', () {
+    List<Biome> places(String? species) => [
+      for (final place in GardenPlace.values)
+        biomeAt(place, homeBiomeOf(species)),
+    ];
+    const seedGarden = [Biome.meadow, Biome.coast, Biome.forest];
+    expect(places('seed'), seedGarden);
+    expect(places('coral'), [Biome.coast, Biome.meadow, Biome.forest]);
+    expect(places('fungi'), [Biome.forest, Biome.coast, Biome.meadow]);
+    expect(places('a newer species'), seedGarden);
+    expect(places(null), seedGarden);
   });
 
   test('a path runs beside every bed and the axes are shared', () {
@@ -89,8 +102,8 @@ void main() {
   test('routes cross the biomes in single steps over paths', () {
     final random = math.Random(1);
     final world = GardenWorld(const {
-      Biome.coast: (cols: 2, rows: 3),
-      Biome.forest: newBiomeSize,
+      GardenPlace.left: (cols: 2, rows: 3),
+      GardenPlace.right: newBiomeSize,
     });
     for (final from in world.paths) {
       for (final to in world.paths) {
@@ -103,8 +116,8 @@ void main() {
         expect(at, to);
       }
     }
-    final coast = tendingTiles(bedTile(Biome.coast, 1, 1)).first;
-    final forest = tendingTiles(bedTile(Biome.forest, 1, 1)).last;
+    final coast = tendingTiles(bedTile(GardenPlace.left, 1, 1)).first;
+    final forest = tendingTiles(bedTile(GardenPlace.right, 1, 1)).last;
     expect(world.route(coast, forest, random), hasLength(16));
   });
 
@@ -186,14 +199,14 @@ void main() {
     final gardener = Gardener(
       random: math.Random(1),
       start: (x: -4, y: 2),
-      world: GardenWorld(const {Biome.coast: newBiomeSize}),
+      world: GardenWorld(const {GardenPlace.left: newBiomeSize}),
     );
     var done = false;
     gardener
       ..addTask(
         GardenerTask(
           GardenerActivity.water,
-          bedTile(Biome.coast, 0, 0),
+          bedTile(GardenPlace.left, 0, 0),
           onReveal: () => done = true,
         ),
       )

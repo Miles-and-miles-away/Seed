@@ -31,17 +31,17 @@ void main() {
   });
 
   testWidgets('it counts the plants that can get water', (tester) async {
-    await garden.haveBed('meadow_0_0', 'lavender');
-    await garden.haveBed('meadow_1_0', 'gourd');
-    await garden.haveBed('meadow_2_0', 'gourd', lastWatered: '2026-01-02');
+    await garden.haveBed('home_0_0', 'lavender');
+    await garden.haveBed('home_1_0', 'gourd');
+    await garden.haveBed('home_2_0', 'gourd', lastWatered: '2026-01-02');
     await garden.pump(tester, route: appRoutes.explore);
     expect(onCard('2 plants are ready for water'), findsOneWidget);
     await closeGarden(tester);
   });
 
   testWidgets('it names and shows a golden drop', (tester) async {
-    await garden.haveBed('meadow_0_0', 'pinwheel', lastWatered: '2026-01-02');
-    await garden.haveGarden(goldenDropOn('meadow_0_0', 'pinwheel'));
+    await garden.haveBed('home_0_0', 'pinwheel', lastWatered: '2026-01-02');
+    await garden.haveGarden(goldenDropOn('home_0_0', 'pinwheel'));
     await garden.pump(tester, route: appRoutes.explore);
     expect(
       onCard('Your action brought your garden a golden drop!'),
@@ -85,7 +85,7 @@ void main() {
   });
 
   testWidgets('a birthday gift comes first', (tester) async {
-    await garden.haveBed('meadow_0_0', 'lavender');
+    await garden.haveBed('home_0_0', 'lavender');
     await garden.pump(
       tester,
       route: appRoutes.explore,

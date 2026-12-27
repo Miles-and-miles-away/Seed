@@ -3,51 +3,66 @@ import 'dart:math' as math;
 
 typedef GardenTile = ({int x, int y});
 
-/// Beds of a biome in each of its two outward directions.
+/// A theme for the ground.
+enum Biome { meadow, coast, forest }
+
+/// The first ground of the user whose first mascot is of [speciesId].
+Biome homeBiomeOf(String? speciesId) => switch (speciesId) {
+  'coral' => Biome.coast,
+  'fungi' => Biome.forest,
+  _ => Biome.meadow,
+};
+
+/// The ground at [place] in a garden that starts on [home]. The home ground
+/// trades places with the meadow.
+Biome biomeAt(GardenPlace place, Biome home) => switch (place) {
+  GardenPlace.home => home,
+  GardenPlace.left => home == Biome.coast ? Biome.meadow : Biome.coast,
+  GardenPlace.right => home == Biome.forest ? Biome.meadow : Biome.forest,
+};
+
+/// Beds of a place in each of its two outward directions.
 typedef BiomeSize = ({int cols, int rows});
 
 /// The quadrants round the centre tile (0, 0), as directions on the grid.
 /// The names are stored in Firestore; do not rename them.
-enum Biome {
-  meadow(1, 1),
-  coast(-1, 1),
-  forest(1, -1);
+enum GardenPlace {
+  home(1, 1),
+  left(-1, 1),
+  right(1, -1);
 
-  const Biome(this.xSign, this.ySign);
+  const GardenPlace(this.xSign, this.ySign);
 
   final int xSign;
   final int ySign;
 }
 
-const BiomeSize meadowStartSize = (cols: 3, rows: 3);
+const BiomeSize homeStartSize = (cols: 3, rows: 3);
 const BiomeSize newBiomeSize = (cols: 2, rows: 2);
 
 /// Most columns or rows of one biome.
 const int maxBiomeSide = 5;
 
-/// The size of every biome: those [stored], and the free meadow.
-Map<Biome, BiomeSize> biomeSizes(Map<Biome, BiomeSize> stored) => {
-  Biome.meadow: meadowStartSize,
+/// The size of every place: those [stored], and the free home.
+Map<GardenPlace, BiomeSize> biomeSizes(Map<GardenPlace, BiomeSize> stored) => {
+  GardenPlace.home: homeStartSize,
   ...stored,
 };
 
 /// The tile of a bed, counted from the centre outwards.
-GardenTile bedTile(Biome biome, int col, int row) =>
-    (x: biome.xSign * (2 * col + 1), y: biome.ySign * (2 * row + 1));
+GardenTile bedTile(GardenPlace place, int col, int row) =>
+    (x: place.xSign * (2 * col + 1), y: place.ySign * (2 * row + 1));
 
-/// The stored name of the bed at [bed], such as `meadow_0_2`.
+/// The stored name of the bed at [bed], such as `home_0_2`.
 String bedId(GardenTile bed) {
-  final biome = Biome.values.firstWhere(
-    (biome) => bed.x.sign == biome.xSign && bed.y.sign == biome.ySign,
-  );
-  return '${biome.name}_${bed.x.abs() ~/ 2}_${bed.y.abs() ~/ 2}';
+  return '${placeOf(bed).name}_${bed.x.abs() ~/ 2}_${bed.y.abs() ~/ 2}';
 }
 
 final Map<String, GardenTile> _bedsById = {
-  for (final biome in Biome.values)
+  for (final place in GardenPlace.values)
     for (var row = 0; row < maxBiomeSide; row++)
       for (var col = 0; col < maxBiomeSide; col++)
-        '${biome.name}_${col}_$row': bedTile(biome, col, row),
+        '${place.name}_${col}_$row': bedTile(place, col, row),
 };
 
 /// The bed that [id] names, or null for no possible bed.
@@ -77,38 +92,44 @@ bool hidesBed(GardenTile spot, GardenTile bed) {
   return dx >= 0 && dy >= 0 && dx + dy <= _hidingTiles && (dx - dy).abs() <= 1;
 }
 
-Biome biomeOf(GardenTile bed) => Biome.values.firstWhere(
-  (biome) => biome.xSign == bed.x.sign && biome.ySign == bed.y.sign,
+GardenPlace placeOf(GardenTile bed) => GardenPlace.values.firstWhere(
+  (place) => place.xSign == bed.x.sign && place.ySign == bed.y.sign,
 );
 
 /// The ground of the garden: biomes that share the paths along the axes.
 /// Odd rows cross odd columns in a flowerbed. Every other tile is path.
 class GardenWorld {
-  GardenWorld([Map<Biome, BiomeSize> stored = const {}])
-    : sizes = biomeSizes(stored);
+  GardenWorld([
+    Map<GardenPlace, BiomeSize> stored = const {},
+    this.home = Biome.meadow,
+  ]) : sizes = biomeSizes(stored);
 
-  final Map<Biome, BiomeSize> sizes;
+  final Biome home;
+
+  final Map<GardenPlace, BiomeSize> sizes;
 
   late final List<GardenTile> beds = [
-    for (final MapEntry(key: biome, value: size) in sizes.entries)
+    for (final MapEntry(key: place, value: size) in sizes.entries)
       for (var row = 0; row < size.rows; row++)
-        for (var col = 0; col < size.cols; col++) bedTile(biome, col, row),
+        for (var col = 0; col < size.cols; col++) bedTile(place, col, row),
   ];
 
   late final List<GardenTile> paths = [
     for (final tile in {
-      for (final MapEntry(key: biome, value: size) in sizes.entries)
+      for (final MapEntry(key: place, value: size) in sizes.entries)
         for (var y = 0; y <= 2 * size.rows; y++)
           for (var x = 0; x <= 2 * size.cols; x++)
-            (x: biome.xSign * x, y: biome.ySign * y),
+            (x: place.xSign * x, y: place.ySign * y),
     })
       if (isPath(tile)) tile,
   ];
 
+  Biome biomeOf(GardenTile bed) => biomeAt(placeOf(bed), home);
+
   bool contains(GardenTile tile) => sizes.entries.any((entry) {
-    final MapEntry(key: biome, value: size) = entry;
-    final x = tile.x * biome.xSign;
-    final y = tile.y * biome.ySign;
+    final MapEntry(key: place, value: size) = entry;
+    final x = tile.x * place.xSign;
+    final y = tile.y * place.ySign;
     return x >= 0 && y >= 0 && x <= 2 * size.cols && y <= 2 * size.rows;
   });
 

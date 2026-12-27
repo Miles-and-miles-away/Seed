@@ -9,23 +9,9 @@ import 'package:seed_app/features/garden/presentation/drawn/garden_decor.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_fence.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_hut.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_ink.dart';
+import 'package:seed_app/features/garden/presentation/drawn/garden_sky_painter.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_view.dart';
 import 'package:seed_app/features/garden/presentation/drawn/plant_painter.dart';
-
-typedef _Sky = ({Color top, Color bottom, Color farHill, Color hill});
-
-const _Sky _day = (
-  top: Color(0xFFBFE5F5),
-  bottom: Color(0xFFEFF8E4),
-  farHill: Color(0xFFCDE8C2),
-  hill: Color(0xFFB5DCA2),
-);
-const _Sky _night = (
-  top: Color(0xFF141F46),
-  bottom: Color(0xFF263B69),
-  farHill: Color(0xFF283F68),
-  hill: Color(0xFF22355C),
-);
 
 typedef Terrain = ({
   Color top,
@@ -50,10 +36,12 @@ typedef Terrain = ({
 
 const Color _wetEarth = Color(0x8C24140A);
 
+const Color _grass = Color(0xFF93CC68);
+
 const Terrain _meadow = (
-  top: Color(0xFF93CC68),
+  top: _grass,
   edge: Color(0xFF6FAE4C),
-  path: _road,
+  path: _grass,
   soil: _soil,
   furrow: _furrow,
   wet: _wetEarth,
@@ -167,11 +155,10 @@ const Terrain _nightForest = (
   paving: _paveLeaves,
 );
 
-/// The clearing is lawn, like the meadow.
-Terrain terrainOf(Biome? biome, {required bool dark}) => switch (biome) {
+Terrain terrainOf(Biome biome, {required bool dark}) => switch (biome) {
   Biome.coast => dark ? _nightCoast : _coast,
   Biome.forest => dark ? _nightForest : _forest,
-  Biome.meadow || null => _meadow,
+  Biome.meadow => _meadow,
 };
 
 /// Whether a flowerbed hides [spot] by more than [cover].
@@ -200,7 +187,15 @@ void _paveTide(
   _Litter litter,
 ) {
   final tide = litter.dark ? _nightTide : _dayTide;
-  final rect = land.paved;
+  final toSea = land.place.xSign;
+  // Drawn with the sea on the left.
+  Offset turned(Offset at) => Offset(-toSea * at.dx, at.dy);
+  final mirror = Matrix4.diagonal3Values(-1.0 * toSea, 1, 1).storage;
+  Path onGround(Path shape) => view.onGround(shape.transform(mirror));
+  final rect = Rect.fromPoints(
+    turned(land.paved.topLeft),
+    turned(land.paved.bottomRight),
+  );
   Path shore(double reach, double wave) {
     final line = Path()
       ..moveTo(rect.left - 1, _shoreStart - reach)
@@ -218,7 +213,7 @@ void _paveTide(
     return line;
   }
 
-  Path sea(double reach, double wave) => view.onGround(
+  Path sea(double reach, double wave) => onGround(
     shore(reach, wave)
       ..lineTo(rect.left - 1, rect.bottom + 1)
       ..close(),
@@ -231,7 +226,7 @@ void _paveTide(
     for (var y = rect.top + 0.1; y < rect.bottom; y += 0.9) {
       final start = Offset(x, y + random.nextDouble() * 0.5);
       final end = start + const Offset(0.09, 0.4);
-      if (_underBed(view.world, [start, end])) continue;
+      if (_underBed(view.world, [turned(start), turned(end)])) continue;
       ripples
         ..moveTo(start.dx, start.dy)
         ..relativeQuadraticBezierTo(0.09, 0.12, 0, 0.24)
@@ -241,7 +236,7 @@ void _paveTide(
   canvas
     ..save()
     ..clipPath(path)
-    ..stroke(view.onGround(ripples), tide.ripple, unit * 1.3)
+    ..stroke(onGround(ripples), tide.ripple, unit * 1.3)
     ..drawPath(sea(0.92, 0.2), Paint()..color = tide.drying)
     ..drawPath(sea(0.72, 0.24), Paint()..color = tide.foam)
     ..drawPath(sea(0.6, 0.24), Paint()..color = tide.shallows)
@@ -252,14 +247,17 @@ void _paveTide(
 /// Takes the violet out of shells in the moonlight.
 const Color _shellLight = Color(0xFFFFF3C0);
 
-/// Where shells lie on a tile of path, in turn.
-const List<List<Offset>> _shellSpots = [
+/// Where small things lie on a tile of path, in turn.
+const List<List<Offset>> _pathSpots = [
   [Offset(-0.24, 0.1), Offset(0.26, -0.2), Offset(0.14, 0.28)],
   [Offset(0.16, 0.12), Offset(-0.26, -0.24)],
   [Offset(-0.1, -0.24), Offset(0.24, 0.22)],
   [Offset(0.28, -0.06), Offset(-0.2, 0.26)],
   [Offset(-0.28, 0.02), Offset(0.1, -0.28)],
 ];
+
+/// One flower in so many stays away, so the paths keep some plain grass.
+const int _flowerRest = 3;
 
 const Color _leafVein = Color(0x66693A1C);
 const List<Color> _fallen = [
@@ -365,16 +363,26 @@ void _paveLeaves(
 const Color _lawnShine = Color(0x40FFFFFF);
 const Color _earth = Color(0xFF9C6D49);
 const Color _earthDeep = Color(0xFF845838);
-const Color _road = Color(0xFFF1DDB0);
-const Color _roadEdge = Color(0xFFDCC08A);
-const Color _pebble = Color(0xFFE2CB9A);
+const Color _grout = Color(0xFFA79C8C);
+const List<Color> _cobbles = [
+  Color(0xFFD2C8B8),
+  Color(0xFFC4B9A8),
+  Color(0xFFDDD4C6),
+];
+const Color _cobbleShadow = Color(0x33402A18);
+const Color _cobbleEdge = Color(0xFF9A8F80);
+
+/// The cobbles of the clearing, in tiles.
+const double _cobbleRow = 0.3;
+const double _cobbleLeast = 0.28;
+const double _cobbleMost = 0.4;
+const double _cobbleGap = 0.05;
+const double _cobbleRound = 0.11;
+const double _cobbleWobble = 0.0125;
 const Color bedRim = Color(0xFFC98F5A);
 const Color _rimSide = Color(0xFFA06C3F);
 const Color _soil = Color(0xFF8A5C3D);
 const Color _furrow = Color(0xFF74492E);
-const Color _sun = Color(0xFFFFE08A);
-const Color _moon = Color(0xFFF4F0D8);
-const Color _cloud = Color(0xB3FFFFFF);
 
 /// The light of the night on the ground.
 const Color _moonlight = Color(0xFF7A80C6);
@@ -384,7 +392,7 @@ Color groundColor(Color color, {required bool dark}) =>
     dark ? color.shadedBy(_moonlight) : color;
 
 const double _pathHalf = 0.4;
-const double _pathEdgeWidth = 1.5;
+const double _pathCorner = 0.36;
 const double _fenceInset = 0.18;
 const double _fenceEnd = 0.3;
 
@@ -415,11 +423,14 @@ const List<(double, double)> _rimSeam = [
 const double _driftReach = 0.9;
 const double _driftGap = 0.12;
 
-/// The ground of a neighbour of the meadow. Lists and rects are in tiles.
+/// The ground of one place. Lists and rects are in tiles.
 typedef _Land = ({
+  GardenPlace place,
   Path land,
+
+  /// Where it meets the home and the clearing, or empty for the home.
   List<Offset> edge,
-  Path rim,
+  Path? rim,
 
   /// The paths and the flowerbeds between them.
   Rect paved,
@@ -454,7 +465,7 @@ Iterable<Offset> _swayingRun(
 
 /// A run along the outside of the garden, in tiles.
 typedef _Edge = ({
-  Biome? biome,
+  GardenPlace? place,
   bool alongX,
   double line,
   double from,
@@ -462,110 +473,6 @@ typedef _Edge = ({
 });
 
 /// Paints what never moves, so keep it under a repaint boundary.
-abstract class _StillPainter extends CustomPainter {
-  const _StillPainter({required this.view, required this.dark});
-
-  final GardenView view;
-  final bool dark;
-
-  @override
-  bool shouldRepaint(_StillPainter oldDelegate) =>
-      oldDelegate.view.size != view.size ||
-      !mapEquals(oldDelegate.view.world.sizes, view.world.sizes) ||
-      oldDelegate.dark != dark;
-}
-
-/// The sky and the hills behind the garden.
-class GardenSkyPainter extends _StillPainter {
-  const GardenSkyPainter({required super.view, required super.dark});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    _paintSky(canvas, size);
-    if (dark) _paintMoon(canvas, size.width);
-  }
-
-  double get _horizon => view.top + view.tileHeight * 1.5;
-
-  Offset _light(double width) => Offset(width * 0.84, _horizon * 0.3);
-
-  void _paintMoon(Canvas canvas, double w) {
-    final light = _light(w);
-    Path disc(Offset centre, double radius) =>
-        Path()..addOval(Rect.fromCircle(center: centre, radius: radius));
-    canvas.drawPath(
-      Path.combine(
-        PathOperation.difference,
-        disc(light, w * 0.055),
-        disc(light + Offset(-w * 0.024, -w * 0.012), w * 0.047),
-      ),
-      Paint()..color = _moon,
-    );
-  }
-
-  void _paintSky(Canvas canvas, Size size) {
-    final sky = dark ? _night : _day;
-    final area = Offset.zero & size;
-    canvas.drawRect(
-      area,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [sky.top, sky.bottom],
-          stops: const [0, 0.6],
-        ).createShader(area),
-    );
-    final w = size.width;
-    final horizon = _horizon;
-    if (dark) {
-      final random = math.Random(_groundSeed);
-      for (var i = 0; i < 26; i++) {
-        final at = Offset(
-          random.nextDouble() * w,
-          random.nextDouble() * horizon,
-        );
-        canvas.drawCircle(
-          at,
-          0.6 + random.nextDouble(),
-          Paint()..color = _moon,
-        );
-      }
-    } else {
-      canvas.drawCircle(_light(w), w * 0.055, Paint()..color = _sun);
-      _paintCloud(canvas, Offset(w * 0.2, horizon * 0.34), w * 0.05);
-      _paintCloud(canvas, Offset(w * 0.6, horizon * 0.16), w * 0.035);
-    }
-    canvas
-      ..oval(
-        Offset(w * 0.82, horizon + w * 0.2),
-        w * 1.1,
-        w * 0.62,
-        sky.farHill,
-      )
-      ..oval(Offset(w * 0.3, horizon + w * 0.5), w * 2.2, w * 0.9, sky.hill)
-      ..drawRect(
-        Rect.fromLTRB(0, horizon + w * 0.5, w, size.height),
-        Paint()..color = sky.hill,
-      );
-  }
-
-  void _paintCloud(Canvas canvas, Offset at, double r) {
-    final cloud = Path()
-      ..addOval(Rect.fromCircle(center: at, radius: r))
-      ..addOval(
-        Rect.fromCircle(center: at + Offset(r * 1.1, r * 0.3), radius: r * 0.7),
-      )
-      ..addOval(
-        Rect.fromCircle(
-          center: at + Offset(-r * 1.1, r * 0.35),
-          radius: r * 0.65,
-        ),
-      );
-    canvas.drawPath(cloud, Paint()..color = _cloud);
-  }
-}
-
 /// A drawn thing in its place, or a loose leaf when it has no [decor].
 typedef GroundItem = ({
   Decor? decor,
@@ -605,19 +512,20 @@ bool _hasRoom(
 
 /// What lies on the ground. Each thing keeps its distance from all before it.
 class _Litter {
-  _Litter(
-    this.view,
-    Map<Biome?, _Land> lands,
-    List<_Edge> rim, {
-    required this.dark,
-  }) {
+  _Litter(this.view, List<_Land> lands, List<_Edge> rim, {required this.dark}) {
     _plantTrees();
     _setRim(rim);
     _fixed = items.length;
-    if (lands[Biome.coast] case final coast?) _strewShells(coast);
-    for (final MapEntry(key: biome, value: land) in lands.entries) {
-      _driftOver(biome!, land.edge);
+    for (final land in lands) {
+      switch (_biomeAt(land.place)) {
+        case Biome.coast:
+          _strew(land, pathShells);
+        case Biome.meadow:
+          _strew(land, pathFlowers);
+        case Biome.forest:
+      }
     }
+    lands.forEach(_driftOver);
     _settle();
   }
 
@@ -625,6 +533,8 @@ class _Litter {
   final bool dark;
   final List<GroundItem> items = [];
   late final int _fixed;
+
+  Biome _biomeAt(GardenPlace place) => biomeAt(place, view.world.home);
 
   final List<(Decor, int, Offset)> _things = [];
   final List<_Leaf> _loose = [];
@@ -714,8 +624,9 @@ class _Litter {
   }
 
   void _setRim(List<_Edge> edges) {
-    for (final (:biome, :alongX, :line, :from, :to) in edges) {
-      final decor = rimDecorOf(biome);
+    for (final (:place, :alongX, :line, :from, :to) in edges) {
+      final decor = rimDecorOf(place == null ? null : _biomeAt(place));
+      if (decor.isEmpty) continue;
       final length = to - from - 2 * _decorEnd;
       final spots = (length / _decorGap).round();
       Offset at(double spot) {
@@ -728,25 +639,33 @@ class _Litter {
         final thing = decor[index % decor.length];
         items.add(_itemOf(thing, index, at(i + 0.5)));
         if (thing == Decor.tuft && index.isOdd) {
-          items.add(_itemOf(Decor.daisy, index ~/ 2, at(i.toDouble())));
+          final daisy = _itemOf(Decor.daisy, index ~/ 2, at(i.toDouble()));
+          final gap = groundItemGap * view.designScale;
+          if (_hasRoom(items, daisy.centre, daisy.radius, gap: gap)) {
+            items.add(daisy);
+          }
         }
       }
     }
   }
 
-  /// Shells on the paths of the coast, clear of the sea.
-  void _strewShells(_Land coast) {
-    bool isSand(Offset tile) =>
-        coast.inner.contains(tile) || coast.land.contains(view.project(tile));
+  /// Lays [decor] on the paths of [land], clear of the sea.
+  void _strew(_Land land, List<Decor> decor) {
+    bool isOnLand(Offset tile) =>
+        land.inner.contains(tile) || land.land.contains(view.project(tile));
+    final GardenPlace(:xSign, :ySign) = land.place;
+    final hasSea = _biomeAt(land.place) == Biome.coast;
+    var flowers = 0;
     for (final (:x, :y) in view.world.paths) {
-      if (x > 0 || y < 0 || (x == 0 && y == 0)) continue;
       final tile = Offset(x.toDouble(), y.toDouble());
-      final spots = _shellSpots[(x - 2 * y) % _shellSpots.length];
+      if (!land.paved.contains(tile) || tile == Offset.zero) continue;
+      final spots = _pathSpots[(-xSign * x - 2 * y) % _pathSpots.length];
       for (final (turn, spot) in spots.indexed) {
         final index = 2 * x + y + turn;
-        final shell = pathShells[index % pathShells.length];
-        final room = shell.radius * _tilesPerUnit;
-        // A shell with a flowerbed too near lies in the middle of its path.
+        final thing = decor[index % decor.length];
+        if (thing == Decor.daisy && ++flowers % _flowerRest == 0) continue;
+        final room = thing.radius * _tilesPerUnit;
+        // With a flowerbed too near, it lies in the middle of its path.
         for (final near in [
           spot,
           Offset(spot.dx, -_bedRise / 2),
@@ -754,17 +673,22 @@ class _Litter {
         ]) {
           final at = tile + near;
           final isDry =
-              at.dx > coast.paved.left + 1 &&
-              isSand(at + Offset(room, 0)) &&
-              isSand(at - Offset(0, room));
-          if (isDry && _place(_itemOf(shell, index, at))) break;
+              !hasSea || land.paved.width - at.dx * xSign > _pathHalf + 1;
+          if (isDry &&
+              isOnLand(at - Offset(room * xSign, 0)) &&
+              isOnLand(at - Offset(0, room * ySign)) &&
+              _place(_itemOf(thing, index, at))) {
+            break;
+          }
         }
       }
     }
   }
 
-  /// What crosses [edge] to both sides, less of it farther out.
-  void _driftOver(Biome biome, List<Offset> edge) {
+  /// What crosses the edge of [land] to both sides, less of it farther out.
+  void _driftOver(_Land land) {
+    final edge = land.edge;
+    final biome = _biomeAt(land.place);
     final random = math.Random(_groundSeed);
     double fall(double reach) =>
         reach * math.pow(random.nextDouble(), 2.4).toDouble();
@@ -773,32 +697,32 @@ class _Litter {
       final length = (end - start).distance;
       final ahead = (end - start) / length;
       final out =
-          Offset(ahead.dy, -ahead.dx) * (biome == Biome.forest ? -1 : 1);
+          Offset(ahead.dy, -ahead.dx) *
+          (land.place == GardenPlace.right ? -1 : 1);
       for (var run = _driftGap / 2; run < length; run += _driftGap) {
         final at = start + ahead * run;
-        _drop(random, biome, at + out * fall(_driftReach));
-        if (random.nextInt(3) > 0) continue;
+        final atClearing = _isClearing(at);
+        if (!atClearing || biome != Biome.meadow) {
+          _drop(random, biome, at + out * fall(_driftReach));
+        }
+        if (atClearing || random.nextInt(3) > 0) continue;
         final fromPath = _isPath(at + out * 0.2);
         final back = 0.04 + fall(fromPath ? 0.45 : 0.16);
-        _drop(random, Biome.meadow, at - out * back, fromPath: fromPath);
+        _drop(random, view.world.home, at - out * back);
       }
     }
   }
 
-  void _drop(
-    math.Random random,
-    Biome from,
-    Offset at, {
-    bool fromPath = false,
-  }) {
+  void _drop(math.Random random, Biome from, Offset at) {
     final kind = random.nextInt(8);
     final size = random.nextDouble();
     final index = (size * 12).floor();
     final onPath = _isPath(at);
+    final onEarth = !onPath && !_isClearing(at);
     switch (from) {
-      case Biome.forest when !onPath && kind == 0:
+      case Biome.forest when onEarth && kind == 0:
         _things.add((Decor.fern, index, at));
-      case Biome.forest when !onPath && kind < 3:
+      case Biome.forest when onEarth && kind < 3:
         _specks.add((terrainOf(from, dark: dark).top, at, 0.05 + size * 0.06));
       case Biome.forest:
         _loose.add(_leafFrom(at, random));
@@ -815,8 +739,6 @@ class _Litter {
           at,
           0.025 + size * 0.04,
         ));
-      case Biome.meadow when fromPath:
-        _specks.add((_road, at, 0.03 + size * 0.04));
       case Biome.meadow:
         _things.add((index.isOdd ? Decor.daisy : Decor.tuft, index, at));
     }
@@ -840,6 +762,8 @@ class _Litter {
       if (hasPlace) _leaves.add(leaf);
     }
   }
+
+  static bool _isClearing(Offset tile) => tile.dx < 0 && tile.dy < 0;
 
   bool _isPath(Offset tile) => view.grounds
       .skip(1)
@@ -885,11 +809,16 @@ class _Litter {
 }
 
 /// The ground and what stands on it, with nothing behind.
-class GardenGroundPainter extends _StillPainter {
+class GardenGroundPainter extends StillPainter {
   const GardenGroundPainter({required super.view, required super.dark});
+
+  /// The ground at [place], or null for the clearing.
+  Biome? _biomeAt(GardenPlace? place) =>
+      place == null ? null : biomeAt(place, view.world.home);
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
     if (dark) {
       canvas.saveLayer(
         Offset.zero & size,
@@ -904,9 +833,9 @@ class GardenGroundPainter extends _StillPainter {
     final litter = _litterOn(lands);
     _paintLawn(canvas, lands);
     _paintPaths(canvas, lands, litter);
-    if (lands.isNotEmpty) litter.paintLoose(canvas);
-    for (final (:biome, rect: _) in view.grounds.skip(1)) {
-      _paintBeds(canvas, biome);
+    litter.paintLoose(canvas);
+    for (final land in lands) {
+      _paintBeds(canvas, land.place);
     }
     _paintFences(canvas);
     litter.paintFixed(canvas);
@@ -917,13 +846,18 @@ class GardenGroundPainter extends _StillPainter {
     }
   }
 
-  Terrain _terrainOf(Biome? biome) => terrainOf(biome, dark: dark);
+  Terrain _terrainOf(GardenPlace place) =>
+      terrainOf(biomeAt(place, view.world.home), dark: dark);
 
-  Map<Biome?, _Land> get _lands => {
-    for (final ground in view.grounds.skip(2)) ground.biome: _landOf(ground),
-  };
+  /// The home first, then its neighbours, which lie over it.
+  List<_Land> get _lands {
+    final neighbours = [
+      for (final (:place, :rect) in view.grounds.skip(2)) _landOf(place!, rect),
+    ];
+    return [_homeOf(neighbours), ...neighbours];
+  }
 
-  _Litter _litterOn(Map<Biome?, _Land> lands) =>
+  _Litter _litterOn(List<_Land> lands) =>
       _Litter(view, lands, _edges(_decorInset, front: true), dark: dark);
 
   @visibleForTesting
@@ -937,30 +871,51 @@ class GardenGroundPainter extends _StillPainter {
     Path()..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(radius))),
   );
 
-  _Land _landOf(GardenGround ground) {
+  _Land _homeOf(List<_Land> neighbours) {
+    final rect = view.grounds[1].rect;
+    return (
+      place: GardenPlace.home,
+      land: neighbours.fold(
+        _rounded(rect.inflate(_pathHalf), _pathCorner),
+        (home, other) =>
+            Path.combine(PathOperation.difference, home, other.land),
+      ),
+      edge: const [],
+      paved: rect.inflate(_pathHalf),
+      inner: Rect.fromLTRB(
+        rect.left + _sway,
+        rect.top + _sway,
+        rect.right + _pathHalf,
+        rect.bottom + _pathHalf,
+      ),
+      rim: null,
+    );
+  }
+
+  _Land _landOf(GardenPlace place, Rect rect) {
     const margin = GardenView.lawnMargin;
-    final isForest = ground.biome == Biome.forest;
-    // Measured as the coast lies. The forest is its mirror image.
-    Offset turned(double x, double y) => isForest ? Offset(y, x) : Offset(x, y);
-    Rect turnedRect(Rect rect) => isForest
+    final isRight = place == GardenPlace.right;
+    // Measured as the left place lies. The right one is its mirror image.
+    Offset turned(double x, double y) => isRight ? Offset(y, x) : Offset(x, y);
+    Rect turnedRect(Rect rect) => isRight
         ? Rect.fromLTRB(rect.top, rect.left, rect.bottom, rect.right)
         : rect;
-    final own = turnedRect(ground.rect);
-    final [clearing, meadow] = [
+    final own = turnedRect(rect);
+    final [clearing, home] = [
       for (final other in view.grounds.take(2)) turnedRect(other.rect),
     ];
     final Rect(:left, :top, :right, :bottom) = own.inflate(margin);
     final back = own.left < clearing.left
         ? clearing.left - margin + _fenceInset
         : left;
-    final end = math.min(own.bottom, meadow.bottom);
-    final turn = (own.bottom - meadow.bottom).sign;
-    final hidesCoast = isForest && view.world.sizes.containsKey(Biome.coast);
+    final end = math.min(own.bottom, home.bottom);
+    final turn = (own.bottom - home.bottom).sign;
+    final hidesLeft = isRight && view.world.sizes.containsKey(GardenPlace.left);
     final corners = [
       Offset(back, _clearingLine),
       const Offset(-2 * _pathHalf, _clearingLine),
       const Offset(-_pathHalf, -_pathHalf),
-      if (!hidesCoast) const Offset(0, -_pathHalf),
+      if (!hidesLeft) const Offset(0, -_pathHalf),
       Offset.zero,
       if (turn != 0) ...[
         Offset(0, end + _pathHalf),
@@ -972,7 +927,7 @@ class GardenGroundPainter extends _StillPainter {
     final land = Path()
       ..addPolygon([
         for (final at in [
-          ..._swaying(corners, isRough: isForest),
+          ..._swaying(corners, isRough: _biomeAt(place) == Biome.forest),
           Offset(right, end + margin),
           Offset(right, bottom),
           Offset(left, bottom),
@@ -982,9 +937,10 @@ class GardenGroundPainter extends _StillPainter {
           turnedPoint(at),
       ], true);
     return (
+      place: place,
       land: view.onGround(land),
       edge: [for (final at in corners) turnedPoint(at)],
-      paved: ground.rect.inflate(_pathHalf),
+      paved: rect.inflate(_pathHalf),
       inner: turnedRect(
         Rect.fromLTRB(
           own.left - _pathHalf,
@@ -996,7 +952,7 @@ class GardenGroundPainter extends _StillPainter {
       rim: _rimFrom(
         view.project(turnedPoint(corners.last)),
         isFlat: turn == 0,
-        far: isForest ? view.size.width : 0,
+        far: isRight ? view.size.width : 0,
       ),
     );
   }
@@ -1014,11 +970,11 @@ class GardenGroundPainter extends _StillPainter {
     ], true);
   }
 
-  void _paintLawn(Canvas canvas, Map<Biome?, _Land> lands) {
+  void _paintLawn(Canvas canvas, List<_Land> lands) {
     const radius = 0.7;
     final grounds = [
-      for (final (:biome, :rect) in view.grounds)
-        (biome: biome, rect: rect.inflate(GardenView.lawnMargin)),
+      for (final (:place, :rect) in view.grounds)
+        (place: place, rect: rect.inflate(GardenView.lawnMargin)),
     ];
     final depth = view.tileWidth * 0.34;
     final bulge = Offset(radius * view.tileWidth * math.sqrt1_2, 0);
@@ -1040,13 +996,15 @@ class GardenGroundPainter extends _StillPainter {
         Path.combine(PathOperation.difference, whole, block(depth * 0.72)),
         Paint()..color = _earthDeep,
       );
-    for (final (:biome, :rect) in grounds) {
+    for (final (index, (:place, :rect)) in grounds.indexed) {
       canvas.save();
-      if (lands[biome] case final land?) canvas.clipPath(land.rim);
+      if (index > 0) {
+        if (lands[index - 1].rim case final rim?) canvas.clipPath(rim);
+      }
       canvas
         ..drawPath(
           slab(rect, depth * 0.3),
-          Paint()..color = _terrainOf(biome).edge,
+          Paint()..color = place == null ? _cobbleEdge : _terrainOf(place).edge,
         )
         ..restore();
     }
@@ -1054,23 +1012,66 @@ class GardenGroundPainter extends _StillPainter {
     final lawn = _union([
       for (final ground in grounds) _rounded(ground.rect, radius),
     ]);
-    for (final ground in grounds.take(2)) {
+    canvas.drawPath(
+      _rounded(grounds[1].rect, radius),
+      Paint()..color = _terrainOf(GardenPlace.home).top,
+    );
+    _paintCobbles(canvas, grounds.first.rect, radius);
+    for (final land in lands.skip(1)) {
       canvas.drawPath(
-        _rounded(ground.rect, radius),
-        Paint()..color = _meadow.top,
-      );
-    }
-    for (final MapEntry(
-          key: biome,
-          value: (:land, edge: _, rim: _, paved: _, inner: _),
-        )
-        in lands.entries) {
-      canvas.drawPath(
-        Path.combine(PathOperation.intersect, lawn, land),
-        Paint()..color = _terrainOf(biome).top,
+        Path.combine(PathOperation.intersect, lawn, land.land),
+        Paint()..color = _terrainOf(land.place).top,
       );
     }
     canvas.stroke(lawn, _lawnShine, 1.5);
+  }
+
+  /// The paved clearing round the shop hut, up to the paths of the home.
+  void _paintCobbles(Canvas canvas, Rect area, double radius) {
+    final random = math.Random(_groundSeed);
+    final stones = [for (final _ in _cobbles) Path()];
+    double wobble() => (random.nextDouble() - 0.5) * 2 * _cobbleWobble;
+    for (var y = area.top - 0.1; y < area.bottom; y += _cobbleRow) {
+      var x = area.left - random.nextDouble() * _cobbleMost;
+      while (x < area.right) {
+        final width =
+            _cobbleLeast + random.nextDouble() * (_cobbleMost - _cobbleLeast);
+        stones[random.nextInt(stones.length)].addRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTRB(
+              x,
+              y + wobble(),
+              x + width - _cobbleGap,
+              y + _cobbleRow - _cobbleGap + wobble(),
+            ),
+            const Radius.circular(_cobbleRound),
+          ),
+        );
+        x += width;
+      }
+    }
+    final home = view.onGround(
+      Path()..addRect(const Rect.fromLTRB(-_pathHalf, -_pathHalf, 99, 99)),
+    );
+    final clearing = Path.combine(
+      PathOperation.difference,
+      _rounded(area, radius),
+      home,
+    );
+    canvas
+      ..save()
+      ..clipPath(clearing)
+      ..drawPath(clearing, Paint()..color = _grout);
+    for (final (index, stone) in stones.indexed) {
+      final shape = view.onGround(stone);
+      canvas
+        ..drawPath(
+          shape.shift(Offset(0, view.designScale * 1.4)),
+          Paint()..color = _cobbleShadow,
+        )
+        ..drawPath(shape, Paint()..color = _cobbles[index]);
+    }
+    canvas.restore();
   }
 
   static Path _wall(Offset left, Offset right, double height) => Path()
@@ -1082,54 +1083,29 @@ class GardenGroundPainter extends _StillPainter {
     ], true);
 
   /// Neighbours share a path, and each paves its half.
-  void _paintPaths(Canvas canvas, Map<Biome?, _Land> lands, _Litter litter) {
+  void _paintPaths(Canvas canvas, List<_Land> lands, _Litter litter) {
     final network = _union([
-      for (final ground in view.grounds.skip(1))
-        _rounded(ground.rect.inflate(_pathHalf), 0.36),
+      for (final land in lands) _rounded(land.paved, _pathCorner),
     ]);
-    final road = _rounded(view.grounds[1].rect.inflate(_pathHalf), 0.36);
-    canvas
-      ..drawPath(road, Paint()..color = _road)
-      ..stroke(road, _roadEdge, _pathEdgeWidth);
-    _paintPebbles(canvas, litter);
-    for (final (:biome, rect: _) in view.grounds.skip(2)) {
-      final terrain = _terrainOf(biome);
-      final path = Path.combine(
-        PathOperation.intersect,
-        network,
-        lands[biome]!.land,
-      );
+    for (final land in lands) {
+      final terrain = _terrainOf(land.place);
+      // The home runs on under its neighbours, so no seam shows.
+      final path = land.place == GardenPlace.home
+          ? _rounded(land.paved, _pathCorner)
+          : Path.combine(PathOperation.intersect, network, land.land);
       canvas.drawPath(path, Paint()..color = terrain.path);
-      terrain.paving?.call(canvas, view, lands[biome]!, path, litter);
-    }
-  }
-
-  void _paintPebbles(Canvas canvas, _Litter litter) {
-    final random = math.Random(_groundSeed);
-    for (final tile in view.world.paths) {
-      if (tile.x < 0 || tile.y < 0) continue;
-      for (var i = 0; i < 2; i++) {
-        final at = view.project(
-          Offset(
-            tile.x + (random.nextDouble() - 0.5) * 0.6,
-            tile.y + (random.nextDouble() - 0.5) * 0.6,
-          ),
-        );
-        final width = view.tileWidth * (0.05 + random.nextDouble() * 0.06);
-        if (!litter.isClear(at, width / 2)) continue;
-        canvas.oval(at, width, width * 0.6, _pebble);
-      }
+      terrain.paving?.call(canvas, view, land, path, litter);
     }
   }
 
   /// The flowerbeds of a biome never touch, so each layer is one path.
-  void _paintBeds(Canvas canvas, Biome? biome) {
+  void _paintBeds(Canvas canvas, GardenPlace place) {
     const reach = 0.36;
     final foot = Path();
     final bare = Path();
     final furrows = Path();
     for (final bed in view.world.beds) {
-      if (biomeOf(bed) != biome) continue;
+      if (placeOf(bed) != place) continue;
       foot.addPath(view.bedOutline(bed), Offset.zero);
       bare.addPath(view.bedOutline(bed, inset: 0.1), Offset.zero);
       for (final row in const [-0.32, 0.0, 0.32]) {
@@ -1138,7 +1114,7 @@ class GardenGroundPainter extends _StillPainter {
           ..lineTo(bed.x + reach, bed.y + row);
       }
     }
-    final terrain = _terrainOf(biome);
+    final terrain = _terrainOf(place);
     final raise = Offset(0, -view.tileWidth * 0.07);
     final top = foot.shift(raise);
     final soil = bare.shift(raise);
@@ -1196,17 +1172,17 @@ class GardenGroundPainter extends _StillPainter {
     }
     return to - from < 1
         ? null
-        : (biome: ground.biome, alongX: alongX, line: line, from: from, to: to);
+        : (place: ground.place, alongX: alongX, line: line, from: from, to: to);
   }
 
   void _paintFences(Canvas canvas) {
-    for (final (:biome, :alongX, :line, :from, :to) in _edges(
+    for (final (:place, :alongX, :line, :from, :to) in _edges(
       _fenceInset,
       front: false,
     )) {
       paintFence(
         canvas,
-        biome,
+        _biomeAt(place),
         from: view.project(
           alongX
               ? Offset(from + _fenceInset, line)

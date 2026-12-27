@@ -9,6 +9,7 @@ import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_ground_painter.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_life_painter.dart';
+import 'package:seed_app/features/garden/presentation/drawn/garden_sky_painter.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_view.dart';
 import 'package:seed_app/features/garden/presentation/garden_animator.dart';
 import 'package:seed_app/features/garden/presentation/providers/garden_providers.dart';

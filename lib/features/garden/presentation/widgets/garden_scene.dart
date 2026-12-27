@@ -10,6 +10,7 @@ import 'package:seed_app/features/garden/presentation/drawn/garden_ground_painte
 import 'package:seed_app/features/garden/presentation/drawn/garden_hut.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_life_painter.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_rain.dart';
+import 'package:seed_app/features/garden/presentation/drawn/garden_sky_painter.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_view.dart';
 import 'package:seed_app/features/garden/presentation/garden_animator.dart';
 import 'package:seed_app/features/garden/presentation/garden_camera.dart';

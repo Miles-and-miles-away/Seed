@@ -26,7 +26,7 @@ import 'garden_test_support.dart';
 
 final _large = {
   'biomes': {
-    for (final biome in ['meadow', 'coast', 'forest'])
+    for (final biome in ['home', 'left', 'right'])
       biome: {'cols': 5, 'rows': 5},
   },
 };
@@ -36,7 +36,7 @@ final _full = {
   'beds': {
     for (var row = 0; row < 3; row++)
       for (var col = 0; col < 3; col++)
-        'meadow_${col}_$row': {
+        'home_${col}_$row': {
           'kind': 'lavender',
           'waterings': 6,
           'lastWatered': '2026-01-02',
@@ -89,7 +89,7 @@ void main() {
     const onMap = 'Meadow, row 2, column 2, Mystery plant, $about';
 
     Future<void> haveNewer() => garden.haveGarden({
-      'beds': {'meadow_1_1': newer},
+      'beds': {'home_1_1': newer},
     });
 
     testWidgets('says so, and offers no water and no move', (tester) async {
@@ -106,7 +106,7 @@ void main() {
       expect(find.text('Water'), findsNothing);
       expect(find.text('Move'), findsNothing);
       expect(find.text('Golden lavender'), findsNothing);
-      expect((await garden.beds())['meadow_1_1'], newer);
+      expect((await garden.beds())['home_1_1'], newer);
       await closeGarden(tester);
       semantics.dispose();
     });
@@ -119,14 +119,14 @@ void main() {
       expect(mapBed('Meadow, row 2, column 2, empty'), findsNothing);
       await tester.tap(mapBed(onMap), warnIfMissed: false);
       await settle(tester);
-      expect(await garden.beds(), {'meadow_1_1': newer});
+      expect(await garden.beds(), {'home_1_1': newer});
       expect(await garden.bag(), threeSeeds);
       await closeGarden(tester);
     });
 
     testWidgets('keeps its bed from a move', (tester) async {
       await haveNewer();
-      await garden.haveBed('meadow_2_0', 'gourd', lastWatered: '2026-01-02');
+      await garden.haveBed('home_2_0', 'gourd', lastWatered: '2026-01-02');
       final before = await garden.beds();
       await garden.pump(tester);
       await tapBed(tester, (x: 5, y: 1));
@@ -139,12 +139,12 @@ void main() {
     });
 
     testWidgets('stays when it takes the bed during a move', (tester) async {
-      await garden.haveBed('meadow_1_1', 'gourd', lastWatered: '2026-01-02');
+      await garden.haveBed('home_1_1', 'gourd', lastWatered: '2026-01-02');
       await garden.pump(tester);
       await tapBed(tester, bed);
       await tester.tap(find.text('Move'));
       await settle(tester);
-      await garden.garden.update({'beds.meadow_1_1': newer});
+      await garden.garden.update({'beds.home_1_1': newer});
       final stored = await garden.beds();
       await settle(tester);
       await tester.tap(mapBed('Meadow, row 1, column 1, empty'));
@@ -155,7 +155,7 @@ void main() {
 
     testWidgets('leaves no free bed in a full garden', (tester) async {
       await garden.haveGarden(_full);
-      await garden.garden.update({'beds.meadow_1_1': newer});
+      await garden.garden.update({'beds.home_1_1': newer});
       await garden.pump(tester);
       expect(
         find.text('Every flowerbed is planted. The shop has room for more.'),
@@ -198,7 +198,7 @@ void main() {
 
     testWidgets('it stays at a plant whose details are open', (tester) async {
       await garden.haveGarden(_large);
-      await garden.haveBed('meadow_0_4', 'gourd', lastWatered: '2026-01-02');
+      await garden.haveBed('home_0_4', 'gourd', lastWatered: '2026-01-02');
       await garden.pump(tester);
       await tapBed(tester, (x: 1, y: 9));
       await settle(tester, 300);
@@ -286,8 +286,8 @@ void main() {
     ) async {
       const picked = (x: 7, y: 1);
       await garden.haveGarden(_large);
-      await garden.haveBed('meadow_0_4', 'gourd');
-      await garden.haveBed('meadow_1_4', 'gourd');
+      await garden.haveBed('home_0_4', 'gourd');
+      await garden.haveBed('home_1_4', 'gourd');
       await garden.pump(tester);
       await tapBed(tester, (x: 1, y: 9));
       await tapBed(tester, (x: 3, y: 9));
@@ -316,7 +316,7 @@ void main() {
     ) async {
       const picked = (x: 7, y: 1);
       await garden.haveGarden(_large);
-      await garden.haveBed('meadow_0_4', 'gourd');
+      await garden.haveBed('home_0_4', 'gourd');
       await garden.pump(tester);
       await tapBed(tester, (x: 1, y: 9));
       await tester.tap(find.byTooltip('Garden map'));
@@ -367,7 +367,7 @@ void main() {
     ) async {
       Future<void> haveColumns(int cols) => garden.haveGarden({
         'biomes': {
-          'meadow': {'cols': cols, 'rows': 3},
+          'home': {'cols': cols, 'rows': 3},
         },
       });
       await haveColumns(4);
@@ -564,7 +564,7 @@ void main() {
     });
 
     testWidgets('who already has a garden gets no second seed', (tester) async {
-      await garden.haveBed('meadow_0_0', 'sunflower');
+      await garden.haveBed('home_0_0', 'sunflower');
       await garden.pump(tester, bag: const {'welcomed': true}, toFind: _garden);
       final words = find.textContaining('This is our garden');
       expect(tester.getSemantics(words), isSemantics(isLiveRegion: true));
@@ -732,7 +732,7 @@ void main() {
       tester,
     ) async {
       await garden.haveBed(
-        'meadow_1_1',
+        'home_1_1',
         'gourd',
         waterings: waterings,
         lastWatered: lastWatered,
@@ -819,7 +819,7 @@ void main() {
     testWidgets('of a watering is reported after the garden closed', (
       tester,
     ) async {
-      await garden.haveBed('meadow_1_1', 'sunflower', waterings: 2);
+      await garden.haveBed('home_1_1', 'sunflower', waterings: 2);
       await garden.pump(
         tester,
         still: true,
@@ -866,30 +866,30 @@ void main() {
       await garden.pump(tester, still: true);
       await tester.tap(find.text('Sunflower'));
       await settle(tester);
-      await garden.haveBed('meadow_1_1', 'lavender');
+      await garden.haveBed('home_1_1', 'lavender');
       await settle(tester);
       await tester.tap(mapBed('Meadow, row 2, column 2, empty'));
       await settle(tester);
       expect(find.text(gone), findsOneWidget);
-      expect((await garden.beds())['meadow_1_1']!['kind'], 'lavender');
+      expect((await garden.beds())['home_1_1']!['kind'], 'lavender');
       expect((await garden.bag())['sunflower'], 1);
       await closeGarden(tester);
     });
 
     testWidgets('a move does not replace a plant', (tester) async {
       const watered = '2026-01-02';
-      await garden.haveBed('meadow_1_1', 'strawberry', lastWatered: watered);
+      await garden.haveBed('home_1_1', 'strawberry', lastWatered: watered);
       await garden.pump(tester, still: true);
       await tapBed(tester, (x: 3, y: 3));
       await tester.tap(find.text('Move'));
       await settle(tester);
-      await garden.haveBed('meadow_2_0', 'lavender', lastWatered: watered);
+      await garden.haveBed('home_2_0', 'lavender', lastWatered: watered);
       await settle(tester);
       await tester.tap(mapBed('Meadow, row 1, column 3, empty'));
       await settle(tester);
       final beds = await garden.beds();
-      expect(beds['meadow_1_1']!['kind'], 'strawberry');
-      expect(beds['meadow_2_0']!['kind'], 'lavender');
+      expect(beds['home_1_1']!['kind'], 'strawberry');
+      expect(beds['home_2_0']!['kind'], 'lavender');
       await closeGarden(tester);
     });
 
@@ -967,7 +967,7 @@ void main() {
 
   testWidgets('the hint shows the way to a thirsty plant', (tester) async {
     await garden.haveGarden(_large);
-    await garden.haveBed('forest_4_4', 'sunflower', waterings: 4);
+    await garden.haveBed('right_4_4', 'sunflower', waterings: 4);
     await garden.pump(tester, still: true);
     cameraOf(tester).follow();
     await settle(tester);
@@ -985,7 +985,7 @@ void main() {
     tester,
   ) async {
     await garden.haveGarden(_large);
-    await garden.haveBed('forest_4_4', 'sunflower', waterings: 4);
+    await garden.haveBed('right_4_4', 'sunflower', waterings: 4);
     await garden.pump(tester);
     expect(
       find.textContaining('Tap a plant with a water drop'),
@@ -1066,23 +1066,23 @@ void main() {
   testWidgets('a new biome comes into view after its purchase', (tester) async {
     await garden.haveGarden(_large);
     await garden.haveGarden({
-      'biomes': {'forest': FieldValue.delete()},
+      'biomes': {'right': FieldValue.delete()},
     });
     await garden.pump(tester, still: true, points: 5000);
     tapHut(tester);
     await settle(tester);
     await garden.haveGarden({
       'biomes': {
-        'forest': {'cols': 2, 'rows': 2},
+        'right': {'cols': 2, 'rows': 2},
       },
     });
     await settle(tester);
     tester
         .state<NavigatorState>(find.byType(Navigator).last)
-        .pop(const BiomeItem(Biome.forest));
+        .pop(const BiomeItem(GardenPlace.right));
     await settle(tester);
     final last = GardenWorld(const {
-      Biome.forest: (cols: 2, rows: 2),
+      GardenPlace.right: (cols: 2, rows: 2),
     }).beds.last;
     final centre = onScreen(tester, (view) => view.bedCentre(last));
     expect(tester.getRect(find.byType(GardenScene)).contains(centre), isTrue);
@@ -1094,9 +1094,9 @@ void main() {
     tester,
   ) async {
     const fresh = (x: 5, y: 5);
-    await garden.haveBed('meadow_2_2', 'strawberry', lastWatered: '2026-01-02');
+    await garden.haveBed('home_2_2', 'strawberry', lastWatered: '2026-01-02');
     await garden.haveBed(
-      'meadow_2_1',
+      'home_2_1',
       'strawberry',
       waterings: 6,
       lastWatered: '2025-12-28',
@@ -1118,7 +1118,7 @@ void main() {
     await settle(tester);
     await letMascotWork(tester);
     expect(
-      (await garden.beds())['meadow_2_1'],
+      (await garden.beds())['home_2_1'],
       containsPair('lastWatered', '2026-01-02'),
     );
     await closeGarden(tester);
@@ -1150,7 +1150,7 @@ void main() {
 
   group('a small phone', () {
     testWidgets('keeps the garden still when a panel changes', (tester) async {
-      await garden.haveBed('meadow_1_1', 'sunflower');
+      await garden.haveBed('home_1_1', 'sunflower');
       await garden.pump(tester, still: true, size: _smallPhone);
       final before = tester.getRect(find.byType(GardenScene));
       await tapBed(tester, (x: 3, y: 3));

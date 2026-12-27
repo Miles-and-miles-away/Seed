@@ -26,9 +26,9 @@ const _today = '2026-01-02';
 const GardenDay _day = (date: _today, lastAction: '');
 const Map<String, Object> _threeBiomes = {
   'biomes': {
-    'meadow': {'cols': 4, 'rows': 3},
-    'coast': {'cols': 3, 'rows': 3},
-    'forest': {'cols': 2, 'rows': 3},
+    'home': {'cols': 4, 'rows': 3},
+    'left': {'cols': 3, 'rows': 3},
+    'right': {'cols': 2, 'rows': 3},
   },
 };
 
@@ -58,7 +58,7 @@ void main() {
       'trumpet',
     ].indexed) {
       await garden.haveBed(
-        'meadow_${index % 3}_${index ~/ 3}',
+        'home_${index % 3}_${index ~/ 3}',
         kind,
         waterings: 6,
         lastWatered: _today,
@@ -68,12 +68,12 @@ void main() {
 
   Future<void> haveThirsty() async {
     for (final (bed, kind, day) in const [
-      ('meadow_0_0', 'sunflower', '2026-01-01'),
-      ('meadow_1_0', 'strawberry', '2025-12-29'),
-      ('meadow_2_0', 'gourd', '2025-12-28'),
-      ('meadow_0_1', 'trumpet', '2025-11-01'),
-      ('meadow_1_1', 'lavender', '2025-12-29'),
-      ('meadow_2_1', 'strawberry', '2026-01-02'),
+      ('home_0_0', 'sunflower', '2026-01-01'),
+      ('home_1_0', 'strawberry', '2025-12-29'),
+      ('home_2_0', 'gourd', '2025-12-28'),
+      ('home_0_1', 'trumpet', '2025-11-01'),
+      ('home_1_1', 'lavender', '2025-12-29'),
+      ('home_2_1', 'strawberry', '2026-01-02'),
     ]) {
       await garden.haveBed(bed, kind, waterings: 6, lastWatered: day);
     }
@@ -100,7 +100,7 @@ void main() {
       expect(tester.getRect(button).bottom, lessThan(smallPhone.height));
       await closeGarden(tester);
 
-      await garden.haveBed('meadow_0_0', 'gourd', waterings: 6);
+      await garden.haveBed('home_0_0', 'gourd', waterings: 6);
       await pump(const {
         'welcomed': true,
         'seeds': {'sunflower': 1},
@@ -181,7 +181,7 @@ void main() {
 
       testWidgets('a mystery plant, ${brightness.name}', (tester) async {
         await haveGrown();
-        await garden.haveBed('meadow_1_1', 'moonflower');
+        await garden.haveBed('home_1_1', 'moonflower');
         await garden.pump(tester, still: true, brightness: brightness);
         await tapBed(tester, (x: 3, y: 3));
         await _expectScreen('mystery_${brightness.name}');
@@ -193,13 +193,13 @@ void main() {
 
       testWidgets('a golden drop, ${brightness.name}', (tester) async {
         for (final (bed, kind) in const [
-          ('meadow_0_1', 'strawberry'),
-          ('meadow_1_1', 'pinwheel'),
-          ('meadow_2_1', 'sunflower'),
+          ('home_0_1', 'strawberry'),
+          ('home_1_1', 'pinwheel'),
+          ('home_2_1', 'sunflower'),
         ]) {
           await garden.haveBed(bed, kind, waterings: 3);
         }
-        await garden.haveGarden(goldenDropOn('meadow_1_1', 'pinwheel'));
+        await garden.haveGarden(goldenDropOn('home_1_1', 'pinwheel'));
         await garden.pump(
           tester,
           still: true,
@@ -228,7 +228,7 @@ void main() {
         if (brightness == Brightness.dark) {
           await garden.haveGarden(const {
             'biomes': {
-              'coast': {'cols': 3, 'rows': 2},
+              'left': {'cols': 3, 'rows': 2},
             },
           });
           await settle(tester);
@@ -313,7 +313,7 @@ void main() {
     testWidgets('a wide meadow shows whole', (tester) async {
       await garden.haveGarden({
         'biomes': {
-          'meadow': {'cols': 4, 'rows': 3},
+          'home': {'cols': 4, 'rows': 3},
         },
       });
       await haveGrown();
@@ -393,7 +393,7 @@ void main() {
     testWidgets('three biomes', (tester) async {
       await garden.haveGarden(_threeBiomes);
       await haveGrown();
-      await garden.haveBed('coast_1_0', 'gourd', waterings: 6);
+      await garden.haveBed('left_1_0', 'gourd', waterings: 6);
       await garden.pump(tester, still: true);
       await _expectScreen('world_zoomed');
       tester
@@ -410,7 +410,7 @@ void main() {
 
     testWidgets('the map of three biomes, dark', (tester) async {
       await garden.haveGarden(_threeBiomes);
-      for (final biome in Biome.values) {
+      for (final place in GardenPlace.values) {
         for (final (bed, kind, waterings, day) in const [
           ('0_0', 'sunflower', 6, _today),
           ('1_0', 'lantern', 6, '2026-01-01'),
@@ -419,7 +419,7 @@ void main() {
           ('0_2', 'trumpet', 6, '2025-06-01'),
         ]) {
           await garden.haveBed(
-            '${biome.name}_$bed',
+            '${place.name}_$bed',
             kind,
             waterings: waterings,
             lastWatered: day,

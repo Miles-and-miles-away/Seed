@@ -11,6 +11,7 @@ import 'package:seed_app/features/garden/domain/gardener.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_ground_painter.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_life_painter.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_rain.dart';
+import 'package:seed_app/features/garden/presentation/drawn/garden_sky_painter.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_view.dart';
 import 'package:seed_app/features/garden/presentation/drawn/plant_painter.dart';
 import 'package:seed_app/features/garden/presentation/garden_animator.dart';
@@ -59,7 +60,7 @@ PlantHealth _health(int stage, {int witherStep = 0, bool dormant = false}) => (
 
 const BiomeSize _largest = (cols: maxBiomeSide, rows: maxBiomeSide);
 final _fullWorld = GardenWorld({
-  for (final biome in Biome.values) biome: _largest,
+  for (final place in GardenPlace.values) place: _largest,
 });
 
 /// Every kind at every age and in every health, over the beds of [world].
@@ -305,22 +306,22 @@ void main() {
       await _expectSheet(tester, 'worlds.png', _worldSize, [
         [
           _worldScene(_world),
-          _worldScene(GardenWorld(const {Biome.meadow: _largest})),
+          _worldScene(GardenWorld(const {GardenPlace.home: _largest})),
           _worldScene(
-            GardenWorld(const {Biome.coast: newBiomeSize}),
+            GardenWorld(const {GardenPlace.left: newBiomeSize}),
             sown: (x: -1, y: 1),
           ),
         ],
         [
-          _worldScene(GardenWorld(const {Biome.forest: newBiomeSize})),
+          _worldScene(GardenWorld(const {GardenPlace.right: newBiomeSize})),
           _worldScene(_fullWorld),
           _worldScene(_fullWorld, dark: true),
         ],
         [
           _worldScene(
             GardenWorld(const {
-              Biome.coast: (cols: 4, rows: 2),
-              Biome.forest: (cols: 2, rows: 3),
+              GardenPlace.left: (cols: 4, rows: 2),
+              GardenPlace.right: (cols: 2, rows: 3),
             }),
             rain: true,
             seconds: 1.2,
@@ -328,12 +329,17 @@ void main() {
           _worldScene(_fullWorld, rain: true, seconds: 2.5),
           _worldScene(_world, dark: true, rain: true, seconds: 1.4),
         ],
+        [
+          _worldScene(GardenWorld(const {}, Biome.coast)),
+          _worldScene(GardenWorld(_fullWorld.sizes, Biome.coast)),
+          _worldScene(GardenWorld(_fullWorld.sizes, Biome.forest)),
+        ],
       ]);
     });
 
     testWidgets('the coast and the forest at night', (tester) async {
-      Widget night(Biome biome, GardenTile sown) {
-        final world = GardenWorld({biome: newBiomeSize});
+      Widget night(GardenPlace place, GardenTile sown) {
+        final world = GardenWorld({place: newBiomeSize});
         final planted = {..._mixedGarden(world).keys, sown};
         return _worldScene(
           world,
@@ -344,7 +350,10 @@ void main() {
       }
 
       await _expectSheet(tester, 'worlds_dark.png', _worldSize, [
-        [night(Biome.coast, (x: -1, y: 1)), night(Biome.forest, (x: 1, y: -1))],
+        [
+          night(GardenPlace.left, (x: -1, y: 1)),
+          night(GardenPlace.right, (x: 1, y: -1)),
+        ],
       ]);
     });
 

@@ -63,16 +63,17 @@ extension GardenLabels on AppLocalizations {
     Biome.forest => gardenBiomeForest,
   };
 
-  String shopItemName(ShopItem item) => switch (item) {
+  /// The name of [item] in a garden that starts on [home].
+  String shopItemName(ShopItem item, Biome home) => switch (item) {
     SeedItem(:final kind) => gardenShopSeedName(plantName(kind)),
     RainItem() => gardenShopRain,
-    ExpansionItem(:final biome, line: BedLine.column) => gardenShopColumn(
-      biomeName(biome),
+    ExpansionItem(:final place, line: BedLine.column) => gardenShopColumn(
+      biomeName(biomeAt(place, home)),
     ),
-    ExpansionItem(:final biome, line: BedLine.row) => gardenShopRow(
-      biomeName(biome),
+    ExpansionItem(:final place, line: BedLine.row) => gardenShopRow(
+      biomeName(biomeAt(place, home)),
     ),
-    BiomeItem(:final biome) => biomeName(biome),
+    BiomeItem(:final place) => biomeName(biomeAt(place, home)),
   };
 
   /// How far the user is from the seed of [kind].
@@ -83,7 +84,7 @@ extension GardenLabels on AppLocalizations {
         kind.category!.name,
       );
 
-  /// How the plant is now, such as "Seedling" or "Seedling, very dry".
+  /// How the plant is now, such as "Sprout" or "Sprout, very dry".
   String plantStateName(PlantHealth health) {
     if (health.dormant) return gardenStageDormant;
     final stage = stageName(health.stage);

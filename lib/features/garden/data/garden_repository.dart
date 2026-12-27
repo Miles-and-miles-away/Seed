@@ -201,22 +201,23 @@ class GardenRepository {
   Future<void> buyExpansion(
     String uid,
     GardenAccount account,
-    Biome biome,
+    GardenPlace place,
     BedLine line,
   ) => _buy(
     uid,
     account,
-    ExpansionItem(biome, line),
+    ExpansionItem(place, line),
     () =>
-        _sizeChange(account, biome, expandedSize(account.sizes[biome]!, line)!),
+        _sizeChange(account, place, expandedSize(account.sizes[place]!, line)!),
   );
 
-  Future<void> buyBiome(String uid, GardenAccount account, Biome biome) => _buy(
-    uid,
-    account,
-    BiomeItem(biome),
-    () => _sizeChange(account, biome, newBiomeSize),
-  );
+  Future<void> buyBiome(String uid, GardenAccount account, GardenPlace place) =>
+      _buy(
+        uid,
+        account,
+        BiomeItem(place),
+        () => _sizeChange(account, place, newBiomeSize),
+      );
 
   /// Puts [due] golden lavender seeds in the bag and counts them as given.
   Future<void> claimBirthdaySeeds(String uid, GardenAccount account, int due) =>
@@ -259,13 +260,13 @@ Map<String, Object> _seedChange(PlantKind kind, int count) => {
 // Increments, so that the rules refuse a biome that two devices buy.
 Map<String, Object> _sizeChange(
   GardenAccount account,
-  Biome biome,
+  GardenPlace place,
   BiomeSize next,
 ) {
-  final stored = account.biomes[biome] ?? (cols: 0, rows: 0);
+  final stored = account.biomes[place] ?? (cols: 0, rows: 0);
   return {
     _fieldBiomes: {
-      biome.name: {
+      place.name: {
         _fieldCols: FieldValue.increment(next.cols - stored.cols),
         _fieldRows: FieldValue.increment(next.rows - stored.rows),
       },
@@ -303,6 +304,13 @@ String wateredOnOf(Map<String, dynamic> doc) => switch (doc[_fieldWateredOn]) {
   _ => '',
 };
 
+/// The home ground in the raw user document.
+Biome homeOf(Map<String, dynamic> user) =>
+    homeBiomeOf(switch (user[AppConstants.fieldMascots]) {
+      [{AppConstants.fieldSpeciesId: final String species}, ...] => species,
+      _ => null,
+    });
+
 /// Reads the raw user and garden documents. Skips what only a newer version
 /// of the app knows.
 GardenAccount gardenAccountOf(
@@ -315,13 +323,14 @@ GardenAccount gardenAccountOf(
     pointsSpent: _countOf(user[AppConstants.fieldPointsSpent]),
     seeds: _countsOf(garden[_fieldSeeds], PlantKind.values),
     biomes: {
-      for (final biome in Biome.values)
-        if (biomes[biome.name] case {
+      for (final place in GardenPlace.values)
+        if (biomes[place.name] case {
           _fieldCols: final int cols,
           _fieldRows: final int rows,
         })
-          biome: (cols: cols, rows: rows),
+          place: (cols: cols, rows: rows),
     },
+    home: homeOf(user),
     birthdaySeeds: _countOf(garden[_fieldBirthdaySeeds]),
     welcomed: garden[_fieldWelcomed] == true,
     wateredOn: wateredOnOf(garden),

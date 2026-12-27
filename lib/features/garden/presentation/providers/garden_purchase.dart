@@ -109,11 +109,11 @@ class GardenPurchase extends _$GardenPurchase {
     final (type, id) = switch (item) {
       SeedItem(:final kind) => ('seed', kind.name),
       RainItem() => ('rain', 'rain'),
-      ExpansionItem(:final biome, :final line) => (
+      ExpansionItem(:final place, :final line) => (
         'expansion',
-        '${biome.name}_${line.name}',
+        '${place.name}_${line.name}',
       ),
-      BiomeItem(:final biome) => ('biome', biome.name),
+      BiomeItem(:final place) => ('biome', place.name),
     };
     unawaited(
       ref
@@ -149,13 +149,13 @@ class GardenPurchase extends _$GardenPurchase {
           garden,
           ref.read(gardenDayProvider),
         ),
-        ExpansionItem(:final biome, :final line) => repository.buyExpansion(
+        ExpansionItem(:final place, :final line) => repository.buyExpansion(
           uid,
           before,
-          biome,
+          place,
           line,
         ),
-        BiomeItem(:final biome) => repository.buyBiome(uid, before, biome),
+        BiomeItem(:final place) => repository.buyBiome(uid, before, place),
       };
       await shown.future;
     } finally {
@@ -168,7 +168,7 @@ class GardenPurchase extends _$GardenPurchase {
       switch (item) {
         SeedItem(:final kind) => now.seedsOf(kind) > before.seedsOf(kind),
         RainItem() => true,
-        ExpansionItem(:final biome) ||
-        BiomeItem(:final biome) => now.sizes[biome] != before.sizes[biome],
+        ExpansionItem(:final place) ||
+        BiomeItem(:final place) => now.sizes[place] != before.sizes[place],
       };
 }

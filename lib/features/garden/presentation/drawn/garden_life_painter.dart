@@ -222,7 +222,8 @@ class GardenLifePainter extends CustomPainter {
   Offset _soil(GardenTile bed) =>
       view.bedCentre(bed) - Offset(0, view.tileWidth * _bedRaise);
 
-  Terrain _terrainOf(GardenTile bed) => terrainOf(biomeOf(bed), dark: dark);
+  Terrain _terrainOf(GardenTile bed) =>
+      terrainOf(view.world.biomeOf(bed), dark: dark);
 
   static final Map<Color, LinearGradient> _sweeps = {};
 

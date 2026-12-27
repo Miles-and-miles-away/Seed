@@ -205,17 +205,24 @@ void reloadGarden(WidgetRef ref) => ref
 @riverpod
 GardenWorld gardenWorld(Ref ref) {
   // A record, because the map of a new account never equals the last one.
-  final (meadow, coast, forest) = ref.watch(
+  final (home, left, right) = ref.watch(
     gardenDocProvider.select((doc) {
       final biomes = gardenAccountOf(const {}, doc.value ?? const {}).biomes;
-      return (biomes[Biome.meadow], biomes[Biome.coast], biomes[Biome.forest]);
+      return (
+        biomes[GardenPlace.home],
+        biomes[GardenPlace.left],
+        biomes[GardenPlace.right],
+      );
     }),
   );
+  final ground = ref.watch(
+    currentUserDataProvider.select((user) => homeOf(user.value ?? const {})),
+  );
   return GardenWorld({
-    Biome.meadow: ?meadow,
-    Biome.coast: ?coast,
-    Biome.forest: ?forest,
-  });
+    GardenPlace.home: ?home,
+    GardenPlace.left: ?left,
+    GardenPlace.right: ?right,
+  }, ground);
 }
 
 /// The seeds that the user's logged actions have opened in the shop.

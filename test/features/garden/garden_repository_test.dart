@@ -99,9 +99,9 @@ void main() {
     });
     expect((await gardenDoc().get()).data(), {
       'seeds': {'sunflower': 1, 'gourd': 1},
-      'planted': 'meadow_0_1',
+      'planted': 'home_0_1',
       'beds': {
-        'meadow_0_1': {'kind': 'sunflower', 'waterings': 0, 'lastWatered': ''},
+        'home_0_1': {'kind': 'sunflower', 'waterings': 0, 'lastWatered': ''},
       },
     });
     final watered = _plant(1, _today);
@@ -280,17 +280,17 @@ void main() {
     expect(
       gardenOf({
         'beds': {
-          'meadow_0_0': {...good, 'kind': 'triffid'},
+          'home_0_0': {...good, 'kind': 'triffid'},
           '9_9': good,
-          'meadow_1_1': 7,
+          'home_1_1': 7,
           // Late water for a plant that has moved leaves no kind.
-          'meadow_2_1': {'waterings': 4, 'lastWatered': _yesterday},
-          'forest_1_1': good,
+          'home_2_1': {'waterings': 4, 'lastWatered': _yesterday},
+          'right_1_1': good,
         },
       }),
       {
-        bedTile(Biome.meadow, 0, 0): mysteryPlant,
-        bedTile(Biome.forest, 1, 1): (
+        bedTile(GardenPlace.home, 0, 0): mysteryPlant,
+        bedTile(GardenPlace.right, 1, 1): (
           kind: PlantKind.lavender,
           waterings: 3,
           lastWatered: _yesterday,
@@ -302,7 +302,7 @@ void main() {
   group('a known plant stays itself', () {
     GardenPlant read(Object? waterings, Object? lastWatered) => gardenOf({
       'beds': {
-        'meadow_1_1': {
+        'home_1_1': {
           'kind': 'sunflower',
           'waterings': waterings,
           'lastWatered': lastWatered,
@@ -382,8 +382,8 @@ void main() {
           'birthdaySeeds': 2,
           'seeds': {'gourd': 3, 'cactus': 1, 'dewdrop': 0},
           'biomes': {
-            'coast': {'cols': 2, 'rows': 3},
-            'forest': {'cols': 2},
+            'left': {'cols': 2, 'rows': 3},
+            'right': {'cols': 2},
           },
         },
       ),
@@ -393,10 +393,39 @@ void main() {
         welcomed: true,
         birthdaySeeds: 2,
         seeds: {PlantKind.gourd: 3},
-        biomes: {Biome.coast: (cols: 2, rows: 3)},
+        biomes: {GardenPlace.left: (cols: 2, rows: 3)},
         actionCounts: {ActionCategory.food: 12},
       ),
     );
+  });
+
+  test('the home ground follows the first mascot in the user', () {
+    Biome homeWith(Object? mascots) =>
+        gardenAccountOf({'mascots': mascots}, const {}).home;
+    expect(
+      homeWith([
+        {'speciesId': 'coral'},
+        {'speciesId': 'fungi'},
+      ]),
+      Biome.coast,
+    );
+    expect(
+      homeWith([
+        {'speciesId': 'fungi'},
+      ]),
+      Biome.forest,
+    );
+    for (final broken in [
+      null,
+      'coral',
+      <Object>[],
+      [3],
+      [
+        {'speciesId': 3},
+      ],
+    ]) {
+      expect(homeWith(broken), Biome.meadow);
+    }
   });
 
   group('purchases', () {
@@ -442,7 +471,7 @@ void main() {
         final date = DateTime(2026, 1, 31 - days);
         final before = {
           for (var i = 1; i <= 6; i++)
-            bedTile(Biome.meadow, i % 3, i ~/ 3): _plant(
+            bedTile(GardenPlace.home, i % 3, i ~/ 3): _plant(
               i,
               formatDateKey(date),
             ),
@@ -480,27 +509,27 @@ void main() {
 
     test('a biome comes 2x2 and grows, as does the meadow', () async {
       await have({'points': 5000});
-      await repository.buyBiome(_uid, await account(), Biome.forest);
+      await repository.buyBiome(_uid, await account(), GardenPlace.right);
       expect((await account()).sizes, {
-        Biome.meadow: meadowStartSize,
-        Biome.forest: newBiomeSize,
+        GardenPlace.home: homeStartSize,
+        GardenPlace.right: newBiomeSize,
       });
       await repository.buyExpansion(
         _uid,
         await account(),
-        Biome.forest,
+        GardenPlace.right,
         BedLine.column,
       );
       await repository.buyExpansion(
         _uid,
         await account(),
-        Biome.meadow,
+        GardenPlace.home,
         BedLine.row,
       );
       final after = await account();
       expect(after.biomes, {
-        Biome.meadow: (cols: 3, rows: 4),
-        Biome.forest: (cols: 3, rows: 2),
+        GardenPlace.home: (cols: 3, rows: 4),
+        GardenPlace.right: (cols: 3, rows: 2),
       });
       expect(after.pointsSpent, biomePrice + 5 * bedPrice);
     });
@@ -520,11 +549,11 @@ void main() {
           ShopRefusal.balanceTooLow,
         ),
         (
-          repository.buyBiome(_uid, poor, Biome.coast),
+          repository.buyBiome(_uid, poor, GardenPlace.left),
           ShopRefusal.balanceTooLow,
         ),
         (
-          repository.buyExpansion(_uid, rich, Biome.coast, BedLine.row),
+          repository.buyExpansion(_uid, rich, GardenPlace.left, BedLine.row),
           ShopRefusal.biomeMissing,
         ),
       ]) {
@@ -556,7 +585,7 @@ void main() {
       {
         'birthdaySeeds': 1,
         'biomes': {
-          'coast': {'cols': 2, 'rows': 2},
+          'left': {'cols': 2, 'rows': 2},
         },
       },
     );
@@ -688,13 +717,13 @@ void main() {
       await repository.buyExpansion(
         _uid,
         await account(),
-        Biome.meadow,
+        GardenPlace.home,
         BedLine.row,
       );
       await expectWrites(1, 1);
       await repository.plant(
         _uid,
-        bedTile(Biome.meadow, 0, 3),
+        bedTile(GardenPlace.home, 0, 3),
         PlantKind.strawberry,
       );
       await expectWrites(1, 0);
@@ -856,25 +885,25 @@ void main() {
     testWidgets('leaves out beds that the user does not own', (tester) async {
       final beds = {
         _bed: _plant(1),
-        bedTile(Biome.meadow, 3, 0): _plant(1),
-        bedTile(Biome.coast, 1, 2): _plant(1),
+        bedTile(GardenPlace.home, 3, 0): _plant(1),
+        bedTile(GardenPlace.left, 1, 2): _plant(1),
       };
       await have(
         {'points': rainPrice},
         {
           ...bedsOf(beds),
           'biomes': {
-            'coast': {'cols': 2, 'rows': 2},
+            'left': {'cols': 2, 'rows': 2},
           },
         },
       );
       await open(tester);
       expect(container.read(gardenProvider).requireValue, {_bed: _plant(1)});
-      await gardenDoc().update({'biomes.coast.rows': 3});
+      await gardenDoc().update({'biomes.left.rows': 3});
       await settle(tester);
       expect(container.read(gardenProvider).requireValue, {
         _bed: _plant(1),
-        bedTile(Biome.coast, 1, 2): _plant(1),
+        bedTile(GardenPlace.left, 1, 2): _plant(1),
       });
       container.dispose();
     });

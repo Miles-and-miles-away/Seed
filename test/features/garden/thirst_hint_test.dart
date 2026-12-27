@@ -24,8 +24,8 @@ void main() {
         GardenView.fit(
           const Size(390, 576),
           GardenWorld({
-            for (final biome in Biome.values)
-              biome: (cols: maxBiomeSide, rows: maxBiomeSide),
+            for (final place in GardenPlace.values)
+              place: (cols: maxBiomeSide, rows: maxBiomeSide),
           }),
         ),
         mascot: const Offset(1, 1),

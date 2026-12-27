@@ -72,15 +72,19 @@ enum Decor {
       _paint(PlantBrush(canvas, light: light), index);
 }
 
-/// What stands at the rim of [biome], in turn.
+/// What stands at the rim of [biome], in turn. The clearing stays bare.
 List<Decor> rimDecorOf(Biome? biome) => switch (biome) {
   Biome.coast => const [Decor.rocks, Decor.coral, Decor.scallop, Decor.star],
   Biome.forest => const [Decor.fern, Decor.log, Decor.stone, Decor.toadstool],
-  Biome.meadow || null => const [Decor.tuft],
+  Biome.meadow => const [Decor.tuft],
+  null => const [],
 };
 
 /// The small shells of the paths, in turn.
 const List<Decor> pathShells = [Decor.fan, Decor.spire, Decor.bead];
+
+/// The small plants of the meadow paths, in turn.
+const List<Decor> pathFlowers = [Decor.tuft, Decor.daisy];
 
 void _paintTuft(PlantBrush brush, int index) {
   final blades = Path();

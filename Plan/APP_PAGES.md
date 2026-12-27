@@ -426,10 +426,12 @@ one-line description. Every tile pushes its full-screen route.
 ### Garden (`/explore/garden`)
 An isometric garden of flowerbeds and paths in up to three biomes. Each
 biome has its own ground: grass in the meadow, yellow sand with shells on
-the coast, and leaf litter in the forest. The grounds blend at their
-edges, with leaves, sand and grass that drift across. The mascot strolls
-on the paths by itself, and does the planting, watering and moving that
-the user asks for.
+the coast, and leaf litter in the forest. The first mascot that the user
+chose decides the home biome: the meadow for the seed, the coast for the
+coral and the forest for the fungi. The shop hut stands on cobbles. The
+grounds blend at their edges, with leaves, sand and grass that drift
+across. The mascot strolls on the paths by itself, and does the planting,
+watering and moving that the user asks for.
 - Reached from: the Garden card on Explore, and "Plant" on a seed page
   that a deep link opened.
 - Parameter: `/explore/garden?plant={kind}` hands a seed to the garden.

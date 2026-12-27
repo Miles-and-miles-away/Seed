@@ -930,8 +930,8 @@ three screens.
 
 - **Grid.** Isometric tiles. Flowerbeds stand between alternating rows
   and columns of paths. The mascot walks on paths only. The garden
-  starts with nine beds in the meadow and grows by biomes (see "Biomes
-  and expansion").
+  starts with nine beds in the home biome and grows by biomes (see
+  "Biomes and expansion").
 - **The mascot is not controlled.** It strolls, rests and looks at
   plants. A request goes in its task queue. It walks to a work spot
   beside the bed and does the work. A long queue makes it work faster.
@@ -1209,19 +1209,30 @@ user cannot water or move it, and the panel asks for an app update.
 
 ##### Biomes and expansion
 
-- Three biomes sit in three quadrants round one centre point: meadow,
-  coast and forest floor. Each expands in its two outward directions.
+- Three places sit in three quadrants round one centre point: home in
+  front, left and right. Each expands in its two outward directions.
   The fourth quadrant is a clearing with the shop hut. A tap on the hut
   opens the shop.
-- The meadow starts at 3x3 beds. A new biome starts at 2x2. Each biome
+- The first mascot that the user chose decides the biome of each place.
+  The user does not choose the sides. A later mascot changes nothing.
+
+  | First mascot | Home | Left | Right |
+  |---|---|---|---|
+  | Seed | Meadow | Coast | Forest |
+  | Coral | Coast | Meadow | Forest |
+  | Fungi | Forest | Coast | Meadow |
+
+- The garden stores places (`home`, `left`, `right`), not biomes, so the
+  security rules are the same for every user.
+- Home starts at 3x3 beds. A new biome starts at 2x2. Each biome
   grows to 5x5 at most (`maxBiomeSide`), so a garden has 75 beds at most.
 - The user buys a biome. Any mascot can use every biome.
 - A biome is a ground theme only. Its plants get water like the others.
-  The meadow has grass. The coast has yellow sand, and its sandy paths
-  have ripples and shells. The forest has paths of leaf litter. Both also
-  pave the path beside the clearing. The edge between two grounds sways
-  round the middle of the path they share, and goes on over the lawn to
-  the rim. Leaves, sand, shells, grass and flowers drift over that edge,
+  The meadow has grass, with tufts and flowers on its paths. The coast has yellow sand, and
+  its sandy paths have ripples and shells. The forest has paths of leaf
+  litter. The clearing has cobbles in every garden, so it stands out from
+  each biome. The edge between two grounds sways round the middle of the
+  path they share, and goes on over the lawn to the rim. Leaves, sand, shells, grass and flowers drift over that edge,
   and keep clear of beds, the hut and the fences. Things with an outline
   keep a small gap to each other.
 - An expansion adds one row or one column to one biome. The price is

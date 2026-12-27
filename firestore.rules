@@ -568,33 +568,33 @@ service cloud.firestore {
         function bedsOk(beds, oldBeds, biomes) {
           let ids = beds.keys().join(',');
           return beds.size() <= 75
-            && ids.matches('^((meadow|coast|forest)_[0-4]_[0-4](,|$))*$')
+            && ids.matches('^((home|left|right)_[0-4]_[0-4](,|$))*$')
             && (beds.diff(oldBeds).addedKeys().size() == 0
                 || bedsFit(ids, biomes));
         }
 
         function bedsFit(ids, biomes) {
-          let meadow = biomes.get('meadow', {'cols': 3, 'rows': 3});
-          let coast = biomes.get('coast', {'cols': 0, 'rows': 0});
-          let forest = biomes.get('forest', {'cols': 0, 'rows': 0});
-          return ('coast' in biomes || !ids.matches('.*coast.*'))
-            && ('forest' in biomes || !ids.matches('.*forest.*'))
-            && (meadow.cols > 3 || !ids.matches('.*meadow_3.*'))
-            && (meadow.cols > 4 || !ids.matches('.*meadow_4.*'))
-            && (meadow.rows > 3 || !ids.matches('.*meadow_._3.*'))
-            && (meadow.rows > 4 || !ids.matches('.*meadow_._4.*'))
-            && (coast.cols > 2 || !ids.matches('.*coast_2.*'))
-            && (coast.cols > 3 || !ids.matches('.*coast_3.*'))
-            && (coast.cols > 4 || !ids.matches('.*coast_4.*'))
-            && (coast.rows > 2 || !ids.matches('.*coast_._2.*'))
-            && (coast.rows > 3 || !ids.matches('.*coast_._3.*'))
-            && (coast.rows > 4 || !ids.matches('.*coast_._4.*'))
-            && (forest.cols > 2 || !ids.matches('.*forest_2.*'))
-            && (forest.cols > 3 || !ids.matches('.*forest_3.*'))
-            && (forest.cols > 4 || !ids.matches('.*forest_4.*'))
-            && (forest.rows > 2 || !ids.matches('.*forest_._2.*'))
-            && (forest.rows > 3 || !ids.matches('.*forest_._3.*'))
-            && (forest.rows > 4 || !ids.matches('.*forest_._4.*'));
+          let home = biomes.get('home', {'cols': 3, 'rows': 3});
+          let left = biomes.get('left', {'cols': 0, 'rows': 0});
+          let right = biomes.get('right', {'cols': 0, 'rows': 0});
+          return ('left' in biomes || !ids.matches('.*left.*'))
+            && ('right' in biomes || !ids.matches('.*right.*'))
+            && (home.cols > 3 || !ids.matches('.*home_3.*'))
+            && (home.cols > 4 || !ids.matches('.*home_4.*'))
+            && (home.rows > 3 || !ids.matches('.*home_._3.*'))
+            && (home.rows > 4 || !ids.matches('.*home_._4.*'))
+            && (left.cols > 2 || !ids.matches('.*left_2.*'))
+            && (left.cols > 3 || !ids.matches('.*left_3.*'))
+            && (left.cols > 4 || !ids.matches('.*left_4.*'))
+            && (left.rows > 2 || !ids.matches('.*left_._2.*'))
+            && (left.rows > 3 || !ids.matches('.*left_._3.*'))
+            && (left.rows > 4 || !ids.matches('.*left_._4.*'))
+            && (right.cols > 2 || !ids.matches('.*right_2.*'))
+            && (right.cols > 3 || !ids.matches('.*right_3.*'))
+            && (right.cols > 4 || !ids.matches('.*right_4.*'))
+            && (right.rows > 2 || !ids.matches('.*right_._2.*'))
+            && (right.rows > 3 || !ids.matches('.*right_._3.*'))
+            && (right.rows > 4 || !ids.matches('.*right_._4.*'));
         }
 
         function seedsOk(d, old) {
@@ -679,14 +679,14 @@ service cloud.firestore {
           return changed.size() == 0
             || (changed.size() == 1
                 && biomes.diff(oldBiomes).removedKeys().size() == 0
-                && changed.hasOnly(['meadow', 'coast', 'forest'])
-                && (!('meadow' in changed)
-                    || grownByOne(biomes.meadow, oldBiomes.get(
-                         'meadow', {'cols': 3, 'rows': 3})))
-                && (!('coast' in changed)
-                    || newOrGrown('coast', biomes, oldBiomes))
-                && (!('forest' in changed)
-                    || newOrGrown('forest', biomes, oldBiomes)));
+                && changed.hasOnly(['home', 'left', 'right'])
+                && (!('home' in changed)
+                    || grownByOne(biomes.home, oldBiomes.get(
+                         'home', {'cols': 3, 'rows': 3})))
+                && (!('left' in changed)
+                    || newOrGrown('left', biomes, oldBiomes))
+                && (!('right' in changed)
+                    || newOrGrown('right', biomes, oldBiomes)));
         }
 
         function newOrGrown(name, biomes, oldBiomes) {

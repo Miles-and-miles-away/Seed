@@ -121,7 +121,7 @@ void main() {
     test('strolls in a full garden where every plant is thirsty', () {
       const size = (cols: maxBiomeSide, rows: maxBiomeSide);
       final world = GardenWorld({
-        for (final biome in Biome.values) biome: size,
+        for (final place in GardenPlace.values) place: size,
       });
       for (var stage = 1; stage <= gardenerTilesPerSecond.length; stage++) {
         for (var seed = 0; seed < 10; seed++) {

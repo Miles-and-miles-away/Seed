@@ -15,7 +15,9 @@ const _near = Offset(1, 2);
 const _far = Offset(8, 8);
 const BiomeSize _largest = (cols: maxBiomeSide, rows: maxBiomeSide);
 
-final _large = GardenWorld({for (final biome in Biome.values) biome: _largest});
+final _large = GardenWorld({
+  for (final place in GardenPlace.values) place: _largest,
+});
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -54,7 +56,7 @@ void main() {
 
     for (final cols in const [3, 4]) {
       test('a meadow of $cols by 3 shows whole and stays put', () {
-        show(GardenWorld({Biome.meadow: (cols: cols, rows: 3)}));
+        show(GardenWorld({GardenPlace.home: (cols: cols, rows: 3)}));
         final whole = camera.value;
         expect(camera.zoom, 1);
         run(4, mascot: _far);

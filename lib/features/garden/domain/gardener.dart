@@ -34,7 +34,7 @@ const double _admireChance = 0.55;
 /// Where the mascot sleeps: on the lawn beside the shop hut. Between two
 /// biomes it lies further back, clear of the plants in front.
 Offset sleepSpotOf(GardenWorld world) =>
-    switch ((world.sizes[Biome.coast], world.sizes[Biome.forest])) {
+    switch ((world.sizes[GardenPlace.left], world.sizes[GardenPlace.right])) {
       (null, _?) => const Offset(-2.3, 0),
       (_?, _?) => const Offset(-0.6, -3),
       _ => const Offset(0, -2.3),
@@ -62,7 +62,7 @@ class Gardener {
        _tile = start,
        _world = world ?? GardenWorld();
 
-  /// A path of the meadow, which every garden has, beside the beds.
+  /// A path of the home, which every garden has, beside the beds.
   static const GardenTile _home = (x: 3, y: 6);
 
   /// The crossroads, which every garden has in front of the shop hut.

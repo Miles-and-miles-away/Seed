@@ -490,7 +490,7 @@ void main() {
   testWidgets('a late purchase says why every other button waits', (
     tester,
   ) async {
-    await garden.haveBed('meadow_1_1', 'sunflower');
+    await garden.haveBed('home_1_1', 'sunflower');
     await openShop(tester, repository: _SlowRepository(garden.firestore));
     await scrollTo(tester, _sale(15));
     await buy(tester, _sale(15));
@@ -511,7 +511,7 @@ void main() {
   testWidgets('leaving during the purchase of rain keeps the rain', (
     tester,
   ) async {
-    await garden.haveBed('meadow_1_1', 'sunflower');
+    await garden.haveBed('home_1_1', 'sunflower');
     final repository = _SlowRepository(garden.firestore);
     await garden.pump(tester, repository: repository, points: 200);
     tapHut(tester);
@@ -559,7 +559,7 @@ void main() {
     await settle(tester);
     await garden.haveGarden({
       'biomes': {
-        'meadow': {'cols': 4, 'rows': 4},
+        'home': {'cols': 4, 'rows': 4},
       },
     });
     await settle(tester);
@@ -573,12 +573,12 @@ void main() {
   Map<String, Object> fullMeadow(int rows) => {
     'welcomed': true,
     'biomes': {
-      'meadow': {'cols': 3, 'rows': rows},
+      'home': {'cols': 3, 'rows': rows},
     },
     'beds': {
       for (var col = 0; col < 3; col++)
         for (var row = 0; row < 3; row++)
-          'meadow_${col}_$row': {
+          'home_${col}_$row': {
             'kind': 'sunflower',
             'waterings': 1,
             'lastWatered': '2026-01-02',
@@ -650,8 +650,8 @@ void main() {
   });
 
   testWidgets('rain has no use while no plant is thirsty', (tester) async {
-    await garden.haveBed('meadow_0_0', 'sunflower', lastWatered: '2026-01-02');
-    await garden.haveBed('coast_0_0', 'sunflower', lastWatered: '2025-12-28');
+    await garden.haveBed('home_0_0', 'sunflower', lastWatered: '2026-01-02');
+    await garden.haveBed('left_0_0', 'sunflower', lastWatered: '2025-12-28');
     await openShop(tester);
     expect(_sale(15), findsNothing);
     expect(find.text('No plant is thirsty right now.'), findsOneWidget);
@@ -661,8 +661,8 @@ void main() {
   testWidgets('rain waters every plant and returns to the garden', (
     tester,
   ) async {
-    await garden.haveBed('meadow_0_0', 'sunflower');
-    await garden.haveBed('meadow_1_1', 'strawberry');
+    await garden.haveBed('home_0_0', 'sunflower');
+    await garden.haveBed('home_1_1', 'strawberry');
     await garden.pump(tester, points: 200, bag: const {'welcomed': true});
     tapHut(tester);
     await settle(tester);
@@ -682,7 +682,7 @@ void main() {
   });
 
   testWidgets('with reduced motion, words tell of the rain', (tester) async {
-    await garden.haveBed('meadow_1_1', 'sunflower');
+    await garden.haveBed('home_1_1', 'sunflower');
     await garden.pump(
       tester,
       still: true,
@@ -708,16 +708,13 @@ void main() {
     await tester.tap(find.text('Stay in the shop'));
     await settle(tester);
     expect(find.text('12 flowerbeds now'), findsOneWidget);
-    expect((await garden.storedMap('biomes'))['meadow'], {
-      'cols': 4,
-      'rows': 3,
-    });
+    expect((await garden.storedMap('biomes'))['home'], {'cols': 4, 'rows': 3});
 
     await scrollTo(tester, find.text('Coast'));
     await buy(tester, inCard('Coast', _sale(600)));
     await tester.tap(find.text('See the garden'));
     await settle(tester, 10);
-    expect((await garden.storedMap('biomes'))['coast'], {'cols': 2, 'rows': 2});
+    expect((await garden.storedMap('biomes'))['left'], {'cols': 2, 'rows': 2});
     expect(await garden.spent(), 720);
     expect(find.byType(GardenShopScreen), findsNothing);
     await closeGarden(tester);
@@ -728,7 +725,7 @@ void main() {
   ) async {
     await garden.haveGarden({
       'biomes': {
-        'meadow': {'cols': 5, 'rows': 5},
+        'home': {'cols': 5, 'rows': 5},
       },
     });
     await openShop(tester, points: 5000);
@@ -752,7 +749,7 @@ void main() {
                 ),
               ),
               child: ShopSizeCard(
-                biome: Biome.coast,
+                place: GardenPlace.left,
                 size: newBiomeSize,
                 account: const GardenAccount(),
                 onBuy: (_) {},
@@ -805,7 +802,7 @@ void main() {
     await settle(tester, 10);
     await tester.tap(mapBed('Meadow, row 2, column 2, empty'));
     await settle(tester);
-    expect((await garden.beds())['meadow_1_1']?['kind'], 'lavender');
+    expect((await garden.beds())['home_1_1']?['kind'], 'lavender');
     await closeGarden(tester);
   });
 
@@ -832,7 +829,7 @@ void main() {
       await settle(tester, 10);
       await tester.tap(mapBed('Meadow, row 2, column 2, empty'));
       await settle(tester);
-      expect((await garden.beds())['meadow_1_1']?['kind'], 'lavender');
+      expect((await garden.beds())['home_1_1']?['kind'], 'lavender');
       await tester.tap(find.byType(BackButton));
       await settle(tester);
       expect(find.byType(ExploreScreen), findsOneWidget);
@@ -860,7 +857,7 @@ void main() {
       await tester.tap(mapBed('Meadow, row 2, column $column, empty'));
       await settle(tester);
     }
-    expect((await garden.beds()).keys, ['meadow_0_1', 'meadow_1_1']);
+    expect((await garden.beds()).keys, ['home_0_1', 'home_1_1']);
     await closeGarden(tester);
   });
 
@@ -987,7 +984,7 @@ void main() {
     await settle(tester, 10);
     await tester.tap(mapBed('Meadow, row 2, column 2, empty'));
     await settle(tester);
-    expect((await garden.beds())['meadow_1_1']?['kind'], 'sunflower');
+    expect((await garden.beds())['home_1_1']?['kind'], 'sunflower');
     expect((await garden.bag())['sunflower'] ?? 0, 0);
     await closeGarden(tester);
   });
@@ -1023,7 +1020,7 @@ void main() {
       for (final width in const [320.0, 390.0]) (language, width),
   ]) {
     testWidgets('fits $language at $width, text x2', (tester) async {
-      await garden.haveBed('meadow_0_0', 'sunflower');
+      await garden.haveBed('home_0_0', 'sunflower');
       await garden.pump(
         tester,
         route: appRoutes.gardenShop,

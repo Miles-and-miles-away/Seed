@@ -19,8 +19,11 @@ abstract class GardenAccount with _$GardenAccount {
     /// The seed bag.
     @Default({}) Map<PlantKind, int> seeds,
 
-    /// The biomes as stored. [sizes] adds the free meadow.
-    @Default({}) Map<Biome, BiomeSize> biomes,
+    /// The biomes as stored. [sizes] adds the free home.
+    @Default({}) Map<GardenPlace, BiomeSize> biomes,
+
+    /// The ground of the first place.
+    @Default(Biome.meadow) Biome home,
 
     /// Birthday seeds that all mascots together have given so far.
     @Default(0) int birthdaySeeds,
@@ -40,7 +43,7 @@ abstract class GardenAccount with _$GardenAccount {
   /// The points that the user can still spend.
   int get balance => math.max(0, points - pointsSpent);
 
-  Map<Biome, BiomeSize> get sizes => biomeSizes(biomes);
+  Map<GardenPlace, BiomeSize> get sizes => biomeSizes(biomes);
 
   int seedsOf(PlantKind kind) => seeds[kind] ?? 0;
 }

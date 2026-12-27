@@ -408,7 +408,7 @@ final class GardenWorldProvider
   }
 }
 
-String _$gardenWorldHash() => r'5a25e35a39134bd370e27eedffd8779488691d68';
+String _$gardenWorldHash() => r'6fc342bf4229a95a9120d744ff6c2ca5429b2033';
 
 /// The seeds that the user's logged actions have opened in the shop.
 

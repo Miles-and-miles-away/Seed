@@ -129,16 +129,16 @@ class _GardenMapState extends State<GardenMap> {
   TransformationController? _place;
 
   /// The cells of the grid that hold ground, with cell (0, 0) the first of
-  /// the meadow.
+  /// the home.
   late final Rect _cells = widget.world.sizes.keys
       .map(_cellsOf)
       .reduce((all, part) => all.expandToInclude(part));
 
-  Rect _cellsOf(Biome biome) {
-    final (:cols, :rows) = widget.world.sizes[biome]!;
+  Rect _cellsOf(GardenPlace place) {
+    final (:cols, :rows) = widget.world.sizes[place]!;
     return Rect.fromPoints(
       Offset.zero,
-      Offset(1.0 * biome.xSign * cols, 1.0 * biome.ySign * rows),
+      Offset(1.0 * place.xSign * cols, 1.0 * place.ySign * rows),
     );
   }
 
@@ -173,7 +173,10 @@ class _GardenMapState extends State<GardenMap> {
           minScale: least,
           maxScale: _closest,
           transformationController: _place ??= TransformationController(
-            _startAt(cell, whole, shown),
+            // A screen reader finds only the beds that are in view.
+            MediaQuery.accessibleNavigationOf(context)
+                ? Matrix4.diagonal3Values(least, least, 1)
+                : _startAt(cell, whole, shown),
           ),
           child: SizedBox.fromSize(
             size: whole,
@@ -199,7 +202,7 @@ class _GardenMapState extends State<GardenMap> {
   Widget _buildGrounds(double cell, double nameHeight) {
     final l10n = AppLocalizations.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
-    Rect place(Rect cells) {
+    Rect areaOf(Rect cells) {
       final at = cells.shift(-_cells.topLeft);
       return Rect.fromLTRB(
         at.left * cell,
@@ -214,7 +217,7 @@ class _GardenMapState extends State<GardenMap> {
       (widget.mascotAt.dx / 2).roundToDouble(),
       (widget.mascotAt.dy / 2).roundToDouble(),
     );
-    final mascot = place(crossing & Size.zero).center;
+    final mascot = areaOf(crossing & Size.zero).center;
     final mascotSize = cell * _mascotShare;
     final width = _cells.width * cell;
     final atSide = mascot.dx <= 0 || mascot.dx >= width;
@@ -222,13 +225,13 @@ class _GardenMapState extends State<GardenMap> {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        for (final biome in widget.world.sizes.keys) ...[
+        for (final place in widget.world.sizes.keys) ...[
           Positioned.fromRect(
-            rect: place(_cellsOf(biome)).deflate(_groundInset),
+            rect: areaOf(_cellsOf(place)).deflate(_groundInset),
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: groundColor(
-                  terrainOf(biome, dark: dark).top,
+                  terrainOf(biomeAt(place, widget.world.home), dark: dark).top,
                   dark: dark,
                 ),
                 borderRadius: borderRadiusMd,
@@ -236,15 +239,15 @@ class _GardenMapState extends State<GardenMap> {
             ),
           ),
           Positioned(
-            left: place(_cellsOf(biome)).left,
-            width: place(_cellsOf(biome)).width,
-            top: biome.ySign < 0 ? 0 : place(_cellsOf(biome)).bottom,
+            left: areaOf(_cellsOf(place)).left,
+            width: areaOf(_cellsOf(place)).width,
+            top: place.ySign < 0 ? 0 : areaOf(_cellsOf(place)).bottom,
             height: nameHeight,
             child: ExcludeSemantics(
               child: Center(
                 child: FittedBox(
                   child: Text(
-                    l10n.biomeName(biome),
+                    l10n.biomeName(biomeAt(place, widget.world.home)),
                     style: Theme.of(context).textTheme.labelLarge,
                   ),
                 ),
@@ -254,13 +257,13 @@ class _GardenMapState extends State<GardenMap> {
         ],
         for (final bed in widget.world.beds)
           Positioned.fromRect(
-            rect: place(
+            rect: areaOf(
               Offset((bed.x - 1) / 2, (bed.y - 1) / 2) & const Size.square(1),
             ),
             child: _MapBed(
               label: _labelOf(l10n, bed),
               plant: widget.garden[bed],
-              terrain: terrainOf(biomeOf(bed), dark: dark),
+              terrain: terrainOf(widget.world.biomeOf(bed), dark: dark),
               dark: dark,
               today: widget.today,
               golden: bed == widget.goldenBed,
@@ -304,7 +307,7 @@ class _GardenMapState extends State<GardenMap> {
   String _labelOf(AppLocalizations l10n, GardenTile bed) {
     final plant = widget.garden[bed];
     return l10n.gardenMapBed(
-      l10n.biomeName(biomeOf(bed)),
+      l10n.biomeName(widget.world.biomeOf(bed)),
       (bed.y.abs() + 1) ~/ 2,
       (bed.x.abs() + 1) ~/ 2,
       plant == null

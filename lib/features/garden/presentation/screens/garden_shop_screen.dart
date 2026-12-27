@@ -116,16 +116,16 @@ class _GardenShopScreenState extends ConsumerState<GardenShopScreen>
           const SizedBox(height: spacingXxl),
           _Heading(l10n.gardenShopLand, key: _landKey),
           const SizedBox(height: spacingSm),
-          for (final biome in Biome.values)
-            if (account.sizes[biome] case final size?)
+          for (final place in GardenPlace.values)
+            if (account.sizes[place] case final size?)
               ShopSizeCard(
-                biome: biome,
+                place: place,
                 size: size,
                 account: account,
                 onBuy: onBuy,
               )
             else
-              ShopBiomeCard(biome: biome, account: account, onBuy: onBuy),
+              ShopBiomeCard(place: place, account: account, onBuy: onBuy),
         ],
       ),
     );

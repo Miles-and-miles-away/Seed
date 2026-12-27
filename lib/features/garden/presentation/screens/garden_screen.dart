@@ -379,12 +379,12 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     switch (item) {
       case SeedItem(:final kind):
         await _plantSeed(kind);
-      case ExpansionItem(:final biome) || BiomeItem(:final biome):
+      case ExpansionItem(:final place) || BiomeItem(:final place):
         _lookAt(
           ref
               .read(gardenWorldProvider)
               .beds
-              .lastWhere((bed) => biomeOf(bed) == biome),
+              .lastWhere((bed) => placeOf(bed) == place),
         );
       case RainItem() || null:
         break;

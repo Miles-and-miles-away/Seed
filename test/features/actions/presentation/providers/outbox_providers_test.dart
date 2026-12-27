@@ -1191,10 +1191,10 @@ void main() {
     Future<void> plant() => garden().set({
       'beds': {
         for (final (bed, kind) in [
-          ('meadow_0_0', 'sunflower'),
-          ('meadow_1_1', 'pinwheel'),
+          ('home_0_0', 'sunflower'),
+          ('home_1_1', 'pinwheel'),
           (
-            'meadow_2_2',
+            'home_2_2',
             PlantKind.values
                 .firstWhere((it) => it.category == ActionCategory.transport)
                 .name,
@@ -1225,7 +1225,7 @@ void main() {
       await plant();
       final c = await container();
       expect(await log(c, recycle), isTrue);
-      final first = {'day': today(), 'bed': 'meadow_1_1', 'kind': 'pinwheel'};
+      final first = {'day': today(), 'bed': 'home_1_1', 'kind': 'pinwheel'};
       expect(await drop(), first);
       expect(await log(c, calculated.toActionModel(), calculated), isFalse);
       expect(await drop(), first);
@@ -1259,7 +1259,7 @@ void main() {
       await plant();
       final c = await container();
       await log(c, calculated.toActionModel(), calculated);
-      expect((await drop())!['bed'], 'meadow_2_2');
+      expect((await drop())!['bed'], 'home_2_2');
     });
 
     test('gets no drop from an action without a plant', () async {
@@ -1291,7 +1291,7 @@ void main() {
 
       flaky.failSaves = false;
       await log(c, recycle);
-      expect((await drop())!['bed'], 'meadow_1_1');
+      expect((await drop())!['bed'], 'home_1_1');
     });
 
     test('that never answers does not hold the log', () async {

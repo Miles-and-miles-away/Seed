@@ -125,7 +125,7 @@ class ShopBuyButton extends ConsumerWidget {
       null when late => l10n.gardenShopWaiting,
       _ => null,
     };
-    final name = l10n.shopItemName(item);
+    final name = l10n.shopItemName(item, account.home);
     final words = item is SeedItem && account.seedsOf(item.kind) > 0
         ? l10n.gardenShopBuyAnother(price)
         : l10n.gardenShopBuyFor(price);

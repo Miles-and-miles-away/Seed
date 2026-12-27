@@ -194,13 +194,13 @@ void main() {
 
   for (final (count, most, world) in [
     (9, 20, _world),
-    (25, 40, GardenWorld(const {Biome.meadow: (cols: 5, rows: 5)})),
+    (25, 40, GardenWorld(const {GardenPlace.home: (cols: 5, rows: 5)})),
     (
       75,
       160,
       GardenWorld({
-        for (final biome in Biome.values)
-          biome: (cols: maxBiomeSide, rows: maxBiomeSide),
+        for (final place in GardenPlace.values)
+          place: (cols: maxBiomeSide, rows: maxBiomeSide),
       }),
     ),
   ]) {
@@ -514,7 +514,7 @@ void main() {
     animator
       ..sync(
         {},
-        world: GardenWorld(const {Biome.coast: newBiomeSize}),
+        world: GardenWorld(const {GardenPlace.left: newBiomeSize}),
         today: _day,
       )
       ..plant(coast)

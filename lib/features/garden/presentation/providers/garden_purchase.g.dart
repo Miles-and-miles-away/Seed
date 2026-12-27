@@ -95,7 +95,7 @@ final class GardenPurchaseProvider
   }
 }
 
-String _$gardenPurchaseHash() => r'a1a60f7ea6c23f0c576eff2585f222f9ef844d3f';
+String _$gardenPurchaseHash() => r'c9bd5a8d176601d3e5837f5a812085171b112309';
 
 /// The last purchase of the user. One is under way until the app shows
 /// what was bought, so a double tap never buys twice or at an old price.

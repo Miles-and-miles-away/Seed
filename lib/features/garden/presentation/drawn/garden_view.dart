@@ -5,16 +5,16 @@ import 'package:flutter/rendering.dart';
 
 import 'package:seed_app/features/garden/domain/garden_grid.dart';
 
-/// The ground of one biome in tiles, or of the clearing behind the paths.
-typedef GardenGround = ({Biome? biome, Rect rect});
+/// The ground of one place in tiles, or of the clearing behind the paths.
+typedef GardenGround = ({GardenPlace? place, Rect rect});
 
 /// The ground of the shop hut, which grows once both its neighbours exist.
-Rect _clearingOf(Map<Biome, BiomeSize> sizes) {
-  final (coast, forest) = (sizes[Biome.coast], sizes[Biome.forest]);
-  if (coast == null || forest == null) {
+Rect _clearingOf(Map<GardenPlace, BiomeSize> sizes) {
+  final (left, right) = (sizes[GardenPlace.left], sizes[GardenPlace.right]);
+  if (left == null || right == null) {
     return const Rect.fromLTRB(-2, -2, 0, 0);
   }
-  return Rect.fromLTRB(-2.0 * coast.cols, -2.0 * forest.rows, 0, 0);
+  return Rect.fromLTRB(-2.0 * left.cols, -2.0 * right.rows, 0, 0);
 }
 
 /// Where the isometric garden lies on the screen.
@@ -25,15 +25,15 @@ class GardenView {
   /// Fits the whole of [world] into [size].
   factory GardenView.fit(Size size, GardenWorld world) {
     final grounds = <GardenGround>[
-      (biome: null, rect: _clearingOf(world.sizes)),
-      for (final MapEntry(key: biome, value: size) in world.sizes.entries)
+      (place: null, rect: _clearingOf(world.sizes)),
+      for (final MapEntry(key: place, value: size) in world.sizes.entries)
         (
-          biome: biome,
+          place: place,
           rect: Rect.fromPoints(
             Offset.zero,
             Offset(
-              biome.xSign * 2.0 * size.cols,
-              biome.ySign * 2.0 * size.rows,
+              place.xSign * 2.0 * size.cols,
+              place.ySign * 2.0 * size.rows,
             ),
           ),
         ),

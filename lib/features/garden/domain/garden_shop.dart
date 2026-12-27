@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'package:seed_app/features/garden/domain/garden_account.dart';
 import 'package:seed_app/features/garden/domain/garden_grid.dart';
@@ -48,22 +48,22 @@ class RainItem extends ShopItem {
 }
 
 class ExpansionItem extends ShopItem {
-  const ExpansionItem(this.biome, this.line);
+  const ExpansionItem(this.place, this.line);
 
-  final Biome biome;
+  final GardenPlace place;
   final BedLine line;
 
   @override
-  Object get _key => (biome, line);
+  Object get _key => (place, line);
 }
 
 class BiomeItem extends ShopItem {
-  const BiomeItem(this.biome);
+  const BiomeItem(this.place);
 
-  final Biome biome;
+  final GardenPlace place;
 
   @override
-  Object get _key => biome;
+  Object get _key => place;
 }
 
 /// Why the shop does not sell an item right now.
@@ -86,12 +86,12 @@ List<ShopItem> shopItems(GardenAccount account) => [
   for (final kind in PlantKind.values)
     if (kind != PlantKind.lavender) SeedItem(kind),
   const RainItem(),
-  for (final biome in account.sizes.keys)
+  for (final place in account.sizes.keys)
     for (final line in BedLine.values)
-      if (expandedSize(account.sizes[biome]!, line) != null)
-        ExpansionItem(biome, line),
-  for (final biome in Biome.values)
-    if (!account.sizes.containsKey(biome)) BiomeItem(biome),
+      if (expandedSize(account.sizes[place]!, line) != null)
+        ExpansionItem(place, line),
+  for (final place in GardenPlace.values)
+    if (!account.sizes.containsKey(place)) BiomeItem(place),
 ];
 
 /// [size] with one more [line], or null at the largest size.
@@ -109,9 +109,9 @@ int priceOf(ShopItem item, GardenAccount account) => switch (item) {
   SeedItem() => seedPrice,
   RainItem() => rainPrice,
   BiomeItem() => biomePrice,
-  ExpansionItem(:final biome, :final line) =>
+  ExpansionItem(:final place, :final line) =>
     bedPrice *
-        switch ((account.sizes[biome] ?? newBiomeSize, line)) {
+        switch ((account.sizes[place] ?? newBiomeSize, line)) {
           (final size, BedLine.column) => size.rows,
           (final size, BedLine.row) => size.cols,
         },
@@ -143,8 +143,8 @@ ShopRefusal? refusalOf(
   required GardenDay today,
 }) {
   final size = switch (item) {
-    ExpansionItem(:final biome) ||
-    BiomeItem(:final biome) => account.sizes[biome],
+    ExpansionItem(:final place) ||
+    BiomeItem(:final place) => account.sizes[place],
     _ => null,
   };
   return switch (item) {

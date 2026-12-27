@@ -15,7 +15,7 @@ void main() {
       tester,
     ) async {
       await garden.haveBed(
-        'meadow_1_1',
+        'home_1_1',
         'gourd',
         waterings: 6,
         lastWatered: '2026-01-02',

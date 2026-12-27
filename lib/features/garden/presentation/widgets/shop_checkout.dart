@@ -45,7 +45,7 @@ mixin ShopCheckout<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     final hasNoBed = item is SeedItem && !hasFreeBed;
     final agreed = await showConfirmDialog(
       context,
-      title: l10n.shopItemName(item),
+      title: l10n.shopItemName(item, account.home),
       message: hasNoBed ? '$cost\n\n${l10n.gardenShopNoBed}' : cost,
       confirmLabel: l10n.gardenShopBuy,
       alternative: hasNoBed
@@ -113,16 +113,18 @@ mixin ShopCheckout<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       if (goesOn && mounted) hasBed ? leaveWith(item) : showLand();
       return;
     }
-    final biome = switch (item) {
-      ExpansionItem(:final biome) || BiomeItem(:final biome) => biome,
-      _ => Biome.meadow,
+    final place = switch (item) {
+      ExpansionItem(:final place) || BiomeItem(:final place) => place,
+      _ => GardenPlace.home,
     };
+    final world = ref.read(gardenWorldProvider);
     final looks = await showGardenCelebration(
       context,
       title: _messageOf(PurchaseOutcome.bought, item, l10n),
       art: BiomePreview(
-        biome: biome,
-        size: ref.read(gardenWorldProvider).sizes[biome]!,
+        place: place,
+        home: world.home,
+        size: world.sizes[place]!,
         width: celebrationArtSize,
       ),
       actionLabel: l10n.gardenShopSeeGarden,

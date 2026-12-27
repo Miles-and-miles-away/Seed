@@ -13,6 +13,7 @@ import 'package:seed_app/features/garden/presentation/drawn/garden_ground_painte
 import 'package:seed_app/features/garden/presentation/drawn/garden_hut.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_life_painter.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_rain.dart';
+import 'package:seed_app/features/garden/presentation/drawn/garden_sky_painter.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_tools.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_view.dart';
 import 'package:seed_app/features/garden/presentation/drawn/plant_painter.dart';
@@ -52,7 +53,7 @@ const double _hop = 7;
 final _world = GardenWorld();
 const BiomeSize _largest = (cols: maxBiomeSide, rows: maxBiomeSide);
 final _fullWorld = GardenWorld({
-  for (final biome in Biome.values) biome: _largest,
+  for (final place in GardenPlace.values) place: _largest,
 });
 
 Future<Uint8List> _pixels(CustomPainter painter, Size size) async {
@@ -580,7 +581,9 @@ void main() {
     const seed = (kind: PlantKind.sunflower, waterings: 0, lastWatered: '');
     final view = GardenView.fit(const Size(1200, 1200), _fullWorld);
     for (final biome in Biome.values) {
-      final bed = _fullWorld.beds.firstWhere((bed) => biomeOf(bed) == biome);
+      final bed = _fullWorld.beds.firstWhere(
+        (bed) => _fullWorld.biomeOf(bed) == biome,
+      );
       animator.sync({bed: seed}, world: _fullWorld, today: _day);
       final pixels = await _pixels(fullPainter(view), view.size);
       final PlantSoil(:mound) = terrainOf(biome, dark: false).plantSoil;
@@ -731,7 +734,7 @@ void main() {
       ..sync(const {}, world: _fullWorld, today: _day);
     final open = {
       for (final bed in _fullWorld.beds)
-        if (biomeOf(bed) == Biome.coast) bed,
+        if (placeOf(bed) == GardenPlace.left) bed,
     };
     Future<int> gold({required bool dark}) async => _count(
       await _pixels(fullPainter(view, dark: dark, openBeds: open), view.size),
@@ -797,9 +800,9 @@ void main() {
     for (final world in [
       _world,
       _fullWorld,
-      GardenWorld(const {Biome.coast: newBiomeSize}),
-      GardenWorld(const {Biome.forest: newBiomeSize}),
-      GardenWorld(const {Biome.meadow: _largest}),
+      GardenWorld(const {GardenPlace.left: newBiomeSize}),
+      GardenWorld(const {GardenPlace.right: newBiomeSize}),
+      GardenWorld(const {GardenPlace.home: _largest}),
     ]) {
       const size = Size(390, 560);
       final view = GardenView.fit(size, world);
@@ -823,13 +826,13 @@ void main() {
   test('the mascot sleeps clear of the hut, the beds and the drops', () {
     const sizes = [null, newBiomeSize, _largest];
     var drops = 0;
-    for (final meadow in [meadowStartSize, _largest]) {
+    for (final meadow in [homeStartSize, _largest]) {
       for (final coast in sizes) {
         for (final forest in sizes) {
           final world = GardenWorld({
-            Biome.meadow: meadow,
-            Biome.coast: ?coast,
-            Biome.forest: ?forest,
+            GardenPlace.home: meadow,
+            GardenPlace.left: ?coast,
+            GardenPlace.right: ?forest,
           });
           final view = GardenView.fit(const Size(1200, 1600), world);
           final reason = '$meadow $coast $forest';
