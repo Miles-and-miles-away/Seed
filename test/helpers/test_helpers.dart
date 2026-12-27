@@ -364,6 +364,25 @@ void stressWidthLayoutTests(
   }
 });
 
+/// Pumps [frames] frames, 100 ms apart, and expects [finder] in the middle
+/// of the screen's width in each frame that shows it, and in at least one.
+Future<void> expectCentred(
+  WidgetTester tester,
+  Finder finder, {
+  int frames = 1,
+}) async {
+  final view = tester.view;
+  final middle = view.physicalSize.width / view.devicePixelRatio / 2;
+  final offsets = <double>[];
+  for (var i = 0; i < frames; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+    if (finder.evaluate().isEmpty) continue;
+    offsets.add(tester.getCenter(finder).dx - middle);
+  }
+  expect(offsets, isNotEmpty, reason: 'never shown: $finder');
+  expect(offsets, everyElement(closeTo(0, 0.5)), reason: 'px off the middle');
+}
+
 /// Pump until [finder] resolves or the budget runs out. For screens with
 /// infinite idle animations that never settle; each step yields to the
 /// real event loop via runAsync so asset futures and streams can emit.

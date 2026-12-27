@@ -346,7 +346,7 @@ void main() {
       ]);
       await pumpTrigger(tester, WalkthroughItem.calculators);
 
-      expect(find.text('Next'), findsOneWidget);
+      await expectCentred(tester, find.text('Next'));
       await tapButton(tester, 'Next');
       await tapButton(tester, 'Next');
       await tapButton(tester, 'Next');

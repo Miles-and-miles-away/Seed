@@ -27,7 +27,7 @@ class _Repo extends Mock implements MascotRepository {}
 const _svg = 'assets/eco_dex/climate_02.svg';
 const _uid = walkthroughTestUid;
 
-const _sizes = [Size(320, 568), Size(360, 740)];
+const _sizes = [Size(320, 568), Size(360, 740), Size(430, 932)];
 const _scales = [1.0, 2.0, 3.0];
 const _langs = ['en', 'ja', 'es'];
 
@@ -180,16 +180,15 @@ Future<void> _runCase(
     ),
   );
   _open(kind, context);
-  final title = find.byType(CelebrationTitle);
-  final offCentre = <double>{};
-  for (var i = 0; i < 30; i++) {
-    await tester.pump(const Duration(milliseconds: 100));
-    if (title.evaluate().isEmpty) continue;
-    final dx = tester.getCenter(title).dx - size.width / 2;
-    if (dx.abs() > 0.5) offCentre.add(dx);
-  }
-
   final l10n = lookupAppLocalizations(Locale(lang));
+  await expectCentred(
+    tester,
+    kind == _Kind.streak
+        ? find.text(l10n.streakMilestoneTitle)
+        : find.byType(CelebrationTitle),
+    frames: 30,
+  );
+
   if (kind == _Kind.eggHatching) {
     await tester.enterText(find.byType(TextField), 'Bud');
   }
@@ -211,7 +210,6 @@ Future<void> _runCase(
 
   FlutterError.onError = previous;
   expect(overflows, isEmpty);
-  expect(offCentre, isEmpty);
   expect(_root(kind), findsNothing);
 
   await tester.pumpWidget(const SizedBox.shrink());
