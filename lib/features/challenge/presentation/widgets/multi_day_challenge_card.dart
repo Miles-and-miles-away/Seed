@@ -5,12 +5,10 @@ import 'package:go_router/go_router.dart';
 import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
-import 'package:seed_app/core/utils/date_helpers.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/challenge/domain/models/active_multi_day_challenge.dart';
 import 'package:seed_app/features/challenge/domain/models/challenge_templates.dart';
 import 'package:seed_app/features/challenge/presentation/providers/challenge_providers.dart';
-import 'package:seed_app/shared/providers/clock_provider.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
 
 /// Title width at 320pt: Home padding, card chrome, icon, gaps, chevron.
@@ -48,16 +46,7 @@ class MultiDayChallengeCard extends ConsumerWidget {
         );
     if (template == null) return const SizedBox.shrink();
 
-    // A completion date before yesterday means the run is already
-    // broken (the next log resets to day 1); show zero progress
-    // instead of the stale day count.
-    final now = ref.watch(clockProvider)();
-    final lastDate = activeChallenge.lastCompletionDate;
-    final isBroken =
-        lastDate.isNotEmpty &&
-        lastDate != formatDateKey(now) &&
-        lastDate != formatDateKey(previousCalendarDay(now));
-    final currentDay = isBroken ? 0 : activeChallenge.currentDay;
+    final currentDay = activeChallenge.currentDay;
     final targetDays = activeChallenge.targetDays > 0
         ? activeChallenge.targetDays
         : template.targetDays;

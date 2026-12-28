@@ -34,33 +34,12 @@ class EvolutionCelebration extends ConsumerStatefulWidget {
       _EvolutionCelebrationState();
 }
 
-class _EvolutionCelebrationState extends ConsumerState<EvolutionCelebration> {
+class _EvolutionCelebrationState extends ConsumerState<EvolutionCelebration>
+    with CelebrationEntrance {
   static const double _mascotSize = 160;
   static final Duration _glowDelay = Duration(
     milliseconds: (smokeSwapSeconds * 1000).round(),
   );
-
-  bool _showContent = false;
-  bool _showButton = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _startAnimationSequence();
-  }
-
-  Future<void> _startAnimationSequence() async {
-    // Show content after brief delay for dramatic effect
-    await Future<void>.delayed(durationNormal);
-    if (mounted) {
-      setState(() => _showContent = true);
-    }
-
-    await Future<void>.delayed(durationShowcase);
-    if (mounted) {
-      setState(() => _showButton = true);
-    }
-  }
 
   /// What the mascot can do from [stage] on, or null for nothing new.
   static String? _learned(
@@ -113,18 +92,10 @@ class _EvolutionCelebrationState extends ConsumerState<EvolutionCelebration> {
 
     return CelebrationOverlay(
       children: [
-        TimedConfettiLayer(
-          colors: [
-            AppColors.gold,
-            colorScheme.primary,
-            colorScheme.secondary,
-            AppColors.success,
-            AppColors.celebrationPink,
-          ],
-        ),
+        TimedConfettiLayer(colors: themedConfettiColors(colorScheme)),
 
         // Main content
-        if (_showContent)
+        if (showContent)
           SafeArea(
             child: CelebrationScrollBody(
               children: [
@@ -195,58 +166,13 @@ class _EvolutionCelebrationState extends ConsumerState<EvolutionCelebration> {
 
                 Column(
                   children: [
-                    // Stage badge
-                    Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: spacingXxl,
-                            vertical: spacingMd,
-                          ),
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [
-                                AppColors.gold,
-                                AppColors.celebrationOrange,
-                              ],
-                            ),
-                            borderRadius: borderRadiusXxl,
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.gold.withValues(
-                                  alpha: opacityMedium,
-                                ),
-                                blurRadius: 16,
-                                spreadRadius: 2,
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.star,
-                                color: Colors.white,
-                                size: 24,
-                              ),
-                              const SizedBox(width: spacingSm),
-                              Flexible(
-                                child: Text(
-                                  stageName ?? l10n.stageFallback(currentStage),
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        )
-                        .animate()
-                        .fadeIn(delay: 1000.ms, duration: durationFast)
-                        .scale(
-                          begin: const Offset(0.5, 0.5),
-                          end: const Offset(1, 1),
-                          curve: Curves.elasticOut,
-                        ),
+                    CelebrationBadge(
+                      icon: Icons.star,
+                      iconSize: 24,
+                      label: stageName ?? l10n.stageFallback(currentStage),
+                      style: theme.textTheme.titleMedium,
+                      delay: 1000.ms,
+                    ),
 
                     const SizedBox(height: spacingLg),
 
@@ -278,7 +204,7 @@ class _EvolutionCelebrationState extends ConsumerState<EvolutionCelebration> {
                 Column(
                   children: [
                     // Continue button
-                    if (_showButton)
+                    if (showButton)
                       Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: spacingHuge,

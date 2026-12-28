@@ -1865,19 +1865,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mascotLinkTitle => 'あなたのマスコット';
 
   @override
-  String get transportJourneyEmpty => '区間を追加して行程を作ると、CO2e排出量が表示されます。';
-
-  @override
   String get transportAddLeg => '区間を追加';
-
-  @override
-  String get transportEditLeg => '区間を編集';
-
-  @override
-  String get transportSelectMode => '移動手段を選ぶ';
-
-  @override
-  String get transportChangeMode => '変更';
 
   @override
   String get transportDistanceLabel => '距離（km）';
@@ -1914,12 +1902,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
     return '乗車人数：$countString人';
   }
-
-  @override
-  String get transportTotalLabel => '合計';
-
-  @override
-  String get transportRemoveLeg => '区間を削除';
 
   @override
   String get transportFromCity => '出発都市';
@@ -2022,18 +2004,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get transportBasisElectricityOnly => '電力のみ';
 
   @override
-  String get transportComparisonTitle => '移動手段を比較';
-
-  @override
-  String get transportAddToComparison => '選択肢として追加';
-
-  @override
-  String get calculatorStagedOptions => '比較する選択肢';
-
-  @override
-  String get calculatorRemoveOption => 'この選択肢を削除';
-
-  @override
   String calculatorEntryPreview(String amount) {
     return 'これで $amount CO2e 追加';
   }
@@ -2057,16 +2027,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get calculatorDropHint => '下の項目をドラッグまたはタップして追加';
-
-  @override
   String get calculatorAddToA => 'A に追加';
 
   @override
   String get calculatorAddToB => 'B に追加';
-
-  @override
-  String get calculatorBrowseAll => 'すべて見る';
 
   @override
   String get transportColumnEmptyHint => '「区間を追加」をタップして経路を作りましょう';
@@ -2092,25 +2056,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String scienceAccessed(String date) {
     return '$dateに取得';
-  }
-
-  @override
-  String transportComparisonFull(int max) {
-    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
-      localeName,
-    );
-    final String maxString = maxNumberFormat.format(max);
-
-    return '比較枠がいっぱいです（最大$maxString件）';
-  }
-
-  @override
-  String transportOptionStaged(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return '選択肢$countStringを追加しました';
   }
 
   @override
@@ -2159,9 +2104,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get transportLogChoiceTitle => '環境に優しい方を選びますか？';
-
-  @override
   String transportLogChoiceBody(String amount) {
     return 'これを移動のアクションとして記録し、低炭素な選択で避けられた$amountのCO2eを貯めましょう。';
   }
@@ -2186,15 +2128,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get transportChoseLabel => '選んだ手段';
-
-  @override
-  String get transportInsteadOfLabel => '避けた手段';
-
-  @override
-  String get transportChoiceDistinctHint => '記録するには異なる2つの選択肢を選んでください。';
-
-  @override
   String get transportActionsEntryTitle => 'カスタム移動アクションを記録';
 
   @override
@@ -2213,22 +2146,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get foodMethodologyTitle => '計算方法と出典';
 
   @override
-  String get foodTotalLabel => '合計';
-
-  @override
-  String get foodMealEmpty => '食材を追加して食事を組み立て、CO2e排出量を確認しましょう。';
-
-  @override
   String get foodAddIngredient => '食材を追加';
-
-  @override
-  String get foodEditIngredient => '食材を編集';
-
-  @override
-  String get foodSelectItem => '食材を選ぶ';
-
-  @override
-  String get foodChangeItem => '変更';
 
   @override
   String get foodQuantityLabel => '分量（g）';
@@ -2247,9 +2165,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String foodGramsValue(String grams) {
     return '$grams g';
   }
-
-  @override
-  String get foodRemoveIngredient => '食材を削除';
 
   @override
   String get foodItemScienceTooltip => 'この係数について';
@@ -2306,31 +2221,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get foodGroupOils => '油';
-
-  @override
-  String get foodAddToComparison => '選択肢として追加';
-
-  @override
-  String foodComparisonFull(int max) {
-    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
-      localeName,
-    );
-    final String maxString = maxNumberFormat.format(max);
-
-    return '比較枠がいっぱいです（最大$maxString件）';
-  }
-
-  @override
-  String foodOptionStaged(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return '選択肢$countStringを追加しました';
-  }
-
-  @override
-  String get foodComparisonTitle => '食事を比較';
 
   @override
   String get foodGroupNutsSeeds => 'ナッツ・種実';
@@ -2447,18 +2337,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get foodChoseLabel => '食べたもの';
-
-  @override
-  String get foodInsteadOfLabel => '避けたもの';
-
-  @override
   String foodLogChoiceBody(String amount) {
     return 'これを食事のアクションとして記録し、低炭素な食事を選んで避けられた$amountのCO2eを貯めましょう。';
   }
-
-  @override
-  String get foodChoiceDistinctHint => '記録するには異なる2つの食事を選んでください。';
 
   @override
   String foodLogChoiceCta(String label) {

@@ -112,7 +112,7 @@ final class RecentFoodItemIdsProvider
   }
 }
 
-String _$recentFoodItemIdsHash() => r'680a2ddbf43fbb287249d62a2e44fc4f31f6d81a';
+String _$recentFoodItemIdsHash() => r'1f33119b3c4756924832625b9c23b10256eaabbe';
 
 /// Ids of items picked this session, most recent first.
 ///
@@ -188,7 +188,7 @@ final class MealOptionsProvider
   }
 }
 
-String _$mealOptionsHash() => r'3352803943f2084e32cc18f24a2f02fd077b46d0';
+String _$mealOptionsHash() => r'f8f5aec6c3624103863657f939055e4cc52dfaec';
 
 /// The ingredients of both meal options, indexed [optionA] / [optionB].
 ///

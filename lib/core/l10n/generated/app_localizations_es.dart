@@ -2004,20 +2004,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mascotLinkTitle => 'Tu mascota';
 
   @override
-  String get transportJourneyEmpty =>
-      'Añade un tramo para crear tu trayecto y ver su huella de CO2e.';
-
-  @override
   String get transportAddLeg => 'Añadir tramo';
-
-  @override
-  String get transportEditLeg => 'Editar tramo';
-
-  @override
-  String get transportSelectMode => 'Elige un medio de transporte';
-
-  @override
-  String get transportChangeMode => 'Cambiar';
 
   @override
   String get transportDistanceLabel => 'Distancia (km)';
@@ -2055,12 +2042,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
     return 'Personas en el vehículo: $countString';
   }
-
-  @override
-  String get transportTotalLabel => 'Total';
-
-  @override
-  String get transportRemoveLeg => 'Eliminar tramo';
 
   @override
   String get transportFromCity => 'Ciudad de origen';
@@ -2168,18 +2149,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get transportBasisElectricityOnly => 'Solo electricidad';
 
   @override
-  String get transportComparisonTitle => 'Comparar trayectos';
-
-  @override
-  String get transportAddToComparison => 'Añadir como opción';
-
-  @override
-  String get calculatorStagedOptions => 'Opciones a comparar';
-
-  @override
-  String get calculatorRemoveOption => 'Quitar esta opción';
-
-  @override
   String calculatorEntryPreview(String amount) {
     return 'Esto añade $amount CO2e';
   }
@@ -2203,17 +2172,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get calculatorDropHint =>
-      'Arrastra o toca un elemento de abajo para añadirlo';
-
-  @override
   String get calculatorAddToA => 'Añadir a A';
 
   @override
   String get calculatorAddToB => 'Añadir a B';
-
-  @override
-  String get calculatorBrowseAll => 'Ver todo';
 
   @override
   String get transportColumnEmptyHint =>
@@ -2242,25 +2204,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String scienceAccessed(String date) {
     return 'Consultado el $date';
-  }
-
-  @override
-  String transportComparisonFull(int max) {
-    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
-      localeName,
-    );
-    final String maxString = maxNumberFormat.format(max);
-
-    return 'Comparación completa ($maxString opciones)';
-  }
-
-  @override
-  String transportOptionStaged(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return 'Opción $countString añadida';
   }
 
   @override
@@ -2309,9 +2252,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get transportLogChoiceTitle => '¿Eliges la opción más ecológica?';
-
-  @override
   String transportLogChoiceBody(String amount) {
     return 'Registra esto como una acción de transporte y acumula los $amount CO2e que evitas al elegir la opción de menor huella.';
   }
@@ -2343,16 +2283,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get transportChoseLabel => 'Elegí';
-
-  @override
-  String get transportInsteadOfLabel => 'en lugar de';
-
-  @override
-  String get transportChoiceDistinctHint =>
-      'Elige dos opciones distintas para registrar tu elección.';
-
-  @override
   String get transportActionsEntryTitle =>
       'Registrar una acción de transporte personalizada';
 
@@ -2372,23 +2302,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get foodMethodologyTitle => 'Metodología y fuentes';
 
   @override
-  String get foodTotalLabel => 'Total';
-
-  @override
-  String get foodMealEmpty =>
-      'Añade un ingrediente para crear tu comida y ver su huella de CO2e.';
-
-  @override
   String get foodAddIngredient => 'Añadir';
-
-  @override
-  String get foodEditIngredient => 'Editar ingrediente';
-
-  @override
-  String get foodSelectItem => 'Elige un alimento';
-
-  @override
-  String get foodChangeItem => 'Cambiar';
 
   @override
   String get foodQuantityLabel => 'Cantidad (g)';
@@ -2407,9 +2321,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String foodGramsValue(String grams) {
     return '$grams g';
   }
-
-  @override
-  String get foodRemoveIngredient => 'Eliminar ingrediente';
 
   @override
   String get foodItemScienceTooltip => 'Acerca de este factor';
@@ -2466,31 +2377,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get foodGroupOils => 'Aceites';
-
-  @override
-  String get foodAddToComparison => 'Añadir como opción';
-
-  @override
-  String foodComparisonFull(int max) {
-    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
-      localeName,
-    );
-    final String maxString = maxNumberFormat.format(max);
-
-    return 'Comparación completa ($maxString opciones)';
-  }
-
-  @override
-  String foodOptionStaged(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return 'Opción $countString añadida';
-  }
-
-  @override
-  String get foodComparisonTitle => 'Comparar comidas';
 
   @override
   String get foodGroupNutsSeeds => 'Frutos secos y semillas';
@@ -2613,19 +2499,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get foodChoseLabel => 'Comí';
-
-  @override
-  String get foodInsteadOfLabel => 'en lugar de';
-
-  @override
   String foodLogChoiceBody(String amount) {
     return 'Registra esto como una acción de alimentación y acumula los $amount CO2e que evitas al elegir la comida de menor huella.';
   }
-
-  @override
-  String get foodChoiceDistinctHint =>
-      'Elige dos comidas distintas para registrar tu elección.';
 
   @override
   String foodLogChoiceCta(String label) {

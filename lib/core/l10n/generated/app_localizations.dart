@@ -3064,35 +3064,11 @@ abstract class AppLocalizations {
   /// **'Your mascot'**
   String get mascotLinkTitle;
 
-  /// No description provided for @transportJourneyEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a leg to build your journey and see its CO2e footprint.'**
-  String get transportJourneyEmpty;
-
   /// Button under each journey column that opens the mode picker for that column
   ///
   /// In en, this message translates to:
   /// **'Add leg'**
   String get transportAddLeg;
-
-  /// No description provided for @transportEditLeg.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit leg'**
-  String get transportEditLeg;
-
-  /// No description provided for @transportSelectMode.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a transport mode'**
-  String get transportSelectMode;
-
-  /// No description provided for @transportChangeMode.
-  ///
-  /// In en, this message translates to:
-  /// **'Change'**
-  String get transportChangeMode;
 
   /// No description provided for @transportDistanceLabel.
   ///
@@ -3147,18 +3123,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'People in the vehicle: {count}'**
   String transportOccupantsSemantic(int count);
-
-  /// No description provided for @transportTotalLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Total'**
-  String get transportTotalLabel;
-
-  /// No description provided for @transportRemoveLeg.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove leg'**
-  String get transportRemoveLeg;
 
   /// No description provided for @transportFromCity.
   ///
@@ -3304,30 +3268,6 @@ abstract class AppLocalizations {
   /// **'Electricity only'**
   String get transportBasisElectricityOnly;
 
-  /// No description provided for @transportComparisonTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Compare journeys'**
-  String get transportComparisonTitle;
-
-  /// No description provided for @transportAddToComparison.
-  ///
-  /// In en, this message translates to:
-  /// **'Add as option'**
-  String get transportAddToComparison;
-
-  /// Heading above the staged comparison option chips in the transport and food calculator builders
-  ///
-  /// In en, this message translates to:
-  /// **'Options to compare'**
-  String get calculatorStagedOptions;
-
-  /// Tooltip on the delete button of a staged comparison option chip
-  ///
-  /// In en, this message translates to:
-  /// **'Remove this option'**
-  String get calculatorRemoveOption;
-
   /// Live CO2e preview in the leg/ingredient editor, recomputed as distance, quantity or occupancy changes
   ///
   /// In en, this message translates to:
@@ -3364,12 +3304,6 @@ abstract class AppLocalizations {
   /// **'{option} ({item})'**
   String calculatorOptionNamed(String option, String item);
 
-  /// Empty-state hint inside a comparison column
-  ///
-  /// In en, this message translates to:
-  /// **'Drag or tap an item below to add it here'**
-  String get calculatorDropHint;
-
   /// Button adding the selected item to column A
   ///
   /// In en, this message translates to:
@@ -3381,12 +3315,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add to B'**
   String get calculatorAddToB;
-
-  /// Opens the full grouped picker from the item pool
-  ///
-  /// In en, this message translates to:
-  /// **'Browse all'**
-  String get calculatorBrowseAll;
 
   /// Placeholder shown in an empty journey column
   ///
@@ -3436,18 +3364,6 @@ abstract class AppLocalizations {
   /// **'Accessed {date}'**
   String scienceAccessed(String date);
 
-  /// No description provided for @transportComparisonFull.
-  ///
-  /// In en, this message translates to:
-  /// **'Comparison full ({max} options)'**
-  String transportComparisonFull(int max);
-
-  /// No description provided for @transportOptionStaged.
-  ///
-  /// In en, this message translates to:
-  /// **'Added option {count}'**
-  String transportOptionStaged(int count);
-
   /// No description provided for @transportComparisonDelta.
   ///
   /// In en, this message translates to:
@@ -3489,12 +3405,6 @@ abstract class AppLocalizations {
   /// **'Every figure in this tool is an estimate for learning, traceable to the sources listed below.\n\n### What\'s counted\nFuel and energy on a lifecycle basis: fuel burned by engines plus the emissions of producing and delivering that fuel (well-to-tank). Electric cars, e-bikes, e-scooters, the metro, trams and international rail count their electricity at this tool\'s lifecycle grid factor. National rail does the same for its electric trains, and counts its diesel trains with their well-to-tank term. Helicopters and the Shinkansen count direct emissions only, because the figures they are based on have no fuel-supply part. Vehicle manufacturing and infrastructure are excluded. Walking and cycling count as zero by convention -- the calories you burn are left out, as they may not add to a normal diet.\n\n### Occupancy\nCars and taxis are measured per vehicle, so their footprint is divided by the number of people aboard. Buses, trains and flights are already per passenger, at typical occupancy.\n\n### Flights and radiative forcing\nAircraft warm the climate beyond their CO2 through contrails and high-altitude effects. Following DESNZ 2026, flight, private-jet and helicopter factors include a 1.7x central-estimate uplift on the CO2 from burning the fuel. The fuel-supply part carries no uplift. Private jets and helicopters carry the same uplift. The helicopter factor has no fuel-supply part, so it is low next to a private jet.\n\n### Electric modes and the grid\nElectric cars, e-bikes, e-scooters and electric trains emit nothing from the tailpipe; their footprint comes from generating the electricity. This tool uses a global-average grid of {grid} g CO2e per kWh, which varies widely by country and time of day, so your real figure may be higher or lower.\n\n### Averages, not your exact trip\nFactors are category averages, not your specific vehicle, route or driving style. Use them to compare options, not for precise carbon accounting.\n\n### Close calls\nSome modes sit very close -- national rail and the metro, for example, are less than 2 grams apart and their order can flip between yearly factor revisions. When two journeys on different modes are within 20% of each other, this tool names no winner.\n\n### Which flight factor\nDESNZ defines its flight factors by UK geography. This tool applies them by distance in every country. A flight uses the domestic figure up to 434 km and the short-haul figure from 1,484 km. These are the DESNZ average lengths of domestic and short-haul flights. Between them, the figure moves in a straight line from one to the other. Above 3,700 km, a flight uses the long-haul figure.'**
   String transportMethodologyBody(int grid);
 
-  /// No description provided for @transportLogChoiceTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Take the greener option?'**
-  String get transportLogChoiceTitle;
-
   /// No description provided for @transportLogChoiceBody.
   ///
   /// In en, this message translates to:
@@ -3518,24 +3428,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Chose {greener} over {worse}'**
   String transportCustomActionName(String greener, String worse);
-
-  /// No description provided for @transportChoseLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'I took'**
-  String get transportChoseLabel;
-
-  /// No description provided for @transportInsteadOfLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'instead of'**
-  String get transportInsteadOfLabel;
-
-  /// No description provided for @transportChoiceDistinctHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick two different options to log the choice you made.'**
-  String get transportChoiceDistinctHint;
 
   /// No description provided for @transportActionsEntryTitle.
   ///
@@ -3573,41 +3465,11 @@ abstract class AppLocalizations {
   /// **'Methodology & sources'**
   String get foodMethodologyTitle;
 
-  /// No description provided for @foodTotalLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Total'**
-  String get foodTotalLabel;
-
-  /// No description provided for @foodMealEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Add an ingredient to build your meal and see its CO2e footprint.'**
-  String get foodMealEmpty;
-
   /// Button under each meal column that opens the food picker for that column
   ///
   /// In en, this message translates to:
   /// **'Add ingredient'**
   String get foodAddIngredient;
-
-  /// No description provided for @foodEditIngredient.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit ingredient'**
-  String get foodEditIngredient;
-
-  /// No description provided for @foodSelectItem.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a food'**
-  String get foodSelectItem;
-
-  /// No description provided for @foodChangeItem.
-  ///
-  /// In en, this message translates to:
-  /// **'Change'**
-  String get foodChangeItem;
 
   /// No description provided for @foodQuantityLabel.
   ///
@@ -3638,12 +3500,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{grams} g'**
   String foodGramsValue(String grams);
-
-  /// No description provided for @foodRemoveIngredient.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove ingredient'**
-  String get foodRemoveIngredient;
 
   /// No description provided for @foodItemScienceTooltip.
   ///
@@ -3744,30 +3600,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Oils'**
   String get foodGroupOils;
-
-  /// No description provided for @foodAddToComparison.
-  ///
-  /// In en, this message translates to:
-  /// **'Add as option'**
-  String get foodAddToComparison;
-
-  /// No description provided for @foodComparisonFull.
-  ///
-  /// In en, this message translates to:
-  /// **'Comparison full ({max} options)'**
-  String foodComparisonFull(int max);
-
-  /// No description provided for @foodOptionStaged.
-  ///
-  /// In en, this message translates to:
-  /// **'Added option {count}'**
-  String foodOptionStaged(int count);
-
-  /// No description provided for @foodComparisonTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Compare meals'**
-  String get foodComparisonTitle;
 
   /// Food group heading
   ///
@@ -3906,29 +3738,11 @@ abstract class AppLocalizations {
   /// **'That\'s about {km} km not driven in a petrol car'**
   String foodComparisonCarKmEquiv(int km);
 
-  /// No description provided for @foodChoseLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'I ate'**
-  String get foodChoseLabel;
-
-  /// No description provided for @foodInsteadOfLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'instead of'**
-  String get foodInsteadOfLabel;
-
   /// No description provided for @foodLogChoiceBody.
   ///
   /// In en, this message translates to:
   /// **'Log this as a food action and bank the {amount} CO2e you avoid by choosing the lower-carbon meal.'**
   String foodLogChoiceBody(String amount);
-
-  /// No description provided for @foodChoiceDistinctHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick two different meals to log the choice you made.'**
-  String get foodChoiceDistinctHint;
 
   /// No description provided for @foodLogChoiceCta.
   ///
