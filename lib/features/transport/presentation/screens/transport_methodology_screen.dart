@@ -23,28 +23,31 @@ class TransportMethodologyScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final modesAsync = ref.watch(transportModesProvider);
-    final gridFactor = ref
-        .watch(transportMetadataProvider)
-        .value?['grid_factor_g_per_kwh'];
+    final metadataAsync = ref.watch(transportMetadataProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.transportMethodologyTitle)),
-      body: modesAsync.when(
-        data: (modes) => MarkdownWidget(
-          data: appendExternalLinkArrow(
-            _methodologyMarkdown(l10n, modes, gridFactor),
+      body: switch ((modesAsync, metadataAsync)) {
+        (
+          AsyncData(value: final modes),
+          AsyncData(value: {'grid_factor_g_per_kwh': final num grid}),
+        ) =>
+          MarkdownWidget(
+            data: appendExternalLinkArrow(
+              _methodologyMarkdown(l10n, modes, grid.round()),
+            ),
+            padding: const EdgeInsets.all(spacingXxl),
+            markdownGenerator: phraseMarkdownGenerator(
+              bodyWidth: phraseNarrowestScreenWidth - 2 * spacingXxl,
+            ),
+            config: markdownConfigFor(
+              context,
+            ).copy(configs: [externalLinkConfig(context)]),
           ),
-          padding: const EdgeInsets.all(spacingXxl),
-          markdownGenerator: phraseMarkdownGenerator(
-            bodyWidth: phraseNarrowestScreenWidth - 2 * spacingXxl,
-          ),
-          config: markdownConfigFor(
-            context,
-          ).copy(configs: [externalLinkConfig(context)]),
-        ),
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => const Center(child: ErrorDisplay()),
-      ),
+        (AsyncLoading(), _) ||
+        (_, AsyncLoading()) => const Center(child: CircularProgressIndicator()),
+        _ => const Center(child: ErrorDisplay()),
+      },
     );
   }
 
@@ -52,9 +55,8 @@ class TransportMethodologyScreen extends ConsumerWidget {
   String _methodologyMarkdown(
     AppLocalizations l10n,
     List<TransportMode> modes,
-    Object? gridFactor,
+    int grid,
   ) {
-    final grid = (gridFactor as num?)?.round() ?? 458;
     final buffer = StringBuffer()
       ..writeln(l10n.transportMethodologyBody(grid))
       ..writeln()

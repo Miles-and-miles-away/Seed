@@ -30,6 +30,11 @@ abstract class AppConstants {
   /// syncOfflineLogs function.
   static const maxOfflineLogAgeDays = 30;
   static const maxOfflineLogsPerSync = 200;
+
+  /// Shortest time between two offline syncs, and between two action logs.
+  static const syncGap = Duration(seconds: 10);
+  static const actionLogGap = Duration(seconds: 5);
+
   static const collectionActionLog = 'actionLog';
   static const collectionCustomActions = 'customActions';
   static const collectionActionLibrary = 'actionLibrary';

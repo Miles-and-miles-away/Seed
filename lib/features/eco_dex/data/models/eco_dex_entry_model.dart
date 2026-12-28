@@ -1,3 +1,4 @@
+import 'package:seed_app/core/utils/localized.dart';
 import 'package:seed_app/features/eco_dex/data/models/eco_dex_condition_model.dart';
 
 /// Immutable model for a single Eco-Dex encyclopedia entry.
@@ -77,37 +78,23 @@ class EcoDexEntry {
   final String clueJa;
   final String clueEs;
 
-  String name(String locale) => switch (locale) {
-    'ja' when nameJa.isNotEmpty => nameJa,
-    'es' when nameEs.isNotEmpty => nameEs,
-    _ => nameEn,
-  };
+  String name(String locale) =>
+      localized(locale, en: nameEn, ja: nameJa, es: nameEs);
 
-  String fact(String locale) => switch (locale) {
-    'ja' when factJa.isNotEmpty => factJa,
-    'es' when factEs.isNotEmpty => factEs,
-    _ => factEn,
-  };
+  String fact(String locale) =>
+      localized(locale, en: factEn, ja: factJa, es: factEs);
 
-  String hint(String locale) => switch (locale) {
-    'ja' when hintJa.isNotEmpty => hintJa,
-    'es' when hintEs.isNotEmpty => hintEs,
-    _ => hintEn,
-  };
+  String hint(String locale) =>
+      localized(locale, en: hintEn, ja: hintJa, es: hintEs);
 
-  String clue(String locale) => switch (locale) {
-    'ja' when clueJa.isNotEmpty => clueJa,
-    'es' when clueEs.isNotEmpty => clueEs,
-    _ => clueEn,
-  };
+  String clue(String locale) =>
+      localized(locale, en: clueEn, ja: clueJa, es: clueEs);
 
   /// A blank figure in JA or ES stays unset rather than falling back to EN.
-  String? keyFigure(String locale) {
-    final figure = switch (locale) {
-      'ja' => keyFigureJa,
-      'es' => keyFigureEs,
-      _ => keyFigureEn,
-    };
-    return figure.isEmpty ? null : figure;
-  }
+  String? keyFigure(String locale) => localizedOrNull(
+    locale,
+    en: keyFigureEn,
+    ja: keyFigureJa,
+    es: keyFigureEs,
+  );
 }

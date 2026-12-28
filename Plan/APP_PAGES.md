@@ -268,12 +268,13 @@ never points).
   entries wait, an "Open the Eco-Dex" button leaves the queue for the
   Eco-Dex.
 
-### Action History (`/progress/history`)
-Timeline of logged actions grouped by date with running points total.
+### Action History (`/progress/history`, debug builds only)
+Timeline of logged actions grouped by date with running points total, to
+check on a device that logs, points and offline sync landed. The route and
+its entry point do not exist in release builds.
 Action names show in the current language, falling back to the name
 stored at log time for banked calculator choices.
-- Reached from: no UI entry point today; the route exists and is
-  reachable only by deep link.
+- Reached from: the history icon in the Progress app bar.
 - Links: none
 - Functionality: read-only list, retry on error.
 
@@ -1071,7 +1072,7 @@ All values are full paths suitable for `context.push` / `context.go`.
 | `challenges`              | `/home/challenges`                |
 | `sdgDetail(n)`            | `/home/sdg/{n}`                   |
 | `dailyFactDetail(key)`    | `/home/daily-fact/{key}`          |
-| `actionHistory`           | `/progress/history`               |
+| `actionHistory` (debug)   | `/progress/history`               |
 | `settings`                | `/profile/settings`               |
 | `settingsLanguage`        | `/profile/settings/language`      |
 | `settingsReminders`       | `/profile/settings/reminders`     |

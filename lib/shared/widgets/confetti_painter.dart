@@ -245,6 +245,15 @@ const celebrationConfettiColors = [
   AppColors.celebrationPink,
 ];
 
+/// Confetti that also carries the theme's own colours.
+List<Color> themedConfettiColors(ColorScheme scheme) => [
+  AppColors.gold,
+  scheme.primary,
+  scheme.secondary,
+  AppColors.success,
+  AppColors.celebrationPink,
+];
+
 /// A [ConfettiLayer] that fades out after a few seconds and then stops
 /// repainting.
 class TimedConfettiLayer extends StatefulWidget {

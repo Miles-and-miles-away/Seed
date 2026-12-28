@@ -285,7 +285,7 @@ AUTHENTICATED (Bottom Nav Tabs)
 /progress ······················ Tab 1: Progress
 │                                Calendar view, daily summary,
 │                                rainbow sun widget
-└── /progress/history ·········· Action History
+└── /progress/history ·········· Action History (debug builds only)
                                   Past logged actions by date
 
 /mascot ························ Tab 2: Mascot
@@ -343,7 +343,7 @@ DEEP LINKS (standalone routes)
 | 6 | `/home` | Home | `lib/features/sdg/.../home_screen.dart` |
 | 7 | `/home/sdg/:n` | SDG Detail | `lib/features/sdg/.../sdg_detail_screen.dart` |
 | 8 | `/progress` | Progress | `lib/features/progress/.../progress_screen.dart` |
-| 9 | `/progress/history` | Action History | `lib/features/actions/.../action_history_screen.dart` |
+| 9 | `/progress/history` | Action History (debug builds only) | `lib/features/actions/.../action_history_screen.dart` |
 | 10 | `/mascot` | Mascot | `lib/features/mascot/.../mascot_screen.dart` |
 | 11 | `/profile` | Profile | `lib/features/profile/.../profile_screen.dart` |
 | 12 | `/profile/settings` | Settings | `lib/features/settings/.../settings_screen.dart` |

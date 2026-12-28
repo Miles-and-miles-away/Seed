@@ -1092,11 +1092,7 @@
   "exploreEnergyRankedSubtitle": "Everyday habits ranked by energy",
   "exploreQuizSubtitle": "Which produces more carbon?",
   "mascotLinkTitle": "Your mascot",
-  "transportJourneyEmpty": "Add a leg to build your journey and see its CO2e footprint.",
   "transportAddLeg": "Add leg",
-  "transportEditLeg": "Edit leg",
-  "transportSelectMode": "Choose a transport mode",
-  "transportChangeMode": "Change",
   "transportDistanceLabel": "Distance (km)",
   "transportDistanceInvalid": "Enter a distance of more than 0 km",
   "transportDistanceEstimateNote": "Estimate derived from city locations. Edit it to match your route.",
@@ -1125,8 +1121,6 @@
       }
     }
   },
-  "transportTotalLabel": "Total",
-  "transportRemoveLeg": "Remove leg",
   "transportFromCity": "From city",
   "transportToCity": "To city",
   "transportCityPrefillHint": "Pick two cities to estimate leg distances.",
@@ -1195,16 +1189,6 @@
   },
   "transportBasisZeroDirect": "0 direct emissions",
   "transportBasisElectricityOnly": "Electricity only",
-  "transportComparisonTitle": "Compare journeys",
-  "transportAddToComparison": "Add as option",
-  "calculatorStagedOptions": "Options to compare",
-  "@calculatorStagedOptions": {
-    "description": "Heading above the staged comparison option chips in the transport and food calculator builders"
-  },
-  "calculatorRemoveOption": "Remove this option",
-  "@calculatorRemoveOption": {
-    "description": "Tooltip on the delete button of a staged comparison option chip"
-  },
   "calculatorEntryPreview": "This adds {amount} CO2e",
   "@calculatorEntryPreview": {
     "description": "Live CO2e preview in the leg/ingredient editor, recomputed as distance, quantity or occupancy changes",
@@ -1242,10 +1226,6 @@
       }
     }
   },
-  "calculatorDropHint": "Drag or tap an item below to add it here",
-  "@calculatorDropHint": {
-    "description": "Empty-state hint inside a comparison column"
-  },
   "calculatorAddToA": "Add to A",
   "@calculatorAddToA": {
     "description": "Button adding the selected item to column A"
@@ -1254,16 +1234,12 @@
   "@calculatorAddToB": {
     "description": "Button adding the selected item to column B"
   },
-  "calculatorBrowseAll": "Browse all",
   "@transportAddLeg": {
     "description": "Button under each journey column that opens the mode picker for that column"
   },
   "transportColumnEmptyHint": "Tap Add leg to start this journey",
   "@transportColumnEmptyHint": {
     "description": "Placeholder shown in an empty journey column"
-  },
-  "@calculatorBrowseAll": {
-    "description": "Opens the full grouped picker from the item pool"
   },
   "calculatorNeedBothOptions": "Build both options to compare them",
   "@calculatorNeedBothOptions": {
@@ -1294,24 +1270,6 @@
     "placeholders": {
       "date": {
         "type": "String"
-      }
-    }
-  },
-  "transportComparisonFull": "Comparison full ({max} options)",
-  "@transportComparisonFull": {
-    "placeholders": {
-      "max": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "transportOptionStaged": "Added option {count}",
-  "@transportOptionStaged": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
       }
     }
   },
@@ -1364,7 +1322,6 @@
       }
     }
   },
-  "transportLogChoiceTitle": "Take the greener option?",
   "transportLogChoiceBody": "Log this as a transport action and bank the {amount} CO2e you avoid by choosing the lower-carbon option.",
   "@transportLogChoiceBody": {
     "placeholders": {
@@ -1404,21 +1361,13 @@
       }
     }
   },
-  "transportChoseLabel": "I took",
-  "transportInsteadOfLabel": "instead of",
-  "transportChoiceDistinctHint": "Pick two different options to log the choice you made.",
   "transportActionsEntryTitle": "Log a Custom Transport action",
   "customActionBadge": "Custom",
   "actionReproduce": "Do this again",
   "actionReproducedMessage": "Logged again",
   "foodCalculatorTitle": "Food Calculator",
   "foodMethodologyTitle": "Methodology & sources",
-  "foodTotalLabel": "Total",
-  "foodMealEmpty": "Add an ingredient to build your meal and see its CO2e footprint.",
   "foodAddIngredient": "Add ingredient",
-  "foodEditIngredient": "Edit ingredient",
-  "foodSelectItem": "Choose a food",
-  "foodChangeItem": "Change",
   "foodQuantityLabel": "Quantity (g)",
   "foodQuantityInvalid": "Enter a quantity of 0 g or more",
   "quantityTooLarge": "That number is too large",
@@ -1431,7 +1380,6 @@
       }
     }
   },
-  "foodRemoveIngredient": "Remove ingredient",
   "foodItemScienceTooltip": "About this factor",
   "@foodAddIngredient": {
     "description": "Button under each meal column that opens the food picker for that column"
@@ -1481,26 +1429,6 @@
   "foodGroupDrinks": "Drinks",
   "foodGroupTreats": "Treats",
   "foodGroupOils": "Oils",
-  "foodAddToComparison": "Add as option",
-  "foodComparisonFull": "Comparison full ({max} options)",
-  "@foodComparisonFull": {
-    "placeholders": {
-      "max": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "foodOptionStaged": "Added option {count}",
-  "@foodOptionStaged": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "foodComparisonTitle": "Compare meals",
   "foodGroupNutsSeeds": "Nuts & seeds",
   "@foodGroupNutsSeeds": {
     "description": "Food group heading"
@@ -1643,8 +1571,6 @@
       }
     }
   },
-  "foodChoseLabel": "I ate",
-  "foodInsteadOfLabel": "instead of",
   "foodLogChoiceBody": "Log this as a food action and bank the {amount} CO2e you avoid by choosing the lower-carbon meal.",
   "@foodLogChoiceBody": {
     "placeholders": {
@@ -1653,7 +1579,6 @@
       }
     }
   },
-  "foodChoiceDistinctHint": "Pick two different meals to log the choice you made.",
   "foodLogChoiceCta": "Log {label} as a choice I took today",
   "@foodLogChoiceCta": {
     "placeholders": {

@@ -409,22 +409,22 @@ void main() {
     });
   });
 
-  group('watchCurrentUser', () {
+  group('watchCurrentUserData', () {
     test('emits null when no firebase user', () async {
       when(() => authDs.currentUser).thenReturn(null);
 
-      await expectLater(repository.watchCurrentUser(), emits(isNull));
+      await expectLater(repository.watchCurrentUserData(), emits(isNull));
     });
 
     test('delegates to user data source when signed in', () {
       final user = fakeFirebaseUser();
       when(() => authDs.currentUser).thenReturn(user);
-      const existing = AppUserModel(uid: uid, email: email);
+      const existing = {'email': email};
       when(
-        () => userDs.watchUser(uid),
+        () => userDs.watchUserData(uid),
       ).thenAnswer((_) => Stream.value(existing));
 
-      expect(repository.watchCurrentUser(), emits(existing));
+      expect(repository.watchCurrentUserData(), emits(existing));
     });
   });
 

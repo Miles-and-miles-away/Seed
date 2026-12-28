@@ -23,8 +23,4 @@ abstract class Co2Stats with _$Co2Stats {
   /// (avoids divide-by-zero / "+infinity%" labels).
   bool get hasComparison =>
       period != TimePeriod.allTime && previousTotalGrams > 0;
-
-  /// Convenience: the total expressed in kilograms with one decimal,
-  /// e.g. 412g -> 0.4, 2543g -> 2.5, 42008g -> 42.0.
-  double get totalKg => totalGrams / 1000.0;
 }
