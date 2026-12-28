@@ -6,6 +6,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/utils/haptics.dart';
+import 'package:seed_app/shared/widgets/phrase_text.dart';
 
 /// Full-screen scaffold shared by every celebration overlay: a transparent
 /// [Material], a dark fade-in backdrop, and a [Stack] for the caller's
@@ -59,16 +60,25 @@ class CelebrationOverlay extends StatelessWidget {
 }
 
 /// Bold white headline that fades in and drops into place after [delay].
+/// Its text scale is limited, so that a long word fits a narrow screen.
 class CelebrationTitle extends StatelessWidget {
   const CelebrationTitle(this.text, {this.delay = Duration.zero, super.key});
+
+  static const double _maxTextScale = 1.2;
+  static const double _minLineWidth =
+      phraseNarrowestScreenWidth - 2 * spacingXxl;
 
   final String text;
   final Duration delay;
 
   @override
   Widget build(BuildContext context) {
-    return Text(
+    return PhraseText(
           text,
+          minLineWidth: _minLineWidth,
+          textScaler: MediaQuery.textScalerOf(
+            context,
+          ).clamp(maxScaleFactor: _maxTextScale),
           style: Theme.of(context).textTheme.headlineMedium?.copyWith(
             color: Colors.white,
             fontWeight: FontWeight.bold,
@@ -106,7 +116,7 @@ class CelebrationButton extends StatelessWidget {
         ),
         shape: RoundedRectangleBorder(borderRadius: borderRadiusLg),
       ),
-      child: Text(label),
+      child: Text(label, textAlign: TextAlign.center),
     ).animate(delay: delay).fadeIn(duration: 400.ms).slideY(begin: 0.3, end: 0);
   }
 }

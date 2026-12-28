@@ -37,6 +37,7 @@ import 'package:seed_app/features/settings/presentation/widgets/streak_milestone
 import 'package:seed_app/shared/models/custom_action_model.dart';
 import 'package:seed_app/shared/providers/notification_providers.dart';
 import 'package:seed_app/shared/services/fcm_service.dart';
+import 'package:seed_app/shared/widgets/celebration_overlay.dart';
 
 import '../../../../helpers/test_helpers.dart';
 import '../../../eco_dex/eco_dex_fixtures.dart';
@@ -351,6 +352,85 @@ void main() {
     expect(find.text(message), findsOneWidget);
     expect(find.byType(PointsAnimationOverlay), findsOneWidget);
     await drain(tester);
+  });
+
+  group('the sync line under a celebration', () {
+    final line = find.text('Saved on this device. It will sync automatically.');
+
+    Future<void> pumpSeconds(WidgetTester tester, int seconds) async {
+      for (var i = 0; i < seconds * 2 && line.evaluate().isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+    }
+
+    testWidgets('shows again once an Eco-Dex celebration closes', (
+      tester,
+    ) async {
+      log.result = _result(queuedOffline: true);
+      discovery.newIds = ['forests_01'];
+      await pumpHost(tester);
+
+      await tapAndConfirm(tester, until: find.byType(EcoDexCelebrationScreen));
+      await pumpSeconds(tester, 10);
+      expect(line, findsNothing);
+      await tester.tap(find.text('Awesome!'));
+      await pumpSeconds(tester, 10);
+
+      expect(line, findsOneWidget);
+      await drain(tester);
+    });
+
+    testWidgets('shows again once a celebration of the shell closes', (
+      tester,
+    ) async {
+      log.result = _result(queuedOffline: true);
+      await pumpHost(tester);
+
+      await tester.tap(find.text('tap'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Confirm'));
+      late VoidCallback dismiss;
+      unawaited(
+        showCelebrationOverlay(tester.element(find.text('tap')), (onDismiss) {
+          dismiss = onDismiss;
+          return const SizedBox.expand();
+        }),
+      );
+      await pumpSeconds(tester, 10);
+      expect(line, findsNothing);
+      dismiss();
+      await pumpSeconds(tester, 10);
+
+      expect(line, findsOneWidget);
+      await drain(tester);
+    });
+
+    testWidgets('does not repeat when nothing covered it', (tester) async {
+      log.result = _result(queuedOffline: true);
+      await pumpHost(tester);
+
+      await tapAndConfirm(tester);
+      await pumpSeconds(tester, 15);
+
+      expect(line, findsNothing);
+      await drain(tester);
+    });
+
+    testWidgets('is not said for a log that reached the server', (
+      tester,
+    ) async {
+      log.result = _result();
+      discovery.newIds = ['forests_01'];
+      await pumpHost(tester);
+
+      await tapAndConfirm(tester, until: find.byType(EcoDexCelebrationScreen));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.text('Awesome!'));
+      await pumpSeconds(tester, 15);
+
+      expect(line, findsNothing);
+      await drain(tester);
+    });
   });
 
   testWidgets('a level-up is said once the celebration closes', (tester) async {

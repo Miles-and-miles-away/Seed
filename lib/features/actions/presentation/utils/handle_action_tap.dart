@@ -113,17 +113,21 @@ String withLogNews(
 
 /// Reports the rest of [result] once its celebrations close: the mascot's
 /// reaction, a new level, and a completed daily challenge. With [alwaysCheer]
-/// a log without a larger event gets the jump cheer.
+/// a log without a larger event gets the jump cheer. A celebration covers the
+/// message of the log, [celebrated] being one that already closed, so the line
+/// for a log that waits on this device then shows again.
 Future<void> reportLogNews(
   BuildContext context,
   WidgetRef ref,
   ActionLogResult result, {
   bool alwaysCheer = false,
+  bool celebrated = false,
   double bottomClearance = 0,
 }) async {
   // The shell queues this log's celebrations at a frame's end.
   await WidgetsBinding.instance.endOfFrame;
   if (!context.mounted) return;
+  final covered = celebrated || celebrationsPending(context).value > 0;
   await celebrationsDone(context);
   if (!context.mounted) return;
 
@@ -134,6 +138,16 @@ Future<void> reportLogNews(
     alwaysCheer: alwaysCheer,
     bottomClearance: bottomClearance,
   );
+
+  if (covered && result.queuedOffline) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(AppLocalizations.of(context).actionSavedOffline),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: Theme.of(context).colorScheme.primary,
+      ),
+    );
+  }
 
   if (result.newLevel case final level?) showLevelReached(context, level);
 
@@ -239,7 +253,7 @@ Future<void> _logAndReport(
       ),
     );
 
-    await discoverAndCelebrateEcoDex(
+    final unlocked = await discoverAndCelebrateEcoDex(
       context,
       ref,
       minActionsCount: logResult.newTotalActionsCount,
@@ -249,6 +263,7 @@ Future<void> _logAndReport(
       context,
       ref,
       logResult,
+      celebrated: unlocked.isNotEmpty,
       bottomClearance: appBottomNavHeight(context),
     );
   } else {
