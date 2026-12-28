@@ -39,6 +39,7 @@ void main() {
       r'd\.uniqueActionIds': AppConstants.maxUniqueActionIds,
       r'log\.note': AppConstants.maxNoteLength,
       r'\ba\.name': AppConstants.maxCustomActionNameLength,
+      r'log\.actionName': AppConstants.maxCustomActionNameLength,
       r'\.relatedSdgs': AppConstants.sdgMaxGoal,
       r'\.completedSdgs': AppConstants.sdgMaxGoal,
     };
@@ -78,7 +79,10 @@ void main() {
           AppConstants.recentChallengeIdsLimit,
       r'isStr\(log\.note, 0, (\d+)\)': AppConstants.maxNoteLength,
       r'isStr\(a\.name, 1, (\d+)\)': AppConstants.maxCustomActionNameLength,
+      r'isStr\(log\.actionName, 1, (\d+)\)':
+          AppConstants.maxCustomActionNameLength,
       r'isInt\(a\.co2Grams, 0, (\d+)\)': AppConstants.maxBankCo2Grams,
+      r'isList\(v, (\d+)\) && v\.every': AppConstants.sdgMaxGoal,
     };
     for (final MapEntry(key: pattern, value: limit) in limits.entries) {
       test(pattern, () => expect(numbers(sync, pattern), {limit}));
