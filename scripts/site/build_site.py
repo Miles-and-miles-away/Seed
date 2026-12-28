@@ -29,8 +29,7 @@ from urllib.parse import urlparse
 BETA_GROUP_URL = 'https://groups.google.com/g/seed-android-testers'
 BETA_OPT_IN_URL = 'https://play.google.com/apps/testing/com.seedahabit.app'
 BETA_STORE_URL = 'https://play.google.com/store/apps/details?id=com.seedahabit.app'
-TESTFLIGHT_APP_URL = 'https://apps.apple.com/app/testflight/id899247664'
-TESTFLIGHT_INVITE_URL = 'https://testflight.apple.com/join/tjcFtktN'
+APP_STORE_URL = 'https://apps.apple.com/app/idAPP_STORE_ID'
 # Link previews need an absolute image URL.
 SITE_URL = 'https://seedahabit.com'
 
@@ -236,8 +235,8 @@ def page(
         '<select class="lang" aria-label="Language / 言語 / Idioma" hidden>'
         f'{options}</select>\n'
     ) if multi else ''
-    beta = (
-        f'<a class="pill" href="/beta">{tr(home_text()["nav_beta"])}</a>\n'
+    install = (
+        f'<a class="pill" href="/">{tr(home_text()["nav_install"])}</a>\n'
         if pill
         else ''
     )
@@ -264,7 +263,7 @@ def page(
 <header class="nav">
 {BRAND}
 <nav>
-{switcher}{beta}</nav>
+{switcher}{install}</nav>
 </header>
 <main>
 <div class="top">
@@ -887,13 +886,6 @@ def sources_page(email: str) -> str:
     )
 
 
-HOME_BETA_BUTTON = {
-    'en': 'Help test Seed: join the beta',
-    'ja': 'Seedのテストに参加する',
-    'es': 'Ayuda a probar Seed: únete a la prueba',
-}
-
-
 def evolution_strip() -> str:
     stages = next(
         s for s in json.loads(SPECIES.read_text(encoding='utf-8'))
@@ -912,12 +904,13 @@ def evolution_strip() -> str:
 
 def index_page(email: str) -> str:
     texts = home_text()
-    texts |= {'tagline': arb_text('appTagline'), 'cta': HOME_BETA_BUTTON}
+    texts['tagline'] = arb_text('appTagline')
     raw = {
         'styles': STYLES,
         'brand': BRAND,
         'hill': HILL,
         'evolution': evolution_strip(),
+        'app_store_url': APP_STORE_URL,
         'footer': footer(email),
     }
     return re.sub(
@@ -960,31 +953,22 @@ BETA_HERO = ''.join(
 
 BETA_TEXT = {
     'en': {
-        'lead': 'Seed is a free daily habit tracker for sustainability. Log the '
-        'everyday things you already do, or want to do more of: taking the '
-        'train instead of driving, a meat-free dinner, drying washing on the '
-        'line. Each one earns points based on roughly how much CO2 it saves, '
-        'and your mascot grows as you go.',
-        'about': 'The estimates come from published research and official data, '
-        'with sources cited in the app, and actions are linked to the UN '
-        'Sustainable Development Goals. There are daily and longer challenges, '
-        'an Eco-Dex of facts you unlock as you log, a couple of quiz games, and '
-        'calculators for comparing journeys, meals and home appliances.',
-        'why': 'Seed is the passion project of one developer, Miles. It has no '
-        'hidden costs, no data sales, just good old science communication '
-        'fun. Right now it needs help finding bugs and improving usability: what is confusing or broken, '
-        'whether a number or translation looks wrong, and whether it actually '
-        'makes you want to keep logging.',
+        'lead': 'Seed is a free daily habit tracker for sustainability, made by '
+        'one developer, Miles. It has no hidden costs, no adverts and no data '
+        'sales.',
+        'why': 'The Android version needs your help before launch. Tell us what '
+        'is confusing or broken, whether a number or translation looks wrong, '
+        'and whether it makes you want to keep logging.',
         'agree_title': "What you're agreeing to",
         'agree': [
             'About 2 minutes to join.',
-            'On Android, leaving Seed installed for a fortnight (14 days). You '
+            'Leaving Seed installed for a fortnight (14 days). You '
             'do not need to use it every day.',
             'Creating an account. You can delete it, and your data, from inside '
             'the app at any time.',
             'Free, with no ads and no payment.',
             'No emails from the group, and no spam.',
-            'Updates arrive automatically through Google Play or TestFlight.',
+            'Updates arrive automatically through Google Play.',
             'Leaving whenever you like once the 14 days are up.',
         ],
         'android_title': 'On Android',
@@ -1009,20 +993,6 @@ BETA_TEXT = {
                 'Install Seed from Google Play',
             ),
         ],
-        'ios_title': 'On iPhone',
-        'ios_steps': [
-            (
-                'Install TestFlight',
-                "TestFlight is Apple's free app for trying apps before they "
-                'reach the App Store.',
-                'Get TestFlight on the App Store',
-            ),
-            (
-                'Open the invite link',
-                'Open the link on your iPhone, then tap Accept, then Install.',
-                'Open the Seed invite',
-            ),
-        ],
         'faq_title': 'Questions',
         'faq': [
             (
@@ -1039,24 +1009,20 @@ BETA_TEXT = {
             ),
             (
                 'Is it safe? Is it finished?',
-                'Yes, it is safe. Seed installs through Google Play or '
-                'TestFlight like any other app, it is covered by the Seed '
-                '{privacy}, and you can {delete} at any time. It is not quite '
-                'finished, and that is where you come in: your feedback shapes '
-                'the final polish before launch.',
+                'Yes, it is safe. Seed installs through Google Play like any '
+                'other app, it is covered by the Seed {privacy}, and you can '
+                '{delete} at any time. The iPhone version is already on the App '
+                'Store. The Android version is still in testing, and that is '
+                'where you come in: your feedback shapes the final polish '
+                'before its launch.',
             ),
             (
-                'When will Seed be released?',
-                'There is no date yet. On Android there is one hurdle first: '
-                'Google will not let a new app be published until at least 12 '
+                'When will Seed be released on Android?',
+                'There is no date yet. There is one hurdle first: Google will '
+                'not let a new app be published until at least 12 '
                 'testers have stayed opted in for 14 days in a row. That is why '
-                'Android testers matter most right now: every tester who stays '
-                'for the fortnight brings the launch closer.',
-            ),
-            (
-                'Does testing on iPhone help too?',
-                'Yes. Apple has no 12-tester rule, so iPhone testers do not '
-                'unlock the Android launch, but your feedback is just as useful.',
+                'testers matter so much: every tester who stays for the '
+                'fortnight brings the launch closer.',
             ),
             (
                 'I installed Seed through Aurora or an APK. Does that count?',
@@ -1073,31 +1039,22 @@ BETA_TEXT = {
         'Send Feedback, or email {email}. Thank you so much for your help.',
     },
     'ja': {
-        'lead': 'Seedは、サステナブルな暮らしのための無料の習慣トラッカーです。'
-        '車の代わりに電車を使う、肉を使わない夕食にする、洗濯物を外に干すなど、'
-        'すでにしていることや、もっと増やしたいことを記録しましょう。アクション'
-        'ごとに減らせるCO2のおおよその量に応じてポイントがもらえ、マスコットも'
-        '成長していきます。',
-        'about': '推定値は公表された研究や公的なデータに基づいており、出典は'
-        'アプリ内に記載しています。アクションは国連の持続可能な開発目標（SDGs）'
-        'と結びついています。毎日のチャレンジや複数日チャレンジ、記録するたびに'
-        '地球の豆知識が解放されるエコ図鑑、ちょっとしたクイズゲーム、移動・'
-        '食事・家電を比べられる計算ツールもあります。',
-        'why': 'Seedは、ひとりの開発者Milesが情熱を注いで作っているアプリです。'
-        '隠れた費用も、データの販売もありません。あるのは、科学を楽しく伝えたい'
-        'という思いだけです。今は、バグ探しと使いやすさの改善に協力してくださる方を募集しています。分かりにくいところや動かない'
-        'ところ、数字や翻訳のおかしな点、そして記録を続けたくなるかどうかを、'
-        'ぜひ教えてください。',
+        'lead': 'Seedは、ひとりの開発者Milesが作っている、サステナブルな暮らしの'
+        'ための無料の習慣トラッカーです。隠れた費用も、広告も、'
+        'データの販売もありません。',
+        'why': 'Android版の公開に向けて、皆さんの協力が必要です。分かりにくい'
+        'ところや動かないところ、数字や翻訳のおかしな点、そして記録を続けたく'
+        'なるかどうかを、ぜひ教えてください。',
         'agree_title': '参加にあたってお願いすること',
         'agree': [
             '参加にかかる時間は約2分です。',
-            'Androidの場合は、14日間Seedをインストールしたままにしてください。'
+            '14日間、Seedをインストールしたままにしてください。'
             '毎日使う必要はありません。',
             'アカウントの作成が必要です。アカウントとデータは、アプリ内から'
             'いつでも削除できます。',
             '無料で、広告や支払いは一切ありません。',
             'グループからメールが届くことはなく、迷惑メールもありません。',
-            'アップデートはGoogle PlayまたはTestFlightから自動で届きます。',
+            'アップデートはGoogle Playから自動で届きます。',
             '14日が過ぎたら、いつでもテストをやめられます。',
         ],
         'android_title': 'Androidの場合',
@@ -1122,21 +1079,6 @@ BETA_TEXT = {
                 'Google PlayからSeedをインストール',
             ),
         ],
-        'ios_title': 'iPhoneの場合',
-        'ios_steps': [
-            (
-                'TestFlightをインストールする',
-                'TestFlightは、App Storeで公開される前のアプリを試すための'
-                'Appleの無料アプリです。',
-                'App StoreでTestFlightを入手',
-            ),
-            (
-                '招待リンクを開く',
-                'iPhoneでリンクを開き、TestFlightで招待を受け入れてから'
-                'インストールしてください。',
-                'Seedの招待を開く',
-            ),
-        ],
         'faq_title': 'よくある質問',
         'faq': [
             (
@@ -1154,24 +1096,18 @@ BETA_TEXT = {
             (
                 '安全ですか？完成していますか？',
                 'はい、安全です。Seedはほかのアプリと同じように、Google Play'
-                'またはTestFlightからインストールします。このテストにはSeedの'
-                '{privacy}が適用され、{delete}はいつでも削除できます。まだ完成は'
-                'していませんが、だからこそ皆さんの力が必要です。いただいた'
-                'ご意見が、公開前の最後の仕上げに活かされます。',
+                'からインストールします。このテストにはSeedの{privacy}が適用され、'
+                '{delete}はいつでも削除できます。iPhone版はすでにApp Storeで公開'
+                'しています。Android版はまだテスト中で、だからこそ皆さんの力が'
+                '必要です。いただいたご意見が、公開前の最後の仕上げに活かされます。',
             ),
             (
-                'Seedはいつ公開されますか？',
-                '公開日はまだ決まっていません。Androidでは、その前にひとつ条件が'
+                'Android版はいつ公開されますか？',
+                '公開日はまだ決まっていません。その前にひとつ条件が'
                 'あります。Googleのルールでは、新しいアプリを公開するには、'
                 '12人以上のテスターが14日間続けてテストに参加している必要が'
-                'あります。今いちばん必要なのがAndroidのテスターなのはそのためで、'
+                'あります。テスターの協力が欠かせないのはそのためで、'
                 '14日間参加してくださるテスターが増えるほど、公開が近づきます。',
-            ),
-            (
-                'iPhoneでのテストも役に立ちますか？',
-                'はい。Appleには「テスター12人」のような条件がないため、iPhone'
-                'でのテストはAndroidの公開条件の人数には含まれませんが、いただく'
-                'ご意見は同じくらい役に立ちます。',
             ),
             (
                 'AuroraやAPKでSeedをインストールしました。数に入りますか？',
@@ -1190,34 +1126,22 @@ BETA_TEXT = {
     },
     'es': {
         'lead': 'Seed es una aplicación gratuita para crear hábitos sostenibles '
-        'en el día a día. Registra lo que ya haces, o lo que quieres hacer más: '
-        'ir en tren en vez de en coche, una cena sin carne, tender la ropa. '
-        'Cada acción suma puntos según una estimación del CO2 que ahorra, y '
-        'tu mascota crece contigo.',
-        'about': 'Las estimaciones se basan en investigaciones publicadas y '
-        'datos oficiales, con las fuentes citadas en la aplicación, y las '
-        'acciones están vinculadas a los Objetivos de Desarrollo Sostenible de '
-        'la ONU. Hay desafíos diarios y más largos, un Eco-Dex de datos que '
-        'desbloqueas a medida que registras acciones, un par de juegos de '
-        'preguntas y calculadoras para comparar trayectos, comidas y '
-        'electrodomésticos.',
-        'why': 'Seed es el proyecto personal de un solo desarrollador, Miles, '
-        'hecho con pasión. No tiene costes ocultos ni venta de datos: solo '
-        'divulgación científica de la buena, hecha para disfrutar. Ahora mismo '
-        'necesita ayuda para encontrar errores y mejorar la usabilidad: qué resulta '
-        'confuso o no funciona, si algún número o traducción parece incorrecto '
-        'y si de verdad te anima a seguir registrando acciones.',
+        'en el día a día, hecha por un solo desarrollador, Miles. No tiene '
+        'costes ocultos, ni anuncios, ni venta de datos.',
+        'why': 'La versión para Android necesita tu ayuda antes del lanzamiento. '
+        'Cuéntanos qué resulta confuso o no funciona, si algún número o '
+        'traducción parece incorrecto y si te anima a seguir registrando '
+        'acciones.',
         'agree_title': 'A qué te comprometes',
         'agree': [
             'Unirte lleva unos 2 minutos.',
-            'En Android, mantener Seed instalada durante 14 días. No hace falta '
-            'usarla a diario.',
+            'Mantener Seed instalada durante 14 días. No hace falta usarla a '
+            'diario.',
             'Crear una cuenta. Puedes eliminarla, junto con tus datos, desde la '
             'propia aplicación cuando quieras.',
             'Es gratis, sin anuncios y sin pagos.',
             'No recibirás correos del grupo, ni spam.',
-            'Las actualizaciones llegan solas a través de Google Play o '
-            'TestFlight.',
+            'Las actualizaciones llegan solas a través de Google Play.',
             'Pasados los 14 días, puedes salir cuando quieras.',
         ],
         'android_title': 'En Android',
@@ -1243,21 +1167,6 @@ BETA_TEXT = {
                 'Instalar Seed desde Google Play',
             ),
         ],
-        'ios_title': 'En iPhone',
-        'ios_steps': [
-            (
-                'Instala TestFlight',
-                'TestFlight es la aplicación gratuita de Apple para probar '
-                'aplicaciones antes de que lleguen a la App Store.',
-                'Descargar TestFlight en la App Store',
-            ),
-            (
-                'Abre el enlace de invitación',
-                'Abre el enlace en tu iPhone, acepta la invitación en TestFlight '
-                'y después instala Seed.',
-                'Abrir la invitación de Seed',
-            ),
-        ],
         'faq_title': 'Preguntas frecuentes',
         'faq': [
             (
@@ -1275,26 +1184,21 @@ BETA_TEXT = {
             ),
             (
                 '¿Es segura? ¿Está terminada?',
-                'Sí, es segura. Seed se instala desde Google Play o TestFlight '
-                'como cualquier otra aplicación, se aplica la {privacy} de Seed '
-                'y puedes {delete} en cualquier momento. Aún no está terminada '
-                'del todo, y ahí es donde entras tú: tus comentarios dan forma '
-                'a los últimos retoques antes del lanzamiento.',
+                'Sí, es segura. Seed se instala desde Google Play como cualquier '
+                'otra aplicación, se aplica la {privacy} de Seed y puedes '
+                '{delete} en cualquier momento. La versión para iPhone ya está '
+                'en la App Store. La versión para Android sigue en pruebas, y '
+                'ahí es donde entras tú: tus comentarios dan forma a los '
+                'últimos retoques antes de su lanzamiento.',
             ),
             (
-                '¿Cuándo se publicará Seed?',
-                'Todavía no hay fecha. En Android hay antes un obstáculo: '
+                '¿Cuándo se publicará Seed en Android?',
+                'Todavía no hay fecha. Antes hay un obstáculo: '
                 'Google no permite publicar una aplicación nueva hasta que al '
                 'menos 12 testers hayan permanecido en la prueba durante 14 '
-                'días seguidos. Por eso ahora mismo hacen más falta testers en '
-                'Android: cada tester que se queda los 14 días acerca el '
+                'días seguidos. Por eso hacen tanta falta testers: '
+                'cada tester que se queda los 14 días acerca el '
                 'lanzamiento.',
-            ),
-            (
-                '¿Sirve también probarla en iPhone?',
-                'Sí. Apple no exige 12 testers, así que los testers de iPhone no '
-                'cuentan para el lanzamiento en Android, pero tus comentarios son '
-                'igual de útiles.',
             ),
             (
                 'He instalado Seed con Aurora o con un APK. ¿Cuenta?',
@@ -1358,7 +1262,6 @@ def beta_meta(title: str, description: str) -> str:
 
 def beta_page(email: str) -> str:
     android_urls = (BETA_GROUP_URL, BETA_OPT_IN_URL, BETA_STORE_URL)
-    ios_urls = (TESTFLIGHT_APP_URL, TESTFLIGHT_INVITE_URL)
     by_lang = {}
     for lang in LANGS:
         t = BETA_TEXT[lang]
@@ -1374,25 +1277,22 @@ def beta_page(email: str) -> str:
         )
         by_lang[lang] = (
             f'<p class="lead">{html.escape(t["lead"])}</p>'
-            f'<p>{html.escape(t["about"])}</p>'
             f'<p>{html.escape(t["why"])}</p>'
             f'<div class="agree"><h2>{html.escape(t["agree_title"])}</h2>'
             f'<ul>{agree}</ul></div>'
             f'<h2>{html.escape(t["android_title"])}</h2>'
             f'{beta_steps(t["steps"], android_urls)}'
-            f'<h2>{html.escape(t["ios_title"])}</h2>'
-            f'{beta_steps(t["ios_steps"], ios_urls)}'
             f'<h2>{html.escape(t["faq_title"])}</h2>{faq}'
             f'<p>{linked(t["contact"], links)}</p>'
         )
     title = {
-        'en': 'Help test Seed',
-        'ja': 'Seedのテストにご協力ください',
-        'es': 'Ayuda a probar Seed',
+        'en': 'Install Seed on Android',
+        'ja': 'Android版Seedをインストール',
+        'es': 'Instala Seed en Android',
     }
     description = (
-        'Help Seed launch. Join the test on Android or iPhone in '
-        'about 2 minutes: free, no ads, no payment.'
+        'Install Seed on Android by joining the test. It takes about 2 '
+        'minutes: free, no ads, no payment.'
     )
     return page(
         title,

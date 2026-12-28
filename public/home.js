@@ -94,12 +94,15 @@ for (const canvas of document.querySelectorAll('canvas.mascot')) {
   if (REDUCED) continue;
   scheduleWink(m);
   canvas.addEventListener('animationend', () => canvas.classList.remove('hop'));
-  canvas.addEventListener('click', () => {
+  const greet = () => {
     if (now - m.waveAt >= WAVE_SECONDS) m.waveAt = now;
     canvas.classList.remove('hop');
     void canvas.offsetWidth;
     canvas.classList.add('hop');
-  });
+  };
+  canvas.addEventListener('click', greet);
+  canvas.parentElement.querySelector('.bubble')
+    ?.addEventListener('click', greet);
 }
 
 function steer(ev) {
