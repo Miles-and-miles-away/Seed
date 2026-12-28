@@ -1,12 +1,35 @@
 import 'dart:async';
 
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/features/settings/data/models/user_settings_model.dart';
+import 'package:seed_app/features/settings/data/repositories/settings_repository.dart';
+import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
 
 import '../../helpers/test_helpers.dart';
 import 'walkthrough_test_support.dart';
+
+/// Applies writes locally, but the server never acknowledges them.
+class _OfflineSettingsRepository extends SettingsRepository {
+  _OfflineSettingsRepository({required super.firestore});
+
+  Future<void> _unacknowledged(Future<void> write) {
+    unawaited(write);
+    return Completer<void>().future;
+  }
+
+  @override
+  Future<void> markWalkthroughFound(String uid, String itemId) =>
+      _unacknowledged(super.markWalkthroughFound(uid, itemId));
+
+  @override
+  Future<void> resetWalkthrough(String uid) =>
+      _unacknowledged(super.resetWalkthrough(uid));
+}
 
 void main() {
   Widget build(
@@ -60,6 +83,111 @@ void main() {
       expect(find.byType(Card), findsNothing);
     });
   }
+
+  group('offline', () {
+    final card = find.descendant(
+      of: find.byType(WalkthroughRemainingCard),
+      matching: find.byType(Card),
+    );
+    late FakeFirebaseFirestore firestore;
+
+    Future<void> store(List<String> found) async {
+      firestore = FakeFirebaseFirestore();
+      await firestore
+          .collection(AppConstants.collectionUsers)
+          .doc(walkthroughTestUid)
+          .set({
+            'uid': walkthroughTestUid,
+            AppConstants.fieldSettings: {
+              AppConstants.fieldWalkthroughFound: found,
+            },
+          });
+    }
+
+    /// Starts the app afresh on the stored data, on the page of [item].
+    Future<void> open(WidgetTester tester, WalkthroughItem item) async {
+      await flushOverlayTimers(tester);
+      final repository = _OfflineSettingsRepository(firestore: firestore);
+      await tester.pumpWidget(
+        createTestWidget(
+          scaffold: true,
+          locale: const Locale('en'),
+          overrides: [
+            ...walkthroughOverrides(
+              settings: repository.watchSettings(walkthroughTestUid),
+              firestore: firestore,
+              analytics: RecordingWalkthroughAnalytics(),
+            ),
+            settingsRepositoryProvider.overrideWithValue(repository),
+          ],
+          child: WarmUser(
+            child: WalkthroughTrigger(
+              item: item,
+              child: const WalkthroughRemainingCard(),
+            ),
+          ),
+        ),
+      );
+      await settleWrites(tester);
+    }
+
+    for (final (name, found, count) in [
+      ('finished', [for (final i in WalkthroughItem.values) i.name], null),
+      ('skipped', ['intro', 'quiz', walkthroughSkipped], null),
+      ('half-done', ['intro', 'quiz', 'sdg'], '2/7'),
+    ]) {
+      testWidgets('replay restarts a $name tour', (tester) async {
+        sizeViewport(tester);
+        await store(found);
+        await open(tester, WalkthroughItem.intro);
+        expect(card, count == null ? findsNothing : findsOneWidget);
+        if (count != null) expect(find.text(count), findsOneWidget);
+
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(WalkthroughRemainingCard)),
+        );
+        unawaited(container.read(settingsProvider.notifier).resetWalkthrough());
+        await settleWrites(tester);
+        await pumpUntilFound(tester, find.byType(WalkthroughOverlay));
+        expect(card, findsNothing);
+
+        await tester.tap(find.text('Next'));
+        await settleWrites(tester);
+        await tester.tap(find.text("Let's go"));
+        await settleWrites(tester);
+        expect(find.byType(WalkthroughOverlay), findsNothing);
+        expect(find.text('0/7'), findsOneWidget);
+        await flushOverlayTimers(tester);
+      });
+    }
+
+    testWidgets('finds survive a restart, unread explanations do not', (
+      tester,
+    ) async {
+      sizeViewport(tester);
+      await store(['intro', 'sdg']);
+      await open(tester, WalkthroughItem.quiz);
+      await pumpUntilFound(tester, find.byType(WalkthroughOverlay));
+      expect(find.text('1/7'), findsOneWidget);
+      await tester.tap(find.text('Got it'));
+      await settleWrites(tester);
+      expect(find.byType(WalkthroughOverlay), findsNothing);
+      expect(find.text('2/7'), findsOneWidget);
+
+      await open(tester, WalkthroughItem.progress);
+      await pumpUntilFound(tester, find.byType(WalkthroughOverlay));
+      expect(find.text('2/7'), findsOneWidget);
+      await tester.tap(find.text('Next'));
+      await settleWrites(tester);
+      expect(find.textContaining('Impact:'), findsOneWidget);
+
+      await open(tester, WalkthroughItem.progress);
+      await pumpUntilFound(tester, find.byType(WalkthroughOverlay));
+      expect(find.text('2/7'), findsOneWidget);
+      expect(find.textContaining('Calendar:'), findsOneWidget);
+      await flushOverlayTimers(tester);
+    });
+  });
 
   stressWidthLayoutTests(
     (locale, theme) => build(
