@@ -90,12 +90,12 @@ class HomeScreen extends ConsumerWidget {
                       const SizedBox(height: spacingMd),
                     ],
 
-                    const WalkthroughRemainingCard(),
                     const WalkthroughShimmer(
                       item: WalkthroughItem.dailyChallenge,
                       child: DailyChallengeCard(),
                     ),
                     const SizedBox(height: spacingMd),
+                    const WalkthroughRemainingCard(),
                     const MultiDayChallengeCard(),
                     const SizedBox(height: spacingMd),
                     const EcoDexNextUpSection(maxItems: 1),

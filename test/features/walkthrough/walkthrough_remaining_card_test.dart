@@ -36,12 +36,20 @@ void main() {
     Stream<UserSettingsModel> settings, {
     Locale locale = const Locale('en'),
     ThemeData? theme,
+    bool hasMascot = true,
+    bool hasNewEvolution = false,
+    bool eggPending = false,
   }) => createTestWidget(
     scaffold: true,
     locale: locale,
     theme: theme,
-    overrides: walkthroughOverrides(settings: settings),
-    child: const WalkthroughRemainingCard(),
+    overrides: walkthroughOverrides(
+      settings: settings,
+      hasMascot: hasMascot,
+      hasNewEvolution: hasNewEvolution,
+      eggPending: eggPending,
+    ),
+    child: const SingleChildScrollView(child: WalkthroughRemainingCard()),
   );
 
   testWidgets('lists only what is left, and shrinks as items are found', (
@@ -79,6 +87,25 @@ void main() {
   ]) {
     testWidgets('is hidden $name', (tester) async {
       await tester.pumpWidget(build(Stream.value(settings)));
+      await tester.pumpAndSettle();
+      expect(find.byType(Card), findsNothing);
+    });
+  }
+
+  for (final (name, hasMascot, hasNewEvolution, eggPending) in [
+    ('without a mascot', false, false, false),
+    ('while an evolution waits', true, true, false),
+    ('while an egg waits', true, false, true),
+  ]) {
+    testWidgets('is hidden $name', (tester) async {
+      await tester.pumpWidget(
+        build(
+          Stream.value(settingsWith([WalkthroughItem.intro])),
+          hasMascot: hasMascot,
+          hasNewEvolution: hasNewEvolution,
+          eggPending: eggPending,
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.byType(Card), findsNothing);
     });
@@ -160,6 +187,21 @@ void main() {
         await flushOverlayTimers(tester);
       });
     }
+
+    testWidgets('its skip button ends the tour', (tester) async {
+      sizeViewport(tester);
+      await store(['intro', 'sdg']);
+      await open(tester, WalkthroughItem.intro);
+      await tester.tap(find.text('Skip the tour'));
+      await settleWrites(tester);
+      expect(card, findsNothing);
+      expect(await foundInFirestore(firestore, walkthroughTestUid), [
+        'intro',
+        'sdg',
+        walkthroughSkipped,
+      ]);
+      await flushOverlayTimers(tester);
+    });
 
     testWidgets('finds survive a restart, unread explanations do not', (
       tester,

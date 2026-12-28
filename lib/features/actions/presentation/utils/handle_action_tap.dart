@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:seed_app/app/app_bottom_nav.dart';
 import 'package:seed_app/app/router.dart';
+import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/utils/haptics.dart';
 import 'package:seed_app/core/utils/log_error_message.dart';
@@ -14,6 +15,7 @@ import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/eco_dex/eco_dex.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
+import 'package:seed_app/shared/widgets/balanced_text.dart';
 import 'package:seed_app/shared/widgets/celebration_overlay.dart';
 import 'package:seed_app/shared/widgets/level_message.dart';
 import '../providers/actions_providers.dart';
@@ -163,17 +165,37 @@ void _showChallengeCompleted(BuildContext context) {
   final colorScheme = Theme.of(context).colorScheme;
   // The message outlives the screen that shows it.
   final router = GoRouter.of(context);
-  ScaffoldMessenger.of(context).showSnackBar(
+  final messenger = ScaffoldMessenger.of(context);
+  messenger.showSnackBar(
     SnackBar(
-      content: Text(l10n.challengeCompletedSnackbar),
-      behavior: SnackBarBehavior.floating,
-      backgroundColor: colorScheme.tertiary,
-      persist: false,
-      action: SnackBarAction(
-        label: l10n.challengeSeeFact,
-        textColor: colorScheme.onTertiary,
-        onPressed: () => router.go(appRoutes.dailyFact),
+      // A SnackBarAction this wide would squeeze the text to 60% width.
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          BalancedText(
+            l10n.challengeCompletedSnackbar,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: colorScheme.onPrimary),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: colorScheme.onPrimary),
+            onPressed: () {
+              messenger.hideCurrentSnackBar();
+              router.go(appRoutes.dailyFact);
+            },
+            child: Text(l10n.challengeSeeFact, textAlign: TextAlign.center),
+          ),
+        ],
       ),
+      padding: const EdgeInsets.fromLTRB(
+        spacingLg,
+        spacingMd,
+        spacingLg,
+        spacingXs,
+      ),
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(borderRadius: borderRadiusMd),
+      backgroundColor: colorScheme.primary,
     ),
   );
 }

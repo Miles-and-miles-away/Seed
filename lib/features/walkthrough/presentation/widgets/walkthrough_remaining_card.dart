@@ -4,14 +4,14 @@ import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/theme/app_colors.dart';
 import 'package:seed_app/core/theme/text_styles.dart';
+import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 
 import '../providers/walkthrough_providers.dart';
 import '../walkthrough_items.dart';
+import 'walkthrough_checklist_row.dart';
 
-const _iconSize = 18.0;
-
-/// The checklist entries still to find, with a found count. Takes no space
-/// while nothing is pending: before the intro, after a skip, or when done.
+/// The checklist entries still to find, with a found count and a way
+/// to skip the tour. Takes no space while nothing is pending: before the intro, after a skip, or when done.
 class WalkthroughRemainingCard extends ConsumerWidget {
   const WalkthroughRemainingCard({super.key});
 
@@ -55,25 +55,16 @@ class WalkthroughRemainingCard extends ConsumerWidget {
               ),
               const SizedBox(height: spacingXs),
               for (final item in remaining)
-                Padding(
-                  padding: const EdgeInsets.only(top: spacingXs),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.radio_button_unchecked,
-                        size: _iconSize,
-                        color: iconColor,
-                      ),
-                      const SizedBox(width: spacingSm),
-                      Expanded(
-                        child: Text(
-                          item.label(l10n),
-                          style: theme.textTheme.bodyMedium,
-                        ),
-                      ),
-                    ],
-                  ),
+                WalkthroughChecklistRow(item: item, iconColor: iconColor),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton(
+                  onPressed: () => ref
+                      .read(settingsProvider.notifier)
+                      .markWalkthroughFound(walkthroughSkipped),
+                  child: Text(l10n.walkthroughSkip),
                 ),
+              ),
             ],
           ),
         ),

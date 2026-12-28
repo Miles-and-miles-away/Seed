@@ -802,7 +802,7 @@
       }
     }
   },
-  "challengeCompletedSnackbar": "チャレンジ完了！エコファクトが解除されました！",
+  "challengeCompletedSnackbar": "チャレンジ完了！エコファクト解除！",
   "challengesScreenTitle": "複数日チャレンジ",
   "challengeStart": "チャレンジ開始",
   "challengeStartConfirm": "このチャレンジを開始しますか？",
@@ -1336,7 +1336,7 @@
   "factRecallCarRail": "乗客1人・1kmあたりで比べると、平均的なガソリン車を1人で運転するときのCO2eは在来線・国内鉄道の約{figure}です。",
   "walkthroughIntro1": "はじめまして、{name}です。Seedは毎日の小さな選択を習慣に変えるアプリ。あなたが続けるほど、わたしも育ちます。",
   "walkthroughIntro2": "このアプリには見た目以上のものがあります。見つけてほしいもののリストを作りました。金色に光っているものは、まだ見つけていない場所です。",
-  "walkthroughItemLogAction": "最初のアクションを記録する",
+  "walkthroughItemLogAction": "アクションの記録方法を見る",
   "walkthroughItemDailyChallenge": "今日のチャレンジ",
   "walkthroughItemSdg": "SDGsを知る",
   "walkthroughItemEcoFact": "今日のエコファクト",

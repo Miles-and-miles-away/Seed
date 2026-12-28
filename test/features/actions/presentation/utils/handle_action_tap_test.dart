@@ -500,6 +500,39 @@ void main() {
     await drain(tester);
   });
 
+  testWidgets('the challenge message is one centred line over its button', (
+    tester,
+  ) async {
+    await loadTestFonts();
+    sizeViewport(tester, size: const Size(360, 640));
+    log.result = _result(challengeCompleted: true);
+    await pumpHost(tester);
+    await tapAndConfirm(tester);
+    final message = find.text('Challenge completed! Eco-fact unlocked!');
+    final button = find.text("See today's eco-fact");
+    for (var i = 0; i < 20 && button.evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(renderedLines(tester, message), hasLength(1));
+    await expectCentred(tester, message);
+    await expectCentred(tester, button);
+    final snackBar = find.byType(SnackBar);
+    expect(
+      tester.widget<SnackBar>(snackBar).backgroundColor,
+      Theme.of(tester.element(snackBar)).colorScheme.primary,
+    );
+
+    await tester.tap(button);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text(_inbox), findsOneWidget);
+    expect(snackBar, findsNothing);
+    await drain(tester);
+  });
+
   testWidgets('a crossed milestone is left to the shell', (tester) async {
     log.result = _result(milestoneWeek: 1);
     await pumpHost(tester);
