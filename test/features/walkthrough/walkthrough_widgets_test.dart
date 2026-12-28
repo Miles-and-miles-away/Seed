@@ -113,7 +113,7 @@ void main() {
       await flushOverlayTimers(tester);
     });
 
-    testWidgets('rests for good after ten sweeps', (tester) async {
+    testWidgets('rests after ten sweeps', (tester) async {
       await tester.pumpWidget(shimmer([WalkthroughItem.intro]));
       await tester.pump();
       var sweeps = 0;
@@ -126,6 +126,60 @@ void main() {
       }
       expect(sweeps, 9);
       expect(tester.binding.hasScheduledFrame, isFalse);
+      await flushOverlayTimers(tester);
+    });
+
+    testWidgets('sweeps again when its tab or page is shown again', (
+      tester,
+    ) async {
+      final tab = ValueNotifier(0);
+      addTearDown(tab.dispose);
+      await tester.pumpWidget(
+        shimmer(
+          [WalkthroughItem.intro],
+          child: ValueListenableBuilder(
+            valueListenable: tab,
+            builder: (_, index, _) => IndexedStack(
+              index: index,
+              children: [
+                for (var i = 0; i < 2; i++)
+                  TickerMode(
+                    enabled: i == index,
+                    child: i == 0
+                        ? const WalkthroughShimmer(
+                            item: WalkthroughItem.quiz,
+                            child: Text('anchor'),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await restSweeps(tester);
+
+      tab.value = 1;
+      await tester.pump();
+      await tester.pump();
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      tab.value = 0;
+      await tester.pump();
+      expect(tester.binding.hasScheduledFrame, isTrue);
+      await restSweeps(tester);
+
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+      unawaited(
+        navigator.push(
+          MaterialPageRoute<void>(builder: (_) => const SizedBox.shrink()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      navigator.pop();
+      await tester.pumpAndSettle();
+      // Past the pop: only a sweep's own gap can ask for the next frame.
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.binding.hasScheduledFrame, isTrue);
       await flushOverlayTimers(tester);
     });
 

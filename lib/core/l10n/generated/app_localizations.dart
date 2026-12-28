@@ -4640,7 +4640,7 @@ abstract class AppLocalizations {
   /// No description provided for @walkthroughItemLogAction.
   ///
   /// In en, this message translates to:
-  /// **'Log your first action'**
+  /// **'See how to log an action'**
   String get walkthroughItemLogAction;
 
   /// No description provided for @walkthroughItemDailyChallenge.

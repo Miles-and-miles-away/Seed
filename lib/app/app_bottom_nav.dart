@@ -84,6 +84,7 @@ class AppBottomNav extends StatelessWidget {
           Expanded(
             child: WalkthroughShimmer(
               item: WalkthroughItem.progress,
+              atHome: currentIndex == 0,
               child: _NavBarItem(
                 icon: Icons.calendar_today_outlined,
                 selectedIcon: Icons.calendar_today,
@@ -96,6 +97,7 @@ class AppBottomNav extends StatelessWidget {
           Expanded(
             child: WalkthroughShimmer(
               item: WalkthroughItem.logAction,
+              atHome: currentIndex == 0,
               child: _NavBarItem(
                 icon: Icons.add_circle_outline,
                 selectedIcon: Icons.add_circle,
@@ -110,6 +112,7 @@ class AppBottomNav extends StatelessWidget {
             child: WalkthroughShimmer(
               item: WalkthroughItem.calculators,
               orItem: WalkthroughItem.quiz,
+              atHome: currentIndex == 0,
               child: _NavBarItem(
                 icon: Icons.explore_outlined,
                 selectedIcon: Icons.explore,

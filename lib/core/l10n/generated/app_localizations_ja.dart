@@ -1586,7 +1586,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get challengeCompletedSnackbar => 'チャレンジ完了！エコファクトが解除されました！';
+  String get challengeCompletedSnackbar => 'チャレンジ完了！エコファクト解除！';
 
   @override
   String get challengesScreenTitle => '複数日チャレンジ';
@@ -3025,7 +3025,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'このアプリには見た目以上のものがあります。見つけてほしいもののリストを作りました。金色に光っているものは、まだ見つけていない場所です。';
 
   @override
-  String get walkthroughItemLogAction => '最初のアクションを記録する';
+  String get walkthroughItemLogAction => 'アクションの記録方法を見る';
 
   @override
   String get walkthroughItemDailyChallenge => '今日のチャレンジ';

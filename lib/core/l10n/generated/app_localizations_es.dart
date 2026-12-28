@@ -3227,7 +3227,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Aquí hay más de lo que parece. He hecho una lista de cosas por descubrir. Todo lo que brilla en dorado aún te espera.';
 
   @override
-  String get walkthroughItemLogAction => 'Registra tu primera acción';
+  String get walkthroughItemLogAction => 'Mira cómo registrar una acción';
 
   @override
   String get walkthroughItemDailyChallenge => 'El desafío de hoy';

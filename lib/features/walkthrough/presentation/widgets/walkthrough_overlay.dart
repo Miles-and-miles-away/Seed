@@ -18,6 +18,7 @@ import 'package:seed_app/shared/widgets/phrase_text.dart';
 
 import '../providers/walkthrough_providers.dart';
 import '../walkthrough_items.dart';
+import 'walkthrough_checklist_row.dart';
 
 /// Bubble text width at 320pt: bubble inset, card margin, card padding.
 const _bubbleMinLineWidth =
@@ -426,26 +427,10 @@ class _Checklist extends StatelessWidget {
         ),
         const SizedBox(height: spacingSm),
         for (final item in WalkthroughItem.checklist)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: spacingXs),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.radio_button_unchecked,
-                  color: Colors.white.withValues(alpha: opacityMedium),
-                  size: 20,
-                ),
-                const SizedBox(width: spacingSm),
-                Expanded(
-                  child: Text(
-                    item.label(l10n),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+          WalkthroughChecklistRow(
+            item: item,
+            iconColor: Colors.white.withValues(alpha: opacityMedium),
+            textColor: Colors.white,
           ),
       ],
     );

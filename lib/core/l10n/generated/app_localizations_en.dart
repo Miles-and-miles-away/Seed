@@ -3155,7 +3155,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'There\'s more here than meets the eye. I\'ve made a list of things to find. Anything glowing gold is still waiting for you.';
 
   @override
-  String get walkthroughItemLogAction => 'Log your first action';
+  String get walkthroughItemLogAction => 'See how to log an action';
 
   @override
   String get walkthroughItemDailyChallenge => 'Today\'s challenge';

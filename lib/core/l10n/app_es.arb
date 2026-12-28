@@ -1336,7 +1336,7 @@
   "factRecallCarRail": "Por pasajero y kilómetro, conducir sin acompañantes un coche de gasolina medio emite aproximadamente {figure} más CO2e que el tren nacional o de cercanías.",
   "walkthroughIntro1": "Hola, soy {name}. Seed convierte las pequeñas decisiones de cada día en un hábito, y yo crezco contigo.",
   "walkthroughIntro2": "Aquí hay más de lo que parece. He hecho una lista de cosas por descubrir. Todo lo que brilla en dorado aún te espera.",
-  "walkthroughItemLogAction": "Registra tu primera acción",
+  "walkthroughItemLogAction": "Mira cómo registrar una acción",
   "walkthroughItemDailyChallenge": "El desafío de hoy",
   "walkthroughItemSdg": "Descubre los ODS",
   "walkthroughItemEcoFact": "Tu eco-dato diario",
