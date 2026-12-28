@@ -29,7 +29,7 @@ from urllib.parse import urlparse
 BETA_GROUP_URL = 'https://groups.google.com/g/seed-android-testers'
 BETA_OPT_IN_URL = 'https://play.google.com/apps/testing/com.seedahabit.app'
 BETA_STORE_URL = 'https://play.google.com/store/apps/details?id=com.seedahabit.app'
-APP_STORE_URL = 'https://apps.apple.com/app/idAPP_STORE_ID'
+APP_STORE_URL = 'https://apps.apple.com/app/id6820356397'
 # Link previews need an absolute image URL.
 SITE_URL = 'https://seedahabit.com'
 
