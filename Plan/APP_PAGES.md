@@ -32,7 +32,10 @@ First-login walkthrough (`lib/features/walkthrough/`): until the user
 has found a feature, its anchor carries a gold `WalkthroughShimmer`
 sweep, and the first time its surface opens a `WalkthroughTrigger` pops
 the mascot's explanation over it. The last page of the intro on Home
-lists the things to find, and no other page repeats that list. Every
+lists the things to find. After it, a `WalkthroughRemainingCard` on Home,
+above the daily challenge card, lists the items still to find with a
+found count, and goes away when the walkthrough ends. It does not
+navigate: the gold sweeps show the way. Every
 page except the final confetti page has "Skip the tour", which ends the
 walkthrough and finds nothing. Anchors: the Progress, Log Action and Explore
 nav items (Explore sweeps while the calculators or the quiz is pending),

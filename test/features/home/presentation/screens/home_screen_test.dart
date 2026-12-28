@@ -109,6 +109,7 @@ void main() {
         find.byType(WalkthroughTrigger),
       );
       expect(trigger.item, WalkthroughItem.intro);
+      expect(find.byType(WalkthroughRemainingCard), findsOneWidget);
       final shimmers = tester
           .widgetList<WalkthroughShimmer>(find.byType(WalkthroughShimmer))
           .map((s) => s.item)
