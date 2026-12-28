@@ -264,6 +264,30 @@ void main() {
     expect(container.read(mealOptionsProvider).first, [_tofu]);
   });
 
+  test('a second bank during a save is ignored', () async {
+    final saved = Completer<void>();
+    final container = await _bankContainer(
+      _repo(),
+      _WorkingActionLog(saved: saved.future),
+    );
+    final first = _bank(container);
+    final second = _bank(container);
+    saved.complete();
+
+    expect(await second, isNull);
+    expect((await first)?.hasError, isFalse);
+  });
+
+  test('a meal is banked under the food category', () async {
+    final log = _FailingActionLog(Exception('rejected'));
+    final container = await _bankContainer(_repo(), log);
+
+    await _bankMeal(container);
+
+    expect(log.customActions.single!.category, 'food');
+    expect(log.uniqueKeys, ['bank:food:tofu>beef']);
+  });
+
   test('a banked action counts once per kind of choice', () async {
     final repo = _repo();
     final log = _FailingActionLog(Exception('rejected'));

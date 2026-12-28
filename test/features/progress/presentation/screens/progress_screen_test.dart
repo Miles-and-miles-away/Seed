@@ -100,6 +100,13 @@ void main() {
       );
     }
 
+    testWidgets('debug builds link to the action history', (tester) async {
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pumpAndSettle();
+
+      expect(find.byTooltip('Action History'), findsOneWidget);
+    });
+
     for (final width in testPhoneWidths) {
       testWidgets('the Japanese segments stay on one line at ${width}pt', (
         tester,

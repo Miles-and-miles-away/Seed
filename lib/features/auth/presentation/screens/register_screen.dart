@@ -1,22 +1,21 @@
-import 'dart:async';
-
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:seed_app/app/router.dart';
-import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/theme/app_colors.dart';
 import 'package:seed_app/core/utils/validators.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
 import '../providers/auth_providers.dart';
+import '../utils/auth_cooldown.dart';
 import '../utils/listen_auth_result.dart';
 import '../utils/sign_in_with_social.dart';
+import '../widgets/auth_header.dart';
+import '../widgets/auth_submit_button.dart';
 import '../widgets/auth_text_field.dart';
-import '../widgets/language_pill.dart';
 import '../widgets/or_divider.dart';
 import '../widgets/social_sign_in_button.dart';
 import '../widgets/social_sign_in_row.dart';
@@ -29,15 +28,14 @@ class RegisterScreen extends ConsumerStatefulWidget {
   ConsumerState<RegisterScreen> createState() => _RegisterScreenState();
 }
 
-class _RegisterScreenState extends ConsumerState<RegisterScreen> {
+class _RegisterScreenState extends ConsumerState<RegisterScreen>
+    with AuthCooldown {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
   bool _acceptedTerms = false;
-  bool _isCooldown = false;
   SocialProvider? _pendingSocial;
-  Timer? _cooldownTimer;
   late final _termsTap = TapGestureRecognizer()
     ..onTap = () => context.push(appRoutes.terms);
   late final _privacyTap = TapGestureRecognizer()
@@ -45,24 +43,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   @override
   void dispose() {
-    _cooldownTimer?.cancel();
     _emailController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     _termsTap.dispose();
     _privacyTap.dispose();
     super.dispose();
-  }
-
-  void _startCooldown() {
-    setState(() => _isCooldown = true);
-    _cooldownTimer?.cancel();
-    _cooldownTimer = Timer(
-      const Duration(seconds: AppConstants.authCooldownSeconds),
-      () {
-        if (mounted) setState(() => _isCooldown = false);
-      },
-    );
   }
 
   @override
@@ -75,7 +61,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     listenAuthResult(
       context,
       ref,
-      onError: _startCooldown,
+      onError: startCooldown,
       onCompleted: () => context.go(appRoutes.emailVerification),
     );
 
@@ -89,27 +75,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: LanguagePill(),
-                  ),
-                  Icon(Icons.eco, size: 64, color: theme.colorScheme.primary),
-                  const SizedBox(height: spacingLg),
-                  Text(
-                    l10n.authCreateAccount,
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: spacingSm),
-                  PhraseText(
-                    l10n.authCreateAccountSubtitle,
-                    minLineWidth: phraseNarrowestScreenWidth - 2 * spacingXxl,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                    textAlign: TextAlign.center,
+                  AuthHeader(
+                    title: l10n.authCreateAccount,
+                    subtitle: l10n.authCreateAccountSubtitle,
                   ),
                   const SizedBox(height: spacingXxxl),
                   AuthTextField(
@@ -205,25 +173,17 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ],
                   ),
                   const SizedBox(height: spacingXxl),
-                  FilledButton(
-                    onPressed: isLoading || _isCooldown ? null : _handleSignUp,
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(spacingHuge),
-                    ),
-                    child: isLoading && _pendingSocial == null
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(l10n.authCreateAccount),
+                  AuthSubmitButton(
+                    label: l10n.authCreateAccount,
+                    isSubmitting: isLoading && _pendingSocial == null,
+                    onPressed: isLoading || isCooldown ? null : _handleSignUp,
                   ),
                   const SizedBox(height: spacingXxl),
                   OrDivider(label: l10n.authOrSignUpWith),
                   const SizedBox(height: spacingXxl),
                   SocialSignInRow(
                     isLoading: isLoading,
-                    isCooldown: _isCooldown,
+                    isCooldown: isCooldown,
                     pendingProvider: _pendingSocial,
                     onPressed: (provider) {
                       setState(() => _pendingSocial = provider);

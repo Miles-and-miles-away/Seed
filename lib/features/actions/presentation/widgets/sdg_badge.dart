@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/core/theme/app_colors.dart';
 import 'package:seed_app/features/sdg/presentation/providers/sdg_providers.dart';
 
-/// The SDG numbers in 1..17, ascending; anything else is dropped.
+/// The valid SDG numbers, ascending; anything else is dropped.
 List<int> parsedSdgNumbers(List<String> sdgNumbers) =>
     sdgNumbers
         .map(int.tryParse)
         .whereType<int>()
-        .where((n) => n >= 1 && n <= 17)
+        .where(
+          (n) => n >= AppConstants.sdgMinGoal && n <= AppConstants.sdgMaxGoal,
+        )
         .toList()
       ..sort();
 

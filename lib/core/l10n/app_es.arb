@@ -912,11 +912,7 @@
   "exploreEnergyRankedSubtitle": "Hábitos cotidianos ordenados por energía",
   "exploreQuizSubtitle": "¿Cuál emite más CO2e?",
   "mascotLinkTitle": "Tu mascota",
-  "transportJourneyEmpty": "Añade un tramo para crear tu trayecto y ver su huella de CO2e.",
   "transportAddLeg": "Añadir tramo",
-  "transportEditLeg": "Editar tramo",
-  "transportSelectMode": "Elige un medio de transporte",
-  "transportChangeMode": "Cambiar",
   "transportDistanceLabel": "Distancia (km)",
   "transportDistanceInvalid": "Introduce una distancia superior a 0 km",
   "transportDistanceEstimateNote": "Estimación a partir de la ubicación de las ciudades. Ajústala a tu ruta.",
@@ -926,8 +922,6 @@
   "transportOccupantsAdd": "Añadir una persona",
   "transportOccupantsRemove": "Quitar una persona",
   "transportOccupantsSemantic": "Personas en el vehículo: {count}",
-  "transportTotalLabel": "Total",
-  "transportRemoveLeg": "Eliminar tramo",
   "transportFromCity": "Ciudad de origen",
   "transportToCity": "Ciudad de destino",
   "transportCityPrefillHint": "Elige dos ciudades para estimar las distancias.",
@@ -952,20 +946,14 @@
   "transportBasisShinkansen": "Shinkansen: cifra del operador, solo CO2, sin las emisiones del suministro de combustible",
   "transportBasisZeroDirect": "0 emisiones directas",
   "transportBasisElectricityOnly": "Solo electricidad",
-  "transportComparisonTitle": "Comparar trayectos",
-  "transportAddToComparison": "Añadir como opción",
-  "calculatorStagedOptions": "Opciones a comparar",
-  "calculatorRemoveOption": "Quitar esta opción",
   "calculatorEntryPreview": "Esto añade {amount} CO2e",
   "co2eDefinitionTitle": "¿Qué es el CO2e?",
   "co2eDefinitionBody": "El CO2e cuenta el metano y otros gases de efecto invernadero como su equivalente en CO2, para que una hamburguesa y un vuelo se comparen en igualdad de condiciones.",
   "calculatorOptionA": "Opción A",
   "calculatorOptionB": "Opción B",
   "calculatorOptionNamed": "{option} ({item})",
-  "calculatorDropHint": "Arrastra o toca un elemento de abajo para añadirlo",
   "calculatorAddToA": "Añadir a A",
   "calculatorAddToB": "Añadir a B",
-  "calculatorBrowseAll": "Ver todo",
   "transportColumnEmptyHint": "Toca «Añadir tramo» para empezar este trayecto",
   "calculatorNeedBothOptions": "Crea ambas opciones para compararlas",
   "calculatorSameEmissions": "Ambas opciones tienen las mismas emisiones, así que no hay ahorro que registrar",
@@ -974,34 +962,23 @@
   "scienceNotesHeading": "Cómo se calcula",
   "scienceSourcesHeading": "Fuentes",
   "scienceAccessed": "Consultado el {date}",
-  "transportComparisonFull": "Comparación completa ({max} opciones)",
-  "transportOptionStaged": "Opción {count} añadida",
   "transportComparisonDelta": "{label} emite {amount} CO2e menos que {worse} ({percent}% menos)",
   "transportVerdictTooClose": "Estos trayectos están a menos del {percent}% uno de otro. Los factores son medias de cada medio, así que una diferencia tan pequeña puede desaparecer en un viaje real. Arriba tienes ambos totales, sin declarar un ganador.",
   "transportDifferentLengthsNote": "Un trayecto es más del doble de largo que el otro. El resultado solo es útil si ambos van al mismo lugar.",
   "transportComparisonTreesEquiv": "Equivale a lo que absorben unos {count} plantones de árbol urbano en sus primeros 10 años",
   "transportMethodologyTitle": "Metodología y fuentes",
   "transportMethodologyBody": "Cada cifra de esta herramienta es una estimación con fines educativos, trazable a las fuentes indicadas abajo.\n\n### Qué se cuenta\nCombustible y energía con base de ciclo de vida: el combustible que queman los motores más las emisiones de producir y transportar ese combustible (del pozo al tanque). Los coches eléctricos, las bicis y los patinetes eléctricos, el metro, el tranvía y el tren internacional cuentan su electricidad con el factor de red de ciclo de vida de esta herramienta. El tren nacional hace lo mismo con sus trenes eléctricos y cuenta sus trenes diésel con su parte del pozo al tanque. Los helicópteros y el Shinkansen cuentan solo las emisiones directas, porque las cifras en las que se basan no incluyen el suministro de combustible. Se excluyen la fabricación de vehículos y las infraestructuras. Caminar e ir en bici cuentan como cero por convención: las calorías que gastas quedan fuera, ya que no tienen por qué añadirse a una dieta normal.\n\n### Ocupación\nLos coches y taxis se miden por vehículo, así que su huella se divide entre las personas a bordo. Autobuses, trenes y vuelos ya se miden por pasajero, con una ocupación típica.\n\n### Vuelos y forzamiento radiativo\nLos aviones calientan el clima más allá de su CO2 mediante estelas y efectos de gran altitud. Según DESNZ 2026, los factores de vuelos, jets privados y helicópteros incluyen un recargo de 1,7 (estimación central) sobre el CO2 de quemar el combustible. La parte de suministro de combustible no lleva recargo. Los jets privados y los helicópteros llevan el mismo recargo. El factor del helicóptero no incluye el suministro de combustible, así que queda bajo frente al del jet privado.\n\n### Medios eléctricos y la red\nLos coches eléctricos, las bicis y los patinetes eléctricos y los trenes eléctricos no emiten nada por el tubo de escape; su huella proviene de generar la electricidad. Esta herramienta usa una red media mundial de {grid}\u00A0g CO2e por kWh, que varía mucho según el país y la hora, así que tu cifra real puede ser mayor o menor.\n\n### Medias, no tu trayecto exacto\nLos factores son medias por categoría, no tu vehículo, ruta o estilo de conducción concretos. Úsalos para comparar opciones, no para una contabilidad precisa del carbono.\n\n### Diferencias mínimas\nAlgunos medios están muy cerca: el tren nacional y el metro, por ejemplo, están a menos de 2 gramos y su orden puede cambiar entre revisiones anuales de factores. Cuando dos trayectos en medios distintos están a menos del 20% uno de otro, esta herramienta no declara un ganador.\n\n### Qué factor de vuelo se usa\nDESNZ define sus factores de vuelo según la geografía del Reino Unido. Esta herramienta los aplica por distancia en todos los países. Un vuelo usa la cifra de vuelo nacional hasta 434 km y la de corta distancia a partir de 1.484 km. Son las distancias medias de DESNZ para los vuelos nacionales y los de corta distancia. Entre ambas, la cifra pasa de una a otra en línea recta. Por encima de 3.700 km, un vuelo usa la cifra de larga distancia.",
-  "transportLogChoiceTitle": "¿Eliges la opción más ecológica?",
   "transportLogChoiceBody": "Registra esto como una acción de transporte y acumula los {amount} CO2e que evitas al elegir la opción de menor huella.",
   "transportLogChoiceCta": "Registrar {label} como mi elección de hoy",
   "transportChoiceLoggedMessage": "{points, plural, one{Registrado. Has acumulado {amount} CO2e y has ganado 1 punto.} other{Registrado. Has acumulado {amount} CO2e y has ganado {points} puntos.}}",
   "transportCustomActionName": "Elegí {greener} en vez de {worse}",
-  "transportChoseLabel": "Elegí",
-  "transportInsteadOfLabel": "en lugar de",
-  "transportChoiceDistinctHint": "Elige dos opciones distintas para registrar tu elección.",
   "transportActionsEntryTitle": "Registrar una acción de transporte personalizada",
   "customActionBadge": "Personalizada",
   "actionReproduce": "Repetir",
   "actionReproducedMessage": "Registrado de nuevo",
   "foodCalculatorTitle": "Alimentación",
   "foodMethodologyTitle": "Metodología y fuentes",
-  "foodTotalLabel": "Total",
-  "foodMealEmpty": "Añade un ingrediente para crear tu comida y ver su huella de CO2e.",
   "foodAddIngredient": "Añadir",
-  "foodEditIngredient": "Editar ingrediente",
-  "foodSelectItem": "Elige un alimento",
-  "foodChangeItem": "Cambiar",
   "foodQuantityLabel": "Cantidad (g)",
   "foodQuantityInvalid": "Introduce una cantidad de 0 g o más",
   "quantityTooLarge": "Ese número es demasiado grande",
@@ -1014,7 +991,6 @@
       }
     }
   },
-  "foodRemoveIngredient": "Eliminar ingrediente",
   "foodItemScienceTooltip": "Acerca de este factor",
   "foodColumnEmptyHint": "Toca «Añadir» para empezar esta comida",
   "foodSearchHint": "Buscar alimentos...",
@@ -1052,26 +1028,6 @@
   "foodGroupDrinks": "Bebidas",
   "foodGroupTreats": "Caprichos",
   "foodGroupOils": "Aceites",
-  "foodAddToComparison": "Añadir como opción",
-  "foodComparisonFull": "Comparación completa ({max} opciones)",
-  "@foodComparisonFull": {
-    "placeholders": {
-      "max": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "foodOptionStaged": "Opción {count} añadida",
-  "@foodOptionStaged": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "foodComparisonTitle": "Comparar comidas",
   "foodGroupNutsSeeds": "Frutos secos y semillas",
   "@foodGroupNutsSeeds": {
     "description": "Food group heading"
@@ -1196,8 +1152,6 @@
       }
     }
   },
-  "foodChoseLabel": "Comí",
-  "foodInsteadOfLabel": "en lugar de",
   "foodLogChoiceBody": "Registra esto como una acción de alimentación y acumula los {amount} CO2e que evitas al elegir la comida de menor huella.",
   "@foodLogChoiceBody": {
     "placeholders": {
@@ -1206,7 +1160,6 @@
       }
     }
   },
-  "foodChoiceDistinctHint": "Elige dos comidas distintas para registrar tu elección.",
   "foodLogChoiceCta": "Registrar {label} como mi elección de hoy",
   "@foodLogChoiceCta": {
     "placeholders": {

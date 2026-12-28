@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'package:seed_app/core/utils/localized.dart';
 import 'evolution_stage_model.dart';
 
 part 'mascot_species_model.freezed.dart';
@@ -48,18 +49,16 @@ abstract class MascotSpeciesModel with _$MascotSpeciesModel {
 /// Extension to provide convenience methods on [MascotSpeciesModel].
 extension MascotSpeciesModelX on MascotSpeciesModel {
   /// Gets the localized name based on the given locale.
-  String name(String locale) => switch (locale) {
-    'ja' when nameJa.isNotEmpty => nameJa,
-    'es' when nameEs.isNotEmpty => nameEs,
-    _ => nameEn,
-  };
+  String name(String locale) =>
+      localized(locale, en: nameEn, ja: nameJa, es: nameEs);
 
   /// Gets the localized description based on the given locale.
-  String description(String locale) => switch (locale) {
-    'ja' when descriptionJa.isNotEmpty => descriptionJa,
-    'es' when descriptionEs.isNotEmpty => descriptionEs,
-    _ => descriptionEn,
-  };
+  String description(String locale) => localized(
+    locale,
+    en: descriptionEn,
+    ja: descriptionJa,
+    es: descriptionEs,
+  );
 
   /// Gets the evolution stage for a given level.
   EvolutionStageModel getStageForLevel(int level) =>
@@ -92,9 +91,6 @@ extension MascotSpeciesModelX on MascotSpeciesModel {
 /// Extension to provide convenience methods on [EvolutionStageModel].
 extension EvolutionStageModelX on EvolutionStageModel {
   /// Gets the localized stage name based on the given locale.
-  String name(String locale) => switch (locale) {
-    'ja' when nameJa.isNotEmpty => nameJa,
-    'es' when nameEs.isNotEmpty => nameEs,
-    _ => nameEn,
-  };
+  String name(String locale) =>
+      localized(locale, en: nameEn, ja: nameJa, es: nameEs);
 }

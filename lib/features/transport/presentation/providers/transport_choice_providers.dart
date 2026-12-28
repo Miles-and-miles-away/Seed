@@ -1,6 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
+import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/transport/presentation/providers/transport_providers.dart';
 import 'package:seed_app/shared/domain/bank_choice.dart';
 
@@ -12,40 +12,19 @@ const kTransportChoiceSdgs = ['11', '13'];
 
 /// Banks a chosen transport option as a real action (Phase 8.6).
 @Riverpod(keepAlive: true)
-class TransportChoiceLogger extends _$TransportChoiceLogger {
+class TransportChoiceLogger extends _$TransportChoiceLogger with ChoiceLogger {
   @override
   AsyncValue<void> build() => const AsyncValue.data(null);
 
-  /// Banks [co2Grams] of avoided emissions under [name]. Returns the
-  /// outcome, or null when nothing was attempted (a log already in
-  /// flight, no user).
-  Future<AsyncValue<void>?> logChoice({
-    required String name,
-    required int co2Grams,
-    required Iterable<String> chosenIds,
-    required Iterable<String> baselineIds,
-  }) async {
-    if (state.isLoading) return null;
-    if (ref.read(userIdProvider) == null) return null;
-    state = const AsyncValue.loading();
+  @override
+  ActionCategory get category => ActionCategory.transport;
 
-    final banked = ref.read(journeyOptionsProvider);
-    final result = await bankChoice(
-      ref,
-      name: name,
-      co2Grams: co2Grams,
-      category: 'transport',
-      relatedSdgs: kTransportChoiceSdgs,
-      chosenIds: chosenIds,
-      baselineIds: baselineIds,
-    );
-    if (result == null) return null;
-    // Here, not on the screen: the user may have left or edited it mid-write.
-    if (!result.hasError &&
-        identical(ref.read(journeyOptionsProvider), banked)) {
-      ref.read(journeyOptionsProvider.notifier).clear();
-    }
-    state = result;
-    return result;
-  }
+  @override
+  List<String> get relatedSdgs => kTransportChoiceSdgs;
+
+  @override
+  Object readOptions() => ref.read(journeyOptionsProvider);
+
+  @override
+  void clearOptions() => ref.read(journeyOptionsProvider.notifier).clear();
 }

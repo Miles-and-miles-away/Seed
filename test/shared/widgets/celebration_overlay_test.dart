@@ -85,6 +85,27 @@ void main() {
     });
   });
 
+  testWidgets('the badge label and icon are dark on gold', (tester) async {
+    await tester.pumpWidget(
+      createTestWidget(
+        child: const CelebrationBadge(
+          icon: Icons.star,
+          iconSize: 20,
+          label: 'Level 2',
+          style: TextStyle(),
+          delay: Duration.zero,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<Icon>(find.byIcon(Icons.star)).color, Colors.black);
+    expect(
+      tester.widget<Text>(find.text('Level 2')).style?.color,
+      Colors.black,
+    );
+  });
+
   testWidgets('two celebrations requested together show one at a time', (
     tester,
   ) async {
