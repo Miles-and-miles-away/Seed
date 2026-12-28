@@ -47,6 +47,7 @@ void main() {
             l10n.eggDiscoveryTitle,
             l10n.eggHatchingTitle,
             l10n.ecoDexDiscoveryTitle,
+            l10n.streakMilestoneTitle,
           ]) {
             await pumpAt(tester, lang, scale, CelebrationTitle(title));
             final lines = renderedLines(tester, find.byType(CelebrationTitle));

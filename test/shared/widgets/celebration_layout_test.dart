@@ -181,13 +181,7 @@ Future<void> _runCase(
   );
   _open(kind, context);
   final l10n = lookupAppLocalizations(Locale(lang));
-  await expectCentred(
-    tester,
-    kind == _Kind.streak
-        ? find.text(l10n.streakMilestoneTitle)
-        : find.byType(CelebrationTitle),
-    frames: 30,
-  );
+  await expectCentred(tester, find.byType(CelebrationTitle), frames: 30);
 
   if (kind == _Kind.eggHatching) {
     await tester.enterText(find.byType(TextField), 'Bud');

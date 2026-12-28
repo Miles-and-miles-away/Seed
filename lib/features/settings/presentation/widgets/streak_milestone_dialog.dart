@@ -94,17 +94,7 @@ class _StreakMilestoneDialogState extends ConsumerState<StreakMilestoneDialog> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     // Title
-                    Text(
-                          l10n.streakMilestoneTitle,
-                          style: theme.textTheme.headlineMedium?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          textAlign: TextAlign.center,
-                        )
-                        .animate()
-                        .fadeIn(delay: 100.ms, duration: 400.ms)
-                        .slideY(begin: -0.2, end: 0),
+                    CelebrationTitle(l10n.streakMilestoneTitle, delay: 100.ms),
 
                     const SizedBox(height: spacingXxxl),
 
