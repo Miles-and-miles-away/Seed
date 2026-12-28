@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -65,8 +66,9 @@ void main() {
     WidgetTester tester,
     WalkthroughItem item, {
     Stream<UserSettingsModel>? settings,
+    Size size = const Size(1200, 2400),
   }) async {
-    sizeViewport(tester);
+    sizeViewport(tester, size: size);
     await tester.pumpWidget(
       wrap(
         WalkthroughTrigger(item: item, child: const Text('screen')),
@@ -282,6 +284,102 @@ void main() {
       await flushOverlayTimers(tester);
     });
 
+    testWidgets('a screen reader hears each page', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await seedFound([WalkthroughItem.intro]);
+      await pumpTrigger(tester, WalkthroughItem.calculators);
+
+      Future<void> fadeIn() async {
+        for (var i = 0; i < 3; i++) {
+          await tester.pump(durationSlow);
+        }
+      }
+
+      final live = find.semantics.byPredicate(
+        (node) => node.flagsCollection.isLiveRegion,
+      );
+      await fadeIn();
+      final first = live.evaluate().single.label;
+      await tapButton(tester, 'Next');
+      await fadeIn();
+      final second = live.evaluate().single.label;
+
+      expect(first, isNotEmpty);
+      expect(second, isNotEmpty);
+      expect(second, isNot(first));
+      semantics.dispose();
+      await flushOverlayTimers(tester);
+    });
+
+    for (final still in const [false, true]) {
+      testWidgets('an arrow scrolls on, reduced motion: $still', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        tester.platformDispatcher
+          ..textScaleFactorTestValue = 2
+          ..accessibilityFeaturesTestValue = FakeAccessibilityFeatures(
+            disableAnimations: still,
+          );
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        await seedFound([WalkthroughItem.intro]);
+        await pumpTrigger(
+          tester,
+          WalkthroughItem.sdg,
+          size: const Size(320, 568),
+        );
+        await tester.pump();
+        while (find.text('Next').evaluate().isNotEmpty) {
+          await tapButton(tester, 'Next');
+        }
+        for (var i = 0; i < 5; i++) {
+          await tester.pump(durationNormal);
+        }
+
+        final arrow = find.byIcon(Icons.arrow_downward);
+        expect(arrow, findsOneWidget);
+        final view = find.descendant(
+          of: find.byType(WalkthroughOverlay),
+          matching: find.byType(SingleChildScrollView),
+        );
+        final tappable = find.semantics.byAction(SemanticsAction.tap);
+        expect(
+          [for (final node in tappable.evaluate()) node.label],
+          ['Got it', 'Skip the tour'],
+        );
+        final strip = find.ancestor(
+          of: arrow,
+          matching: find.byType(GestureDetector),
+        );
+        final stripHeight = tester.getSize(strip.first).height;
+        expect(stripHeight, greaterThanOrEqualTo(kMinInteractiveDimension));
+        final position = tester
+            .state<ScrollableState>(
+              find.descendant(of: view, matching: find.byType(Scrollable)),
+            )
+            .position;
+
+        // Beside the arrow, just above the button.
+        await tester.tapAt(
+          tester.getRect(view).bottomLeft + const Offset(4, -4),
+        );
+        await tester.pump();
+        final step = position.viewportDimension - stripHeight;
+        expect(position.pixels, still ? step : 0);
+        await tester.pump(durationNormal * 2);
+        await tester.pump();
+        expect(position.pixels, step);
+        expect(find.byType(WalkthroughOverlay), findsOneWidget);
+
+        position.jumpTo(position.maxScrollExtent);
+        await tester.pump();
+        await tester.pump();
+        expect(arrow, findsNothing);
+        semantics.dispose();
+        await flushOverlayTimers(tester);
+      });
+    }
+
     testWidgets('system back does not dismiss the overlay', (tester) async {
       await seedFound([WalkthroughItem.intro]);
       await pumpTrigger(tester, WalkthroughItem.quiz);
@@ -346,7 +444,7 @@ void main() {
       ]);
       await pumpTrigger(tester, WalkthroughItem.calculators);
 
-      expect(find.text('Next'), findsOneWidget);
+      await expectCentred(tester, find.text('Next'));
       await tapButton(tester, 'Next');
       await tapButton(tester, 'Next');
       await tapButton(tester, 'Next');

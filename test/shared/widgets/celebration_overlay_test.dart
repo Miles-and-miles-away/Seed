@@ -2,12 +2,89 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:seed_app/core/constants/ui_constants.dart';
+import 'package:seed_app/core/l10n/generated/app_localizations.dart';
+import 'package:seed_app/core/theme/app_theme.dart';
 import 'package:seed_app/core/utils/haptics.dart';
 import 'package:seed_app/shared/widgets/celebration_overlay.dart';
 
 import '../../helpers/test_helpers.dart';
 
 void main() {
+  group('on a 320pt screen', () {
+    setUpAll(loadTestFonts);
+
+    Future<void> pumpAt(
+      WidgetTester tester,
+      String lang,
+      double scale,
+      Widget child,
+    ) async {
+      sizeViewport(tester, size: const Size(320, 568));
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(
+        createTestWidget(
+          locale: Locale(lang),
+          theme: appTheme(Brightness.light),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: spacingXxl),
+            child: Center(child: child),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    for (final lang in ['en', 'es']) {
+      for (final scale in [1.0, 1.5, 3.0]) {
+        testWidgets('titles keep their words whole, $lang x$scale', (
+          tester,
+        ) async {
+          final l10n = lookupAppLocalizations(Locale(lang));
+          for (final title in [
+            l10n.evolutionTitle,
+            l10n.eggDiscoveryTitle,
+            l10n.eggHatchingTitle,
+            l10n.ecoDexDiscoveryTitle,
+            l10n.streakMilestoneTitle,
+          ]) {
+            await pumpAt(tester, lang, scale, CelebrationTitle(title));
+            final lines = renderedLines(tester, find.byType(CelebrationTitle));
+            expect([
+              for (final line in lines) ...line.trim().split(' '),
+            ], title.split(' '));
+          }
+        });
+      }
+    }
+
+    testWidgets('a Japanese title breaks between phrases', (tester) async {
+      final title = lookupAppLocalizations(
+        const Locale('ja'),
+      ).ecoDexDiscoveryTitle;
+      for (final scale in [1.0, 3.0]) {
+        await pumpAt(tester, 'ja', scale, CelebrationTitle(title));
+        expect(renderedLines(tester, find.byType(CelebrationTitle)), [
+          '実績を',
+          '達成しました！',
+        ]);
+      }
+    });
+
+    testWidgets('a button label that wraps stays centred', (tester) async {
+      await pumpAt(
+        tester,
+        'en',
+        3,
+        CelebrationButton(label: 'Got it, thanks', onPressed: () {}),
+      );
+      final label = find.text('Got it, thanks');
+      expect(renderedLines(tester, label).length, greaterThan(1));
+      expect(tester.widget<Text>(label).textAlign, TextAlign.center);
+    });
+  });
+
   testWidgets('two celebrations requested together show one at a time', (
     tester,
   ) async {
