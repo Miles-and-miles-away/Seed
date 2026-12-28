@@ -61,6 +61,9 @@
   ],
   "hosting": {
     "public": "public",
+    "predeploy": [
+      "! grep -rl idAPP_STORE_ID public"
+    ],
     "cleanUrls": true,
     "ignore": [
       "**/.*"

@@ -954,7 +954,7 @@ BETA_HERO = ''.join(
 BETA_TEXT = {
     'en': {
         'lead': 'Seed is a free daily habit tracker for sustainability, made by '
-        'one developer, Miles. It has no hidden costs, no adverts and no data '
+        'one developer, Miles. It has no hidden costs, no ads and no data '
         'sales.',
         'why': 'The Android version needs your help before launch. Tell us what '
         'is confusing or broken, whether a number or translation looks wrong, '
@@ -971,7 +971,7 @@ BETA_TEXT = {
             'Updates arrive automatically through Google Play.',
             'Leaving whenever you like once the 14 days are up.',
         ],
-        'android_title': 'On Android',
+        'steps_title': 'How to install',
         'steps': [
             (
                 'Join the Google Group',
@@ -1057,7 +1057,7 @@ BETA_TEXT = {
             'アップデートはGoogle Playから自動で届きます。',
             '14日が過ぎたら、いつでもテストをやめられます。',
         ],
-        'android_title': 'Androidの場合',
+        'steps_title': 'インストール方法',
         'steps': [
             (
                 'Google グループに参加する',
@@ -1144,7 +1144,7 @@ BETA_TEXT = {
             'Las actualizaciones llegan solas a través de Google Play.',
             'Pasados los 14 días, puedes salir cuando quieras.',
         ],
-        'android_title': 'En Android',
+        'steps_title': 'Cómo instalar Seed',
         'steps': [
             (
                 'Únete al grupo de Google',
@@ -1280,7 +1280,7 @@ def beta_page(email: str) -> str:
             f'<p>{html.escape(t["why"])}</p>'
             f'<div class="agree"><h2>{html.escape(t["agree_title"])}</h2>'
             f'<ul>{agree}</ul></div>'
-            f'<h2>{html.escape(t["android_title"])}</h2>'
+            f'<h2>{html.escape(t["steps_title"])}</h2>'
             f'{beta_steps(t["steps"], android_urls)}'
             f'<h2>{html.escape(t["faq_title"])}</h2>{faq}'
             f'<p>{linked(t["contact"], links)}</p>'
