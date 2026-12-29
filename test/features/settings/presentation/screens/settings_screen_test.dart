@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
@@ -357,6 +358,53 @@ void main() {
         matching: find.byType(Switch),
       ),
     );
+
+    testWidgets('the bed time row asks for both ends and stores them', (
+      tester,
+    ) async {
+      final firestore = FakeFirebaseFirestore();
+      await firestore.collection('users').doc('u').set({'uid': 'u'});
+      await pumpScreen(
+        tester,
+        overrides: [
+          userOverride(const AppUserModel(uid: 'u', email: 'e')),
+          settingsRepositoryProvider.overrideWithValue(
+            SettingsRepository(firestore: firestore),
+          ),
+        ],
+      );
+      ProviderScope.containerOf(
+        tester.element(find.byType(SettingsScreen)),
+      ).listen(currentUserProvider, (_, _) {});
+      await tester.pump();
+      expect(find.text('10:00 PM to 7:00 AM'), findsOneWidget);
+
+      await tester.tap(find.text('Bed time'));
+      await tester.pumpAndSettle();
+      expect(find.text('When your mascot goes to bed'), findsOneWidget);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('When your mascot gets up'), findsOneWidget);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      await settleWrites(tester);
+
+      final doc = await firestore.collection('users').doc('u').get();
+      expect(doc.data()!['settings'], {
+        AppConstants.fieldBedTimeStart: 22 * 60,
+        AppConstants.fieldBedTimeEnd: 7 * 60,
+      });
+    });
+
+    testWidgets('equal ends of bed time say that it never sleeps', (
+      tester,
+    ) async {
+      await pumpScreen(
+        tester,
+        settings: const UserSettingsModel(bedTimeStart: 600, bedTimeEnd: 600),
+      );
+      expect(find.text('Your mascot never goes to bed'), findsOneWidget);
+    });
 
     testWidgets('haptics switch is on by default', (tester) async {
       await pumpScreen(tester);

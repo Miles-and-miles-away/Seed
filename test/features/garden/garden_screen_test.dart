@@ -1539,10 +1539,10 @@ void main() {
         animator(tester).gardener.activity;
 
     for (final (hour, minute, asleep) in const [
-      (20, 59, false),
-      (21, 0, true),
-      (5, 59, true),
-      (6, 0, false),
+      (21, 59, false),
+      (22, 0, true),
+      (6, 59, true),
+      (7, 0, false),
     ]) {
       testWidgets('at $hour:$minute the mascot is '
           '${asleep ? 'asleep' : 'awake'}', (tester) async {
@@ -1554,18 +1554,18 @@ void main() {
     }
 
     testWidgets('sends the mascot to bed and wakes it', (tester) async {
-      garden.now = DateTime(2026, 1, 2, 20, 59);
+      garden.now = DateTime(2026, 1, 2, 21, 59);
       await garden.pump(tester);
-      garden.now = DateTime(2026, 1, 2, 21);
-      await tester.pump(const Duration(minutes: 1));
+      garden.now = DateTime(2026, 1, 2, 22, 2);
+      await tester.pump(const Duration(minutes: 3));
       expect(activity(tester), isNot(GardenerActivity.sleep));
       await settle(tester, 200);
       expect(activity(tester), GardenerActivity.sleep);
 
-      garden.now = DateTime(2026, 1, 3, 6);
+      garden.now = DateTime(2026, 1, 3, 7);
       await tester.pump(const Duration(hours: 9));
-      await settle(tester);
-      expect(activity(tester), GardenerActivity.walk);
+      await settle(tester, 60);
+      expect(activity(tester), isNot(GardenerActivity.sleep));
       await closeGarden(tester);
     });
 
@@ -1582,7 +1582,7 @@ void main() {
       ]) {
         tester.binding.handleAppLifecycleStateChanged(state);
       }
-      await settle(tester);
+      await settle(tester, 60);
       expect(activity(tester), isNot(GardenerActivity.sleep));
       await closeGarden(tester);
     });
@@ -1590,12 +1590,12 @@ void main() {
     testWidgets('that starts in the shop shows the mascot asleep on return', (
       tester,
     ) async {
-      garden.now = DateTime(2026, 1, 2, 20, 59);
+      garden.now = DateTime(2026, 1, 2, 21, 59);
       await garden.pump(tester);
       tapHut(tester);
       await settle(tester);
-      garden.now = DateTime(2026, 1, 2, 21);
-      await tester.pump(const Duration(minutes: 1));
+      garden.now = DateTime(2026, 1, 2, 22, 2);
+      await tester.pump(const Duration(minutes: 3));
       await tester.pageBack();
       await settle(tester);
       expect(find.byType(GardenShopScreen), findsNothing);
@@ -1606,11 +1606,11 @@ void main() {
     testWidgets('without motion puts the mascot in its bed at once', (
       tester,
     ) async {
-      garden.now = DateTime(2026, 1, 2, 20, 59);
+      garden.now = DateTime(2026, 1, 2, 21, 59);
       await garden.pump(tester, still: true);
       expect(activity(tester), isNot(GardenerActivity.sleep));
-      garden.now = DateTime(2026, 1, 2, 21);
-      await tester.pump(const Duration(minutes: 1));
+      garden.now = DateTime(2026, 1, 2, 22, 2);
+      await tester.pump(const Duration(minutes: 3));
       await settle(tester);
       final GardenScene(:world) = tester.widget(find.byType(GardenScene));
       expect(activity(tester), GardenerActivity.sleep);
@@ -1624,9 +1624,7 @@ void main() {
       await closeGarden(tester);
     });
 
-    testWidgets('a tap on the sleeper brings a yawn or heavy blinks', (
-      tester,
-    ) async {
+    testWidgets('a tap on the sleeper wakes it, for Home too', (tester) async {
       garden.now = DateTime(2026, 1, 2, 22);
       await garden.pump(tester);
       final GardenScene(:world) = tester.widget(find.byType(GardenScene));
@@ -1637,12 +1635,37 @@ void main() {
       );
       await tester.tapAt(at);
       await settle(tester, 2);
-      expect(
-        animator(tester).gesture,
-        anyOf(MascotGesture.yawn, MascotGesture.sleepyEyes),
-      );
+      expect(animator(tester).gesture, MascotGesture.yawn);
       expect(find.byType(GardenShopScreen), findsNothing);
-      await settle(tester, 40);
+      await settle(tester, 60);
+      expect(activity(tester), isNot(GardenerActivity.sleep));
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(GardenScreen)),
+      );
+      expect(container.read(mascotAsleepProvider), isFalse);
+      await closeGarden(tester);
+    });
+
+    testWidgets('a screen reader can wake it', (tester) async {
+      garden.now = DateTime(2026, 1, 2, 22);
+      await garden.pump(tester, screenReader: true);
+      final wake = find.semantics.byLabel(RegExp('^Wake '));
+      expect(wake, findsOne);
+      tester.semantics.tap(wake);
+      await settle(tester, 60);
+      expect(activity(tester), isNot(GardenerActivity.sleep));
+      expect(wake, findsNothing);
+      await closeGarden(tester);
+    });
+
+    testWidgets('watering leaves it asleep for Home', (tester) async {
+      await garden.haveBed('home_1_1', 'lavender');
+      garden.now = DateTime(2026, 1, 2, 22);
+      await garden.pump(tester);
+      animator(tester).water(bedTile(GardenPlace.home, 1, 1));
+      await settle(tester, 4);
+      expect(activity(tester), isNot(GardenerActivity.sleep));
+      await letMascotWork(tester);
       expect(activity(tester), GardenerActivity.sleep);
       await closeGarden(tester);
     });

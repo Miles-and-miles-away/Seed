@@ -112,6 +112,8 @@ One-time species pick and naming after sign-up.
 Main hub with mascot summary, challenges, and SDG carousel.
 - Links:
   - `/home/mascot` (tap mascot display, a button labelled "Your mascot")
+  - `/explore/garden` (sign in the place of a mascot that sleeps; Back
+    returns to Home)
   - `/mascot-selection` (if no mascot)
   - `/home/sdg/:goalNumber` (SDG carousel tap)
   - `/home/daily-fact` (mail icon in app bar)
@@ -143,6 +145,14 @@ Main hub with mascot summary, challenges, and SDG carousel.
   waits. Refused or expired actions show in a snackbar ("{n} offline
   actions could not be synced.") that stays until the user closes it.
   They are then marked as seen.
+- Bed time (22:00 to 07:00, set in Settings): the mascot sleeps in the
+  garden and a wooden sign "Asleep in the garden" takes its place. A user
+  whose last log was three or more days ago also sees a second sign,
+  "Welcome back!". A tap on the mascot in the garden or any logged action
+  brings the mascot back to Home, where it mostly yawns. With no touch it
+  naps after 1 minute and is back in bed after 2 minutes. The mascot
+  stays up until the welcome tour is done and while a birthday gift
+  waits. While the user data loads, the space stays empty.
 - Daily greeting: on the first Home visit of a day with no log yet,
   the mascot waves (a smile under reduced motion) and hops down to the
   bottom left of its card. A comic speech bubble shows beside its head
@@ -157,7 +167,7 @@ Main hub with mascot summary, challenges, and SDG carousel.
   says "I remember your goal: “{goal}”" for 6 s instead, if a personal
   goal is set and the user is not back after a break. It
   plays as soon as the mascot is loaded and on screen (not while
-  covered, on another tab, during the walkthrough intro or while an
+  covered, on another tab, asleep, during the walkthrough intro or while an
   evolution or egg celebration is pending). The check runs again when
   the day changes. Once a day: the greeted day is stored in
   `settings.greetedDate`, so a cold start the same day does not greet
@@ -513,8 +523,11 @@ watering and moving that the user asks for.
   Under reduced motion the mascot's work is done at once and the camera
   jumps. With a screen reader the camera shows the whole garden.
 - Tapping the mascot makes it wave.
-- From 21:00 to 06:00 the mascot sleeps beside the shop hut when it has
-  nothing to do.
+- At bed time the mascot sleeps in its hammock beside the shop hut. A tap
+  wakes it: it yawns, gets out and waves, and is then also on Home. A
+  screen reader hears a button "Wake {name}". After 2 minutes with no
+  touch it goes back to bed. It gets up for a task and goes back after
+  it.
 - A load over 5 seconds shows an offline message with a retry. A failed
   load shows an error with a retry. A failed save shows a snackbar.
 
@@ -1097,7 +1110,8 @@ Settings hub.
 - Functionality: Manage reminders tile (see below), language selector, theme picker, "Replay
   walkthrough" tile under Support (confirm dialog, then clears the
   user's `settings.walkthroughFound` and opens Home so the intro pops
-  straight away), haptics switch, analytics toggle, section tiles.
+  straight away), Bed time row (asks for the start, then the end; the same
+  time twice means that the mascot never goes to bed), haptics switch, analytics toggle, section tiles.
 - Notifications section, at the top, two fixed tiles:
   - Manage reminders: opens Reminders. Its subtitle reads "Notifications
     are blocked" while a reminder switch is on but the OS blocks them

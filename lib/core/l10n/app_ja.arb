@@ -1627,5 +1627,24 @@
       "number": {"type": "int"},
       "content": {"type": "String"}
     }
+  },
+  "settingsBedTime": "おやすみ時間",
+  "settingsBedTimeRange": "{start}〜{end}",
+  "@settingsBedTimeRange": {
+    "placeholders": {
+      "start": {"type": "String"},
+      "end": {"type": "String"}
+    }
+  },
+  "settingsBedTimeNever": "マスコットはずっと起きています",
+  "settingsBedTimeStart": "マスコットが寝る時刻",
+  "settingsBedTimeEnd": "マスコットが起きる時刻。同じ時刻を選ぶと、ずっと起きています。",
+  "homeMascotAsleep": "ガーデンで寝ています",
+  "homeWelcomeBack": "おかえりなさい！",
+  "gardenWakeMascot": "{name}を起こす",
+  "@gardenWakeMascot": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
   }
 }

@@ -945,12 +945,15 @@ three screens.
   proud or star-struck. It can also hum while it walks. The same gesture
   never comes twice in a row. A rest lasts as long as its gesture, and a
   task ends a gesture at once.
-- **Night.** From 21:00 to 06:00 on the clock of the device, the mascot
-  sits asleep on the lawn beside the shop hut (`sleepSpotOf`). The dark
-  theme has no effect on this. A garden that opens at night shows it asleep
-  already. A task wakes it, and it goes back to sleep after a short rest.
-  A tap brings a sleepy yawn. The walkthrough and a birthday gift keep
-  it awake. The garden card in Explore also shows it asleep.
+- **Bed time.** From 22:00 to 07:00 on the clock of the device, the mascot
+  sleeps in a hammock beside the shop hut (`sleepSpotOf`). The user can
+  change both times in Settings. The dark theme has no effect on this.
+  Home and the garden read one state (`mascotAsleepProvider`): an awake
+  mascot is with the user, and a sign on Home says when it is asleep. A
+  tap on the mascot or a logged action wakes it. It goes back to bed
+  after 2 minutes with no touch. A task gets it up only for the task. The
+  welcome tour and a birthday gift keep it awake. The garden card in
+  Explore also shows it asleep.
 - **Growth.** A planted seed stays a seed in the soil until its first
   watering. The four plant stages start at 1, 2, 4 and 6 waterings
   (`plantStageWaterings`). Planting does not count as a watering. One
@@ -974,7 +977,7 @@ three screens.
   under it. In the garden soil and in the "Seed" step of the growth
   strip, the same seed has no symbol. That step shows no soil.
 - **Reduced motion.** The mascot stands still and tasks finish at once.
-  It makes no gestures. At night it sits asleep in a still pose.
+  It makes no gestures. At bed time it is asleep in a still hammock.
   The camera jumps and does not glide.
 
 #### Garden state
@@ -1066,7 +1069,7 @@ it.
 | Withering and the dormant state | Done |
 | Seed stage before the first watering | Done |
 | Golden drop for the first action of a day | Done |
-| Mascot gestures and the night sleep at the shop | Done |
+| Mascot gestures and the sleep in the hammock at bed time | Done |
 | Eleven drawn seeds, seed tiles and the seed page | Done |
 | Biomes and garden expansion | Done |
 | Camera that follows the mascot, pan and the garden map | Done |
@@ -1648,7 +1651,7 @@ refinements. Ordered by priority:
 - [x] A plant without water withers, becomes dormant and never dies
 - [x] Only water keeps a plant fresh, and a lost stage does not come back
 - [x] The first action of a day brings a golden drop to a matching plant
-- [x] The mascot makes gestures by day and sleeps at the shop by night
+- [x] The mascot makes gestures by day and sleeps in its hammock at bed time
 - [x] The shop sells seeds, rain, flowerbeds and biomes for points
 - [x] A purchase never lowers the level
 - [x] 10 logged actions in a category unlock its seed

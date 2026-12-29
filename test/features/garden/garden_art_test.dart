@@ -419,4 +419,40 @@ void main() {
       ]);
     });
   });
+
+  testWidgets('the mascots asleep in the hammock', (tester) async {
+    const garden = Size(1700, 2210);
+    const cell = Size(420, 400);
+    final spot = GardenView.fit(garden, _world).project(sleepSpotOf(_world));
+    Widget asleep(String speciesId, int stage, {required bool dark}) {
+      final animator = GardenAnimator(random: math.Random(1))
+        ..sync(_mixedGarden(_world), world: _world, today: _day)
+        ..setNight(enabled: true, atOnce: true);
+      addTearDown(animator.dispose);
+      return OverflowBox(
+        alignment: Alignment.topLeft,
+        maxWidth: garden.width,
+        maxHeight: garden.height,
+        child: Transform.translate(
+          offset: const Offset(210, 290) - spot,
+          child: _scene(
+            animator,
+            speciesId,
+            stage,
+            garden,
+            world: _world,
+            dark: dark,
+          ),
+        ),
+      );
+    }
+
+    await _expectSheet(tester, 'garden_hammock.png', cell, [
+      for (final stage in const [1, 2, 3, 4])
+        [
+          for (final speciesId in drawnSpeciesIds)
+            asleep(speciesId, stage, dark: stage.isEven),
+        ],
+    ]);
+  });
 }

@@ -1627,5 +1627,24 @@
       "number": {"type": "int"},
       "content": {"type": "String"}
     }
+  },
+  "settingsBedTime": "Hora de dormir",
+  "settingsBedTimeRange": "De {start} a {end}",
+  "@settingsBedTimeRange": {
+    "placeholders": {
+      "start": {"type": "String"},
+      "end": {"type": "String"}
+    }
+  },
+  "settingsBedTimeNever": "Tu mascota nunca se va a dormir",
+  "settingsBedTimeStart": "A qué hora se va a dormir tu mascota",
+  "settingsBedTimeEnd": "A qué hora se levanta tu mascota. Elige la misma hora y nunca se irá a dormir.",
+  "homeMascotAsleep": "Durmiendo en el jardín",
+  "homeWelcomeBack": "¡Hola de nuevo!",
+  "gardenWakeMascot": "Despertar a {name}",
+  "@gardenWakeMascot": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
   }
 }

@@ -10,6 +10,7 @@ import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/domain/gardener.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_ground_painter.dart';
+import 'package:seed_app/features/garden/presentation/drawn/garden_hammock.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_hut.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_life_painter.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_rain.dart';
@@ -512,7 +513,11 @@ void main() {
 
   test('a plant shows while any of its ink is in view', () async {
     animator.sync(const {}, world: _world, today: _day);
-    final bare = await _pixels(fullPainter(view), view.size);
+    final bare = <Uint8List>[];
+    for (var second = 0; second < 12; second += 2) {
+      animator.seconds = second.toDouble();
+      bare.add(await _pixels(fullPainter(view), view.size));
+    }
     int inkOf(Rect? visible) {
       final recorder = PictureRecorder();
       fullPainter(view, visible: visible).paint(Canvas(recorder), view.size);
@@ -532,7 +537,7 @@ void main() {
           height: 0,
         );
         for (var i = 0; i < pixels.length; i += 4) {
-          if (pixels[i + 3] == bare[i + 3]) continue;
+          if (pixels[i + 3] == bare[second ~/ 2][i + 3]) continue;
           final at = Offset(i ~/ 4 % width + 0.5, i ~/ 4 ~/ width + 0.5);
           ink = ink.expandToInclude(at & Size.zero);
         }
@@ -773,6 +778,14 @@ void main() {
 
   test('plants beyond the visible part cost nothing', () {
     final view = GardenView.fit(const Size(1200, 1200), _fullWorld);
+    int bytesOf(Rect? visible) {
+      final recorder = PictureRecorder();
+      fullPainter(view, visible: visible).paint(Canvas(recorder), view.size);
+      return recorder.endRecording().approximateBytesUsed;
+    }
+
+    animator.sync(const {}, world: _fullWorld, today: _day);
+    final bare = bytesOf(null);
     animator.sync(
       {
         for (final bed in _fullWorld.beds)
@@ -781,19 +794,13 @@ void main() {
       world: _fullWorld,
       today: _day,
     );
-    int bytesOf(Rect? visible) {
-      final recorder = PictureRecorder();
-      fullPainter(view, visible: visible).paint(Canvas(recorder), view.size);
-      return recorder.endRecording().approximateBytesUsed;
-    }
-
     final all = bytesOf(null);
     expect(bytesOf(Offset.zero & view.size), all);
     final corner = Rect.fromCircle(
       center: view.bedCentre(_fullWorld.beds.first),
       radius: view.tileWidth,
     );
-    expect(bytesOf(corner), lessThan(all / 4));
+    expect(bytesOf(corner) - bare, lessThan((all - bare) / 4));
   });
 
   test('the shop hut stands on the clearing and off the beds', () {
@@ -855,6 +862,19 @@ void main() {
               )
               ..setNight(enabled: true, atOnce: true);
             final spot = view.project(sleepSpotOf(world));
+            final posts = hammockRect(view).inflate(4 * view.designScale);
+            for (final post in [posts.bottomLeft, posts.bottomRight]) {
+              expect(
+                view.grounds.any(
+                  (ground) => RRect.fromRectAndRadius(
+                    ground.rect.inflate(GardenView.lawnMargin),
+                    const Radius.circular(GardenView.lawnRadius),
+                  ).contains(view.unproject(post)),
+                ),
+                isTrue,
+                reason: '$reason a post floats',
+              );
+            }
             expect(animator.gardener.position, sleepSpotOf(world));
             for (final stage in [1, 4]) {
               final life = GardenLifePainter(

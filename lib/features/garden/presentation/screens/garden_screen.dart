@@ -27,6 +27,7 @@ import 'package:seed_app/features/garden/presentation/garden_camera.dart';
 import 'package:seed_app/features/garden/presentation/garden_labels.dart';
 import 'package:seed_app/features/garden/presentation/providers/garden_providers.dart';
 import 'package:seed_app/features/garden/presentation/providers/garden_purchase.dart';
+import 'package:seed_app/features/garden/presentation/providers/mascot_sleep.dart';
 import 'package:seed_app/features/garden/presentation/widgets/birthday_gift.dart';
 import 'package:seed_app/features/garden/presentation/widgets/garden_celebration.dart';
 import 'package:seed_app/features/garden/presentation/widgets/garden_controls.dart';
@@ -132,17 +133,27 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
       (_, _) => _syncNight(),
       fireImmediately: true,
     );
+    ref
+      ..listenManual(walkthroughFoundProvider, (_, _) => _syncNight())
+      ..listenManual(
+        isBedTimeProvider,
+        (_, bedTime) => _animator.drowsy = bedTime,
+        fireImmediately: true,
+      );
   }
 
   /// A garden that opens at night shows the mascot asleep already.
   void _syncNight() {
     final night = ref.read(mascotAsleepProvider);
-    if (night == null) return;
-    final asleep = night && !_onTour;
+    final found = ref.read(walkthroughFoundProvider);
+    if (night == null || found == null) return;
+    final asleep = night && !_onTour && hasPassedGardenTour(found);
     if (asleep == _asleep) return;
     _animator.setNight(enabled: asleep, atOnce: _asleep == null || !_onScreen);
     _asleep = asleep;
   }
+
+  void _wake() => ref.read(mascotAsleepProvider.notifier).wake();
 
   void _sync() {
     _garden = ref.read(gardenProvider).value ?? const {};
@@ -541,7 +552,9 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
         spotlight: _spotlight,
         onPage: (page) {
           _camera.setFrozen(enabled: page != null);
+          final toured = _onTour && page == null;
           _onTour = page != null;
+          if (toured) _wake();
           _syncNight();
           if (page != 0) _giveFirstSeed();
         },
@@ -586,6 +599,9 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     required bool passedTour,
   }) {
     final free = _freeBeds;
+    final name = ref.watch(activeMascotProvider).value?.name;
+    final asleep = ref.watch(mascotAsleepProvider) ?? false;
+    final sleeper = asleep && name != null ? (name: name, onWake: _wake) : null;
     return LayoutBuilder(
       builder: (_, constraints) => Column(
         children: [
@@ -606,6 +622,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
                   onBed: _tapBed,
                   onShop: _openShop,
                   butterflies: logged ?? 0,
+                  sleeper: sleeper,
                 ),
                 Positioned(
                   left: spacingSm,

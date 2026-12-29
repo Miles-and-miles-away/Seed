@@ -2786,5 +2786,24 @@
       "number": {"type": "int"},
       "content": {"type": "String"}
     }
+  },
+  "settingsBedTime": "Bed time",
+  "settingsBedTimeRange": "{start} to {end}",
+  "@settingsBedTimeRange": {
+    "placeholders": {
+      "start": {"type": "String"},
+      "end": {"type": "String"}
+    }
+  },
+  "settingsBedTimeNever": "Your mascot never goes to bed",
+  "settingsBedTimeStart": "When your mascot goes to bed",
+  "settingsBedTimeEnd": "When your mascot gets up. Pick the same time and it never goes to bed.",
+  "homeMascotAsleep": "Asleep in the garden",
+  "homeWelcomeBack": "Welcome back!",
+  "gardenWakeMascot": "Wake {name}",
+  "@gardenWakeMascot": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
   }
 }

@@ -13,6 +13,7 @@ import 'package:seed_app/features/garden/presentation/drawn/garden_sky_painter.d
 import 'package:seed_app/features/garden/presentation/drawn/garden_view.dart';
 import 'package:seed_app/features/garden/presentation/garden_animator.dart';
 import 'package:seed_app/features/garden/presentation/providers/garden_providers.dart';
+import 'package:seed_app/features/garden/presentation/providers/mascot_sleep.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
 

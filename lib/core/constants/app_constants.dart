@@ -8,6 +8,10 @@ abstract class AppConstants {
   static const defaultReminderHour = 18;
   static const defaultReminderMinute = 0;
 
+  // Bed time of the mascot, in minutes after midnight
+  static const defaultBedTimeStart = 22 * 60;
+  static const defaultBedTimeEnd = 7 * 60;
+
   /// Days of one-shot reminders queued ahead, at most; a lapsed user
   /// hears nothing after this many days without opening the app.
   static const reminderDaysAhead = 14;
@@ -148,6 +152,8 @@ abstract class AppConstants {
   // Firestore settings nested fields
   static const fieldReminderHour = 'reminderHour';
   static const fieldReminderMinute = 'reminderMinute';
+  static const fieldBedTimeStart = 'bedTimeStart';
+  static const fieldBedTimeEnd = 'bedTimeEnd';
   static const fieldActionRemindersEnabled = 'actionRemindersEnabled';
   static const fieldActionReminders = 'actionReminders';
   static const fieldAnalyticsEnabled = 'analyticsEnabled';

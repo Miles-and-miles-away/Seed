@@ -5884,6 +5884,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Flowerbed {number}: {content}'**
   String gardenBedPlanted(int number, String content);
+
+  /// No description provided for @settingsBedTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Bed time'**
+  String get settingsBedTime;
+
+  /// No description provided for @settingsBedTimeRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} to {end}'**
+  String settingsBedTimeRange(String start, String end);
+
+  /// No description provided for @settingsBedTimeNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Your mascot never goes to bed'**
+  String get settingsBedTimeNever;
+
+  /// No description provided for @settingsBedTimeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'When your mascot goes to bed'**
+  String get settingsBedTimeStart;
+
+  /// No description provided for @settingsBedTimeEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'When your mascot gets up. Pick the same time and it never goes to bed.'**
+  String get settingsBedTimeEnd;
+
+  /// No description provided for @homeMascotAsleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Asleep in the garden'**
+  String get homeMascotAsleep;
+
+  /// No description provided for @homeWelcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back!'**
+  String get homeWelcomeBack;
+
+  /// No description provided for @gardenWakeMascot.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake {name}'**
+  String gardenWakeMascot(String name);
 }
 
 class _AppLocalizationsDelegate

@@ -40,6 +40,7 @@ class MascotDisplay extends ConsumerStatefulWidget {
     this.onJump,
     this.greets = false,
     this.idles = false,
+    this.drowsy = false,
     this.play,
     this.routine,
     super.key,
@@ -67,6 +68,9 @@ class MascotDisplay extends ConsumerStatefulWidget {
 
   /// See [MascotImage.idles].
   final bool idles;
+
+  /// See [MascotImage.drowsy].
+  final bool drowsy;
 
   /// See [MascotImage.play]. The daily greeting takes its place.
   final List<MascotGesture>? play;
@@ -206,6 +210,7 @@ class _MascotDisplayState extends ConsumerState<MascotDisplay> {
       wavesOnTap: widget.wavesOnTap,
       hopOnLoad: widget.jumpOnLoad,
       idles: widget.idles,
+      drowsy: widget.drowsy,
       play: _greeting ?? widget.play,
       routine: widget.routine,
     );

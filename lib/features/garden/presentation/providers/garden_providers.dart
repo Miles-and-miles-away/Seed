@@ -16,9 +16,7 @@ import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/domain/garden_shop.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
-import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
-import 'package:seed_app/shared/providers/clock_provider.dart';
 import 'package:seed_app/shared/providers/day_change_provider.dart';
 import 'package:seed_app/shared/services/streak_service.dart';
 
@@ -260,51 +258,11 @@ int birthdaySeeds(Ref ref) {
   );
 }
 
-const int _nightStartHour = 21;
-const int _nightEndHour = 6;
-
-/// Whether it is night on the clock of the device.
-@riverpod
-bool gardenNight(Ref ref) {
-  final now = ref.watch(clockProvider)();
-  final isLate = now.hour >= _nightStartHour;
-  final night = isLate || now.hour < _nightEndHour;
-  final edge = DateTime(
-    now.year,
-    now.month,
-    isLate ? now.day + 1 : now.day,
-    night ? _nightEndHour : _nightStartHour,
-  );
-  final timer = Timer(
-    // A timer that fires a moment early would read the old hour.
-    edge.difference(now) + const Duration(seconds: 1),
-    ref.invalidateSelf,
-  );
-  final listener = AppLifecycleListener(onResume: ref.invalidateSelf);
-  ref.onDispose(() {
-    timer.cancel();
-    listener.dispose();
-  });
-  return night;
-}
-
 /// Whether the walkthrough of the garden needs nothing more.
 bool hasPassedGardenTour(Set<String>? found) =>
     found != null &&
     (found.contains(WalkthroughItem.garden.name) ||
         found.contains(walkthroughSkipped));
-
-/// Whether the mascot is asleep, or null while the garden loads. The
-/// walkthrough and a birthday present keep it awake.
-@riverpod
-bool? mascotAsleep(Ref ref) {
-  final found = ref.watch(walkthroughFoundProvider);
-  final loaded = ref.watch(gardenAccountProvider.select((it) => it.hasValue));
-  if (found == null || !loaded) return null;
-  return ref.watch(gardenNightProvider) &&
-      hasPassedGardenTour(found) &&
-      ref.watch(birthdaySeedsProvider) == 0;
-}
 
 /// Who brings the golden lavender seeds, or null when that is not clear.
 @riverpod

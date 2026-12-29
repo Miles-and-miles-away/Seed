@@ -3891,4 +3891,32 @@ class AppLocalizationsJa extends AppLocalizations {
   String gardenBedPlanted(int number, String content) {
     return '花壇$number：$content';
   }
+
+  @override
+  String get settingsBedTime => 'おやすみ時間';
+
+  @override
+  String settingsBedTimeRange(String start, String end) {
+    return '$start〜$end';
+  }
+
+  @override
+  String get settingsBedTimeNever => 'マスコットはずっと起きています';
+
+  @override
+  String get settingsBedTimeStart => 'マスコットが寝る時刻';
+
+  @override
+  String get settingsBedTimeEnd => 'マスコットが起きる時刻。同じ時刻を選ぶと、ずっと起きています。';
+
+  @override
+  String get homeMascotAsleep => 'ガーデンで寝ています';
+
+  @override
+  String get homeWelcomeBack => 'おかえりなさい！';
+
+  @override
+  String gardenWakeMascot(String name) {
+    return '$nameを起こす';
+  }
 }

@@ -9,12 +9,15 @@ import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/domain/gardener.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_ground_painter.dart';
+import 'package:seed_app/features/garden/presentation/drawn/garden_hammock.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_hut.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_ink.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_rain.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_tools.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_view.dart';
 import 'package:seed_app/features/garden/presentation/drawn/plant_painter.dart';
+import 'package:seed_app/features/garden/presentation/drawn/plants/plant_brush.dart'
+    show plantMoonlight;
 import 'package:seed_app/features/garden/presentation/garden_animator.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot_painter.dart';
@@ -93,6 +96,15 @@ class GardenLifePainter extends CustomPainter {
 
   static const double _walkBounce = 2.6;
   static const double _hopBounce = 7;
+  static const double _hammockHop = 14;
+
+  /// How far a chin shows above the cloth. Legs fold in sleep and lower the
+  /// body, so a mascot with no legs starts lower.
+  static const double _chinOverRim = 9;
+  static const double _leglessChinOverRim = 5;
+
+  /// How far a sleeper rolls onto its side.
+  static const double _hammockRoll = 0.3;
 
   /// Room round the soil for the largest plant with all that it lets fly.
   static const double _plantClearance = 75;
@@ -124,19 +136,26 @@ class GardenLifePainter extends CustomPainter {
       if (_isWet(garden[bed])) _paintWetSoil(canvas, bed);
       if (bed == selected) _paintRing(canvas, bed);
     }
-    final depth = gardener.position.dx + gardener.position.dy;
+    double depthOf(Offset tile) => tile.dx + tile.dy;
+    final depth = depthOf(gardener.position);
+    final hammockDepth = depthOf(sleepSpotOf(view.world));
+    final due = [
+      (depth: hammockDepth, paint: _paintHammock),
+      if (!_inHammock) (depth: depth, paint: _paintMascot),
+    ];
+    if (depth < hammockDepth) due.sort((a, b) => a.depth.compareTo(b.depth));
     final beds = garden.keys.where(_shows).toList()
       ..sort((a, b) => (a.x + a.y).compareTo(b.x + b.y));
     openBeds.where(_shows).forEach((bed) => _paintOpen(canvas, bed));
-    var mascotDue = true;
     for (final bed in beds) {
-      if (mascotDue && bed.x + bed.y > depth) {
-        _paintMascot(canvas);
-        mascotDue = false;
+      while (due.isNotEmpty && bed.x + bed.y > due.first.depth) {
+        due.removeAt(0).paint(canvas);
       }
       _paintBedPlant(canvas, bed, garden[bed]!, health[bed]!);
     }
-    if (mascotDue) _paintMascot(canvas);
+    for (final (depth: _, :paint) in due) {
+      paint(canvas);
+    }
     beds.where(_showsDrop).forEach((bed) => _paintThirst(canvas, bed));
     _paintPour(canvas);
     for (final bed in beds) {
@@ -180,10 +199,36 @@ class GardenLifePainter extends CustomPainter {
     foot.dy,
   );
 
+  bool get _inHammock => animator.inHammock >= 0.5;
+
+  /// The feet, which hang low enough in the hammock to leave the face above
+  /// the cloth.
+  Offset get _mascotFoot {
+    final foot = view.project(animator.gardener.position);
+    final share = animator.inHammock;
+    if (share == 0) return foot;
+    final mascot = drawnMascotPainter(speciesId, stage);
+    final chin = _feet.dy - mascot.chin;
+    final legless = mascot.body.bottom >= _feet.dy;
+    final shown = legless ? _leglessChinOverRim : _chinOverRim;
+    final hung = hammockRim - shown + chin * _mascotScale;
+    final hop = _hammockHop * math.sin(share * math.pi);
+    return foot + Offset(0, (hung * share - hop) * view.designScale);
+  }
+
+  void _paintHammock(Canvas canvas) => paintHammock(
+    canvas,
+    view,
+    seconds: animator.seconds,
+    light: dark ? plantMoonlight : null,
+    paintSleeper: _inHammock ? () => _paintMascot(canvas) : null,
+  );
+
   Rect get _mascotRect {
+    if (_inHammock) return hammockRect(view);
     final scale = view.designScale * _mascotScale;
     return _standing(
-      view.project(animator.gardener.position),
+      _mascotFoot,
       _mascotReach * scale,
       _mascotHeights[stage - 1] * scale,
     );
@@ -193,7 +238,7 @@ class GardenLifePainter extends CustomPainter {
   Rect get _faceRect {
     final mascot = drawnMascotPainter(speciesId, stage);
     final scale = view.designScale * _mascotScale;
-    final foot = view.project(animator.gardener.position);
+    final foot = _mascotFoot;
     return Rect.fromLTRB(
       foot.dx - mascot.body.halfWidth * scale,
       foot.dy + (mascot.eyeBounds.first.top - _hopBounce - _feet.dy) * scale,
@@ -325,9 +370,14 @@ class GardenLifePainter extends CustomPainter {
 
   @visibleForTesting
   DrawnMascotPainter get mascot {
-    final painter = drawnMascotPainter(speciesId, stage, animator.pose);
+    final painter = drawnMascotPainter(
+      speciesId,
+      stage,
+      animator.pose,
+      !_inHammock,
+    );
     return _armless(painter)
-        ? drawnMascotPainter(speciesId, stage, animator.mouthPose)
+        ? drawnMascotPainter(speciesId, stage, animator.mouthPose, !_inHammock)
         : painter;
   }
 
@@ -374,13 +424,20 @@ class GardenLifePainter extends CustomPainter {
     final lift = walking
         ? strollBounce(animator.walkSeconds) * bounce * animator.stride
         : 0.0;
-    final ground = view.project(gardener.position);
+    final ground = _mascotFoot;
     final scale = view.designScale * _mascotScale;
     canvas
       ..save()
       ..translate(ground.dx, ground.dy - lift * scale)
       ..scale(scale * animator.turn, scale)
       ..translate(-_feet.dx, -_feet.dy);
+    if (animator.inHammock > 0) {
+      final face = painter.rig.face;
+      canvas
+        ..translate(face.dx, face.dy)
+        ..rotate(_hammockRoll * animator.inHammock)
+        ..translate(-face.dx, -face.dy);
+    }
     const size = Size.square(DrawnMascotPainter.designSize);
     final away = animator.pose.away;
     final inFront = _armless(painter)

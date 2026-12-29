@@ -15,8 +15,10 @@ import 'package:seed_app/features/eco_dex/data/models/eco_dex_condition_model.da
 import 'package:seed_app/features/eco_dex/domain/models/eco_dex_entry_state.dart';
 import 'package:seed_app/features/eco_dex/presentation/providers/eco_dex_providers.dart';
 import 'package:seed_app/features/eco_fact/presentation/widgets/mail_icon_button.dart';
+import 'package:seed_app/features/garden/garden.dart';
 import 'package:seed_app/features/home/presentation/providers/home_providers.dart';
 import 'package:seed_app/features/home/presentation/screens/home_screen.dart';
+import 'package:seed_app/features/home/presentation/widgets/mascot_sign.dart';
 import 'package:seed_app/features/home/presentation/widgets/sync_icon_button.dart';
 import 'package:seed_app/features/mascot/data/models/mascot_model.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
@@ -37,6 +39,18 @@ import '../../../eco_dex/eco_dex_fixtures.dart';
 /// router, which requires a Firebase app).
 const _mascotStub = 'mascot-stub';
 
+class _Asleep extends MascotAsleep {
+  _Asleep(this.first);
+
+  final bool? first;
+
+  @override
+  bool? build() => first;
+
+  @override
+  void wake() => state = false;
+}
+
 class _StubHomeVisitSignal extends HomeVisitSignal {
   @override
   int build() => 0;
@@ -54,12 +68,13 @@ void main() {
       Locale? locale,
       TextScaler textScaler = TextScaler.noScaling,
       Stream<List<MascotModel>>? mascots,
+      bool hasMascot = false,
       List<Override> overrides = const [],
     }) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            hasMascotProvider.overrideWithValue(false),
+            hasMascotProvider.overrideWithValue(hasMascot),
             allMascotsProvider.overrideWith(
               (_) => mascots ?? Stream.value(const <MascotModel>[]),
             ),
@@ -164,6 +179,70 @@ void main() {
       expect(find.byIcon(Icons.pets), findsNothing);
 
       await disposeAndFlush(tester);
+    });
+
+    group('a mascot in bed', () {
+      Future<void> pumpAsleep(
+        WidgetTester tester, {
+        required bool? asleep,
+        bool back = false,
+        TextScaler textScaler = TextScaler.noScaling,
+      }) => pumpHomeScreen(
+        tester,
+        textScaler: textScaler,
+        hasMascot: true,
+        overrides: [
+          activeMascotProvider.overrideWith(
+            (_) => Stream.value(
+              const MascotModel(id: 'm', speciesId: 'seed', name: 'Pip'),
+            ),
+          ),
+          activeMascotAssetPathProvider.overrideWith((_) => _mascotStub),
+          mascotAsleepProvider.overrideWith(() => _Asleep(asleep)),
+          dailyGreetingDueProvider.overrideWithValue(true),
+          returningAfterBreakProvider.overrideWithValue(back),
+        ],
+      );
+
+      testWidgets('leaves one sign, and is back once it wakes', (tester) async {
+        await pumpAsleep(tester, asleep: true);
+
+        expect(find.text('Asleep in the garden'), findsOneWidget);
+        expect(find.text('Welcome back!'), findsNothing);
+        expect(find.byType(MascotDisplay), findsNothing);
+
+        ProviderScope.containerOf(
+          tester.element(find.byType(HomeScreen)),
+        ).read(mascotAsleepProvider.notifier).wake();
+        await tester.pump();
+        expect(find.byType(MascotSign), findsNothing);
+        expect(find.byType(MascotDisplay), findsOneWidget);
+
+        await disposeAndFlush(tester);
+      });
+
+      testWidgets('leaves two signs after a break', (tester) async {
+        await pumpAsleep(
+          tester,
+          asleep: true,
+          back: true,
+          textScaler: const TextScaler.linear(2),
+        );
+
+        expect(find.text('Asleep in the garden'), findsOneWidget);
+        expect(find.text('Welcome back!'), findsOneWidget);
+
+        await disposeAndFlush(tester);
+      });
+
+      testWidgets('shows neither it nor a sign while loading', (tester) async {
+        await pumpAsleep(tester, asleep: null, back: true);
+
+        expect(find.byType(MascotSign), findsNothing);
+        expect(find.byType(MascotDisplay), findsNothing);
+
+        await disposeAndFlush(tester);
+      });
     });
 
     testWidgets('the mascot opens as a labelled button', (tester) async {

@@ -7,6 +7,7 @@ import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_ground_painter.dart';
+import 'package:seed_app/features/garden/presentation/drawn/garden_hammock.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_hut.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_life_painter.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_rain.dart';
@@ -32,6 +33,7 @@ class GardenScene extends StatefulWidget {
     required this.onBed,
     required this.onShop,
     required this.butterflies,
+    this.sleeper,
     super.key,
   });
 
@@ -56,6 +58,9 @@ class GardenScene extends StatefulWidget {
   final ValueChanged<GardenTile?> onBed;
   final VoidCallback onShop;
   final int butterflies;
+
+  /// The mascot in its bed with what wakes it, or null when it is up.
+  final ({String name, VoidCallback onWake})? sleeper;
 
   @override
   State<GardenScene> createState() => _GardenSceneState();
@@ -196,6 +201,16 @@ class _GardenSceneState extends State<GardenScene> {
           onTap: widget.onShop,
         ),
       ),
+      if (widget.sleeper case (:final name, :final onWake))
+        Positioned.fromRect(
+          rect: _touchRect(hammockRect(view)),
+          child: Semantics(
+            sortKey: OrdinalSortKey(world.beds.length + 1),
+            button: true,
+            label: AppLocalizations.of(context).gardenWakeMascot(name),
+            onTap: onWake,
+          ),
+        ),
     ];
   }
 
@@ -204,7 +219,7 @@ class _GardenSceneState extends State<GardenScene> {
     final hit = life.hits(point, zoom: widget.camera.zoom);
     final soil = view.nearestBed(point, liveBeds, reach: GardenView.soilReach);
     if (hit != null && hit.mascot && soil == null) {
-      widget.animator.greet();
+      (widget.sleeper?.onWake ?? widget.animator.greet)();
     } else if (hit == null &&
         soil == null &&
         _touchRect(shopHutRect(view)).contains(point)) {

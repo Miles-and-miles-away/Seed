@@ -4375,4 +4375,33 @@ class AppLocalizationsEs extends AppLocalizations {
   String gardenBedPlanted(int number, String content) {
     return 'Parterre $number: $content';
   }
+
+  @override
+  String get settingsBedTime => 'Hora de dormir';
+
+  @override
+  String settingsBedTimeRange(String start, String end) {
+    return 'De $start a $end';
+  }
+
+  @override
+  String get settingsBedTimeNever => 'Tu mascota nunca se va a dormir';
+
+  @override
+  String get settingsBedTimeStart => 'A qué hora se va a dormir tu mascota';
+
+  @override
+  String get settingsBedTimeEnd =>
+      'A qué hora se levanta tu mascota. Elige la misma hora y nunca se irá a dormir.';
+
+  @override
+  String get homeMascotAsleep => 'Durmiendo en el jardín';
+
+  @override
+  String get homeWelcomeBack => '¡Hola de nuevo!';
+
+  @override
+  String gardenWakeMascot(String name) {
+    return 'Despertar a $name';
+  }
 }

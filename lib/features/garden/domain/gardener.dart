@@ -31,13 +31,13 @@ const double _maxRestSeconds = 3.4;
 const double _admireSeconds = 2.6;
 const double _admireChance = 0.55;
 
-/// Where the mascot sleeps: on the lawn beside the shop hut. Between two
+/// Where the mascot sleeps: on the cobbles beside the shop hut. Between two
 /// biomes it lies further back, clear of the plants in front.
 Offset sleepSpotOf(GardenWorld world) =>
     switch ((world.sizes[GardenPlace.left], world.sizes[GardenPlace.right])) {
-      (null, _?) => const Offset(-2.3, 0),
+      (null, _?) => const Offset(-2.04, -0.06),
       (_?, _?) => const Offset(-0.6, -3),
-      _ => const Offset(0, -2.3),
+      _ => const Offset(-0.06, -2.04),
     };
 
 /// One thing to do at a bed. [onStart] runs as the mascot sets off, and
