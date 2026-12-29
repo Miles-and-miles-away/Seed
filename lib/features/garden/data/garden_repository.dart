@@ -21,7 +21,7 @@ const _fieldWaterings = 'waterings';
 const _fieldLastWatered = 'lastWatered';
 const _fieldWateredOn = 'wateredOn';
 
-const _fieldMagicDrop = 'goldenDrop';
+const _fieldMagicDrop = 'magicDrop';
 const _fieldDay = 'day';
 const _fieldBed = 'bed';
 

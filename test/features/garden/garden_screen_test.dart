@@ -945,7 +945,7 @@ void main() {
     }
 
     Future<Object?> dropBed() async =>
-        (await garden.storedMap('goldenDrop'))['bed'];
+        (await garden.storedMap('magicDrop'))['bed'];
 
     setUp(() => gardenLuckRandom = const _Luck(1));
     tearDown(() => gardenLuckRandom = math.Random());

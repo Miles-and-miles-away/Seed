@@ -837,7 +837,7 @@ describe('users/{userId} update — large established document', () => {
           welcomed: true,
           birthdaySeeds: 2,
           beds: allBeds(9, '2026-01-30'),
-          goldenDrop: {
+          magicDrop: {
             day: '2026-01-30', bed: 'home_0_1', kind: 'gourd',
           },
           seeds: Object.fromEntries(SEED_KINDS.map((kind) => [kind, 3])),
@@ -859,7 +859,7 @@ describe('users/{userId} update — large established document', () => {
       await assertSucceeds(changeGarden(db, {
         wateredOn: day,
         beds: {home_0_1: {waterings: 11}},
-        goldenDrop: {day: '2026-01-30', bed: ''},
+        magicDrop: {day: '2026-01-30', bed: ''},
       }));
       await assertSucceeds(changeGarden(db, {
         seeds: {[kind]: increment(-1), gourd: increment(1)},
@@ -1594,14 +1594,14 @@ describe('users/{userId}/garden/state', () => {
     await assertFails(change({wateredOn}));
   });
 
-  describe('the golden drop of an eco action', () => {
+  describe('the magic drop of an eco action', () => {
     const offer = (day, more = {}) => change({
-      goldenDrop: {day, bed: 'home_0_1', kind: 'gourd', ...more},
+      magicDrop: {day, bed: 'home_0_1', kind: 'gourd', ...more},
     });
     const claim = (day = '2026-02-01', wateredOn = '') => change({
       wateredOn,
       beds: {home_0_1: {waterings: 2}},
-      goldenDrop: {day, bed: ''},
+      magicDrop: {day, bed: ''},
     });
 
     test('comes once a day', async () => {
@@ -1621,8 +1621,8 @@ describe('users/{userId}/garden/state', () => {
       await seed(GARDEN_PATH, garden);
       await assertFails(claim());
       await assertSucceeds(offer('2026-02-01'));
-      await assertFails(change({goldenDrop: {bed: '', kind: 'dewdrop'}}));
-      await assertFails(change({goldenDrop: deleteField()}));
+      await assertFails(change({magicDrop: {bed: '', kind: 'dewdrop'}}));
+      await assertFails(change({magicDrop: deleteField()}));
       await assertSucceeds(change({seeds: {sunflower: increment(-1)}}));
       await assertSucceeds(claim());
       await assertSucceeds(claim());
@@ -1646,7 +1646,7 @@ describe('users/{userId}/garden/state', () => {
     });
 
     test('a late clear leaves a newer drop', async () => {
-      const clear = (day) => change({goldenDrop: {day, bed: ''}});
+      const clear = (day) => change({magicDrop: {day, bed: ''}});
       await seed(GARDEN_PATH, garden);
       await assertSucceeds(offer('2026-02-01'));
       await assertSucceeds(offer('2026-02-02'));

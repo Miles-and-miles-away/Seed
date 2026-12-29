@@ -1227,7 +1227,7 @@ void main() {
       },
     });
     Future<Map<Object?, Object?>?> drop() async =>
-        (await garden().get()).data()!['goldenDrop'] as Map<Object?, Object?>?;
+        (await garden().get()).data()!['magicDrop'] as Map<Object?, Object?>?;
     String today() => formatDateKey(now);
 
     Future<bool> log(
@@ -1254,7 +1254,7 @@ void main() {
       expect(await drop(), first);
 
       final taken = {...first, 'bed': ''};
-      await garden().update({'goldenDrop': taken});
+      await garden().update({'magicDrop': taken});
       offline = false;
       sync.responses.add(_error('internal', {}));
       await outbox(c).drain();

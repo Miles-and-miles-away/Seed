@@ -42,7 +42,7 @@ Map<String, Object> magicDropOn(
   String kind, {
   String day = '2026-01-02',
 }) => {
-  'goldenDrop': {'day': day, 'bed': bed, 'kind': kind},
+  'magicDrop': {'day': day, 'bed': bed, 'kind': kind},
 };
 
 class RecordingAnalytics implements AnalyticsService {

@@ -968,7 +968,7 @@ void main() {
           today: (date: day, lastAction: day),
         );
     Future<Map<Object?, Object?>> marker() async =>
-        (await stored())['goldenDrop'] as Map<Object?, Object?>;
+        (await stored())['magicDrop'] as Map<Object?, Object?>;
     Map<String, String> waitsIn(GardenTile bed, String day) => {
       'day': day,
       'bed': bedId(bed),
@@ -1052,7 +1052,7 @@ void main() {
         await claim(_yesterday, garden, lastDay: lastDay);
         final doc = await stored();
         expect(doc['wateredOn'], sent);
-        expect(doc['goldenDrop'], {'day': _yesterday, 'bed': ''});
+        expect(doc['magicDrop'], {'day': _yesterday, 'bed': ''});
         expect(doc['beds'], {
           bedId(_bed): {'waterings': 3},
         });
@@ -1064,7 +1064,7 @@ void main() {
       await act(_today);
       await gardenDoc().set(bedsOf({_otherBed: pinwheel(5)}));
       await gardenDoc().set({
-        'goldenDrop': waitsIn(_bed, _today),
+        'magicDrop': waitsIn(_bed, _today),
       }, SetOptions(merge: true));
       await act(next);
       expect(await marker(), waitsIn(_otherBed, next));
@@ -1103,7 +1103,7 @@ void main() {
         {'day': _today, 'bed': 3, 'kind': 'pinwheel'},
         {'day': _today, 'bed': bedId(_bed), 'kind': 'moonflower'},
       ]) {
-        expect(magicDropOf({'goldenDrop': broken}), isNull);
+        expect(magicDropOf({'magicDrop': broken}), isNull);
       }
     });
   });

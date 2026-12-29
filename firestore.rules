@@ -527,13 +527,13 @@ service cloud.firestore {
         function validGarden(d, old) {
           return d.keys().hasOnly(
                  ['beds', 'seeds', 'biomes', 'birthdaySeeds', 'welcomed',
-                  'wateredOn', 'goldenDrop', 'planted', 'moved'])
+                  'wateredOn', 'magicDrop', 'planted', 'moved'])
             && d.get('planted', '') is string
             && d.diff(old).removedKeys().size() == 0
             && d.get('welcomed', false) is bool
             && (d.get('welcomed', false) || !old.get('welcomed', false))
             && wateredOnOk(d.get('wateredOn', ''), old.get('wateredOn', ''))
-            && goldenDropOk(d.get('goldenDrop', {}), old.get('goldenDrop', {}))
+            && magicDropOk(d.get('magicDrop', {}), old.get('magicDrop', {}))
             && bedsOk(d.get('beds', {}), old.get('beds', {}),
                       d.get('biomes', {}))
             && movesOk(d.get('moved', {}), old.get('moved', {}),
@@ -565,8 +565,8 @@ service cloud.firestore {
                    <= request.time + duration.value(1, 'd'));
         }
 
-        // One golden drop a day. Taking it empties only the bed.
-        function goldenDropOk(drop, was) {
+        // One magic drop a day. Taking it empties only the bed.
+        function magicDropOk(drop, was) {
           return drop == was
             || ('day' in was
                 && drop.diff(was).affectedKeys().hasOnly(['bed'])
