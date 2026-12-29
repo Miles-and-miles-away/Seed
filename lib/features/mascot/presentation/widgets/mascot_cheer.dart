@@ -230,7 +230,7 @@ class _MascotCheerState extends ConsumerState<MascotCheer>
       jumpOnLoad: jump && streakDays == null && widget.gesture == null,
       onJump: _hop.forward,
       play: _play,
-      routine: streakDays == null ? null : dance,
+      routine: streakDays == null || widget.gesture != null ? null : dance,
     );
     return IgnorePointer(
       child: Stack(

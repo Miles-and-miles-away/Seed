@@ -52,6 +52,17 @@ enum MascotGesture {
 
   bool fits(String speciesId, int stage) =>
       stage >= firstStage && (this.speciesId ?? speciesId) == speciesId;
+
+  /// The gesture that [stage] opens for the species, its own one first.
+  static MascotGesture? openedAt(String speciesId, int stage) {
+    final opened = [
+      for (final gesture in values)
+        if (gesture.firstStage == stage && gesture.fits(speciesId, stage))
+          gesture,
+    ];
+    return opened.where((gesture) => gesture.speciesId != null).firstOrNull ??
+        opened.firstOrNull;
+  }
 }
 
 /// Draws one of [weights] that the mascot can do.

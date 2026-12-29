@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart' show FirebaseException;
@@ -17,6 +18,7 @@ import 'package:seed_app/features/actions/data/models/action_log_model.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
 import 'package:seed_app/features/actions/presentation/utils/handle_action_tap.dart';
+import 'package:seed_app/features/actions/presentation/utils/log_reaction.dart';
 import 'package:seed_app/features/actions/presentation/widgets/learn_only_info_dialog.dart';
 import 'package:seed_app/features/actions/presentation/widgets/points_animation_overlay.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
@@ -24,6 +26,7 @@ import 'package:seed_app/features/auth/presentation/providers/auth_providers.dar
 import 'package:seed_app/features/eco_dex/presentation/providers/eco_dex_providers.dart';
 import 'package:seed_app/features/eco_dex/presentation/screens/eco_dex_celebration_screen.dart';
 import 'package:seed_app/features/mascot/data/models/egg_model.dart';
+import 'package:seed_app/features/mascot/data/models/evolution_stage_model.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/mascot_gesture.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_cheer.dart';
@@ -167,6 +170,22 @@ ActionLogResult _result({
   hatchedMascotId: hatchedMascotId,
 );
 
+/// Rolls [roll] for a chance and draws the first gesture of a pool.
+class _Dice implements math.Random {
+  const _Dice(this.roll);
+
+  final double roll;
+
+  @override
+  double nextDouble() => roll;
+
+  @override
+  int nextInt(int max) => 0;
+
+  @override
+  bool nextBool() => false;
+}
+
 void main() {
   late FakeFirebaseFirestore firestore;
   late _FakeActionLog log;
@@ -174,6 +193,7 @@ void main() {
   late _MockFcmService fcm;
 
   setUp(() async {
+    logReactionRandom = const _Dice(1);
     firestore = FakeFirebaseFirestore();
     await firestore.collection(AppConstants.collectionUsers).doc(_uid).set({
       'uid': _uid,
@@ -198,6 +218,7 @@ void main() {
     UserSettingsModel settings = const UserSettingsModel(),
     AppUserModel user = const AppUserModel(uid: _uid, email: 'e'),
     String? mascotAsset,
+    int? stageLevel,
     bool celebrationPending = false,
   }) async {
     final router = GoRouter(
@@ -240,7 +261,16 @@ void main() {
           ecoDexAvailableIconsProvider.overrideWith((_) async => <String>{}),
           userSettingsProvider.overrideWith((_) => Stream.value(settings)),
           activeMascotAssetPathProvider.overrideWith((_) => mascotAsset),
-          activeStageDataProvider.overrideWith((_) => null),
+          activeStageDataProvider.overrideWith(
+            (_) => stageLevel == null
+                ? null
+                : EvolutionStageModel(
+                    level: stageLevel,
+                    assetPath: mascotAsset!,
+                    nameEn: '',
+                    nameJa: '',
+                  ),
+          ),
           mascotCelebrationPendingProvider.overrideWith(
             (_) => celebrationPending,
           ),
@@ -634,12 +664,14 @@ void main() {
       AppUserModel user = const AppUserModel(uid: _uid, email: 'e'),
       bool celebrationPending = false,
       String mascotAsset = _svg,
+      int? stageLevel,
     }) async {
       log.result = result;
       await pumpHost(
         tester,
         user: user,
         mascotAsset: mascotAsset,
+        stageLevel: stageLevel,
         celebrationPending: celebrationPending,
       );
       await tapAndConfirm(tester, until: find.text('Action logged!'));
@@ -692,6 +724,38 @@ void main() {
       expect(cheer(tester).gesture, MascotGesture.proud);
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Level 9'), findsOneWidget);
+      await drain(tester);
+    });
+
+    testWidgets('the level that opens a stage shows its new gesture', (
+      tester,
+    ) async {
+      final fungi = drawnMascotPath('fungi', 2);
+      final risen = _result(newMascotLevel: 9);
+      await logWith(tester, risen, mascotAsset: fungi, stageLevel: 9);
+      expect(cheer(tester).gesture, MascotGesture.sporePuff);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Level 9'), findsOneWidget);
+      await drain(tester);
+
+      await logWith(tester, risen, mascotAsset: fungi, stageLevel: 8);
+      expect(cheer(tester).gesture, MascotGesture.proud);
+      await drain(tester);
+    });
+
+    testWidgets('a lucky first log swaps the dance for a rare gesture', (
+      tester,
+    ) async {
+      logReactionRandom = const _Dice(firstLogRareChance - 0.01);
+      await logWith(tester, _result(), mascotAsset: drawnMascotPath('seed', 1));
+      expect(cheer(tester).gesture, MascotGesture.sparkle);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('7-day streak!'), findsOneWidget);
+      await drain(tester);
+
+      logReactionRandom = const _Dice(firstLogRareChance);
+      await logWith(tester, _result(), mascotAsset: drawnMascotPath('seed', 1));
+      expect(cheer(tester).gesture, isNull);
       await drain(tester);
     });
 
