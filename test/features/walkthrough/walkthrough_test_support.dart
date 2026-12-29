@@ -86,6 +86,14 @@ Future<void> flushOverlayTimers(WidgetTester tester) async {
   }
 }
 
+/// Runs the gold sweeps until they rest.
+Future<void> restSweeps(WidgetTester tester) async {
+  for (var i = 0; i < 40; i++) {
+    await tester.pump(const Duration(milliseconds: 600));
+  }
+  expect(tester.binding.hasScheduledFrame, isFalse);
+}
+
 /// Lets a fake Firestore write settle: its futures ride the fake clock.
 Future<void> settleWrites(WidgetTester tester) async {
   for (var i = 0; i < 5; i++) {

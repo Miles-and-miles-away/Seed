@@ -221,4 +221,23 @@ class ActionLogResult {
 
   /// The new streak when this log is the day's first, else null.
   int? get firstLogStreakDays => newGoalCount == 1 ? newStreakDays : null;
+
+  ActionLogResult copyWith({int? newGoalCount, bool? queuedOffline}) =>
+      ActionLogResult(
+        actionLog: actionLog,
+        newStreakDays: newStreakDays,
+        crossedMilestoneWeek: crossedMilestoneWeek,
+        hatchedMascotId: hatchedMascotId,
+        eggStreakReset: eggStreakReset,
+        challengeCompleted: challengeCompleted,
+        newTotalActionsCount: newTotalActionsCount,
+        newGoalCount: newGoalCount ?? this.newGoalCount,
+        queuedOffline: queuedOffline ?? this.queuedOffline,
+        newPoints: newPoints,
+        newLevel: newLevel,
+        newMascotLevel: newMascotLevel,
+        isLongestStreak: isLongestStreak,
+        brokenStreak: brokenStreak,
+        goldenDrop: goldenDrop,
+      );
 }

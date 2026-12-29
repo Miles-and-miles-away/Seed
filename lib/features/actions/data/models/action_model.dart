@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'package:seed_app/core/utils/localized.dart';
+
 part 'action_model.freezed.dart';
 part 'action_model.g.dart';
 
@@ -42,29 +44,27 @@ abstract class ActionModel with _$ActionModel {
 extension ActionModelLocalization on ActionModel {
   /// Returns the action name in the specified language.
   String name(String locale) {
-    return switch (locale) {
-      'ja' when nameJa.isNotEmpty => nameJa,
-      'es' when nameEs.isNotEmpty => nameEs,
-      _ => nameEn,
-    };
+    return localized(locale, en: nameEn, ja: nameJa, es: nameEs);
   }
 
   /// Returns the action description in the specified language.
   String description(String locale) {
-    return switch (locale) {
-      'ja' when descriptionJa.isNotEmpty => descriptionJa,
-      'es' when descriptionEs.isNotEmpty => descriptionEs,
-      _ => descriptionEn,
-    };
+    return localized(
+      locale,
+      en: descriptionEn,
+      ja: descriptionJa,
+      es: descriptionEs,
+    );
   }
 
   /// Returns the long scientific description in the
   /// specified language.
   String descriptionLong(String locale) {
-    return switch (locale) {
-      'ja' when descriptionLongJa.isNotEmpty => descriptionLongJa,
-      'es' when descriptionLongEs.isNotEmpty => descriptionLongEs,
-      _ => descriptionLongEn,
-    };
+    return localized(
+      locale,
+      en: descriptionLongEn,
+      ja: descriptionLongJa,
+      es: descriptionLongEs,
+    );
   }
 }

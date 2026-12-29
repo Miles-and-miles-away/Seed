@@ -69,11 +69,6 @@ class UserRemoteDataSource {
     await _usersCollection.doc(uid).update(data);
   }
 
-  Stream<AppUserModel?> watchUser(String uid) => watchUserData(uid).map(
-    (data) =>
-        data == null ? null : AppUserModel.fromJson({...data, 'uid': uid}),
-  );
-
   /// The raw user document, null while it does not exist.
   Stream<Map<String, dynamic>?> watchUserData(String uid) =>
       _usersCollection.doc(uid).snapshots().map((doc) => doc.data());

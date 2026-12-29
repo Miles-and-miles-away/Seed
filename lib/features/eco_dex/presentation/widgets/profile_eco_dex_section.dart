@@ -9,7 +9,6 @@ import 'package:seed_app/features/eco_dex/data/models/eco_dex_entry_model.dart';
 import 'package:seed_app/features/eco_dex/presentation/providers/eco_dex_providers.dart';
 import 'package:seed_app/features/eco_dex/presentation/widgets/eco_dex_entry_image.dart';
 import 'package:seed_app/features/eco_dex/presentation/widgets/eco_dex_entry_sheet.dart';
-import 'package:seed_app/features/progress/presentation/screens/progress_screen.dart';
 import 'package:seed_app/shared/widgets/widgets.dart';
 
 /// Compact Eco-Dex preview shown inside the Profile screen. Shows up
@@ -50,7 +49,7 @@ class ProfileEcoDexSection extends ConsumerWidget {
       borderRadius: borderRadiusLg,
       child: InkWell(
         borderRadius: borderRadiusLg,
-        onTap: () => context.go('${appRoutes.progress}?tab=$progressTabEcoDex'),
+        onTap: () => context.go(appRoutes.progressEcoDex),
         child: Padding(
           padding: const EdgeInsets.all(spacingLg),
           child: Column(

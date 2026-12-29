@@ -260,6 +260,29 @@ void main() {
       expect(second.brokenStreak, isNull);
     });
 
+    test('reports the level rise of the active mascot', () async {
+      offline = true;
+      await firestore.collection(AppConstants.collectionUsers).doc(_uid).update(
+        {
+          AppConstants.fieldActiveMascotId: 'm',
+          AppConstants.fieldMascots: [
+            {
+              AppConstants.fieldId: 'm',
+              AppConstants.fieldSpeciesId: 'seed',
+              AppConstants.fieldMascotPoints:
+                  calculatePointsForLevel(2) - _walk.points,
+              AppConstants.fieldMascotLevel: 1,
+            },
+          ],
+        },
+      );
+      final c = await container();
+
+      final result = await outbox(c).enqueue(_entry('a'), goalCountBefore: 0);
+
+      expect(result.newMascotLevel, 2);
+    });
+
     test('offline: queues, scores at once and projects the user', () async {
       offline = true;
       final c = await container();
