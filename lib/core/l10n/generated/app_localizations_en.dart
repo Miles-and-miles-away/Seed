@@ -3898,9 +3898,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get gardenFreshByAction => 'Your action today keeps the garden fresh.';
-
-  @override
   String get gardenHappy => 'Happy and well.';
 
   @override
@@ -3911,7 +3908,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Good to see you. A watering perks each plant up.';
 
   @override
-  String get gardenDryHint => 'Log one action to freshen every dry plant.';
+  String get gardenDryHint => 'Water a dry plant to make it fresh again.';
 
   @override
   String get gardenThirstyAbout => 'It is a little thirsty.';
@@ -3921,7 +3918,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gardenLostGrowthAbout =>
-      'It lost some growth while dry. One watering brings it all back.';
+      'It lost some growth while dry. Water it, and it can grow again.';
 
   @override
   String gardenLoggedActions(int count, String category) {
@@ -3960,7 +3957,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gardenSproutedAbout => 'It sprouted! Hello, little one.';
 
   @override
-  String get gardenRevivedAbout => 'Fresh again, with all its growth!';
+  String get gardenRevivedAbout => 'Fresh again!';
 
   @override
   String get gardenWokeAbout => 'It woke up, happy to see you!';

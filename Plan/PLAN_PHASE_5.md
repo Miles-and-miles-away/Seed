@@ -73,7 +73,6 @@ CORE LOOP (real impact)
   Points -> level -> mascot evolution
   Actions of the day -> butterflies in the garden
   Daily watering -> garden plants grow
-  A day with an action -> garden plants stay fresh
   Points -> spendable balance -> seeds, rain and land in the garden shop
   10 actions in a category -> its seed is for sale in the shop
   Streak -> streak bonus multiplier on points (existing)
@@ -130,7 +129,7 @@ Come back tomorrow
 |--------|--------|------|
 | Log an action | CO2 points (real) | Currency |
 | Accumulate points | Level up, mascot evolution | Progression |
-| Log an action | A butterfly in the garden today, and plants stay fresh | Visual |
+| Log an action | A butterfly in the garden today | Visual |
 | Water a plant | Garden plant grows | Visual |
 | Log 10 actions in a category | Its seed is for sale in the garden shop | Unlock |
 | Spend points | Seeds, rain, flowerbeds and biomes (the level stays) | Visual |
@@ -959,8 +958,9 @@ three screens.
   the day of planting. A golden drop adds one more step (see "Eco
   actions and the garden").
 - **Little guilt.** A plant without water withers, but it never dies.
-  Withering never discards growth. One watering or one logged action
-  brings back the full stage. The mascot is never sad.
+  Only water stops the withering, and a stage lost to dryness is lost.
+  One watering makes the plant fresh at the stage it shows. The mascot
+  is never sad.
 - **Butterflies.** One visits for each action logged today, up to
   five. This only reads today's log. It changes no growth.
 - **Art.** Code-drawn, like the mascots. The walk, sow and pour
@@ -1065,7 +1065,6 @@ it.
 | Seed unlock at 10 actions in a category | Done |
 | Withering and the dormant state | Done |
 | Seed stage before the first watering | Done |
-| Action days keep the plants fresh | Done |
 | Golden drop for the first action of a day | Done |
 | Mascot gestures and the night sleep at the shop | Done |
 | Eleven drawn seeds, seed tiles and the seed page | Done |
@@ -1083,7 +1082,7 @@ can add one more step. Actions do five things for the garden:
 - They earn points, and the user spends points in the shop.
 - 10 actions in a category put its seed in the shop.
 - Each action of today brings a butterfly, up to five.
-- A day with an action keeps every plant fresh (see "Watering and
+- An action does not water a plant or keep it fresh (see "Watering and
   withering").
 - The first action of a day brings a golden drop to one growing plant of
   its category.
@@ -1097,9 +1096,11 @@ The golden drop:
   so they never get one.
 - It waits until the user taps it, also on later days. One drop waits at
   a time, and a later action does not move it.
-- A tap starts the usual walk and pour. It adds one growth step and does
-  not change `lastWatered`. So the plant can still get its water that day,
-  and the blue drop shows again when the plant is thirsty.
+- A tap starts the usual walk and pour. On a plant that had its water
+  that day, it adds one growth step. On a thirsty plant, it is also the
+  water of the day: the plant gets its water and then the extra step.
+- On a plant that lost growth, the water makes the lost stage real first.
+  The extra step then counts from the stage that the plant shows.
 - Rain does not use it. When its plant moves or is replaced, the app
   clears the drop.
 - It is the blue water drop with a gold rim, two sparkles and the shimmer
@@ -1186,32 +1187,35 @@ user cannot water or move it, and the panel asks for an app update.
 - A drop above a plant shows that it is thirsty. A seed or a growing
   plant is thirsty on each day until it gets water. A full-grown plant is
   thirsty only when it is dry: from the first colour step, or dormant.
-- Rain waters every thirsty plant at once for a flat, small price.
+- Rain waters every thirsty plant at once for a flat, small price. It
+  follows the same rules as a watering by hand.
 - A plant that gets no water withers: the first colour step after 3
   missed days, the second after 5 and one stage lower after 7. This
   repeats for each 7 missed days. The constants are `witherStepDays` and
   `daysPerStageLost`.
-- The missed days count from the last watering or the last day with a
-  logged action, whichever is later. So one logged action makes every dry
-  plant fresh, brings back the hidden stages and wakes a dormant plant.
-  It adds no growth to them. Only a golden drop does.
+- The missed days count from the last watering only. A logged action
+  does not keep a plant fresh. The garden is a game of its own.
 - A seed never withers, and no plant becomes a seed again.
-- While a stage is hidden, the plant keeps at least the first colour step
-  until it gets water or the user logs an action.
+- While a stage is lost, the plant keeps at least the first colour step
+  until it gets water.
+- A watering of a plant that lost no stage adds one growth step.
+- A watering of a plant that lost a stage makes it fresh at the stage it
+  shows, and adds no growth. The lost stages do not come back: the stored
+  `waterings` count drops to the first count of that stage. The user
+  waters on the next days to grow the plant again.
+- So a plant needs water at least every 6 days to grow. Water once a
+  week keeps it at the first stage.
 - The last state is dormant: a bump in the soil with a sprout tip. One
-  watering or one logged action wakes it at its stored stage. A plant
-  never dies.
+  watering wakes it at the first stage. A plant never dies.
 - One shared colour shift and one shared dormant drawing serve every
   plant.
-- The app derives the loss from `lastWatered` and the last action day.
-  The stored `waterings` count never goes down. Every watering brings
-  the plant back to its stored stage and adds growth.
+- The app derives the loss from `lastWatered`. `wateredOn` in
+  `garden_plant.dart` makes the loss real at the next watering.
 - The hint for the thirsty plants welcomes the user back after 3 or more
   days. The days count from the newest watering of any plant or the last
   day with a logged action, whichever is later.
 - When a plant is withered or dormant and the seed bag is empty, the first
-  note under that hint says that one logged action freshens every dry
-  plant.
+  note under that hint says that water makes a dry plant fresh again.
 
 ##### Biomes and expansion
 
@@ -1302,11 +1306,6 @@ All walkthrough items share this card.
 
 The code already has these choices. The owner must confirm them:
 
-- A day with a logged action protects every plant from withering.
-- One logged action revives a dried or dormant plant in full, with no
-  watering.
-- Withering is temporary, and a watering never discards growth.
-- Every watering adds growth, also after a long dry time.
 - A full-grown plant asks for water only when it is dry.
 - The biome price is 600.
 - The seed stage and the thresholds of 1, 2, 4 and 6 waterings. A test
@@ -1647,7 +1646,7 @@ refinements. Ordered by priority:
 - [x] Every species and stage has a walk, sow and pour gesture
 - [x] Eleven plant kinds grow from a seed through four visible stages
 - [x] A plant without water withers, becomes dormant and never dies
-- [x] A day with a logged action keeps the plants fresh
+- [x] Only water keeps a plant fresh, and a lost stage does not come back
 - [x] The first action of a day brings a golden drop to a matching plant
 - [x] The mascot makes gestures by day and sleeps at the shop by night
 - [x] The shop sells seeds, rain, flowerbeds and biomes for points

@@ -74,7 +74,13 @@ Offset plantTop(PlantKind? kind, PlantHealth health) => health.dormant
     ? const Offset(0, -dormantHeight)
     : health.stage == 0
     ? const Offset(0, -_sownHeight)
-    : droopedTop(plantArt(kind).heights[health.stage - 1], health.witherStep);
+    : droopedTop(plantArt(kind).heights[health.stage - 1], _wither(health));
+
+/// How dry a plant looks. The last wither step of a stage looks like the
+/// first one of the stage below.
+int _wither(PlantHealth health) => health.witherStep == 0 || health.stage == 0
+    ? health.witherStep
+    : plantStageCount - health.stage + health.witherStep;
 
 /// How far a plant reaches to each side, in design units.
 double plantReach(PlantKind? kind, PlantHealth health) => health.dormant
@@ -106,12 +112,16 @@ void paintPlant(
   final dark = moment.dark;
   final light = dark ? plantMoonlight : null;
   final (:stage, :witherStep, :dormant, wateringsToGrow: _) = health;
-  final brush = PlantBrush(canvas, witherStep: witherStep, light: light);
+  final wither = _wither(health);
+  final brush = PlantBrush(canvas, wither: wither, light: light);
   if (soil.foot.a > 0) {
-    brush.oval(const Offset(0, 1), 24, 9, Color.alphaBlend(wet, soil.foot));
+    PlantBrush(
+      canvas,
+      light: light,
+    ).oval(const Offset(0, 1), 24, 9, Color.alphaBlend(wet, soil.foot));
   }
   Picture recorded(void Function(PlantBrush brush) paint) => _record(
-    (canvas) => paint(PlantBrush(canvas, witherStep: witherStep, light: light)),
+    (canvas) => paint(PlantBrush(canvas, wither: wither, light: light)),
   );
   if (dormant) {
     canvas.drawPicture(

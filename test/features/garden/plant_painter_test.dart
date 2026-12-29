@@ -122,7 +122,14 @@ void main() {
         final ink = await _inkOf(kind, health);
         final top = plantTop(kind, health);
         final reach = plantReach(kind, health);
-        expect(ink.top, closeTo(top.dy, 5.5), reason: 'height at $health');
+        // The leaves of a turned plant can stand above its tip.
+        expect(
+          ink.top,
+          health.witherStep == 0
+              ? closeTo(top.dy, 5.5)
+              : lessThan(top.dy + 5.5),
+          reason: 'height at $health',
+        );
         expect(
           ink.left,
           greaterThan(-reach - 3),

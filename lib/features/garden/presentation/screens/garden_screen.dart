@@ -426,8 +426,13 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
       _waterings.save();
       final lastDay = ref.read(gardenAccountProvider).value?.wateredOn ?? '';
       _save(
-        (garden, uid) =>
-            garden.claimGoldenDrop(uid, drop, _garden, lastDay: lastDay),
+        (garden, uid) => garden.claimGoldenDrop(
+          uid,
+          drop,
+          _garden,
+          lastDay: lastDay,
+          today: today,
+        ),
       );
       return;
     }
@@ -744,9 +749,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
   ) {
     final next = account == null ? null : nearestUnlock(account);
     return [
-      if (plants.any((plant) => plant.keptFreshOn(today)))
-        _l10n.gardenFreshByAction
-      else if (logged == 0)
+      if (logged == 0)
         _l10n.gardenInviteButterfly
       else if (logged != null)
         _l10n.gardenButterflies(math.min(logged, maxButterflies)),

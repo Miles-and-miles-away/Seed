@@ -5567,12 +5567,6 @@ abstract class AppLocalizations {
   /// **'{plant}. Golden drop: a growth boost is ready'**
   String gardenPlantGolden(String plant);
 
-  /// No description provided for @gardenFreshByAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Your action today keeps the garden fresh.'**
-  String get gardenFreshByAction;
-
   /// No description provided for @gardenHappy.
   ///
   /// In en, this message translates to:
@@ -5594,7 +5588,7 @@ abstract class AppLocalizations {
   /// No description provided for @gardenDryHint.
   ///
   /// In en, this message translates to:
-  /// **'Log one action to freshen every dry plant.'**
+  /// **'Water a dry plant to make it fresh again.'**
   String get gardenDryHint;
 
   /// No description provided for @gardenThirstyAbout.
@@ -5612,7 +5606,7 @@ abstract class AppLocalizations {
   /// No description provided for @gardenLostGrowthAbout.
   ///
   /// In en, this message translates to:
-  /// **'It lost some growth while dry. One watering brings it all back.'**
+  /// **'It lost some growth while dry. Water it, and it can grow again.'**
   String get gardenLostGrowthAbout;
 
   /// No description provided for @gardenLoggedActions.
@@ -5648,7 +5642,7 @@ abstract class AppLocalizations {
   /// No description provided for @gardenRevivedAbout.
   ///
   /// In en, this message translates to:
-  /// **'Fresh again, with all its growth!'**
+  /// **'Fresh again!'**
   String get gardenRevivedAbout;
 
   /// No description provided for @gardenWokeAbout.

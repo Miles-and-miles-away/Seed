@@ -153,14 +153,23 @@ class GardenRepository {
     GoldenDrop drop,
     Garden garden, {
     required String lastDay,
-  }) => _change(uid, {
-    _fieldWateredOn: _latestWater(garden, lastDay),
-    _fieldBeds: {
-      // The total, so that the claim of a second device adds nothing.
-      bedId(drop.bed): {_fieldWaterings: garden[drop.bed]!.fed.waterings},
-    },
-    ..._emptied(drop),
-  });
+    required GardenDay today,
+  }) {
+    final old = garden[drop.bed]!;
+    final plant = old.goldenOn(today);
+    return _change(uid, {
+      _fieldWateredOn: _latestWater({...garden, drop.bed: plant}, lastDay),
+      _fieldBeds: {
+        // The total, so that the claim of a second device adds nothing.
+        bedId(drop.bed): {
+          _fieldWaterings: plant.waterings,
+          if (plant.lastWatered != old.lastWatered)
+            _fieldLastWatered: plant.lastWatered,
+        },
+      },
+      ..._emptied(drop),
+    });
+  }
 
   /// Forgets [drop], whose plant has gone.
   Future<void> dropGoldenDrop(String uid, GoldenDrop drop) =>

@@ -362,7 +362,6 @@ class PlantDetails extends StatelessWidget {
     }
     if (health.dormant) return l10n.gardenDormantAbout;
     if (health.stage == 0) return l10n.gardenSeedAbout;
-    if (plant.keptFreshOn(today)) return l10n.gardenFreshByAction;
     if (health.witherStep == 0) return null;
     if (plant.lostGrowthOn(today)) return l10n.gardenLostGrowthAbout;
     return health.witherStep == 1

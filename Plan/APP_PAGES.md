@@ -506,8 +506,8 @@ watering and moving that the user asks for.
   when the user can pay for a seed, else a Log Action button.
 - Withering: a plant without water loses colour, then shows a lower
   stage, and at last is dormant. It never dies, and a seed never withers.
-  The loss is temporary. One watering or one logged action brings back
-  the full stage. PLAN_PHASE_5.md section 5.4 has the timing.
+  Only water stops it. One watering makes the plant fresh at the stage
+  it shows, and the lost stages do not come back. PLAN_PHASE_5.md section 5.4 has the timing.
 - After a purchase the garden shows it: rain with a rainbow, or the
   camera on the new land.
 - A watering shows at once and saves a few seconds after the last tap.

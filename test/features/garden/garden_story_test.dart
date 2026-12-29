@@ -703,23 +703,18 @@ void main() {
 
   for (final (waterings, lastWatered, after, before) in const [
     (0, '', 'It sprouted! Hello, little one.', 'Water it and it sprouts.'),
-    (
-      6,
-      '2025-12-30',
-      'Fresh again, with all its growth!',
-      'It is a little thirsty.',
-    ),
+    (6, '2025-12-30', 'Fresh again!', 'It is a little thirsty.'),
     (
       6,
       '2025-12-28',
-      'Fresh again, with all its growth!',
+      'Fresh again!',
       'It is very dry. A watering perks it up.',
     ),
     (
       6,
       '2025-12-24',
-      'Fresh again, with all its growth!',
-      'It lost some growth while dry. One watering brings it all back.',
+      'Fresh again!',
+      'It lost some growth while dry. Water it, and it can grow again.',
     ),
     (
       6,

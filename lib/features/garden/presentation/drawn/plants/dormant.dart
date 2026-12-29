@@ -10,18 +10,21 @@ const double dormantReach = 17;
 const double _breathPeriod = 4;
 
 /// Any plant asleep: a bump of soil with the tip of a sprout.
-void paintDormant(PlantBrush brush, Color bump, Color lit) => brush
-  ..leaf(const Offset(0, -6), -0.5, 9, 6, leafLit)
-  ..leaf(const Offset(0, -6), 0.45, 10, 6)
-  ..inked(
-    Path()
-      ..moveTo(-16, 3)
-      ..cubicTo(-14, -11, 14, -11, 16, 3)
-      ..quadraticBezierTo(0, 8, -16, 3)
-      ..close(),
-    bump,
-  )
-  ..oval(const Offset(-5, -3.5), 9, 3.4, lit);
+void paintDormant(PlantBrush brush, Color bump, Color lit) {
+  PlantBrush(brush.canvas, wither: driestWither, light: brush.light)
+    ..leaf(const Offset(0, -6), -0.5, 9, 6, leafLit)
+    ..leaf(const Offset(0, -6), 0.45, 10, 6);
+  brush
+    ..inked(
+      Path()
+        ..moveTo(-16, 3)
+        ..cubicTo(-14, -11, 14, -11, 16, 3)
+        ..quadraticBezierTo(0, 8, -16, 3)
+        ..close(),
+      bump,
+    )
+    ..oval(const Offset(-5, -3.5), 9, 3.4, lit);
+}
 
 final Path _z = Path()
   ..moveTo(-3, -3.4)

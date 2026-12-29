@@ -147,7 +147,15 @@ class GardenLifePainter extends CustomPainter {
       _paintButterfly(canvas, i);
     }
     if (raining != null) {
-      paintRain(canvas, view, visible?.value ?? Offset.zero & size, raining);
+      final body =
+          DrawnMascotPainter.designSize * view.designScale * _mascotScale;
+      paintRain(
+        canvas,
+        view,
+        visible?.value ?? Offset.zero & size,
+        _standing(view.project(gardener.position), body * 0.4, body * 0.85),
+        raining,
+      );
     }
   }
 

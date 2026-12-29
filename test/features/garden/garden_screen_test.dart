@@ -307,11 +307,11 @@ void main() {
       findsOneWidget,
     );
     await tapBed(tester, _bed);
-    expect(find.textContaining('Young plant'), findsOneWidget);
+    expect(find.textContaining('Sprout'), findsOneWidget);
     await letMascotWork(tester);
     expect((await garden.beds())['home_1_1'], {
       'kind': 'gourd',
-      'waterings': 3,
+      'waterings': 1,
       'lastWatered': '2026-01-02',
     });
     await closeGarden(tester);
@@ -320,7 +320,7 @@ void main() {
   testWidgets('what the water did shows for the chosen plant alone', (
     tester,
   ) async {
-    const revived = 'Fresh again, with all its growth!';
+    const revived = 'Fresh again!';
     await garden.haveBed(
       'home_1_1',
       'gourd',
@@ -902,50 +902,27 @@ void main() {
 
   group('the action of today', () {
     const dry = '2025-12-28';
-    const fresh = 'Your action today keeps the garden fresh.';
 
-    testWidgets('keeps every place in agreement', (tester) async {
-      await garden.haveBed('home_1_1', 'gourd', waterings: 6, lastWatered: dry);
-      await garden.pump(
+    for (final waterings in const [4, 6]) {
+      testWidgets('does not water a plant of $waterings waterings', (
         tester,
-        route: appRoutes.explore,
-        logged: 1,
-        lastActionDay: '2026-01-02',
-        bag: _emptyBag,
-      );
-      expect(find.textContaining('ready for water'), findsNothing);
-      await tester.tap(find.byType(GardenCard));
-      await settle(tester, 10);
-      expect(find.text(fresh), findsOneWidget);
-      expect(find.byType(ThirstHint), findsNothing);
-      expect(
-        find.bySemanticsLabel('Flowerbed 5: Bottle gourd, Fully grown'),
-        findsOneWidget,
-      );
-      await tester.tap(find.byIcon(Icons.map_outlined));
-      await settle(tester);
-      expect(find.byType(ThirstSign), findsNothing);
-      await tester.tap(
-        mapBed('Meadow, row 2, column 2, Bottle gourd, Fully grown'),
-      );
-      await settle(tester, 10);
-      await tapBed(tester, _bed);
-      expect(find.text('Water'), findsNothing);
-      expect(find.text(fresh), findsOneWidget);
-      await closeGarden(tester);
-    });
-
-    testWidgets('does not water a growing plant', (tester) async {
-      await garden.haveBed('home_1_1', 'gourd', waterings: 4, lastWatered: dry);
-      await garden.pump(
-        tester,
-        logged: 1,
-        lastActionDay: '2026-01-02',
-        bag: _emptyBag,
-      );
-      expect(find.byType(ThirstHint), findsOneWidget);
-      await closeGarden(tester);
-    });
+      ) async {
+        await garden.haveBed(
+          'home_1_1',
+          'gourd',
+          waterings: waterings,
+          lastWatered: dry,
+        );
+        await garden.pump(
+          tester,
+          logged: 1,
+          lastActionDay: '2026-01-02',
+          bag: _emptyBag,
+        );
+        expect(find.byType(ThirstHint), findsOneWidget);
+        await closeGarden(tester);
+      });
+    }
   });
 
   group('a golden drop', () {
@@ -969,7 +946,7 @@ void main() {
     Future<Object?> dropBed() async =>
         (await garden.storedMap('goldenDrop'))['bed'];
 
-    testWidgets('gives one step, and then the plant takes water', (
+    testWidgets('waters a thirsty plant and gives one more step', (
       tester,
     ) async {
       await haveGolden();
@@ -980,8 +957,8 @@ void main() {
       await tapBed(tester, _bed);
       expect((await garden.beds())['home_1_1'], {
         'kind': 'pinwheel',
-        'waterings': 2,
-        'lastWatered': '2026-01-01',
+        'waterings': 3,
+        'lastWatered': '2026-01-02',
       });
       expect(
         find.text('The golden drop gave this plant one extra watering.'),
@@ -991,17 +968,8 @@ void main() {
       expect(find.bySemanticsLabel(golden), findsNothing);
       expect(
         find.bySemanticsLabel(RegExp(r'^Flowerbed 5: .*Ready for water$')),
-        findsOneWidget,
+        findsNothing,
       );
-
-      await tapBed(tester, _bed);
-      await tester.pump(Waterings.saveDelay);
-      await settle(tester);
-      expect((await garden.beds())['home_1_1'], {
-        'kind': 'pinwheel',
-        'waterings': 3,
-        'lastWatered': '2026-01-02',
-      });
       await closeGarden(tester);
     });
 
@@ -1121,7 +1089,7 @@ void main() {
   });
 
   group('the notes of a thirsty garden', () {
-    const dryHint = 'Log one action to freshen every dry plant.';
+    const dryHint = 'Water a dry plant to make it fresh again.';
 
     for (final (state, lastWatered, shown) in const [
       ('fresh', '2026-01-01', false),

@@ -3664,9 +3664,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get gardenFreshByAction => '今日のアクションのおかげで、ガーデンは元気です。';
-
-  @override
   String get gardenHappy => '元気いっぱいです。';
 
   @override
@@ -3676,7 +3673,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gardenWelcomeBack => 'おかえりなさい。水をあげた植物から元気になります。';
 
   @override
-  String get gardenDryHint => 'アクションを1回記録すると、乾いた植物がみんな元気になります。';
+  String get gardenDryHint => '乾いた植物に水をあげると、また元気になります。';
 
   @override
   String get gardenThirstyAbout => '少しのどが渇いています。';
@@ -3685,7 +3682,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gardenDryAbout => 'からからに乾いています。水をあげると元気になります。';
 
   @override
-  String get gardenLostGrowthAbout => '水が足りず、少し小さくなりました。一度の水やりで、元の大きさに戻ります。';
+  String get gardenLostGrowthAbout => '水が足りず、少し小さくなりました。水をあげると、また育ちます。';
 
   @override
   String gardenLoggedActions(int count, String category) {
@@ -3735,7 +3732,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gardenSproutedAbout => '芽が出ました！こんにちは、小さな芽さん。';
 
   @override
-  String get gardenRevivedAbout => 'また元気になりました！育った分も、元どおりです。';
+  String get gardenRevivedAbout => 'また元気になりました！';
 
   @override
   String get gardenWokeAbout => '目を覚ましました！会えてうれしそうです。';

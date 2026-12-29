@@ -102,7 +102,7 @@ const PlantHealth _mysteryHealth = (
 /// Days without water until each wither step.
 const List<int> witherStepDays = [3, 5];
 
-/// Days without water that hide one more growth stage, until the next water.
+/// Days without water that cost one more growth stage.
 const int daysPerStageLost = 7;
 
 /// A yyyy-MM-dd day, and the last one with a logged action, or empty.
@@ -120,8 +120,10 @@ extension GardenDayCare on GardenDay {
 }
 
 extension PlantGrowth on GardenPlant {
-  int _dryDays(GardenDay today) =>
-      lastWatered.isEmpty ? 0 : today.daysSinceCare(lastWatered);
+  /// Only water counts: an action does not keep a plant fresh.
+  int _dryDays(GardenDay today) => lastWatered.isEmpty
+      ? 0
+      : (date: today.date, lastAction: '').daysSinceCare(lastWatered);
 
   int get _storedStage =>
       plantStageWaterings.lastIndexWhere((needed) => waterings >= needed);
@@ -132,7 +134,7 @@ extension PlantGrowth on GardenPlant {
       plantStageWaterings.firstWhere((needed) => needed > waterings) -
       waterings;
 
-  /// Dryness only shows: it never lowers [waterings].
+  /// Dryness only shows here: the next water makes a lost stage real.
   PlantHealth healthOn(GardenDay today) {
     if (kind == null) return _mysteryHealth;
     final days = _dryDays(today);
@@ -143,7 +145,7 @@ extension PlantGrowth on GardenPlant {
         stage: 1,
         witherStep: 0,
         dormant: true,
-        wateringsToGrow: _wateringsToGrow(1),
+        wateringsToGrow: _wateringsToGrow(1, shrunk: true),
       );
     }
     final dry = days % daysPerStageLost;
@@ -152,14 +154,16 @@ extension PlantGrowth on GardenPlant {
       stage: stage,
       witherStep: lost == 0 ? step : math.max(1, step),
       dormant: false,
-      wateringsToGrow: _wateringsToGrow(stage),
+      wateringsToGrow: _wateringsToGrow(stage, shrunk: lost > 0),
     );
   }
 
-  /// Waterings until the plant shows a higher stage than [stage].
-  int _wateringsToGrow(int stage) {
+  /// Waterings until the plant shows a higher stage than [stage]. The first
+  /// water of a [shrunk] plant only makes it fresh.
+  int _wateringsToGrow(int stage, {required bool shrunk}) {
     if (stage == plantStageCount) return 0;
-    return math.max(1, plantStageWaterings[stage + 1] - waterings);
+    final next = plantStageWaterings[stage + 1];
+    return shrunk ? 1 + next - plantStageWaterings[stage] : next - waterings;
   }
 
   /// A flight west can put the last water a day ahead of [date].
@@ -182,20 +186,28 @@ extension PlantGrowth on GardenPlant {
     return !health.fullGrown || health.witherStep > 0;
   }
 
-  /// Whether the action of [today] spares the plant a dry look.
-  bool keptFreshOn(GardenDay today) =>
-      today.lastAction == today.date &&
-      healthOn(today) != healthOn((date: today.date, lastAction: ''));
-
   /// Whether the plant is smaller than it was, for want of water.
   bool lostGrowthOn(GardenDay today) {
     final health = healthOn(today);
     return kind != null && !health.dormant && health.stage < _storedStage;
   }
 
-  /// The plant after its watering on [today].
-  GardenPlant wateredOn(GardenDay today) =>
-      (kind: kind, waterings: fed.waterings, lastWatered: today.date);
+  /// The plant after its watering on [today]. A plant that lost growth turns
+  /// fresh at the stage it shows, and keeps no more.
+  GardenPlant wateredOn(GardenDay today) {
+    final health = healthOn(today);
+    final shrunk = health.dormant || health.stage < _storedStage;
+    return (
+      kind: kind,
+      waterings: shrunk ? plantStageWaterings[health.stage] : fed.waterings,
+      lastWatered: today.date,
+    );
+  }
+
+  /// The plant after its golden drop on [today]. The drop is also the water
+  /// of a thirsty plant, so a lost stage becomes real before the extra step.
+  GardenPlant goldenOn(GardenDay today) =>
+      thirstyOn(today) ? wateredOn(today).fed : fed;
 
   /// The plant one step on, and as thirsty as before.
   GardenPlant get fed => (

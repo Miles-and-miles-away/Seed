@@ -11,37 +11,40 @@ const Color stemGreen = Color(0xFF5DA03A);
 const Color blossomWhite = Color(0xFFFFFBF2);
 const Color pollenYellow = Color(0xFFFFC933);
 
-/// The ramp of withered tones, how much of it shows, and how a plant hangs.
-typedef _Wither = ({
-  Color dark,
-  Color light,
-  double share,
-  double lean,
-  double squash,
-});
+/// How dry each wither level looks, from fresh to flat on the ground.
+const List<double> _dryness = [0, 0.125, 0.25, 0.5, 0.75, 1];
 
-const List<_Wither> _withers = [
-  (dark: plantOutline, light: blossomWhite, share: 0, lean: 0, squash: 1),
-  (
-    dark: Color(0xFF6B5B1E),
-    light: Color(0xFFEBD98F),
-    share: 0.55,
-    lean: 0.1,
-    squash: 0.95,
-  ),
-  (
-    dark: Color(0xFF5E5A24),
-    light: Color(0xFFDDCB8C),
-    share: 0.7,
-    lean: 0.18,
-    squash: 0.88,
-  ),
-];
+/// The driest look: the plant lies on the ground, in the tones of sleep.
+const int driestWither = 5;
 
-/// Where the point [height] above the soil hangs at [witherStep].
-Offset droopedTop(double height, int witherStep) {
-  final (:lean, :squash, dark: _, light: _, share: _) = _withers[witherStep];
-  return Offset(height * lean, -height * squash);
+const Color _dryDark = Color(0xFF6B5B1E);
+const Color _dryLight = Color(0xFFEBD98F);
+const Color _greyDark = Color(0xFF596152);
+const Color _greyLight = Color(0xFFC6CCBB);
+
+// The driest plant turns, leans and sinks by these, a drier one by less.
+const double _turn = 0.8;
+const double _lean = 0.8;
+const double _squash = 0.3;
+const double _lift = 3;
+
+/// How much shorter than fresh the driest plant is.
+const double _shrink = 0.12;
+
+/// The tip of a plant one unit high, turned, sunk and leant by [dry].
+Offset _hung(double dry) {
+  final tip = Offset.fromDirection(_turn * dry - math.pi / 2);
+  final dy = tip.dy * (1 - _squash * dry);
+  return Offset(tip.dx - _lean * dry * dy, dy);
+}
+
+/// The scale that keeps a leaning plant from growing longer.
+double _size(double dry) => (1 - _shrink * dry) / _hung(dry).distance;
+
+/// Where the tip of a plant of [height] hangs at [wither].
+Offset droopedTop(double height, int wither) {
+  final dry = _dryness[wither];
+  return _hung(dry) * (height * _size(dry)) - Offset(0, _lift * dry);
 }
 
 /// What a full-grown plant sees of the garden around it.
@@ -79,16 +82,18 @@ abstract class PlantArt {
 
 /// Draws plants in the garden's ink, in the colours of their health.
 class PlantBrush {
-  const PlantBrush(this.canvas, {this.witherStep = 0, this.light});
+  const PlantBrush(this.canvas, {this.wither = 0, this.light});
 
   final Canvas canvas;
-  final int witherStep;
+
+  /// From 0, fresh, to [driestWither].
+  final int wither;
 
   /// What shines on every colour but the outline of [inked], or null by day.
   final Color? light;
 
   /// Only a fresh plant plays.
-  bool get fresh => witherStep == 0;
+  bool get fresh => wither == 0;
 
   Color _tint(Color color) {
     final shown = _wither(color);
@@ -97,16 +102,23 @@ class PlantBrush {
 
   Color _wither(Color color) {
     if (fresh) return color;
-    final (:dark, :light, :share, lean: _, squash: _) = _withers[witherStep];
-    final tone = Color.lerp(dark, light, color.computeLuminance())!;
-    return Color.lerp(color, tone.withValues(alpha: color.a), share)!;
+    final dry = _dryness[wither];
+    final tone = Color.lerp(
+      Color.lerp(_dryDark, _greyDark, dry),
+      Color.lerp(_dryLight, _greyLight, dry),
+      color.computeLuminance(),
+    )!;
+    return Color.lerp(color, tone.withValues(alpha: color.a), 0.5 + 0.4 * dry)!;
   }
 
   void droop() {
-    final (:lean, :squash, dark: _, light: _, share: _) = _withers[witherStep];
+    final dry = _dryness[wither];
     canvas
-      ..skew(-lean, 0)
-      ..scale(1, squash);
+      ..translate(0, -_lift * dry)
+      ..scale(_size(dry))
+      ..skew(-_lean * dry, 0)
+      ..scale(1, 1 - _squash * dry)
+      ..rotate(_turn * dry);
   }
 
   void inked(Path path, Color color) => canvas.inked(path, _tint(color));
