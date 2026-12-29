@@ -31,6 +31,20 @@ enum MascotGesture {
     gestures.sporePuffSeconds,
     speciesId: 'fungi',
     firstStage: 2,
+  ),
+  pointWink(gestures.pointWink, gestures.winkSeconds, firstStage: 3),
+  perch(
+    gestures.perch,
+    gestures.perchSeconds,
+    speciesId: 'seed',
+    firstStage: 4,
+  ),
+  kiss(gestures.kiss, gestures.kissSeconds, speciesId: 'coral', firstStage: 3),
+  hatTip(
+    gestures.hatTip,
+    gestures.hatTipSeconds,
+    speciesId: 'fungi',
+    firstStage: 2,
   );
 
   const MascotGesture(

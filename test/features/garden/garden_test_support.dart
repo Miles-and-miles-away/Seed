@@ -122,6 +122,7 @@ class GardenHarness {
     int onDevice = 0,
     List<String> discovered = const [],
     DateTime? birth,
+    (String, int) drawn = ('seed', 2),
     Stream<Map<String, dynamic>?> Function()? userData,
     List<Override> overrides = const [],
   }) async {
@@ -229,7 +230,7 @@ class GardenHarness {
           shouldShowEggDiscoveryProvider.overrideWithValue(false),
           activeMascotProvider.overrideWith((_) => Stream.value(mascot)),
           activeMascotAssetPathProvider.overrideWithValue(
-            drawnMascotPath('seed', 2),
+            drawnMascotPath(drawn.$1, drawn.$2),
           ),
           todayActionsProvider.overrideWith(
             (_) => Stream.value([

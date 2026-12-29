@@ -37,6 +37,9 @@ class MascotPose {
     this.stars = 0,
     this.glow = 0,
     this.quirk = 0,
+    this.visit = 0,
+    this.point = 0,
+    this.tip = 0,
   }) : assert(slide >= -1 && slide <= 1);
 
   /// The pose between [a] and [b]. What counts progress comes from [b],
@@ -70,6 +73,9 @@ class MascotPose {
       stars: b.stars,
       glow: b.glow,
       quirk: b.quirk,
+      visit: b.visit,
+      point: mix(a.point, b.point),
+      tip: mix(a.tip, b.tip),
     );
   }
 
@@ -148,6 +154,17 @@ class MascotPose {
   /// dart of the coral; 0 and 1 are at rest.
   final double quirk;
 
+  /// Progress of a visit of the companions to the body, such as the bird
+  /// on an arm of the tree; 0 and 1 are at rest.
+  final double visit;
+
+  /// 1 points the arm across from the wink at the viewer: it comes in
+  /// front of the body, shortens and ends in a round hand.
+  final double point;
+
+  /// 1 tips what grows from the top to the viewer, as in a bow.
+  final double tip;
+
   MascotPose copyWith({
     double? squash,
     double? lean,
@@ -175,6 +192,9 @@ class MascotPose {
     double? stars,
     double? glow,
     double? quirk,
+    double? visit,
+    double? point,
+    double? tip,
   }) => MascotPose(
     squash: squash ?? this.squash,
     lean: lean ?? this.lean,
@@ -202,6 +222,9 @@ class MascotPose {
     stars: stars ?? this.stars,
     glow: glow ?? this.glow,
     quirk: quirk ?? this.quirk,
+    visit: visit ?? this.visit,
+    point: point ?? this.point,
+    tip: tip ?? this.tip,
   );
 }
 

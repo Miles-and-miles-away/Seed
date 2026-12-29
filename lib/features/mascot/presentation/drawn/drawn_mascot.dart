@@ -110,11 +110,11 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
     MascotGesture.sporePuff: 10,
     MascotGesture.wink: 4,
   };
-  // pointWink joins this pool beside wink when the kit gestures reach the app.
   static const Map<MascotGesture, int> _idleGestures = {
     MascotGesture.lookAround: 60,
     MascotGesture.hum: 10,
     MascotGesture.wink: 10,
+    MascotGesture.pointWink: 10,
     MascotGesture.rustle: 5,
     MascotGesture.fishDart: 5,
     MascotGesture.sporePuff: 5,

@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot_painter.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/face_painter.dart';
+import 'package:seed_app/features/mascot/presentation/drawn/mascot_gestures.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/mascot_pose.dart';
 
 typedef _Branch = ({double angle, double length, int forks, double width});
@@ -53,6 +54,23 @@ class CoralPainter extends DrawnMascotPainter {
   static const double _grassWidth = 3.6;
   static const double _fishBob = 14;
   static const double _swimLegSeconds = 6;
+  static const double _kissSwimSeconds = 0.9;
+  static const double _kissTurn = 0.25;
+  static const double _kissTurnSeconds = 0.2;
+  // The mouth of a fish at a cheek, from the middle of the face.
+  static const Offset _kissReach = Offset(9.5, 5);
+  static const double _heartSeconds = 1.1;
+  static const Offset _heartFrom = Offset(5, -5);
+  static const double _heartRise = 9;
+  static const double _heartEdge = 0.2;
+  static const Color _heart = Color(0xFFF2687A);
+  static const double _kissBlushIn = 0.2;
+  static const double _kissBlushOut = 0.7;
+  static final Path _heartPath = Path()
+    ..moveTo(0, 2.6)
+    ..cubicTo(-5.4, -1, -2.6, -4.6, 0, -1.8)
+    ..cubicTo(2.6, -4.6, 5.4, -1, 0, 2.6)
+    ..close();
   static const double _swimTurn = 0.1;
   static const double _hideTurn = 0.25;
   static const double _dartDive = 9;
@@ -294,6 +312,9 @@ class CoralPainter extends DrawnMascotPainter {
   }
 
   @override
+  Color get limb => _limb;
+
+  @override
   MascotRig get rig => _rigs[stage - 1];
 
   @override
@@ -376,19 +397,94 @@ class CoralPainter extends DrawnMascotPainter {
     );
   }
 
+  double get _kissTime => pose.visit * kissSeconds;
+
+  bool get _kissing => pose.visit > 0 && pose.visit < 1;
+
+  // The cheek that the fish at [index] kisses: the one on its home side.
+  double _kissSide(int index) =>
+      (_shoals[stage - 1][index].centre.dx - 50).sign * mirror;
+
+  // How near the fish at [index] is to its cheek, 0..1.
+  double _kissNear(int index) {
+    if (!_kissing) return 0;
+    final at = kissAt[index];
+    final (t, swim) = (_kissTime, _kissSwimSeconds);
+    return Curves.easeInOut.transform(
+      math
+          .min((t - at) / swim + 1, (at + kissLong - t) / swim + 1)
+          .clamp(0.0, 1.0),
+    );
+  }
+
   @override
-  void paintGround(Canvas canvas) {
+  double? blushOn(double side) {
+    if (!_kissing) return null;
+    var red = 0.0;
+    for (var i = 0; i < _shoals[stage - 1].length; i++) {
+      if (_kissSide(i) != side) continue;
+      final (since, left) = (_kissTime - kissAt[i], kissSeconds - _kissTime);
+      red = math
+          .min(since / _kissBlushIn, left / _kissBlushOut)
+          .clamp(0.0, 1.0);
+    }
+    return red;
+  }
+
+  void _paintFish(Canvas canvas, _Fish fish, [double size = 1]) {
     const fishLine = DrawnMascotPainter.fineWidth;
-    for (final fish in shoal) {
+    canvas
+      ..save()
+      ..translate(fish.centre.dx, fish.centre.dy + pose.topSway * _fishBob)
+      ..scale(fish.facing * size, size);
+    part(canvas, _fishTail, _sponge, fishLine);
+    part(canvas, _fishBody, _sponge, fishLine);
+    canvas
+      ..drawCircle(const Offset(-2.4, -0.8), 0.9, fill(outline))
+      ..restore();
+  }
+
+  // Each fish swims head first to a cheek, and a heart rises from the kiss.
+  void _paintKisses(Canvas canvas) {
+    final face = joints.faceAnchor;
+    final fishes = shoal;
+    for (var i = 0; i < fishes.length; i++) {
+      final near = _kissNear(i);
+      final side = _kissSide(i);
+      final cheek = face + _kissReach.scale(side, 1);
+      if (near > 0) {
+        final home = fishes[i];
+        final double turn = math.min(near / _kissTurn, 1);
+        final since = _kissTime - kissAt[i] - kissLong;
+        final away = (since / _kissTurnSeconds).clamp(0.0, 1.0);
+        final heading = side * math.cos(math.pi * away);
+        _paintFish(canvas, (
+          centre: Offset.lerp(
+            home.centre,
+            cheek + Offset(side * _fishBody.getBounds().right, 0),
+            near,
+          )!,
+          facing: home.facing + (heading - home.facing) * turn,
+        ), grounded ? 1 : turn);
+      }
+      final rise = (_kissTime - kissAt[i]) / _heartSeconds;
+      if (rise <= 0 || rise >= 1) continue;
+      final at =
+          cheek + _heartFrom.scale(side, 1) - Offset(0, _heartRise * rise);
       canvas
         ..save()
-        ..translate(fish.centre.dx, fish.centre.dy + pose.topSway * _fishBob)
-        ..scale(fish.facing, 1);
-      part(canvas, _fishTail, _sponge, fishLine);
-      part(canvas, _fishBody, _sponge, fishLine);
-      canvas
-        ..drawCircle(const Offset(-2.4, -0.8), 0.9, fill(outline))
-        ..restore();
+        ..translate(at.dx, at.dy)
+        ..scale(math.min(math.min(rise, 1 - rise) / _heartEdge, 1));
+      part(canvas, _heartPath, _heart, DrawnMascotPainter.fineWidth);
+      canvas.restore();
+    }
+  }
+
+  @override
+  void paintGround(Canvas canvas) {
+    final fishes = shoal;
+    for (var i = 0; i < fishes.length; i++) {
+      if (_kissNear(i) == 0) _paintFish(canvas, fishes[i]);
     }
     if (stage == 1) return;
     _paintSeaGrass(canvas, inFront: false);
@@ -411,6 +507,7 @@ class CoralPainter extends DrawnMascotPainter {
   @override
   void paintFront(Canvas canvas) {
     if (grounded) _paintSeaGrass(canvas, inFront: true);
+    if (_kissing) _paintKisses(canvas);
   }
 
   void _paintSeaGrass(Canvas canvas, {required bool inFront}) {

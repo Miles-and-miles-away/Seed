@@ -231,6 +231,9 @@ class FungiPainter extends DrawnMascotPainter {
     );
 
   @override
+  Color get limb => _limb;
+
+  @override
   MascotRig get rig => _rigs[stage - 1];
 
   @override

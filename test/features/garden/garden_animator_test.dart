@@ -684,6 +684,69 @@ void main() {
     });
   });
 
+  group('after a break', () {
+    MascotGesture? welcome(String species, int stage) {
+      animator
+        ..speciesId = species
+        ..gardener.mascotStage = stage
+        ..welcomeBack()
+        ..tick(1 / 60);
+      return animator.gesture;
+    }
+
+    for (final (species, stage, gesture) in const [
+      ('seed', 3, MascotGesture.wave),
+      ('seed', 4, MascotGesture.perch),
+      ('coral', 2, MascotGesture.wave),
+      ('coral', 3, MascotGesture.kiss),
+      ('fungi', 1, MascotGesture.wave),
+      ('fungi', 2, MascotGesture.hatTip),
+    ]) {
+      test('$species at stage $stage greets with ${gesture.name}', () {
+        expect(welcome(species, stage), gesture);
+        final end = animator.seconds + gesture.seconds - 0.1;
+        while (animator.seconds < end) {
+          animator.tick(1 / 60);
+          expect(animator.gardener.activity, GardenerActivity.rest);
+          expect(animator.gesture, gesture);
+        }
+        runUntil(() => animator.gesture != gesture);
+      });
+    }
+
+    test('a mascot on a walk greets when it stops', () {
+      runUntil(() => animator.gardener.activity == GardenerActivity.walk);
+      expect(welcome('fungi', 2), isNot(MascotGesture.hatTip));
+      runUntil(() => animator.gardener.activity != GardenerActivity.walk);
+      expect(animator.gesture, MascotGesture.hatTip);
+    });
+
+    test('a task takes the place of the greeting', () {
+      animator
+        ..sync({_bed: _seedling}, world: _world, today: _day)
+        ..water(_bed);
+      expect(welcome('fungi', 2), isNull);
+      runUntil(() {
+        expect(animator.gesture, isNot(MascotGesture.hatTip));
+        return animator.gardener.activity == GardenerActivity.cheer;
+      });
+    });
+
+    test('a sleeper yawns or blinks, and sleeps on', () {
+      animator.setNight(enabled: true, atOnce: true);
+      expect(
+        welcome('fungi', 2),
+        anyOf(MascotGesture.yawn, MascotGesture.sleepyEyes),
+      );
+      expect(animator.gardener.activity, GardenerActivity.sleep);
+    });
+
+    test('without motion it stays still', () {
+      animator.setReduceMotion(enabled: true);
+      expect(welcome('fungi', 2), isNull);
+    });
+  });
+
   group('at night', () {
     GardenerActivity activity() => animator.gardener.activity;
     Offset spot() => sleepSpotOf(_world);

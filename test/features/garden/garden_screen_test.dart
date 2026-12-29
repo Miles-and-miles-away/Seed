@@ -1222,6 +1222,26 @@ void main() {
     });
   }
 
+  for (final (day, gesture) in const [
+    ('2025-12-30', MascotGesture.hatTip),
+    ('2025-12-31', null),
+  ]) {
+    testWidgets('after water on $day the mascot greets with $gesture', (
+      tester,
+    ) async {
+      await garden.haveBed('home_1_1', 'gourd', lastWatered: day);
+      await garden.pump(tester, drawn: ('fungi', 2));
+      final GardenScene(:animator) = tester.widget(find.byType(GardenScene));
+      expect(animator.gesture, gesture);
+      await settle(tester, 40);
+      for (var i = 0; i < 100; i++) {
+        expect(animator.gesture, isNot(MascotGesture.hatTip));
+        await settle(tester, 1);
+      }
+      await closeGarden(tester);
+    });
+  }
+
   testWidgets('a garden of unknown plants claims no water', (tester) async {
     await garden.haveBed('home_1_1', 'triffid', lastWatered: '2026-01-02');
     await garden.pump(tester, bag: _emptyBag);

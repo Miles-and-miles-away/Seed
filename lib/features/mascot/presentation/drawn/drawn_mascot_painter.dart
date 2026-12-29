@@ -101,6 +101,16 @@ abstract class DrawnMascotPainter extends CustomPainter {
   static const double _kickTurn = 0.5;
   static const double _stride = 7;
   static const double _nearSide = 0.2;
+  static const double _pointSide = -1;
+  static const double _pointAngle = -0.3;
+  static const double _pointShort = 0.5;
+  static const double _pointHand = 5.4;
+  static const double _pointHandFrom = 2.5;
+  static const double _extraBlush = 0.8;
+  static const double _pointStar = 3.4;
+  static const Offset _pointStarAt = Offset(-11.5, -4);
+  static const double _tipDrop = 4.5;
+  static const double _tipFlat = 0.14;
   static const double _groundTilt = 0.07;
   static const double _pieceLife = 0.6;
   static const double _pieceEdge = 0.2;
@@ -236,14 +246,25 @@ abstract class DrawnMascotPainter extends CustomPainter {
     final middle = (pose.armL + pose.armR) / 2;
     final raise = middle + side * (pose.armR - pose.armL) / 2 * across;
     final out = math.sin(rig.armRest + raise) * across;
+    final angle = math.atan2(
+      out + side * math.sin(raise) * _forwards,
+      math.cos(rig.armRest * across + raise),
+    );
     return (
       shoulder: _shoulder(side * across),
-      angle: math.atan2(
-        out + side * math.sin(raise) * _forwards,
-        math.cos(rig.armRest * across + raise),
-      ),
+      angle: angle + (_pointAngle - angle) * _pointOf(side),
     );
   }
+
+  // Only the screen-left arm points, across from the eye that winks.
+  double _pointOf(double side) => side == _pointSide ? pose.point : 0;
+
+  /// The colour of the arms and feet.
+  Color get limb;
+
+  /// How much the cheek on [side] reddens by itself, 0..1; null while both
+  /// cheeks redden as one.
+  double? blushOn(double side) => null;
 
   /// Where the parts beside the middle stand round the body: 1 is as drawn
   /// and -1 is the other side.
@@ -305,7 +326,8 @@ abstract class DrawnMascotPainter extends CustomPainter {
     Offset hand(double side) {
       final (:shoulder, :angle) = _arm(side);
       final direction = Offset(side * math.sin(angle), math.cos(angle));
-      return inBody(shoulder + direction * rig.armLength);
+      final reach = 1 - _pointShort * _pointOf(side);
+      return inBody(shoulder + direction * rig.armLength * reach);
     }
 
     return (
@@ -464,14 +486,28 @@ abstract class DrawnMascotPainter extends CustomPainter {
   void paintArms(Canvas canvas, VoidCallback draw, {bool inFront = false}) {
     if (rig.armLength == 0) return;
     for (final side in const [-1.0, 1.0]) {
-      if (isNear(side) != inFront) continue;
+      final point = _pointOf(side);
+      if ((isNear(side) || point > 0) != inFront) continue;
       final (:shoulder, :angle) = _arm(side);
+      // An arm that comes at the viewer looks short, with a round hand.
       canvas
         ..save()
         ..translate(shoulder.dx, shoulder.dy)
         ..scale(side, 1)
-        ..rotate(-angle);
+        ..rotate(-angle)
+        ..scale(1, 1 - _pointShort * point);
       draw();
+      if (point > 0) {
+        canvas
+          ..scale(1, 1 / (1 - _pointShort * point))
+          ..translate(0, rig.armLength * (1 - _pointShort * point));
+        final radius = _pointHandFrom + (_pointHand - _pointHandFrom) * point;
+        final hand = Rect.fromCircle(
+          center: Offset(0, -radius * (1 - point)),
+          radius: radius,
+        );
+        part(canvas, Path()..addOval(hand), limb);
+      }
       canvas.restore();
     }
   }
@@ -500,6 +536,8 @@ abstract class DrawnMascotPainter extends CustomPainter {
       ..save()
       ..translate(pivot.dx, pivot.dy)
       ..rotate(pose.topSway * share)
+      ..translate(0, _tipDrop * pose.tip)
+      ..scale(1, 1 - _tipFlat * pose.tip)
       ..translate(-pivot.dx, -pivot.dy);
     draw();
     canvas.restore();
@@ -532,6 +570,7 @@ abstract class DrawnMascotPainter extends CustomPainter {
     _paintSnooze(canvas);
     _paintTune(canvas);
     _paintStars(canvas);
+    _paintPointStar(canvas);
     canvas.restore();
   }
 
@@ -582,11 +621,22 @@ abstract class DrawnMascotPainter extends CustomPainter {
     },
   );
 
-  void _paintTune(Canvas canvas) => paintPieces(
+  void _paintTune(Canvas canvas) => paintNotes(
+    canvas,
+    pose.tune,
+    (i, t) => _floatAt(i.isEven ? mirror : -mirror, t),
+  );
+
+  /// Notes of a tune that leave one after the other from [at].
+  void paintNotes(
+    Canvas canvas,
+    double progress,
+    Offset Function(int index, double t) at,
+  ) => paintPieces(
     canvas,
     _noteCount,
-    pose.tune,
-    at: (i, t) => _floatAt(i.isEven ? mirror : -mirror, t),
+    progress,
+    at: at,
     draw: (_, t) {
       canvas
         ..scale(mirror, 1)
@@ -622,6 +672,18 @@ abstract class DrawnMascotPainter extends CustomPainter {
       );
     },
   );
+
+  // The hand that points glints while the eye is shut.
+  void _paintPointStar(Canvas canvas) {
+    final size = _pointStar * math.min(pose.point, pose.wink);
+    if (size <= 0 || rig.armLength == 0) return;
+    final at = joints.handL + _pointStarAt;
+    canvas
+      ..save()
+      ..translate(at.dx, at.dy);
+    part(canvas, FacePainter.glint(Offset.zero, size, 1), _gold, fineWidth);
+    canvas.restore();
+  }
 
   // A soft gold disc with slow rays; it fades and grows in, then out.
   void _paintGlow(Canvas canvas) {
@@ -693,17 +755,22 @@ abstract class DrawnMascotPainter extends CustomPainter {
     final turn = pose.gaze * _gazeTurn;
     canvas.translate(rig.face.dx + turn.dx, rig.face.dy + turn.dy);
     final blushShare = [pose.smile, pose.wink, _restBlush].reduce(math.max);
-    final blush = fill(_blush.withValues(alpha: _blush.a * blushShare));
     // A smile pushes the cheeks up.
     final warm = [pose.smile, pose.wink, pose.glad].reduce(math.max);
     final cheekY = 5.5 - warm * 0.8;
     for (final side in const [-1.0, 1.0]) {
       final cheek = Offset(side * (rig.eyeGap / 2 + 1.5), cheekY);
-      canvas.drawOval(oval(cheek, 6.5, 4), blush);
-      if (warm == 0) continue;
+      final own = blushOn(side);
+      final red = blushShare + _extraBlush * (own ?? 0);
+      final hatch = [pose.smile, pose.wink, own ?? pose.glad].reduce(math.max);
+      canvas.drawOval(
+        oval(cheek, 6.5, 4),
+        fill(_blush.withValues(alpha: _blush.a * red)),
+      );
+      if (hatch == 0) continue;
       // The hatch shows with a smile or a wink only, never at rest.
       final stroke = detail(
-        _blushLine.withValues(alpha: _blushLine.a * warm),
+        _blushLine.withValues(alpha: _blushLine.a * hatch),
         0.55,
       );
       for (final dx in const [-1.5, 0.0, 1.5]) {

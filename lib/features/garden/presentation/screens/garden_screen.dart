@@ -99,6 +99,9 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
   bool _welcomeAsked = false;
   bool _onScreen = true;
 
+  /// Whether the mascot has greeted the user after this break.
+  bool _welcomedBack = false;
+
   /// Whether a page of the walkthrough is open.
   bool _onTour = false;
   bool? _asleep;
@@ -544,6 +547,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     final passedTour = hasPassedGardenTour(ref.watch(walkthroughFoundProvider));
     _animator.speciesId = mascot?.speciesId;
     if (mascot != null) _animator.gardener.mascotStage = mascot.stage;
+    if (loaded && mascot != null) _welcomeBack(today);
     return Scaffold(
       appBar: AppBar(title: Text(_l10n.gardenTitle), centerTitle: true),
       body: WalkthroughTrigger(
@@ -762,6 +766,14 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
       seeds: seeds,
       onSeed: _plantSeed,
     );
+  }
+
+  /// The mascot greets once after each break.
+  void _welcomeBack(GardenDay today) {
+    if (!_onScreen || _onTour) return;
+    final away = _wasAway(today);
+    if (away && !_welcomedBack) _animator.welcomeBack();
+    _welcomedBack = away;
   }
 
   /// Whether the garden has had no water and no action for some days.

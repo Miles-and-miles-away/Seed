@@ -42,6 +42,100 @@ MascotPose wink(MascotPose pose, double progress) {
   );
 }
 
+const double _pointEdge = 0.55;
+
+/// A [wink] with a hand that points at the viewer; [progress] runs 0..1.
+MascotPose pointWink(MascotPose pose, double progress) {
+  final t = progress.clamp(0.0, 1.0) * winkSeconds;
+  return wink(
+    pose,
+    progress,
+  ).copyWith(point: _swell(t, 0.1, winkSeconds - 0.1, _pointEdge));
+}
+
+const double perchSeconds = 4.4;
+
+/// When the bird leaves the canopy, lands on the arm, leaves the arm and is
+/// home again, in seconds.
+const double perchOff = 0.6;
+const double perchOn = 1.55;
+const double perchUp = 3.05;
+const double perchHome = 4;
+const List<double> perchChirps = [1.85, 2.2, 2.55];
+// With the rest angle of the tree, this holds the arm level.
+const double _perchArm = 0.62;
+const double _perchDip = 0.12;
+const Offset _perchLook = Offset(0.8, 0.1);
+
+/// The tree holds an arm out, and its bird flies down to sit and sing on
+/// it; [progress] runs 0..1.
+MascotPose perch(MascotPose pose, double progress) {
+  final p = progress.clamp(0.0, 1.0);
+  final t = p * perchSeconds;
+  final hold = _swell(t, 0.1, perchSeconds - 0.1, 0.7);
+  final weight =
+      _swell(t, perchOn - 0.05, perchOn + 0.4, 0.15) -
+      0.6 * _swell(t, perchUp, perchUp + 0.4, 0.15);
+  return pose.copyWith(
+    armR: lerpDouble(pose.armR, _perchArm, hold)! - _perchDip * weight,
+    gaze: Offset.lerp(pose.gaze, _perchLook, hold),
+    smile: math.max(pose.smile, _swell(t, perchOn, perchUp + 0.3, 0.25)),
+    visit: p,
+  );
+}
+
+const double kissSeconds = 4;
+
+/// When each fish reaches a cheek, in seconds, and how long it stays.
+const List<double> kissAt = [1.25, 1.75];
+const double kissLong = 0.35;
+const double kissGladUntil = 3.3;
+const double _kissDip = -0.03;
+const double _kissArms = 0.45;
+
+/// The coral faces the viewer while each fish swims up to kiss a cheek;
+/// [progress] runs 0..1.
+MascotPose kiss(MascotPose pose, double progress) {
+  final p = progress.clamp(0.0, 1.0);
+  final t = p * kissSeconds;
+  final facing = _swell(t, 0, kissSeconds, 0.6);
+  final glad = _swell(t, kissAt.first, kissGladUntil, 0.25);
+  return pose.copyWith(
+    gaze: pose.gaze * (1 - facing),
+    squash: pose.squash * (1 - glad) + _kissDip * glad,
+    glad: math.max(pose.glad, glad),
+    armL: pose.armL + _kissArms * glad,
+    armR: pose.armR + _kissArms * glad,
+    visit: p,
+  );
+}
+
+const double hatTipSeconds = 3;
+const double _bowFrom = 0.6;
+const double _bowTo = 2.4;
+const double _bowDip = -0.07;
+const double _bowLook = 0.7;
+const double _bowSmile = 0.5;
+// Far enough up for the hand to meet the rim of the cap.
+const double _rimArm = 2;
+
+/// The mushroom takes the rim of its cap and bows with shut eyes;
+/// [progress] runs 0..1.
+MascotPose hatTip(MascotPose pose, double progress) {
+  final t = progress.clamp(0.0, 1.0) * hatTipSeconds;
+  final bow = _swell(t, _bowFrom, _bowTo, 0.5);
+  final shut = _swell(t, _bowFrom + 0.3, _bowTo - 0.3, 0.12);
+  return pose.copyWith(
+    gaze: Offset.lerp(pose.gaze, const Offset(0, _bowLook), bow),
+    eyeOpen: math.min(pose.eyeOpen, 1 - shut),
+    smile: math.max(pose.smile, _bowSmile * shut),
+    squash: pose.squash + _bowDip * bow,
+    topSway: pose.topSway * (1 - bow),
+    armL: lerpDouble(pose.armL, _rimArm, _swell(t, 0, hatTipSeconds, 0.55)),
+    tip: bow,
+  );
+}
+
 const double sleepSettleSeconds = 1.6;
 const double sleepBreathSeconds = 5.4;
 const double _sleepShutSeconds = 0.6;

@@ -63,6 +63,13 @@ class GardenAnimator extends ChangeNotifier {
     MascotGesture.smile: 1,
   };
 
+  /// One for each species, once it is old enough.
+  static const List<MascotGesture> _returnGestures = [
+    MascotGesture.perch,
+    MascotGesture.kiss,
+    MascotGesture.hatTip,
+  ];
+
   /// Seconds into the sleep at which the "Zzz" shows.
   static const double _asleepSeconds = 3.6;
 
@@ -145,6 +152,7 @@ class GardenAnimator extends ChangeNotifier {
   double _gestureAt = 0;
   MascotGesture? _lastGesture;
   double? _rainAt;
+  bool _owesWelcome = false;
   Timer? _smile;
 
   void setReduceMotion({required bool enabled}) {
@@ -250,6 +258,29 @@ class GardenAnimator extends ChangeNotifier {
     _play(MascotGesture.wave);
   }
 
+  /// Greets a user who was away, at the next stop. A task comes first, and
+  /// without motion the words on the panel do it alone.
+  void welcomeBack() => _owesWelcome = !_reduceMotion;
+
+  void _payWelcome() {
+    if (!_owesWelcome) return;
+    if (gardener.task != null) {
+      _owesWelcome = false;
+      return;
+    }
+    if (_activity == GardenerActivity.walk) return;
+    _owesWelcome = false;
+    if (_activity == GardenerActivity.sleep) return greet();
+    final id = speciesId;
+    final gesture = _returnGestures.firstWhere(
+      (gesture) => id != null && gesture.fits(id, gardener.mascotStage),
+      orElse: () => MascotGesture.wave,
+    );
+    _startBlend();
+    _play(gesture);
+    gardener.restAtLeast(gardener.seconds + gesture.seconds);
+  }
+
   void _smileAtRest() {
     pose = pose.copyWith(smile: 1);
     notifyListeners();
@@ -343,6 +374,7 @@ class GardenAnimator extends ChangeNotifier {
     _activity = gardener.activity;
     _changes.clear();
     _rainAt = null;
+    _owesWelcome = false;
     _gesture = null;
     _blendAt = -_blendSeconds;
     turn = gardener.facingLeft ? -1 : 1;
@@ -450,6 +482,7 @@ class GardenAnimator extends ChangeNotifier {
       }
       if (gardener.activity == GardenerActivity.walk) _walk(dt);
     }
+    _payWelcome();
     final blend = (seconds - _blendAt) / _blendSeconds;
     final next = _poseNow();
     pose = blend >= 1 ? next : MascotPose.lerp(_blendFrom, next, blend);

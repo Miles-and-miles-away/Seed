@@ -1,7 +1,12 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:seed_app/features/mascot/presentation/drawn/coral_painter.dart';
+import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot.dart';
+import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot_painter.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/mascot_gesture.dart';
+import 'package:seed_app/features/mascot/presentation/drawn/mascot_gestures.dart';
+import 'package:seed_app/features/mascot/presentation/drawn/mascot_pose.dart';
 
 const _weights = {
   MascotGesture.nod: 60,
@@ -23,6 +28,73 @@ void main() {
         ),
     };
   }
+
+  group('the return gestures and pointWink', () {
+    test('belong to their species and stages', () {
+      List<String> who(MascotGesture gesture) => [
+        for (final id in drawnSpeciesIds)
+          for (var stage = 1; stage <= 4; stage++)
+            if (gesture.fits(id, stage)) '$id$stage',
+      ];
+      expect(who(MascotGesture.perch), ['seed4']);
+      expect(who(MascotGesture.kiss), ['coral3', 'coral4']);
+      expect(who(MascotGesture.hatTip), ['fungi2', 'fungi3', 'fungi4']);
+      expect(who(MascotGesture.pointWink), hasLength(6));
+    });
+
+    test('begin and end at rest', () {
+      for (final gesture in const [
+        MascotGesture.pointWink,
+        MascotGesture.perch,
+        MascotGesture.kiss,
+        MascotGesture.hatTip,
+      ]) {
+        const rest = MascotPose();
+        for (final progress in const [0.0, 1.0]) {
+          final pose = gesture.move(rest, progress);
+          final reason = '${gesture.name} at $progress';
+          expect(pose.armL, closeTo(rest.armL, 1e-9), reason: reason);
+          expect(pose.armR, closeTo(rest.armR, 1e-9), reason: reason);
+          expect(pose.squash, closeTo(rest.squash, 1e-9), reason: reason);
+          expect(pose.eyeOpen, closeTo(rest.eyeOpen, 1e-9), reason: reason);
+          expect(pose.point, closeTo(0, 1e-9), reason: reason);
+          expect(pose.tip, closeTo(0, 1e-9), reason: reason);
+        }
+      }
+    });
+
+    test('pointWink brings the hand across from the wink over the body', () {
+      final pose = pointWink(const MascotPose(), 0.5);
+      expect(pose.wink, 1);
+      expect(pose.point, 1);
+      for (final id in drawnSpeciesIds) {
+        final rest = drawnMascotPainter(id, 3).joints;
+        final pointing = drawnMascotPainter(id, 3, pose).joints;
+        expect(pointing.handL.dx, greaterThan(rest.handL.dx), reason: id);
+        expect(pointing.handR.dx, closeTo(rest.handR.dx, 1), reason: id);
+      }
+    });
+
+    test('perch holds the arm level under the bird', () {
+      final pose = perch(const MascotPose(), 2.4 / perchSeconds);
+      final painter = drawnMascotPainter('seed', 4, pose);
+      final shoulder = painter.rig.shoulder.dy;
+      expect(painter.joints.handR.dy, closeTo(shoulder, 3));
+    });
+
+    test('a kiss reddens only the cheek that gets it', () {
+      DrawnMascotPainter at(int stage, double seconds) => CoralPainter(
+        stage: stage,
+        pose: kiss(const MascotPose(), seconds / kissSeconds),
+      );
+      expect(at(3, 2).blushOn(-1), 1);
+      expect(at(3, 2).blushOn(1), 0);
+      expect(at(4, 1.6).blushOn(-1), 0);
+      expect(at(4, 1.6).blushOn(1), 1);
+      expect(at(4, 2.5).blushOn(-1), 1);
+      expect(at(4, 0).blushOn(1), isNull);
+    });
+  });
 
   group('pickGesture', () {
     test('keeps to what the species can do at its stage', () {

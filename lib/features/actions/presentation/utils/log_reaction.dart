@@ -27,13 +27,13 @@ const Map<MascotGesture, int> _everydayReactions = {
 /// The share of first logs of a day that get a gesture from the rarer pool.
 const double firstLogRareChance = 0.2;
 
-// pointWink joins this pool beside wink when the kit gestures reach the app.
 const Map<MascotGesture, int> _rareReactions = {
   MascotGesture.sparkle: 40,
   MascotGesture.rustle: 30,
   MascotGesture.fishDart: 30,
   MascotGesture.sporePuff: 30,
   MascotGesture.wink: 30,
+  MascotGesture.pointWink: 30,
 };
 
 @visibleForTesting

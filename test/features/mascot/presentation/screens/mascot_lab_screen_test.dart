@@ -65,14 +65,14 @@ void main() {
       ...['stroll', 'sow', 'pour', 'turn'],
     ];
     const second = ['evolve', 'giggle', 'hum'];
-    const third = [...second, 'wink'];
+    const third = [...second, 'wink', 'point and wink'];
     for (final (species, stage, extra) in [
       (0, 1, ['hatch', 'leaf rustle']),
-      (0, 4, [...third, 'leaf rustle']),
+      (0, 4, [...third, 'leaf rustle', 'perch']),
       (1, 2, second),
-      (1, 3, [...third, 'fish dart']),
+      (1, 3, [...third, 'fish dart', 'kiss']),
       (2, 1, ['hatch']),
-      (2, 2, [...second, 'spore puff']),
+      (2, 2, [...second, 'spore puff', 'hat tip']),
     ]) {
       await select(species, stage);
       expect(
