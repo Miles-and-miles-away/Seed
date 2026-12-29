@@ -10,11 +10,11 @@ import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/presentation/providers/outbox_providers.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
 import 'package:seed_app/shared/providers/day_change_provider.dart';
+import 'package:seed_app/shared/widgets/messages.dart';
 
 const _expiryWarningDays = 3;
 const _badgeSize = 10.0;
-const _maxListedRejections = 3;
-const _rejectionsShownFor = Duration(seconds: 8);
+const _maxListedRejections = 2;
 
 /// App bar button for the actions saved on this device. It shows while
 /// entries logged offline wait or the last sync failed, and a tap
@@ -55,20 +55,20 @@ class _SyncIconButtonState extends ConsumerState<SyncIconButton> {
     if (rejected.isEmpty) return;
     final l10n = AppLocalizations.of(context);
     final outbox = ref.read(actionOutboxProvider.notifier);
-    final shown = ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        duration: _rejectionsShownFor,
-        content: Text(
-          [
-            l10n.offlineSyncRejected(rejected.length),
-            for (final e in rejected.take(_maxListedRejections))
-              l10n.offlineSyncRejectedItem(
-                e.action.name(l10n.localeName),
-                _reasonText(l10n, e.reason),
-              ),
-          ].join('\n'),
-        ),
-      ),
+    final shown = showMessage(
+      ScaffoldMessenger.of(context),
+      [
+        l10n.offlineSyncRejected(rejected.length),
+        for (final e in rejected.take(_maxListedRejections))
+          l10n.offlineSyncRejectedItem(
+            e.action.name(l10n.localeName),
+            _reasonText(l10n, e.reason),
+          ),
+        if (rejected.length > _maxListedRejections)
+          l10n.offlineSyncRejectedMore(rejected.length - _maxListedRejections),
+      ].join('\n'),
+      problem: true,
+      lasting: true,
     );
     unawaited(
       _acknowledgeAfter(shown.closed, outbox, {
@@ -116,7 +116,7 @@ class _SyncIconButtonState extends ConsumerState<SyncIconButton> {
       _ when outbox.failed => l10n.offlineSyncFailed(count),
       _ => l10n.offlineSyncWaiting(count),
     };
-    messenger.showSnackBar(SnackBar(content: Text(text)));
+    showMessage(messenger, text, problem: count > 0 && outbox.failed);
   }
 
   @override

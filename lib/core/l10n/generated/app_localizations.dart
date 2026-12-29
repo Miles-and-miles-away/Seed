@@ -271,8 +271,8 @@ abstract class AppLocalizations {
   /// No description provided for @actionLogged.
   ///
   /// In en, this message translates to:
-  /// **'{points, plural, one{Action logged! 1 point earned} other{Action logged! {points} points earned}}'**
-  String actionLogged(int points);
+  /// **'Action logged!'**
+  String get actionLogged;
 
   /// No description provided for @actionLogging.
   ///
@@ -4876,6 +4876,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{action}: {reason}'**
   String offlineSyncRejectedItem(String action, String reason);
+
+  /// No description provided for @offlineSyncRejectedMore.
+  ///
+  /// In en, this message translates to:
+  /// **'and {count} more'**
+  String offlineSyncRejectedMore(int count);
 
   /// No description provided for @offlineSyncReasonExpired.
   ///

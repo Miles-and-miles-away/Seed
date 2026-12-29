@@ -20,6 +20,7 @@ import 'package:seed_app/features/garden/presentation/widgets/shop_land.dart';
 import 'package:seed_app/features/garden/presentation/widgets/shop_offer.dart';
 import 'package:seed_app/features/garden/presentation/widgets/shop_seeds.dart';
 
+import '../../helpers/test_helpers.dart';
 import 'garden_test_support.dart';
 
 const _recycler = {'recycling': 10};
@@ -477,10 +478,7 @@ void main() {
 
     repository.answer.complete();
     await settle(tester);
-    expect(
-      find.descendant(of: find.byType(SnackBar), matching: find.text(_bought)),
-      findsOneWidget,
-    );
+    expect(findMessage(_bought), findsOneWidget);
     expect(find.text('Waiting for a connection'), findsNothing);
     expect(enabled(tester, _sale(75)), isTrue);
     expect(await garden.spent(), 75);
@@ -544,7 +542,7 @@ void main() {
     await settle(tester);
     repository.answer.complete();
     await settle(tester);
-    expect(find.text(_bought), findsOneWidget);
+    expect(findMessage(_bought), findsOneWidget);
     expect(find.text('Plant it now'), findsNothing);
     await closeGarden(tester);
   });

@@ -36,15 +36,7 @@
   "homeNoActions": "No actions logged yet. Start your journey!",
   "actionLogTitle": "Log an Action",
   "actionSearchHint": "Search actions...",
-  "actionLogged": "{points, plural, one{Action logged! 1 point earned} other{Action logged! {points} points earned}}",
-  "@actionLogged": {
-    "placeholders": {
-      "points": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
+  "actionLogged": "Action logged!",
   "actionLogging": "Logging your action...",
   "noActionsFound": "No actions found",
   "clearFilters": "Clear filters",
@@ -2306,6 +2298,15 @@
     "placeholders": {
       "action": {"type": "String"},
       "reason": {"type": "String"}
+    }
+  },
+  "offlineSyncRejectedMore": "and {count} more",
+  "@offlineSyncRejectedMore": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
     }
   },
   "offlineSyncReasonExpired": "waited more than {days} days",

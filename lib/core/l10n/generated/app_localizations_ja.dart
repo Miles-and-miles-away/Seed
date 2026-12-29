@@ -95,13 +95,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get actionSearchHint => 'アクションを検索…';
 
   @override
-  String actionLogged(int points) {
-    final intl.NumberFormat pointsNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String pointsString = pointsNumberFormat.format(points);
-
-    return '記録しました！ $pointsStringポイント獲得';
-  }
+  String get actionLogged => '記録しました！';
 
   @override
   String get actionLogging => '記録中…';
@@ -3160,6 +3154,15 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String offlineSyncRejectedItem(String action, String reason) {
     return '$action：$reason';
+  }
+
+  @override
+  String offlineSyncRejectedMore(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '他に$countString件';
   }
 
   @override

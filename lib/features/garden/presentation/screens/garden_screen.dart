@@ -39,6 +39,7 @@ import 'package:seed_app/features/settings/presentation/providers/settings_provi
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
 import 'package:seed_app/shared/providers/analytics_providers.dart';
 import 'package:seed_app/shared/widgets/error_display.dart';
+import 'package:seed_app/shared/widgets/messages.dart';
 
 /// The garden, where the mascot strolls and tends the plants that the
 /// user puts in the beds.
@@ -329,7 +330,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
       );
       _camera.follow();
     } else {
-      _tell(_l10n.gardenPlantGone);
+      _tell(_l10n.gardenPlantGone, problem: true);
     }
     _clear();
   }
@@ -462,7 +463,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
       _save((garden, uid) => garden.move(uid, from, to, plant));
       _camera.follow();
     } else {
-      _tell(_l10n.gardenPlantGone);
+      _tell(_l10n.gardenPlantGone, problem: true);
     }
     _clear();
   }
@@ -481,17 +482,18 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
   /// Reports also when the user has left the garden meanwhile.
   void _onSaveFailed(Object error) {
     appLogger.warning('Garden write failed: $error');
-    _tell(_l10n.errorGeneric);
+    _tell(_l10n.errorGeneric, problem: true);
   }
 
   void _onWaterFailed(Object error) {
     appLogger.warning('Garden water failed: $error');
-    _tell(_l10n.gardenWaterNotSaved);
+    _tell(_l10n.gardenWaterNotSaved, problem: true);
   }
 
-  void _tell(String message) => _messenger
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
+  void _tell(String message, {bool problem = false}) {
+    _messenger.hideCurrentSnackBar();
+    showMessage(_messenger, message, problem: problem);
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -36,15 +36,7 @@
   "homeNoActions": "まだアクションがありません。始めましょう！",
   "actionLogTitle": "アクションを記録",
   "actionSearchHint": "アクションを検索…",
-  "actionLogged": "記録しました！ {points}ポイント獲得",
-  "@actionLogged": {
-    "placeholders": {
-      "points": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
+  "actionLogged": "記録しました！",
   "actionLogging": "記録中…",
   "noActionsFound": "アクションが見つかりません",
   "clearFilters": "絞り込みを解除",
@@ -1381,6 +1373,15 @@
     }
   },
   "offlineSyncRejectedItem": "{action}：{reason}",
+  "offlineSyncRejectedMore": "他に{count}件",
+  "@offlineSyncRejectedMore": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "offlineSyncReasonExpired": "{days}日を超えて待機していました",
   "offlineSyncReasonMismatch": "アクションが変更されたか、存在しなくなりました",
   "offlineSyncReasonLimit": "1日の上限を超えています",

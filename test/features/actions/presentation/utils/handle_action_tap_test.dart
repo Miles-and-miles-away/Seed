@@ -325,18 +325,34 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '  used my own bag ');
     await tester.tap(find.text('Confirm'));
-    await pumpUntil(tester, find.text('Action logged! 20 points earned'));
+    await pumpUntil(tester, find.text('Action logged!'));
 
     expect(log.calls.single.action, _walk);
     expect(log.calls.single.note, 'used my own bag');
     expect(log.calls.single.lang, 'en');
     expect(haptics, ['HapticFeedbackType.lightImpact']);
-    expect(find.text('Action logged! 20 points earned'), findsOneWidget);
+    expect(find.text('Action logged!'), findsOneWidget);
     expect(find.byType(PointsAnimationOverlay), findsOneWidget);
     expect(discovery.receivedMinCount, 42);
     expect(find.byType(StreakMilestoneDialog), findsNothing);
     expect(find.byType(EcoDexCelebrationScreen), findsNothing);
     await drain(tester);
+  });
+
+  testWidgets('a screen reader hears the points once', (tester) async {
+    final semantics = tester.ensureSemantics();
+    log.result = _result();
+    await pumpHost(tester);
+    await tapAndConfirm(tester, until: find.byType(PointsAnimationOverlay));
+    await tester.pump(const Duration(milliseconds: 700));
+
+    expect(
+      tester.getSemantics(find.text('20 points')),
+      isSemantics(label: '20 points', isLiveRegion: true),
+    );
+    expect(find.textContaining('20 points'), findsOneWidget);
+    await drain(tester);
+    semantics.dispose();
   });
 
   testWidgets('a log saved on this device says it will sync', (tester) async {
@@ -347,11 +363,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Confirm'));
     const message =
-        'Action logged! 20 points earned\n'
+        'Action logged!\n'
         'Saved on this device. It will sync automatically.';
-    await pumpUntil(tester, find.text(message));
+    await pumpUntil(tester, findMessage(message));
 
-    expect(find.text(message), findsOneWidget);
+    expect(findMessage(message), findsOneWidget);
     expect(find.byType(PointsAnimationOverlay), findsOneWidget);
     await drain(tester);
   });
@@ -364,8 +380,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Confirm'));
     final news = find.text('Your action brought your garden a golden drop!');
-    await pumpUntil(tester, find.text('Action logged! 20 points earned'));
-    expect(find.text('Action logged! 20 points earned'), findsOneWidget);
+    await pumpUntil(tester, find.text('Action logged!'));
+    expect(find.text('Action logged!'), findsOneWidget);
     for (var i = 0; i < 20 && news.evaluate().isEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 500));
     }
@@ -400,7 +416,9 @@ void main() {
   });
 
   group('the sync line under a celebration', () {
-    final line = find.text('Saved on this device. It will sync automatically.');
+    final line = findMessage(
+      'Saved on this device. It will sync automatically.',
+    );
 
     Future<void> pumpSeconds(WidgetTester tester, int seconds) async {
       for (var i = 0; i < seconds * 2 && line.evaluate().isEmpty; i++) {
@@ -530,11 +548,8 @@ void main() {
     log.result = _result(challengeCompleted: true);
     await pumpHost(tester);
 
-    await tapAndConfirm(
-      tester,
-      until: find.text('Action logged! 20 points earned'),
-    );
-    expect(find.text('Action logged! 20 points earned'), findsOneWidget);
+    await tapAndConfirm(tester, until: find.text('Action logged!'));
+    expect(find.text('Action logged!'), findsOneWidget);
     // The first snackbar has to hide before the queued one animates in.
     final queued = find.text('Challenge completed! Eco-fact unlocked!');
     for (var i = 0; i < 20 && queued.evaluate().isEmpty; i++) {
@@ -582,10 +597,7 @@ void main() {
     log.result = _result(milestoneWeek: 1);
     await pumpHost(tester);
 
-    await tapAndConfirm(
-      tester,
-      until: find.text('Action logged! 20 points earned'),
-    );
+    await tapAndConfirm(tester, until: find.text('Action logged!'));
 
     expect(find.byType(StreakMilestoneDialog), findsNothing);
     await drain(tester);
@@ -630,10 +642,7 @@ void main() {
         mascotAsset: mascotAsset,
         celebrationPending: celebrationPending,
       );
-      await tapAndConfirm(
-        tester,
-        until: find.text('Action logged! 20 points earned'),
-      );
+      await tapAndConfirm(tester, until: find.text('Action logged!'));
       await tester.pump();
     }
 
@@ -919,7 +928,7 @@ void main() {
 
   group('a log that waits for the log before it', () {
     const logging = 'Logging your action...';
-    const logged = 'Action logged! 20 points earned';
+    const logged = 'Action logged!';
 
     /// Runs the hide of one snackbar and the entrance of the next.
     Future<void> swapSnackBars(WidgetTester tester) async {

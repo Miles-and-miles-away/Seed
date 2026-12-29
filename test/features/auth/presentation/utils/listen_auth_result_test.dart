@@ -68,12 +68,8 @@ void main() {
     await tester.pump();
 
     final snackBar = tester.widget<SnackBar>(find.byType(SnackBar));
-    final scheme = Theme.of(tester.element(find.byType(SnackBar))).colorScheme;
-    expect(snackBar.backgroundColor, scheme.error);
-    expect(
-      find.descendant(of: find.byType(SnackBar), matching: find.byType(Text)),
-      findsOneWidget,
-    );
+    expect(snackBar.backgroundColor, Colors.white);
+    expect(find.textContaining('Network error'), findsOneWidget);
   });
 
   testWidgets('a cancelled sign-in sheet reports nothing', (tester) async {

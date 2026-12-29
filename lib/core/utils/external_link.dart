@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:markdown_widget/markdown_widget.dart';
 import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
+import 'package:seed_app/shared/widgets/messages.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Character appended to external link text across the app so
@@ -65,7 +66,7 @@ String sourcesEntryUrl(
 /// Deliberately skips `canLaunchUrl`: on Android 11+ it reports false
 /// for schemes missing from the manifest `<queries>` even when a
 /// handler exists, which made links silently dead. Instead the launch
-/// is attempted directly and any failure surfaces as a SnackBar.
+/// is attempted directly and any failure surfaces as a message.
 Future<void> openExternalUrl(BuildContext context, String url) async {
   final uri = Uri.tryParse(url);
   var launched = false;
@@ -77,7 +78,9 @@ Future<void> openExternalUrl(BuildContext context, String url) async {
     }
   }
   if (launched || !context.mounted) return;
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text(AppLocalizations.of(context).errorOpenLink)),
+  showMessage(
+    ScaffoldMessenger.of(context),
+    AppLocalizations.of(context).errorOpenLink,
+    problem: true,
   );
 }

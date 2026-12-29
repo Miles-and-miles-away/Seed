@@ -97,19 +97,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get actionSearchHint => 'Buscar acciones...';
 
   @override
-  String actionLogged(int points) {
-    final intl.NumberFormat pointsNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String pointsString = pointsNumberFormat.format(points);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      points,
-      locale: localeName,
-      other: '¡Acción registrada! Has ganado $pointsString puntos',
-      one: '¡Acción registrada! Has ganado 1 punto',
-    );
-    return '$_temp0';
-  }
+  String get actionLogged => '¡Acción registrada!';
 
   @override
   String get actionLogging => 'Registrando tu acción...';
@@ -3375,6 +3363,15 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String offlineSyncRejectedItem(String action, String reason) {
     return '$action: $reason';
+  }
+
+  @override
+  String offlineSyncRejectedMore(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'y $countString más';
   }
 
   @override

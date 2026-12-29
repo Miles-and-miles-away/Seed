@@ -741,7 +741,7 @@ void main() {
       await settle(tester);
       expect(find.text(after), findsNothing);
       expect(find.text(before), findsOneWidget);
-      await settle(tester, 60);
+      await settle(tester, 100);
       expect(find.byType(SnackBar), findsNothing);
       await tester.tap(find.text('Water'));
       await settle(tester);

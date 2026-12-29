@@ -36,15 +36,7 @@
   "homeNoActions": "Aún no hay acciones registradas. ¡Empieza tu aventura!",
   "actionLogTitle": "Registrar acción",
   "actionSearchHint": "Buscar acciones...",
-  "actionLogged": "{points, plural, one{¡Acción registrada! Has ganado 1 punto} other{¡Acción registrada! Has ganado {points} puntos}}",
-  "@actionLogged": {
-    "placeholders": {
-      "points": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
+  "actionLogged": "¡Acción registrada!",
   "actionLogging": "Registrando tu acción...",
   "noActionsFound": "No se han encontrado acciones",
   "clearFilters": "Borrar filtros",
@@ -1381,6 +1373,15 @@
     }
   },
   "offlineSyncRejectedItem": "{action}: {reason}",
+  "offlineSyncRejectedMore": "y {count} más",
+  "@offlineSyncRejectedMore": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "offlineSyncReasonExpired": "ha esperado más de {days} días",
   "offlineSyncReasonMismatch": "la acción ha cambiado o ya no existe",
   "offlineSyncReasonLimit": "supera el límite de un día",

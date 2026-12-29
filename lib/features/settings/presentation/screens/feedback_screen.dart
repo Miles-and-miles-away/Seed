@@ -9,6 +9,7 @@ import 'package:seed_app/features/auth/presentation/providers/auth_providers.dar
 import 'package:seed_app/features/settings/presentation/feedback_category.dart';
 import 'package:seed_app/features/settings/presentation/feedback_mailto.dart';
 import 'package:seed_app/shared/providers/package_info_provider.dart';
+import 'package:seed_app/shared/widgets/messages.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -76,10 +77,10 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
     if (!mounted) return;
 
     if (launched) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.feedbackThanks)));
+      showMessage(messenger, l10n.feedbackThanks);
       navigator.pop();
     } else {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.feedbackMailFailed)));
+      showMessage(messenger, l10n.feedbackMailFailed, problem: true);
     }
   }
 

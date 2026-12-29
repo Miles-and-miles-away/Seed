@@ -347,7 +347,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text(
+      findMessage(
         'Cannot log an action while offline. '
         'Check your connection and try again.',
       ),

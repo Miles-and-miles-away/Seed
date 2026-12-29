@@ -1218,7 +1218,7 @@ void main() {
     await tester.tap(mapBed('Meadow, row 1, column 1, empty'));
     await settle(tester);
     expect(
-      find.text(
+      findMessage(
         'That seed or flowerbed is no longer available. Please choose again.',
       ),
       findsOneWidget,

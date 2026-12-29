@@ -140,8 +140,9 @@ Main hub with mascot summary, challenges, and SDG carousel.
   tooltip (long press, also the semantic label) gives the state, one
   at a time, highest first: a sync in progress, actions within 3 days
   of the 30-day limit, "Sync failed. Tap to retry.", or the count that
-  waits. Refused or expired actions show once in a snackbar ("{n}
-  offline actions could not be synced.") and are then marked as seen.
+  waits. Refused or expired actions show in a snackbar ("{n} offline
+  actions could not be synced.") that stays until the user closes it.
+  They are then marked as seen.
 - Daily greeting: on the first Home visit of a day with no log yet,
   the mascot waves (a smile under reduced motion) and hops down to the
   bottom left of its card. A comic speech bubble shows beside its head

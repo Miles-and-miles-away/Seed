@@ -210,9 +210,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('Network error'), findsOneWidget);
       // Let the error SnackBar time out, so a queued one would show.
-      await tester.pump(const Duration(seconds: 5));
+      await tester.pump(const Duration(seconds: 8));
       await tester.pumpAndSettle();
 
+      expect(find.textContaining('Network error'), findsNothing);
       expect(find.textContaining('not verified'), findsNothing);
     });
 
