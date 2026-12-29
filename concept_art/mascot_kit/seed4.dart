@@ -94,20 +94,21 @@ Form seed4Form(Pose p) => Form(
 double _toeSize(double a) => smoothstep(-0.75, 0, cosD(a));
 
 /// The trunk and its root toes as one shape.
-Path trunk4Path(Form s, Pose p) =>
-    [
-      for (final a in _toes)
-        Path()..addOval(
-          Rect.fromCenter(
-            center: s.on(a, s.secs.first.y - 1, -_toe.width * 0.5),
-            width: _toe.width * 2 * _toeSize(a + p.yaw),
-            height: _toe.height * 2 * _toeSize(a + p.yaw),
-          ),
-        ),
-    ].fold(
-      s.outline().path,
-      (path, toe) => Path.combine(PathOperation.union, path, toe),
+Path trunk4Path(Form s, Pose p) {
+  final toes = Path();
+  for (final a in _toes) {
+    final size = _toeSize(a + p.yaw) * 2;
+    if (size == 0) continue;
+    toes.addOval(
+      Rect.fromCenter(
+        center: s.on(a, s.secs.first.y - 1, -_toe.width * 0.5),
+        width: _toe.width * size,
+        height: _toe.height * size,
+      ),
     );
+  }
+  return Path.combine(PathOperation.union, s.outline().path, toes);
+}
 
 const double _ruffle = 1.6;
 
@@ -136,6 +137,10 @@ Offset _canopyPt(Form s, Pose p, V3 v) =>
 // A blossom fades out between these width shares, about 8 to 4 film pixels.
 const double _thinFlower = 0.1;
 
+final Path _flower = puff([
+  for (var i = 0; i < 5; i++) (polar(72.0 * i - 90, 4.6), 4.2),
+]);
+
 void _drawBlossom(Canvas canvas, (Offset, Offset, Offset, double) at) {
   final (c, u, v, wide) = at;
   final alpha = smoothstep(_thinFlower, _thinFlower * 2, wide);
@@ -143,9 +148,7 @@ void _drawBlossom(Canvas canvas, (Offset, Offset, Offset, double) at) {
   final flat = Float64List.fromList([
     u.dx, u.dy, 0, 0, v.dx, v.dy, 0, 0, 0, 0, 1, 0, c.dx, c.dy, 0, 1, //
   ]);
-  final flower = puff([
-    for (var i = 0; i < 5; i++) (polar(72.0 * i - 90, 4.6), 4.2),
-  ]).transform(flat);
+  final flower = _flower.transform(flat);
   final pollen = Path()
     ..addOval(Rect.fromCircle(center: Offset.zero, radius: 2.6));
   canvas.saveLayer(null, Paint()..color = ink.withValues(alpha: alpha));
@@ -239,7 +242,10 @@ Offset perch4(Form s, Pose p, Path canopy, [double side = 1]) {
   final x = (s.pt(0, s.top, 0) + rot(Offset(side * _perch, -40), p.topTilt)).dx;
   var y = canopy.getBounds().top;
   while (!canopy.contains(Offset(x, y))) {
-    y += 0.5;
+    y += 4;
+  }
+  for (var step = 2.0; step > 0.02; step /= 2) {
+    if (canopy.contains(Offset(x, y - step))) y -= step;
   }
   return Offset(x, y);
 }
@@ -248,20 +254,7 @@ List<(Offset, double)> lobes4(Form s, Pose p) => [
   for (final (i, (_, r)) in _lobes.indexed)
     (_canopyPt(s, p, _ruffled(p, i)), r),
 ];
-// In the other order, Path.combine drops a lobe at a few angles. At a few more
-// it leaves a hole or drops a lobe, and lobes a little larger do not.
-Path canopy4Path(Form s, Pose p, [double grow = 0]) {
-  final lobes = lobes4(s, p);
-  final path = puff([for (final (at, r) in lobes.reversed) (at, r + grow)]);
-  final whole =
-      path.computeMetrics().length == 1 &&
-      lobes.every(
-        (l) => [
-          for (var a = 0.0; a < 360; a += 30) l.$1 + polar(a, l.$2 * 0.95),
-        ].every(path.contains),
-      );
-  return whole || grow > 0.1 ? path : canopy4Path(s, p, grow + 0.01);
-}
+Path canopy4Path(Form s, Pose p) => puff(lobes4(s, p));
 
 void _drawCanopy(Canvas canvas, Form s, Pose p, Path body) {
   final lobes = lobes4(s, p),

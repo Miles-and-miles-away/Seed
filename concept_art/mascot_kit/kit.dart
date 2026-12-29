@@ -45,7 +45,12 @@ final Offset toLight = unit(Offset(lightDir.x, -lightDir.y));
 final double _lightTurn = deg(math.atan2(lightDir.x, lightDir.z));
 
 /// The crescent of [part] on the side away from the light, [w] wide.
-Path crescent(Path part, double w) => minus(part, part.shift(toLight * w));
+///
+/// Draw it inside a clip of [part]: it also covers a strip on the lit side.
+Path crescent(Path part, double w) => Path()
+  ..fillType = PathFillType.evenOdd
+  ..addPath(part, Offset.zero)
+  ..addPath(part, toLight * w);
 
 /// The hard shade that [part] puts on [on], [reach] units from the light.
 void castShade(Canvas canvas, Path on, Path part, double reach, Color shade) =>
@@ -143,84 +148,116 @@ double _weightAt(List<double> w, double f) {
   return mix(w[i], w[i + 1], t * t * (3 - 2 * t));
 }
 
+// Points on a line for each unit of its length.
+const double _samples = 0.7;
+
+/// The points of [m], and 2 more close to each corner: the share of the length,
+/// the place and the way there.
+List<(double, Offset, Offset)> _trace(PathMetric m, int least) {
+  (double, Offset, Offset) at(double f) {
+    final t = m.getTangentForOffset(m.length * f)!;
+    return (f, t.position, t.vector);
+  }
+
+  final n = math.max(least, (m.length * _samples).round());
+  var a = at(0);
+  final all = [a];
+  for (var i = 1; i <= n; i++) {
+    final next = at(i / n);
+    if ((next.$3 - a.$3).distanceSquared > 0.25) {
+      var b = next;
+      for (var k = 0; k < 4; k++) {
+        final mid = at((a.$1 + b.$1) / 2);
+        final late = (b.$3 - mid.$3).distance > (mid.$3 - a.$3).distance;
+        late ? a = mid : b = mid;
+      }
+      all.addAll([a, b]);
+    }
+    all.add(a = next);
+  }
+  return all;
+}
+
 /// Draws one stroke along [path]. [w] is its weight from start to end.
 ///
 /// The artist sets [w] for each stroke. A 0 opens the line or tapers an end.
 void pen(Canvas canvas, Path path, List<double> w, {Color? color}) {
   final paint = Paint()..color = color ?? ink;
   for (final m in path.computeMetrics()) {
-    final len = m.length;
-    if (len < 0.5) continue;
-    final n = math.max(8, (len * 1.4).round());
-    final pos = <Offset>[], nor = <Offset>[], ws = <double>[];
-    for (var i = 0; i <= n; i++) {
-      final t = m.getTangentForOffset(len * i / n);
-      if (t == null) continue;
-      pos.add(t.position);
-      nor.add(Offset(t.vector.dy, -t.vector.dx));
-      ws.add(_weightAt(w, i / n) * _lineScale);
+    if (m.length < 0.5) continue;
+    final at = _trace(m, 8);
+    _strips(canvas, paint, at, [
+      for (final (f, _, _) in at) _weightAt(w, f) * _lineScale,
+    ]);
+  }
+}
+
+/// Fills the stroke through the points [at], [ws] wide.
+void _strips(
+  Canvas canvas,
+  Paint paint,
+  List<(double, Offset, Offset)> at,
+  List<double> ws,
+) {
+  const min = 0.14;
+  final last = at.length - 1;
+  Offset side(int i, double share) {
+    final (_, c, way) = at[i];
+    return c + Offset(way.dy, -way.dx) * (ws[i] * share);
+  }
+
+  var from = 0;
+  while (from <= last) {
+    while (from <= last && ws[from] < min) {
+      from++;
     }
-    const min = 0.14;
-    final last = pos.length - 1;
-    var from = 0;
-    while (from <= last) {
-      while (from <= last && ws[from] < min) {
-        from++;
-      }
-      var to = from;
-      while (to <= last && ws[to] >= min) {
-        to++;
-      }
-      if (to - from >= 2) {
-        final strip = Path();
-        for (var i = from; i < to; i++) {
-          final q = pos[i] + nor[i] * (ws[i] / 2);
-          i == from ? strip.moveTo(q.dx, q.dy) : strip.lineTo(q.dx, q.dy);
-        }
-        for (var i = to - 1; i >= from; i--) {
-          final q = pos[i] - nor[i] * (ws[i] / 2);
-          strip.lineTo(q.dx, q.dy);
-        }
-        canvas.drawPath(strip..close(), paint);
-        for (var i = from; i < to; i++) {
-          final hard = i > from && (nor[i] - nor[i - 1]).distance > 0.25;
-          if (hard || i == from || i == to - 1) {
-            canvas.drawCircle(pos[i], ws[i] / 2, paint);
-          }
-        }
-      }
-      from = to;
+    var to = from;
+    while (to <= last && ws[to] >= min) {
+      to++;
     }
+    if (to - from >= 2) {
+      final strip = [
+        for (var i = from; i < to; i++) side(i, 0.5),
+        for (var i = to - 1; i >= from; i--) side(i, -0.5),
+      ];
+      canvas.drawPath(Path()..addPolygon(strip, true), paint);
+      for (var i = from; i < to; i++) {
+        final hard =
+            i > from && (at[i].$3 - at[i - 1].$3).distanceSquared > 0.0625;
+        if (hard || i == from || i == to - 1) {
+          canvas.drawCircle(at[i].$2, ws[i] / 2, paint);
+        }
+      }
+    }
+    from = to;
   }
 }
 
 /// The line round a closed [path]: thin in the light, heavy away from it.
 void rim(Canvas canvas, Path path, {double scale = 1}) {
   for (final m in path.computeMetrics()) {
-    final n = math.max(24, (m.length * 1.4).round());
-    final at = [
-      for (var i = 0; i <= n; i++) m.getTangentForOffset(m.length * i / n)!,
-    ];
+    if (m.length < 0.5) continue;
+    final at = _trace(m, 60);
     var area = 0.0;
-    for (var i = 0; i < n; i++) {
-      final a = at[i].position, b = at[i + 1].position;
+    for (var i = 1; i < at.length; i++) {
+      final a = at[i - 1].$2, b = at[i].$2;
       area += a.dx * b.dy - b.dx * a.dy;
     }
     final w = [
-      for (final t in at)
+      for (final (_, _, way) in at)
         scale *
+            _lineScale *
             mix(
               1.3,
               3.4,
               smoothstep(
                 -0.7,
                 0.8,
-                (t.vector.dy * toLight.dx - t.vector.dx * toLight.dy) *
-                    -area.sign,
+                (way.dy * toLight.dx - way.dx * toLight.dy) * -area.sign,
               ),
             ),
     ];
-    pen(canvas, m.extractPath(0, m.length), w);
+    _strips(canvas, Paint()..color = ink, at, w);
   }
 }
 
@@ -316,7 +353,12 @@ class Form {
         (t3 - t2) * h * slope(i + 1);
   }
 
-  Sec sec(double y) {
+  Sec? _last;
+
+  /// The section at height [y]. It keeps the last one: callers repeat [y].
+  Sec sec(double y) => _last?.y == y ? _last! : _last = _secAt(y);
+
+  Sec _secAt(double y) {
     final lo = secs.first, hi = secs.last;
     if (y > hi.y || y < lo.y) {
       final e = y > hi.y ? hi : lo;
@@ -575,14 +617,62 @@ class Outline {
 }
 
 /// The outline of round lobes that grow together.
-Path puff(Iterable<(Offset, double)> lobes) => lobes.fold(
-  Path(),
-  (path, lobe) => Path.combine(
-    PathOperation.union,
-    path,
-    Path()..addOval(Rect.fromCircle(center: lobe.$1, radius: lobe.$2)),
-  ),
-);
+///
+/// Exact arcs: Path.combine is slow, and it drops a lobe at a few angles.
+Path puff(List<(Offset, double)> lobes) {
+  const round = math.pi * 2, tiny = 1e-6;
+  final path = Path();
+  final arcs = <(Rect, Offset, Offset, double, double)>[];
+  for (final (i, (c, r)) in lobes.indexed) {
+    // The angles of this circle inside each other lobe: a start and a length.
+    final hid = <(double, double)>[];
+    var gone = false;
+    for (final (j, (at, r2)) in lobes.indexed) {
+      final d = (at - c).distance;
+      if (i == j || d >= r + r2 || d < r - r2) continue;
+      if (d <= r2 - r) {
+        if (d < r2 - r || r < r2 || j < i) gone = true;
+        continue;
+      }
+      final half = math.acos((d * d + r * r - r2 * r2) / (2 * d * r));
+      hid.add((((at - c).direction - half) % round, half * 2));
+    }
+    if (gone) continue;
+    final box = Rect.fromCircle(center: c, radius: r);
+    if (hid.isEmpty) {
+      path.addOval(box);
+      continue;
+    }
+    hid.sort((a, b) => a.$1.compareTo(b.$1));
+    var a = hid.map((h) => h.$1 + h.$2).reduce(math.max) - round;
+    for (final (from, long) in hid) {
+      if (from - a > tiny) {
+        final start = c + Offset.fromDirection(a, r);
+        arcs.add((box, start, c + Offset.fromDirection(from, r), a, from - a));
+      }
+      a = math.max(a, from + long);
+    }
+  }
+  while (arcs.isNotEmpty) {
+    // From the middle of an arc, so that no line starts in a corner.
+    final first = arcs.removeLast(), half = first.$5 / 2;
+    path.arcTo(first.$1, first.$4 + half, half, true);
+    var end = first.$3;
+    while (true) {
+      double far((Rect, Offset, Offset, double, double) a) =>
+          (a.$2 - end).distanceSquared;
+      final next = arcs.fold(first, (a, b) => far(b) < far(a) ? b : a);
+      if (next == first) break;
+      arcs.remove(next);
+      path.arcTo(next.$1, next.$4, next.$5, false);
+      end = next.$3;
+    }
+    path
+      ..arcTo(first.$1, first.$4, half, false)
+      ..close();
+  }
+  return path;
+}
 
 Path minus(Path a, Path b) => Path.combine(PathOperation.difference, a, b);
 
@@ -654,12 +744,24 @@ class ArmView {
 
   /// The part of the arm with its middle line outside [body].
   double shown(Path body) {
-    const n = _dabs * 4;
-    return [
-          for (var i = 0; i <= n; i++)
-            if (!body.contains(at(i / n))) i,
-        ].length /
-        (n + 1);
+    const n = 24;
+    bool out(double t) => !body.contains(at(t));
+    var sum = 0.0, was = out(0);
+    for (var i = 1; i <= n; i++) {
+      final now = out(i / n);
+      var a = (i - 1) / n, b = i / n;
+      if (was == now) {
+        if (now) sum += b - a;
+      } else {
+        for (var k = 0; k < 6; k++) {
+          final mid = (a + b) / 2;
+          out(mid) == was ? a = mid : b = mid;
+        }
+        sum += was ? a - (i - 1) / n : i / n - b;
+      }
+      was = now;
+    }
+    return sum;
   }
 
   /// True if more than a thin line of the arm shows on the side [way] of [body].
@@ -689,22 +791,32 @@ class ArmView {
   double partFrom(Path body, double out) =>
       (inside(body) + spec.width(1) * 1.3 / (w - s).distance) * (1 - out);
 
-  /// The arm as a row of discs.
+  /// The number of straight parts in [shape].
+  int get steps {
+    final long = (e - s).distance + (w - e).distance;
+    return (long / math.min(spec.w0, spec.w2) * 2.5).ceil().clamp(24, _dabs);
+  }
+
+  /// The arm as a row of discs with straight sides between them.
   ///
   /// A foreshortened arm becomes one clean disc. With [line] it is the
-  /// larger shape under the fill. [light] moves the shape.
-  Path shape({bool line = false, Offset light = Offset.zero}) {
-    final path = Path();
-    for (var i = 0; i <= _dabs; i++) {
-      final t = mix(from, math.max(from, 1), i / _dabs);
+  /// larger shape under the fill.
+  Path shape({bool line = false}) {
+    final path = Path(), n = steps;
+    var last = Offset.zero, wide = 0.0;
+    for (var i = 0; i <= n; i++) {
+      final t = mix(from, math.max(from, 1), i / n);
       final ink = line ? mix(0.8, 1, smoothstep(0.1, 0.4, t)) : 0.0;
       final grow = line ? mix(-0.8, _armLine * _lineScale, ink) : 0.0;
-      path.addOval(
-        Rect.fromCircle(
-          center: at(t) + _armHeavy * (ink * _lineScale) + light,
-          radius: spec.width(t) + grow,
-        ),
-      );
+      final c = at(t) + _armHeavy * (ink * _lineScale);
+      final r = spec.width(t) + grow;
+      path.addOval(Rect.fromCircle(center: c, radius: r));
+      if (i > 0) {
+        final out = normal(unit(c - last)), a = out * wide, b = out * r;
+        path.addPolygon([last - a, c - b, c + b, last + a], true);
+      }
+      last = c;
+      wide = r;
     }
     return path;
   }
@@ -715,24 +827,26 @@ class ArmView {
 
 /// The line, the fill and one hard shade of [limbs] that grow together.
 void drawLimbs(Canvas canvas, List<ArmView> limbs, Color lit, Color shade) {
-  Path all({bool line = false, Offset light = Offset.zero}) {
+  Path all({bool line = false}) {
+    if (limbs.length == 1) return limbs.single.shape(line: line);
     final path = Path();
     for (final limb in limbs) {
-      path.addPath(limb.shape(line: line, light: light), Offset.zero);
+      path.addPath(limb.shape(line: line), Offset.zero);
     }
     return path;
   }
 
+  final fill = all();
   final light = toLight * mix(limbs.first.spec.w1 * 0.7, 50, limbs.first.dark);
   // One layer, so that a clip leaves no trace of the line.
   canvas
     ..saveLayer(null, Paint())
     ..drawPath(all(line: true), Paint()..color = ink)
-    ..drawPath(all(), Paint()..color = lit)
-    ..clipPath(all())
+    ..drawPath(fill, Paint()..color = lit)
+    ..clipPath(fill)
     ..saveLayer(null, Paint())
     ..drawColor(shade, BlendMode.src)
-    ..drawPath(all(light: light), Paint()..blendMode = BlendMode.dstOut)
+    ..drawPath(fill.shift(light), Paint()..blendMode = BlendMode.dstOut)
     ..restore()
     ..restore();
 }
@@ -762,7 +876,11 @@ void _drawFoot(
 ) {
   canvas.drawPath(foot, Paint()..color = fill);
   final w = mix(size.height / 2 * 0.55, size.width * 1.5, dark);
-  canvas.drawPath(crescent(foot, w), Paint()..color = shade);
+  canvas
+    ..save()
+    ..clipPath(foot)
+    ..drawPath(crescent(foot, w), Paint()..color = shade)
+    ..restore();
   rim(canvas, foot);
 }
 
@@ -1637,13 +1755,12 @@ void drawArms(
       points ? k.arm.near(p.ahead!.point) : k.arm,
       limbShade(x, d),
     );
-    final tuck = d < 0 ? arm.tuck(body) : 0.0;
+    final out = armOut(p, i), here = front ? out > 0 : out < 1;
+    final tuck = here && d < 0 ? arm.tuck(body) : 0.0;
     if (d < 0) arm = arm.move(-x.sign * tuck * _tuckWay);
-    final out = armOut(p, i);
     void limb() {
-      if (tuck == 1) return;
+      if (!here || tuck == 1) return;
       if (d < 0 && grow == null && !arm.peeks(body, x.sign)) return;
-      if (front ? out == 0 : out == 1) return;
       final far = front && d < 0;
       if (far) {
         canvas

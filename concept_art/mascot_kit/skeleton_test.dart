@@ -410,7 +410,12 @@ void main() {
         for (final (at, r) in lobes4(s, p))
           Rect.fromCircle(center: at, radius: r),
       ].reduce((a, b) => a.expandToInclude(b));
-      final box = canopy.getBounds();
+      // The points of the line: getBounds also holds the control points.
+      final line = canopy.computeMetrics().single;
+      final box = [
+        for (var at = 0.0; at < line.length; at++)
+          line.getTangentForOffset(at)!.position & Size.zero,
+      ].reduce((a, b) => a.expandToInclude(b));
       expect(box.top, closeTo(round.top, 0.5), reason: '$yaw');
       expect(box.bottom, closeTo(round.bottom, 0.5), reason: '$yaw');
       expect(box.width, closeTo(round.width, 0.5), reason: '$yaw');
