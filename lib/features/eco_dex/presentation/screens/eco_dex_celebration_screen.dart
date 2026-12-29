@@ -11,7 +11,6 @@ import 'package:seed_app/features/eco_dex/data/models/eco_dex_entry_model.dart';
 import 'package:seed_app/features/eco_dex/presentation/providers/eco_dex_providers.dart';
 import 'package:seed_app/features/eco_dex/presentation/widgets/eco_dex_entry_image.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
-import 'package:seed_app/features/progress/presentation/screens/progress_screen.dart';
 import 'package:seed_app/shared/widgets/balanced_text.dart';
 import 'package:seed_app/shared/widgets/celebration_overlay.dart';
 import 'package:seed_app/shared/widgets/confetti_painter.dart';
@@ -192,7 +191,7 @@ Future<void> showEcoDexCelebrations(
     // Leaving would drop the celebrations of other callers.
     await celebrationsDone(context);
     if (!context.mounted) return;
-    context.go('${appRoutes.progress}?tab=$progressTabEcoDex');
+    context.go(appRoutes.progressEcoDex);
     return;
   }
 }

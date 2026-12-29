@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:seed_app/core/utils/localized.dart';
+
 /// UN Sustainable Development Goal data
 class SdgGoal {
   const SdgGoal({
@@ -71,39 +73,29 @@ class SdgGoal {
   final String clueJa;
   final String clueEs;
 
-  String title(String locale) => switch (locale) {
-    'ja' when titleJa.isNotEmpty => titleJa,
-    'es' when titleEs.isNotEmpty => titleEs,
-    _ => titleEn,
-  };
+  String title(String locale) =>
+      localized(locale, en: titleEn, ja: titleJa, es: titleEs);
 
-  String shortTitle(String locale) => switch (locale) {
-    'ja' when shortTitleJa.isNotEmpty => shortTitleJa,
-    'es' when shortTitleEs.isNotEmpty => shortTitleEs,
-    _ => shortTitleEn,
-  };
+  String shortTitle(String locale) =>
+      localized(locale, en: shortTitleEn, ja: shortTitleJa, es: shortTitleEs);
 
-  String description(String locale) => switch (locale) {
-    'ja' when descriptionJa.isNotEmpty => descriptionJa,
-    'es' when descriptionEs.isNotEmpty => descriptionEs,
-    _ => descriptionEn,
-  };
+  String description(String locale) => localized(
+    locale,
+    en: descriptionEn,
+    ja: descriptionJa,
+    es: descriptionEs,
+  );
 
-  String clue(String locale) => switch (locale) {
-    'ja' when clueJa.isNotEmpty => clueJa,
-    'es' when clueEs.isNotEmpty => clueEs,
-    _ => clueEn,
-  };
+  String clue(String locale) =>
+      localized(locale, en: clueEn, ja: clueJa, es: clueEs);
 
   /// A blank figure in JA or ES stays unset rather than falling back to EN.
-  String? keyFigure(String locale) {
-    final figure = switch (locale) {
-      'ja' => keyFigureJa,
-      'es' => keyFigureEs,
-      _ => keyFigureEn,
-    };
-    return figure.isEmpty ? null : figure;
-  }
+  String? keyFigure(String locale) => localizedOrNull(
+    locale,
+    en: keyFigureEn,
+    ja: keyFigureJa,
+    es: keyFigureEs,
+  );
 
   String iconAsset(String locale) {
     final code = switch (locale) {

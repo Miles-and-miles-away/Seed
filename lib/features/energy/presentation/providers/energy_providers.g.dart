@@ -200,7 +200,7 @@ final class RecentEnergyBehaviorIdsProvider
 }
 
 String _$recentEnergyBehaviorIdsHash() =>
-    r'b06609163f2c735e06772c8c9c9cda900bf29c43';
+    r'8b0f1088d71004d8052c957646258f99c8346051';
 
 /// Ids of behaviors picked this session, most recent first.
 ///
@@ -274,7 +274,7 @@ final class RoutineOptionsProvider
   }
 }
 
-String _$routineOptionsHash() => r'53adea17965f92ce0b908b3c8c9d0b644f1390d0';
+String _$routineOptionsHash() => r'0b52e3e89a9fe26ba8ab4bceaea014327b93d5c6';
 
 /// The usages of both routine options, indexed [optionA] / [optionB].
 ///

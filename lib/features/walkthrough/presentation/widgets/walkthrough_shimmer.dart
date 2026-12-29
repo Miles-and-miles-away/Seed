@@ -18,12 +18,14 @@ const _sweepLimit = 10;
 /// Sweeps gold over [child] until [item] and all [orItems] are found, then
 /// returns [child] untouched. The controller only runs during a sweep and
 /// sits idle for the gap, so no frames are requested in between. It rests
-/// for good after [_sweepLimit] sweeps, until the anchor is built anew.
+/// after [_sweepLimit] sweeps, until the anchor's page is shown again or
+/// [atHome] turns true.
 class WalkthroughShimmer extends ConsumerWidget {
   const WalkthroughShimmer({
     required this.item,
     required this.child,
     this.orItems = const [],
+    this.atHome = false,
     this.borderRadius,
     super.key,
   });
@@ -33,6 +35,9 @@ class WalkthroughShimmer extends ConsumerWidget {
 
   /// More items that keep the sweep running while any is pending.
   final List<WalkthroughItem> orItems;
+
+  /// Whether Home is the current tab, for an anchor that every tab shows.
+  final bool atHome;
 
   /// Corners of the reduced-motion border, to match [child]'s shape.
   final BorderRadius? borderRadius;
@@ -56,15 +61,16 @@ class WalkthroughShimmer extends ConsumerWidget {
       );
     }
 
-    return _Sweep(child: child);
+    return _Sweep(atHome: atHome, child: child);
   }
 }
 
 final _border = Border.all(color: AppColors.gold, width: 2);
 
 class _Sweep extends StatefulWidget {
-  const _Sweep({required this.child});
+  const _Sweep({required this.atHome, required this.child});
 
+  final bool atHome;
   final Widget child;
 
   @override
@@ -75,6 +81,7 @@ class _SweepState extends State<_Sweep> with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   Timer? _rest;
   int _sweeps = 0;
+  bool _visible = true;
 
   @override
   void initState() {
@@ -89,6 +96,27 @@ class _SweepState extends State<_Sweep> with SingleTickerProviderStateMixin {
             });
           })
           ..forward();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final visible = TickerMode.valuesOf(context).enabled;
+    if (visible && !_visible) _restart();
+    _visible = visible;
+  }
+
+  @override
+  void didUpdateWidget(_Sweep oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.atHome && !oldWidget.atHome) _restart();
+  }
+
+  void _restart() {
+    _sweeps = 0;
+    if (_controller.isAnimating) return;
+    _rest?.cancel();
+    _controller.forward(from: 0);
   }
 
   @override

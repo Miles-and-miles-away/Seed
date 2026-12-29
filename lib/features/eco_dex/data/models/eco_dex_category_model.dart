@@ -1,3 +1,5 @@
+import 'package:seed_app/core/utils/localized.dart';
+
 /// Model for an Eco-Dex category with trilingual names.
 class EcoDexCategory {
   const EcoDexCategory({
@@ -21,9 +23,6 @@ class EcoDexCategory {
   final String nameJa;
   final String nameEs;
 
-  String name(String locale) => switch (locale) {
-    'ja' when nameJa.isNotEmpty => nameJa,
-    'es' when nameEs.isNotEmpty => nameEs,
-    _ => nameEn,
-  };
+  String name(String locale) =>
+      localized(locale, en: nameEn, ja: nameJa, es: nameEs);
 }

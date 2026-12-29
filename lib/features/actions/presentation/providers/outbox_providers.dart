@@ -28,8 +28,6 @@ export 'package:seed_app/features/actions/data/services/action_outbox_store.dart
 part 'outbox_providers.g.dart';
 
 const _retryInterval = Duration(seconds: 30);
-// The syncOfflineLogs function's MIN_SYNC_GAP_MS.
-const _syncGap = Duration(seconds: 10);
 const _syncGapMargin = Duration(seconds: 1);
 const _flushLimit = Duration(seconds: 15);
 const _landingWait = Duration(seconds: 5);
@@ -327,22 +325,7 @@ class ActionOutbox extends _$ActionOutbox {
     final result = fold.results.last;
     unawaited(drain(retryNow: true));
     final goalCount = await goalCountBefore;
-    return ActionLogResult(
-      actionLog: result.actionLog,
-      newStreakDays: result.newStreakDays,
-      crossedMilestoneWeek: result.crossedMilestoneWeek,
-      hatchedMascotId: result.hatchedMascotId,
-      eggStreakReset: result.eggStreakReset,
-      challengeCompleted: result.challengeCompleted,
-      newTotalActionsCount: result.newTotalActionsCount,
-      newGoalCount: goalCount + 1,
-      queuedOffline: queued,
-      newPoints: result.newPoints,
-      newLevel: result.newLevel,
-      newMascotLevel: result.newMascotLevel,
-      isLongestStreak: result.isLongestStreak,
-      brokenStreak: result.brokenStreak,
-    );
+    return result.copyWith(newGoalCount: goalCount + 1, queuedOffline: queued);
   }
 
   /// Drops the rejected entries in [ids] once the user has been told about
@@ -684,12 +667,12 @@ class ActionOutbox extends _$ActionOutbox {
     final last = _lastSyncAt;
     if (last == null) return false;
     final now = ref.read(clockProvider)();
-    var wait = last.add(_syncGap).difference(now);
+    var wait = last.add(AppConstants.syncGap).difference(now);
     if (wait <= Duration.zero) return false;
     // A wait past the gap means the device clock moved back.
-    if (wait > _syncGap) {
+    if (wait > AppConstants.syncGap) {
       _lastSyncAt = now;
-      wait = _syncGap;
+      wait = AppConstants.syncGap;
     }
     if (_gapTimer == null) {
       final retry = _gapRetry = Completer<void>();

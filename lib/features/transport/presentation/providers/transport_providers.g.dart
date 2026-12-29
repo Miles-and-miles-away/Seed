@@ -452,7 +452,7 @@ final class JourneyOptionsProvider
   }
 }
 
-String _$journeyOptionsHash() => r'051123b8e769505fec742e98930bc69f9f5ae35a';
+String _$journeyOptionsHash() => r'e0a73268e1130c62ead06a17a98fbffaa1fb6b46';
 
 /// The legs of both journey options, indexed [optionA] / [optionB].
 ///
