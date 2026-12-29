@@ -95,6 +95,7 @@ class HomeScreen extends ConsumerWidget {
                       child: DailyChallengeCard(),
                     ),
                     const SizedBox(height: spacingMd),
+                    const WalkthroughRemainingCard(),
                     const MultiDayChallengeCard(),
                     const SizedBox(height: spacingMd),
                     const EcoDexNextUpSection(maxItems: 1),

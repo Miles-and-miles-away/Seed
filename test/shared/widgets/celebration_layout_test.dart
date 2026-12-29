@@ -27,7 +27,7 @@ class _Repo extends Mock implements MascotRepository {}
 const _svg = 'assets/eco_dex/climate_02.svg';
 const _uid = walkthroughTestUid;
 
-const _sizes = [Size(320, 568), Size(360, 740)];
+const _sizes = [Size(320, 568), Size(360, 740), Size(430, 932)];
 const _scales = [1.0, 2.0, 3.0];
 const _langs = ['en', 'ja', 'es'];
 
@@ -180,11 +180,9 @@ Future<void> _runCase(
     ),
   );
   _open(kind, context);
-  for (var i = 0; i < 30; i++) {
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-
   final l10n = lookupAppLocalizations(Locale(lang));
+  await expectCentred(tester, find.byType(CelebrationTitle), frames: 30);
+
   if (kind == _Kind.eggHatching) {
     await tester.enterText(find.byType(TextField), 'Bud');
   }
@@ -221,7 +219,7 @@ void main() {
         for (final lang in _langs) {
           testWidgets(
             '${kind.name} ${size.width.round()}x${size.height.round()} '
-            'scale $scale $lang has no overflow and closes',
+            'scale $scale $lang is centred, has no overflow and closes',
             (tester) => _runCase(tester, kind, size, scale, lang),
           );
         }

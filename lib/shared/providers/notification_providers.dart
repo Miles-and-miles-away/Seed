@@ -232,10 +232,3 @@ Future<bool?> notificationPermissionStatus(Ref ref) async {
   final status = await fcm.permissionStatus();
   return status == AuthorizationStatus.notDetermined ? null : false;
 }
-
-/// Provider for FCM authorization status.
-@riverpod
-Future<AuthorizationStatus> fcmAuthorizationStatus(Ref ref) async {
-  final fcmService = ref.read(fcmServiceProvider);
-  return fcmService.requestPermissions();
-}

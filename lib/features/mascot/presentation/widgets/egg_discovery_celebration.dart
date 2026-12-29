@@ -31,14 +31,12 @@ class EggDiscoveryCelebration extends ConsumerStatefulWidget {
 
 class _EggDiscoveryCelebrationState
     extends ConsumerState<EggDiscoveryCelebration>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, CelebrationEntrance {
   late AnimationController _glowController;
   late final _glowOpacity = _glowController.drive(
     Tween<double>(begin: 0.5, end: 1),
   );
   late List<_Sparkle> _sparkles;
-  bool _showContent = false;
-  bool _showButton = false;
 
   @override
   void initState() {
@@ -49,8 +47,6 @@ class _EggDiscoveryCelebrationState
     );
 
     _sparkles = List.generate(30, (_) => _Sparkle.random());
-
-    _startAnimationSequence();
   }
 
   @override
@@ -61,14 +57,6 @@ class _EggDiscoveryCelebrationState
     } else if (!_glowController.isAnimating) {
       unawaited(_glowController.repeat(reverse: true));
     }
-  }
-
-  Future<void> _startAnimationSequence() async {
-    await Future<void>.delayed(durationNormal);
-    if (mounted) setState(() => _showContent = true);
-
-    await Future<void>.delayed(durationShowcase);
-    if (mounted) setState(() => _showButton = true);
   }
 
   @override
@@ -91,7 +79,7 @@ class _EggDiscoveryCelebrationState
         ),
 
         // Content
-        if (_showContent)
+        if (showContent)
           SafeArea(
             child: CelebrationScrollBody(
               children: [
@@ -180,7 +168,7 @@ class _EggDiscoveryCelebrationState
                 Column(
                   children: [
                     // Dismiss button
-                    if (_showButton)
+                    if (showButton)
                       Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: spacingHuge,

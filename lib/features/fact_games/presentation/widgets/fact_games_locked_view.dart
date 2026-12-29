@@ -6,7 +6,6 @@ import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
-import 'package:seed_app/features/progress/presentation/screens/progress_screen.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
 
 const _lockSize = 48.0;
@@ -70,8 +69,7 @@ class FactGamesLockedView extends ConsumerWidget {
             ),
             const SizedBox(height: spacingLg),
             FilledButton.tonal(
-              onPressed: () =>
-                  context.go('${appRoutes.progress}?tab=$progressTabEcoDex'),
+              onPressed: () => context.go(appRoutes.progressEcoDex),
               child: Text(l10n.factGamesGoToEcoDex),
             ),
           ],

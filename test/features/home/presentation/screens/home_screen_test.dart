@@ -10,7 +10,7 @@ import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/theme/app_theme.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
-import 'package:seed_app/features/challenge/presentation/providers/challenge_providers.dart';
+import 'package:seed_app/features/challenge/challenge.dart';
 import 'package:seed_app/features/eco_dex/data/models/eco_dex_condition_model.dart';
 import 'package:seed_app/features/eco_dex/domain/models/eco_dex_entry_state.dart';
 import 'package:seed_app/features/eco_dex/presentation/providers/eco_dex_providers.dart';
@@ -109,6 +109,10 @@ void main() {
         find.byType(WalkthroughTrigger),
       );
       expect(trigger.item, WalkthroughItem.intro);
+      expect(
+        tester.getTopLeft(find.byType(WalkthroughRemainingCard)).dy,
+        greaterThan(tester.getTopLeft(find.byType(DailyChallengeCard)).dy),
+      );
       final shimmers = tester
           .widgetList<WalkthroughShimmer>(find.byType(WalkthroughShimmer))
           .map((s) => s.item)

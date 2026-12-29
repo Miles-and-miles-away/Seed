@@ -1,22 +1,20 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:seed_app/app/router.dart';
-import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/utils/validators.dart';
 import 'package:seed_app/features/settings/presentation/widgets/language_picker_sheet.dart';
 import 'package:seed_app/shared/providers/app_language_provider.dart';
-import 'package:seed_app/shared/widgets/phrase_text.dart';
 import '../providers/auth_providers.dart';
+import '../utils/auth_cooldown.dart';
 import '../utils/listen_auth_result.dart';
 import '../utils/sign_in_with_social.dart';
+import '../widgets/auth_header.dart';
+import '../widgets/auth_submit_button.dart';
 import '../widgets/auth_text_field.dart';
-import '../widgets/language_pill.dart';
 import '../widgets/or_divider.dart';
 import '../widgets/social_sign_in_button.dart';
 import '../widgets/social_sign_in_row.dart';
@@ -29,13 +27,11 @@ class LoginScreen extends ConsumerStatefulWidget {
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends ConsumerState<LoginScreen> {
+class _LoginScreenState extends ConsumerState<LoginScreen> with AuthCooldown {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  bool _isCooldown = false;
   SocialProvider? _pendingSocial;
-  Timer? _cooldownTimer;
   late final bool _isFirstLaunch;
 
   @override
@@ -57,21 +53,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   void dispose() {
-    _cooldownTimer?.cancel();
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
-  }
-
-  void _startCooldown() {
-    setState(() => _isCooldown = true);
-    _cooldownTimer?.cancel();
-    _cooldownTimer = Timer(
-      const Duration(seconds: AppConstants.authCooldownSeconds),
-      () {
-        if (mounted) setState(() => _isCooldown = false);
-      },
-    );
   }
 
   @override
@@ -81,7 +65,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final l10n = AppLocalizations.of(context);
     final isLoading = authState.isLoading;
 
-    listenAuthResult(context, ref, onError: _startCooldown);
+    listenAuthResult(context, ref, onError: startCooldown);
 
     return Scaffold(
       body: SafeArea(
@@ -93,27 +77,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: LanguagePill(),
-                  ),
-                  Icon(Icons.eco, size: 64, color: theme.colorScheme.primary),
-                  const SizedBox(height: spacingLg),
-                  Text(
-                    _isFirstLaunch ? l10n.authWelcomeNew : l10n.authWelcomeBack,
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: spacingSm),
-                  PhraseText(
-                    _isFirstLaunch ? l10n.appTagline : l10n.authSignInSubtitle,
-                    minLineWidth: phraseNarrowestScreenWidth - 2 * spacingXxl,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                    textAlign: TextAlign.center,
+                  AuthHeader(
+                    title: _isFirstLaunch
+                        ? l10n.authWelcomeNew
+                        : l10n.authWelcomeBack,
+                    subtitle: _isFirstLaunch
+                        ? l10n.appTagline
+                        : l10n.authSignInSubtitle,
                   ),
                   const SizedBox(height: spacingHuge),
                   AuthTextField(
@@ -156,25 +126,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                   ),
                   const SizedBox(height: spacingXxl),
-                  FilledButton(
-                    onPressed: isLoading || _isCooldown ? null : _handleSignIn,
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(spacingHuge),
-                    ),
-                    child: isLoading && _pendingSocial == null
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(l10n.authSignIn),
+                  AuthSubmitButton(
+                    label: l10n.authSignIn,
+                    isSubmitting: isLoading && _pendingSocial == null,
+                    onPressed: isLoading || isCooldown ? null : _handleSignIn,
                   ),
                   const SizedBox(height: spacingXxl),
                   OrDivider(label: l10n.authOrContinueWith),
                   const SizedBox(height: spacingXxl),
                   SocialSignInRow(
                     isLoading: isLoading,
-                    isCooldown: _isCooldown,
+                    isCooldown: isCooldown,
                     pendingProvider: _pendingSocial,
                     onPressed: (provider) {
                       setState(() => _pendingSocial = provider);

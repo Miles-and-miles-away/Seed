@@ -1,6 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/eco_dex/presentation/screens/eco_dex_screen.dart';
@@ -90,7 +93,18 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     return WalkthroughTrigger(
       item: WalkthroughItem.progress,
       child: Scaffold(
-        appBar: AppBar(title: Text(l10n.progressTitle), centerTitle: true),
+        appBar: AppBar(
+          title: Text(l10n.progressTitle),
+          centerTitle: true,
+          actions: [
+            if (kDebugMode)
+              IconButton(
+                icon: const Icon(Icons.history),
+                tooltip: l10n.actionHistoryTitle,
+                onPressed: () => context.push(appRoutes.actionHistory),
+              ),
+          ],
+        ),
         body: Column(
           children: [
             // Segmented control
