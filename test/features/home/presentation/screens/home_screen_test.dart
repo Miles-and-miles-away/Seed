@@ -269,6 +269,7 @@ void main() {
             languageStoreOverride(),
             homeVisitSignalProvider.overrideWith(_StubHomeVisitSignal.new),
             hasMascotProvider.overrideWithValue(true),
+            mascotAsleepProvider.overrideWith(() => _Asleep(false)),
             activeMascotProvider.overrideWith(
               (_) => Stream.value(
                 const MascotModel(id: 'm', speciesId: 'seed', name: 'Pip'),

@@ -429,7 +429,11 @@ void main() {
     ) async {
       setLargeScreenSize(tester);
       await tester.pumpWidget(
-        buildApp(authReturning(createMockUser()), withMascot: true),
+        buildApp(
+          authReturning(createMockUser()),
+          withMascot: true,
+          now: DateTime(2026, 1, 1, 12),
+        ),
       );
       await pumpRedirects(tester);
 

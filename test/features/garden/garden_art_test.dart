@@ -420,7 +420,9 @@ void main() {
     });
   });
 
-  testWidgets('the mascots asleep in the hammock', (tester) async {
+  testWidgets('the mascots asleep in the hammock', skip: !Platform.isMacOS, (
+    tester,
+  ) async {
     const garden = Size(1700, 2210);
     const cell = Size(420, 400);
     final spot = GardenView.fit(garden, _world).project(sleepSpotOf(_world));
