@@ -486,11 +486,16 @@ void main() {
     testWidgets('scrolls content properly', (tester) async {
       await pumpHomeScreen(tester);
 
-      // Verify CustomScrollView is present and can scroll
-      expect(find.byType(CustomScrollView), findsOneWidget);
+      // The SDG carousel is a horizontal CustomScrollView once it loads.
+      final page = find.byWidgetPredicate(
+        (widget) =>
+            widget is CustomScrollView &&
+            widget.scrollDirection == Axis.vertical,
+      );
+      expect(page, findsOneWidget);
 
       // Perform a scroll gesture
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, -200));
+      await tester.drag(page, const Offset(0, -200));
       // Use pump instead of pumpAndSettle to avoid infinite animation timeout
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));

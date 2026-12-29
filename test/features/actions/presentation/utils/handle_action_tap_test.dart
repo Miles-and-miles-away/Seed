@@ -924,9 +924,9 @@ void main() {
   group('failure snackbars', () {
     Future<void> expectMessage(WidgetTester tester, String message) async {
       await pumpHost(tester);
-      await tapAndConfirm(tester, until: find.text(message));
+      await tapAndConfirm(tester, until: findMessage(message));
 
-      expect(find.text(message), findsOneWidget);
+      expect(findMessage(message), findsOneWidget);
       expect(find.byType(PointsAnimationOverlay), findsNothing);
       await drain(tester);
     }
