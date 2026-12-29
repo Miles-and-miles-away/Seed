@@ -101,6 +101,31 @@ MascotPose yawn(MascotPose pose, double progress) {
   );
 }
 
+const double smileSeconds = 2.2;
+
+/// A warm smile that comes and goes; [progress] runs 0..1.
+MascotPose smile(MascotPose pose, double progress) {
+  final t = progress.clamp(0.0, 1.0) * smileSeconds;
+  return pose.copyWith(
+    smile: math.max(pose.smile, _swell(t, 0, smileSeconds, 0.4)),
+  );
+}
+
+const double sleepyEyesSeconds = 3.6;
+const double _sleepyBlinks = 3;
+const double _sleepyOpen = 0.45;
+
+/// Heavy lids that rise part of the way and fall shut again, a few times;
+/// [progress] runs 0..1. A sleeper sleeps on.
+MascotPose sleepyEyes(MascotPose pose, double progress) {
+  final p = progress.clamp(0.0, 1.0);
+  final amount = _swell(p * sleepyEyesSeconds, 0, sleepyEyesSeconds, 0.3);
+  final lift = math.pow(math.sin(p * math.pi * _sleepyBlinks), 2);
+  return pose.copyWith(
+    eyeOpen: lerpDouble(pose.eyeOpen, _sleepyOpen * lift, amount),
+  );
+}
+
 const double giggleSeconds = 2.4;
 const double _giggleBobs = 5;
 const double _giggleFade = 0.6;

@@ -47,7 +47,7 @@ class GardenAnimator extends ChangeNotifier {
   static const Map<MascotGesture, int> _restGestures = {
     MascotGesture.lookAround: 3,
     MascotGesture.hum: 2,
-    MascotGesture.yawn: 1,
+    MascotGesture.smile: 1,
     MascotGesture.giggle: 2,
     MascotGesture.rustle: 3,
     MascotGesture.fishDart: 3,
@@ -56,6 +56,7 @@ class GardenAnimator extends ChangeNotifier {
   static const Map<MascotGesture, int> _fullGrownGestures = {
     MascotGesture.proud: 1,
     MascotGesture.sparkle: 1,
+    MascotGesture.smile: 1,
   };
 
   /// Seconds into the sleep at which the "Zzz" shows.
@@ -214,13 +215,17 @@ class GardenAnimator extends ChangeNotifier {
     return t >= 1 ? null : t;
   }
 
-  /// A wave, or a sleepy yawn from a mascot that sleeps on. Without motion,
-  /// a mascot that is awake smiles for a moment.
+  /// A wave, or a yawn or heavy blinks from a mascot that sleeps on. Without
+  /// motion, a mascot that is awake smiles for a moment.
   void greet() {
     if (_reduceMotion) return _smileAtRest();
-    final greeting = _activity == GardenerActivity.sleep
+    final asleep = _activity == GardenerActivity.sleep;
+    if (asleep && _gesture != null) return;
+    final greeting = !asleep
+        ? MascotGesture.wave
+        : _random.nextBool()
         ? MascotGesture.yawn
-        : MascotGesture.wave;
+        : MascotGesture.sleepyEyes;
     if (_gesture == greeting) return;
     if (_gesture != null) _startBlend();
     _play(greeting);

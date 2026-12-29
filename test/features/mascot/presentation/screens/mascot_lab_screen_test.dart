@@ -13,6 +13,8 @@ void main() {
   testWidgets('the chips follow the character, and each one plays', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(2400, 4800);
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       const ProviderScope(
         child: MaterialApp(
@@ -58,6 +60,7 @@ void main() {
     const always = [
       ...['idle', 'dance', 'cheer', 'sleep', 'yawn'],
       ...['look around', 'nuzzle', 'nod', 'proud', 'sparkle'],
+      'sleepy eyes',
       ...['smile', 'greet', 'first log', 'jump'],
       ...['stroll', 'sow', 'pour', 'turn'],
     ];

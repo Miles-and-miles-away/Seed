@@ -105,23 +105,24 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
   static const double _nextIdleSeconds = 20;
   static const double _nextIdleSpread = 20;
   static const Map<MascotGesture, int> _tapGestures = {
-    MascotGesture.wave: 40,
-    MascotGesture.nod: 15,
-    MascotGesture.nuzzle: 15,
-    MascotGesture.lookAround: 10,
-    MascotGesture.hum: 15,
-    MascotGesture.rustle: 25,
-    MascotGesture.fishDart: 25,
-    MascotGesture.sporePuff: 25,
-    MascotGesture.wink: 10,
+    MascotGesture.wave: 9,
+    MascotGesture.nod: 6,
+    MascotGesture.nuzzle: 6,
+    MascotGesture.lookAround: 4,
+    MascotGesture.hum: 6,
+    MascotGesture.rustle: 10,
+    MascotGesture.fishDart: 10,
+    MascotGesture.sporePuff: 10,
+    MascotGesture.wink: 4,
   };
+  // pointWink joins this pool beside wink when the kit gestures reach the app.
   static const Map<MascotGesture, int> _idleGestures = {
-    MascotGesture.lookAround: 62,
-    MascotGesture.rustle: 20,
-    MascotGesture.fishDart: 20,
-    MascotGesture.sporePuff: 20,
-    MascotGesture.giggle: 10,
-    MascotGesture.wink: 8,
+    MascotGesture.lookAround: 60,
+    MascotGesture.hum: 10,
+    MascotGesture.wink: 10,
+    MascotGesture.rustle: 5,
+    MascotGesture.fishDart: 5,
+    MascotGesture.sporePuff: 5,
   };
 
   final _pose = ValueNotifier(const MascotPose());
@@ -323,7 +324,11 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
   void _onGlobalPointer(PointerEvent event) {
     if (!mounted) return;
     if (event is PointerDownEvent && _asleep && !_ticker!.muted) {
-      _enqueue(const [MascotGesture.yawn]);
+      if (_random.nextBool()) {
+        _enqueue(const [MascotGesture.yawn]);
+      } else if (_gesture == null && _queue.isEmpty) {
+        _start(MascotGesture.sleepyEyes);
+      }
     }
     if (event is PointerUpEvent || event is PointerCancelEvent) {
       if (!_asleep) _loopHeld = false;

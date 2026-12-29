@@ -19,16 +19,15 @@ const Map<MascotGesture, int> _everydayReactions = {
   MascotGesture.nod: 60,
   MascotGesture.giggle: 18,
   MascotGesture.sparkle: 7,
-  MascotGesture.rustle: 10,
-  MascotGesture.fishDart: 10,
-  MascotGesture.sporePuff: 10,
+  MascotGesture.smile: 10,
   MascotGesture.wink: 5,
 };
 
 /// The share of first logs of a day that get a gesture from the rarer pool.
 const double firstLogRareChance = 0.2;
 
-const Map<MascotGesture, int> _firstLogRares = {
+// pointWink joins this pool beside wink when the kit gestures reach the app.
+const Map<MascotGesture, int> _rareReactions = {
   MascotGesture.sparkle: 40,
   MascotGesture.rustle: 30,
   MascotGesture.fishDart: 30,
@@ -112,7 +111,7 @@ void showLogReaction(
       result.isLongestStreak &&
       firstLogStreakDays % _daysPerWeek == 0) {
     return show(
-      gesture: MascotGesture.proud,
+      gesture: pick(_rareReactions) ?? MascotGesture.proud,
       text: l10n.mascotCheerLongestStreak(firstLogStreakDays),
     );
   }
@@ -120,7 +119,7 @@ void showLogReaction(
     final rare = logReactionRandom.nextDouble() < firstLogRareChance;
     return show(
       streakDays: firstLogStreakDays,
-      gesture: rare ? pick(_firstLogRares) : null,
+      gesture: rare ? pick(_rareReactions) : null,
     );
   }
   if (result.challengeCompleted) return show(gesture: MascotGesture.nod);

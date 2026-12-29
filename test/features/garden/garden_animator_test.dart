@@ -578,7 +578,7 @@ void main() {
       expect(played.toSet(), {
         MascotGesture.lookAround,
         MascotGesture.hum,
-        MascotGesture.yawn,
+        MascotGesture.smile,
         MascotGesture.giggle,
         MascotGesture.rustle,
       });

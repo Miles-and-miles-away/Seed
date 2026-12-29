@@ -17,6 +17,8 @@ enum MascotGesture {
   nuzzle(gestures.nuzzleOnce, gestures.nuzzleOnceSeconds),
   proud(gestures.proud, gestures.proudSeconds),
   sparkle(gestures.sparkle, gestures.sparkleSeconds),
+  smile(gestures.smile, gestures.smileSeconds),
+  sleepyEyes(gestures.sleepyEyes, gestures.sleepyEyesSeconds),
   rustle(gestures.rustle, gestures.rustleSeconds, speciesId: 'seed'),
   fishDart(
     gestures.fishDart,

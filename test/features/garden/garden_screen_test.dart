@@ -1599,7 +1599,9 @@ void main() {
       await closeGarden(tester);
     });
 
-    testWidgets('a tap on the sleeper brings a yawn', (tester) async {
+    testWidgets('a tap on the sleeper brings a yawn or heavy blinks', (
+      tester,
+    ) async {
       garden.now = DateTime(2026, 1, 2, 22);
       await garden.pump(tester);
       final GardenScene(:world) = tester.widget(find.byType(GardenScene));
@@ -1610,7 +1612,10 @@ void main() {
       );
       await tester.tapAt(at);
       await settle(tester, 2);
-      expect(animator(tester).gesture, MascotGesture.yawn);
+      expect(
+        animator(tester).gesture,
+        anyOf(MascotGesture.yawn, MascotGesture.sleepyEyes),
+      );
       expect(find.byType(GardenShopScreen), findsNothing);
       await settle(tester, 40);
       expect(activity(tester), GardenerActivity.sleep);

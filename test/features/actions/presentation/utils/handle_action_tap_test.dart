@@ -761,8 +761,12 @@ void main() {
 
     testWidgets('the longest streak is said once a week', (tester) async {
       const words = '35 days: your longest streak yet!';
-      await logWith(tester, _result(newStreakDays: 35, isLongestStreak: true));
-      expect(cheer(tester).gesture, MascotGesture.proud);
+      await logWith(
+        tester,
+        _result(newStreakDays: 35, isLongestStreak: true),
+        mascotAsset: drawnMascotPath('seed', 1),
+      );
+      expect(cheer(tester).gesture, MascotGesture.sparkle);
       await tester.pump(const Duration(seconds: 1));
       expect(find.text(words), findsOneWidget);
       await drain(tester);
