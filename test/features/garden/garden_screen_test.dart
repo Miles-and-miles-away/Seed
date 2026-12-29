@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -946,6 +947,30 @@ void main() {
     Future<Object?> dropBed() async =>
         (await garden.storedMap('goldenDrop'))['bed'];
 
+    setUp(() => gardenLuckRandom = const _Luck(1));
+    tearDown(() => gardenLuckRandom = math.Random());
+
+    testWidgets('a lucky drop rains on the other thirsty plants', (
+      tester,
+    ) async {
+      gardenLuckRandom = const _Luck(0);
+      await garden.haveBed('home_0_1', 'sunflower');
+      await haveGolden();
+      await garden.pump(tester, bag: _emptyBag);
+
+      await tapBed(tester, _bed);
+      expect(
+        find.text("It's your lucky day! The magic drop started a rain shower."),
+        findsOneWidget,
+      );
+      await tester.pump(Waterings.saveDelay);
+      await settle(tester);
+      final beds = await garden.beds();
+      expect(beds['home_0_1'], containsPair('waterings', 2));
+      expect(beds['home_1_1'], containsPair('waterings', 2));
+      await closeGarden(tester);
+    });
+
     testWidgets('waters a thirsty plant and gives one more step', (
       tester,
     ) async {
@@ -1645,4 +1670,19 @@ void main() {
       await closeGarden(tester);
     });
   });
+}
+
+class _Luck implements math.Random {
+  const _Luck(this.roll);
+
+  final double roll;
+
+  @override
+  double nextDouble() => roll;
+
+  @override
+  int nextInt(int max) => 0;
+
+  @override
+  bool nextBool() => false;
 }

@@ -3530,6 +3530,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gardenGoldenAbout => '金のしずくのおかげで、水やり1回分多く育ちました。';
 
   @override
+  String get gardenLuckyRain => '今日はラッキーデー！魔法のしずくが雨を降らせました。';
+
+  @override
   String get gardenAllWatered => '今日の水やりは全部終わりました。';
 
   @override

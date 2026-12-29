@@ -2547,6 +2547,7 @@
   "gardenTapThirsty": "Tap a plant with a water drop to water it",
   "gardenGoldenNews": "Your action brought your garden a golden drop!",
   "gardenGoldenAbout": "The golden drop gave this plant one extra watering.",
+  "gardenLuckyRain": "It's your lucky day! The magic drop started a rain shower.",
   "gardenAllWatered": "Everything is watered for today.",
   "gardenGrowsTomorrow": "Your {plant} grows with the next watering!",
   "@gardenGrowsTomorrow": {

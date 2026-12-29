@@ -41,6 +41,12 @@ import 'package:seed_app/shared/providers/analytics_providers.dart';
 import 'package:seed_app/shared/widgets/error_display.dart';
 import 'package:seed_app/shared/widgets/messages.dart';
 
+/// How often a golden drop starts a rain shower.
+const double luckyRainChance = 0.1;
+
+@visibleForTesting
+math.Random gardenLuckRandom = math.Random();
+
 /// The garden, where the mascot strolls and tends the plants that the
 /// user puts in the beds.
 class GardenScreen extends ConsumerStatefulWidget {
@@ -435,6 +441,9 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
           today: today,
         ),
       );
+      if (gardenLuckRandom.nextDouble() < luckyRainChance) {
+        _luckyRain(bed, today);
+      }
       return;
     }
     if (plant == null || !plant.thirstyOn(today)) return;
@@ -443,6 +452,20 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     _animator.water(bed);
     hapticLight();
     _waterings.water(bed, plant.wateredOn(today), onError: _onWaterFailed);
+  }
+
+  /// Rain on every thirsty plant but the one in [from], which had the drop.
+  void _luckyRain(GardenTile from, GardenDay today) {
+    final thirsty = {
+      for (final MapEntry(key: bed, value: plant) in _garden.entries)
+        if (bed != from && plant.thirstyOn(today)) bed: plant.wateredOn(today),
+    };
+    if (thirsty.isEmpty) return;
+    for (final MapEntry(key: bed, value: plant) in thirsty.entries) {
+      _waterings.water(bed, plant, onError: _onWaterFailed);
+    }
+    _animator.rain();
+    _tell(_l10n.gardenLuckyRain);
   }
 
   Future<void> _move(GardenTile from) async {

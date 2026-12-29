@@ -5369,6 +5369,12 @@ abstract class AppLocalizations {
   /// **'The golden drop gave this plant one extra watering.'**
   String get gardenGoldenAbout;
 
+  /// No description provided for @gardenLuckyRain.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s your lucky day! The magic drop started a rain shower.'**
+  String get gardenLuckyRain;
+
   /// No description provided for @gardenAllWatered.
   ///
   /// In en, this message translates to:

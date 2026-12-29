@@ -3753,6 +3753,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The golden drop gave this plant one extra watering.';
 
   @override
+  String get gardenLuckyRain =>
+      'It\'s your lucky day! The magic drop started a rain shower.';
+
+  @override
   String get gardenAllWatered => 'Everything is watered for today.';
 
   @override

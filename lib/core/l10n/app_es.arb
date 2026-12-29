@@ -1494,6 +1494,7 @@
   "gardenTapThirsty": "Toca una planta con una gota de agua para regarla",
   "gardenGoldenNews": "¡Tu acción ha traído una gota dorada a tu jardín!",
   "gardenGoldenAbout": "La gota dorada le ha dado un riego extra a esta planta.",
+  "gardenLuckyRain": "¡Es tu día de suerte! La gota mágica ha traído un chaparrón.",
   "gardenAllWatered": "Todo está regado por hoy.",
   "gardenGrowsTomorrow": "¡Tu {plant} crecerá con el próximo riego!",
   "@gardenGrowsTomorrow": {

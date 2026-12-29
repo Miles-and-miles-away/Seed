@@ -1494,6 +1494,7 @@
   "gardenTapThirsty": "しずくマークの植物をタップして水をあげましょう",
   "gardenGoldenNews": "アクションのおかげで、ガーデンに金のしずくが現れました！",
   "gardenGoldenAbout": "金のしずくのおかげで、水やり1回分多く育ちました。",
+  "gardenLuckyRain": "今日はラッキーデー！魔法のしずくが雨を降らせました。",
   "gardenAllWatered": "今日の水やりは全部終わりました。",
   "gardenGrowsTomorrow": "{plant}は次の水やりで成長します！",
   "@gardenGrowsTomorrow": {

@@ -3845,6 +3845,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'La gota dorada le ha dado un riego extra a esta planta.';
 
   @override
+  String get gardenLuckyRain =>
+      '¡Es tu día de suerte! La gota mágica ha traído un chaparrón.';
+
+  @override
   String get gardenAllWatered => 'Todo está regado por hoy.';
 
   @override
