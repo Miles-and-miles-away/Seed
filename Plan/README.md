@@ -57,6 +57,9 @@ data rules live here.
   the motion specs of the removed Rive mascots. The build order in
   [PLAN_MASCOT_MOTION.md](./PLAN_MASCOT_MOTION.md) is also
   superseded, except section 11 (when the app plays expressions).
+- [PDR_MASCOT_KIT.md](./PDR_MASCOT_KIT.md) -- design study: 2.5D
+  mascots drawn from a skeleton, their standing rules and the open
+  list for the other stages and the animation.
 
 ## Design and operations
 
