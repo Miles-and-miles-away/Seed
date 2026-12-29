@@ -6,15 +6,15 @@ import 'package:seed_app/core/theme/app_colors.dart';
 import 'package:seed_app/core/utils/reduce_motion.dart';
 
 /// Celebration card shown when the mascot has reached its final stage,
-/// nudging toward the egg when one is in progress.
+/// with a [hint] at what to do next.
 
 // The darker gradient stop, so the ink holds across the whole card.
 final _ink = inkOnFill(AppColors.celebrationOrange);
 
 class MaxEvolutionCard extends StatelessWidget {
-  const MaxEvolutionCard({required this.hasEgg, super.key});
+  const MaxEvolutionCard({required this.hint, super.key});
 
-  final bool hasEgg;
+  final String hint;
 
   @override
   Widget build(BuildContext context) {
@@ -64,9 +64,7 @@ class MaxEvolutionCard extends StatelessWidget {
                           ),
                           const SizedBox(height: spacingXs),
                           Text(
-                            hasEgg
-                                ? l10n.maxEvolutionEggHint
-                                : l10n.maxEvolutionSubtitle,
+                            hint,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: _ink,
                             ),

@@ -14,10 +14,37 @@ import 'package:seed_app/features/mascot/data/models/egg_model.dart';
 import 'package:seed_app/features/mascot/data/models/evolution_stage_model.dart';
 import 'package:seed_app/features/mascot/data/models/mascot_model.dart';
 import 'package:seed_app/features/mascot/data/models/mascot_species_model.dart';
+import 'package:seed_app/features/mascot/data/repositories/mascot_repository.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
+import 'package:seed_app/shared/providers/analytics_providers.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
+import 'package:seed_app/shared/services/analytics_service.dart';
 
 import '../../../../helpers/test_helpers.dart';
+
+class _FailingRepository extends Fake implements MascotRepository {
+  @override
+  Future<void> updateLastSeenStage(
+    String userId,
+    String mascotId,
+    int stage,
+  ) async => throw StateError('write failed');
+}
+
+class _RecordingAnalytics extends Fake implements AnalyticsService {
+  final events = <String>[];
+
+  @override
+  Future<void> logMascotEvolved({
+    required String species,
+    required int newStage,
+    required int userLevel,
+  }) async => events.add('evolved $species $newStage');
+
+  @override
+  Future<void> logMascotUnlocked({required String species}) async =>
+      events.add('unlocked $species');
+}
 
 /// An outbox whose hatching log for mascot m1 never syncs.
 class _StuckOutbox extends ActionOutbox {
@@ -121,9 +148,12 @@ void main() {
             ),
           ),
         );
-        expect(halfEgg.read(eggHatchingProgressProvider), closeTo(0.5, 0.02));
+        expect(
+          halfEgg.read(eggHatchingProgressProvider),
+          closeTo(3 / 7, 0.001),
+        );
 
-        // Over-full (should clamp to 1.0)
+        // Over-full: the egg hatches on the next log, so one day is left.
         final past = await _container(
           user: AppUserModel(
             uid: 'u',
@@ -134,7 +164,10 @@ void main() {
             ),
           ),
         );
-        expect(past.read(eggHatchingProgressProvider), 1.0);
+        expect(past.read(eggHatchingProgressProvider), closeTo(6 / 7, 0.001));
+        expect(past.read(eggDaysLeftProvider), 1);
+        expect(halfEgg.read(eggDaysLeftProvider), 4);
+        expect(noEgg.read(eggDaysLeftProvider), isNull);
       },
     );
 
@@ -146,7 +179,7 @@ void main() {
             email: 'e',
             egg: EggModel(
               receivedAt: DateTime(2026, 3),
-              hatchingStreakDays: 12,
+              hatchingStreakDays: 3,
               lastHatchingActivityDate: DateTime(2026, 3, 9, 23),
             ),
           ),
@@ -156,8 +189,8 @@ void main() {
 
       for (final day in [9, 10]) {
         final c = await onDay(day);
-        expect(c.read(eggStreakDaysProvider), 12, reason: 'day $day');
-        expect(c.read(eggHatchingProgressProvider), closeTo(0.4, 0.01));
+        expect(c.read(eggStreakDaysProvider), 3, reason: 'day $day');
+        expect(c.read(eggHatchingProgressProvider), closeTo(3 / 7, 0.001));
       }
       final missed = await onDay(11);
       expect(missed.read(eggStreakDaysProvider), 0);
@@ -173,14 +206,14 @@ void main() {
             lastActionUtcOffsetMinutes: 840,
             egg: EggModel(
               receivedAt: DateTime(2026, 3),
-              hatchingStreakDays: 12,
+              hatchingStreakDays: 3,
               lastHatchingActivityDate: DateTime.utc(2026, 3, 8, 10),
             ),
           ),
         ),
         clockProvider.overrideWithValue(() => DateTime(2026, 3, 10, 1)),
       ]);
-      expect(c.read(eggStreakDaysProvider), 12);
+      expect(c.read(eggStreakDaysProvider), 3);
     });
 
     test('shouldShowEggDiscovery reads the flag from user', () async {
@@ -193,6 +226,23 @@ void main() {
       );
 
       expect(c.read(shouldShowEggDiscoveryProvider), isTrue);
+    });
+
+    test('shouldShowEggDiscovery waits for the next calendar day', () async {
+      for (final (day, shows) in [(9, false), (10, true)]) {
+        final c = await pumpedContainer([
+          userOverride(
+            AppUserModel(
+              uid: 'u',
+              email: 'e',
+              eggPendingDiscovery: true,
+              eggPendingDiscoverySince: DateTime(2026, 3, 9, 23),
+            ),
+          ),
+          clockProvider.overrideWithValue(() => DateTime(2026, 3, day, 23, 30)),
+        ]);
+        expect(c.read(shouldShowEggDiscoveryProvider), shows, reason: '$day');
+      }
     });
   });
 
@@ -344,8 +394,10 @@ void main() {
     );
 
     late FakeFirebaseFirestore firestore;
+    late _RecordingAnalytics analytics;
 
     setUp(() async {
+      analytics = _RecordingAnalytics();
       firestore = FakeFirebaseFirestore();
       await firestore.collection(AppConstants.collectionUsers).doc('u').set({
         'uid': 'u',
@@ -363,6 +415,7 @@ void main() {
         ...overrides,
         userOverride(signedIn),
         firestoreProvider.overrideWithValue(firestore),
+        analyticsServiceProvider.overrideWithValue(analytics),
         mascotSpeciesDataProvider.overrideWith((_) async => species),
       ]);
       c
@@ -417,6 +470,7 @@ void main() {
 
       expect((await storedMascot('m1'))[AppConstants.fieldName], 'Sprout');
       expect((await userDoc())[AppConstants.fieldActiveMascotId], 'm1');
+      expect(analytics.events, ['unlocked seed']);
     });
 
     test('nameHatchedMascot fails for a mascot the server lacks', () async {
@@ -425,6 +479,7 @@ void main() {
       await c.read(mascotProvider.notifier).nameHatchedMascot('gone', 'Bud');
 
       expect(c.read(mascotProvider).error, isA<StateError>());
+      expect(analytics.events, isEmpty);
       expect(
         (await userDoc())[AppConstants.fieldActiveMascotId],
         isNot('gone'),
@@ -465,7 +520,22 @@ void main() {
       await c.read(mascotProvider.notifier).markEvolutionSeen();
 
       expect((await storedMascot('m1'))[AppConstants.fieldLastSeenStage], 2);
+      expect(analytics.events, ['evolved seed 2']);
       expect((await storedMascot('m2'))[AppConstants.fieldLastSeenStage], 1);
+    });
+
+    test('markEvolutionSeen sends no event when the write fails', () async {
+      final c = await notifierContainer(
+        signedIn: user.copyWith(activeMascotId: 'm1'),
+        overrides: [
+          mascotRepositoryProvider.overrideWithValue(_FailingRepository()),
+        ],
+      );
+
+      await c.read(mascotProvider.notifier).markEvolutionSeen();
+
+      expect(c.read(mascotProvider).error, isA<StateError>());
+      expect(analytics.events, isEmpty);
     });
 
     test(
@@ -480,6 +550,17 @@ void main() {
         expect(doc[AppConstants.fieldEggPendingDiscovery], isFalse);
       },
     );
+
+    test('a discovery another device acknowledged writes no egg', () async {
+      final c = await notifierContainer(
+        signedIn: user.copyWith(eggPendingDiscovery: false),
+      );
+      final before = await userDoc();
+
+      await c.read(mascotProvider.notifier).acknowledgeEggDiscovery();
+
+      expect(await userDoc(), before);
+    });
 
     test('signed out: state errors and nothing is written', () async {
       final c = await notifierContainer(signedIn: null);

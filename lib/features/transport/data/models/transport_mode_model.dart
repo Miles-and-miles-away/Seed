@@ -3,6 +3,7 @@
 // ignore_for_file: invalid_annotation_target
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'package:seed_app/core/utils/localized.dart';
 import 'package:seed_app/shared/models/emission_source_model.dart';
 
 part 'transport_mode_model.freezed.dart';
@@ -37,16 +38,14 @@ abstract class TransportMode with _$TransportMode {
       _$TransportModeFromJson(json);
 
   /// Localized display name with English fallback.
-  String name(String locale) => switch (locale) {
-    'ja' when nameJa.isNotEmpty => nameJa,
-    'es' when nameEs.isNotEmpty => nameEs,
-    _ => nameEn,
-  };
+  String name(String locale) =>
+      localized(locale, en: nameEn, ja: nameJa, es: nameEs);
 
   /// Localized calculation notes with English fallback.
-  String notes(String locale) => switch (locale) {
-    'ja' when calculationNotesJa.isNotEmpty => calculationNotesJa,
-    'es' when calculationNotesEs.isNotEmpty => calculationNotesEs,
-    _ => calculationNotes,
-  };
+  String notes(String locale) => localized(
+    locale,
+    en: calculationNotes,
+    ja: calculationNotesJa,
+    es: calculationNotesEs,
+  );
 }

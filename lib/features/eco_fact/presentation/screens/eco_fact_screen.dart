@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:seed_app/app/router.dart';
-import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/eco_fact/presentation/providers/eco_fact_providers.dart';
 import 'package:seed_app/features/eco_fact/presentation/widgets/mail_list_tile.dart';
+import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
 import 'package:seed_app/shared/widgets/widgets.dart';
 
@@ -27,7 +27,10 @@ class EcoFactScreen extends ConsumerWidget {
         body: inboxAsync.when(
           data: (items) {
             if (items.isEmpty) {
-              return _EmptyInbox(message: l10n.ecoFactInboxEmpty);
+              return MascotEmptyState(
+                icon: Icons.mark_email_unread_outlined,
+                message: l10n.ecoFactInboxEmpty,
+              );
             }
             return ListView.separated(
               itemCount: items.length,
@@ -36,7 +39,11 @@ class EcoFactScreen extends ConsumerWidget {
             );
           },
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (_, _) => const Center(child: ErrorDisplay()),
+          error: (_, _) => Center(
+            child: ErrorDisplay(
+              onRetry: () => ref.invalidate(ecoFactsProvider),
+            ),
+          ),
         ),
       ),
     );
@@ -60,8 +67,9 @@ class _InboxRow extends ConsumerWidget {
         : MailRowState.unread;
 
     final name = item.fact.name(locale);
+    final teaser = item.fact.teaser(locale);
     final subject = item.isLocked
-        ? l10n.ecoFactInboxLockedSubject
+        ? (teaser.isEmpty ? l10n.ecoFactInboxLockedSubject : teaser)
         : name.isNotEmpty
         ? name
         : l10n.ecoFactTitle;
@@ -71,40 +79,6 @@ class _InboxRow extends ConsumerWidget {
       date: item.date,
       state: state,
       onTap: () => context.push(appRoutes.dailyFactDetail(item.dateKey)),
-    );
-  }
-}
-
-class _EmptyInbox extends StatelessWidget {
-  const _EmptyInbox({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(spacingXxl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.mark_email_unread_outlined,
-              size: spacingHuge,
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-            const SizedBox(height: spacingMd),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

@@ -4,6 +4,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/features/actions/data/models/action_log_model.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
@@ -390,7 +391,7 @@ void main() {
       final reminders = notifications.calls.single;
       expect(reminders.first.time, DateTime(2026, 11, 7, 18));
       expect(reminders.first.title, "Today's eco-fact is waiting");
-      expect(reminders.first.payload, isNull);
+      expect(reminders.first.payload, appRoutes.dailyFact);
     });
 
     test('clears shown notifications at sign-out only', () async {

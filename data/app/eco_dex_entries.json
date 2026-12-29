@@ -1606,18 +1606,18 @@
       "nameEn": "Fast Fashion Crisis",
       "nameJa": "ファストファッションの危機",
       "nameEs": "Crisis de la moda rápida",
-      "factEn": "A truckload of abandoned textiles is dumped in landfill or burned every second, according to figures UNEP cites, and people are estimated to buy 60% more clothes and wear them for half as long.",
-      "factJa": "UNEPが引用する数字によると、毎秒トラック1台分の廃棄された繊維製品が埋立地に捨てられるか焼却されています。また、人々は60%多くの衣類を購入し、着用期間は半分になっていると推定されています。",
-      "factEs": "Según cifras que cita el PNUMA, cada segundo se arroja a un vertedero o se quema el equivalente a un camión de textiles abandonados, y se estima que la gente compra un 60% más de ropa y la usa la mitad de tiempo.",
+      "factEn": "A truckload of clothes is burned or sent to landfill every second, says the World Resources Institute (WRI), and the average consumer bought 60% more clothes in 2014 than in 2000 and kept each one half as long.",
+      "factJa": "世界資源研究所（WRI）によると、毎秒トラック1台分の衣類が焼却されるか埋立地に送られています。また、平均的な消費者が2014年に買った衣類は2000年より60%多く、1着を持つ期間は半分でした。",
+      "factEs": "Según el World Resources Institute (WRI), cada segundo se quema o se envía al vertedero el equivalente a un camión de ropa, y en 2014 el consumidor medio compró un 60% más de ropa que en 2000 y conservó cada prenda la mitad de tiempo.",
       "keyFigureEn": "60%",
       "keyFigureJa": "60%",
       "keyFigureEs": "60%",
       "clueEn": "Estimated rise in how many clothes people buy",
       "clueJa": "人々が買う衣類の推定増加率",
       "clueEs": "Aumento estimado de la ropa que compra la gente",
-      "sourceUrl": "https://www.unep.org/news-and-stories/story/environmental-costs-fast-fashion",
-      "sourceQuote": "The Ellen Macarthur Foundation, a UNEP partner, has estimated that a truckload of abandoned textiles is dumped in landfill or incinerated every second ... Meanwhile, it is estimated that people are buying 60 per cent more clothes and wearing them for half as long.",
-      "sourceAccessed": "2026-11-23",
+      "sourceUrl": "https://www.wri.org/insights/numbers-economic-social-and-environmental-impacts-fast-fashion",
+      "sourceQuote": "One garbage truck of clothes is burned or sent to landfills every second! ... The average consumer bought 60 percent more clothes in 2014 than in 2000, but kept each garment for half as long.",
+      "sourceAccessed": "2026-12-26",
       "iconName": "circular_02",
       "artPrompt": "Colorful clothing rack with a grey smokestack rising behind it",
       "condition": {
@@ -1711,9 +1711,9 @@
         "type": "multiDayChallenge",
         "templateId": "md_zero_waste_week"
       },
-      "hintEn": "Complete the Zero Waste Week challenge",
-      "hintJa": "ゼロウェイストウィークチャレンジを達成しましょう",
-      "hintEs": "Completa el desafío «Semana cero residuos»"
+      "hintEn": "Complete the Recycling Week challenge",
+      "hintJa": "リサイクルウィークチャレンジを達成しましょう",
+      "hintEs": "Completa el desafío «Semana del reciclaje»"
     },
     {
       "id": "circular_06",
@@ -2244,9 +2244,9 @@
         "type": "uniqueZeroCo2Actions",
         "count": 21
       },
-      "hintEn": "Log every zero-CO2 action in the library at least once",
-      "hintJa": "ライブラリのCO2ゼロのアクションをすべて1回以上記録しましょう",
-      "hintEs": "Registra cada acción sin CO2 de la biblioteca al menos una vez"
+      "hintEn": "Log 21 different zero-CO2 actions from the library",
+      "hintJa": "ライブラリのCO2ゼロのアクションを21種類記録しましょう",
+      "hintEs": "Registra 21 acciones distintas sin CO2 de la biblioteca"
     },
     {
       "id": "journey_01",

@@ -1383,7 +1383,7 @@ Same two layers as 8.4/8.10. Methodology page covers:
 - Scope: operational energy only, same convention as Part 1;
   carrier factors and their vintage; why gas heating shows lower
   CO2e than electric on most grids and how that flips as grids
-  decarbonize -- the UK has already crossed the 241 g/kWh line
+  decarbonize -- the UK has already crossed the 280 g/kWh line
   (RESEARCH_ENERGY 2.1), so the copy must say the flip has
   happened, not that it is coming (the one paragraph that ages,
   flagged for the yearly refresh).

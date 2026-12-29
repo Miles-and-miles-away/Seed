@@ -3,6 +3,7 @@
 // ignore_for_file: invalid_annotation_target
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'package:seed_app/core/utils/localized.dart';
 import 'package:seed_app/features/food/data/models/serving_preset_model.dart';
 import 'package:seed_app/shared/models/emission_source_model.dart';
 
@@ -28,6 +29,12 @@ abstract class FoodItem with _$FoodItem {
     @Default([]) List<String> searchTermsEn,
     @Default([]) List<String> searchTermsJa,
     @Default([]) List<String> searchTermsEs,
+
+    /// What the food is or where it comes from. Every food in the quiz
+    /// has one.
+    @Default('') String about,
+    @Default('') String aboutJa,
+    @Default('') String aboutEs,
     @Default('') String calculationNotes,
     @Default('') String calculationNotesJa,
     @Default('') String calculationNotesEs,
@@ -76,18 +83,20 @@ abstract class FoodItem with _$FoodItem {
   ];
 
   /// Localized display name with English fallback.
-  String name(String locale) => switch (locale) {
-    'ja' when nameJa.isNotEmpty => nameJa,
-    'es' when nameEs.isNotEmpty => nameEs,
-    _ => nameEn,
-  };
+  String name(String locale) =>
+      localized(locale, en: nameEn, ja: nameJa, es: nameEs);
+
+  /// Localized introduction with English fallback; empty when it has none.
+  String aboutText(String locale) =>
+      localized(locale, en: about, ja: aboutJa, es: aboutEs);
 
   /// Localized calculation notes with English fallback.
-  String notes(String locale) => switch (locale) {
-    'ja' when calculationNotesJa.isNotEmpty => calculationNotesJa,
-    'es' when calculationNotesEs.isNotEmpty => calculationNotesEs,
-    _ => calculationNotes,
-  };
+  String notes(String locale) => localized(
+    locale,
+    en: calculationNotes,
+    ja: calculationNotesJa,
+    es: calculationNotesEs,
+  );
 
   /// True when a raw grams entry is a trap for this item.
   ///

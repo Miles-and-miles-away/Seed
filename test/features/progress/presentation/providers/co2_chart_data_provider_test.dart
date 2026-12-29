@@ -209,6 +209,22 @@ void main() {
       expect(data.isPlottable, isTrue);
     });
 
+    test('a period is kept until it is invalidated', () async {
+      await seed(today, 300);
+      final c = container();
+      Future<int> grams() async => (await c.read(
+        trendWindowSummariesProvider(TimePeriod.thisWeek).future,
+      )).fold<int>(0, (sum, s) => sum + s.totalCo2Grams);
+      expect(await grams(), 300);
+
+      await seed(today, 500);
+      await pumpEventQueue();
+      expect(await grams(), 300);
+
+      c.invalidate(trendWindowSummariesProvider);
+      expect(await grams(), 500);
+    });
+
     test('the month window reaches back 30 days', () async {
       await seed(today, 300);
       await seed(daysAgo(8), 999);

@@ -13,6 +13,7 @@ const _testFact = EcoFact(
   dayOfYear: 1,
   category: 'mythBuster',
   factEn: 'Test fact content',
+  teaserEn: 'Test teaser',
   sourceEn: 'Test source',
   sourceUrl: 'https://example.com',
   relatedSdgs: [7, 13],
@@ -124,6 +125,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+      expect(find.text('Test teaser'), findsOneWidget);
       expect(find.text('Test fact content'), findsNothing);
     });
 
@@ -132,6 +134,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byIcon(Icons.lock_outline), findsNothing);
+      expect(find.text('Test teaser'), findsNothing);
     });
 
     testWidgets('links to its own entry on the sources page', (tester) async {
@@ -152,7 +155,9 @@ void main() {
       await tester.pumpWidget(wrap(const EcoFactCard(fact: _testFact)));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.textContaining('See on the sources page'));
+      await tester.tap(
+        find.textContaining('See quote and source on our website'),
+      );
       await tester.pumpAndSettle();
 
       expect(urls, ['https://seedahabit.com/sources?lang=en#day-1']);

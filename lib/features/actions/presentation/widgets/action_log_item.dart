@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import 'package:seed_app/core/constants/ui_constants.dart';
+import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/features/actions/data/models/action_log_model.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
+import 'package:seed_app/features/actions/domain/constants/lifetime_savings.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
+import 'package:seed_app/features/actions/presentation/widgets/sdg_badge.dart';
 
 /// Library action names by id in [languageCode]. A log stores the name in
 /// the language active when it was made, so lists show these instead.
@@ -38,6 +41,11 @@ class ActionLogItem extends StatelessWidget {
     final categoryColor = category?.color ?? theme.colorScheme.primary;
     final timeFormat = DateFormat.jm(
       Localizations.localeOf(context).toString(),
+    );
+
+    final co2 = formatCO2Compact(
+      actionLog.co2Grams,
+      Localizations.localeOf(context).languageCode,
     );
 
     return Card(
@@ -93,18 +101,27 @@ class ActionLogItem extends StatelessWidget {
                             color: theme.colorScheme.primary,
                           ),
                           const SizedBox(width: spacingXxs),
-                          Text(
-                            formatCO2Compact(
-                              actionLog.co2Grams,
-                              Localizations.localeOf(context).languageCode,
-                            ),
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.primary,
+                          Flexible(
+                            child: Text(
+                              lifetimeSavingActionIds.contains(
+                                    actionLog.actionId,
+                                  )
+                                  ? AppLocalizations.of(
+                                      context,
+                                    ).co2LifetimeAmount(co2)
+                                  : co2,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.primary,
+                              ),
                             ),
                           ),
                         ],
                       ],
                     ),
+                    if (actionLog.relatedSdgs.isNotEmpty) ...[
+                      const SizedBox(height: spacingXs),
+                      SdgBadgeRow(actionLog.relatedSdgs),
+                    ],
                     if (actionLog.note != null &&
                         actionLog.note!.isNotEmpty) ...[
                       const SizedBox(height: spacingXs),

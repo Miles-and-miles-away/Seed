@@ -123,9 +123,7 @@ class AboutScreen extends ConsumerWidget {
               child: Text(
                 l10n.aboutFooterMade,
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurface.withValues(
-                    alpha: opacityMedium,
-                  ),
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
                 textAlign: TextAlign.center,
               ),

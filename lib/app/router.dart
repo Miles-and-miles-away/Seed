@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../core/constants/app_constants.dart';
+import '../core/constants/ui_constants.dart';
 import '../core/l10n/generated/app_localizations.dart';
 import '../core/utils/app_logger.dart';
 import '../features/actions/presentation/screens/action_history_screen.dart';
@@ -122,6 +123,7 @@ class AppRoutes {
   // Main shell tabs
   String get home => '/home';
   String get progress => '/progress';
+  String get progressEcoDex => '$progress?tab=$progressTabEcoDex';
   String get explore => '/explore';
   String get profile => '/profile';
 
@@ -139,7 +141,7 @@ class AppRoutes {
   /// Exists in debug builds only.
   String get mascotLab => '/home/mascot/lab';
 
-  // Nested under progress
+  /// Exists in debug builds only.
   String get actionHistory => '/progress/history';
 
   // Nested under profile
@@ -275,8 +277,8 @@ GoRouter router(Ref ref) {
                   initialTab: state.uri.queryParameters['tab'],
                 ),
                 routes: [
-                  // Action history nested under progress
-                  _route('history', const ActionHistoryScreen()),
+                  if (kDebugMode)
+                    _route('history', const ActionHistoryScreen()),
                 ],
               ),
             ],
@@ -414,7 +416,19 @@ GoRouter router(Ref ref) {
     errorBuilder: (context, state) {
       appLogger.warning('No route for ${state.uri}');
       return Scaffold(
-        body: Center(child: Text(AppLocalizations.of(context).routeNotFound)),
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(AppLocalizations.of(context).routeNotFound),
+              const SizedBox(height: spacingLg),
+              FilledButton(
+                onPressed: () => context.go(appRoutes.home),
+                child: Text(AppLocalizations.of(context).routeNotFoundAction),
+              ),
+            ],
+          ),
+        ),
       );
     },
   );

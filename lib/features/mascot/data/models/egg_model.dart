@@ -7,8 +7,8 @@ part 'egg_model.g.dart';
 
 /// Represents a pending egg waiting to hatch.
 ///
-/// Stored on the user document. The egg hatches after 30
-/// consecutive days of activity from when it was received.
+/// Stored on the user document. The egg hatches after
+/// `eggHatchingStreakRequired` consecutive days of activity.
 @freezed
 abstract class EggModel with _$EggModel {
   const factory EggModel({

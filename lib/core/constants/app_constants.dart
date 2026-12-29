@@ -1,11 +1,8 @@
 /// App-wide constants
 abstract class AppConstants {
   // Level system
-  static const pointsPerLevel = 100; // Base points needed per level
-  // Each level requires 1.05x more points than the last. Tuned so a
-  // full evolution (level 50, ~19,800 cumulative points) takes ~4-5
-  // months at ~150 points/day; stage 2 ~1 week, stage 3 ~4 weeks.
-  static const levelScalingFactor = 1.05;
+  static const pointsPerLevel = 21;
+  static const levelScalingFactor = 1.025;
 
   // Daily challenge reminder
   static const defaultReminderHour = 18;
@@ -33,6 +30,11 @@ abstract class AppConstants {
   /// syncOfflineLogs function.
   static const maxOfflineLogAgeDays = 30;
   static const maxOfflineLogsPerSync = 200;
+
+  /// Shortest time between two offline syncs, and between two action logs.
+  static const syncGap = Duration(seconds: 10);
+  static const actionLogGap = Duration(seconds: 5);
+
   static const collectionActionLog = 'actionLog';
   static const collectionCustomActions = 'customActions';
   static const collectionGardenBeds = 'gardenBeds';
@@ -54,7 +56,7 @@ abstract class AppConstants {
       'https://seedahabit.com/calculator-sources';
 
   // Egg & hatching system
-  static const eggHatchingStreakRequired = 30;
+  static const eggHatchingStreakRequired = 7;
   // Evolution stage a mascot must reach before the next species
   // becomes available to hatch.
   static const speciesUnlockStage = 3;
@@ -149,6 +151,7 @@ abstract class AppConstants {
   static const fieldActionReminders = 'actionReminders';
   static const fieldAnalyticsEnabled = 'analyticsEnabled';
   static const fieldThemeMode = 'themeMode';
+  static const fieldHapticsEnabled = 'hapticsEnabled';
   static const fieldSeenStreakMilestones = 'seenStreakMilestones';
   static const fieldWalkthroughFound = 'walkthroughFound';
   static const fieldGreetedDate = 'greetedDate';

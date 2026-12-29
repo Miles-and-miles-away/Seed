@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 
+import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/theme/app_colors.dart';
 
@@ -40,8 +41,8 @@ class RainbowSunPainter extends CustomPainter {
   /// Maximum ball radius as a fraction of half the container width
   static const double _maxRadiusFraction = 0.25;
 
-  /// Each SDG gets exactly 360/17 degrees
-  static const double _angleStep = 2 * math.pi / 17;
+  /// Each SDG gets an equal share of the circle
+  static const double _angleStep = 2 * math.pi / AppConstants.sdgMaxGoal;
 
   /// Start from top (-90 degrees or -π/2)
   static const double _startAngle = -math.pi / 2;
@@ -107,7 +108,7 @@ class RainbowSunPainter extends CustomPainter {
     final innerRadius = ballRadius + 8; // Gap from ball
     final outerRadius = ballRadius + 40; // Bar thickness of 32
 
-    for (var sdgNumber = 1; sdgNumber <= 17; sdgNumber++) {
+    for (var sdgNumber = 1; sdgNumber <= AppConstants.sdgMaxGoal; sdgNumber++) {
       final isCompleted = _completedSet.contains(sdgNumber);
       final sdgColor = sdgColors[sdgNumber - 1];
 
@@ -182,7 +183,7 @@ class RainbowSunPainter extends CustomPainter {
     // Rays start from outside the bar segments
     final rayStartRadius = ballRadius + 48;
 
-    for (var sdgNumber = 1; sdgNumber <= 17; sdgNumber++) {
+    for (var sdgNumber = 1; sdgNumber <= AppConstants.sdgMaxGoal; sdgNumber++) {
       if (!_completedSet.contains(sdgNumber)) continue;
 
       // Ray is centered in the middle of its segment

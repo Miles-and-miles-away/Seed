@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -5,6 +8,7 @@ import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
 
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
+import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/eco_fact/presentation/providers/eco_fact_providers.dart';
 import 'package:seed_app/features/energy/data/energy_behaviors_data.dart';
 import 'package:seed_app/features/energy/presentation/providers/energy_providers.dart';
@@ -68,6 +72,39 @@ void main() {
         ),
       );
       expect(days, [1]);
+    });
+
+    test('is dealt again only for new facts or entries', () async {
+      final users = StreamController<AppUserModel?>();
+      addTearDown(users.close);
+      final container = await pumpedContainer([
+        currentUserProvider.overrideWith((_) => users.stream),
+        ecoFactsProvider.overrideWith((_) async => facts),
+        ...emptyTextSources(),
+      ]);
+      Future<void> emit(AppUserModel user) async {
+        users.add(user);
+        await pumpEventQueue();
+      }
+
+      final pools = <int>[];
+      container.listen(factGamesPoolProvider('en'), (_, next) {
+        if (next case AsyncData(:final value)) pools.add(value.length);
+      });
+      AppUserModel user(int points, List<String> dates) => AppUserModel(
+        uid: 'u',
+        email: 'e',
+        points: points,
+        unlockedFactDates: dates,
+      );
+      await emit(user(0, ['2026-01-02']));
+      expect(pools, [1]);
+
+      await emit(user(10, ['2026-01-02']));
+      expect(pools, [1]);
+
+      await emit(user(10, ['2026-01-02', '2026-01-03']));
+      expect(pools, [1, 2]);
     });
 
     test('is empty with no user', () async {
@@ -164,7 +201,7 @@ void main() {
         foodItemsProvider.overrideWith((_) => Future.error('offline')),
         transportModesProvider.overrideWith((_) async => modes),
         energyBehaviorsProvider.overrideWith((_) async => behaviors),
-      ]);
+      ], retry: (_, _) => null);
       final facts = await container.read(
         factGamesCalculatorFactsProvider('es').future,
       );

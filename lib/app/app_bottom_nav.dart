@@ -84,6 +84,7 @@ class AppBottomNav extends StatelessWidget {
           Expanded(
             child: WalkthroughShimmer(
               item: WalkthroughItem.progress,
+              atHome: currentIndex == 0,
               child: _NavBarItem(
                 icon: Icons.calendar_today_outlined,
                 selectedIcon: Icons.calendar_today,
@@ -96,6 +97,7 @@ class AppBottomNav extends StatelessWidget {
           Expanded(
             child: WalkthroughShimmer(
               item: WalkthroughItem.logAction,
+              atHome: currentIndex == 0,
               child: _NavBarItem(
                 icon: Icons.add_circle_outline,
                 selectedIcon: Icons.add_circle,
@@ -110,6 +112,7 @@ class AppBottomNav extends StatelessWidget {
             child: WalkthroughShimmer(
               item: WalkthroughItem.calculators,
               orItem: WalkthroughItem.quiz,
+              atHome: currentIndex == 0,
               child: _NavBarItem(
                 icon: Icons.explore_outlined,
                 selectedIcon: Icons.explore,
@@ -159,41 +162,45 @@ class _NavBarItem extends StatelessWidget {
         ? colorScheme.primary
         : colorScheme.onSurfaceVariant;
 
-    return InkWell(
-      onTap: onTap,
-      onHover: onHover,
-      borderRadius: borderRadiusMd,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: spacingXs,
-          vertical: spacingSm,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(isSelected ? selectedIcon : icon, color: color, size: 24),
-            const SizedBox(height: spacingXs),
-            // Labels render at natural size; FittedBox.scaleDown only
-            // shrinks them when a translation (e.g. JP katakana) would
-            // overflow the Expanded cell.
-            MediaQuery.withClampedTextScaling(
-              maxScaleFactor: _maxLabelScale,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  softWrap: false,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: color,
-                    fontWeight: isSelected
-                        ? FontWeight.w600
-                        : FontWeight.normal,
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      child: InkWell(
+        onTap: onTap,
+        onHover: onHover,
+        borderRadius: borderRadiusMd,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: spacingXs,
+            vertical: spacingSm,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(isSelected ? selectedIcon : icon, color: color, size: 24),
+              const SizedBox(height: spacingXs),
+              // Labels render at natural size; FittedBox.scaleDown only
+              // shrinks them when a translation (e.g. JP katakana) would
+              // overflow the Expanded cell.
+              MediaQuery.withClampedTextScaling(
+                maxScaleFactor: _maxLabelScale,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: color,
+                      fontWeight: isSelected
+                          ? FontWeight.w600
+                          : FontWeight.normal,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -8,6 +8,7 @@ import 'package:seed_app/features/progress/domain/entities/calendar_day_data.dar
 import 'package:seed_app/features/progress/presentation/providers/progress_providers.dart';
 import 'package:seed_app/features/progress/presentation/widgets/progress_calendar.dart';
 import 'package:seed_app/shared/providers/app_language_provider.dart';
+import 'package:seed_app/shared/widgets/widgets.dart';
 
 /// Test implementation of SelectedMonth notifier for testing purposes.
 class TestSelectedMonth extends SelectedMonth {
@@ -189,14 +190,17 @@ void main() {
           ),
           monthCalendarDataProvider.overrideWith((ref) => completer.future),
         ],
-        child: const MaterialApp(home: Scaffold(body: ProgressCalendar())),
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: appSupportedLocales,
+          home: Scaffold(body: ProgressCalendar()),
+        ),
       );
 
       await tester.pumpWidget(widget);
       await tester.pump(); // Initial build
 
-      // Should show loading indicator
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(SkeletonGrid), findsOneWidget);
 
       // Complete the future to clean up
       completer.complete(<CalendarDayData>[]);
@@ -265,5 +269,53 @@ void main() {
       // We're checking that at least some day numbers are displayed
       expect(find.text('15'), findsOneWidget);
     });
+  });
+
+  testWidgets('a past day reads as a button with its date and result', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    CalendarDayData day(int day, {bool isFuture = false}) => CalendarDayData(
+      date: DateTime(2024, 1, day),
+      goalCount: day,
+      goalTarget: 5,
+      completedSdgs: const [],
+      isToday: false,
+      isFuture: isFuture,
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          selectedMonthProvider.overrideWith(
+            () => TestSelectedMonth(DateTime(2024)),
+          ),
+          monthCalendarDataProvider.overrideWith(
+            (ref) async => [day(1), day(2), day(3, isFuture: true)],
+          ),
+        ],
+        child: const MaterialApp(
+          locale: Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: appSupportedLocales,
+          home: Scaffold(body: ProgressCalendar()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getSemantics(find.bySemanticsLabel(RegExp('January 2, 2024'))),
+      isSemantics(
+        label: 'Tuesday, January 2, 2024. 2 actions logged. Daily goal: 5.',
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
+    expect(find.bySemanticsLabel(RegExp('1 action logged')), findsOneWidget);
+    expect(
+      tester.getSemantics(find.text('3')),
+      isSemantics(label: '3', isButton: false),
+    );
+    semantics.dispose();
   });
 }

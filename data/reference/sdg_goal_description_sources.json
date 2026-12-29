@@ -46,6 +46,16 @@
       "accessed": "2026-12-21"
     },
     {
+      "goal": 1,
+      "figureEn": "the line was $1.25 when the goals were set",
+      "source": "UN SDG Knowledge Platform, Goal 1, target 1.1",
+      "publisher": "UN DESA",
+      "url": "https://sdgs.un.org/goals/goal1",
+      "referenceYear": 2015,
+      "quote": "currently measured as people living on less than $1.25 a day",
+      "accessed": "2026-12-26"
+    },
+    {
       "goal": 2,
       "figureEn": "peaked in 2022 and has fallen for three years in a row",
       "source": "The State of Food Security and Nutrition in the World 2026",
@@ -75,6 +85,26 @@
       "quote": "World | Employment in agriculture (% of total employment) (modeled ILO estimate) | 25.7613333129009",
       "quoteUrl": "https://api.worldbank.org/v2/en/indicator/SL.AGR.EMPL.ZS?downloadformat=csv",
       "accessed": "2026-12-21"
+    },
+    {
+      "goal": 3,
+      "figureEn": "AIDS-related deaths fell by 35%",
+      "source": "The Sustainable Development Goals Report 2026, Goal 3",
+      "publisher": "UN DESA",
+      "url": "https://unstats.un.org/sdgs/report/2026/Goal-03/",
+      "referenceYear": 2024,
+      "quote": "Since 2015, new HIV infections fell by 30 per cent and AIDS-related deaths fell by 35 per cent by 2024.",
+      "accessed": "2026-12-26"
+    },
+    {
+      "goal": 3,
+      "figureEn": "634,000",
+      "source": "WHO fact sheet, Malaria",
+      "publisher": "WHO",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/malaria",
+      "referenceYear": 2025,
+      "quote": "The estimated number of malaria deaths stood at 634 000 in 2025 compared to 628 000 in 2024.",
+      "accessed": "2026-12-26"
     },
     {
       "goal": 4,
@@ -148,6 +178,26 @@
       "referenceYear": 2024,
       "quote": "1 in 4 people globally still lack access to safe drinking water",
       "accessed": "2026-11-23"
+    },
+    {
+      "goal": 7,
+      "figureEn": "More people than ever have electricity and clean cooking",
+      "source": "The Sustainable Development Goals Report 2026, Goal 7",
+      "publisher": "UN DESA",
+      "url": "https://unstats.un.org/sdgs/report/2026/Goal-07/",
+      "referenceYear": 2026,
+      "quote": "More people than ever have access to electricity and clean cooking, even as sub-Saharan Africa is being left behind.",
+      "accessed": "2026-12-26"
+    },
+    {
+      "goal": 7,
+      "figureEn": "renewable energy is not growing at the scale needed",
+      "source": "The Sustainable Development Goals Report 2026, Goal 7",
+      "publisher": "UN DESA",
+      "url": "https://unstats.un.org/sdgs/report/2026/Goal-07/",
+      "referenceYear": 2026,
+      "quote": "Renewable energy use continues to grow but not at the scale needed to achieve international energy, climate and development objectives.",
+      "accessed": "2026-12-26"
     },
     {
       "goal": 8,
@@ -246,8 +296,18 @@
       "publisher": "UN DESA / FAO",
       "url": "https://unstats.un.org/sdgs/report/2026/extended-report/Extended-Report-2026_Goal-6.pdf",
       "referenceYear": 2023,
-      "quote": "Despite its low efficiency, agriculture saw the greatest relative improvement (39 %), surpassing gains in the industrial (33 %) and service (10 %) sectors.",
-      "accessed": "2026-11-23"
+      "quote": "In 2023, the industrial sector has a WUE equivalent to 38 USD/m3, the services sector 115.5 USD/m3 and the agriculture sector 0.7 USD/m3. Despite its low efficiency, agriculture saw the greatest relative improvement (39 %), surpassing gains in the industrial (33 %) and service (10 %) sectors.",
+      "accessed": "2026-12-26"
+    },
+    {
+      "goal": 14,
+      "figureEn": "about half of the oxygen produced on Earth",
+      "source": "How much oxygen comes from the ocean?",
+      "publisher": "NOAA",
+      "url": "https://oceanservice.noaa.gov/facts/ocean-oxygen.html",
+      "referenceYear": 2026,
+      "quote": "About half of Earth's oxygen comes from the ocean; about the same amount is consumed by marine life.",
+      "accessed": "2026-12-26"
     },
     {
       "goal": 15,

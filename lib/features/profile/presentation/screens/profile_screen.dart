@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
+import 'package:seed_app/core/theme/app_colors.dart';
 import 'package:seed_app/core/theme/text_styles.dart';
 import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
@@ -20,6 +21,7 @@ import 'package:seed_app/shared/services/streak_service.dart';
 import 'package:seed_app/shared/widgets/stage_badge.dart';
 import 'package:seed_app/shared/widgets/widgets.dart';
 import '../providers/profile_providers.dart';
+import '../widgets/my_goal_card.dart';
 
 const _listIconSize = 24.0;
 
@@ -50,9 +52,7 @@ class ProfileScreen extends ConsumerWidget {
       ),
       body: userAsync.when(
         data: (user) {
-          if (user == null) {
-            return const Center(child: CircularProgressIndicator());
-          }
+          if (user == null) return const _ProfileSkeleton();
 
           return SingleChildScrollView(
             padding: const EdgeInsets.all(spacingLg),
@@ -66,6 +66,9 @@ class ProfileScreen extends ConsumerWidget {
 
                 // Level progress
                 _buildLevelSection(ref, theme, colorScheme, user, l10n),
+
+                const SizedBox(height: spacingXxl),
+                const MyGoalCard(),
 
                 if (ref.watch(hasMascotProvider)) ...[
                   const SizedBox(height: spacingXxl),
@@ -85,7 +88,7 @@ class ProfileScreen extends ConsumerWidget {
 
                 // Sign out button
                 OutlinedButton.icon(
-                  onPressed: () => ref.read(authProvider.notifier).signOut(),
+                  onPressed: () => _confirmSignOut(context, ref, l10n),
                   icon: const Icon(Icons.logout),
                   label: Text(l10n.authLogout),
                 ),
@@ -93,7 +96,7 @@ class ProfileScreen extends ConsumerWidget {
             ),
           );
         },
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const _ProfileSkeleton(),
         error: (_, _) => Center(
           child: ErrorDisplay(
             onRetry: () => ref.invalidate(currentUserProvider),
@@ -101,6 +104,20 @@ class ProfileScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _confirmSignOut(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+  ) async {
+    final confirmed = await showConfirmDialog(
+      context,
+      message: l10n.authLogoutConfirm,
+      confirmLabel: l10n.authLogout,
+    );
+    if (!context.mounted) return;
+    if (confirmed) await ref.read(authProvider.notifier).signOut();
   }
 
   Widget _buildUserHeader(
@@ -328,7 +345,11 @@ class ProfileScreen extends ConsumerWidget {
                 value:
                     '${displayedStreak(storedStreak: user.currentStreak, lastActionDate: user.lastActionDate, lastActionUtcOffsetMinutes: user.lastActionUtcOffsetMinutes, lastActionDay: user.lastActionDay, now: ref.watch(clockProvider)())}',
                 label: l10n.profileCurrentStreak,
-                iconColor: Colors.orange,
+                iconColor: readableTextColor(
+                  AppColors.streak,
+                  theme.brightness,
+                  large: true,
+                ),
               ),
             ),
             const SizedBox(width: spacingMd),
@@ -337,7 +358,7 @@ class ProfileScreen extends ConsumerWidget {
                 icon: Icons.emoji_events,
                 value: '${user.longestStreak}',
                 label: l10n.profileLongestStreak,
-                iconColor: Colors.amber,
+                iconColor: readableTextColor(AppColors.gold, theme.brightness),
               ),
             ),
           ],
@@ -378,6 +399,48 @@ class ProfileScreen extends ConsumerWidget {
           iconColor: colorScheme.tertiary,
         ),
       ],
+    );
+  }
+}
+
+/// Approximates the header, level card, goal and mascot rows, and stat cards.
+class _ProfileSkeleton extends StatelessWidget {
+  const _ProfileSkeleton();
+
+  static const double _headerHeight = 120;
+  static const double _levelHeight = 181;
+  static const double _goalRowHeight = 80;
+  static const double _mascotRowHeight = 72;
+  static const double _statCardHeight = 121;
+  static const _statCardCount = 5;
+
+  @override
+  Widget build(BuildContext context) {
+    return const SingleChildScrollView(
+      physics: NeverScrollableScrollPhysics(),
+      padding: EdgeInsets.all(spacingLg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SkeletonLine(width: double.infinity, height: _headerHeight),
+          SizedBox(height: spacingXxl),
+          SkeletonLine(width: double.infinity, height: _levelHeight),
+          SizedBox(height: spacingXxl),
+          SkeletonLine(width: double.infinity, height: _goalRowHeight),
+          SizedBox(height: spacingXxl),
+          SkeletonLine(width: double.infinity, height: _mascotRowHeight),
+          SizedBox(height: spacingXxl),
+          SkeletonGrid(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              mainAxisExtent: _statCardHeight,
+              mainAxisSpacing: spacingMd,
+              crossAxisSpacing: spacingMd,
+            ),
+            itemCount: _statCardCount,
+          ),
+        ],
+      ),
     );
   }
 }

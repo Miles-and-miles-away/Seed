@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +16,7 @@ import 'package:seed_app/features/food/data/models/meal_ingredient_model.dart';
 import 'package:seed_app/features/food/data/models/serving_preset_model.dart';
 import 'package:seed_app/features/food/domain/services/food_calculator.dart';
 import 'package:seed_app/features/food/presentation/providers/food_providers.dart';
+import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/features/quiz/quiz.dart';
 import 'package:seed_app/features/settings/data/models/user_settings_model.dart';
 import 'package:seed_app/features/transport/data/models/transport_mode_model.dart';
@@ -109,10 +111,12 @@ void main() {
     int seed = 1,
     Locale? locale,
     ThemeData? theme,
+    String? mascotAsset,
   }) => createTestWidget(
     locale: locale,
     theme: theme,
     overrides: [
+      activeMascotAssetPathProvider.overrideWith((_) => mascotAsset),
       energyBehaviorsProvider.overrideWith((_) async => behaviors ?? _pair),
       energyCarrierFactorsProvider.overrideWith(
         (_) async => const CarrierFactors(grid: 458, gas: 182),
@@ -193,11 +197,13 @@ void main() {
     });
 
     testWidgets('a right answer adds to the streak', (tester) async {
+      final haptics = recordHaptics(tester);
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
 
       expect(find.text('Streak: 0'), findsOneWidget);
       await answer(tester, correctly: true);
+      expect(haptics, ['HapticFeedbackType.mediumImpact']);
       expect(find.text('Right!'), findsOneWidget);
       expect(find.text('Streak: 1'), findsOneWidget);
 
@@ -266,6 +272,37 @@ void main() {
       await answer(tester, correctly: true);
       expect(find.text('Streak: 1'), findsOneWidget);
       expect(burstKey(), const ValueKey(2));
+    });
+
+    testWidgets('the mascot giggles once in a run that beats an old best', (
+      tester,
+    ) async {
+      final giggles = find.byType(MascotCheer);
+
+      Future<void> next() async {
+        await tester.tap(find.text('Keep going'));
+        await tester.pumpAndSettle();
+      }
+
+      await tester.pumpWidget(
+        buildApp(mascotAsset: 'assets/eco_dex/climate_02.svg'),
+      );
+      await tester.pumpAndSettle();
+      await answer(tester, correctly: true);
+      await next();
+      await answer(tester, correctly: false);
+      await next();
+      await answer(tester, correctly: true);
+      expect(giggles, findsNothing);
+      await next();
+      await answer(tester, correctly: true);
+      expect(giggles, findsOneWidget);
+      final key = tester.widget(giggles).key;
+      await next();
+      await answer(tester, correctly: true);
+      expect(tester.widget(giggles).key, key);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
     });
 
     testWidgets('an exhausted deck offers a restart, not an error', (
@@ -386,10 +423,16 @@ void main() {
 
       // Filled with the round's domain colour, so a food round and an
       // energy round do not look like the same game.
+      final surface = Theme.of(
+        tester.element(find.byType(Card).first),
+      ).colorScheme.surface;
       for (var i = 0; i < 2; i++) {
         expect(
           tester.widget<Card>(find.byType(Card).at(i)).color,
-          ActionCategory.energy.color.withValues(alpha: opacityLight),
+          Color.alphaBlend(
+            ActionCategory.energy.color.withValues(alpha: opacityLight),
+            surface,
+          ),
         );
       }
 
@@ -414,12 +457,12 @@ void main() {
 
       // A committed quarter turn leaves a clean vertical stack: both
       // tokens on the centre line, the lifted one wholly above the
-      // other, and neither rotated -- a tilted card would widen its
-      // bounding box beyond the width it was laid out at.
+      // other, and both widened to the page for the figures.
       expect(leftAfter.center.dx, closeTo(rightAfter.center.dx, 0.5));
       expect(rightAfter.bottom, lessThanOrEqualTo(leftAfter.top));
-      expect(leftAfter.width, closeTo(leftBefore.width, 0.5));
-      expect(rightAfter.width, closeTo(rightBefore.width, 0.5));
+      final page = rightBefore.right - leftBefore.left;
+      expect(leftAfter.width, closeTo(page, 0.5));
+      expect(rightAfter.width, closeTo(page, 0.5));
     });
 
     // Rounds rotate between the three datasets, but a PAIR never does:
@@ -706,6 +749,180 @@ void main() {
     });
   });
 
+  group('shrink on touch', () {
+    testWidgets('a finger shrinks both tokens to their names', (tester) async {
+      await tester.pumpWidget(buildApp());
+      await tester.pumpAndSettle();
+      Rect token(int index) => tester.getRect(find.byType(Card).at(index));
+      final space = tester.getRect(find.byType(QuizTokenPair));
+      final rest = token(0);
+
+      final finger = await tester.startGesture(tester.getCenter(tokenTitle(1)));
+      await tester.pumpAndSettle();
+      expect(token(0).height, lessThan(rest.height / 2));
+      expect(token(1).size, token(0).size);
+      expect(find.text('1 use'), findsNothing);
+      expect(find.byType(InfoIconButton), findsNothing);
+
+      // The whole turn fits the space the full tokens took.
+      for (var step = 0; step < 12; step++) {
+        await finger.moveBy(const Offset(0, -15));
+        await tester.pump();
+        expect(tester.getRect(find.byType(QuizTokenPair)), space);
+        for (final index in [0, 1]) {
+          expect(token(index).top, greaterThanOrEqualTo(space.top));
+          expect(token(index).bottom, lessThanOrEqualTo(space.bottom));
+        }
+      }
+      expect(token(1).bottom, lessThanOrEqualTo(token(0).top));
+
+      // Dragged back level, letting go restores them unanswered.
+      await finger.moveBy(const Offset(0, 78));
+      await tester.pump();
+      await finger.up();
+      await tester.pumpAndSettle();
+      expect(find.text('Keep going'), findsNothing);
+      expect(token(0), rest);
+    });
+
+    testWidgets('a finger on an info button leaves the tokens be', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildApp());
+      await tester.pumpAndSettle();
+      final rest = tester.getRect(find.byType(Card).first);
+
+      final finger = await tester.startGesture(
+        tester.getCenter(find.byType(InfoIconButton).first),
+      );
+      await tester.pump(durationNormal);
+      expect(tester.getRect(find.byType(Card).first), rest);
+      await finger.up();
+      await tester.pumpAndSettle();
+      expect(find.byType(QuizItemSheet), findsOneWidget);
+    });
+
+    testWidgets('a long look lets go unanswered, a quick tap answers', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildApp());
+      await tester.pumpAndSettle();
+      final rest = tester.getRect(find.byType(Card).first);
+
+      final finger = await tester.startGesture(tester.getCenter(tokenTitle(1)));
+      await tester.pump(kLongPressTimeout + durationNormal);
+      await finger.up();
+      await tester.pumpAndSettle();
+      expect(find.text('Keep going'), findsNothing);
+      expect(tester.getRect(find.byType(Card).first), rest);
+
+      await tester.tap(tokenTitle(1));
+      await tester.pumpAndSettle();
+      expect(find.text('Keep going'), findsOneWidget);
+    });
+
+    testWidgets('a touch the system takes away restores the tokens', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildApp());
+      await tester.pumpAndSettle();
+      final rest = tester.getRect(find.byType(Card).first);
+
+      final finger = await tester.startGesture(tester.getCenter(tokenTitle(1)));
+      await tester.pumpAndSettle();
+      expect(tester.getRect(find.byType(Card).first), isNot(rest));
+      await finger.cancel();
+      await tester.pumpAndSettle();
+      expect(find.text('Keep going'), findsNothing);
+      expect(tester.getRect(find.byType(Card).first), rest);
+    });
+
+    for (final (travel, answers) in [(40.0, false), (50.0, true)]) {
+      testWidgets(
+        'a ${travel.round()}pt drag ${answers ? 'answers' : 'does '
+                  'not answer'}',
+        (tester) async {
+          await tester.pumpWidget(buildApp());
+          await tester.pumpAndSettle();
+
+          final finger = await tester.startGesture(
+            tester.getCenter(tokenTitle(1)),
+          );
+          for (var moved = 0.0; moved < travel; moved += 10) {
+            await finger.moveBy(const Offset(0, -10));
+            await tester.pump();
+          }
+          await finger.up();
+          await tester.pumpAndSettle();
+          expect(
+            find.text('Keep going'),
+            answers ? findsOneWidget : findsNothing,
+          );
+        },
+      );
+    }
+
+    for (final held in [0, 1]) {
+      testWidgets('the held token ${held + 1} rides over the other', (
+        tester,
+      ) async {
+        await tester.pumpWidget(buildApp());
+        await tester.pumpAndSettle();
+        Finder surface(int index) => find
+            .descendant(
+              of: find.byType(Card).at(index),
+              matching: find.byType(Material),
+            )
+            .first;
+
+        final finger = await tester.startGesture(
+          tester.getCenter(tokenTitle(held)),
+        );
+        for (var step = 0; step < 6; step++) {
+          await finger.moveBy(const Offset(0, -10));
+          await tester.pump();
+        }
+        final shared = tester
+            .getRect(surface(0))
+            .intersect(tester.getRect(surface(1)));
+        expect(shared.width, greaterThan(0));
+        expect(shared.height, greaterThan(0));
+        final targets = tester
+            .hitTestOnBinding(shared.center)
+            .path
+            .map((entry) => entry.target);
+        expect(targets, contains(tester.renderObject(surface(held))));
+        expect(
+          targets,
+          isNot(contains(tester.renderObject(surface(1 - held)))),
+        );
+        await finger.up();
+        await tester.pumpAndSettle();
+      });
+    }
+
+    testWidgets('a second finger on an info button leaves no trace', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildApp());
+      await tester.pumpAndSettle();
+      final rest = tester.getRect(find.byType(Card).first);
+      final info = tester.getCenter(find.byType(InfoIconButton).first);
+
+      final first = await tester.startGesture(info);
+      final second = await tester.startGesture(info);
+      await first.cancel();
+      await second.cancel();
+      await tester.pumpAndSettle();
+
+      final finger = await tester.startGesture(tester.getCenter(tokenTitle(1)));
+      await tester.pumpAndSettle();
+      expect(tester.getRect(find.byType(Card).first), isNot(rest));
+      await finger.up();
+      await tester.pumpAndSettle();
+    });
+  });
+
   group('info sheet', () {
     Finder inSheet(Finder finder) =>
         find.descendant(of: find.byType(QuizItemSheet), matching: finder);
@@ -764,6 +981,42 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(QuizItemSheet), findsNothing);
       expect(find.byType(ScienceSheet), findsOneWidget);
+    });
+
+    testWidgets('introduces a food before the answer, in any language', (
+      tester,
+    ) async {
+      final okra = FoodItem.fromJson(
+        datasetEntries(
+          rawDatasetRoot('data/app/food_items.json'),
+          'items',
+        ).firstWhere((item) => item['id'] == 'okra'),
+      );
+      for (final (locale, about) in [
+        ('en', okra.about),
+        ('ja', okra.aboutJa),
+        ('es', okra.aboutEs),
+      ]) {
+        final l10n = lookupAppLocalizations(Locale(locale));
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: Locale(locale),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: QuizItemSheet(
+                card: foodQuizCard(l10n, locale, okra),
+                domain: QuizDomain.food,
+                revealed: false,
+                note: '',
+                onScience: () {},
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(inSheet(find.text(about)), findsOneWidget, reason: locale);
+      }
     });
 
     testWidgets('the lowered token still opens its sheet', (tester) async {
@@ -1123,6 +1376,19 @@ void main() {
     );
   });
 
+  testWidgets('the streak line wraps at twice the text size', (tester) async {
+    sizeViewport(tester, size: const Size(320, 568));
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getTopLeft(find.text('Best: 0')).dy,
+      greaterThan(tester.getTopLeft(find.text('Streak: 0')).dy),
+    );
+  });
+
   group('after an answer', () {
     testWidgets('says the verdict and the streak', (tester) async {
       await tester.pumpWidget(buildApp());
@@ -1275,22 +1541,25 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        await tapToken(tester, dryerIndex(tester));
 
         final l10n = lookupAppLocalizations(const Locale('ja'));
         final bad = <String>[];
-        for (final text in [
-          l10n.quizSubtitle,
-          l10n.quizQuestion,
-          l10n.quizCorrect,
-          l10n.energyGridBasisNoteRatio(458),
-          l10n.quizNoPointsNote,
-        ]) {
+        void check(String text) {
           final lines = renderedLines(tester, find.text(text));
           if (lines.length > 1 && lines.last.characters.length < 2) {
             bad.add('$lines');
           }
         }
+
+        // The verdict takes the instruction's place.
+        check(l10n.quizQuestion);
+        await tapToken(tester, dryerIndex(tester));
+        [
+          l10n.quizSubtitle,
+          l10n.quizCorrect,
+          l10n.energyGridBasisNoteRatio(458),
+          l10n.quizNoPointsNote,
+        ].forEach(check);
         expect(bad, isEmpty);
       });
     }

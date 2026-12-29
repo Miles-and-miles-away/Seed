@@ -45,7 +45,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Daily trend'), findsOneWidget);
+      expect(find.text('Daily trend, last 7 days'), findsOneWidget);
       expect(find.text('average'), findsOneWidget);
       expect(find.text('trend'), findsOneWidget);
       expect(find.byType(LineChart), findsOneWidget);
@@ -64,7 +64,7 @@ void main() {
 
       expect(
         find.bySemanticsLabel(
-          'CO2 saved per day over 7 days. '
+          'CO2e saved per day over 7 days. '
           'Average 867\u00a0g a day, highest 1.2\u00a0kg.',
         ),
         findsOneWidget,

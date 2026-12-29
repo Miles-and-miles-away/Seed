@@ -11,6 +11,7 @@ import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/mascot/data/mascot_species_loader.dart';
 import 'package:seed_app/features/mascot/data/models/mascot_species_model.dart';
+import 'package:seed_app/shared/widgets/error_display.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
 import '../providers/mascot_providers.dart';
 import '../widgets/mascot_display.dart';
@@ -74,7 +75,15 @@ class _MascotSelectionScreenState extends ConsumerState<MascotSelectionScreen> {
     final allSpecies = speciesAsync.value;
 
     if (allSpecies == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return Scaffold(
+        body: Center(
+          child: speciesAsync.hasError
+              ? ErrorDisplay(
+                  onRetry: () => ref.invalidate(mascotSpeciesDataProvider),
+                )
+              : const CircularProgressIndicator(),
+        ),
+      );
     }
     // Only currently-offered species can be picked as a starter.
     final speciesList = selectableSpecies(allSpecies);

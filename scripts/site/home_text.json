@@ -155,9 +155,9 @@
     "es": "Desbloquea nuevas mascotas a medida que avanzas"
   },
   "unlock_body": {
-    "en": "When your mascot reaches its third stage, a mysterious egg appears beside it. Log actions every day for 30 days and it hatches into a new companion, like Coral. Each mascot brings its own colours to the whole app.",
-    "ja": "マスコットが3番目の段階まで育つと、そばに不思議なタマゴが現れます。30日間毎日アクションを記録すると孵化して、コーラルのような新しい相棒が生まれます。マスコットごとに、アプリ全体がそれぞれの色に変わります。",
-    "es": "Cuando tu mascota llega a su tercera etapa, aparece un huevo misterioso a su lado. Registra acciones todos los días durante 30 días y eclosionará un nuevo compañero, como Coral. Cada mascota trae sus propios colores a toda la aplicación."
+    "en": "When your mascot reaches its third stage, a mysterious egg appears beside it. Log actions every day for 7 days and it hatches into a new companion, like Coral. Each mascot brings its own colours to the whole app.",
+    "ja": "マスコットが3番目の段階まで育つと、そばに不思議なタマゴが現れます。7日間毎日アクションを記録すると孵化して、コーラルのような新しい相棒が生まれます。マスコットごとに、アプリ全体がそれぞれの色に変わります。",
+    "es": "Cuando tu mascota llega a su tercera etapa, aparece un huevo misterioso a su lado. Registra acciones todos los días durante 7 días y eclosionará un nuevo compañero, como Coral. Cada mascota trae sus propios colores a toda la aplicación."
   },
   "coral_alt": {
     "en": "The Coral mascot under the sea",

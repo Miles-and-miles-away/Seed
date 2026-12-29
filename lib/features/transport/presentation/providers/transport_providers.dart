@@ -13,9 +13,8 @@ import 'package:seed_app/shared/domain/option_lists.dart';
 
 part 'transport_providers.g.dart';
 
-// Pure data loads stay autoDispose: the cities loader memoizes its
-// decoded root, and the modes asset is small, so re-parsing on a
-// screen revisit is cheaper than pinning it for the app's lifetime.
+// Pure data loads stay autoDispose: the loaders memoize their decoded
+// roots, so a screen revisit only maps them again.
 
 /// All transport modes from the bundled dataset.
 @riverpod
@@ -73,34 +72,19 @@ Future<Map<String, double>> citySuggestions(Ref ref, City from, City to) async {
 @Riverpod(keepAlive: true)
 class JourneyOptions extends _$JourneyOptions {
   @override
-  List<List<JourneyLeg>> build() => List.unmodifiable([
-    for (var i = 0; i < optionCount; i++) const <JourneyLeg>[],
-  ]);
+  List<List<JourneyLeg>> build() => emptyOptions();
 
   /// Appends a leg to [option].
-  void addLeg(int option, JourneyLeg leg) {
-    if (!isValidOption(option)) return;
-    state = withOption(state, option, [...state[option], leg]);
-  }
+  void addLeg(int option, JourneyLeg leg) =>
+      state = withAdded(state, option, leg);
 
   /// Replaces the leg at [index] within [option].
-  void updateLeg(int option, int index, JourneyLeg leg) {
-    if (!isValidOption(option) || index < 0 || index >= state[option].length) {
-      return;
-    }
-    final legs = [...state[option]];
-    legs[index] = leg;
-    state = withOption(state, option, legs);
-  }
+  void updateLeg(int option, int index, JourneyLeg leg) =>
+      state = withUpdated(state, option, index, leg);
 
   /// Removes the leg at [index] within [option].
-  void removeLeg(int option, int index) {
-    if (!isValidOption(option) || index < 0 || index >= state[option].length) {
-      return;
-    }
-    final legs = [...state[option]]..removeAt(index);
-    state = withOption(state, option, legs);
-  }
+  void removeLeg(int option, int index) =>
+      state = withRemoved(state, option, index);
 
   /// Empties both options (after banking a choice).
   void clear() => state = build();

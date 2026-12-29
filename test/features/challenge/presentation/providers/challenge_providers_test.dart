@@ -39,6 +39,23 @@ void main() {
       expect(c.read(isTodayChallengeCompletedProvider), isTrue);
     });
 
+    test('a completion on a later day also counts as completed', () async {
+      final c = await pumpedContainer([
+        _clock,
+        userOverride(
+          const AppUserModel(
+            uid: 'u',
+            email: 'e',
+            challengeStreak: 3,
+            challengeCompletedDate: '2026-06-18',
+          ),
+        ),
+      ]);
+
+      expect(c.read(isTodayChallengeCompletedProvider), isTrue);
+      expect(c.read(challengeStreakProvider), 3);
+    });
+
     test('returns false for a stale completion date', () async {
       final yesterday = formatDateKey(_now.subtract(const Duration(days: 1)));
       final c = await pumpedContainer([
@@ -116,7 +133,7 @@ void main() {
               'templateId': 'md-1',
               'currentDay': 2,
               'targetDays': 5,
-              'lastCompletionDate': '2026-04-18',
+              'lastCompletionDate': '2026-06-16',
             },
           ),
         ),
@@ -127,7 +144,30 @@ void main() {
       expect(active!.templateId, 'md-1');
       expect(active.currentDay, 2);
       expect(active.targetDays, 5);
-      expect(active.lastCompletionDate, '2026-04-18');
+      expect(active.lastCompletionDate, '2026-06-16');
+    });
+
+    test('shows no progress once a day was missed', () async {
+      final c = await pumpedContainer([
+        _clock,
+        userOverride(
+          const AppUserModel(
+            uid: 'u',
+            email: 'e',
+            activeMultiDayChallenge: {
+              'templateId': 'md-1',
+              'currentDay': 2,
+              'targetDays': 5,
+              'lastCompletionDate': '2026-06-15',
+            },
+          ),
+        ),
+      ]);
+
+      final active = c.read(activeMultiDayChallengeProvider)!;
+      expect(active.currentDay, 0);
+      expect(active.templateId, 'md-1');
+      expect(active.targetDays, 5);
     });
 
     test('returns null when templateId is missing', () async {

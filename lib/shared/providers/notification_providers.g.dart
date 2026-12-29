@@ -161,7 +161,7 @@ final class ReminderSchedulerProvider
   }
 }
 
-String _$reminderSchedulerHash() => r'9efe6031a9476c761a2c076680f10e308c5afd88';
+String _$reminderSchedulerHash() => r'b75e669d196331b689ec6e833421e90c8ecd5775';
 
 /// Whether the OS lets this app post notifications, or null until it
 /// has asked the user. Rechecked on resume since the user changes it in
@@ -208,50 +208,3 @@ final class NotificationPermissionStatusProvider
 
 String _$notificationPermissionStatusHash() =>
     r'97297fb9be9f8883deab6daddf197302593fb8b9';
-
-/// Provider for FCM authorization status.
-
-@ProviderFor(fcmAuthorizationStatus)
-final fcmAuthorizationStatusProvider = FcmAuthorizationStatusProvider._();
-
-/// Provider for FCM authorization status.
-
-final class FcmAuthorizationStatusProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<AuthorizationStatus>,
-          AuthorizationStatus,
-          FutureOr<AuthorizationStatus>
-        >
-    with
-        $FutureModifier<AuthorizationStatus>,
-        $FutureProvider<AuthorizationStatus> {
-  /// Provider for FCM authorization status.
-  FcmAuthorizationStatusProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'fcmAuthorizationStatusProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$fcmAuthorizationStatusHash();
-
-  @$internal
-  @override
-  $FutureProviderElement<AuthorizationStatus> $createElement(
-    $ProviderPointer pointer,
-  ) => $FutureProviderElement(pointer);
-
-  @override
-  FutureOr<AuthorizationStatus> create(Ref ref) {
-    return fcmAuthorizationStatus(ref);
-  }
-}
-
-String _$fcmAuthorizationStatusHash() =>
-    r'7de9b5640453644d977a29d211602c12624f15c4';

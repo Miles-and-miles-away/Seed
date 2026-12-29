@@ -48,13 +48,14 @@ class SettingsRepository {
         ),
       }).copyWith(language: supported);
     } on Object {
-      // Keep the language, found list, and both opt-outs.
+      // Keep the language, found list, and the opt-outs.
       final found = settingsData[AppConstants.fieldWalkthroughFound];
       return fallback.copyWith(
         language: supported,
         notificationsEnabled: reminderOn,
         analyticsEnabled:
             settingsData[AppConstants.fieldAnalyticsEnabled] != false,
+        hapticsEnabled: settingsData[AppConstants.fieldHapticsEnabled] != false,
         walkthroughFound: found is List
             ? found.whereType<String>().toList()
             : const [],
@@ -192,6 +193,14 @@ class SettingsRepository {
     });
   }
 
+  /// Turns haptic feedback on or off.
+  Future<void> setHapticsEnabled(String uid, {required bool enabled}) async {
+    await _userDoc(uid).update({
+      '${AppConstants.fieldSettings}.${AppConstants.fieldHapticsEnabled}':
+          enabled,
+    });
+  }
+
   /// Records a walkthrough item as found.
   Future<void> markWalkthroughFound(String uid, String itemId) async {
     await _userDoc(uid).update({
@@ -227,7 +236,11 @@ class SettingsRepository {
 
   /// Everything stored for [uid], as indented JSON for a data export.
   /// Reads the server, so offline it throws rather than export a partial cache.
-  Future<String> exportUserData(String uid) async {
+  /// [waitingLogs] are the logs the server does not have yet.
+  Future<String> exportUserData(
+    String uid, {
+    List<Map<String, dynamic>> waitingLogs = const [],
+  }) async {
     const server = GetOptions(source: Source.server);
     final userDoc = _userDoc(uid);
     final export = <String, Object?>{
@@ -238,6 +251,7 @@ class SettingsRepository {
       final snapshot = await userDoc.collection(name).get(server);
       export[name] = {for (final d in snapshot.docs) d.id: d.data()};
     }
+    if (waitingLogs.isNotEmpty) export['waitingLogs'] = waitingLogs;
     return const JsonEncoder.withIndent('  ', _toJsonValue).convert(export);
   }
 

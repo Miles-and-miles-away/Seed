@@ -121,14 +121,19 @@ void main() {
         );
       });
 
-      test('malformed settings keep an analytics opt-out', () async {
+      test('malformed settings keep the opt-outs', () async {
         await userDoc(testUid).set({
-          'settings': {'analyticsEnabled': false, 'themeMode': 7},
+          'settings': {
+            'analyticsEnabled': false,
+            'hapticsEnabled': false,
+            'themeMode': 7,
+          },
         });
 
         final settings = await repository.watchSettings(testUid).first;
 
         expect(settings.analyticsEnabled, isFalse);
+        expect(settings.hapticsEnabled, isFalse);
       });
 
       test('a legacy reminder-off setting stays off', () async {
@@ -467,6 +472,23 @@ void main() {
         '1_3': {'kind': 'lavender', 'waterings': 2},
       });
       expect(json, isNot(contains('other@example.com')));
+      expect(data.containsKey('waitingLogs'), isFalse);
+    });
+
+    test('includes the logs that still wait on the device', () async {
+      await userDoc(testUid).set({'email': 'test@example.com'});
+
+      final json = await repository.exportUserData(
+        testUid,
+        waitingLogs: [
+          {'logId': 'l1'},
+        ],
+      );
+
+      final data = jsonDecode(json) as Map<String, dynamic>;
+      expect(data['waitingLogs'], [
+        {'logId': 'l1'},
+      ]);
     });
   });
 }

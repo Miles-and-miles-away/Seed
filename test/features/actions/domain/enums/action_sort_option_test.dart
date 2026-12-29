@@ -54,17 +54,17 @@ void main() {
         );
       });
 
-      test('co2HighToLow returns CO2 (High to Low)', () {
+      test('co2HighToLow returns CO2e (High to Low)', () {
         expect(
           ActionSortOption.co2HighToLow.displayName(l10n),
-          'CO\u2082 (High to Low)',
+          'CO2e (High to Low)',
         );
       });
 
-      test('co2LowToHigh returns CO2 (Low to High)', () {
+      test('co2LowToHigh returns CO2e (Low to High)', () {
         expect(
           ActionSortOption.co2LowToHigh.displayName(l10n),
-          'CO\u2082 (Low to High)',
+          'CO2e (Low to High)',
         );
       });
 

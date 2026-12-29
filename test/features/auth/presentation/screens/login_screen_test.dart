@@ -1,8 +1,10 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/features/auth/presentation/screens/login_screen.dart';
 
 import '../../../../helpers/test_helpers.dart';
@@ -161,6 +163,39 @@ void main() {
       ).called(1);
     });
 
+    testWidgets('a failed sign-in blocks the button for a short time', (
+      tester,
+    ) async {
+      when(
+        () => mockFirebaseAuth.signInWithEmailAndPassword(
+          email: any(named: 'email'),
+          password: any(named: 'password'),
+        ),
+      ).thenThrow(FirebaseAuthException(code: 'wrong-password'));
+      await pumpLogin(tester);
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Email'),
+        'test@example.com',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Password'),
+        'password123',
+      );
+      VoidCallback? onPressed() => tester
+          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Sign In'))
+          .onPressed;
+
+      await tester.tap(find.text('Sign In'));
+      await tester.pump();
+      await tester.pump();
+      expect(onPressed(), isNull);
+
+      await tester.pump(
+        const Duration(seconds: AppConstants.authCooldownSeconds),
+      );
+      expect(onPressed(), isNotNull);
+    });
+
     testWidgets('shows forgot password dialog', (tester) async {
       await pumpLogin(tester);
 
@@ -278,5 +313,20 @@ void main() {
     final prompt = tester.getRect(find.text('初めての方は'));
     final link = tester.getRect(find.widgetWithText(TextButton, '新規登録'));
     expect(link.top, greaterThanOrEqualTo(prompt.bottom));
+  });
+
+  testWidgets('offers the saved email and password together', (tester) async {
+    await pumpLogin(tester);
+
+    expect(find.byType(AutofillGroup), findsOneWidget);
+    final hints = tester
+        .widgetList<EditableText>(find.byType(EditableText))
+        .map((field) => field.autofillHints);
+    expect(hints, [
+      [AutofillHints.username, AutofillHints.email],
+      [AutofillHints.password],
+    ]);
+    // Only sign-up explains the rule: a sign-in password already exists.
+    expect(find.text('Password must be at least 6 characters'), findsNothing);
   });
 }

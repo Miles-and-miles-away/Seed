@@ -6,19 +6,23 @@ import 'package:go_router/go_router.dart';
 
 import 'package:seed_app/app/app_bottom_nav.dart';
 import 'package:seed_app/app/router.dart';
+import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
+import 'package:seed_app/core/utils/haptics.dart';
 import 'package:seed_app/core/utils/log_error_message.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/eco_dex/eco_dex.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
-import 'package:seed_app/features/progress/presentation/providers/progress_providers.dart';
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
+import 'package:seed_app/shared/widgets/balanced_text.dart';
 import 'package:seed_app/shared/widgets/celebration_overlay.dart';
+import 'package:seed_app/shared/widgets/level_message.dart';
 import '../providers/actions_providers.dart';
 import '../widgets/action_log_confirmation_dialog.dart';
 import '../widgets/learn_only_info_dialog.dart';
 import '../widgets/points_animation_overlay.dart';
+import 'log_reaction.dart';
 
 const _maxLogWait = Duration(seconds: 30);
 
@@ -66,9 +70,8 @@ Future<ActionLogResult?> logActionWithWaitMessage(
     eggResetCleared = _eggReset[messenger] != null;
     _eggReset[messenger] = null;
     // Emptied first: a queued message would show after the wait is over.
-    messenger
-      ..clearSnackBars()
-      ..removeCurrentSnackBar();
+    clearMessages(messenger);
+    messenger.removeCurrentSnackBar();
     final waiting = _waiting[messenger] = messenger.showSnackBar(
       SnackBar(
         content: Text(l10n.actionLogging),
@@ -89,6 +92,7 @@ Future<ActionLogResult?> logActionWithWaitMessage(
     languageCode: languageCode,
     countsAsUnique: countsAsUnique,
   );
+  if (result != null) hapticLight();
   if (!notifier.isBusy && messenger.mounted) {
     _waiting[messenger]?.close();
     _waiting[messenger] = null;
@@ -97,6 +101,103 @@ Future<ActionLogResult?> logActionWithWaitMessage(
     showEggResetMessage(messenger, l10n);
   }
   return result;
+}
+
+/// [logged], with a line for a log that waits on this device.
+String withLogNews(
+  AppLocalizations l10n,
+  String logged,
+  ActionLogResult? result,
+) => [
+  logged,
+  if (result?.queuedOffline ?? false) l10n.actionSavedOffline,
+].join('\n');
+
+/// Reports the rest of [result] once its celebrations close: the mascot's
+/// reaction, a new level, and a completed daily challenge. With [alwaysCheer]
+/// a log without a larger event gets the jump cheer. A celebration covers the
+/// message of the log, [celebrated] being one that already closed, so the line
+/// for a log that waits on this device then shows again.
+Future<void> reportLogNews(
+  BuildContext context,
+  WidgetRef ref,
+  ActionLogResult result, {
+  bool alwaysCheer = false,
+  bool celebrated = false,
+  double bottomClearance = 0,
+}) async {
+  // The shell queues this log's celebrations at a frame's end.
+  await WidgetsBinding.instance.endOfFrame;
+  if (!context.mounted) return;
+  final covered = celebrated || celebrationsPending(context).value > 0;
+  await celebrationsDone(context);
+  if (!context.mounted) return;
+
+  showLogReaction(
+    context,
+    ref,
+    result,
+    alwaysCheer: alwaysCheer,
+    bottomClearance: bottomClearance,
+  );
+
+  if (covered && result.queuedOffline) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(AppLocalizations.of(context).actionSavedOffline),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: Theme.of(context).colorScheme.primary,
+      ),
+    );
+  }
+
+  if (result.newLevel case final level?) showLevelReached(context, level);
+
+  if (!result.challengeCompleted) return;
+  _showChallengeCompleted(context);
+  if (ref.read(mascotCelebrationPendingProvider)) return;
+  unawaited(ref.read(settingsProvider.notifier).confirmDailyReminder());
+}
+
+/// Says that the daily challenge is complete and offers its eco-fact.
+void _showChallengeCompleted(BuildContext context) {
+  final l10n = AppLocalizations.of(context);
+  final colorScheme = Theme.of(context).colorScheme;
+  // The message outlives the screen that shows it.
+  final router = GoRouter.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  messenger.showSnackBar(
+    SnackBar(
+      // A SnackBarAction this wide would squeeze the text to 60% width.
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          BalancedText(
+            l10n.challengeCompletedSnackbar,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: colorScheme.onPrimary),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: colorScheme.onPrimary),
+            onPressed: () {
+              messenger.hideCurrentSnackBar();
+              router.go(appRoutes.dailyFact);
+            },
+            child: Text(l10n.challengeSeeFact, textAlign: TextAlign.center),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.fromLTRB(
+        spacingLg,
+        spacingMd,
+        spacingLg,
+        spacingXs,
+      ),
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(borderRadius: borderRadiusMd),
+      backgroundColor: colorScheme.primary,
+    ),
+  );
 }
 
 /// Handles tapping an action card: shows the appropriate
@@ -164,70 +265,29 @@ Future<void> _logAndReport(
     );
 
     final l10n = AppLocalizations.of(context);
-    final logged = l10n.actionLogged(action.points);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          logResult.queuedOffline
-              ? '$logged\n${l10n.actionSavedOffline}'
-              : logged,
+          withLogNews(l10n, l10n.actionLogged(action.points), logResult),
         ),
         behavior: SnackBarBehavior.floating,
         backgroundColor: Theme.of(context).colorScheme.primary,
       ),
     );
 
-    if (logResult.challengeCompleted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            AppLocalizations.of(context).challengeCompletedSnackbar,
-          ),
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: Theme.of(context).colorScheme.tertiary,
-        ),
-      );
-    }
-
-    final newIds = await discoverAndCelebrateEcoDex(
+    final unlocked = await discoverAndCelebrateEcoDex(
       context,
       ref,
       minActionsCount: logResult.newTotalActionsCount,
     );
     if (!context.mounted) return;
-
-    // The day's first log dances and the goal-crossing log jumps, but not
-    // when a dialog or the inbox follows: the overlay would float over it.
-    final firstLogStreakDays = logResult.firstLogStreakDays;
-    final goalReached =
-        logResult.newGoalCount == ref.read(effectiveDailyGoalTargetProvider);
-    if ((firstLogStreakDays != null || goalReached) &&
-        newIds.isEmpty &&
-        !logResult.shouldShowMilestone &&
-        !logResult.challengeCompleted) {
-      MascotCheer.show(
-        context,
-        bottomClearance: appBottomNavHeight(context),
-        streakDays: firstLogStreakDays,
-      );
-    }
-
-    if (!logResult.challengeCompleted ||
-        ref.read(mascotCelebrationPendingProvider)) {
-      return;
-    }
-    // The shell queues this route's celebrations at a frame's end; go drops them.
-    await WidgetsBinding.instance.endOfFrame;
-    if (!context.mounted) return;
-    await celebrationsDone(context);
-    if (!context.mounted) return;
-    unawaited(ref.read(settingsProvider.notifier).confirmDailyReminder());
-    // Pushing a Home-branch page from a root route duplicates the shell.
-    if (StatefulNavigationShell.maybeOf(context) != null) {
-      unawaited(context.push(appRoutes.dailyFact));
-    } else {
-      context.go(appRoutes.dailyFact);
-    }
+    await reportLogNews(
+      context,
+      ref,
+      logResult,
+      celebrated: unlocked.isNotEmpty,
+      bottomClearance: appBottomNavHeight(context),
+    );
   } else {
     final logState = ref.read(actionLogProvider);
     // Null result with no error means this action is already being

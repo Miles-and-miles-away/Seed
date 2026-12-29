@@ -1,9 +1,11 @@
+import 'package:flutter/widgets.dart' show StringCharacters;
 import 'package:seed_app/features/settings/presentation/feedback_category.dart';
 
 /// Recipient inbox for in-app feedback submissions.
 const String feedbackRecipientEmail = 'support@seedahabit.com';
 
-/// Caps the feedback description length. Overly long `mailto:` URIs can
+/// Caps the feedback description length, counted as the text field counts
+/// it, so an emoji is one character. Overly long `mailto:` URIs can
 /// exceed platform intent limits and silently fail to launch the client.
 const int feedbackDescriptionMaxLength = 2000;
 
@@ -40,10 +42,9 @@ Uri buildFeedbackMailto({
 }) {
   final subject = '${category.subjectPrefix} Seed App Feedback';
 
-  final trimmed = description.trim();
-  final cappedDescription = trimmed.length <= feedbackDescriptionMaxLength
-      ? trimmed
-      : trimmed.substring(0, feedbackDescriptionMaxLength);
+  final cappedDescription = description.trim().characters.take(
+    feedbackDescriptionMaxLength,
+  );
   final body = StringBuffer()
     ..writeln('Category: $categoryLabel')
     ..writeln('---')

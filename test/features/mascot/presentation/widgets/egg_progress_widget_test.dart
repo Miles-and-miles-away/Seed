@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/mascot/data/models/egg_model.dart';
+import 'package:seed_app/features/mascot/presentation/drawn/reveal_effects.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/egg_progress_widget.dart';
 
 import '../../../../helpers/test_helpers.dart';
@@ -24,7 +25,7 @@ void main() {
     await tester.pump();
 
     // SizedBox.shrink has a fixed layout; no circular progress should render.
-    expect(find.byIcon(Icons.egg_outlined), findsNothing);
+    expect(find.byType(DrawnEgg), findsNothing);
     expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 
@@ -36,14 +37,34 @@ void main() {
         AppUserModel(
           uid: 'u',
           email: 'e',
-          egg: EggModel(receivedAt: DateTime.utc(2026), hatchingStreakDays: 10),
+          egg: EggModel(receivedAt: DateTime.utc(2026), hatchingStreakDays: 3),
         ),
       ),
     );
     await tester.pump();
 
-    expect(find.byIcon(Icons.egg_outlined), findsOneWidget);
+    expect(find.byType(DrawnEgg), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
+  });
+
+  testWidgets('the wobble near hatching ends', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        AppUserModel(
+          uid: 'u',
+          email: 'e',
+          egg: EggModel(receivedAt: DateTime.utc(2026), hatchingStreakDays: 29),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(tester.binding.hasScheduledFrame, isTrue);
+
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(seconds: 6));
+    }
+    expect(tester.binding.hasScheduledFrame, isFalse);
   });
 
   testWidgets('progress ring value reflects the streak days', (tester) async {
@@ -52,7 +73,7 @@ void main() {
         AppUserModel(
           uid: 'u',
           email: 'e',
-          egg: EggModel(receivedAt: DateTime.utc(2026), hatchingStreakDays: 15),
+          egg: EggModel(receivedAt: DateTime.utc(2026), hatchingStreakDays: 3),
         ),
       ),
     );
@@ -61,6 +82,6 @@ void main() {
     final progress = tester.widget<CircularProgressIndicator>(
       find.byType(CircularProgressIndicator),
     );
-    expect(progress.value, closeTo(0.5, 0.02));
+    expect(progress.value, closeTo(3 / 7, 0.001));
   });
 }

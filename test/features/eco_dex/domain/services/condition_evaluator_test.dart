@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/eco_dex/data/models/eco_dex_condition_model.dart';
-import 'package:seed_app/features/eco_dex/domain/constants/zero_co2_action_ids.dart';
 import 'package:seed_app/features/eco_dex/domain/services/condition_evaluator.dart';
 import 'package:seed_app/features/walkthrough/presentation/walkthrough_items.dart';
 
@@ -429,12 +428,18 @@ void main() {
       expect(isConditionMet(tier2, user), isFalse);
     });
 
+    final ids = {
+      'beach_cleanup',
+      'sign_petition',
+      for (var i = 0; i < 19; i++) 'zero_$i',
+    };
+
     test('tier 1 unlocks on first zero-CO2 action', () {
       final user = baseUser().copyWith(
         uniqueActionIds: const ['beach_cleanup'],
       );
-      expect(isConditionMet(tier1, user), isTrue);
-      expect(isConditionMet(tier2, user), isFalse);
+      expect(isConditionMet(tier1, user, zeroCo2Ids: ids), isTrue);
+      expect(isConditionMet(tier2, user, zeroCo2Ids: ids), isFalse);
     });
 
     test('tier 1 true, tier 2 false with mixed logs', () {
@@ -445,21 +450,14 @@ void main() {
           'recycle_aluminum_can',
         ],
       );
-      expect(isConditionMet(tier1, user), isTrue);
-      expect(isConditionMet(tier2, user), isFalse);
+      expect(isConditionMet(tier1, user, zeroCo2Ids: ids), isTrue);
+      expect(isConditionMet(tier2, user, zeroCo2Ids: ids), isFalse);
     });
 
     test('tier 2 unlocks when all zero-CO2 actions logged', () {
-      final user = baseUser().copyWith(
-        uniqueActionIds: zeroCo2ActionIds.toList(),
-      );
-      expect(isConditionMet(tier1, user), isTrue);
-      expect(isConditionMet(tier2, user), isTrue);
-    });
-
-    test('zeroCo2ActionIds set has 21 entries', () {
-      // Guards against silent drift from seed_action_library.js.
-      expect(zeroCo2ActionIds, hasLength(21));
+      final user = baseUser().copyWith(uniqueActionIds: ids.toList());
+      expect(isConditionMet(tier1, user, zeroCo2Ids: ids), isTrue);
+      expect(isConditionMet(tier2, user, zeroCo2Ids: ids), isTrue);
     });
   });
 }

@@ -149,7 +149,7 @@ class _Co2TrendChartState extends State<Co2TrendChart> {
               children: [
                 Expanded(
                   child: Text(
-                    l10n.trendChartTitle,
+                    l10n.trendChartTitle(daysInWindow.toInt()),
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -174,6 +174,15 @@ class _Co2TrendChartState extends State<Co2TrendChart> {
                   ),
                 ),
               ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(left: spacingSm),
+            child: Text(
+              l10n.trendChartAxisNote,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
           const SizedBox(height: spacingSm),
@@ -267,15 +276,10 @@ class _Co2TrendChartState extends State<Co2TrendChart> {
                             // confusing "average" duplicate at every x.
                             if (spot.barIndex != 0) return null;
                             final date = data.dayAt(spot.x.round());
-                            final kg = formatDecimal(
-                              math.pow(10, spot.y),
-                              l10n.localeName,
-                              minDigits: 1,
-                              maxDigits: 1,
-                            );
+                            final grams = data.points[spot.spotIndex].grams;
                             return LineTooltipItem(
                               '${dateFormat.format(date)}\n'
-                              '$kg$unitSpace${l10n.kgUnit}',
+                              '${formatCO2Compact(grams, l10n.localeName)}',
                               theme.textTheme.bodySmall ?? const TextStyle(),
                             );
                           }).toList(),

@@ -37,24 +37,25 @@ something untrue for the user -- the rest are accuracy failures.**
 ### 1.1 The carrier crossover reverses a real-world answer
 
 Gas water heating emits less carbon than resistance-electric
-water heating **only above a grid factor of 241 g CO2e/kWh**.
+water heating **only above a grid factor of 280 g CO2e/kWh**.
 Below that, electric wins. Applied to Seed's shipped shower entry
 (0.248111 kWh/min electric, 0.328036 kWh/min gas -- values as
-corrected for delta-T and calorific basis):
+corrected for delta-T and calorific basis, derivation in
+[RESEARCH_ENERGY.md](./RESEARCH_ENERGY.md) section 2.1):
 
 | Grid | Electric | Gas | Winner |
 |------|---------:|----:|--------|
-| UK, DEFRA 2026 (131) | 32.5 g/min | 59.7 | **electric, 1.8x** |
-| Shipped global (458) | 113.6 | 59.7 | gas, 1.9x |
-| IEA 2030 forecast (360) | 89.3 | 59.7 | gas, 1.5x |
-| Japan (429) | 106.4 | 59.7 | gas, 1.8x |
-| India (695, IEA 2025) | 172.4 | 59.7 | gas, 2.9x |
+| UK, DEFRA 2026 (131) | 32.5 g/min | 69.5 | **electric, 2.1x** |
+| Shipped global (458) | 113.6 | 69.5 | gas, 1.6x |
+| IEA 2030 forecast (360) | 89.3 | 69.5 | gas, 1.3x |
+| Japan (429) | 106.4 | 69.5 | gas, 1.5x |
+| India (695, IEA 2025) | 172.4 | 69.5 | gas, 2.5x |
 
 **The UK has already crossed over.** A British user is told the
 opposite of the truth about their own home. France, Sweden,
 Norway and much of the Nordic/nuclear-hydro bloc are further past
 the crossover than the UK -- and the global grid is forecast to
-reach 360 g by 2030, closing on the 241 threshold.
+reach 360 g by 2030, closing on the 280 threshold.
 
 Mitigation specified but not yet shipped, since the feature is
 unbuilt: the comparison gating
@@ -63,7 +64,7 @@ unbuilt: the comparison gating
 binding on the build, and it will stop the app *asserting* any
 cross-carrier verdict, so the app will never print the wrong
 sentence. **But it will still display both numbers**, and a user
-does not need the app's sentence to read 59.7 < 113.6.
+does not need the app's sentence to read 69.5 < 113.6.
 Regionalisation is the only fix that makes the displayed numbers
 right.
 

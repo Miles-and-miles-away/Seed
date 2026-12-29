@@ -10,11 +10,14 @@ const _ASSET_PATH = 'data/app/energy_behaviors.json';
 /// The asset also carries a `metadata` block (scope statement, both
 /// carrier factors); load it via [loadEnergyMetadata] when the
 /// methodology screen needs it.
-Future<List<EnergyBehavior>> loadEnergyBehaviors() =>
-    loadJsonListUnder(_ASSET_PATH, 'behaviors', EnergyBehavior.fromJson);
+Future<List<EnergyBehavior>> loadEnergyBehaviors() async => jsonListUnder(
+  await loadJsonRootOnce(_ASSET_PATH),
+  'behaviors',
+  EnergyBehavior.fromJson,
+);
 
 /// Loads the dataset metadata block (scope, carrier factors, notes).
 Future<Map<String, dynamic>> loadEnergyMetadata() async {
-  final root = await loadJsonRoot(_ASSET_PATH);
+  final root = await loadJsonRootOnce(_ASSET_PATH);
   return root['metadata'] as Map<String, dynamic>;
 }

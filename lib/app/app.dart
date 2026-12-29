@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:seed_app/core/utils/haptics.dart';
 
 import '../core/l10n/generated/app_localizations.dart';
 import '../core/theme/app_theme.dart';
@@ -64,6 +65,11 @@ class _SeedAppState extends ConsumerState<SeedApp> with WidgetsBindingObserver {
           FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(collect);
           FirebasePerformance.instance.setPerformanceCollectionEnabled(collect);
         },
+        fireImmediately: true,
+      )
+      ..listenManual(
+        userSettingsProvider.select((s) => s.value?.hapticsEnabled),
+        (_, on) => hapticsEnabled = on ?? true,
         fireImmediately: true,
       )
       ..listenManual(appLocaleProvider, (_, locale) {

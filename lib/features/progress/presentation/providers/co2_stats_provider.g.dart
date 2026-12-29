@@ -96,7 +96,7 @@ final class Co2StatsProvider
   }
 }
 
-String _$co2StatsHash() => r'02b54736bab19a318a512c91c3f72408ff3a97dc';
+String _$co2StatsHash() => r'87f4b97211dc87f3c54c2a39ce92af9cf67e7225';
 
 /// Aggregated CO2 totals for the Impact dashboard.
 ///

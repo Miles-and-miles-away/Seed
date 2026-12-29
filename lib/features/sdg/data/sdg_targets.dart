@@ -1,3 +1,5 @@
+import 'package:seed_app/core/utils/localized.dart';
+
 /// UN SDG target data model.
 class SdgTarget {
   const SdgTarget({
@@ -21,9 +23,10 @@ class SdgTarget {
   final String descriptionJa;
   final String descriptionEs;
 
-  String description(String locale) => switch (locale) {
-    'ja' when descriptionJa.isNotEmpty => descriptionJa,
-    'es' when descriptionEs.isNotEmpty => descriptionEs,
-    _ => descriptionEn,
-  };
+  String description(String locale) => localized(
+    locale,
+    en: descriptionEn,
+    ja: descriptionJa,
+    es: descriptionEs,
+  );
 }

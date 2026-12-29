@@ -18,6 +18,7 @@ class QuizCard {
     required this.revealText,
     this.revealDetail = '',
     this.groupLabel = '',
+    this.about = '',
   });
 
   final String id;
@@ -35,6 +36,10 @@ class QuizCard {
 
   /// The dataset group the card belongs to, e.g. "Vegetables".
   final String groupLabel;
+
+  /// What the item is or where it comes from. Shown before the answer,
+  /// so it never hints at the figure.
+  final String about;
 }
 
 /// The two answers a player can give.

@@ -7,6 +7,7 @@ import 'package:seed_app/features/eco_fact/data/models/eco_fact_model.dart';
 import 'package:seed_app/features/eco_fact/presentation/providers/eco_fact_providers.dart';
 import 'package:seed_app/features/eco_fact/presentation/screens/eco_fact_screen.dart';
 import 'package:seed_app/features/eco_fact/presentation/widgets/mail_list_tile.dart';
+import 'package:seed_app/shared/widgets/widgets.dart';
 
 import '../../../../helpers/test_helpers.dart';
 
@@ -18,11 +19,13 @@ void main() {
     required bool isRead,
     required bool isLocked,
     String name = 'Test subject',
+    String teaser = '',
   }) {
     final fact = EcoFact(
       dayOfYear: dayOfYear(date),
       category: 'positiveNews',
       nameEn: name,
+      teaserEn: teaser,
       factEn: 'Body text',
       sourceEn: 'Test source',
       relatedSdgs: const [13],
@@ -53,6 +56,7 @@ void main() {
       await tester.pumpWidget(buildScreen([]));
       await tester.pumpAndSettle();
 
+      expect(find.byType(EmptyState), findsOneWidget);
       expect(find.textContaining('No mail yet'), findsOneWidget);
       expect(find.byType(MailListTile), findsNothing);
     });
@@ -94,6 +98,25 @@ void main() {
 
       expect(find.text('Locked eco-fact'), findsOneWidget);
       expect(find.text('Should be hidden'), findsNothing);
+    });
+
+    testWidgets('locked today row shows the teaser when there is one', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildScreen([
+          buildItem(
+            date: DateTime.now(),
+            isRead: false,
+            isLocked: true,
+            teaser: 'What eats plastic?',
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('What eats plastic?'), findsOneWidget);
+      expect(find.text('Locked eco-fact'), findsNothing);
     });
   });
 }

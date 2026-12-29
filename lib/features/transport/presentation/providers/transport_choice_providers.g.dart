@@ -45,7 +45,7 @@ final class TransportChoiceLoggerProvider
 }
 
 String _$transportChoiceLoggerHash() =>
-    r'7f8d24888fe648a88915b77e296153c4804821e8';
+    r'c284ef09ce365675b72f0c5de0933cc6e323f3ce';
 
 /// Banks a chosen transport option as a real action (Phase 8.6).
 

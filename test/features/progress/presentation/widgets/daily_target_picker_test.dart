@@ -37,7 +37,7 @@ void main() {
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
       expect(
-        find.text('A balanced challenge — recommended for most users.'),
+        find.text('A balanced challenge, recommended for most users.'),
         findsOneWidget,
       );
 
@@ -88,7 +88,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('A balanced challenge — recommended for most users.'),
+        find.text('A balanced challenge, recommended for most users.'),
         findsOneWidget,
       );
     });
@@ -106,6 +106,24 @@ void main() {
       expect(scrollView.itemExtent, 60);
       expect(scrollView.physics, isA<FixedExtentScrollPhysics>());
     });
+  });
+
+  testWidgets('a screen reader hears the chosen number', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      createTestWidget(
+        scaffold: true,
+        overrides: [
+          dailyTargetProvider.overrideWith(_MockDailyTargetNotifier.new),
+        ],
+        child: DailyTargetPicker(onComplete: () {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.getSemantics(find.text('3')), isSemantics(isSelected: true));
+    expect(tester.getSemantics(find.text('4')), isSemantics(isSelected: false));
+    semantics.dispose();
   });
 }
 

@@ -8,6 +8,7 @@ import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/features/actions/data/models/action_log_model.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/data/repositories/action_log_repository.dart';
+import 'package:seed_app/features/actions/domain/constants/lifetime_savings.dart';
 import 'package:seed_app/features/challenge/domain/models/challenge_templates.dart';
 import 'package:seed_app/features/challenge/domain/services/challenge_selection_service.dart';
 import 'package:seed_app/features/mascot/data/models/egg_model.dart';
@@ -50,6 +51,7 @@ class ScoringInput {
     this.note,
     this.countsAsUnique = true,
     this.uniqueKey,
+    this.mascotId,
   });
 
   final ActionModel action;
@@ -60,6 +62,10 @@ class ScoringInput {
   final String? note;
   final bool countsAsUnique;
   final String? uniqueKey;
+
+  /// The mascot that earns the points; the user's active one when null
+  /// or gone.
+  final String? mascotId;
 
   ActionLogModel get log => ActionLogModel(
     id: logId,
@@ -174,8 +180,9 @@ class ActionScorer {
     var eggStreakReset = false;
 
     // 1. Global points/level. Points represent real CO2 savings only.
-    final newPoints =
-        ((user[AppConstants.fieldPoints] as int?) ?? 0) + action.points;
+    final oldPoints = (user[AppConstants.fieldPoints] as int?) ?? 0;
+    final newPoints = oldPoints + action.points;
+    final newLevel = calculateLevel(newPoints);
 
     // 2. Streak, from the stored log day so a replay keeps its own day.
     final lastActionDate = _parseDate(user[AppConstants.fieldLastActionDate]);
@@ -224,7 +231,7 @@ class ActionScorer {
 
     final updates = <String, dynamic>{
       AppConstants.fieldPoints: newPoints,
-      AppConstants.fieldLevel: calculateLevel(newPoints),
+      AppConstants.fieldLevel: newLevel,
       AppConstants.fieldCurrentStreak: streakResult.currentStreak,
       AppConstants.fieldLongestStreak: streakResult.longestStreak,
       AppConstants.fieldLastActionDate: Timestamp.fromDate(instant),
@@ -248,10 +255,12 @@ class ActionScorer {
         .map((e) => Map<String, dynamic>.from(e as Map))
         .toList();
 
+    int? risenMascotLevel;
     if (activeMascotId != null && mascots.isNotEmpty) {
-      final idx = mascots.indexWhere(
-        (m) => m[AppConstants.fieldId] == activeMascotId,
-      );
+      int indexOf(String? id) =>
+          mascots.indexWhere((m) => m[AppConstants.fieldId] == id);
+      var idx = indexOf(input.mascotId);
+      if (idx == -1) idx = indexOf(activeMascotId);
       if (idx != -1) {
         // CO2 collected together accrues for the active mascot's whole
         // life, even after it is fully evolved.
@@ -266,6 +275,10 @@ class ActionScorer {
               ((mascot[AppConstants.fieldMascotPoints] as int?) ?? 0) +
               action.points;
           final newMascotLevel = calculateLevel(newMascotPts);
+          if (newMascotLevel >
+              ((mascot[AppConstants.fieldMascotLevel] as int?) ?? 1)) {
+            risenMascotLevel = newMascotLevel;
+          }
           mascot[AppConstants.fieldMascotPoints] = newMascotPts;
           mascot[AppConstants.fieldMascotLevel] = newMascotLevel;
           mascot[AppConstants.fieldIsFullyEvolved] =
@@ -381,6 +394,7 @@ class ActionScorer {
       );
       final lastDate =
           multiDay[AppConstants.fieldLastCompletionDate] as String? ?? '';
+      final startDate = _parseDate(multiDay[AppConstants.fieldStartDate]);
 
       if (template == null) {
         // Template removed in an app update, or no id stored: clear the
@@ -388,7 +402,8 @@ class ActionScorer {
         updates[AppConstants.fieldActiveMultiDayChallenge] =
             <String, dynamic>{};
       } else if (dayKey.compareTo(lastDate) > 0 &&
-          (template.category == null || template.category == action.category)) {
+          (startDate == null || !instant.isBefore(startDate)) &&
+          template.counts(action.id, action.category)) {
         final currentDay =
             (multiDay[AppConstants.fieldCurrentDay] as int?) ?? 0;
         if (lastDate == '' || lastDate == yesterdayKey) {
@@ -449,12 +464,22 @@ class ActionScorer {
         challengeCompleted: challengeCompleted,
         newTotalActionsCount: newActionCount,
         newGoalCount: newGoalCount,
+        newPoints: newPoints,
+        newLevel: newLevel > calculateLevel(oldPoints) ? newLevel : null,
+        newMascotLevel: risenMascotLevel,
+        isLongestStreak:
+            streakResult.currentStreak >
+            ((user[AppConstants.fieldLongestStreak] as int?) ?? 0),
+        brokenStreak: streakResult.streakWasBroken
+            ? streakResult.previousStreak
+            : null,
       ),
     );
   }
 }
 
 /// [existing] (the summary of [dayKey]) with one log of [action] added.
+/// A lifetime saving adds no CO2 to the day.
 DailySummaryModel addLogToSummary(
   DailySummaryModel? existing,
   ActionModel action,
@@ -465,15 +490,15 @@ DailySummaryModel addLogToSummary(
       .map(int.tryParse)
       .whereType<int>()
       .toSet();
+  final co2Grams = dailyCo2Grams(action.id, action.co2Grams);
   final categoryCo2 = {...?existing?.categoryCo2Grams};
-  categoryCo2[action.category] =
-      (categoryCo2[action.category] ?? 0) + action.co2Grams;
+  categoryCo2[action.category] = (categoryCo2[action.category] ?? 0) + co2Grams;
   return DailySummaryModel(
     date: dayKey,
     goalCount: (existing?.goalCount ?? 0) + 1,
     completedSdgs: {...?existing?.completedSdgs, ...sdgNumbers}.toList(),
     totalPoints: (existing?.totalPoints ?? 0) + action.points,
-    totalCo2Grams: (existing?.totalCo2Grams ?? 0) + action.co2Grams,
+    totalCo2Grams: (existing?.totalCo2Grams ?? 0) + co2Grams,
     categoryCo2Grams: categoryCo2,
     createdAt: existing?.createdAt ?? instant,
     updatedAt: instant,

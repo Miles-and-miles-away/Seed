@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:seed_app/features/actions/data/models/action_log_model.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/data/repositories/action_log_repository.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
@@ -93,11 +94,14 @@ void main() {
       expect(c.read(actionSearchQueryProvider), '');
     });
 
-    test('SelectedSortOption: defaults to random and can change', () {
+    test('SelectedSortOption: defaults to the name order and can change', () {
       final c = ProviderContainer();
       addTearDown(c.dispose);
 
-      expect(c.read(selectedSortOptionProvider), ActionSortOption.random);
+      expect(
+        c.read(selectedSortOptionProvider),
+        ActionSortOption.alphabeticalAsc,
+      );
       c
           .read(selectedSortOptionProvider.notifier)
           .select(ActionSortOption.co2HighToLow);
@@ -339,19 +343,24 @@ void main() {
       return seeds.removeAt(0);
     });
 
-    Future<ProviderContainer> shuffleContainer() => pumpedContainer([
-      actionLibraryProvider.overrideWith((_) async => actions),
-      seedOverride,
-    ], warm: actionLibraryProvider);
+    Future<ProviderContainer> shuffleContainer() async {
+      final c = await pumpedContainer([
+        actionLibraryProvider.overrideWith((_) async => actions),
+        seedOverride,
+      ], warm: actionLibraryProvider);
+      c
+          .read(selectedSortOptionProvider.notifier)
+          .select(ActionSortOption.random);
+      return c;
+    }
 
     List<String> ids(ProviderContainer c) =>
         c.read(filteredActionsProvider).value!.map((a) => a.id).toList();
 
-    test('defaults to random and follows the seeded rank', () async {
+    test('follows the seeded rank', () async {
       final c = await shuffleContainer();
       c.listen(filteredActionsProvider, (_, _) {});
 
-      expect(c.read(selectedSortOptionProvider), ActionSortOption.random);
       expect(ids(c), shuffledIds(1));
     });
 
@@ -437,17 +446,19 @@ void main() {
       expect(seedBuilds, 2);
     });
 
-    test('a cold start is random again', () async {
-      final first = await shuffleContainer();
-      first
-          .read(selectedSortOptionProvider.notifier)
-          .select(ActionSortOption.co2HighToLow);
+    test('the default order is the same on every visit', () async {
+      final c = await libraryContainer();
+      final visit = c.listen(filteredActionsProvider, (_, _) {});
+      final first = ids(c);
+      expect(first, ['bike', 'veggies', 'shower', 'walk']);
 
-      final second = await shuffleContainer();
-      expect(second.read(selectedSortOptionProvider), ActionSortOption.random);
+      visit.close();
+      await c.pump();
+      c.listen(filteredActionsProvider, (_, _) {});
+      expect(ids(c), first);
     });
 
-    test('a different signed-in user resets the sort to random', () async {
+    test('a different signed-in user resets the sort', () async {
       final store = MemoryLanguageStore();
       final c = await pumpedContainer(
         [userIdProvider.overrideWithValue('a')],
@@ -466,7 +477,10 @@ void main() {
       ]);
       await c.pump();
 
-      expect(c.read(selectedSortOptionProvider), ActionSortOption.random);
+      expect(
+        c.read(selectedSortOptionProvider),
+        ActionSortOption.alphabeticalAsc,
+      );
     });
 
     test('an account change resets the sort while nothing listens', () async {
@@ -488,7 +502,10 @@ void main() {
       auth.add(createMockUser(uid: 'b'));
       await Future<void>.delayed(Duration.zero);
 
-      expect(c.read(selectedSortOptionProvider), ActionSortOption.random);
+      expect(
+        c.read(selectedSortOptionProvider),
+        ActionSortOption.alphabeticalAsc,
+      );
     });
 
     test('a user-document update keeps the chosen sort', () async {
@@ -533,6 +550,51 @@ void main() {
       sort.select(ActionSortOption.random);
       expect(ids(c), shuffledIds(3));
       expect(seedBuilds, 3);
+    });
+  });
+
+  group('recentActions', () {
+    ActionLogModel log(String id, String actionId, int day) => ActionLogModel(
+      id: id,
+      actionId: actionId,
+      actionName: actionId,
+      category: 'transport',
+      points: 1,
+      loggedAt: DateTime(2026, 1, day),
+    );
+
+    Future<List<String>> recent(List<ActionLogModel> logs) async {
+      final repo = _MockRepository();
+      when(
+        () => repo.watchUserActionLogs('a', limit: any(named: 'limit')),
+      ).thenAnswer((_) => Stream.value(logs));
+      final library = [...actions, _a(id: 'bus'), _a(id: 'train')];
+      final c = await pumpedContainer([
+        userIdProvider.overrideWithValue('a'),
+        actionLibraryProvider.overrideWith((_) async => library),
+        actionLogRepositoryProvider.overrideWith((_) async => repo),
+      ]);
+      c.listen(recentActionsProvider, (_, _) {});
+      return [for (final a in await c.read(recentActionsProvider.future)) a.id];
+    }
+
+    test('lists each library action once, newest first, at most 4', () async {
+      expect(
+        await recent([
+          log('8', 'walk', 9),
+          log('7', 'custom', 8),
+          log('6', 'bike', 7),
+          log('5', 'walk', 6),
+          log('4', 'veggies', 5),
+          log('3', 'bus', 4),
+          log('2', 'train', 3),
+        ]),
+        ['walk', 'bike', 'veggies', 'bus'],
+      );
+    });
+
+    test('is empty before the first log', () async {
+      expect(await recent([]), isEmpty);
     });
   });
 

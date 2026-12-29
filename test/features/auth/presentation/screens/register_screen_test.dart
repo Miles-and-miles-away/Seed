@@ -396,4 +396,21 @@ void main() {
     final link = tester.getRect(find.widgetWithText(TextButton, 'サインイン'));
     expect(link.top, greaterThanOrEqualTo(prompt.bottom));
   });
+
+  testWidgets('tells the password rule first and offers a new password', (
+    tester,
+  ) async {
+    await pumpRegister(tester);
+
+    expect(find.text('Password must be at least 6 characters'), findsOneWidget);
+    expect(find.byType(AutofillGroup), findsOneWidget);
+    final hints = tester
+        .widgetList<EditableText>(find.byType(EditableText))
+        .map((field) => field.autofillHints);
+    expect(hints, [
+      [AutofillHints.username, AutofillHints.email],
+      [AutofillHints.newPassword],
+      [AutofillHints.newPassword],
+    ]);
+  });
 }

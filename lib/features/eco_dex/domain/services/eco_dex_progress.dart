@@ -46,10 +46,12 @@ class EcoDexProgress {
 /// used by the locked-entry sheet progress bar and by the "next up"
 /// picker that sorts undiscovered entries by `fraction`.
 /// [discoveredCount] replaces the raw id count, which can hold retired ids.
+/// [zeroCo2Ids] are the library's zero-CO2 actions.
 EcoDexProgress ecoDexProgressOf(
   EcoDexCondition condition,
   AppUserModel user, {
   int? discoveredCount,
+  Set<String> zeroCo2Ids = const {},
 }) {
   return switch (condition) {
     TotalActionsCondition(:final count) => _numeric(
@@ -109,7 +111,7 @@ EcoDexProgress ecoDexProgressOf(
       target: count,
     ),
     UniqueZeroCo2ActionsCondition(:final count) => _numeric(
-      current: uniqueZeroCo2ActionsCount(user),
+      current: uniqueZeroCo2ActionsCount(user, zeroCo2Ids),
       target: count,
     ),
   };

@@ -8,7 +8,7 @@ part 'walkthrough_providers.g.dart';
 
 /// Whether [item] still shimmers and pops. Nothing is pending until the
 /// mascot exists and its celebrations are done (the character does the
-/// talking), and no checklist item is pending before the intro.
+/// talking), after a skip, and no checklist item is before the intro.
 @riverpod
 bool walkthroughPending(Ref ref, WalkthroughItem item) {
   if (!ref.watch(hasMascotProvider) ||
@@ -17,7 +17,11 @@ bool walkthroughPending(Ref ref, WalkthroughItem item) {
     return false;
   }
   final found = ref.watch(walkthroughFoundProvider);
-  if (found == null || found.contains(item.name)) return false;
+  if (found == null ||
+      found.contains(item.name) ||
+      found.contains(walkthroughSkipped)) {
+    return false;
+  }
   return item == WalkthroughItem.intro ||
       found.contains(WalkthroughItem.intro.name);
 }

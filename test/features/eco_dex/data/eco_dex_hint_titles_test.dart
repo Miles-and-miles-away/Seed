@@ -27,6 +27,23 @@ void main() {
     expect(wrong, isEmpty);
   });
 
+  test('the library holds enough zero-CO2 actions for every entry', () {
+    final zeroCo2 = rawDatasetList(
+      'data/seed/co2_actions_database.json',
+      'actions',
+    ).where((a) => a['is_active'] == true && a['co2_grams'] == 0).length;
+    final counts = [
+      for (final entry in entries)
+        if (entry['condition'] case {
+          'type': 'uniqueZeroCo2Actions',
+          'count': final int count,
+        })
+          count,
+    ];
+    expect(counts, isNotEmpty);
+    expect(counts, everyElement(lessThanOrEqualTo(zeroCo2)));
+  });
+
   test('a zero-CO2 hint names zero-CO2 actions in every language', () {
     const markers = {'En': 'zero-CO2', 'Ja': 'CO2ゼロ', 'Es': 'sin CO2'};
     final wrong = <String>[];

@@ -104,36 +104,47 @@ const descriptions = {
 
   recycle_cardboard: {
     en:
-      'Recycling one cardboard box of about '
-      + '230g saves about **840g** of CO2 '
-      + 'compared with landfill. Recycling '
-      + 'corrugated cardboard saves about '
-      + '3.66kg of CO2 per kilogram ([EPA WARM]'
+      'Recycling one cardboard box of abo'
+      + 'ut 230g saves about **65g** of CO2'
+      + ' compared with landfill. Recycling'
+      + ' corrugated cardboard saves about '
+      + '0.29kg of CO2 per kilogram ([EPA W'
+      + 'ARM]'
       + '(https://www.epa.gov/system/files/documents/2023-12/warm_containers_pa'
       + 'ckaging_and_non-durable_goods_materials_v16_dec.pdf)'
       + '). The figure comes from US data. '
-      + 'Flatten the box before you recycle it.',
+      + 'It leaves out the carbon that fore'
+      + 'sts store when less wood is cut, b'
+      + 'ecause that part comes from a fore'
+      + 'st model. With it, the EPA figure '
+      + 'is about 840g. Flatten the box bef'
+      + 'ore you recycle it.',
     ja:
-      '約230gの段ボール箱を1つリサイクルす'
-      + 'ると、埋め立てに比べて約**840g**'
-      + 'のCO2を削減できます。段ボールのリサイ'
-      + 'クルは、1kgあたり約3.66kgのCO'
-      + '2を削減します（[EPA WARM]'
+      '約230gの段ボール箱を1つリサイクルすると、埋め立てに比べて約**'
+      + '65g**のCO2を削減できます。段ボールのリサイクルは、1kgあた'
+      + 'り約0.29kgのCO2を削減します（[EPA WARM]'
       + '(https://www.epa.gov/system/files/documents/2023-12/warm_containers_pa'
       + 'ckaging_and_non-durable_goods_materials_v16_dec.pdf)'
-      + '）。この数値は米国のデータに基づいていま'
-      + 'す。箱は潰してから出しましょう。',
+      + '）。この数値は米国のデータに基づいています。伐採される木が減ることで'
+      + '森林がたくわえる炭素は、森林モデルによる値なので、ここにはふくめてい'
+      + 'ません。ふくめた場合、EPAの数値は約840gです。箱は潰してから出'
+      + 'しましょう。',
     es:
-      'Reciclar una caja de cartón de unos '
-      + '230g ahorra unos **840g** de CO2 '
-      + 'frente al vertedero. Reciclar cartón '
-      + 'ondulado ahorra unos 3,66kg de CO2 '
-      + 'por kilogramo ([EPA WARM]'
+      'Reciclar una caja de cartón de uno'
+      + 's 230g ahorra unos **65g** de CO2 '
+      + 'frente al vertedero. Reciclar cart'
+      + 'ón ondulado ahorra unos 0,29kg de '
+      + 'CO2 por kilogramo ([EPA WARM]'
       + '(https://www.epa.gov/system/files/documents/2023-12/warm_containers_pa'
       + 'ckaging_and_non-durable_goods_materials_v16_dec.pdf)'
-      + '). La cifra procede de datos de '
-      + 'Estados Unidos. Aplana la caja antes '
-      + 'de reciclarla.',
+      + '). La cifra procede de datos de Es'
+      + 'tados Unidos. No incluye el carbon'
+      + 'o que almacenan los bosques cuando'
+      + ' se tala menos madera, porque esa '
+      + 'parte procede de un modelo foresta'
+      + 'l. Con ella, la cifra de la EPA es'
+      + ' de unos 840g. Aplana la caja ante'
+      + 's de reciclarla.',
   },
 
   composting: {
@@ -279,37 +290,46 @@ const descriptions = {
 
   recycle_paper: {
     en:
-      'Recycling about 100g of paper, around '
-      + '20 sheets of office paper, saves '
-      + 'about **390g** of CO2 compared with '
-      + 'landfill. Recycling mixed household '
-      + 'paper saves about 3.9kg of CO2 per '
-      + 'kilogram ([EPA WARM]'
+      'Recycling about 100g of paper, aro'
+      + 'und 20 sheets of office paper, sav'
+      + 'es about **56g** of CO2 compared w'
+      + 'ith landfill. Recycling mixed hous'
+      + 'ehold paper saves about 0.56kg of '
+      + 'CO2 per kilogram ([EPA WARM]'
       + '(https://www.epa.gov/system/files/documents/2023-12/warm_containers_pa'
       + 'ckaging_and_non-durable_goods_materials_v16_dec.pdf)'
-      + '). The figure comes from US data.',
+      + '). The figure comes from US data. '
+      + 'It leaves out the carbon that fore'
+      + 'sts store when less wood is cut, b'
+      + 'ecause that part comes from a fore'
+      + 'st model. With it, the EPA figure '
+      + 'is about 390g.',
     ja:
-      '約100gの紙（コピー用紙およそ20枚）'
-      + 'をリサイクルすると、埋め立てに比べて約*'
-      + '*390g**のCO2を削減できます。家'
-      + '庭から出る雑紙のリサイクルは、1kgあた'
-      + 'り約3.9kgのCO2を削減します（[E'
-      + 'PA WARM]'
+      '約100gの紙（コピー用紙およそ20枚）をリサイクルすると、埋め立て'
+      + 'に比べて約**56g**のCO2を削減できます。家庭から出る雑紙のリ'
+      + 'サイクルは、1kgあたり約0.56kgのCO2を削減します（[EPA'
+      + ' WARM]'
       + '(https://www.epa.gov/system/files/documents/2023-12/warm_containers_pa'
       + 'ckaging_and_non-durable_goods_materials_v16_dec.pdf)'
-      + '）。この数値は米国のデータに基づいていま'
-      + 'す。',
+      + '）。この数値は米国のデータに基づいています。伐採される木が減ることで'
+      + '森林がたくわえる炭素は、森林モデルによる値なので、ここにはふくめてい'
+      + 'ません。ふくめた場合、EPAの数値は約390gです。',
     es:
-      'Reciclar unos 100g de papel, unas 20 '
-      + 'hojas de papel de oficina, ahorra '
-      + 'unos **390g** de CO2 frente al '
-      + 'vertedero. Reciclar papel doméstico '
-      + 'mezclado ahorra unos 3,9kg de CO2 por '
-      + 'kilogramo ([EPA WARM]'
+      'Reciclar unos 100g de papel, unas '
+      + '20 hojas de papel de oficina, ahor'
+      + 'ra unos **56g** de CO2 frente al v'
+      + 'ertedero. Reciclar papel doméstico'
+      + ' mezclado ahorra unos 0,56kg de CO'
+      + '2 por kilogramo ([EPA WARM]'
       + '(https://www.epa.gov/system/files/documents/2023-12/warm_containers_pa'
       + 'ckaging_and_non-durable_goods_materials_v16_dec.pdf)'
-      + '). La cifra procede de datos de '
-      + 'Estados Unidos.',
+      + '). La cifra procede de datos de Es'
+      + 'tados Unidos. No incluye el carbon'
+      + 'o que almacenan los bosques cuando'
+      + ' se tala menos madera, porque esa '
+      + 'parte procede de un modelo foresta'
+      + 'l. Con ella, la cifra de la EPA es'
+      + ' de unos 390g.',
   },
 
   recycle_ewaste: {

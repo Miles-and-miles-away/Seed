@@ -25,9 +25,12 @@ class FacePalette {
 /// Geometry is in face units. One eye is [eyeWidth] units wide, and the
 /// caller scales the canvas so that the face fits its species.
 class FacePainter {
-  const FacePainter(this.palette);
+  const FacePainter(this.palette, {this.lash = false});
 
   final FacePalette palette;
+
+  /// A thin eye line with a heavy upper lash and a flick.
+  final bool lash;
 
   static const double eyeWidth = 176;
 
@@ -48,10 +51,16 @@ class FacePainter {
   static const Offset _eyeCentre = Offset(100, 122);
   static const double _gazeReach = 20;
   static const double _converge = 5;
-  static const double _glowAlpha = 0.55;
   static const double _lineWidth = 22.4;
   static const double _shutBelow = 0.14;
+  static const double _starReach = 1.75;
+  static const double _starWaist = 0.3;
+  static const double _roundWaist = math.sqrt2;
   static const double _tongueFrom = 0.45;
+  static const double _irisTint = 0.16;
+  static const double _irisLight = 0.45;
+  static const double _lidShade = 0.6;
+  static const double _lashWidth = 20;
 
   /// Paints with the origin midway between the eyes.
   void paint(
@@ -64,9 +73,10 @@ class FacePainter {
   }) {
     final line = _stroke(palette.line, _lineWidth * lineScale);
     for (final side in const [-1.0, 1.0]) {
+      final happy = math.max(pose.smile, pose.glad) * (1 - pose.sparkle);
       final squeeze = side > 0
-          ? math.max(pose.smile, pose.wink)
-          : pose.smile * (1 - pose.wink);
+          ? math.max(happy, pose.wink)
+          : happy * (1 - pose.wink);
       final open = pose.eyeOpen * (1 - squeeze);
       canvas
         ..save()
@@ -74,7 +84,7 @@ class FacePainter {
       if (open < _shutBelow) {
         _paintShutEye(canvas, squeeze, line);
       } else {
-        _paintOpenEye(canvas, open, 1 + wowGrowth * pose.wow, pose.gaze, side);
+        _paintOpenEye(canvas, open, pose, side);
       }
       canvas.restore();
     }
@@ -100,14 +110,11 @@ class FacePainter {
       Rect.fromCenter(center: centre, width: rx * 2, height: ry * 2);
 
   // The beads rest turned slightly inward, towards the mouth.
-  void _paintOpenEye(
-    Canvas canvas,
-    double open,
-    double grow,
-    Offset gaze,
-    double side,
-  ) {
+  void _paintOpenEye(Canvas canvas, double open, MascotPose pose, double side) {
+    final gaze = pose.gaze;
+    final grow = 1 + wowGrowth * pose.wow;
     final opening = _oval(_eyeCentre, _openingRx, _openingRy);
+    final white = _fill(_eyeWhite);
     final reach = gaze.distance > 1 ? gaze / gaze.distance : gaze;
     canvas
       ..save()
@@ -123,14 +130,58 @@ class FacePainter {
       )
       ..drawOval(_oval(_eyeCentre, 76, 86), _fill(palette.bead))
       ..drawOval(
-        _oval(const Offset(100, 180.5), 41, 14),
-        _fill(palette.glow.withValues(alpha: _glowAlpha)),
+        _oval(_eyeCentre, 70, 80),
+        _fill(Color.lerp(palette.bead, palette.glow, _irisTint)!),
       )
-      ..drawCircle(const Offset(72, 92), 28, _fill(_eyeWhite))
-      ..drawCircle(const Offset(126, 154), 14, _fill(_eyeWhite))
-      ..restore()
-      ..drawOval(opening, _stroke(palette.line, _eyeLineWidth))
+      ..drawOval(
+        _oval(const Offset(100, 166), 50, 34),
+        _fill(palette.glow.withValues(alpha: _irisLight)),
+      )
+      ..drawOval(_oval(const Offset(100, 118), 34, 44), _fill(palette.bead))
+      ..drawOval(
+        _oval(const Offset(100, 34), 100, 44),
+        _fill(palette.line.withValues(alpha: _lidShade)),
+      )
+      ..drawPath(glint(const Offset(72, 92), 28, pose.sparkle), white)
+      ..drawPath(glint(const Offset(126, 154), 14, pose.sparkle), white)
       ..restore();
+    if (lash) {
+      final corner = _eyeCentre + Offset(side * 79.6, -21.3);
+      canvas
+        ..drawOval(opening, _stroke(palette.line, _eyeLineWidth * 0.6))
+        ..drawArc(
+          opening,
+          math.pi * 1.08,
+          math.pi * 0.84,
+          false,
+          _stroke(palette.line, _lashWidth),
+        )
+        ..drawLine(
+          corner,
+          corner + Offset(side * 20, -12),
+          _stroke(palette.line, _lashWidth * 0.6),
+        );
+    } else {
+      canvas.drawOval(opening, _stroke(palette.line, _eyeLineWidth));
+    }
+    canvas.restore();
+  }
+
+  /// A round highlight that [star] pulls out into four points.
+  static Path glint(Offset centre, double radius, double star) {
+    if (star == 0) {
+      return Path()..addOval(Rect.fromCircle(center: centre, radius: radius));
+    }
+    final tip = radius * lerpDouble(1, _starReach, star)!;
+    final waist = radius * lerpDouble(_roundWaist, _starWaist, star)!;
+    Offset at(int i, double reach) =>
+        centre + Offset.fromDirection(i * math.pi / 4, reach);
+    final path = Path()..moveTo(at(0, tip).dx, at(0, tip).dy);
+    for (var i = 1; i < 8; i += 2) {
+      final (bend, end) = (at(i, waist), at(i + 1, tip));
+      path.quadraticBezierTo(bend.dx, bend.dy, end.dx, end.dy);
+    }
+    return path..close();
   }
 
   // A blink rests as a soft downward curve; a smile lifts it into an arch.

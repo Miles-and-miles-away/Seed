@@ -5,12 +5,12 @@ import 'package:seed_app/features/energy/data/energy_behaviors_data.dart';
 import 'package:seed_app/features/energy/data/models/energy_behavior_model.dart';
 import 'package:seed_app/features/energy/data/models/routine_usage_model.dart';
 import 'package:seed_app/shared/domain/option_lists.dart';
+import 'package:seed_app/shared/domain/recent_ids.dart';
 
 part 'energy_providers.g.dart';
 
-// Pure data loads stay autoDispose: the asset is small, so re-parsing
-// on a screen revisit is cheaper than pinning it for the app's
-// lifetime (mirrors the transport and food providers).
+// Pure data loads stay autoDispose: the loader memoizes its decoded
+// root, so a screen revisit only maps it again.
 
 /// All energy behaviors from the bundled dataset.
 @riverpod
@@ -47,20 +47,12 @@ class CarrierFactors {
 /// of behaviors twice, and the payoff is within a session anyway.
 @Riverpod(keepAlive: true)
 class RecentEnergyBehaviorIds extends _$RecentEnergyBehaviorIds {
-  /// Enough to cover a two-routine comparison without pushing the
-  /// grouped list off screen.
-  static const maxRecents = 8;
-
   @override
   List<String> build() => const [];
 
   /// Records a pick, moving a repeat to the front rather than
   /// duplicating it.
-  void record(String behaviorId) {
-    state = List.unmodifiable(
-      [behaviorId, ...state.where((id) => id != behaviorId)].take(maxRecents),
-    );
-  }
+  void record(String behaviorId) => state = withRecent(state, behaviorId);
 }
 
 /// The usages of both routine options, indexed [optionA] / [optionB].
@@ -71,34 +63,19 @@ class RecentEnergyBehaviorIds extends _$RecentEnergyBehaviorIds {
 @Riverpod(keepAlive: true)
 class RoutineOptions extends _$RoutineOptions {
   @override
-  List<List<RoutineUsage>> build() => List.unmodifiable([
-    for (var i = 0; i < optionCount; i++) const <RoutineUsage>[],
-  ]);
+  List<List<RoutineUsage>> build() => emptyOptions();
 
   /// Appends a usage to [option].
-  void addUsage(int option, RoutineUsage usage) {
-    if (!isValidOption(option)) return;
-    state = withOption(state, option, [...state[option], usage]);
-  }
+  void addUsage(int option, RoutineUsage usage) =>
+      state = withAdded(state, option, usage);
 
   /// Replaces the usage at [index] within [option].
-  void updateUsage(int option, int index, RoutineUsage usage) {
-    if (!isValidOption(option) || index < 0 || index >= state[option].length) {
-      return;
-    }
-    final usages = [...state[option]];
-    usages[index] = usage;
-    state = withOption(state, option, usages);
-  }
+  void updateUsage(int option, int index, RoutineUsage usage) =>
+      state = withUpdated(state, option, index, usage);
 
   /// Removes the usage at [index] within [option].
-  void removeUsage(int option, int index) {
-    if (!isValidOption(option) || index < 0 || index >= state[option].length) {
-      return;
-    }
-    final usages = [...state[option]]..removeAt(index);
-    state = withOption(state, option, usages);
-  }
+  void removeUsage(int option, int index) =>
+      state = withRemoved(state, option, index);
 
   /// Empties both options.
   void clear() => state = build();

@@ -385,6 +385,52 @@ final class EcoDexCategoryProgressProvider
 String _$ecoDexCategoryProgressHash() =>
     r'0590842c3a00d58ab033185747a2ee8ca6e4de89';
 
+/// Ids of the library's zero-CO2 actions, empty until the library loads.
+
+@ProviderFor(zeroCo2ActionIds)
+final zeroCo2ActionIdsProvider = ZeroCo2ActionIdsProvider._();
+
+/// Ids of the library's zero-CO2 actions, empty until the library loads.
+
+final class ZeroCo2ActionIdsProvider
+    extends $FunctionalProvider<Set<String>, Set<String>, Set<String>>
+    with $Provider<Set<String>> {
+  /// Ids of the library's zero-CO2 actions, empty until the library loads.
+  ZeroCo2ActionIdsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'zeroCo2ActionIdsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$zeroCo2ActionIdsHash();
+
+  @$internal
+  @override
+  $ProviderElement<Set<String>> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  Set<String> create(Ref ref) {
+    return zeroCo2ActionIds(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Set<String> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Set<String>>(value),
+    );
+  }
+}
+
+String _$zeroCo2ActionIdsHash() => r'9f5477fd9df581a7d58a1562c2fce19ca3a3d6fc';
+
 /// Evaluates which entries a user can unlock but hasn't yet.
 /// Returns IDs of newly unlockable entries.
 
@@ -430,7 +476,7 @@ final class EcoDexNewUnlocksProvider
   }
 }
 
-String _$ecoDexNewUnlocksHash() => r'2b2741f37a6d8e4de718685f800eb09f06167d14';
+String _$ecoDexNewUnlocksHash() => r'9b9e29ae741aaa1f165b097284bcb74109704d27';
 
 /// Notifier for discovering new Eco-Dex entries.
 ///

@@ -75,6 +75,24 @@ void main() {
       await flushOverlayTimers(tester);
     });
 
+    testWidgets('the items sweep again on each return to Home', (tester) async {
+      final overrides = walkthroughOverrides(
+        settings: Stream.value(settingsWith([WalkthroughItem.intro])),
+      );
+      Future<void> show(int tab) async {
+        await tester.pumpWidget(wrap(currentIndex: tab, overrides: overrides));
+        await tester.pump();
+      }
+
+      await show(0);
+      await restSweeps(tester);
+      await show(3);
+      await restSweeps(tester);
+      await show(0);
+      expect(tester.binding.transientCallbackCount, 3);
+      await flushOverlayTimers(tester);
+    });
+
     testWidgets('the Explore item still sweeps while only the quiz is '
         'pending', (tester) async {
       await tester.pumpWidget(
@@ -318,5 +336,21 @@ void main() {
         );
       });
     }
+  });
+
+  testWidgets('a screen reader hears which tab is open', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(wrap(currentIndex: 0, locale: const Locale('en')));
+    await tester.pump();
+
+    expect(
+      tester.getSemantics(find.text('Home')),
+      isSemantics(isButton: true, isSelected: true, hasTapAction: true),
+    );
+    expect(
+      tester.getSemantics(find.text('Explore')),
+      isSemantics(isButton: true, isSelected: false, hasTapAction: true),
+    );
+    semantics.dispose();
   });
 }

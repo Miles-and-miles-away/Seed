@@ -36,6 +36,7 @@ class EcoFactCard extends ConsumerWidget {
     final goalMap = ref.watch(sdgGoalsDataProvider).value?.goalMap ?? {};
 
     if (isLocked) {
+      final teaser = fact.teaser(locale);
       return Card(
         child: Padding(
           padding: const EdgeInsets.all(spacingXxl),
@@ -47,6 +48,17 @@ class EcoFactCard extends ConsumerWidget {
                 color: colorScheme.onSurfaceVariant,
               ),
               const SizedBox(height: spacingMd),
+              if (teaser.isNotEmpty) ...[
+                PhraseText(
+                  teaser,
+                  minLineWidth: _lockedMinLineWidth,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: spacingSm),
+              ],
               PhraseText(
                 l10n.ecoFactLocked,
                 minLineWidth: _lockedMinLineWidth,

@@ -141,7 +141,7 @@ carry through — each stage adds complexity and grandeur, not a
 completely different design.
 
 When a mascot reaches stage 3, the user can receive an **egg** that
-hatches into a new species after a 30-day activity streak. The stage 1
+hatches into a new species after a 7-day activity streak. The stage 1
 form should work as a curled-up / enclosed egg shape.
 
 ### 4.2 Species Candidates

@@ -486,7 +486,10 @@ void main() {
       testWidgets('shows an error when the export fails', (tester) async {
         final repository = _MockSettingsRepository();
         when(
-          () => repository.exportUserData(any()),
+          () => repository.exportUserData(
+            any(),
+            waitingLogs: any(named: 'waitingLogs'),
+          ),
         ).thenThrow(Exception('offline'));
         await pumpScreen(
           tester,

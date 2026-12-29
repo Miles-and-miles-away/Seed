@@ -10,21 +10,21 @@ part of 'walkthrough_providers.dart';
 // ignore_for_file: type=lint, type=warning
 /// Whether [item] still shimmers and pops. Nothing is pending until the
 /// mascot exists and its celebrations are done (the character does the
-/// talking), and no checklist item is pending before the intro.
+/// talking), after a skip, and no checklist item is before the intro.
 
 @ProviderFor(walkthroughPending)
 final walkthroughPendingProvider = WalkthroughPendingFamily._();
 
 /// Whether [item] still shimmers and pops. Nothing is pending until the
 /// mascot exists and its celebrations are done (the character does the
-/// talking), and no checklist item is pending before the intro.
+/// talking), after a skip, and no checklist item is before the intro.
 
 final class WalkthroughPendingProvider
     extends $FunctionalProvider<bool, bool, bool>
     with $Provider<bool> {
   /// Whether [item] still shimmers and pops. Nothing is pending until the
   /// mascot exists and its celebrations are done (the character does the
-  /// talking), and no checklist item is pending before the intro.
+  /// talking), after a skip, and no checklist item is before the intro.
   WalkthroughPendingProvider._({
     required WalkthroughPendingFamily super.from,
     required WalkthroughItem super.argument,
@@ -77,11 +77,11 @@ final class WalkthroughPendingProvider
 }
 
 String _$walkthroughPendingHash() =>
-    r'16b0cb676d0de53958c5f927e5631405dc413ec6';
+    r'0e0d0a3bcfabed374bfc15d43a2859ec967e6bcc';
 
 /// Whether [item] still shimmers and pops. Nothing is pending until the
 /// mascot exists and its celebrations are done (the character does the
-/// talking), and no checklist item is pending before the intro.
+/// talking), after a skip, and no checklist item is before the intro.
 
 final class WalkthroughPendingFamily extends $Family
     with $FunctionalFamilyOverride<bool, WalkthroughItem> {
@@ -96,7 +96,7 @@ final class WalkthroughPendingFamily extends $Family
 
   /// Whether [item] still shimmers and pops. Nothing is pending until the
   /// mascot exists and its celebrations are done (the character does the
-  /// talking), and no checklist item is pending before the intro.
+  /// talking), after a skip, and no checklist item is before the intro.
 
   WalkthroughPendingProvider call(WalkthroughItem item) =>
       WalkthroughPendingProvider._(argument: item, from: this);

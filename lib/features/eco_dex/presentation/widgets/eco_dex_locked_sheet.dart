@@ -47,6 +47,7 @@ class EcoDexLockedSheet extends ConsumerWidget {
             entry.condition,
             user,
             discoveredCount: ref.watch(ecoDexDiscoveredCountProvider),
+            zeroCo2Ids: ref.watch(zeroCo2ActionIdsProvider),
           );
 
     return Padding(

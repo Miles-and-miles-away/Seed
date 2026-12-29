@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:seed_app/core/theme/app_theme.dart';
 import 'package:seed_app/features/progress/domain/entities/calendar_day_data.dart';
 import 'package:seed_app/features/progress/presentation/widgets/calendar_day_cell.dart';
+
+import '../../../../helpers/test_helpers.dart';
 
 void main() {
   group('CalendarDayCell', () {
@@ -230,6 +233,51 @@ void main() {
       await tester.pumpWidget(createTestWidget(data));
 
       expect(find.byType(SizedBox), findsAtLeast(1));
+    });
+  });
+
+  group('at large text', () {
+    setUpAll(loadTestFonts);
+
+    for (final MapEntry(key: name, value: scaler) in {
+      '1.0': TextScaler.noScaling,
+      '1.3': const TextScaler.linear(1.3),
+      '2.0': const TextScaler.linear(2),
+      'Android nonlinear 200%': const NonlinearScaler200(),
+    }.entries) {
+      testWidgets('a full day fits its cell at $name', (tester) async {
+        await tester.pumpWidget(
+          createTestWidget(
+            scaffold: true,
+            theme: appTheme(Brightness.light),
+            child: MediaQuery(
+              data: MediaQueryData(textScaler: scaler),
+              child: Center(
+                child: SizedBox(
+                  width: 44,
+                  height: CalendarDayCell.heightFor(scaler),
+                  child: CalendarDayCell(
+                    data: CalendarDayData(
+                      date: DateTime(2024, 1, 28),
+                      goalCount: 5,
+                      goalTarget: 5,
+                      completedSdgs: const [1],
+                      isToday: true,
+                      isFuture: false,
+                    ),
+                    onTap: () {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    test('a cell keeps its height at the default text size', () {
+      expect(CalendarDayCell.heightFor(TextScaler.noScaling), 50);
     });
   });
 }

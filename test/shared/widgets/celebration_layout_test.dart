@@ -27,7 +27,7 @@ class _Repo extends Mock implements MascotRepository {}
 const _svg = 'assets/eco_dex/climate_02.svg';
 const _uid = walkthroughTestUid;
 
-const _sizes = [Size(320, 568), Size(360, 740)];
+const _sizes = [Size(320, 568), Size(360, 740), Size(430, 932)];
 const _scales = [1.0, 2.0, 3.0];
 const _langs = ['en', 'ja', 'es'];
 
@@ -61,7 +61,7 @@ const _mascot = MascotModel(
   id: 'm',
   speciesId: 'coral',
   name: 'Bud',
-  mascotLevel: 50,
+  mascotLevel: 25,
 );
 
 enum _Kind { evolution, eggDiscovery, eggHatching, streak }
@@ -153,8 +153,8 @@ Future<void> _runCase(
         mascotSpeciesDataProvider.overrideWith((_) async => [_species]),
         activeMascotProvider.overrideWith((_) => Stream.value(_mascot)),
         activeSpeciesProvider.overrideWithValue(_species),
-        activeMascotStageProvider.overrideWithValue(4),
-        activeStageDataProvider.overrideWithValue(_stages[3]),
+        activeMascotStageProvider.overrideWithValue(3),
+        activeStageDataProvider.overrideWithValue(_stages[2]),
         activeMascotAssetPathProvider.overrideWithValue(_svg),
       ],
       child: MaterialApp(
@@ -180,14 +180,16 @@ Future<void> _runCase(
     ),
   );
   _open(kind, context);
-  for (var i = 0; i < 30; i++) {
-    await tester.pump(const Duration(milliseconds: 100));
-  }
+  final l10n = lookupAppLocalizations(Locale(lang));
+  await expectCentred(tester, find.byType(CelebrationTitle), frames: 30);
 
   if (kind == _Kind.eggHatching) {
     await tester.enterText(find.byType(TextField), 'Bud');
   }
-  final label = _dismissLabel(kind, lookupAppLocalizations(Locale(lang)));
+  if (kind == _Kind.evolution) {
+    expect(find.text(l10n.evolutionLearnedFish('Bud')), findsOneWidget);
+  }
+  final label = _dismissLabel(kind, l10n);
   final button = find
       .ancestor(
         of: find.text(label),
@@ -217,7 +219,7 @@ void main() {
         for (final lang in _langs) {
           testWidgets(
             '${kind.name} ${size.width.round()}x${size.height.round()} '
-            'scale $scale $lang has no overflow and closes',
+            'scale $scale $lang is centred, has no overflow and closes',
             (tester) => _runCase(tester, kind, size, scale, lang),
           );
         }

@@ -301,6 +301,10 @@ class SettingsNotifier extends _$SettingsNotifier {
     });
   }
 
+  /// Turns haptic feedback on or off.
+  Future<void> toggleHaptics({required bool enabled}) =>
+      _write((uid, repo) => repo.setHapticsEnabled(uid, enabled: enabled));
+
   /// Updates the account's language.
   Future<void> updateLanguage(String language) =>
       _write((uid, repo) => repo.setLanguage(uid, language));

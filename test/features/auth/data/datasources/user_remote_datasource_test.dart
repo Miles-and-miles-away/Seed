@@ -154,24 +154,24 @@ void main() {
       });
     });
 
-    group('watchUser', () {
-      test('emits user on changes', () async {
+    group('watchUserData', () {
+      test('emits the raw document', () async {
         await seedUser('u1', email: 'watch@test.com');
 
-        final stream = dataSource.watchUser('u1');
+        final stream = dataSource.watchUserData('u1');
 
         await expectLater(
           stream,
           emits(
-            predicate<AppUserModel?>(
-              (u) => u != null && u.uid == 'u1' && u.email == 'watch@test.com',
+            predicate<Map<String, dynamic>?>(
+              (data) => data?['email'] == 'watch@test.com',
             ),
           ),
         );
       });
 
       test('emits null for nonexistent user', () async {
-        final stream = dataSource.watchUser('nonexistent');
+        final stream = dataSource.watchUserData('nonexistent');
 
         await expectLater(stream, emits(isNull));
       });

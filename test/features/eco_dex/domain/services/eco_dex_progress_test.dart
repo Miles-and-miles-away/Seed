@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/eco_dex/data/models/eco_dex_condition_model.dart';
-import 'package:seed_app/features/eco_dex/domain/constants/zero_co2_action_ids.dart';
 import 'package:seed_app/features/eco_dex/domain/services/eco_dex_progress.dart';
 import 'package:seed_app/features/walkthrough/presentation/walkthrough_items.dart';
 
@@ -165,11 +164,15 @@ void main() {
 
     test('uniqueZeroCo2Actions counts only selfless actions', () {
       final user = baseUser().copyWith(
-        uniqueActionIds: [zeroCo2ActionIds.first, 'not-selfless'],
+        uniqueActionIds: ['selfless', 'not-selfless'],
       );
       const condition = EcoDexCondition.uniqueZeroCo2Actions(count: 21);
 
-      final progress = ecoDexProgressOf(condition, user);
+      final progress = ecoDexProgressOf(
+        condition,
+        user,
+        zeroCo2Ids: const {'selfless', 'other'},
+      );
 
       expect(progress.current, 1);
       expect(progress.target, 21);

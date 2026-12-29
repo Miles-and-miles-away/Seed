@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot_painter.dart';
+import 'package:seed_app/features/mascot/presentation/drawn/mascot_gesture.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/mascot_pose.dart';
 
 /// Gaze value at full deflection.
@@ -43,10 +44,6 @@ const String _drawnPrefix = 'drawn';
   );
 }
 
-/// The highest head top of any species at each stage, as a fraction of
-/// the box from its top edge.
-const List<double> drawnMascotHeadTops = [0.44, 0.15, 0.07, 0.02];
-
 /// The vertical centre of each species' figure at each stage, as a
 /// fraction of the box from its top edge.
 const Map<String, List<double>> drawnMascotCentres = {
@@ -67,7 +64,8 @@ class MascotImage extends StatelessWidget {
     this.hero = false,
     this.wavesOnTap = false,
     this.hopOnLoad = false,
-    this.waveCount = 0,
+    this.idles = false,
+    this.play,
     this.routine,
     super.key,
   });
@@ -88,8 +86,11 @@ class MascotImage extends StatelessWidget {
   /// See [DrawnMascot.hopOnLoad]. Ignored for SVGs.
   final bool hopOnLoad;
 
-  /// See [DrawnMascot.waveCount]. Ignored for SVGs.
-  final int waveCount;
+  /// See [DrawnMascot.idles]. Ignored for SVGs.
+  final bool idles;
+
+  /// See [DrawnMascot.play]. Ignored for SVGs.
+  final List<MascotGesture>? play;
 
   /// See [DrawnMascot.routine]; it animates a mascot that is not the hero.
   /// Ignored for SVGs.
@@ -113,7 +114,8 @@ class MascotImage extends StatelessWidget {
             animate: hero || routine != null,
             wavesOnTap: wavesOnTap,
             hopOnLoad: hopOnLoad,
-            waveCount: waveCount,
+            idles: idles,
+            play: play,
             routine: routine,
           ),
         ),

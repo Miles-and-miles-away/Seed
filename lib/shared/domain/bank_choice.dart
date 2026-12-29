@@ -1,8 +1,11 @@
+import 'package:flutter/foundation.dart' show protected;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/core/utils/log_error_message.dart';
+import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
+import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/shared/domain/carbon_comparison.dart';
 import 'package:seed_app/shared/models/custom_action_model.dart';
 import 'package:seed_app/shared/providers/custom_action_providers.dart';
@@ -57,6 +60,54 @@ Future<AsyncValue<void>?> bankChoice(
   });
 
   return ref.mounted ? result : null;
+}
+
+/// A calculator's notifier that banks the option the user chose. Its
+/// provider must be keepAlive, see [bankChoice].
+mixin ChoiceLogger on AnyNotifier<AsyncValue<void>, AsyncValue<void>> {
+  @protected
+  ActionCategory get category;
+
+  /// The SDGs a lower-carbon choice contributes to.
+  @protected
+  List<String> get relatedSdgs;
+
+  /// The calculator's current options.
+  @protected
+  Object readOptions();
+
+  @protected
+  void clearOptions();
+
+  /// Banks [co2Grams] of avoided emissions under [name]. Returns the
+  /// outcome, or null when nothing was attempted (a log already in
+  /// flight, no user).
+  Future<AsyncValue<void>?> logChoice({
+    required String name,
+    required int co2Grams,
+    required Iterable<String> chosenIds,
+    required Iterable<String> baselineIds,
+  }) async {
+    if (state.isLoading) return null;
+    if (ref.read(userIdProvider) == null) return null;
+    state = const AsyncValue.loading();
+
+    final banked = readOptions();
+    final result = await bankChoice(
+      ref,
+      name: name,
+      co2Grams: co2Grams,
+      category: category.name,
+      relatedSdgs: relatedSdgs,
+      chosenIds: chosenIds,
+      baselineIds: baselineIds,
+    );
+    if (result == null) return null;
+    // Here, not on the screen: the user may have left or edited it mid-write.
+    if (!result.hasError && identical(readOptions(), banked)) clearOptions();
+    state = result;
+    return result;
+  }
 }
 
 /// [name] cut to the rules' cap with an ellipsis, keeping surrogate pairs.

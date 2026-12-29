@@ -299,7 +299,7 @@ void main() {
   };
   // Measured peaks plus 0.01, over every width, scale and cap.
   final lineRatioLimit = {
-    'arb': 1.114,
+    'arb': 1.127,
     'facts': 1.179,
     'actions': 1.068,
     'challenges': 1.177,

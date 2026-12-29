@@ -146,6 +146,11 @@ class ActionLogResult {
     this.newTotalActionsCount = 1,
     this.newGoalCount = 1,
     this.queuedOffline = false,
+    this.newPoints = 0,
+    this.newLevel,
+    this.newMascotLevel,
+    this.isLongestStreak = false,
+    this.brokenStreak,
   });
 
   final ActionLogModel actionLog;
@@ -175,8 +180,41 @@ class ActionLogResult {
   /// Whether the log waits on this device for the server.
   final bool queuedOffline;
 
+  /// The user's total points after this log.
+  final int newPoints;
+
+  /// The level this log reached, or null when the level did not rise.
+  final int? newLevel;
+
+  /// The level the active mascot reached, or null when it did not rise.
+  final int? newMascotLevel;
+
+  /// Whether this log took the streak past the user's old record.
+  final bool isLongestStreak;
+
+  /// The streak a missed day ended with this log, or null.
+  final int? brokenStreak;
+
   bool get shouldShowMilestone => crossedMilestoneWeek != null;
 
   /// The new streak when this log is the day's first, else null.
   int? get firstLogStreakDays => newGoalCount == 1 ? newStreakDays : null;
+
+  ActionLogResult copyWith({int? newGoalCount, bool? queuedOffline}) =>
+      ActionLogResult(
+        actionLog: actionLog,
+        newStreakDays: newStreakDays,
+        crossedMilestoneWeek: crossedMilestoneWeek,
+        hatchedMascotId: hatchedMascotId,
+        eggStreakReset: eggStreakReset,
+        challengeCompleted: challengeCompleted,
+        newTotalActionsCount: newTotalActionsCount,
+        newGoalCount: newGoalCount ?? this.newGoalCount,
+        queuedOffline: queuedOffline ?? this.queuedOffline,
+        newPoints: newPoints,
+        newLevel: newLevel,
+        newMascotLevel: newMascotLevel,
+        isLongestStreak: isLongestStreak,
+        brokenStreak: brokenStreak,
+      );
 }

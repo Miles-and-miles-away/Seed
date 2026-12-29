@@ -17,6 +17,7 @@ import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/auth/presentation/screens/email_verification_screen.dart';
 import 'package:seed_app/features/auth/presentation/screens/login_screen.dart';
+import 'package:seed_app/features/eco_fact/presentation/screens/eco_fact_screen.dart';
 import 'package:seed_app/features/explore/explore.dart';
 import 'package:seed_app/features/home/presentation/screens/home_screen.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
@@ -187,6 +188,22 @@ void main() {
       await tester.pumpWidget(buildApp(authReturning(user)));
       await pumpRedirects(tester);
 
+      expect(locationOf(tester), appRoutes.home);
+      expect(find.byType(MainShell), findsOneWidget);
+
+      await disposeAndFlush(tester);
+    });
+
+    testWidgets('an unknown route offers a way back to Home', (tester) async {
+      setLargeScreenSize(tester);
+
+      await tester.pumpWidget(buildApp(authReturning(createMockUser())));
+      await pumpRedirects(tester);
+      containerOf(tester).read(routerProvider).go('/no-such-page');
+      await pumpRedirects(tester);
+
+      await tester.tap(find.text('Go to Home'));
+      await pumpRedirects(tester);
       expect(locationOf(tester), appRoutes.home);
       expect(find.byType(MainShell), findsOneWidget);
 
@@ -461,6 +478,13 @@ void main() {
       notifications.tappedRoute.value = '/log-action?category=food';
       await pumpRedirects(tester);
       expect(find.byType(ActionLogScreen, skipOffstage: false), findsOneWidget);
+
+      notifications.tappedRoute.value = appRoutes.dailyFact;
+      await pumpRedirects(tester);
+      expect(router.state.uri.path, appRoutes.dailyFact);
+      expect(find.byType(EcoFactScreen), findsOneWidget);
+      expect(find.byType(ActionLogScreen, skipOffstage: false), findsNothing);
+      expect(find.byType(MainShell, skipOffstage: false), findsOneWidget);
 
       await disposeAndFlush(tester);
     });

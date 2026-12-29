@@ -33,7 +33,7 @@ Future<DailyChallengeTemplate?> todayChallenge(Ref ref) async {
   // branch the provider would name a different template for the rest
   // of the day. The completed id is the head of recentChallengeIds.
   final todayKey = formatDateKey(now);
-  if (user.challengeCompletedDate == todayKey &&
+  if (user.challengeCompletedDate.compareTo(todayKey) >= 0 &&
       user.recentChallengeIds.isNotEmpty) {
     final completedId = user.recentChallengeIds.first;
     for (final template in data.daily) {
@@ -59,7 +59,13 @@ typedef ChallengeAction = ({
 /// challenge's category, so the card falls back to naming the category.
 @riverpod
 AsyncValue<ChallengeAction?> todayChallengeAction(Ref ref) {
-  final challenge = ref.watch(todayChallengeProvider).value;
+  final today = ref.watch(todayChallengeProvider);
+  if (!today.hasValue) {
+    return today.hasError
+        ? AsyncError(today.error!, today.stackTrace!)
+        : const AsyncLoading();
+  }
+  final challenge = today.value;
   if (challenge == null) return const AsyncData(null);
   final library = ref.watch(actionLibraryProvider);
   // A refresh keeps the old list, so the card does not blink out.
@@ -70,13 +76,14 @@ AsyncValue<ChallengeAction?> todayChallengeAction(Ref ref) {
   return AsyncData((challenge: challenge, action: action));
 }
 
-/// Whether today's daily challenge is completed.
+/// Whether today's daily challenge is completed. A completion on a later
+/// day, from a clock or timezone ahead, also blocks one today.
 @riverpod
 bool isTodayChallengeCompleted(Ref ref) {
   final user = ref.watch(currentUserProvider).value;
   if (user == null) return false;
   final todayKey = formatDateKey(ref.watch(clockProvider)());
-  return user.challengeCompletedDate == todayKey;
+  return user.challengeCompletedDate.compareTo(todayKey) >= 0;
 }
 
 /// Current challenge streak as the user should see it.
@@ -90,19 +97,31 @@ int challengeStreak(Ref ref) {
   if (user == null) return 0;
   final completed = user.challengeCompletedDate;
   if (completed.isEmpty) return 0;
-  final now = ref.watch(clockProvider)();
-  if (completed != formatDateKey(now) &&
-      completed != formatDateKey(previousCalendarDay(now))) {
-    return 0;
-  }
-  return user.challengeStreak;
+  return _isBroken(completed, ref.watch(clockProvider)())
+      ? 0
+      : user.challengeStreak;
 }
 
-/// Active multi-day challenge data.
+/// Whether a streak last continued on day [lastKey] has missed a day.
+bool _isBroken(String lastKey, DateTime now) =>
+    lastKey.compareTo(formatDateKey(previousCalendarDay(now))) < 0;
+
+/// Active multi-day challenge data. After a missed day the next log
+/// starts again at day 1, so the progress shown is 0.
 @riverpod
 ActiveMultiDayChallenge? activeMultiDayChallenge(Ref ref) {
   final user = ref.watch(currentUserProvider).value;
-  return ActiveMultiDayChallenge.fromMap(user?.activeMultiDayChallenge);
+  final active = ActiveMultiDayChallenge.fromMap(user?.activeMultiDayChallenge);
+  if (active == null ||
+      !_isBroken(active.lastCompletionDate, ref.watch(clockProvider)())) {
+    return active;
+  }
+  return ActiveMultiDayChallenge(
+    templateId: active.templateId,
+    currentDay: 0,
+    targetDays: active.targetDays,
+    lastCompletionDate: active.lastCompletionDate,
+  );
 }
 
 /// Session-scoped flag: has the challenge dialog been

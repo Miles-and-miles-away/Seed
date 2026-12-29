@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/core/constants/app_constants.dart';
+import 'package:seed_app/features/actions/data/models/action_model.dart';
+import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/eco_dex/data/eco_dex_entries_data.dart';
@@ -101,6 +103,25 @@ void main() {
 
       expect(c.read(ecoDexDiscoveredCountProvider), 2);
     });
+  });
+
+  test('the zero-CO2 ids come from the action library', () async {
+    ActionModel action(String id, int grams) => ActionModel(
+      id: id,
+      nameEn: id,
+      nameJa: '',
+      category: 'community',
+      points: 5,
+      co2Grams: grams,
+    );
+    final c = await pumpedContainer([
+      userOverride(null),
+      actionLibraryProvider.overrideWith(
+        (_) async => [action('petition', 0), action('bike', 500)],
+      ),
+    ], warm: zeroCo2ActionIdsProvider);
+
+    expect(c.read(zeroCo2ActionIdsProvider), {'petition'});
   });
 
   group('ecoDexNewUnlocksProvider', () {

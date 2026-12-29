@@ -24,11 +24,11 @@ void main() {
         ),
       );
 
-      expect(find.text('0.0${unitSpace}kg'), findsOneWidget);
-      expect(find.text('CO2 saved today'), findsOneWidget);
+      expect(find.text('0${unitSpace}g'), findsOneWidget);
+      expect(find.text('CO2e saved today'), findsOneWidget);
     });
 
-    testWidgets('renders sub-kg total in kg with one decimal', (tester) async {
+    testWidgets('renders a total below 1 kg in grams', (tester) async {
       await tester.pumpWidget(
         createTestWidget(
           scaffold: true,
@@ -43,7 +43,7 @@ void main() {
         ),
       );
 
-      expect(find.text('0.4${unitSpace}kg'), findsOneWidget);
+      expect(find.text('412${unitSpace}g'), findsOneWidget);
     });
 
     testWidgets('renders large total formatted with one decimal', (
@@ -64,15 +64,15 @@ void main() {
       );
 
       expect(find.text('42.0${unitSpace}kg'), findsOneWidget);
-      expect(find.text('CO2 saved all time'), findsOneWidget);
+      expect(find.text('CO2e saved all time'), findsOneWidget);
     });
 
     testWidgets('shows period-specific header for each period', (tester) async {
       const periods = [
-        (TimePeriod.today, 'CO2 saved today'),
-        (TimePeriod.thisWeek, 'CO2 saved this week'),
-        (TimePeriod.thisMonth, 'CO2 saved this month'),
-        (TimePeriod.allTime, 'CO2 saved all time'),
+        (TimePeriod.today, 'CO2e saved today'),
+        (TimePeriod.thisWeek, 'CO2e saved this week'),
+        (TimePeriod.thisMonth, 'CO2e saved this month'),
+        (TimePeriod.allTime, 'CO2e saved all time'),
       ];
 
       for (final (period, expectedHeader) in periods) {

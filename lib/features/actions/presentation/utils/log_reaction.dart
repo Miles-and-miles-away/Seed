@@ -1,0 +1,107 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+import 'package:seed_app/core/l10n/generated/app_localizations.dart';
+import 'package:seed_app/features/actions/data/repositories/action_log_repository.dart';
+import 'package:seed_app/features/mascot/mascot.dart';
+import 'package:seed_app/features/progress/presentation/providers/progress_providers.dart';
+import 'package:seed_app/shared/providers/clock_provider.dart';
+
+part 'log_reaction.g.dart';
+
+const _reactionCooldown = Duration(seconds: 10);
+const _daysPerWeek = 7;
+
+const Map<MascotGesture, int> _everydayReactions = {
+  MascotGesture.nod: 60,
+  MascotGesture.giggle: 18,
+  MascotGesture.sparkle: 7,
+  MascotGesture.rustle: 10,
+  MascotGesture.fishDart: 10,
+  MascotGesture.sporePuff: 10,
+  MascotGesture.wink: 5,
+};
+
+final _random = math.Random();
+
+/// The mascot's last reaction to a log, which holds back the next one.
+@Riverpod(keepAlive: true)
+class LastLogReaction extends _$LastLogReaction {
+  @override
+  ({MascotGesture? gesture, DateTime at})? build() => null;
+
+  void remember(MascotGesture? gesture) =>
+      state = (gesture: gesture, at: ref.read(clockProvider)());
+
+  bool get isRecent {
+    final last = state;
+    if (last == null) return false;
+    final age = ref.read(clockProvider)().difference(last.at);
+    return !age.isNegative && age < _reactionCooldown;
+  }
+}
+
+/// Shows how the mascot reacts to one log, for its biggest event only.
+///
+/// Nothing shows for a milestone, which has its own celebration. An ordinary
+/// log stays quiet right after another reaction, and with [alwaysCheer] it
+/// gets the jump cheer instead.
+void showLogReaction(
+  BuildContext context,
+  WidgetRef ref,
+  ActionLogResult result, {
+  bool alwaysCheer = false,
+  double bottomClearance = 0,
+}) {
+  final last = ref.read(lastLogReactionProvider.notifier);
+  void show({MascotGesture? gesture, String? text, int? streakDays}) {
+    final shown = MascotCheer.show(
+      context,
+      bottomClearance: bottomClearance,
+      gesture: gesture,
+      text: text,
+      streakDays: streakDays,
+      hatched: result.hatchedMascotId != null,
+    );
+    if (shown != null) last.remember(gesture);
+  }
+
+  if (result.shouldShowMilestone) return;
+
+  final l10n = AppLocalizations.of(context);
+  final firstLogStreakDays = result.firstLogStreakDays;
+  if (result.newMascotLevel case final level?) {
+    return show(gesture: MascotGesture.proud, text: l10n.levelLabel(level));
+  }
+  if (firstLogStreakDays != null &&
+      result.isLongestStreak &&
+      firstLogStreakDays % _daysPerWeek == 0) {
+    return show(
+      gesture: MascotGesture.proud,
+      text: l10n.mascotCheerLongestStreak(firstLogStreakDays),
+    );
+  }
+  if (firstLogStreakDays != null) return show(streakDays: firstLogStreakDays);
+  if (result.challengeCompleted) return show(gesture: MascotGesture.nod);
+  if (alwaysCheer ||
+      result.newGoalCount == ref.read(effectiveDailyGoalTargetProvider)) {
+    return show();
+  }
+  if (last.isRecent) return;
+
+  final assetPath = ref.read(activeMascotAssetPathProvider);
+  final drawn = assetPath == null ? null : drawnMascotStage(assetPath);
+  if (drawn == null) return;
+  show(
+    gesture: pickGesture(
+      _everydayReactions,
+      speciesId: drawn.speciesId,
+      stage: drawn.stage,
+      last: ref.read(lastLogReactionProvider)?.gesture,
+      random: _random,
+    ),
+  );
+}

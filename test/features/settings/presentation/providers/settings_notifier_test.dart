@@ -362,6 +362,17 @@ void main() {
       expect(crashlytics.collectionEnabled, isFalse);
     });
 
+    test('toggleHaptics persists the choice', () async {
+      final c = await container();
+
+      await c.read(settingsProvider.notifier).toggleHaptics(enabled: false);
+
+      expect(
+        (await settingsField())[AppConstants.fieldHapticsEnabled],
+        isFalse,
+      );
+    });
+
     test('updateReminderTime persists hour and minute', () async {
       final c = await container();
 

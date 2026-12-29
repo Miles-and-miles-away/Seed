@@ -7,6 +7,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/core/utils/app_logger.dart';
+import 'package:seed_app/features/actions/data/models/action_model.dart';
+import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/eco_dex/data/eco_dex_entries_data.dart';
 import 'package:seed_app/features/eco_dex/domain/models/eco_dex_entry_state.dart';
@@ -105,12 +107,20 @@ Future<Map<String, (int, int)>> ecoDexCategoryProgress(Ref ref) async {
   return result;
 }
 
+/// Ids of the library's zero-CO2 actions, empty until the library loads.
+@riverpod
+Set<String> zeroCo2ActionIds(Ref ref) => {
+  for (final a in ref.watch(actionLibraryProvider).value ?? <ActionModel>[])
+    if (a.co2Grams == 0) a.id,
+};
+
 /// Evaluates which entries a user can unlock but hasn't yet.
 /// Returns IDs of newly unlockable entries.
 @riverpod
 Future<List<String>> ecoDexNewUnlocks(Ref ref) async {
   final user = ref.watch(currentUserProvider).value;
   if (user == null) return [];
+  final zeroCo2Ids = ref.watch(zeroCo2ActionIdsProvider);
 
   final data = await ref.watch(ecoDexDataProvider.future);
   final known = {for (final entry in data.entries) entry.id};
@@ -123,7 +133,7 @@ Future<List<String>> ecoDexNewUnlocks(Ref ref) async {
     final current = user.copyWith(ecodexDiscovered: discovered.toList());
     for (final entry in data.entries) {
       if (discovered.contains(entry.id)) continue;
-      if (isConditionMet(entry.condition, current)) {
+      if (isConditionMet(entry.condition, current, zeroCo2Ids: zeroCo2Ids)) {
         newUnlocks.add(entry.id);
         discovered.add(entry.id);
         found = true;
