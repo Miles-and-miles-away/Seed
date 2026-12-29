@@ -42,6 +42,9 @@ class _Thread extends ArmView {
   final List<Offset> path;
 
   @override
+  int get steps => path.length - 1;
+
+  @override
   Offset at(double t) {
     final x = t * (path.length - 1), i = x.floor().clamp(0, path.length - 2);
     return Offset.lerp(path[i], path[i + 1], x - i)!;
