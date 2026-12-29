@@ -366,7 +366,7 @@ void main() {
         await _tapAnswer(tester, q.answerIndex);
         await _tapNext(tester);
       }
-      expect(find.text('5 of 5 correct'), findsOneWidget);
+      await expectCentred(tester, find.text('5 of 5 correct'));
       expect(find.byType(MascotCheer), findsOneWidget);
     });
 

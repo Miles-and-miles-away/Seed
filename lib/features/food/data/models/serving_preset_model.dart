@@ -3,6 +3,8 @@
 // ignore_for_file: invalid_annotation_target
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'package:seed_app/core/utils/localized.dart';
+
 part 'serving_preset_model.freezed.dart';
 part 'serving_preset_model.g.dart';
 
@@ -26,9 +28,6 @@ abstract class ServingPreset with _$ServingPreset {
       _$ServingPresetFromJson(json);
 
   /// Localized display name with English fallback.
-  String name(String locale) => switch (locale) {
-    'ja' when nameJa.isNotEmpty => nameJa,
-    'es' when nameEs.isNotEmpty => nameEs,
-    _ => nameEn,
-  };
+  String name(String locale) =>
+      localized(locale, en: nameEn, ja: nameJa, es: nameEs);
 }

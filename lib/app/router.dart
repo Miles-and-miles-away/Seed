@@ -125,6 +125,7 @@ class AppRoutes {
   // Main shell tabs
   String get home => '/home';
   String get progress => '/progress';
+  String get progressEcoDex => '$progress?tab=$progressTabEcoDex';
   String get explore => '/explore';
   String get profile => '/profile';
 
@@ -146,7 +147,7 @@ class AppRoutes {
   /// Exists in debug builds only.
   String get mascotLab => '/home/mascot/lab';
 
-  // Nested under progress
+  /// Exists in debug builds only.
   String get actionHistory => '/progress/history';
 
   // Nested under profile
@@ -281,8 +282,8 @@ GoRouter router(Ref ref) {
                   initialTab: state.uri.queryParameters['tab'],
                 ),
                 routes: [
-                  // Action history nested under progress
-                  _route('history', const ActionHistoryScreen()),
+                  if (kDebugMode)
+                    _route('history', const ActionHistoryScreen()),
                 ],
               ),
             ],

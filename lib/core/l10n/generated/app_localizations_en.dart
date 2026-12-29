@@ -1946,20 +1946,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mascotLinkTitle => 'Your mascot';
 
   @override
-  String get transportJourneyEmpty =>
-      'Add a leg to build your journey and see its CO2e footprint.';
-
-  @override
   String get transportAddLeg => 'Add leg';
-
-  @override
-  String get transportEditLeg => 'Edit leg';
-
-  @override
-  String get transportSelectMode => 'Choose a transport mode';
-
-  @override
-  String get transportChangeMode => 'Change';
 
   @override
   String get transportDistanceLabel => 'Distance (km)';
@@ -1996,12 +1983,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
     return 'People in the vehicle: $countString';
   }
-
-  @override
-  String get transportTotalLabel => 'Total';
-
-  @override
-  String get transportRemoveLeg => 'Remove leg';
 
   @override
   String get transportFromCity => 'From city';
@@ -2109,18 +2090,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transportBasisElectricityOnly => 'Electricity only';
 
   @override
-  String get transportComparisonTitle => 'Compare journeys';
-
-  @override
-  String get transportAddToComparison => 'Add as option';
-
-  @override
-  String get calculatorStagedOptions => 'Options to compare';
-
-  @override
-  String get calculatorRemoveOption => 'Remove this option';
-
-  @override
   String calculatorEntryPreview(String amount) {
     return 'This adds $amount CO2e';
   }
@@ -2144,16 +2113,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get calculatorDropHint => 'Drag or tap an item below to add it here';
-
-  @override
   String get calculatorAddToA => 'Add to A';
 
   @override
   String get calculatorAddToB => 'Add to B';
-
-  @override
-  String get calculatorBrowseAll => 'Browse all';
 
   @override
   String get transportColumnEmptyHint => 'Tap Add leg to start this journey';
@@ -2180,25 +2143,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String scienceAccessed(String date) {
     return 'Accessed $date';
-  }
-
-  @override
-  String transportComparisonFull(int max) {
-    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
-      localeName,
-    );
-    final String maxString = maxNumberFormat.format(max);
-
-    return 'Comparison full ($maxString options)';
-  }
-
-  @override
-  String transportOptionStaged(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return 'Added option $countString';
   }
 
   @override
@@ -2247,9 +2191,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get transportLogChoiceTitle => 'Take the greener option?';
-
-  @override
   String transportLogChoiceBody(String amount) {
     return 'Log this as a transport action and bank the $amount CO2e you avoid by choosing the lower-carbon option.';
   }
@@ -2280,16 +2221,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get transportChoseLabel => 'I took';
-
-  @override
-  String get transportInsteadOfLabel => 'instead of';
-
-  @override
-  String get transportChoiceDistinctHint =>
-      'Pick two different options to log the choice you made.';
-
-  @override
   String get transportActionsEntryTitle => 'Log a Custom Transport action';
 
   @override
@@ -2308,23 +2239,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get foodMethodologyTitle => 'Methodology & sources';
 
   @override
-  String get foodTotalLabel => 'Total';
-
-  @override
-  String get foodMealEmpty =>
-      'Add an ingredient to build your meal and see its CO2e footprint.';
-
-  @override
   String get foodAddIngredient => 'Add ingredient';
-
-  @override
-  String get foodEditIngredient => 'Edit ingredient';
-
-  @override
-  String get foodSelectItem => 'Choose a food';
-
-  @override
-  String get foodChangeItem => 'Change';
 
   @override
   String get foodQuantityLabel => 'Quantity (g)';
@@ -2343,9 +2258,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String foodGramsValue(String grams) {
     return '$grams g';
   }
-
-  @override
-  String get foodRemoveIngredient => 'Remove ingredient';
 
   @override
   String get foodItemScienceTooltip => 'About this factor';
@@ -2402,31 +2314,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get foodGroupOils => 'Oils';
-
-  @override
-  String get foodAddToComparison => 'Add as option';
-
-  @override
-  String foodComparisonFull(int max) {
-    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
-      localeName,
-    );
-    final String maxString = maxNumberFormat.format(max);
-
-    return 'Comparison full ($maxString options)';
-  }
-
-  @override
-  String foodOptionStaged(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return 'Added option $countString';
-  }
-
-  @override
-  String get foodComparisonTitle => 'Compare meals';
 
   @override
   String get foodGroupNutsSeeds => 'Nuts & seeds';
@@ -2548,19 +2435,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get foodChoseLabel => 'I ate';
-
-  @override
-  String get foodInsteadOfLabel => 'instead of';
-
-  @override
   String foodLogChoiceBody(String amount) {
     return 'Log this as a food action and bank the $amount CO2e you avoid by choosing the lower-carbon meal.';
   }
-
-  @override
-  String get foodChoiceDistinctHint =>
-      'Pick two different meals to log the choice you made.';
 
   @override
   String foodLogChoiceCta(String label) {
@@ -3278,7 +3155,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'There\'s more here than meets the eye. I\'ve made a list of things to find. Anything glowing gold is still waiting for you.';
 
   @override
-  String get walkthroughItemLogAction => 'Log your first action';
+  String get walkthroughItemLogAction => 'See how to log an action';
 
   @override
   String get walkthroughItemDailyChallenge => 'Today\'s challenge';

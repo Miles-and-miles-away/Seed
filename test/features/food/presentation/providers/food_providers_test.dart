@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/features/food/data/models/meal_ingredient_model.dart';
 import 'package:seed_app/features/food/presentation/providers/food_providers.dart';
+import 'package:seed_app/shared/domain/recent_ids.dart';
 
 void main() {
   late ProviderContainer container;
@@ -22,15 +23,15 @@ void main() {
       expect(container.read(recentFoodItemIdsProvider), ['rice', 'tofu']);
     });
 
-    test('record keeps only the newest maxRecents ids', () {
+    test('record keeps only the newest maxRecentIds ids', () {
       final notifier = container.read(recentFoodItemIdsProvider.notifier);
-      for (var i = 0; i < RecentFoodItemIds.maxRecents + 2; i++) {
+      for (var i = 0; i < maxRecentIds + 2; i++) {
         notifier.record('item-$i');
       }
 
       final recent = container.read(recentFoodItemIdsProvider);
-      expect(recent, hasLength(RecentFoodItemIds.maxRecents));
-      expect(recent.first, 'item-${RecentFoodItemIds.maxRecents + 1}');
+      expect(recent, hasLength(maxRecentIds));
+      expect(recent.first, 'item-${maxRecentIds + 1}');
       expect(recent, isNot(contains('item-0')));
       expect(recent, isNot(contains('item-1')));
     });

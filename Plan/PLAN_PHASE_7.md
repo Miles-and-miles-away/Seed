@@ -361,7 +361,7 @@ are. Those three are the working precedent to copy.
 | `mascot_repository.dart` | 8 sites across 5 methods: `addMascot` (arrayUnion), `updateMascotInArray`, `updateLastSeenStage`, `updateMascotName` (all read-modify-write in a transaction), `selectMascot` (whole-array overwrite) |
 | `action_log_repository.dart` | 6 sites, all inside `logAction` |
 | `AppUserModel` | `mascots` is a field on the user model; removing it changes the user doc shape |
-| Firestore rules | New subcollection match block plus per-field validation; drop the array clause from `userFieldsOk` |
+| Firestore rules | New subcollection match block plus per-field validation; drop the array clause from `scoringFieldsOk` |
 | Data migration | Backfill every existing user's array into subcollection documents |
 | Tests | 6 test files reference the array |
 

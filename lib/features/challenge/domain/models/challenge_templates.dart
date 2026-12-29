@@ -1,6 +1,8 @@
 /// Daily and multi-day challenge template definitions.
 library;
 
+import 'package:seed_app/core/utils/localized.dart';
+
 /// A single-day challenge naming one library action.
 class DailyChallengeTemplate {
   const DailyChallengeTemplate({
@@ -70,21 +72,15 @@ class MultiDayChallengeTemplate {
   final String descriptionEs;
   final String descriptionJa;
 
-  String title(String locale) {
-    return switch (locale) {
-      'es' when titleEs.isNotEmpty => titleEs,
-      'ja' when titleJa.isNotEmpty => titleJa,
-      _ => titleEn,
-    };
-  }
+  String title(String locale) =>
+      localized(locale, en: titleEn, ja: titleJa, es: titleEs);
 
-  String description(String locale) {
-    return switch (locale) {
-      'es' when descriptionEs.isNotEmpty => descriptionEs,
-      'ja' when descriptionJa.isNotEmpty => descriptionJa,
-      _ => descriptionEn,
-    };
-  }
+  String description(String locale) => localized(
+    locale,
+    en: descriptionEn,
+    ja: descriptionJa,
+    es: descriptionEs,
+  );
 }
 
 /// Loaded challenge template data.
