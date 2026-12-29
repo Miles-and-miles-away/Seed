@@ -409,9 +409,7 @@ one-line description. Every tile pushes its full-screen route.
   text is the first that applies: a birthday gift, the first seed
   that waits, a golden drop, the number of thirsty plants, or a
   subtitle. The card
-  shimmers until the garden is found. It is hidden without a mascot,
-  while the settings load and while the calculators walkthrough is
-  pending.
+  shimmers until the garden is found. It is hidden without a mascot.
 - Functionality: two sections of `ExploreTile`s, each a tinted disc
   (category colour, icon in its readable tone; the quiz takes the
   scheme's primary, Fact pairs `categoryLearning` blue grey, Fact recall

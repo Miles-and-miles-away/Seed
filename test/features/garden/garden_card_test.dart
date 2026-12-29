@@ -3,10 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:seed_app/app/router.dart';
+import 'package:seed_app/features/explore/explore.dart';
 import 'package:seed_app/features/garden/domain/gardener.dart';
 import 'package:seed_app/features/garden/garden.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_life_painter.dart';
 import 'package:seed_app/features/garden/presentation/providers/garden_providers.dart';
+import 'package:seed_app/features/walkthrough/walkthrough.dart';
+import 'package:seed_app/shared/widgets/celebration_overlay.dart';
 
 import '../../helpers/test_helpers.dart';
 import 'garden_test_support.dart';
@@ -27,6 +30,24 @@ void main() {
       findsOneWidget,
     );
     expect(await garden.bag(), isEmpty);
+    await closeGarden(tester);
+  });
+
+  testWidgets('it shows while the tour explains the tiles below it', (
+    tester,
+  ) async {
+    await garden.pump(
+      tester,
+      route: appRoutes.explore,
+      size: const Size(360, 640),
+      toFind: [WalkthroughItem.calculators],
+    );
+    await settle(tester, 10);
+    expect(find.byType(GardenCard), findsOneWidget);
+    final tour = tester.widget<CelebrationOverlay>(
+      find.byType(CelebrationOverlay),
+    );
+    expect(tour.clearRect, tester.getRect(find.byType(ExploreTile).first));
     await closeGarden(tester);
   });
 
