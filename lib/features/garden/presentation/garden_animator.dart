@@ -270,7 +270,7 @@ class GardenAnimator extends ChangeNotifier {
     }
     if (_activity == GardenerActivity.walk) return;
     _owesWelcome = false;
-    if (_activity == GardenerActivity.sleep) return greet();
+    if (_activity == GardenerActivity.sleep) return;
     final id = speciesId;
     final gesture = _returnGestures.firstWhere(
       (gesture) => id != null && gesture.fits(id, gardener.mascotStage),

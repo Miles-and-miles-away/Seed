@@ -732,12 +732,9 @@ void main() {
       });
     });
 
-    test('a sleeper yawns or blinks, and sleeps on', () {
+    test('a sleeper sleeps on without a greeting', () {
       animator.setNight(enabled: true, atOnce: true);
-      expect(
-        welcome('fungi', 2),
-        anyOf(MascotGesture.yawn, MascotGesture.sleepyEyes),
-      );
+      expect(welcome('fungi', 2), isNull);
       expect(animator.gardener.activity, GardenerActivity.sleep);
     });
 
