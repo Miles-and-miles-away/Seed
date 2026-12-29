@@ -545,8 +545,8 @@ class ActionLogNotifier extends _$ActionLogNotifier {
       final logged?,
     ) when ref.mounted) {
       final category = ActionCategory.fromString(action.category);
-      if (await offerGoldenDrop(ref, user.uid, category, day: day)) {
-        result = AsyncData(logged.withGoldenDrop());
+      if (await offerMagicDrop(ref, user.uid, category, day: day)) {
+        result = AsyncData(logged.withMagicDrop());
       }
     }
 

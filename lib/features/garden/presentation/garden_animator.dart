@@ -76,15 +76,15 @@ class GardenAnimator extends ChangeNotifier {
   final Map<GardenTile, List<GardenPlant>> _ungrown = {};
   final Map<GardenTile, ({double at, bool sparkles})> _changes = {};
   Garden _stored = const {};
-  GardenTile? _goldenBed;
+  GardenTile? _magicBed;
   GardenDay _today = (date: '', lastAction: '');
   bool _reduceMotion = false;
 
   /// The species of the mascot. Without one it makes no gestures.
   String? speciesId;
 
-  /// The bed under a golden drop, if any.
-  GardenTile? get goldenBed => _goldenBed;
+  /// The bed under a magic drop, if any.
+  GardenTile? get magicBed => _magicBed;
 
   /// Seconds of motion so far.
   double seconds = 0;
@@ -149,10 +149,10 @@ class GardenAnimator extends ChangeNotifier {
     Garden garden, {
     required GardenWorld world,
     required GardenDay today,
-    GardenTile? goldenBed,
+    GardenTile? magicBed,
   }) {
     gardener.world = world;
-    _goldenBed = goldenBed;
+    _magicBed = magicBed;
     _today = today;
     _stored = garden;
     _refresh();
@@ -355,7 +355,7 @@ class GardenAnimator extends ChangeNotifier {
       ..planted = garden.keys.toSet()
       ..thirsty = {
         for (final MapEntry(key: bed, value: plant) in garden.entries)
-          if (bed == _goldenBed || plant.thirstyOn(_today)) bed,
+          if (bed == _magicBed || plant.thirstyOn(_today)) bed,
       };
     picture.value = (
       garden: garden,

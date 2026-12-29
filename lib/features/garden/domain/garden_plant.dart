@@ -37,11 +37,11 @@ const GardenPlant mysteryPlant = (kind: null, waterings: 0, lastWatered: '');
 typedef Garden = Map<GardenTile, GardenPlant>;
 
 /// A growth step from an eco action. It waits on the plant for a tap.
-typedef GoldenDrop = ({String day, GardenTile bed, PlantKind kind});
+typedef MagicDrop = ({String day, GardenTile bed, PlantKind kind});
 
 /// The bed where [drop] waits, or null when its plant has gone or is full
 /// grown.
-GardenTile? goldenBedOf(GoldenDrop? drop, Garden garden) {
+GardenTile? magicBedOf(MagicDrop? drop, Garden garden) {
   final plant = garden[drop?.bed];
   return plant != null && plant.kind == drop!.kind && plant._canGrow
       ? drop.bed
@@ -204,7 +204,7 @@ extension PlantGrowth on GardenPlant {
     );
   }
 
-  /// The plant after its golden drop on [today]. The drop is also the water
+  /// The plant after its magic drop on [today]. The drop is also the water
   /// of a thirsty plant, so a lost stage becomes real before the extra step.
   GardenPlant goldenOn(GardenDay today) =>
       thirstyOn(today) ? wateredOn(today).fed : fed;

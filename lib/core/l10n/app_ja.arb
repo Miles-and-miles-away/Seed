@@ -1492,8 +1492,8 @@
     }
   },
   "gardenTapThirsty": "しずくマークの植物をタップして水をあげましょう",
-  "gardenGoldenNews": "アクションのおかげで、ガーデンに金のしずくが現れました！",
-  "gardenGoldenAbout": "金のしずくのおかげで、水やり1回分多く育ちました。",
+  "gardenMagicNews": "アクションのおかげで、ガーデンに魔法のしずくが現れました！",
+  "gardenMagicAbout": "魔法のしずくのおかげで、水やり1回分多く育ちました。",
   "gardenLuckyRain": "今日はラッキーデー！魔法のしずくが雨を降らせました。",
   "gardenAllWatered": "今日の水やりは全部終わりました。",
   "gardenGrowsTomorrow": "{plant}は次の水やりで成長します！",
@@ -1565,8 +1565,8 @@
       "plant": {"type": "String"}
     }
   },
-  "gardenPlantGolden": "{plant}。金のしずくで成長を早められます",
-  "@gardenPlantGolden": {
+  "gardenPlantMagic": "{plant}。魔法のしずくで成長を早められます",
+  "@gardenPlantMagic": {
     "placeholders": {
       "plant": {"type": "String"}
     }
@@ -1593,7 +1593,7 @@
   "gardenShopBirthday": "誕生日プレゼント",
   "gardenShopGrowth": "育ち方",
   "gardenShopGrowthEffort": "{count, plural, other{水やり{count}回で大人の株になります。水やりは1日1回です。}}",
-  "gardenShopGrowthBonus": "その日最初のアクションが「{category}」なら、この種類の育っている株の一つに、水やり1回分の金のしずくが現れることがあります。",
+  "gardenShopGrowthBonus": "その日最初のアクションが「{category}」なら、この種類の育っている株の一つに、水やり1回分の魔法のしずくが現れることがあります。",
   "gardenShopWhatCounts": "「{category}」カテゴリのアクションなら、どれでも回数に入ります。",
   "gardenYourMascot": "マスコット",
   "gardenStorySunflower": "どのガーデンも、この花から始まります。若いひまわりは、太陽を追って向きを変えます。",

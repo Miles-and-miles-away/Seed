@@ -5357,17 +5357,17 @@ abstract class AppLocalizations {
   /// **'Tap a plant with a water drop to water it'**
   String get gardenTapThirsty;
 
-  /// No description provided for @gardenGoldenNews.
+  /// No description provided for @gardenMagicNews.
   ///
   /// In en, this message translates to:
-  /// **'Your action brought your garden a golden drop!'**
-  String get gardenGoldenNews;
+  /// **'Your action brought your garden a magic drop!'**
+  String get gardenMagicNews;
 
-  /// No description provided for @gardenGoldenAbout.
+  /// No description provided for @gardenMagicAbout.
   ///
   /// In en, this message translates to:
-  /// **'The golden drop gave this plant one extra watering.'**
-  String get gardenGoldenAbout;
+  /// **'The magic drop gave this plant one extra watering.'**
+  String get gardenMagicAbout;
 
   /// No description provided for @gardenLuckyRain.
   ///
@@ -5573,11 +5573,11 @@ abstract class AppLocalizations {
   /// **'{plant}. Ready for water'**
   String gardenPlantThirsty(String plant);
 
-  /// No description provided for @gardenPlantGolden.
+  /// No description provided for @gardenPlantMagic.
   ///
   /// In en, this message translates to:
-  /// **'{plant}. Golden drop: a growth boost is ready'**
-  String gardenPlantGolden(String plant);
+  /// **'{plant}. Magic drop: a growth boost is ready'**
+  String gardenPlantMagic(String plant);
 
   /// No description provided for @gardenHappy.
   ///
@@ -5714,7 +5714,7 @@ abstract class AppLocalizations {
   /// No description provided for @gardenShopGrowthBonus.
   ///
   /// In en, this message translates to:
-  /// **'If your first action of the day is in {category}, it can bring one growing plant of this kind a golden drop: one extra watering.'**
+  /// **'If your first action of the day is in {category}, it can bring one growing plant of this kind a magic drop: one extra watering.'**
   String gardenShopGrowthBonus(String category);
 
   /// No description provided for @gardenShopWhatCounts.

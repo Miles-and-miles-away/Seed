@@ -41,7 +41,7 @@ import 'package:seed_app/shared/providers/analytics_providers.dart';
 import 'package:seed_app/shared/widgets/error_display.dart';
 import 'package:seed_app/shared/widgets/messages.dart';
 
-/// How often a golden drop starts a rain shower.
+/// How often a magic drop starts a rain shower.
 const double luckyRainChance = 0.1;
 
 @visibleForTesting
@@ -87,14 +87,14 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
   /// The selected plant before its last water, or null without one.
   PlantHealth? _beforeWater;
 
-  /// Whether the selected plant just had its golden drop.
-  bool _hadGolden = false;
+  /// Whether the selected plant just had its magic drop.
+  bool _hadMagic = false;
 
-  /// The bed under a golden drop, if any.
-  GardenTile? _goldenBed;
+  /// The bed under a magic drop, if any.
+  GardenTile? _magicBed;
 
-  /// The last golden drop without a plant, which gets one save.
-  GoldenDrop? _lostDrop;
+  /// The last magic drop without a plant, which gets one save.
+  MagicDrop? _lostDrop;
   bool _welcomeAsked = false;
   bool _onScreen = true;
 
@@ -111,7 +111,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     _waterings = ref.read(wateringsProvider.notifier);
     ref
       ..listenManual(gardenProvider, (_, _) => _sync())
-      ..listenManual(goldenBedProvider, (_, _) => _sync())
+      ..listenManual(magicBedProvider, (_, _) => _sync())
       ..listenManual(gardenWorldProvider, (_, _) => _sync())
       ..listenManual(gardenDayProvider, (_, _) => _sync())
       ..listenManual(gardenAccountProvider, (_, _) => _welcome())
@@ -146,33 +146,33 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
 
   void _sync() {
     _garden = ref.read(gardenProvider).value ?? const {};
-    _goldenBed = ref.read(goldenBedProvider);
+    _magicBed = ref.read(magicBedProvider);
     _animator.sync(
       _garden,
       world: ref.read(gardenWorldProvider),
       today: ref.read(gardenDayProvider),
-      goldenBed: _goldenBed,
+      magicBed: _magicBed,
     );
     _forgetLostDrop();
   }
 
-  GoldenDrop? get _goldenDrop =>
-      goldenDropOf(ref.read(gardenDocProvider).value ?? const {});
+  MagicDrop? get _magicDrop =>
+      magicDropOf(ref.read(gardenDocProvider).value ?? const {});
 
-  /// A golden drop whose plant has gone, or is full grown, goes too.
+  /// A magic drop whose plant has gone, or is full grown, goes too.
   void _forgetLostDrop() {
-    final drop = _goldenDrop;
+    final drop = _magicDrop;
     final uid = ref.read(userIdProvider);
-    if (uid == null || drop == null || _goldenBed != null) return;
+    if (uid == null || drop == null || _magicBed != null) return;
     if (drop == _lostDrop) return;
     _lostDrop = drop;
     unawaited(
       ref
           .read(gardenRepositoryProvider)
-          .dropGoldenDrop(uid, drop)
+          .dropMagicDrop(uid, drop)
           .catchError(
             (Object error) =>
-                appLogger.warning('Lost golden drop not cleared: $error'),
+                appLogger.warning('Lost magic drop not cleared: $error'),
           ),
     );
   }
@@ -301,7 +301,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     } else {
       if (bed != _selected) {
         _beforeWater = null;
-        _hadGolden = false;
+        _hadMagic = false;
       }
       _water(bed);
       _select(bed);
@@ -354,7 +354,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
       world: ref.read(gardenWorldProvider),
       garden: _garden,
       today: ref.read(gardenDayProvider),
-      goldenBed: _goldenBed,
+      magicBed: _magicBed,
       liveBeds: liveBeds,
       mascotPath: mascotPath,
       mascotAt: _animator.gardener.position,
@@ -420,20 +420,20 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     if (plants && mounted) await _plantSeed(PlantKind.lavender);
   }
 
-  /// Takes the golden drop on the plant in the selected [bed], or else waters
+  /// Takes the magic drop on the plant in the selected [bed], or else waters
   /// the plant if it wants water.
   void _water(GardenTile bed) {
     final plant = _garden[bed];
     final today = ref.read(gardenDayProvider);
-    final drop = _goldenDrop;
-    if (plant != null && drop != null && bed == _goldenBed) {
+    final drop = _magicDrop;
+    if (plant != null && drop != null && bed == _magicBed) {
       _beforeWater = null;
-      _hadGolden = true;
+      _hadMagic = true;
       _animator.water(bed);
       _waterings.save();
       final lastDay = ref.read(gardenAccountProvider).value?.wateredOn ?? '';
       _save(
-        (garden, uid) => garden.claimGoldenDrop(
+        (garden, uid) => garden.claimMagicDrop(
           uid,
           drop,
           _garden,
@@ -441,14 +441,14 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
           today: today,
         ),
       );
-      if (gardenLuckRandom.nextDouble() < luckyRainChance) {
-        _luckyRain(bed, today);
-      }
+      final lucky = gardenLuckRandom.nextDouble() < luckyRainChance;
+      appLogger.debug('Magic drop: lucky rain roll gave $lucky');
+      if (lucky) _luckyRain(bed, today);
       return;
     }
     if (plant == null || !plant.thirstyOn(today)) return;
     _beforeWater = plant.healthOn(today);
-    _hadGolden = false;
+    _hadMagic = false;
     _animator.water(bed);
     hapticLight();
     _waterings.water(bed, plant.wateredOn(today), onError: _onWaterFailed);
@@ -668,10 +668,10 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
         kind: kind,
         plant: shown,
         beforeWater: _beforeWater,
-        hadGolden: _hadGolden,
+        hadMagic: _hadMagic,
         today: today,
         logged: account?.actionCounts[kind.category] ?? 0,
-        onWater: selected == _goldenBed || plant.thirstyOn(today)
+        onWater: selected == _magicBed || plant.thirstyOn(today)
             ? () => _water(selected)
             : null,
         onMove: pending ? null : () => _move(selected),
@@ -680,7 +680,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     }
     final thirsty = [
       for (final MapEntry(key: bed, value: plant) in garden.entries)
-        if (bed == _goldenBed || plant.thirstyOn(today)) bed,
+        if (bed == _magicBed || plant.thirstyOn(today)) bed,
     ];
     ThirstHint thirstHint() => ThirstHint(
       camera: _camera,

@@ -338,7 +338,7 @@ void main() {
     });
   });
 
-  test('a golden drop needs its own plant, which still grows', () {
+  test('a magic drop needs its own plant, which still grows', () {
     const bed = (x: 1, y: 1);
     const drop = (day: '2026-01-31', bed: bed, kind: PlantKind.pinwheel);
     for (final (garden, found) in <(Garden, GardenTile?)>[
@@ -347,9 +347,9 @@ void main() {
       ({bed: _plantOf(PlantKind.gourd, 1)}, null),
       ({(x: 3, y: 1): _plantOf(PlantKind.pinwheel, 1)}, null),
     ]) {
-      expect(goldenBedOf(drop, garden), found);
+      expect(magicBedOf(drop, garden), found);
     }
-    expect(goldenBedOf(null, {bed: _plantOf(PlantKind.pinwheel, 1)}), isNull);
+    expect(magicBedOf(null, {bed: _plantOf(PlantKind.pinwheel, 1)}), isNull);
   });
 }
 

@@ -3524,10 +3524,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gardenTapThirsty => 'しずくマークの植物をタップして水をあげましょう';
 
   @override
-  String get gardenGoldenNews => 'アクションのおかげで、ガーデンに金のしずくが現れました！';
+  String get gardenMagicNews => 'アクションのおかげで、ガーデンに魔法のしずくが現れました！';
 
   @override
-  String get gardenGoldenAbout => '金のしずくのおかげで、水やり1回分多く育ちました。';
+  String get gardenMagicAbout => '魔法のしずくのおかげで、水やり1回分多く育ちました。';
 
   @override
   String get gardenLuckyRain => '今日はラッキーデー！魔法のしずくが雨を降らせました。';
@@ -3665,8 +3665,8 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String gardenPlantGolden(String plant) {
-    return '$plant。金のしずくで成長を早められます';
+  String gardenPlantMagic(String plant) {
+    return '$plant。魔法のしずくで成長を早められます';
   }
 
   @override
@@ -3798,7 +3798,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String gardenShopGrowthBonus(String category) {
-    return 'その日最初のアクションが「$category」なら、この種類の育っている株の一つに、水やり1回分の金のしずくが現れることがあります。';
+    return 'その日最初のアクションが「$category」なら、この種類の育っている株の一つに、水やり1回分の魔法のしずくが現れることがあります。';
   }
 
   @override

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
+import 'package:seed_app/core/utils/app_logger.dart';
 import 'package:seed_app/features/actions/data/repositories/action_log_repository.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/features/progress/presentation/providers/progress_providers.dart';
@@ -16,11 +17,11 @@ const _reactionCooldown = Duration(seconds: 10);
 const _daysPerWeek = 7;
 
 const Map<MascotGesture, int> _everydayReactions = {
-  MascotGesture.nod: 60,
+  MascotGesture.nod: 62,
   MascotGesture.giggle: 18,
-  MascotGesture.sparkle: 7,
+  MascotGesture.sparkle: 6,
   MascotGesture.smile: 10,
-  MascotGesture.wink: 5,
+  MascotGesture.wink: 4,
 };
 
 /// The share of first logs of a day that get a gesture from the rarer pool.
@@ -84,15 +85,19 @@ void showLogReaction(
 
   final assetPath = ref.read(activeMascotAssetPathProvider);
   final drawn = assetPath == null ? null : drawnMascotStage(assetPath);
-  MascotGesture? pick(Map<MascotGesture, int> pool) => drawn == null
-      ? null
-      : pickGesture(
-          pool,
-          speciesId: drawn.speciesId,
-          stage: drawn.stage,
-          last: ref.read(lastLogReactionProvider)?.gesture,
-          random: logReactionRandom,
-        );
+  MascotGesture? pick(Map<MascotGesture, int> pool) {
+    if (drawn == null) return null;
+    final gesture = pickGesture(
+      pool,
+      speciesId: drawn.speciesId,
+      stage: drawn.stage,
+      last: ref.read(lastLogReactionProvider)?.gesture,
+      random: logReactionRandom,
+    );
+    final name = identical(pool, _rareReactions) ? 'rare' : 'everyday';
+    appLogger.debug('Log reaction: $name pool gave ${gesture.name}');
+    return gesture;
+  }
 
   final l10n = AppLocalizations.of(context);
   final firstLogStreakDays = result.firstLogStreakDays;

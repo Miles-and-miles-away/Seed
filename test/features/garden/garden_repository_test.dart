@@ -950,7 +950,7 @@ void main() {
     });
   });
 
-  group('the golden drop of an eco action', () {
+  group('the magic drop of an eco action', () {
     const next = '2026-02-01';
     GardenPlant pinwheel(int waterings, [String lastWatered = _yesterday]) => (
       kind: PlantKind.pinwheel,
@@ -958,9 +958,9 @@ void main() {
       lastWatered: lastWatered,
     );
     Future<bool> act(String day) =>
-        repository.offerGoldenDrop(_uid, ActionCategory.recycling, day: day);
+        repository.offerMagicDrop(_uid, ActionCategory.recycling, day: day);
     Future<void> claim(String day, Garden garden, {String lastDay = ''}) =>
-        repository.claimGoldenDrop(
+        repository.claimMagicDrop(
           _uid,
           (day: day, bed: _bed, kind: PlantKind.pinwheel),
           garden,
@@ -980,7 +980,7 @@ void main() {
       await have({}, bedsOf(plants));
       expect(await act(_today), isTrue);
       expect(await marker(), waitsIn(_bed, _today));
-      expect(goldenDropOf(await stored()), (
+      expect(magicDropOf(await stored()), (
         day: _today,
         bed: _bed,
         kind: PlantKind.pinwheel,
@@ -989,7 +989,7 @@ void main() {
 
       await claim(_today, plants);
       expect(await act(_today), isFalse);
-      expect(goldenDropOf(await stored()), isNull);
+      expect(magicDropOf(await stored()), isNull);
       await act(next);
       expect(await marker(), waitsIn(_bed, next));
     });
@@ -1023,7 +1023,7 @@ void main() {
         final today = (date: '2026-01-09', lastAction: '');
         expect(dry.healthOn(today).stage, 2);
         await have({}, bedsOf({_bed: dry}));
-        await repository.claimGoldenDrop(
+        await repository.claimMagicDrop(
           _uid,
           (day: today.date, bed: _bed, kind: PlantKind.pinwheel),
           {_bed: dry},
@@ -1103,7 +1103,7 @@ void main() {
         {'day': _today, 'bed': 3, 'kind': 'pinwheel'},
         {'day': _today, 'bed': bedId(_bed), 'kind': 'moonflower'},
       ]) {
-        expect(goldenDropOf({'goldenDrop': broken}), isNull);
+        expect(magicDropOf({'goldenDrop': broken}), isNull);
       }
     });
   });

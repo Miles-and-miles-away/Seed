@@ -108,7 +108,7 @@ String withLogNews(
 ].join('\n');
 
 /// Reports the rest of [result] once its celebrations close: the mascot's
-/// reaction, a golden drop, a new level, and a completed daily challenge. With
+/// reaction, a magic drop, a new level, and a completed daily challenge. With
 /// [alwaysCheer] a log without a larger event gets the jump cheer. A
 /// celebration covers the message of the log, [celebrated] being one that
 /// already closed, so the line for a log that waits on this device then shows
@@ -143,10 +143,10 @@ Future<void> reportLogNews(
     );
   }
 
-  if (result.goldenDrop) {
+  if (result.magicDrop) {
     showMessage(
       ScaffoldMessenger.of(context),
-      AppLocalizations.of(context).gardenGoldenNews,
+      AppLocalizations.of(context).gardenMagicNews,
     );
   }
 

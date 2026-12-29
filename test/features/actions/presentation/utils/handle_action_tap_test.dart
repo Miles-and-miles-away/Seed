@@ -141,7 +141,7 @@ ActionLogResult _result({
   int newTotalActionsCount = 1,
   int newGoalCount = 1,
   bool queuedOffline = false,
-  bool goldenDrop = false,
+  bool magicDrop = false,
   int newStreakDays = 7,
   int? newMascotLevel,
   bool isLongestStreak = false,
@@ -165,7 +165,7 @@ ActionLogResult _result({
   newTotalActionsCount: newTotalActionsCount,
   newGoalCount: newGoalCount,
   queuedOffline: queuedOffline,
-  goldenDrop: goldenDrop,
+  magicDrop: magicDrop,
   newLevel: newLevel,
   hatchedMascotId: hatchedMascotId,
 );
@@ -402,14 +402,14 @@ void main() {
     await drain(tester);
   });
 
-  testWidgets('a log that brings a golden drop says so', (tester) async {
-    log.result = _result(goldenDrop: true);
+  testWidgets('a log that brings a magic drop says so', (tester) async {
+    log.result = _result(magicDrop: true);
     await pumpHost(tester);
 
     await tester.tap(find.text('tap'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Confirm'));
-    final news = find.text('Your action brought your garden a golden drop!');
+    final news = find.text('Your action brought your garden a magic drop!');
     await pumpUntil(tester, find.text('Action logged!'));
     expect(find.text('Action logged!'), findsOneWidget);
     for (var i = 0; i < 20 && news.evaluate().isEmpty; i++) {
@@ -420,14 +420,14 @@ void main() {
     await drain(tester);
   });
 
-  testWidgets('a golden drop is said once the celebration closes', (
+  testWidgets('a magic drop is said once the celebration closes', (
     tester,
   ) async {
-    log.result = _result(goldenDrop: true);
+    log.result = _result(magicDrop: true);
     discovery.newIds = ['forests_01'];
     await pumpHost(tester);
     final news = find.text(
-      'Your action brought your garden a golden drop!',
+      'Your action brought your garden a magic drop!',
       skipOffstage: false,
     );
 

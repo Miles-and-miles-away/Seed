@@ -39,12 +39,12 @@ void main() {
     await closeGarden(tester);
   });
 
-  testWidgets('it names and shows a golden drop', (tester) async {
+  testWidgets('it names and shows a magic drop', (tester) async {
     await garden.haveBed('home_0_0', 'pinwheel', lastWatered: '2026-01-02');
-    await garden.haveGarden(goldenDropOn('home_0_0', 'pinwheel'));
+    await garden.haveGarden(magicDropOn('home_0_0', 'pinwheel'));
     await garden.pump(tester, route: appRoutes.explore);
     expect(
-      onCard('Your action brought your garden a golden drop!'),
+      onCard('Your action brought your garden a magic drop!'),
       findsOneWidget,
     );
     final life = tester
@@ -52,7 +52,7 @@ void main() {
         .map((it) => it.painter)
         .whereType<GardenLifePainter>()
         .single;
-    expect(life.animator.goldenBed, (x: 1, y: 1));
+    expect(life.animator.magicBed, (x: 1, y: 1));
     await closeGarden(tester);
   });
 

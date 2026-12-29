@@ -304,19 +304,19 @@ void main() {
     (PlantKind.pinwheel, true),
     (PlantKind.sunflower, false),
   ]) {
-    testWidgets('a golden drop for a ${kind.name}: $helped', (tester) async {
+    testWidgets('a magic drop for a ${kind.name}: $helped', (tester) async {
       await openShop(tester);
       await openSeed(tester, kind);
       expect(
         find.text(
           'If your first action of the day is in Recycling, it can '
-          'bring one growing plant of this kind a golden drop: '
+          'bring one growing plant of this kind a magic drop: '
           'one extra watering.',
         ),
         helped ? findsOneWidget : findsNothing,
       );
       expect(
-        find.textContaining('golden drop'),
+        find.textContaining('magic drop'),
         helped ? findsOneWidget : findsNothing,
       );
       await closeGarden(tester);

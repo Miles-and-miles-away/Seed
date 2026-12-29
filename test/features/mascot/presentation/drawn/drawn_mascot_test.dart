@@ -114,7 +114,7 @@ const _thumbPoses = ['rest', 'smile', 'wave'];
 const _portraitPoses = ['rest', 'smile', 'wave', 'wink'];
 const _sheetSize = Size(1580, 600);
 const _portraitSheetSize = Size(1200, 1200);
-const _goldenScale = 2.0;
+const _magicScale = 2.0;
 final _lineUpSize = Size(drawnSpeciesIds.length * 520, 460);
 const _opaque = 128;
 const _pixelsPerUnit = 2;
@@ -272,13 +272,13 @@ Widget _band(Brightness brightness, List<Widget> rows) {
   );
 }
 
-Future<void> _expectGolden(
+Future<void> _expectMagic(
   WidgetTester tester,
   Size size,
   List<Widget> bands,
   String file,
 ) async {
-  sizeViewport(tester, size: size * _goldenScale);
+  sizeViewport(tester, size: size * _magicScale);
   await tester.pumpWidget(
     Directionality(
       textDirection: TextDirection.ltr,
@@ -310,7 +310,7 @@ void main() {
   // Anti-aliasing differs per platform; the goldens are macOS renders.
   group('approved look', skip: !Platform.isMacOS, () {
     testWidgets('the cast line-up', (tester) async {
-      await _expectGolden(tester, _lineUpSize, [
+      await _expectMagic(tester, _lineUpSize, [
         for (final brightness in Brightness.values.reversed)
           _band(brightness, [
             for (final size in [_heroSize, _thumbSize])
@@ -331,7 +331,7 @@ void main() {
 
     for (final speciesId in drawnSpeciesIds) {
       testWidgets('the $speciesId contact sheet', (tester) async {
-        await _expectGolden(tester, _sheetSize, [
+        await _expectMagic(tester, _sheetSize, [
           _band(Brightness.light, [
             for (final stage in _stages)
               _spread([
@@ -354,7 +354,7 @@ void main() {
       });
 
       testWidgets('the $speciesId portrait sheet', (tester) async {
-        await _expectGolden(tester, _portraitSheetSize, [
+        await _expectMagic(tester, _portraitSheetSize, [
           _band(Brightness.light, [
             for (final stage in _stages)
               _spread([

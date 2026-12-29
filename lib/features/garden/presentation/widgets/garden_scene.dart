@@ -235,7 +235,7 @@ class _GardenSceneState extends State<GardenScene> {
             l10n.plantLabel(
               plant,
               widget.today,
-              golden: bed == widget.animator.goldenBed,
+              magic: bed == widget.animator.magicBed,
             ),
           );
   }

@@ -607,37 +607,37 @@ void main() {
     expect(await drops('2026-01-01'), greaterThan(0));
   });
 
-  test('the sweep crosses a golden drop and no other', () async {
+  test('the sweep crosses a magic drop and no other', () async {
     animator.setReduceMotion(enabled: false);
-    Future<int> blueAt(double seconds, {required bool golden}) async {
+    Future<int> blueAt(double seconds, {required bool magic}) async {
       animator
         ..sync(
           {_front: _thirsty},
           world: _world,
           today: _day,
-          goldenBed: golden ? _front : null,
+          magicBed: magic ? _front : null,
         )
         ..seconds = seconds;
       return _count(await _pixels(fullPainter(view), view.size), _dropBlue);
     }
 
-    for (final (golden, swept) in const [(true, true), (false, false)]) {
-      final during = await blueAt(0.5, golden: golden);
-      final between = await blueAt(1.5, golden: golden);
-      expect(during < between * 0.8, swept, reason: 'golden: $golden');
+    for (final (magic, swept) in const [(true, true), (false, false)]) {
+      final during = await blueAt(0.5, magic: magic);
+      final between = await blueAt(1.5, magic: magic);
+      expect(during < between * 0.8, swept, reason: 'magic: $magic');
     }
     animator.setReduceMotion(enabled: true);
     expect(
-      await blueAt(0.5, golden: true),
-      closeTo(await blueAt(1.5, golden: true), 10),
+      await blueAt(0.5, magic: true),
+      closeTo(await blueAt(1.5, magic: true), 10),
     );
   });
 
-  test('a golden drop shows on a plant that had water', () {
+  test('a magic drop shows on a plant that had water', () {
     const plant = (kind: PlantKind.pinwheel, waterings: 2, lastWatered: _today);
     animator.sync({_back: plant}, world: _world, today: _day);
     expect(fullPainter(view).thirstyBeds, isEmpty);
-    animator.sync({_back: plant}, world: _world, today: _day, goldenBed: _back);
+    animator.sync({_back: plant}, world: _world, today: _day, magicBed: _back);
     expect(fullPainter(view).thirstyBeds, [_back]);
     expect(animator.gardener.thirsty, {_back});
   });

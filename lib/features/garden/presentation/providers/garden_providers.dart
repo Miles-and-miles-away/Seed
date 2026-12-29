@@ -117,12 +117,12 @@ extension on GardenPlant {
       stored != null && stored.kind == kind && !stored.hadWaterOn(lastWatered);
 }
 
-/// How long the news of an action waits to hear of a golden drop.
-const Duration goldenDropPatience = Duration(seconds: 1);
+/// How long the news of an action waits to hear of a magic drop.
+const Duration magicDropPatience = Duration(seconds: 1);
 
-/// Lets the first eco action of [day] bring a golden drop, and tells whether
+/// Lets the first eco action of [day] bring a magic drop, and tells whether
 /// it does. Never fails, since the action itself is safe already.
-Future<bool> offerGoldenDrop(
+Future<bool> offerMagicDrop(
   Ref ref,
   String uid,
   ActionCategory? category, {
@@ -131,10 +131,10 @@ Future<bool> offerGoldenDrop(
   try {
     return await ref
         .read(gardenRepositoryProvider)
-        .offerGoldenDrop(uid, category, day: day)
-        .timeout(goldenDropPatience, onTimeout: () => false);
+        .offerMagicDrop(uid, category, day: day)
+        .timeout(magicDropPatience, onTimeout: () => false);
   } on Object catch (e) {
-    appLogger.warning('Golden drop not offered: $e');
+    appLogger.warning('Magic drop not offered: $e');
     return false;
   }
 }
@@ -175,10 +175,10 @@ AsyncValue<Garden> garden(Ref ref) {
   });
 }
 
-/// The bed where a golden drop waits, or null.
+/// The bed where a magic drop waits, or null.
 @riverpod
-GardenTile? goldenBed(Ref ref) => goldenBedOf(
-  goldenDropOf(ref.watch(gardenDocProvider).value ?? const {}),
+GardenTile? magicBed(Ref ref) => magicBedOf(
+  magicDropOf(ref.watch(gardenDocProvider).value ?? const {}),
   ref.watch(gardenProvider).value ?? const {},
 );
 

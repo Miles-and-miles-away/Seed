@@ -1492,8 +1492,8 @@
     }
   },
   "gardenTapThirsty": "Toca una planta con una gota de agua para regarla",
-  "gardenGoldenNews": "¡Tu acción ha traído una gota dorada a tu jardín!",
-  "gardenGoldenAbout": "La gota dorada le ha dado un riego extra a esta planta.",
+  "gardenMagicNews": "¡Tu acción ha traído una gota mágica a tu jardín!",
+  "gardenMagicAbout": "La gota mágica le ha dado un riego extra a esta planta.",
   "gardenLuckyRain": "¡Es tu día de suerte! La gota mágica ha traído un chaparrón.",
   "gardenAllWatered": "Todo está regado por hoy.",
   "gardenGrowsTomorrow": "¡Tu {plant} crecerá con el próximo riego!",
@@ -1565,8 +1565,8 @@
       "plant": {"type": "String"}
     }
   },
-  "gardenPlantGolden": "{plant}. Gota dorada: puede crecer un paso más",
-  "@gardenPlantGolden": {
+  "gardenPlantMagic": "{plant}. Gota mágica: puede crecer un paso más",
+  "@gardenPlantMagic": {
     "placeholders": {
       "plant": {"type": "String"}
     }
@@ -1593,7 +1593,7 @@
   "gardenShopBirthday": "Regalo de cumpleaños",
   "gardenShopGrowth": "Cómo crece",
   "gardenShopGrowthEffort": "{count, plural, one{La planta será adulta tras 1 riego, uno al día.} other{La planta será adulta tras {count} riegos, uno al día.}}",
-  "gardenShopGrowthBonus": "Si tu primera acción del día es de la categoría {category}, puede dar una gota dorada a una planta de este tipo que esté creciendo: un riego extra.",
+  "gardenShopGrowthBonus": "Si tu primera acción del día es de la categoría {category}, puede dar una gota mágica a una planta de este tipo que esté creciendo: un riego extra.",
   "gardenShopWhatCounts": "Cuenta cualquier acción de la categoría {category}.",
   "gardenYourMascot": "Tu mascota",
   "gardenStorySunflower": "Con él empieza cada jardín. Los girasoles jóvenes giran para seguir al sol.",

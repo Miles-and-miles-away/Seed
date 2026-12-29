@@ -3837,12 +3837,12 @@ class AppLocalizationsEs extends AppLocalizations {
       'Toca una planta con una gota de agua para regarla';
 
   @override
-  String get gardenGoldenNews =>
-      '¡Tu acción ha traído una gota dorada a tu jardín!';
+  String get gardenMagicNews =>
+      '¡Tu acción ha traído una gota mágica a tu jardín!';
 
   @override
-  String get gardenGoldenAbout =>
-      'La gota dorada le ha dado un riego extra a esta planta.';
+  String get gardenMagicAbout =>
+      'La gota mágica le ha dado un riego extra a esta planta.';
 
   @override
   String get gardenLuckyRain =>
@@ -3988,8 +3988,8 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String gardenPlantGolden(String plant) {
-    return '$plant. Gota dorada: puede crecer un paso más';
+  String gardenPlantMagic(String plant) {
+    return '$plant. Gota mágica: puede crecer un paso más';
   }
 
   @override
@@ -4263,7 +4263,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String gardenShopGrowthBonus(String category) {
-    return 'Si tu primera acción del día es de la categoría $category, puede dar una gota dorada a una planta de este tipo que esté creciendo: un riego extra.';
+    return 'Si tu primera acción del día es de la categoría $category, puede dar una gota mágica a una planta de este tipo que esté creciendo: un riego extra.';
   }
 
   @override

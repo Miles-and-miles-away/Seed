@@ -2545,8 +2545,8 @@
     }
   },
   "gardenTapThirsty": "Tap a plant with a water drop to water it",
-  "gardenGoldenNews": "Your action brought your garden a golden drop!",
-  "gardenGoldenAbout": "The golden drop gave this plant one extra watering.",
+  "gardenMagicNews": "Your action brought your garden a magic drop!",
+  "gardenMagicAbout": "The magic drop gave this plant one extra watering.",
   "gardenLuckyRain": "It's your lucky day! The magic drop started a rain shower.",
   "gardenAllWatered": "Everything is watered for today.",
   "gardenGrowsTomorrow": "Your {plant} grows with the next watering!",
@@ -2628,8 +2628,8 @@
       "plant": {"type": "String"}
     }
   },
-  "gardenPlantGolden": "{plant}. Golden drop: a growth boost is ready",
-  "@gardenPlantGolden": {
+  "gardenPlantMagic": "{plant}. Magic drop: a growth boost is ready",
+  "@gardenPlantMagic": {
     "placeholders": {
       "plant": {"type": "String"}
     }
@@ -2728,7 +2728,7 @@
       }
     }
   },
-  "gardenShopGrowthBonus": "If your first action of the day is in {category}, it can bring one growing plant of this kind a golden drop: one extra watering.",
+  "gardenShopGrowthBonus": "If your first action of the day is in {category}, it can bring one growing plant of this kind a magic drop: one extra watering.",
   "@gardenShopGrowthBonus": {
     "placeholders": {
       "category": {

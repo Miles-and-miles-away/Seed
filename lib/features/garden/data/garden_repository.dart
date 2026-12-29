@@ -21,7 +21,7 @@ const _fieldWaterings = 'waterings';
 const _fieldLastWatered = 'lastWatered';
 const _fieldWateredOn = 'wateredOn';
 
-const _fieldGoldenDrop = 'goldenDrop';
+const _fieldMagicDrop = 'goldenDrop';
 const _fieldDay = 'day';
 const _fieldBed = 'bed';
 
@@ -114,33 +114,33 @@ class GardenRepository {
   Future<void> water(String uid, Garden watered, {required String lastDay}) =>
       _change(uid, _waterChange(watered, lastDay));
 
-  /// Puts a golden drop on the plant that an action of [category] helps, once
+  /// Puts a magic drop on the plant that an action of [category] helps, once
   /// for each [day], and only while no other drop waits. True once a drop is
   /// on its way.
-  Future<bool> offerGoldenDrop(
+  Future<bool> offerMagicDrop(
     String uid,
     ActionCategory? category, {
     required String day,
   }) async {
     final doc = (await _garden(uid).get()).data() ?? const {};
     final garden = gardenOf(doc);
-    if (goldenBedOf(goldenDropOf(doc), garden) != null) return false;
+    if (magicBedOf(magicDropOf(doc), garden) != null) return false;
     final bed = bedHelpedBy(
       category,
       garden,
       day: day,
-      lastDay: '${_mapOf(doc[_fieldGoldenDrop])[_fieldDay] ?? ''}',
+      lastDay: '${_mapOf(doc[_fieldMagicDrop])[_fieldDay] ?? ''}',
     );
     if (bed == null) return false;
     unawaited(
       _change(uid, {
-        _fieldGoldenDrop: {
+        _fieldMagicDrop: {
           _fieldDay: day,
           _fieldBed: bedId(bed),
           _fieldKind: garden[bed]!.kind!.name,
         },
       }).catchError(
-        (Object error) => appLogger.warning('Golden drop not saved: $error'),
+        (Object error) => appLogger.warning('Magic drop not saved: $error'),
       ),
     );
     return true;
@@ -148,9 +148,9 @@ class GardenRepository {
 
   /// Gives the extra step of [drop] to its plant in [garden]. The rules refuse
   /// a claim that comes after a newer drop or water. [lastDay] is as in [water].
-  Future<void> claimGoldenDrop(
+  Future<void> claimMagicDrop(
     String uid,
-    GoldenDrop drop,
+    MagicDrop drop,
     Garden garden, {
     required String lastDay,
     required GardenDay today,
@@ -172,12 +172,12 @@ class GardenRepository {
   }
 
   /// Forgets [drop], whose plant has gone.
-  Future<void> dropGoldenDrop(String uid, GoldenDrop drop) =>
+  Future<void> dropMagicDrop(String uid, MagicDrop drop) =>
       _change(uid, _emptied(drop));
 
   // The day stays, because it allows one drop a day.
-  static Map<String, Object> _emptied(GoldenDrop drop) => {
-    _fieldGoldenDrop: {_fieldDay: drop.day, _fieldBed: ''},
+  static Map<String, Object> _emptied(MagicDrop drop) => {
+    _fieldMagicDrop: {_fieldDay: drop.day, _fieldBed: ''},
   };
 
   /// The rules refuse a move of a plant that has gone, or into a bed that
@@ -357,9 +357,9 @@ GardenAccount gardenAccountOf(
   );
 }
 
-/// The golden drop in the raw garden document, or null once it is taken.
-GoldenDrop? goldenDropOf(Map<String, dynamic> doc) {
-  final drop = _mapOf(doc[_fieldGoldenDrop]);
+/// The magic drop in the raw garden document, or null once it is taken.
+MagicDrop? magicDropOf(Map<String, dynamic> doc) {
+  final drop = _mapOf(doc[_fieldMagicDrop]);
   final day = _dayOf(drop[_fieldDay]);
   final bed = bedOfId('${drop[_fieldBed]}');
   final kind = PlantKind.values.asNameMap()[drop[_fieldKind]];

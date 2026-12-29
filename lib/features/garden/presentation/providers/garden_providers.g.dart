@@ -263,30 +263,30 @@ final class GardenProvider
 
 String _$gardenHash() => r'684dfbc15fd5b44d884b9878812811ec2984a9a2';
 
-/// The bed where a golden drop waits, or null.
+/// The bed where a magic drop waits, or null.
 
-@ProviderFor(goldenBed)
-final goldenBedProvider = GoldenBedProvider._();
+@ProviderFor(magicBed)
+final magicBedProvider = MagicBedProvider._();
 
-/// The bed where a golden drop waits, or null.
+/// The bed where a magic drop waits, or null.
 
-final class GoldenBedProvider
+final class MagicBedProvider
     extends $FunctionalProvider<GardenTile?, GardenTile?, GardenTile?>
     with $Provider<GardenTile?> {
-  /// The bed where a golden drop waits, or null.
-  GoldenBedProvider._()
+  /// The bed where a magic drop waits, or null.
+  MagicBedProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'goldenBedProvider',
+        name: r'magicBedProvider',
         isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$goldenBedHash();
+  String debugGetCreateSourceHash() => _$magicBedHash();
 
   @$internal
   @override
@@ -295,7 +295,7 @@ final class GoldenBedProvider
 
   @override
   GardenTile? create(Ref ref) {
-    return goldenBed(ref);
+    return magicBed(ref);
   }
 
   /// {@macro riverpod.override_with_value}
@@ -307,7 +307,7 @@ final class GoldenBedProvider
   }
 }
 
-String _$goldenBedHash() => r'bf650c341a8fa3b75f6fb01efa27eb8393f4304f';
+String _$magicBedHash() => r'5b80dc0a05e71b02d10f46137f358cad6124d66f';
 
 /// The user's balance, seed bag and biomes. Null without a user document.
 /// Counts only points that the server has.

@@ -105,7 +105,7 @@ class _FakeLibrary extends ActionLibraryRemoteDataSource {
 
 class _BrokenGarden extends Fake implements GardenRepository {
   @override
-  Future<bool> offerGoldenDrop(
+  Future<bool> offerMagicDrop(
     String uid,
     ActionCategory? category, {
     required String day,
@@ -116,7 +116,7 @@ class _SlowGarden extends Fake implements GardenRepository {
   int offers = 0;
 
   @override
-  Future<bool> offerGoldenDrop(
+  Future<bool> offerMagicDrop(
     String uid,
     ActionCategory? category, {
     required String day,
@@ -1240,10 +1240,10 @@ void main() {
           .logAction(action, customAction: custom);
       expect(logged, isNotNull);
       await pumpEventQueue();
-      return logged!.goldenDrop;
+      return logged!.magicDrop;
     }
 
-    test('gets one golden drop a day, retries or not', () async {
+    test('gets one magic drop a day, retries or not', () async {
       offline = true;
       await plant();
       final c = await container();

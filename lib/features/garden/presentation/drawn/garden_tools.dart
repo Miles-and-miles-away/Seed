@@ -26,7 +26,7 @@ const double canCorner = 3;
 /// The drop with its glow, in units of [paintWaterDrop].
 const double waterDropHeight = 22;
 
-/// The sparkles beside a golden drop, each with its size.
+/// The sparkles beside a magic drop, each with its size.
 const List<(Offset, double)> _dropStars = [
   (Offset(8.5, -7.5), 4.5),
   (Offset(-9.5, -3), 3),
@@ -150,16 +150,16 @@ Path waterDropPath(Offset at, double unit) => Path()
   )
   ..close();
 
-/// The drop of a thirsty plant, around [at]. A [golden] one is the gift of an
+/// The drop of a thirsty plant, around [at]. A [magic] one is the gift of an
 /// eco action, with a gold rim and sparkles.
 void paintWaterDrop(
   Canvas canvas,
   Offset at,
   double unit, {
-  bool golden = false,
+  bool magic = false,
 }) {
   final drop = waterDropPath(at, unit);
-  if (golden) {
+  if (magic) {
     canvas
       ..stroke(drop, toolOutline, 8 * unit)
       ..stroke(drop, goldColor, 6 * unit)
@@ -172,7 +172,7 @@ void paintWaterDrop(
   canvas
     ..drawPath(drop, Paint()..color = waterColor)
     ..oval(at + Offset(-2, 2.4) * unit, 2.2 * unit, 3.4 * unit, waterLitColor);
-  if (!golden) return;
+  if (!magic) return;
   for (final (aside, size) in _dropStars) {
     final star = starPath(at + aside * unit, size * unit);
     canvas

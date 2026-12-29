@@ -95,9 +95,9 @@ extension GardenLabels on AppLocalizations {
     };
   }
 
-  /// The plant and how it is on [today], for a screen reader. [golden] when a
-  /// golden drop waits on it.
-  String plantLabel(GardenPlant plant, GardenDay today, {bool golden = false}) {
+  /// The plant and how it is on [today], for a screen reader. [magic] when a
+  /// magic drop waits on it.
+  String plantLabel(GardenPlant plant, GardenDay today, {bool magic = false}) {
     final label = gardenPlantWithState(
       plantName(plant.kind),
       plant.kind == null
@@ -105,7 +105,7 @@ extension GardenLabels on AppLocalizations {
           : plantStateName(plant.healthOn(today)),
     );
     final open = label.replaceFirst(_fullStop, '');
-    if (golden) return gardenPlantGolden(open);
+    if (magic) return gardenPlantMagic(open);
     return plant.thirstyOn(today) ? gardenPlantThirsty(open) : label;
   }
 

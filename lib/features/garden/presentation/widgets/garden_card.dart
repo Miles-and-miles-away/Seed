@@ -31,7 +31,7 @@ class GardenCard extends ConsumerWidget {
     final today = ref.watch(gardenDayProvider);
     final stored = ref.watch(gardenProvider);
     final garden = stored.value ?? const <GardenTile, GardenPlant>{};
-    final goldenBed = ref.watch(goldenBedProvider);
+    final magicBed = ref.watch(magicBedProvider);
     final thirsty = garden.entries
         .where((it) => it.value.thirstyOn(today))
         .length;
@@ -53,7 +53,7 @@ class GardenCard extends ConsumerWidget {
                 world: ref.watch(gardenWorldProvider),
                 garden: garden,
                 today: today,
-                goldenBed: goldenBed,
+                magicBed: magicBed,
                 asleep: ref.watch(mascotAsleepProvider) ?? false,
               ),
               Padding(
@@ -76,7 +76,7 @@ class GardenCard extends ConsumerWidget {
                                 l10n.gardenGiftWaits,
                               _ when welcomed == false =>
                                 l10n.gardenCardWelcome,
-                              _ when goldenBed != null => l10n.gardenGoldenNews,
+                              _ when magicBed != null => l10n.gardenMagicNews,
                               _ when thirsty > 0 => l10n.gardenCardThirsty(
                                 thirsty,
                               ),
@@ -110,7 +110,7 @@ class _GardenPicture extends StatefulWidget {
     required this.world,
     required this.garden,
     required this.today,
-    required this.goldenBed,
+    required this.magicBed,
     required this.asleep,
   });
 
@@ -118,7 +118,7 @@ class _GardenPicture extends StatefulWidget {
   final GardenWorld world;
   final Garden garden;
   final GardenDay today;
-  final GardenTile? goldenBed;
+  final GardenTile? magicBed;
   final bool asleep;
 
   @override
@@ -138,11 +138,11 @@ class _GardenPictureState extends State<_GardenPicture> {
 
   @override
   Widget build(BuildContext context) {
-    final _GardenPicture(:mascot, :world, :garden, :today, :goldenBed) = widget;
+    final _GardenPicture(:mascot, :world, :garden, :today, :magicBed) = widget;
     final dark = Theme.of(context).brightness == Brightness.dark;
     _animator
       ..gardener.mascotStage = mascot.stage
-      ..sync(garden, world: world, today: today, goldenBed: goldenBed)
+      ..sync(garden, world: world, today: today, magicBed: magicBed)
       ..setNight(enabled: widget.asleep, atOnce: true);
     return ExcludeSemantics(
       child: SizedBox(

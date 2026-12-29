@@ -3745,12 +3745,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gardenTapThirsty => 'Tap a plant with a water drop to water it';
 
   @override
-  String get gardenGoldenNews =>
-      'Your action brought your garden a golden drop!';
+  String get gardenMagicNews => 'Your action brought your garden a magic drop!';
 
   @override
-  String get gardenGoldenAbout =>
-      'The golden drop gave this plant one extra watering.';
+  String get gardenMagicAbout =>
+      'The magic drop gave this plant one extra watering.';
 
   @override
   String get gardenLuckyRain =>
@@ -3894,8 +3893,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String gardenPlantGolden(String plant) {
-    return '$plant. Golden drop: a growth boost is ready';
+  String gardenPlantMagic(String plant) {
+    return '$plant. Magic drop: a growth boost is ready';
   }
 
   @override
@@ -4037,7 +4036,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String gardenShopGrowthBonus(String category) {
-    return 'If your first action of the day is in $category, it can bring one growing plant of this kind a golden drop: one extra watering.';
+    return 'If your first action of the day is in $category, it can bring one growing plant of this kind a magic drop: one extra watering.';
   }
 
   @override

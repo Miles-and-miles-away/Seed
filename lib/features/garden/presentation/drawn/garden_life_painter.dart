@@ -79,7 +79,7 @@ class GardenLifePainter extends CustomPainter {
   static const double _dropGap = 15;
   static const double _dropGlow = 2.5;
 
-  /// A golden drop with its rim against the plain drop.
+  /// A magic drop with its rim against the plain drop.
   static const double _rimScale = 1.35;
   static const double _dropRadius = 9 * _dropScale;
   static const Offset _dropAside = Offset(10, 12);
@@ -235,6 +235,10 @@ class GardenLifePainter extends CustomPainter {
 
   static final Map<Color, LinearGradient> _sweeps = {};
 
+  static const LinearGradient _rainbowSweep = LinearGradient(
+    colors: rainbowGlintColors,
+  );
+
   static LinearGradient _sweepOf(Color light) =>
       _sweeps[light] ??= LinearGradient(
         colors: [
@@ -251,8 +255,13 @@ class GardenLifePainter extends CustomPainter {
     _paintSweep(canvas, soil, terrain.sweep);
   }
 
-  /// The walkthrough's sweep of [light] across [shape].
-  void _paintSweep(Canvas canvas, Path shape, Color light) {
+  /// The walkthrough's sweep of [light] across [shape], or of a [rainbow].
+  void _paintSweep(
+    Canvas canvas,
+    Path shape,
+    Color light, {
+    bool rainbow = false,
+  }) {
     if (animator.reduceMotion) return;
     final sweep = shimmerSweepDuration.inMilliseconds / 1000;
     final rest = shimmerSweepGap.inMilliseconds / 1000;
@@ -264,9 +273,9 @@ class GardenLifePainter extends CustomPainter {
     canvas.drawPath(
       shape,
       Paint()
-        ..shader = _sweepOf(
-          light,
-        ).createShader(Rect.fromLTWH(left, bounds.top, band, bounds.height)),
+        ..shader = (rainbow ? _rainbowSweep : _sweepOf(light)).createShader(
+          Rect.fromLTWH(left, bounds.top, band, bounds.height),
+        ),
     );
   }
 
@@ -535,17 +544,22 @@ class GardenLifePainter extends CustomPainter {
     final unit = view.designScale * _dropScale;
     final bob = 1.5 * math.sin(animator.seconds * 2.6 + bed.x);
     final at = dropCentre(bed) - Offset(0, bob * unit);
-    final golden = bed == animator.goldenBed;
+    final magic = bed == animator.magicBed;
     if (opacity < 1) {
       canvas.saveLayer(
         _dropRect(at).inflate(waterDropHeight / 2 * unit),
         Paint()..color = Color.fromRGBO(0, 0, 0, opacity),
       );
     }
-    paintWaterDrop(canvas, at, unit, golden: golden);
-    // Gold light would turn the blue water yellow.
-    if (golden) {
-      _paintSweep(canvas, waterDropPath(at, unit * _rimScale), goldGlintColor);
+    paintWaterDrop(canvas, at, unit, magic: magic);
+    // Light on the water itself would tint the blue.
+    if (magic) {
+      _paintSweep(
+        canvas,
+        waterDropPath(at, unit * _rimScale),
+        goldGlintColor,
+        rainbow: true,
+      );
     }
     if (opacity < 1) canvas.restore();
   }
