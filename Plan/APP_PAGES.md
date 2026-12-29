@@ -32,8 +32,12 @@ First-login walkthrough (`lib/features/walkthrough/`): until the user
 has found a feature, its anchor carries a gold `WalkthroughShimmer`
 sweep, and the first time its surface opens a `WalkthroughTrigger` pops
 the mascot's explanation over it. The last page of the intro on Home
-lists the things to find, and no other page repeats that list. Every
-page except the final confetti page has "Skip the tour", which ends the
+lists the things to find. After it, a `WalkthroughRemainingCard` on Home,
+below the daily challenge card, lists the items still to find with a
+found count, and goes away when the walkthrough ends. It does not
+navigate: the gold sweeps show the way. They rest after ten sweeps and
+start again on each return to Home. The card and every
+page except the final confetti page have "Skip the tour", which ends the
 walkthrough and finds nothing. Anchors: the Progress, Log Action and Explore
 nav items (Explore sweeps while the calculators, the quiz or the garden is
 pending), the daily challenge card, the SDG carousel, the mail icon, and
@@ -275,12 +279,13 @@ never points).
   entries wait, an "Open the Eco-Dex" button leaves the queue for the
   Eco-Dex.
 
-### Action History (`/progress/history`)
-Timeline of logged actions grouped by date with running points total.
+### Action History (`/progress/history`, debug builds only)
+Timeline of logged actions grouped by date with running points total, to
+check on a device that logs, points and offline sync landed. The route and
+its entry point do not exist in release builds.
 Action names show in the current language, falling back to the name
 stored at log time for banked calculator choices.
-- Reached from: no UI entry point today; the route exists and is
-  reachable only by deep link.
+- Reached from: the history icon in the Progress app bar.
 - Links: none
 - Functionality: read-only list, retry on error.
 
@@ -1234,7 +1239,7 @@ All values are full paths suitable for `context.push` / `context.go`.
 | `challenges`              | `/home/challenges`                |
 | `sdgDetail(n)`            | `/home/sdg/{n}`                   |
 | `dailyFactDetail(key)`    | `/home/daily-fact/{key}`          |
-| `actionHistory`           | `/progress/history`               |
+| `actionHistory` (debug)   | `/progress/history`               |
 | `settings`                | `/profile/settings`               |
 | `settingsLanguage`        | `/profile/settings/language`      |
 | `settingsReminders`       | `/profile/settings/reminders`     |

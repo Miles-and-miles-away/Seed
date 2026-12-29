@@ -1,3 +1,5 @@
+import 'package:seed_app/core/utils/localized.dart';
+
 /// Immutable model for a single daily eco-fact.
 class EcoFact {
   const EcoFact({
@@ -104,30 +106,18 @@ class EcoFact {
   final String clueJa;
   final String clueEs;
 
-  String name(String locale) => switch (locale) {
-    'ja' when nameJa.isNotEmpty => nameJa,
-    'es' when nameEs.isNotEmpty => nameEs,
-    _ => nameEn,
-  };
+  String name(String locale) =>
+      localized(locale, en: nameEn, ja: nameJa, es: nameEs);
 
-  String headline(String locale) => switch (locale) {
-    'ja' when headlineJa.isNotEmpty => headlineJa,
-    'es' when headlineEs.isNotEmpty => headlineEs,
-    _ => headlineEn,
-  };
+  String headline(String locale) =>
+      localized(locale, en: headlineEn, ja: headlineJa, es: headlineEs);
 
-  String teaser(String locale) => switch (locale) {
-    'ja' when teaserJa.isNotEmpty => teaserJa,
-    'es' when teaserEs.isNotEmpty => teaserEs,
-    _ => teaserEn,
-  };
+  String teaser(String locale) =>
+      localized(locale, en: teaserEn, ja: teaserJa, es: teaserEs);
 
   /// The text after the headline.
-  String body(String locale) => switch (locale) {
-    'ja' when factJa.isNotEmpty => factJa,
-    'es' when factEs.isNotEmpty => factEs,
-    _ => factEn,
-  };
+  String body(String locale) =>
+      localized(locale, en: factEn, ja: factJa, es: factEs);
 
   /// The whole fact: the headline, when set, then the body.
   String fact(String locale) {
@@ -137,27 +127,19 @@ class EcoFact {
     return '$headline$gap${body(locale)}';
   }
 
-  String source(String locale) => switch (locale) {
-    'ja' when sourceJa.isNotEmpty => sourceJa,
-    'es' when sourceEs.isNotEmpty => sourceEs,
-    _ => sourceEn,
-  };
+  String source(String locale) =>
+      localized(locale, en: sourceEn, ja: sourceJa, es: sourceEs);
 
-  String clue(String locale) => switch (locale) {
-    'ja' when clueJa.isNotEmpty => clueJa,
-    'es' when clueEs.isNotEmpty => clueEs,
-    _ => clueEn,
-  };
+  String clue(String locale) =>
+      localized(locale, en: clueEn, ja: clueJa, es: clueEs);
 
   /// A blank figure in JA or ES stays unset rather than falling back to EN.
-  String? keyFigure(String locale) {
-    final figure = switch (locale) {
-      'ja' => keyFigureJa,
-      'es' => keyFigureEs,
-      _ => keyFigureEn,
-    };
-    return figure.isEmpty ? null : figure;
-  }
+  String? keyFigure(String locale) => localizedOrNull(
+    locale,
+    en: keyFigureEn,
+    ja: keyFigureJa,
+    es: keyFigureEs,
+  );
 
   bool get isPlayable => keyFigureEn.isNotEmpty;
 }

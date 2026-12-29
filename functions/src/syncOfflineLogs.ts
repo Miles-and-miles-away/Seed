@@ -212,7 +212,7 @@ const matches = (log: Data, def: Data | undefined): boolean =>
   log.points === def.points &&
   log.co2Grams === (def.co2Grams ?? 0);
 
-/** Mirrors the userFieldsOk checks for one scoring field. */
+/** Mirrors the scoringFieldsOk checks for one scoring field. */
 function userFieldOk(key: string, v: unknown): boolean {
   switch (key) {
     case 'points': return isInt(v, 0, 1000000000);

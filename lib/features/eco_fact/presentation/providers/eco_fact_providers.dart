@@ -126,10 +126,7 @@ class FactViewedNotifier extends _$FactViewedNotifier {
     state = const AsyncValue.loading();
     final result = await AsyncValue.guard(() async {
       final firestore = ref.read(firestoreProvider);
-      // ponytail: unbounded array on the user doc (~365 entries/year,
-      // re-shipped to listeners on every user-doc write). Cap to the
-      // last year (derive older reads from a count) if doc size or
-      // listener bandwidth ever matters.
+      // Grows by up to 365 entries a year on the user doc, with no cap.
       await firestore
           .collection(AppConstants.collectionUsers)
           .doc(user.uid)

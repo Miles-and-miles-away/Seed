@@ -27,9 +27,6 @@ bool isOfflineError(Object? error) {
 final _sinceLastLog = Stopwatch();
 const _rateLimitWindow = Duration(seconds: 10);
 
-/// The rules' minimum gap between two action logs.
-const _actionLogGap = Duration(seconds: 5);
-
 /// Records a successful action write for [logErrorMessage].
 void markActionLogged() => _sinceLastLog
   ..reset()
@@ -43,7 +40,7 @@ void resetActionLogClock() => _sinceLastLog
 /// What is left of the rules' log gap since the last successful log.
 Duration actionLogCooldown() {
   if (!_sinceLastLog.isRunning) return Duration.zero;
-  final left = _actionLogGap - _sinceLastLog.elapsed;
+  final left = AppConstants.actionLogGap - _sinceLastLog.elapsed;
   return left.isNegative ? Duration.zero : left;
 }
 

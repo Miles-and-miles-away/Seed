@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:seed_app/core/utils/date_helpers.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/challenge/domain/models/challenge_templates.dart';
@@ -80,6 +81,30 @@ void main() {
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
       // Shows chevron
       expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+    });
+
+    testWidgets('keeps progress when the last log is dated after today', (
+      tester,
+    ) async {
+      final tomorrow = DateTime.now().add(const Duration(days: 1));
+      final user = AppUserModel(
+        uid: 'test-uid',
+        email: 'test@example.com',
+        activeMultiDayChallenge: {
+          'templateId': 'md_vegan_week',
+          'currentDay': 3,
+          'targetDays': 7,
+          'lastCompletionDate': formatDateKey(tomorrow),
+        },
+      );
+
+      await tester.pumpWidget(buildCard(user: user));
+      await tester.pumpAndSettle();
+
+      final bar = tester.widget<LinearProgressIndicator>(
+        find.byType(LinearProgressIndicator),
+      );
+      expect(bar.value, closeTo(3 / 7, 0.001));
     });
 
     testWidgets('renders nothing with empty template ID', (tester) async {

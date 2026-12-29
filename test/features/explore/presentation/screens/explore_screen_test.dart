@@ -687,6 +687,26 @@ void main() {
       });
     }
 
+    for (final (size, scale) in [
+      (const Size(360, 740), 1.0),
+      (const Size(393, 852), 1.3),
+    ]) {
+      testWidgets('each tile keeps its spotlight at '
+          '${size.width.toInt()}x${size.height.toInt()}, text scale $scale', (
+        tester,
+      ) async {
+        await pumpInShell(tester, size, scale);
+        await openOverlay(tester);
+
+        for (var page = 0; page < 4; page++) {
+          expect(clearRect(tester), isNotNull, reason: 'page $page');
+          expectButtonReachable(tester, top: statusBar);
+          await next(tester, page < 3 ? 'Next' : 'Got it');
+        }
+        await flushOverlayTimers(tester);
+      });
+    }
+
     testWidgets('a band too short for the bubble gets the full scrim', (
       tester,
     ) async {
