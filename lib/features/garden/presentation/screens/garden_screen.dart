@@ -69,6 +69,9 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
   /// Days without a watering after which the garden greets the user.
   static const int _daysAway = 3;
 
+  /// Drops every second tick of a 120 Hz screen, and none at 60 or 90 Hz.
+  static const Duration _shortestFrame = Duration(milliseconds: 10);
+
   static const int _giftPage = 1;
   static const int _plantPage = 2;
   static const int _shopPage = 4;
@@ -285,6 +288,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
 
   void _onTick(Duration elapsed) {
     final frame = elapsed - _lastTick;
+    if (frame < _shortestFrame) return;
     _lastTick = elapsed;
     _animator.tick(frame.inMicroseconds / Duration.microsecondsPerSecond);
   }
