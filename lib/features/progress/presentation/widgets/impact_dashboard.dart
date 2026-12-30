@@ -16,6 +16,7 @@ import 'package:seed_app/features/progress/presentation/widgets/co2_total_card.d
 import 'package:seed_app/features/progress/presentation/widgets/co2_trend_chart.dart';
 import 'package:seed_app/features/progress/presentation/widgets/equivalency_info_sheet.dart';
 import 'package:seed_app/features/progress/presentation/widgets/equivalency_row.dart';
+import 'package:seed_app/features/progress/presentation/widgets/slow_load.dart';
 import 'package:seed_app/features/progress/presentation/widgets/time_period_selector.dart';
 import 'package:seed_app/shared/widgets/widgets.dart';
 
@@ -41,10 +42,46 @@ class _ImpactDashboardState extends ConsumerState<ImpactDashboard> {
     final fresh = ref.watch(co2StatsProvider(_period));
     // A period switch is a fresh load; the last totals hold the layout.
     final last = _lastStats;
-    final statsAsync = fresh.isLoading && last != null
-        ? AsyncData(last)
-        : fresh;
+    final waits = fresh.isLoading && last != null;
+    final statsAsync = waits ? AsyncData(last) : fresh;
     if (fresh.hasValue) _lastStats = fresh.value;
+
+    final totals = statsAsync.when(
+      data: (stats) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Co2TotalCard(stats: stats),
+          // Equivalencies make no sense at zero -- four "0"
+          // cards read as failure. Hide the whole section
+          // until the user has logged at least one action.
+          if (stats.totalGrams > 0) ...[
+            const SizedBox(height: spacingLg),
+            TermWithInfo(
+              term: Padding(
+                padding: const EdgeInsets.only(left: spacingXs),
+                child: Text(
+                  l10n.equivalentToHeader.toUpperCase(),
+                  style: theme.overline,
+                ),
+              ),
+              tooltip: l10n.impactInfoTooltip,
+              onPressed: () => EquivalencyInfoSheet.show(context),
+            ),
+            const SizedBox(height: spacingSm),
+            EquivalencyRow(totalGrams: stats.totalGrams),
+          ],
+        ],
+      ),
+      loading: () => Co2TotalCard.loading(period: _period),
+      error: (_, _) => SizedBox(
+        height: 160,
+        child: Center(
+          child: ErrorDisplay(
+            onRetry: () => ref.invalidate(serverMonthSummariesProvider),
+          ),
+        ),
+      ),
+    );
 
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(
@@ -59,42 +96,14 @@ class _ImpactDashboardState extends ConsumerState<ImpactDashboard> {
             onChanged: (p) => setState(() => _period = p),
           ),
           const SizedBox(height: spacingLg),
-          statsAsync.when(
-            data: (stats) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Co2TotalCard(stats: stats),
-                // Equivalencies make no sense at zero -- four "0"
-                // cards read as failure. Hide the whole section
-                // until the user has logged at least one action.
-                if (stats.totalGrams > 0) ...[
-                  const SizedBox(height: spacingLg),
-                  TermWithInfo(
-                    term: Padding(
-                      padding: const EdgeInsets.only(left: spacingXs),
-                      child: Text(
-                        l10n.equivalentToHeader.toUpperCase(),
-                        style: theme.overline,
-                      ),
-                    ),
-                    tooltip: l10n.impactInfoTooltip,
-                    onPressed: () => EquivalencyInfoSheet.show(context),
-                  ),
-                  const SizedBox(height: spacingSm),
-                  EquivalencyRow(totalGrams: stats.totalGrams),
-                ],
-              ],
-            ),
-            loading: () => Co2TotalCard.loading(period: _period),
-            error: (_, _) => SizedBox(
-              height: 160,
-              child: Center(
-                child: ErrorDisplay(
-                  onRetry: () => ref.invalidate(serverMonthSummariesProvider),
-                ),
-              ),
-            ),
-          ),
+          if (waits)
+            SlowLoad(
+              key: ValueKey(_period),
+              builder: (_, {required slow}) =>
+                  Opacity(opacity: slow ? opacityDisabled : 1, child: totals),
+            )
+          else
+            totals,
           _ChartsSection(period: _period),
           const SizedBox(height: spacingXxl),
         ],

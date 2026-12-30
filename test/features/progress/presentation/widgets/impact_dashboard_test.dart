@@ -23,6 +23,7 @@ import 'package:seed_app/features/progress/presentation/widgets/co2_trend_chart.
 import 'package:seed_app/features/progress/presentation/widgets/equivalency_info_sheet.dart';
 import 'package:seed_app/features/progress/presentation/widgets/equivalency_row.dart';
 import 'package:seed_app/features/progress/presentation/widgets/impact_dashboard.dart';
+import 'package:seed_app/features/progress/presentation/widgets/slow_load.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
 import 'package:seed_app/shared/widgets/widgets.dart';
 
@@ -173,6 +174,11 @@ void main() {
       final waiting = tester.getRect(find.byType(Co2TotalCard));
       expect(find.bySemanticsLabel(RegExp('Loading')), findsOne);
       expect(find.text('CO2e saved today'), findsOne);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+
+      await tester.pump(SlowLoad.delay);
+      expect(find.byType(CircularProgressIndicator), findsOne);
+      expect(tester.getRect(find.byType(Co2TotalCard)), waiting);
 
       june.add([
         for (final day in ['15', '17'])
@@ -186,6 +192,7 @@ void main() {
       await tester.pump();
 
       expect(find.bySemanticsLabel(RegExp('Loading')), findsNothing);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(find.text('1.5${unitSpace}kg'), findsOne);
       expect(tester.getRect(find.byType(Co2TotalCard)), waiting);
       final charts = [Co2TrendChart, Co2CategoryChart];
@@ -239,7 +246,16 @@ void main() {
       await tester.tap(find.text('This Week'));
       await tester.pump();
       // The last total holds the layout while the new period loads.
-      expect(find.text('1.5${unitSpace}kg'), findsOneWidget);
+      final total = find.text('1.5${unitSpace}kg');
+      final dim = find.ancestor(
+        of: total,
+        matching: find.byWidgetPredicate((w) => w is Opacity && w.opacity < 1),
+      );
+      expect(total, findsOneWidget);
+      expect(dim, findsNothing);
+      await tester.pump(SlowLoad.delay);
+      expect(total, findsOneWidget);
+      expect(dim, findsOneWidget);
       loading.state = false;
       await tester.pumpAndSettle();
 

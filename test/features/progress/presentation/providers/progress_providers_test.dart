@@ -534,6 +534,19 @@ void main() {
       expect(listens, [june]);
     });
 
+    test('a month that fails later keeps the total', () async {
+      final c = await impactContainer(_now);
+      c.listen(co2StatsProvider(TimePeriod.today), (_, _) {});
+      await pumpEventQueue();
+      server[june]!.add([day('2026-06-17', 300)]);
+      await pumpEventQueue();
+
+      server[june]!.addError(StateError('no access'));
+      await pumpEventQueue();
+
+      expect(grams(c, TimePeriod.today), 300);
+    });
+
     test('a month that fails is an error, not zeros', () async {
       final c = await impactContainer(DateTime(2026, 6, 1, 12));
       c.listen(impactSummariesProvider(TimePeriod.today), (_, _) {});

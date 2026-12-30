@@ -6,6 +6,7 @@ import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/features/progress/domain/entities/co2_stats.dart';
 import 'package:seed_app/features/progress/domain/entities/time_period.dart';
 import 'package:seed_app/features/progress/presentation/widgets/period_comparison_badge.dart';
+import 'package:seed_app/features/progress/presentation/widgets/slow_load.dart';
 
 /// Headline card on the Impact dashboard: the total CO2 saved for the
 /// selected period, the period header,
@@ -22,6 +23,9 @@ class Co2TotalCard extends StatelessWidget {
         period: period,
       ),
       isLoading = true;
+
+  /// Smaller than the number, so the card keeps its height.
+  static const _spinnerSize = 24.0;
 
   final Co2Stats stats;
   final bool isLoading;
@@ -51,15 +55,27 @@ class Co2TotalCard extends StatelessWidget {
         children: [
           Semantics(
             label: isLoading ? l10n.loadingLabel : null,
-            child: Visibility.maintain(
-              visible: !isLoading,
-              child: Text(
-                formatCO2Compact(stats.totalGrams, l10n.localeName),
-                style: theme.textTheme.displaySmall?.copyWith(
-                  color: theme.colorScheme.primary,
-                  fontWeight: FontWeight.bold,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Visibility.maintain(
+                  visible: !isLoading,
+                  child: Text(
+                    formatCO2Compact(stats.totalGrams, l10n.localeName),
+                    style: theme.textTheme.displaySmall?.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
-              ),
+                if (isLoading)
+                  SlowLoad(
+                    builder: (_, {required slow}) => SizedBox.square(
+                      dimension: _spinnerSize,
+                      child: slow ? const CircularProgressIndicator() : null,
+                    ),
+                  ),
+              ],
             ),
           ),
           const SizedBox(height: spacingXs),

@@ -266,7 +266,9 @@ burgers), and trend / category charts of the same window.
 - Live data: numbers and charts use the same live months as the
   calendar, so a log counts at once, also while it waits offline. The
   total card and the equivalency cards keep their place while the
-  months load, then the total and the charts show together.
+  months load, then the total and the charts show together. After one
+  second with no data the card shows a spinner. On a change of period
+  the last total stays, and it is dim after one second.
 
 ### Eco-Dex (embedded in Progress)
 Encyclopedia of planet facts organized by category, with a progress
