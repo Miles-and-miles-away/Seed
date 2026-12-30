@@ -208,7 +208,10 @@ class _CalendarView extends ConsumerWidget {
                             builder: (_) => const _DailyTargetPage(),
                           ),
                         ),
-                        child: Text(l10n.progressSetDailyGoal),
+                        child: Text(
+                          l10n.progressSetDailyGoal,
+                          textAlign: TextAlign.center,
+                        ),
                       ),
                     ),
                 ],

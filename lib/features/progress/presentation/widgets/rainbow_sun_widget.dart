@@ -134,10 +134,14 @@ class EmptyRainbowSun extends StatelessWidget {
         children: [
           if (mascotPeeks) MascotPeek(child: sun) else sun,
           const SizedBox(height: spacingLg),
-          Text(
-            AppLocalizations.of(context).progressSunEmptyHint,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: spacingLg),
+            child: Text(
+              AppLocalizations.of(context).progressSunEmptyHint,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
         ],
