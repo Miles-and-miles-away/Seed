@@ -1,8 +1,11 @@
+import 'dart:ui' show SemanticsAction, SemanticsActionEvent;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:seed_app/features/actions/actions.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/garden/presentation/providers/garden_providers.dart';
 import 'package:seed_app/features/garden/presentation/providers/mascot_sleep.dart';
@@ -30,6 +33,11 @@ class _Value<T> extends Notifier<T> {
   void put(T value) => state = value;
 }
 
+class _Log extends ActionLogNotifier {
+  // ignore: use_setters_to_change_properties
+  void put(AsyncValue<ActionLogResult?> value) => state = value;
+}
+
 void main() {
   late ProviderContainer container;
   late DateTime Function() clock;
@@ -51,6 +59,7 @@ void main() {
         userSettingsProvider.overrideWithValue(AsyncData(_toured)),
         gardenAccountProvider.overrideWithValue(const AsyncLoading()),
         birthdaySeedsProvider.overrideWith((ref) => ref.watch(_gift)),
+        actionLogProvider.overrideWith(_Log.new),
       ],
     )..listen(mascotAsleepProvider, (_, _) {});
     await tester.pumpWidget(const SizedBox.expand());
@@ -65,6 +74,7 @@ void main() {
     userSettingsProvider.overrideWithValue(AsyncData(settings)),
     gardenAccountProvider.overrideWithValue(const AsyncLoading()),
     birthdaySeedsProvider.overrideWith((ref) => ref.watch(_gift)),
+    actionLogProvider.overrideWith(_Log.new),
   ]);
 
   void sleepTest(String name, Future<void> Function(WidgetTester) body) =>
@@ -103,6 +113,47 @@ void main() {
     expect(asleep(), isFalse, reason: 'a key counts as a touch');
     await tester.pump(const Duration(seconds: 1));
     expect(asleep(), isTrue);
+  });
+
+  sleepTest('a screen reader counts as a touch', (tester) async {
+    await openAt(tester, 23);
+    wake();
+    await tester.pump(const Duration(seconds: 100));
+    tester.platformDispatcher.onSemanticsActionEvent!(
+      SemanticsActionEvent(
+        type: SemanticsAction.tap,
+        nodeId: 0,
+        viewId: tester.view.viewId,
+      ),
+    );
+    await tester.pump(const Duration(seconds: 100));
+    expect(asleep(), isFalse);
+  });
+
+  sleepTest('a logged action gets it up, a log on its way does not', (
+    tester,
+  ) async {
+    await openAt(tester, 23);
+    final log = container.read(actionLogProvider.notifier) as _Log
+      ..put(const AsyncLoading());
+    expect(asleep(), isTrue);
+    log.put(
+      AsyncData(
+        ActionLogResult(
+          actionLog: ActionLogModel(
+            id: 'log-1',
+            actionId: 'walk',
+            actionName: 'Walk',
+            category: 'transport',
+            points: 20,
+            co2Grams: 500,
+            loggedAt: DateTime(2026),
+          ),
+          newStreakDays: 1,
+        ),
+      ),
+    );
+    expect(asleep(), isFalse);
   });
 
   sleepTest('at the start of bed time it waits for the user', (tester) async {
