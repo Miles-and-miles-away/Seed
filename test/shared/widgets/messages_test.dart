@@ -87,21 +87,6 @@ void main() {
     expect(find.byType(SnackBar), findsNothing);
   });
 
-  testWidgets('a lasting message stays until the user closes it', (
-    tester,
-  ) async {
-    final messenger = await pumpPage(tester);
-    final closed = showMessage(messenger, 'One\nTwo', lasting: true).closed;
-    await tester.pumpAndSettle();
-    await run(tester, const Duration(minutes: 5));
-    expect(findMessage('One\nTwo'), findsOneWidget);
-
-    await tester.tap(find.text('Close'));
-    await tester.pumpAndSettle();
-    expect(find.byType(SnackBar), findsNothing);
-    expect(await closed, SnackBarClosedReason.dismiss);
-  });
-
   testWidgets('a Japanese message keeps its lines and fits a small phone', (
     tester,
   ) async {
@@ -110,11 +95,15 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final messenger = await pumpPage(tester, locale: const Locale('ja'));
-    showMessage(messenger, '記録しました！\nこの端末に保存しました。', lasting: true);
+    showMessage(
+      messenger,
+      '記録しました！\nこの端末に保存しました。',
+      action: (label: '元に戻す', onPressed: () {}),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('記録しました！\nこの端末に保存しました。'), findsOneWidget);
-    expect(find.text('閉じる'), findsOneWidget);
+    expect(find.text('元に戻す'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -169,14 +158,14 @@ void main() {
           ScaffoldMessenger.of(tester.element(find.text('top'))),
           'Failed',
           problem: true,
-          lasting: true,
+          action: (label: 'Retry', onPressed: () {}),
         );
         await tester.pumpAndSettle();
         await tester.tap(find.text('top'));
         await tester.tap(find.text('middle'));
         expect(taps, 2);
         expect(find.byKey(key), findsOneWidget);
-        await tester.tap(find.text('Close'));
+        await tester.tap(find.text('Retry'));
         await tester.pumpAndSettle();
         expect(find.byType(SnackBar), findsNothing);
         expect(find.byKey(key), findsOneWidget);

@@ -18,9 +18,8 @@ const _sideInset = 15.0;
 /// Shows [text] at the bottom of the screen, after the messages before it.
 ///
 /// A message in the theme colour says that the app works as it should. A
-/// [problem] is plain: something failed, or the user must fix something. A
-/// [lasting] message stays until the user closes it. [duration] is only for
-/// a message that the code closes itself.
+/// [problem] is plain: something failed, or the user must fix something.
+/// [duration] is only for a message that the code closes itself.
 ///
 /// Takes a messenger, not a context, as a message can outlive its screen.
 ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showMessage(
@@ -28,14 +27,12 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showMessage(
   String text, {
   bool problem = false,
   ({String label, VoidCallback onPressed})? action,
-  bool lasting = false,
   Duration? duration,
 }) => _show(
   messenger,
   _MessageText(text),
   problem: problem,
   action: action,
-  lasting: lasting,
   duration: duration,
 );
 
@@ -44,7 +41,6 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> _show(
   Widget text, {
   bool problem = false,
   ({String label, VoidCallback onPressed})? action,
-  bool lasting = false,
   Duration? duration,
 }) {
   final scheme = Theme.of(messenger.context).colorScheme;
@@ -56,23 +52,6 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> _show(
   };
 
   var pressed = false;
-  Widget button(
-    String label,
-    SnackBarClosedReason reason, [
-    VoidCallback? onPressed,
-  ]) => TextButton(
-    style: TextButton.styleFrom(foregroundColor: buttonInk),
-    onPressed: () {
-      // The message still takes taps while it slides away.
-      if (pressed) return;
-      pressed = true;
-      messenger.hideCurrentSnackBar(reason: reason);
-      onPressed?.call();
-    },
-    child: Text(label, textAlign: TextAlign.center),
-  );
-
-  final hasButton = lasting || action != null;
   return messenger.showSnackBar(
     SnackBar(
       // A SnackBarAction would squeeze the text beside it.
@@ -84,7 +63,7 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> _show(
             spacingLg,
             spacingMd,
             spacingLg,
-            hasButton ? spacingXs : spacingMd,
+            action != null ? spacingXs : spacingMd,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -94,22 +73,19 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> _show(
                 textAlign: TextAlign.center,
                 child: text,
               ),
-              if (hasButton)
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  children: [
-                    if (lasting)
-                      button(
-                        AppLocalizations.of(messenger.context).buttonClose,
-                        SnackBarClosedReason.dismiss,
-                      ),
-                    if (action != null)
-                      button(
-                        action.label,
-                        SnackBarClosedReason.action,
-                        action.onPressed,
-                      ),
-                  ],
+              if (action != null)
+                TextButton(
+                  style: TextButton.styleFrom(foregroundColor: buttonInk),
+                  onPressed: () {
+                    // The message still takes taps while it slides away.
+                    if (pressed) return;
+                    pressed = true;
+                    messenger.hideCurrentSnackBar(
+                      reason: SnackBarClosedReason.action,
+                    );
+                    action.onPressed();
+                  },
+                  child: Text(action.label, textAlign: TextAlign.center),
                 ),
             ],
           ),
@@ -123,8 +99,8 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> _show(
               side: BorderSide(color: scheme.outlineVariant),
             )
           : null,
-      duration: duration ?? (problem || hasButton ? _longTime : _shortTime),
-      persist: lasting,
+      duration:
+          duration ?? (problem || action != null ? _longTime : _shortTime),
     ),
   );
 }

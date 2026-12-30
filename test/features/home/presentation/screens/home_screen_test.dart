@@ -9,6 +9,8 @@ import 'package:go_router/go_router.dart';
 import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/theme/app_theme.dart';
+import 'package:seed_app/features/actions/data/models/action_model.dart';
+import 'package:seed_app/features/actions/presentation/providers/outbox_providers.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/challenge/challenge.dart';
 import 'package:seed_app/features/eco_dex/data/models/eco_dex_condition_model.dart';
@@ -49,6 +51,35 @@ class _Asleep extends MascotAsleep {
 
   @override
   void wake() => state = false;
+}
+
+class _RefusedOutbox extends ActionOutbox {
+  static final _action = ActionModel(
+    id: 'walk',
+    nameEn: 'Walk ' * 100,
+    nameEs: 'Caminar ' * 60,
+    nameJa: '歩く' * 250,
+    category: 'transport',
+    points: 20,
+    co2Grams: 500,
+  );
+
+  @override
+  OutboxState build() => OutboxState(
+    contents: OutboxContents(
+      rejected: [
+        for (final reason in ['expired', 'mismatch', 'other'])
+          OutboxEntry(
+            logId: reason,
+            action: _action,
+            languageCode: 'en',
+            loggedAtMs: 0,
+            utcOffsetMinutes: 0,
+            reason: reason,
+          ),
+      ],
+    ),
+  );
 }
 
 class _StubHomeVisitSignal extends HomeVisitSignal {
@@ -147,6 +178,30 @@ void main() {
 
       await disposeAndFlush(tester);
     });
+
+    for (final (language, title, close) in const [
+      ('en', '3 actions could not be synced.', 'Close'),
+      ('es', 'No se han podido sincronizar 3 acciones.', 'Cerrar'),
+      ('ja', 'アクション3件を同期できませんでした。', '閉じる'),
+    ]) {
+      testWidgets('refused actions stay in sight in $language', (tester) async {
+        sizeViewport(tester, size: const Size(320, 568));
+        await pumpHomeScreen(
+          tester,
+          locale: Locale(language),
+          textScaler: const TextScaler.linear(2),
+          overrides: [actionOutboxProvider.overrideWith(_RefusedOutbox.new)],
+        );
+        expect(find.text(title), findsOneWidget);
+
+        await tester.dragFrom(const Offset(160, 540), const Offset(0, -500));
+        await tester.pump();
+        expect(tester.getTopLeft(find.text(title)).dy, inInclusiveRange(0, 60));
+        expect(tester.getBottomLeft(find.text(close)).dy, lessThan(568));
+        expect(tester.takeException(), isNull);
+        await disposeAndFlush(tester);
+      });
+    }
 
     testWidgets('renders app title and logo', (tester) async {
       await pumpHomeScreen(tester);

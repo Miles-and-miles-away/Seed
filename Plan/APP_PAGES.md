@@ -142,9 +142,11 @@ Main hub with mascot summary, challenges, and SDG carousel.
   tooltip (long press, also the semantic label) gives the state, one
   at a time, highest first: a sync in progress, actions within 3 days
   of the 30-day limit, "Sync failed. Tap to retry.", or the count that
-  waits. Refused or expired actions show in a snackbar ("{n} offline
-  actions could not be synced.") that stays until the user closes it.
-  They are then marked as seen.
+  waits.
+- Refused actions: a banner under the app bar ("{n} actions could not be
+  synced.") names two of the offline actions that expired or that the
+  server refused, with the reason. It stays in sight on Home until the
+  user closes it, and then marks them as seen. Other messages still show.
 - Bed time (22:00 to 07:00, set in Settings): the mascot sleeps in the
   garden and a wooden sign "Asleep in the garden" takes its place. A user
   whose last log was three or more days ago also sees a second sign,
