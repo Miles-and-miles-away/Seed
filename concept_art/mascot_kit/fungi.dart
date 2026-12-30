@@ -249,3 +249,17 @@ void drawFungi(Canvas canvas, Pose p) {
   if (p.ahead != null) near();
   canvas.restore();
 }
+
+/// Only the cap, to go over the rim of the hammock.
+void drawFungiCrown(Canvas canvas, Pose p) {
+  beginBody(canvas, fungiSkel.sizeOf(p), _line, p);
+  final cap = capForm(p);
+  _drawCap(
+    canvas,
+    cap,
+    cap.outline().path,
+    cap.shade(under: 0.2, bare: true),
+    _spots,
+  );
+  canvas.restore();
+}

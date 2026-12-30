@@ -132,6 +132,31 @@ const double _armWay = 80;
   return (pose, (x: roll, z: 0));
 }
 
+/// How far the face looks up in the hammock.
+const double _bedFace = 8;
+const List<double> _bare = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+
+/// The sleeper [p] in the hammock by [share], which is 0 on the way there and 1
+/// in the cloth. It looks at the viewer and a little up, so that the rim leaves
+/// its face free. Its arms, its legs, the parts on the ground and the companions
+/// stay out of the picture.
+Pose inHammock(Pose p, double share) {
+  final bed = p.copy(
+    yaw: mix(p.yaw, 0, share),
+    groundYaw: mix(p.groundYaw ?? p.yaw, 0, share),
+    faceUp: p.faceUp + _bedFace * share,
+    inBed: share,
+  );
+  return bed.copy(
+    ground: bed.company == 0
+        ? _bare
+        : [
+            for (final (i, _) in (p.ground ?? _bare).indexed)
+              p.grown(i) * bed.company,
+          ],
+  );
+}
+
 /// 1 between [from] and [to], with soft ends of [edge] inside that time.
 double _swell(double t, double from, double to, double edge) =>
     smoothstep(0, edge, math.min(t - from, to - t));

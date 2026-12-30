@@ -11,6 +11,7 @@ const Skel fungi4Skel = Skel(
   arm: ArmSpec(13.5, 13.5, 5.8, 6.1, 8),
   foot: Size(29, 22),
   size: 1.5,
+  bedSize: 0.86,
 );
 const Face _face4 = Face(
   eye: 12.4,
@@ -195,6 +196,15 @@ void _drawNetwork(Canvas canvas, Pose p) {
 }
 
 final Kept _far = Kept(), _near = Kept();
+
+void drawFungi4Crown(Canvas canvas, Pose p) => _drawWideCrown(
+  canvas,
+  p,
+  fungi4Skel,
+  stem4Form(p),
+  cap4Form(p),
+  _spots4, //
+);
 
 void drawFungi4(Canvas canvas, Pose p) => _drawWide(
   canvas,

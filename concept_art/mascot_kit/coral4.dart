@@ -11,6 +11,7 @@ const Skel coral4Skel = Skel(
   arm: ArmSpec.fin(15.5, 15.5, 13, 2.8),
   foot: Size(31, 24),
   size: 1.64,
+  bedSize: 0.92,
 );
 const Face _face4 = Face(
   eye: 15,
@@ -188,7 +189,7 @@ void drawCoral4(Canvas canvas, Pose p) {
   const root = stand;
   const k = coral4Skel;
   final b = solve(k, p);
-  beginBody(canvas, k.size, _line, p);
+  beginBody(canvas, k.sizeOf(p), _line, p);
   final s = coral4Form(p), o = s.outline();
   _drawFishes(canvas, p, 'coral4', b, front: false);
   _showGrass(canvas, p, _far, front: false);

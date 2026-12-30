@@ -11,6 +11,7 @@ const Skel coral3Skel = Skel(
   arm: ArmSpec.fin(14.5, 14.5, 12, 2.8),
   foot: Size(29, 22.5),
   size: 1.64,
+  bedSize: 0.95,
 );
 const Face _face3 = Face(
   eye: 14.6,
@@ -132,9 +133,13 @@ void _drawFishes(
     if ((free?.before(p.yaw) ?? false) != front) continue;
     final (:by, :turn) = p.drift?[i] ?? (by: Offset.zero, turn: 0.0);
     final rise = Offset(0, -_fishRise(p, b));
-    free == null
-        ? _drawFish(canvas, stand + place + by + rise, turn)
-        : _drawFish(canvas, free.on(p.yaw), free.turn);
+    final at = free?.on(p.yaw) ?? stand + place + by + rise;
+    drawCompanion(
+      canvas,
+      p,
+      at,
+      () => _drawFish(canvas, at, free?.turn ?? turn),
+    );
   }
   if (front) drawSongs(canvas, p, drawHeart);
 });
@@ -179,7 +184,7 @@ void drawCoral3(Canvas canvas, Pose p) {
   const root = stand;
   const k = coral3Skel;
   final b = solve(k, p);
-  beginBody(canvas, k.size, _line, p);
+  beginBody(canvas, k.sizeOf(p), _line, p);
   final s = coral3Form(p), o = s.outline();
   _drawFishes(canvas, p, 'coral3', b, front: false);
   drawArms(canvas, root, p, k, b, _body, _shade, o.path, front: false);
