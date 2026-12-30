@@ -674,6 +674,26 @@ void main() {
     );
     expect(corner / line, greaterThan(0.96));
   });
+  test('the kept plants follow each turn and each growth', () async {
+    for (final who in const ['coral4', 'fungi4']) {
+      final rest = sheets[who]!.drawings['rest']!;
+      final other = rest.copy(yaw: 100, ground: List.filled(12, 0.7));
+      final poses = [
+        rest.copy(yaw: 20),
+        rest.copy(yaw: 200),
+        rest.copy(yaw: 200, ground: List.filled(12, 0.4)),
+      ];
+      final fresh = <Uint8List>[];
+      for (final p in poses) {
+        await _draw(who, other);
+        fresh.add(await _draw(who, p));
+      }
+      for (final (i, p) in [...poses, poses.last].indexed) {
+        final whole = fresh[math.min(i, poses.length - 1)];
+        expect(await _draw(who, p), whole, reason: '$who $i');
+      }
+    }
+  });
   test('the shade is on the side away from the light', () {
     final shade = crescent(
       Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: 20)),
