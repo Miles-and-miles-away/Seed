@@ -144,6 +144,26 @@ void main() {
     await closeGarden(tester);
   });
 
+  testWidgets('it keeps its picture while Explore scrolls', (tester) async {
+    await garden.haveBed('home_0_0', 'lavender');
+    final first = await newImages(
+      () => garden.pump(tester, route: appRoutes.explore),
+    );
+    expect(first, greaterThan(0));
+    await settle(tester);
+    final scroll = tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position;
+    final count = await newImages(() async {
+      for (var i = 0; i < 60; i++) {
+        scroll.jumpTo((i < 30 ? i : 60 - i) * 2.3);
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+    });
+    expect(count, 0);
+    await closeGarden(tester);
+  });
+
   group('it draws its picture again for', () {
     // Without the text of the card, which changes on its own.
     Future<Uint8List> shot(WidgetTester tester) async {

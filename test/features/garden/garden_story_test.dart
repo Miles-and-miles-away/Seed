@@ -203,6 +203,31 @@ void main() {
     expect(image.debugDisposed, isTrue);
   });
 
+  testWidgets('a drag and a walk hardly need new images', (tester) async {
+    await garden.haveGarden({..._large, ..._full});
+    await garden.pump(tester);
+    await settle(tester);
+    const frame = Duration(milliseconds: 16);
+    final drag = await tester.startGesture(
+      tester.getCenter(find.byType(GardenScene)),
+    );
+    final cameras = <Rect>{};
+    final count = await newImages(() async {
+      for (var i = 0; i < 120; i++) {
+        await drag.moveBy(Offset(i < 60 ? -2.3 : 2.3, 0));
+        await tester.pump(frame);
+        cameras.add(cameraOf(tester).value);
+      }
+      await drag.up();
+      for (var i = 0; i < 120; i++) {
+        await tester.pump(frame);
+      }
+    });
+    expect(cameras.length, greaterThan(50));
+    expect(count, lessThan(20));
+    await closeGarden(tester);
+  });
+
   group('the camera', () {
     testWidgets('a drag shows the follow button, which brings it back', (
       tester,
