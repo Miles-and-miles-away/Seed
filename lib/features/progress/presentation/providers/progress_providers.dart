@@ -36,11 +36,13 @@ Future<List<EquivalencyMetadata>> impactEquivalenciesData(Ref ref) =>
 /// The server's summaries of one month, live.
 ///
 /// Built without the waiting logs, so a log does not restart the listener.
+/// Keyed by account, so no account sees the days of another.
 @riverpod
-Stream<List<DailySummaryModel>> serverMonthSummaries(Ref ref, DateTime month) {
-  final userId = ref.watch(userIdProvider);
-  if (userId == null) return Stream.value(const []);
-
+Stream<List<DailySummaryModel>> serverMonthSummaries(
+  Ref ref,
+  String userId,
+  DateTime month,
+) {
   final repository = ProgressRepository(ref.watch(firestoreProvider));
   var kept = false;
   return repository.watchMonthSummaries(userId, month).map((summaries) {
@@ -53,9 +55,12 @@ Stream<List<DailySummaryModel>> serverMonthSummaries(Ref ref, DateTime month) {
 /// The summaries of one month, with the logs that wait on this device.
 @riverpod
 AsyncValue<List<DailySummaryModel>> monthSummaries(Ref ref, DateTime month) {
+  final userId = ref.watch(userIdProvider);
+  if (userId == null) return const AsyncData([]);
+
   final overlay = ref.watch(summaryOverlayProvider);
   final (:from, :to) = monthDateKeys(month);
-  final server = ref.watch(serverMonthSummariesProvider(month));
+  final server = ref.watch(serverMonthSummariesProvider(userId, month));
   final last = server.value;
   // A listener that fails keeps the days it has read.
   if (server.hasError && last != null) {

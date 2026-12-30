@@ -211,10 +211,11 @@ void main() {
       final c = await pumpedContainer([
         clockProvider.overrideWithValue(() => current),
         userOverride(testUser),
+        userIdProvider.overrideWithValue('u'),
         serverMonthSummariesProvider.overrideWith(
-          (_, month) => Stream.value([
-            DailySummaryModel(date: monthDateKeys(month).from, goalCount: 9),
-            DailySummaryModel(date: monthDateKeys(month).to, goalCount: 4),
+          (_, key) => Stream.value([
+            DailySummaryModel(date: monthDateKeys(key.$2).from, goalCount: 9),
+            DailySummaryModel(date: monthDateKeys(key.$2).to, goalCount: 4),
           ]),
         ),
       ]);

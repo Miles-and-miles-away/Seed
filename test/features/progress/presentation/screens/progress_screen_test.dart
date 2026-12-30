@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:seed_app/app/router.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
+import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/features/progress/data/models/daily_summary_model.dart';
 import 'package:seed_app/features/progress/domain/entities/calendar_day_data.dart';
@@ -343,6 +344,7 @@ void main() {
         locale: locale,
         overrides: [
           clockProvider.overrideWithValue(() => now),
+          userIdProvider.overrideWithValue('test-uid'),
           userOverride(
             AppUserModel(
               uid: 'test-uid',

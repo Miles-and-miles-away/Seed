@@ -219,8 +219,9 @@ void main() {
       final c = await pumpedContainer([
         _clock,
         currentUserProvider.overrideWith((_) => user.stream),
-        serverMonthSummariesProvider.overrideWith((ref, month) {
-          listens.add(month);
+        userIdProvider.overrideWithValue('u'),
+        serverMonthSummariesProvider.overrideWith((ref, key) {
+          listens.add(key.$2);
           ref.keepBriefly();
           return server.stream;
         }),
@@ -329,7 +330,6 @@ void main() {
         userOverride(const AppUserModel(uid: 'u', email: 'e')),
         userIdProvider.overrideWith((ref) => ref.watch(id).value),
         serverMonthSummariesProvider.overrideWith((ref, _) {
-          ref.watch(userIdProvider);
           final read = StreamController<List<DailySummaryModel>>();
           reads.add(read);
           addTearDown(() => unawaited(read.close()));
@@ -392,6 +392,14 @@ void main() {
         c.listen(monthSummariesProvider(june), (_, _) {});
 
         expect(c.read(monthSummariesProvider(june)).hasValue, isFalse);
+
+        for (var i = 0; i < 2; i++) {
+          reads.last.addError(Exception('gone'));
+          await pumpEventQueue();
+        }
+        final month = c.read(monthSummariesProvider(june));
+        expect(month.hasError, isTrue);
+        expect(month.hasValue, isFalse);
       });
     }
   });
@@ -431,7 +439,7 @@ void main() {
 
     var changes = 0;
     c.listen(
-      serverMonthSummariesProvider(DateTime(2026, 6)),
+      serverMonthSummariesProvider('u', DateTime(2026, 6)),
       (_, _) => changes++,
     );
     c.read(waiting.notifier).log();
@@ -440,7 +448,7 @@ void main() {
   });
 
   testWidgets('serverMonthSummaries is kept for a few minutes', (tester) async {
-    final provider = serverMonthSummariesProvider(DateTime(2026, 6));
+    final provider = serverMonthSummariesProvider('u', DateTime(2026, 6));
     final c = ProviderContainer(
       overrides: [
         userIdProvider.overrideWithValue('u'),

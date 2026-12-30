@@ -113,6 +113,7 @@ String _$impactEquivalenciesDataHash() =>
 /// The server's summaries of one month, live.
 ///
 /// Built without the waiting logs, so a log does not restart the listener.
+/// Keyed by account, so no account sees the days of another.
 
 @ProviderFor(serverMonthSummaries)
 final serverMonthSummariesProvider = ServerMonthSummariesFamily._();
@@ -120,6 +121,7 @@ final serverMonthSummariesProvider = ServerMonthSummariesFamily._();
 /// The server's summaries of one month, live.
 ///
 /// Built without the waiting logs, so a log does not restart the listener.
+/// Keyed by account, so no account sees the days of another.
 
 final class ServerMonthSummariesProvider
     extends
@@ -134,9 +136,10 @@ final class ServerMonthSummariesProvider
   /// The server's summaries of one month, live.
   ///
   /// Built without the waiting logs, so a log does not restart the listener.
+  /// Keyed by account, so no account sees the days of another.
   ServerMonthSummariesProvider._({
     required ServerMonthSummariesFamily super.from,
-    required DateTime super.argument,
+    required (String, DateTime) super.argument,
   }) : super(
          retry: null,
          name: r'serverMonthSummariesProvider',
@@ -152,7 +155,7 @@ final class ServerMonthSummariesProvider
   String toString() {
     return r'serverMonthSummariesProvider'
         ''
-        '($argument)';
+        '$argument';
   }
 
   @$internal
@@ -163,8 +166,8 @@ final class ServerMonthSummariesProvider
 
   @override
   Stream<List<DailySummaryModel>> create(Ref ref) {
-    final argument = this.argument as DateTime;
-    return serverMonthSummaries(ref, argument);
+    final argument = this.argument as (String, DateTime);
+    return serverMonthSummaries(ref, argument.$1, argument.$2);
   }
 
   @override
@@ -179,14 +182,19 @@ final class ServerMonthSummariesProvider
 }
 
 String _$serverMonthSummariesHash() =>
-    r'bef57d7591f70e970d3120a73cee913b6d7dcb8c';
+    r'58df238a6367b88c99043d09ada018b038e60d66';
 
 /// The server's summaries of one month, live.
 ///
 /// Built without the waiting logs, so a log does not restart the listener.
+/// Keyed by account, so no account sees the days of another.
 
 final class ServerMonthSummariesFamily extends $Family
-    with $FunctionalFamilyOverride<Stream<List<DailySummaryModel>>, DateTime> {
+    with
+        $FunctionalFamilyOverride<
+          Stream<List<DailySummaryModel>>,
+          (String, DateTime)
+        > {
   ServerMonthSummariesFamily._()
     : super(
         retry: null,
@@ -199,9 +207,10 @@ final class ServerMonthSummariesFamily extends $Family
   /// The server's summaries of one month, live.
   ///
   /// Built without the waiting logs, so a log does not restart the listener.
+  /// Keyed by account, so no account sees the days of another.
 
-  ServerMonthSummariesProvider call(DateTime month) =>
-      ServerMonthSummariesProvider._(argument: month, from: this);
+  ServerMonthSummariesProvider call(String userId, DateTime month) =>
+      ServerMonthSummariesProvider._(argument: (userId, month), from: this);
 
   @override
   String toString() => r'serverMonthSummariesProvider';
@@ -277,7 +286,7 @@ final class MonthSummariesProvider
   }
 }
 
-String _$monthSummariesHash() => r'cc54f02fd37639d9ffbd830dce9ee2e4159f6ea1';
+String _$monthSummariesHash() => r'5fd9ed1487df762a6be601234bbd0d70de07e350';
 
 /// The summaries of one month, with the logs that wait on this device.
 
