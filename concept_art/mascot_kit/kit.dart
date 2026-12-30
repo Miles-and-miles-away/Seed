@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart' show listEquals;
+
 import 'tools.dart';
 
 /// The line colour of the character in work. Each draw function sets it.
@@ -1647,7 +1649,7 @@ class Kept {
     void Function(Canvas canvas) draw,
   ) {
     final of = _of;
-    if (of == null || of.$1 != yaw || !identical(of.$2, grown)) {
+    if (of == null || of.$1 != yaw || !listEquals(of.$2, grown)) {
       final recorder = PictureRecorder();
       draw(Canvas(recorder));
       _picture?.dispose();
