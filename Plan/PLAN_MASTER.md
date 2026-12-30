@@ -631,7 +631,7 @@ users/{userId}/garden/state           # One document per user
 ├── biomes: map                       # {biome}: { cols, rows }
 ├── birthdaySeeds: number
 ├── welcomed: boolean
-├── goldenDrop: map                   # { day, bed, kind }
+├── magicDrop: map                    # { day, bed, kind }
 ├── moved: map                        # { from, to }
 └── wateredOn: string (yyyy-MM-dd)
 

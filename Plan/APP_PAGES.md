@@ -367,12 +367,16 @@ unambiguous exit. Browse and log actions.
   under reduced motion). It reacts only to the first of these that
   applies:
   - a streak milestone: nothing, as it has its own celebration
-  - a new mascot level: proud, saying "Level {n}"
-  - a longest streak on a full week: proud, saying "{n} days: your
-    longest streak yet!"
+  - a new mascot level: proud, saying "Level {n}". A level that brings a
+    new mascot stage shows a gesture that opens at that stage, if there
+    is one
+  - a longest streak on a full week: a gesture from the rare pool, saying
+    "{n} days: your longest streak yet!". Without a code-drawn mascot:
+    proud
   - the day's first log: hops to the left and dances, saying "Streak
     started!" or "{n}-day streak!", with the days left to hatch an egg
-    while the user has one
+    while the user has one. In 20% of these logs, a gesture from the rare
+    pool replaces the dance
   - the daily challenge completed: a nod
   - today's count exactly at the daily goal (the user's target, else 3):
     the jump cheer
@@ -419,7 +423,7 @@ one-line description. Every tile pushes its full-screen route.
     `/fact-recall` (Fact recall)
 - Garden card: a still picture of the garden with one line of text. The
   text is the first that applies: a birthday gift, the first seed
-  that waits, a golden drop, the number of thirsty plants, or a
+  that waits, a magic drop, the number of thirsty plants, or a
   subtitle. The card
   shimmers until the garden is found. It is hidden without a mascot.
 - Functionality: two sections of `ExploreTile`s, each a tinted disc
@@ -478,9 +482,11 @@ watering and moving that the user asks for.
   number and the direction, and moves the camera there.
   The garden map also shows the drop, and its screen reader labels give
   the same state as the garden.
-- Golden drop: the first logged action of a day can bring a blue drop with
-  a gold rim to a growing plant of the same category. It waits until the
-  user taps it, and adds one growth step on top of the daily watering.
+- Magic drop: the first logged action of a day can bring a blue drop with
+  a gold rim and a rainbow shimmer to a growing plant of the same
+  category. It waits until the user taps it, and adds one growth step on
+  top of the daily watering. In 10% of the cases, the tap also starts a
+  lucky rain that waters every other thirsty plant.
   The message after the log says that a drop came, and the panel explains
   the drop while it waits.
 - Plant details: a tap on any plant shows its stage, the waterings to the

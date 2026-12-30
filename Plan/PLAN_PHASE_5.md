@@ -944,7 +944,13 @@ three screens.
   or makes the gesture of its species. A full-grown plant can make it
   proud or star-struck. It can also hum while it walks. The same gesture
   never comes twice in a row. A rest lasts as long as its gesture, and a
-  task ends a gesture at once.
+  task ends a gesture at once. After a break of 3 or more days, the
+  mascot greets the user once per visit, at its first stop: a bird lands
+  on the seed mascot, a fish kisses the coral and the fungi tips its cap.
+  A mascot that is too young for its greeting waves. A mascot that
+  sleeps or has a task gives no greeting. From stage 3, a mascot can also
+  point at the user and wink. It does this on Home and after a log, not
+  in the garden.
 - **Bed time.** From 22:00 to 07:00 on the clock of the device, the mascot
   sleeps in a hammock beside the shop hut (`sleepSpotOf`). The user can
   change both times in Settings. The dark theme has no effect on this.
@@ -958,7 +964,7 @@ three screens.
   watering. The four plant stages start at 1, 2, 4 and 6 waterings
   (`plantStageWaterings`). Planting does not count as a watering. One
   watering counts per plant per calendar day, and the first can be on
-  the day of planting. A golden drop adds one more step (see "Eco
+  the day of planting. A magic drop adds one more step (see "Eco
   actions and the garden").
 - **Little guilt.** A plant without water withers, but it never dies.
   Only water stops the withering, and a stage lost to dryness is lost.
@@ -992,13 +998,12 @@ One document per user, `users/{uid}/garden/state` (`GardenAccount`):
 | `birthdaySeeds` | Number of birthday seeds that the user took |
 | `welcomed` | The user has the walkthrough's sunflower seed |
 | `wateredOn` | Latest day with a watering (yyyy-MM-dd) |
-| `goldenDrop` | `day`, `bed` and `kind` of the last golden drop. `bed` is empty after its use |
+| `magicDrop` | `day`, `bed` and `kind` of the last magic drop. `bed` is empty after its use |
 | `planted` | Id of the bed that the last planting filled. The rules check this bed |
 | `moved` | `from` and `to`, the bed ids of the last move. The rules check both |
 
 The user document has one more field, `pointsSpent`. The app derives the
-stage, the withering and the balance. The withering also reads the day of
-the last logged action from the user document.
+stage, the withering and the balance.
 
 - **Planting and moving.** `GardenRepository` plants in one write: the
   seed leaves the bag and the bed gets its plant. A move is also one
@@ -1022,7 +1027,7 @@ the last logged action from the user document.
 - A write that adds bought seeds, beds or a biome raises `pointsSpent`
   by the full price.
 - `pointsSpent` only rises, and never above `points`.
-- A new golden drop needs a new day. On the same day, the only change
+- A new magic drop needs a new day. On the same day, the only change
   allowed is to clear its bed.
 - The welcome seed comes once. A golden lavender seed raises
   `birthdaySeeds`.
@@ -1045,8 +1050,12 @@ other write can empty a bed.
 
 Two devices can still lose a little, because the last write wins:
 
-- One device saves a watering or a golden drop late on the same day: a
+- One device saves a watering or a magic drop late on the same day: a
   newer growth step can be lost.
+- A device that stays offline, or that still has old data, can store an
+  old, smaller number of waterings. A magic drop, rain or a late save can
+  do this. A tap on a plant is safe when the newer data arrives before
+  its save.
 
 The deploy of the rules and of the index exemption is manual. The rules
 deploy comes first, and the release of the app with the garden comes after
@@ -1068,7 +1077,8 @@ it.
 | Seed unlock at 10 actions in a category | Done |
 | Withering and the dormant state | Done |
 | Seed stage before the first watering | Done |
-| Golden drop for the first action of a day | Done |
+| Magic drop for the first action of a day | Done |
+| Lucky rain from a magic drop | Done |
 | Mascot gestures and the sleep in the hammock at bed time | Done |
 | Eleven drawn seeds, seed tiles and the seed page | Done |
 | Biomes and garden expansion | Done |
@@ -1087,10 +1097,10 @@ can add one more step. Actions do five things for the garden:
 - Each action of today brings a butterfly, up to five.
 - An action does not water a plant or keep it fresh (see "Watering and
   withering").
-- The first action of a day brings a golden drop to one growing plant of
+- The first action of a day brings a magic drop to one growing plant of
   its category.
 
-The golden drop:
+The magic drop:
 
 - A later action of the day brings no drop, also when it matches a plant.
   This is intended, and the app shows no message.
@@ -1106,8 +1116,12 @@ The golden drop:
   The extra step then counts from the stage that the plant shows.
 - Rain does not use it. When its plant moves or is replaced, the app
   clears the drop.
-- It is the blue water drop with a gold rim, two sparkles and the shimmer
-  sweep of the walkthrough. The body and the poured water stay blue.
+- It is the blue water drop with a gold rim and two sparkles. The shimmer
+  sweep of the walkthrough crosses it in rainbow colours. The body and
+  the poured water stay blue.
+- Each magic drop that the user takes has a 10% chance of a lucky rain
+  (`luckyRainChance`). The rain waters every other thirsty plant for free,
+  and a message says so. With no other thirsty plant, no rain comes.
 - Water or rain that makes its plant full grown also ends the drop.
 - The claim sends the day of the drop and the latest day with a watering.
   So the rules refuse a claim for an older drop, or one sent after a
@@ -1550,11 +1564,11 @@ refinements. Ordered by priority:
 | Multi-day challenge | Streak tracking, reset on miss, completion |
 | Eco-Dex conditions | Each trigger type evaluates correctly |
 | Eco-Dex discovery | Detects newly unlocked, ignores already found |
-| Garden growth | Seed stage, stages, one watering per day, withering, action days, dormant state, golden drop target |
+| Garden growth | Seed stage, stages, one watering per day, withering, action days, dormant state, magic drop target |
 | Garden world | Beds and paths per biome, expansion, stable bed ids |
 | Garden shop | Prices, seed unlock, birthday seeds, same prices as the rules |
 | Garden purchase | One at a time, refused offline, late answer, failure |
-| Garden repository | Planting takes a seed, move, collected waterings, golden drop once per day |
+| Garden repository | Planting takes a seed, move, collected waterings, magic drop once per day |
 | Garden camera | Follow, pan, zoom, return to the mascot, whole world view, first view |
 | Plant and life painters | Every plant and stage, full-grown effects |
 | Gardener | Stays on paths, does tasks in order, faces the right way, gestures, night sleep |
@@ -1571,7 +1585,7 @@ refinements. Ordered by priority:
 | EcoDexScreen | Grid renders, locked vs unlocked cards |
 | EcoDexEntrySheet | Detail content, discovered date |
 | EcoDexLockedSheet | Hint text for locked entry |
-| GardenScreen | Plant, water, move, cancel, butterflies, golden drop, night, semantics, layout |
+| GardenScreen | Plant, water, move, cancel, butterflies, magic drop, lucky rain, night, semantics, layout |
 | GardenScreen story | Walkthrough, birthday gift, garden map |
 | GardenShopScreen | Seed tiles, confirm dialog, too few points, celebration |
 | GardenSeedScreen | Growth stages, locked progress, golden lavender, Plant |
@@ -1650,7 +1664,7 @@ refinements. Ordered by priority:
 - [x] Eleven plant kinds grow from a seed through four visible stages
 - [x] A plant without water withers, becomes dormant and never dies
 - [x] Only water keeps a plant fresh, and a lost stage does not come back
-- [x] The first action of a day brings a golden drop to a matching plant
+- [x] The first action of a day brings a magic drop to a matching plant
 - [x] The mascot makes gestures by day and sleeps in its hammock at bed time
 - [x] The shop sells seeds, rain, flowerbeds and biomes for points
 - [x] A purchase never lowers the level
