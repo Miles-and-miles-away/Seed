@@ -254,6 +254,7 @@ class GardenHarness {
           supportedLocales: AppLocalizations.supportedLocales,
           locale: locale,
           theme: appTheme(brightness),
+          darkTheme: appTheme(Brightness.dark),
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context).copyWith(
               disableAnimations:

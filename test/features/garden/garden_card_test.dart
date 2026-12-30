@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -140,5 +142,74 @@ void main() {
         .single;
     expect(life.animator.gardener.activity, GardenerActivity.sleep);
     await closeGarden(tester);
+  });
+
+  group('it draws its picture again for', () {
+    // Without the text of the card, which changes on its own.
+    Future<Uint8List> shot(WidgetTester tester) async {
+      final picture = tester.renderObject<RenderBox>(
+        find.byType(SnapshotWidget),
+      );
+      RenderObject boundary = picture;
+      while (!boundary.isRepaintBoundary) {
+        boundary = boundary.parent!;
+      }
+      final bounds = MatrixUtils.transformRect(
+        picture.getTransformTo(boundary),
+        Offset.zero & picture.size,
+      );
+      final layer = boundary.debugLayer! as OffsetLayer;
+      final data = await tester.runAsync(() async {
+        final image = await layer.toImage(bounds);
+        return image.toByteData();
+      });
+      return data!.buffer.asUint8List();
+    }
+
+    const size = Size(360, 800);
+    const wide = Size(700, 800);
+    for (final (name, end, change)
+        in <(String, Size, Future<void> Function(WidgetTester))>[
+          (
+            'a new width',
+            wide,
+            (tester) async =>
+                tester.view.physicalSize = wide * tester.view.devicePixelRatio,
+          ),
+          (
+            'a new theme',
+            size,
+            (tester) async =>
+                tester.platformDispatcher.platformBrightnessTestValue =
+                    Brightness.dark,
+          ),
+          (
+            'a plant with water',
+            size,
+            (_) => garden.haveBed(
+              'home_0_0',
+              'lavender',
+              waterings: 6,
+              lastWatered: '2026-01-02',
+            ),
+          ),
+        ]) {
+      testWidgets(name, (tester) async {
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        await garden.haveBed('home_0_0', 'lavender');
+        await garden.pump(tester, route: appRoutes.explore, size: size);
+        final before = await shot(tester);
+        await change(tester);
+        await settle(tester);
+        final after = await shot(tester);
+        expect(listEquals(after, before), isFalse);
+        await closeGarden(tester);
+
+        await garden.pump(tester, route: appRoutes.explore, size: end);
+        await settle(tester);
+        expect(listEquals(await shot(tester), after), isTrue);
+        await closeGarden(tester);
+      });
+    }
   });
 }
