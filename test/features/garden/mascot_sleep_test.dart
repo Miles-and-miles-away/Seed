@@ -49,7 +49,7 @@ void main() {
         clockProvider.overrideWithValue(() => clock()),
         userIdProvider.overrideWith((ref) => ref.watch(_uid)),
         userSettingsProvider.overrideWithValue(AsyncData(_toured)),
-        gardenAccountProvider.overrideWithValue(const AsyncData(null)),
+        gardenAccountProvider.overrideWithValue(const AsyncLoading()),
         birthdaySeedsProvider.overrideWith((ref) => ref.watch(_gift)),
       ],
     )..listen(mascotAsleepProvider, (_, _) {});
@@ -63,7 +63,7 @@ void main() {
     clockProvider.overrideWithValue(() => clock()),
     userIdProvider.overrideWith((ref) => ref.watch(_uid)),
     userSettingsProvider.overrideWithValue(AsyncData(settings)),
-    gardenAccountProvider.overrideWithValue(const AsyncData(null)),
+    gardenAccountProvider.overrideWithValue(const AsyncLoading()),
     birthdaySeedsProvider.overrideWith((ref) => ref.watch(_gift)),
   ]);
 
@@ -73,7 +73,9 @@ void main() {
         container.dispose();
       });
 
-  sleepTest('a start at bed time finds it in bed', (tester) async {
+  sleepTest('a start at bed time finds it in bed, before the garden loads', (
+    tester,
+  ) async {
     await openAt(tester, 23);
     expect(asleep(), isTrue);
     await tester.tapAt(const Offset(9, 9));

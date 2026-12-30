@@ -40,9 +40,7 @@ bool isBedTime(Ref ref) {
 @riverpod
 bool? mascotKeptUp(Ref ref) {
   final settings = ref.watch(userSettingsProvider);
-  final account = ref.watch(gardenAccountProvider);
   if (settings.isLoading && !settings.hasValue) return null;
-  if (account.isLoading && !account.hasValue) return null;
   final found = settings.value?.walkthroughFound ?? const [];
   final toured =
       found.contains(WalkthroughItem.intro.name) ||
