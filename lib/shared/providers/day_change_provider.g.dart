@@ -59,7 +59,7 @@ final class DayChangeNotifierProvider
   }
 }
 
-String _$dayChangeNotifierHash() => r'966dfff8f4a89644b7b8d5fed003cee54b8fcca7';
+String _$dayChangeNotifierHash() => r'819c164757b17c600ec67e1576122ce5f6c56594';
 
 /// Tracks the current date and invalidates day-sensitive providers
 /// when the date changes (at midnight or on app resume).

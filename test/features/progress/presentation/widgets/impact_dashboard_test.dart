@@ -1,5 +1,5 @@
-import 'dart:async';
-
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart' show StateProvider;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:seed_app/core/utils/helpers.dart';
@@ -99,20 +99,28 @@ Co2Stats _statsFor(TimePeriod period) {
   };
 }
 
+/// Holds the stats of This Week back, like a month that still loads.
+final _weekLoading = StateProvider<bool>((_) => false);
+
 Future<void> _pumpDashboard(WidgetTester tester) async {
   await tester.pumpWidget(
     createTestWidget(
       scaffold: true,
       overrides: [
-        co2StatsProvider.overrideWith((ref, period) async => _statsFor(period)),
+        co2StatsProvider.overrideWith(
+          (ref, period) =>
+              period == TimePeriod.thisWeek && ref.watch(_weekLoading)
+              ? const AsyncLoading()
+              : AsyncData(_statsFor(period)),
+        ),
         impactEquivalenciesDataProvider.overrideWith(
           (_) async => _equivalencyFixture,
         ),
         co2TrendDataProvider.overrideWith(
-          (ref, period) async => _emptyTrend(period),
+          (ref, period) => AsyncData(_emptyTrend(period)),
         ),
         co2CategoryDataProvider.overrideWith(
-          (ref, period) async => _emptyCategory,
+          (ref, period) => const AsyncData(_emptyCategory),
         ),
       ],
       child: const ImpactDashboard(),
@@ -136,10 +144,14 @@ void main() {
     ) async {
       await _pumpDashboard(tester);
 
+      final loading = ProviderScope.containerOf(
+        tester.element(find.byType(ImpactDashboard)),
+      ).read(_weekLoading.notifier)..state = true;
       await tester.tap(find.text('This Week'));
       await tester.pump();
       // The last total holds the layout while the new period loads.
       expect(find.text('1.5${unitSpace}kg'), findsOneWidget);
+      loading.state = false;
       await tester.pumpAndSettle();
 
       // 7200g -> 7.2 kg
@@ -183,21 +195,23 @@ void main() {
           scaffold: true,
           overrides: [
             co2StatsProvider.overrideWith(
-              (ref, period) async => const Co2Stats(
-                totalGrams: 0,
-                previousTotalGrams: 0,
-                percentChange: 0,
-                period: TimePeriod.today,
+              (ref, period) => const AsyncData(
+                Co2Stats(
+                  totalGrams: 0,
+                  previousTotalGrams: 0,
+                  percentChange: 0,
+                  period: TimePeriod.today,
+                ),
               ),
             ),
             impactEquivalenciesDataProvider.overrideWith(
               (_) async => _equivalencyFixture,
             ),
             co2TrendDataProvider.overrideWith(
-              (ref, period) async => _emptyTrend(period),
+              (ref, period) => AsyncData(_emptyTrend(period)),
             ),
             co2CategoryDataProvider.overrideWith(
-              (ref, period) async => _emptyCategory,
+              (ref, period) => const AsyncData(_emptyCategory),
             ),
           ],
           child: const ImpactDashboard(),
@@ -223,24 +237,26 @@ void main() {
         ],
         totalGrams: 1000,
       );
-      final month = Completer<Co2CategoryData>();
+      final month = StateProvider<AsyncValue<Co2CategoryData>>(
+        (_) => const AsyncLoading(),
+      );
       await tester.pumpWidget(
         createTestWidget(
           scaffold: true,
           overrides: [
             co2StatsProvider.overrideWith(
-              (ref, period) async => _statsFor(period),
+              (ref, period) => AsyncData(_statsFor(period)),
             ),
             impactEquivalenciesDataProvider.overrideWith(
               (_) async => _equivalencyFixture,
             ),
             co2TrendDataProvider.overrideWith(
-              (ref, period) async => _emptyTrend(period),
+              (ref, period) => AsyncData(_emptyTrend(period)),
             ),
             co2CategoryDataProvider.overrideWith(
               (ref, period) => period == TimePeriod.thisMonth
-                  ? month.future
-                  : Future.value(category),
+                  ? ref.watch(month)
+                  : const AsyncData(category),
             ),
           ],
           child: const ImpactDashboard(),
@@ -253,7 +269,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('By category, last 7 days'), findsOneWidget);
 
-      month.complete(category);
+      ProviderScope.containerOf(
+        tester.element(find.byType(ImpactDashboard)),
+      ).read(month.notifier).state = const AsyncData(
+        category,
+      );
       await tester.pumpAndSettle();
       expect(find.text('By category, last 30 days'), findsOneWidget);
     });

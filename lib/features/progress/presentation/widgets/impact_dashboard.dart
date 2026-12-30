@@ -10,6 +10,7 @@ import 'package:seed_app/features/progress/domain/entities/time_period.dart';
 import 'package:seed_app/features/progress/domain/services/time_period_range.dart';
 import 'package:seed_app/features/progress/presentation/providers/co2_chart_data_provider.dart';
 import 'package:seed_app/features/progress/presentation/providers/co2_stats_provider.dart';
+import 'package:seed_app/features/progress/presentation/providers/progress_providers.dart';
 import 'package:seed_app/features/progress/presentation/widgets/co2_category_chart.dart';
 import 'package:seed_app/features/progress/presentation/widgets/co2_total_card.dart';
 import 'package:seed_app/features/progress/presentation/widgets/co2_trend_chart.dart';
@@ -84,15 +85,12 @@ class _ImpactDashboardState extends ConsumerState<ImpactDashboard> {
                 ],
               ],
             ),
-            loading: () => const SizedBox(
-              height: 160,
-              child: Center(child: CircularProgressIndicator()),
-            ),
+            loading: () => Co2TotalCard.loading(period: _period),
             error: (_, _) => SizedBox(
               height: 160,
               child: Center(
                 child: ErrorDisplay(
-                  onRetry: () => ref.invalidate(co2StatsProvider(_period)),
+                  onRetry: () => ref.invalidate(serverMonthSummariesProvider),
                 ),
               ),
             ),

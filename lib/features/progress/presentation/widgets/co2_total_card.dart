@@ -11,9 +11,20 @@ import 'package:seed_app/features/progress/presentation/widgets/period_compariso
 /// selected period, the period header,
 /// and a comparison badge against the previous equivalent period.
 class Co2TotalCard extends StatelessWidget {
-  const Co2TotalCard({required this.stats, super.key});
+  const Co2TotalCard({required this.stats, super.key}) : isLoading = false;
+
+  /// The card without its number, at its final place and size.
+  Co2TotalCard.loading({required TimePeriod period, super.key})
+    : stats = Co2Stats(
+        totalGrams: 0,
+        previousTotalGrams: 0,
+        percentChange: 0,
+        period: period,
+      ),
+      isLoading = true;
 
   final Co2Stats stats;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
@@ -38,11 +49,17 @@ class Co2TotalCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Text(
-            formatCO2Compact(stats.totalGrams, l10n.localeName),
-            style: theme.textTheme.displaySmall?.copyWith(
-              color: theme.colorScheme.primary,
-              fontWeight: FontWeight.bold,
+          Semantics(
+            label: isLoading ? l10n.loadingLabel : null,
+            child: Visibility.maintain(
+              visible: !isLoading,
+              child: Text(
+                formatCO2Compact(stats.totalGrams, l10n.localeName),
+                style: theme.textTheme.displaySmall?.copyWith(
+                  color: theme.colorScheme.primary,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ),
           const SizedBox(height: spacingXs),

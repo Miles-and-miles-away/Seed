@@ -314,6 +314,114 @@ final class MonthSummariesFamily extends $Family
   String toString() => r'monthSummariesProvider';
 }
 
+/// All summaries of the months that the Impact page shows for [period],
+/// out of the same month listeners as the calendar; dayChangeProvider
+/// invalidates it at midnight.
+
+@ProviderFor(impactSummaries)
+final impactSummariesProvider = ImpactSummariesFamily._();
+
+/// All summaries of the months that the Impact page shows for [period],
+/// out of the same month listeners as the calendar; dayChangeProvider
+/// invalidates it at midnight.
+
+final class ImpactSummariesProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<DailySummaryModel>>,
+          AsyncValue<List<DailySummaryModel>>,
+          AsyncValue<List<DailySummaryModel>>
+        >
+    with $Provider<AsyncValue<List<DailySummaryModel>>> {
+  /// All summaries of the months that the Impact page shows for [period],
+  /// out of the same month listeners as the calendar; dayChangeProvider
+  /// invalidates it at midnight.
+  ImpactSummariesProvider._({
+    required ImpactSummariesFamily super.from,
+    required TimePeriod super.argument,
+  }) : super(
+         retry: null,
+         name: r'impactSummariesProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$impactSummariesHash();
+
+  @override
+  String toString() {
+    return r'impactSummariesProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<AsyncValue<List<DailySummaryModel>>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  AsyncValue<List<DailySummaryModel>> create(Ref ref) {
+    final argument = this.argument as TimePeriod;
+    return impactSummaries(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<List<DailySummaryModel>> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<List<DailySummaryModel>>>(
+        value,
+      ),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ImpactSummariesProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$impactSummariesHash() => r'b1b196976b33b4c141f58cf9c254e6c1e988eac9';
+
+/// All summaries of the months that the Impact page shows for [period],
+/// out of the same month listeners as the calendar; dayChangeProvider
+/// invalidates it at midnight.
+
+final class ImpactSummariesFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          AsyncValue<List<DailySummaryModel>>,
+          TimePeriod
+        > {
+  ImpactSummariesFamily._()
+    : super(
+        retry: null,
+        name: r'impactSummariesProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// All summaries of the months that the Impact page shows for [period],
+  /// out of the same month listeners as the calendar; dayChangeProvider
+  /// invalidates it at midnight.
+
+  ImpactSummariesProvider call(TimePeriod period) =>
+      ImpactSummariesProvider._(argument: period, from: this);
+
+  @override
+  String toString() => r'impactSummariesProvider';
+}
+
 /// Today's summary for the Rainbow Sun visualization, out of the same
 /// month as the calendar; dayChangeProvider invalidates it at midnight.
 

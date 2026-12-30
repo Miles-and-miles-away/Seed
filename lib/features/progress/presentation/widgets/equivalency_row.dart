@@ -18,9 +18,8 @@ import 'package:seed_app/features/progress/presentation/widgets/equivalency_card
 ///
 /// Reads conversion-factor metadata from
 /// [impactEquivalenciesDataProvider], which loads the bundled JSON
-/// once and caches it. While the metadata is loading or errored, the
-/// section shrinks to zero -- the dashboard already shows the headline
-/// total, so we'd rather defer than surface a spinner here.
+/// once and caches it. An error shrinks the section to zero -- the
+/// dashboard already shows the headline total.
 class EquivalencyRow extends ConsumerWidget {
   const EquivalencyRow({required this.totalGrams, super.key});
 
@@ -56,7 +55,8 @@ class EquivalencyRow extends ConsumerWidget {
               ],
             );
           },
-          loading: () => const SizedBox.shrink(),
+          loading: () =>
+              SizedBox(height: perRow == 4 ? height : 2 * height + spacingSm),
           error: (_, _) => const SizedBox.shrink(),
         );
       },

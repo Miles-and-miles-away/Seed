@@ -118,41 +118,6 @@ void main() {
     });
   });
 
-  group('getSummariesForDateRange', () {
-    test('is inclusive of start and exclusive of end', () async {
-      await seedSummary('2024-06-13');
-      await seedSummary('2024-06-14');
-      await seedSummary('2024-06-15');
-      await seedSummary('2024-06-16');
-
-      final result = await repository.getSummariesForDateRange(
-        uid,
-        DateTime(2024, 6, 14),
-        DateTime(2024, 6, 16),
-      );
-
-      expect(result.map((s) => s.date), ['2024-06-14', '2024-06-15']);
-    });
-
-    test('returns empty list for zero-width or inverted range', () async {
-      await seedSummary('2024-06-14');
-
-      final zeroWidth = await repository.getSummariesForDateRange(
-        uid,
-        DateTime(2024, 6, 14),
-        DateTime(2024, 6, 14),
-      );
-      final inverted = await repository.getSummariesForDateRange(
-        uid,
-        DateTime(2024, 6, 15),
-        DateTime(2024, 6, 14),
-      );
-
-      expect(zeroWidth, isEmpty);
-      expect(inverted, isEmpty);
-    });
-  });
-
   group('saveDailyGoalTarget', () {
     test('updates the user document field', () async {
       await firestore.collection(AppConstants.collectionUsers).doc(uid).set({

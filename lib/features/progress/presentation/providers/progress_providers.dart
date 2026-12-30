@@ -13,6 +13,8 @@ import 'package:seed_app/features/progress/data/impact_equivalencies_data.dart';
 import 'package:seed_app/features/progress/data/models/daily_summary_model.dart';
 import 'package:seed_app/features/progress/data/repositories/progress_repository.dart';
 import 'package:seed_app/features/progress/domain/entities/calendar_day_data.dart';
+import 'package:seed_app/features/progress/domain/entities/time_period.dart';
+import 'package:seed_app/features/progress/domain/services/time_period_range.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
 
 part 'progress_providers.g.dart';
@@ -67,6 +69,49 @@ AsyncValue<List<DailySummaryModel>> monthSummaries(Ref ref, DateTime month) {
     return AsyncData(overlay(last, from, to));
   }
   return server.whenData((days) => overlay(days, from, to));
+}
+
+/// All summaries of the months that the Impact page shows for [period],
+/// out of the same month listeners as the calendar; dayChangeProvider
+/// invalidates it at midnight.
+@riverpod
+AsyncValue<List<DailySummaryModel>> impactSummaries(
+  Ref ref,
+  TimePeriod period,
+) {
+  final now = ref.watch(clockProvider)();
+  final previous = TimePeriodRange.previous(period, now: now).start;
+  final window = TimePeriodRange.trendWindow(period, now: now).start;
+  final first = previous.isBefore(window) ? previous : window;
+
+  final months = [
+    for (
+      var month = DateTime(first.year, first.month);
+      !month.isAfter(now);
+      month = DateTime(month.year, month.month + 1)
+    )
+      ref.watch(monthSummariesProvider(month)),
+  ];
+  final missing = months.where((month) => !month.hasValue);
+  if (missing.isEmpty) {
+    return AsyncData([for (final month in months) ...month.requireValue]);
+  }
+  final failed = missing.where((month) => month.hasError).firstOrNull;
+  return failed == null
+      ? const AsyncLoading()
+      : AsyncError(failed.error!, failed.stackTrace!);
+}
+
+/// The [summaries] of the days inside [range].
+Iterable<DailySummaryModel> summariesIn(
+  DateRange range,
+  List<DailySummaryModel> summaries,
+) {
+  final from = formatDateKey(range.start);
+  final end = formatDateKey(range.end);
+  return summaries.where(
+    (s) => s.date.compareTo(from) >= 0 && s.date.compareTo(end) < 0,
+  );
 }
 
 /// Today's summary for the Rainbow Sun visualization, out of the same
