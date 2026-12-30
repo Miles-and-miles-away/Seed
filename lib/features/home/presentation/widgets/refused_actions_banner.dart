@@ -12,7 +12,7 @@ import 'package:seed_app/features/actions/presentation/providers/outbox_provider
 import 'package:seed_app/shared/widgets/phrase_text.dart';
 
 const _maxListed = 2;
-const _maxTextShare = 0.4;
+const _maxTextShare = 0.5;
 
 /// Names the offline actions that expired or that the server refused, until
 /// the user closes it. Part of the page, so it holds back no message.
