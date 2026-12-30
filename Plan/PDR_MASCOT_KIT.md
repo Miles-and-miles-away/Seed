@@ -251,8 +251,12 @@ K30), K22 (now K21), K26 (now K23), K40 and K41 (now K19), K28 (now K46).
 
 ## 4. How to work with the kit
 
-Run each command from the repo root.
+Run each command from the repo root. CI runs `skeleton_test.dart` and
+`smooth_test.dart`. The commands that write a film or a picture with labels
+need macOS: `harness.dart` uses a system font and the Homebrew `ffmpeg`.
 
+- Look at one character and play its gestures on a phone or a simulator:
+  `flutter run -t concept_art/mascot_kit/lab.dart`
 - Check the skeleton and the light:
   `flutter test --no-pub concept_art/mascot_kit/skeleton_test.dart`
 - Render named drawings to `table.png`:

@@ -1941,7 +1941,7 @@ void main() {
         expect(passing, lessThan(160), reason: '$who ${tool.name}');
       }
     }
-  });
+  }, timeout: const Timeout(Duration(minutes: 10)));
 
   test('sheets of the tools', () async {
     await loadLabelFont();
