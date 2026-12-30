@@ -277,7 +277,7 @@ final class MonthSummariesProvider
   }
 }
 
-String _$monthSummariesHash() => r'b25f25141f1cb1b15ba9f35325620a80326879c3';
+String _$monthSummariesHash() => r'cc54f02fd37639d9ffbd830dce9ee2e4159f6ea1';
 
 /// The summaries of one month, with the logs that wait on this device.
 

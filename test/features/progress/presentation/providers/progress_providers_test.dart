@@ -312,6 +312,90 @@ void main() {
     });
   });
 
+  group('a listener that fails', () {
+    final june = DateTime(2026, 6);
+    const days = [DailySummaryModel(date: '2026-06-17', goalCount: 2)];
+    late List<StreamController<List<DailySummaryModel>>> reads;
+    late StreamController<String?> userId;
+    late ProviderSubscription<Object?> page;
+
+    Future<ProviderContainer> container() async {
+      reads = [];
+      userId = StreamController();
+      addTearDown(() => unawaited(userId.close()));
+      final id = StreamProvider<String?>((_) => userId.stream);
+      final c = await pumpedContainer([
+        _clock,
+        userOverride(const AppUserModel(uid: 'u', email: 'e')),
+        userIdProvider.overrideWith((ref) => ref.watch(id).value),
+        serverMonthSummariesProvider.overrideWith((ref, _) {
+          ref.watch(userIdProvider);
+          final read = StreamController<List<DailySummaryModel>>();
+          reads.add(read);
+          addTearDown(() => unawaited(read.close()));
+          return read.stream.map((days) {
+            ref.keepBriefly();
+            return days;
+          });
+        }),
+      ], retry: (count, _) => count < 1 ? Duration.zero : null);
+      userId.add('a');
+      c.listen(userIdProvider, (_, _) {});
+      await pumpEventQueue();
+      page = c.listen(monthSummariesProvider(june), (_, _) {});
+      await pumpEventQueue();
+      return c;
+    }
+
+    test('keeps the days it has read, also after the last retry', () async {
+      final c = await container();
+      AsyncValue<List<DailySummaryModel>> month() =>
+          c.read(monthSummariesProvider(june));
+      reads.last.add(days);
+      await pumpEventQueue();
+
+      reads.last.addError(Exception('gone'));
+      await pumpEventQueue();
+      expect(reads, hasLength(2));
+      expect(month(), const AsyncData(days));
+
+      reads.last.addError(Exception('gone'));
+      await pumpEventQueue();
+      expect(reads, hasLength(2));
+      expect(month(), const AsyncData(days));
+      expect(c.read(todaySummaryProvider).value?.goalCount, 2);
+    });
+
+    test('shows the error when it has read nothing', () async {
+      final c = await container();
+      for (var i = 0; i < 2; i++) {
+        reads.last.addError(Exception('gone'));
+        await pumpEventQueue();
+      }
+
+      expect(c.read(monthSummariesProvider(june)).hasError, isTrue);
+    });
+
+    for (final open in [true, false]) {
+      test('another account does not see the days, open: $open', () async {
+        final c = await container();
+        reads.last.add(days);
+        await pumpEventQueue();
+        if (!open) {
+          page.close();
+          reads.last.addError(Exception('signed out'));
+        }
+        await pumpEventQueue();
+
+        userId.add('b');
+        await pumpEventQueue();
+        c.listen(monthSummariesProvider(june), (_, _) {});
+
+        expect(c.read(monthSummariesProvider(june)).hasValue, isFalse);
+      });
+    }
+  });
+
   test('serverMonthSummaries reads the month of the signed-in user', () async {
     final firestore = FakeFirebaseFirestore();
     final days = firestore
@@ -353,6 +437,32 @@ void main() {
     c.read(waiting.notifier).log();
     await pumpEventQueue();
     expect(changes, 0, reason: 'a log must not restart the listener');
+  });
+
+  testWidgets('serverMonthSummaries is kept for a few minutes', (tester) async {
+    final provider = serverMonthSummariesProvider(DateTime(2026, 6));
+    final c = ProviderContainer(
+      overrides: [
+        userIdProvider.overrideWithValue('u'),
+        firestoreProvider.overrideWithValue(FakeFirebaseFirestore()),
+      ],
+    );
+    bool visitShowsDays() {
+      final page = c.listen(provider, (_, _) {});
+      final shows = page.read().hasValue;
+      page.close();
+      return shows;
+    }
+
+    final page = c.listen(provider, (_, _) {});
+    await tester.pump();
+    page.close();
+
+    await tester.pump(const Duration(minutes: 4));
+    expect(visitShowsDays(), isTrue);
+    await tester.pump(const Duration(minutes: 2));
+    expect(visitShowsDays(), isFalse);
+    c.dispose();
   });
 
   group('DailyTargetNotifier', () {

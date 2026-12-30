@@ -15,9 +15,11 @@ import 'package:seed_app/features/progress/presentation/screens/progress_screen.
 import 'package:seed_app/features/progress/presentation/widgets/daily_target_picker.dart';
 import 'package:seed_app/features/progress/presentation/widgets/progress_calendar.dart';
 import 'package:seed_app/features/progress/presentation/widgets/rainbow_sun_widget.dart';
+import 'package:seed_app/features/progress/presentation/widgets/slow_load.dart';
 import 'package:seed_app/features/sdg/data/sdg_goals_loader.dart';
 import 'package:seed_app/features/sdg/presentation/providers/sdg_providers.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
+import 'package:seed_app/shared/widgets/widgets.dart';
 
 import '../../../../helpers/test_helpers.dart';
 
@@ -299,6 +301,7 @@ void main() {
         int? dailyGoalTarget,
         Locale? locale,
         double textScale = 1,
+        Stream<List<DailySummaryModel>> Function()? read,
       }) => createTestWidget(
         firebaseAuth: mockFirebaseAuth,
         firestore: fakeFirestore,
@@ -312,7 +315,9 @@ void main() {
               dailyGoalTarget: dailyGoalTarget,
             ),
           ),
-          serverMonthSummariesProvider.overrideWith((_, _) => server),
+          serverMonthSummariesProvider.overrideWith(
+            (_, _) => read?.call() ?? server,
+          ),
           sdgGoalsDataProvider.overrideWith((_) async => sdgData),
         ],
         child: Builder(
@@ -375,6 +380,82 @@ void main() {
             });
           }
         }
+      }
+
+      final goalLine = find.textContaining('goals today', findRichText: true);
+
+      testWidgets('a slow load gets a spinner and dim days', (tester) async {
+        sizeViewport(tester, size: const Size(400, 1400));
+        final server = StreamController<List<DailySummaryModel>>.broadcast();
+        addTearDown(() => unawaited(server.close()));
+        await tester.pumpWidget(loadingScreen(server.stream));
+        await tester.pump();
+        final spinner = find.byType(CircularProgressIndicator);
+        double dayOpacity() => tester
+            .widget<Opacity>(
+              find
+                  .ancestor(of: find.text('17'), matching: find.byType(Opacity))
+                  .first,
+            )
+            .opacity;
+
+        await tester.pump(SlowLoad.delay - const Duration(milliseconds: 1));
+        expect(spinner, findsNothing);
+        expect(dayOpacity(), 1);
+        expect(goalLine.hitTestable(), findsNothing);
+
+        await tester.pump(const Duration(milliseconds: 1));
+        expect(spinner, findsOneWidget);
+        expect(dayOpacity(), lessThan(1));
+        expect(goalLine.hitTestable(), findsNothing);
+
+        await tester.tap(find.byIcon(Icons.chevron_left));
+        await tester.pump();
+        expect(dayOpacity(), 1);
+        await tester.tap(find.byIcon(Icons.chevron_right));
+        await tester.pump();
+
+        server.add(today(2));
+        await tester.pump();
+        await tester.pump();
+        expect(spinner, findsNothing);
+        expect(goalLine.hitTestable(), findsOneWidget);
+      });
+
+      for (final (area, retry) in [
+        ('sun', find.widgetWithText(FilledButton, 'Retry')),
+        ('calendar', find.widgetWithText(TextButton, 'Retry')),
+      ]) {
+        testWidgets('Retry in the $area reads the month again', (tester) async {
+          sizeViewport(tester, size: const Size(400, 1400));
+          final reads = [
+            Stream<List<DailySummaryModel>>.error(StateError('no month')),
+            Stream.value(today(2)),
+          ];
+          await tester.pumpWidget(
+            loadingScreen(
+              const Stream.empty(),
+              dailyGoalTarget: 3,
+              read: () => reads.removeAt(0),
+            ),
+          );
+          final place = tester.getRect(find.byType(ProgressCalendar));
+          await tester.pump();
+          await tester.pump();
+          expect(find.byType(ErrorDisplay), findsNWidgets(2));
+          expect(tester.getRect(find.byType(ProgressCalendar)), place);
+          expect(find.bySemanticsLabel(RegExp('actions logged')), findsNothing);
+
+          await tester.tap(retry);
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 1));
+
+          expect(find.byType(ErrorDisplay), findsNothing);
+          expect(find.byType(RainbowSunWidget), findsOneWidget);
+          expect(goalLine.hitTestable(), findsOneWidget);
+          expect(tester.getRect(find.byType(ProgressCalendar)), place);
+          expect(reads, isEmpty);
+        });
       }
     });
 

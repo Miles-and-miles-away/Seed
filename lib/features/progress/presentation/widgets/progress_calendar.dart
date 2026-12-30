@@ -10,6 +10,7 @@ import 'package:seed_app/shared/widgets/widgets.dart';
 import '../providers/progress_providers.dart';
 import 'calendar_day_cell.dart';
 import 'day_detail_bottom_sheet.dart';
+import 'slow_load.dart';
 
 /// Monthly calendar view showing daily progress.
 ///
@@ -25,6 +26,17 @@ class ProgressCalendar extends ConsumerWidget {
     final cellHeight = CalendarDayCell.heightFor(
       MediaQuery.textScalerOf(context),
     );
+    Widget emptyGrid() => _buildCalendarGrid(
+      context,
+      selectedMonth,
+      calendarDays(
+        const [],
+        month: selectedMonth,
+        today: ref.watch(clockProvider)(),
+        goalTarget: ref.watch(effectiveDailyGoalTargetProvider),
+      ),
+      cellHeight,
+    );
     final canGoNext = ref
         .watch(selectedMonthProvider.notifier)
         .canGoToNextMonth;
@@ -38,31 +50,36 @@ class ProgressCalendar extends ConsumerWidget {
         calendarDataAsync.when(
           data: (data) =>
               _buildCalendarGrid(context, selectedMonth, data, cellHeight),
-          loading: () => Semantics(
-            label: AppLocalizations.of(context).loadingLabel,
-            excludeSemantics: true,
-            child: IgnorePointer(
-              child: _buildCalendarGrid(
-                context,
-                selectedMonth,
-                calendarDays(
-                  const [],
-                  month: selectedMonth,
-                  today: ref.watch(clockProvider)(),
-                  goalTarget: ref.watch(effectiveDailyGoalTargetProvider),
+          loading: () {
+            final grid = emptyGrid();
+            return Semantics(
+              label: AppLocalizations.of(context).loadingLabel,
+              excludeSemantics: true,
+              child: IgnorePointer(
+                child: SlowLoad(
+                  key: ValueKey(selectedMonth),
+                  builder: (_, {required slow}) =>
+                      Opacity(opacity: slow ? opacityDisabled : 1, child: grid),
                 ),
-                cellHeight,
               ),
-            ),
-          ),
-          error: (_, _) => SizedBox(
-            height: 200,
-            child: Center(
-              child: ErrorDisplay(
+            );
+          },
+          error: (_, _) => Stack(
+            alignment: Alignment.center,
+            children: [
+              // Holds the height of the month.
+              Visibility(
+                visible: false,
+                maintainState: true,
+                maintainAnimation: true,
+                maintainSize: true,
+                child: emptyGrid(),
+              ),
+              ErrorDisplay(
                 compact: true,
                 onRetry: () => ref.invalidate(serverMonthSummariesProvider),
               ),
-            ),
+            ],
           ),
         ),
       ],

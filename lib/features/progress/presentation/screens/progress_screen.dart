@@ -15,6 +15,7 @@ import '../widgets/daily_target_picker.dart';
 import '../widgets/impact_dashboard.dart';
 import '../widgets/progress_calendar.dart';
 import '../widgets/rainbow_sun_widget.dart';
+import '../widgets/slow_load.dart';
 
 /// Values accepted by the `tab` query parameter on the progress
 /// route, e.g. `/progress?tab=ecodex`. Used for deep links from
@@ -181,7 +182,11 @@ class _CalendarView extends ConsumerWidget {
                   sdgColors: sdgColors,
                 );
               },
-              loading: () => const SizedBox.shrink(),
+              loading: () => SlowLoad(
+                builder: (_, {required slow}) => slow
+                    ? const Center(child: CircularProgressIndicator())
+                    : const SizedBox.shrink(),
+              ),
               error: (_, _) => Center(
                 child: ErrorDisplay(
                   onRetry: () => ref.invalidate(serverMonthSummariesProvider),

@@ -55,9 +55,13 @@ Stream<List<DailySummaryModel>> serverMonthSummaries(Ref ref, DateTime month) {
 AsyncValue<List<DailySummaryModel>> monthSummaries(Ref ref, DateTime month) {
   final overlay = ref.watch(summaryOverlayProvider);
   final (:from, :to) = monthDateKeys(month);
-  return ref
-      .watch(serverMonthSummariesProvider(month))
-      .whenData((server) => overlay(server, from, to));
+  final server = ref.watch(serverMonthSummariesProvider(month));
+  final last = server.value;
+  // A listener that fails keeps the days it has read.
+  if (server.hasError && last != null) {
+    return AsyncData(overlay(last, from, to));
+  }
+  return server.whenData((days) => overlay(days, from, to));
 }
 
 /// Today's summary for the Rainbow Sun visualization, out of the same
