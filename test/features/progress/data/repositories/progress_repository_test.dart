@@ -68,14 +68,16 @@ void main() {
     });
   });
 
-  group('getMonthSummaries', () {
+  group('watchMonthSummaries', () {
     test('includes first and last day of the month only', () async {
       await seedSummary('2026-01-31');
       await seedSummary('2026-02-01');
       await seedSummary('2026-02-28');
       await seedSummary('2026-03-01');
 
-      final result = await repository.getMonthSummaries(uid, 2026, 2);
+      final result = await repository
+          .watchMonthSummaries(uid, DateTime(2026, 2))
+          .first;
 
       expect(result.map((s) => s.date), ['2026-02-01', '2026-02-28']);
     });
@@ -84,15 +86,35 @@ void main() {
       await seedSummary('2024-02-29');
       await seedSummary('2024-03-01');
 
-      final result = await repository.getMonthSummaries(uid, 2024, 2);
+      final result = await repository
+          .watchMonthSummaries(uid, DateTime(2024, 2))
+          .first;
 
       expect(result.map((s) => s.date), ['2024-02-29']);
     });
 
     test('returns empty list for a month with no data', () async {
-      final result = await repository.getMonthSummaries(uid, 2026, 6);
+      final result = await repository
+          .watchMonthSummaries(uid, DateTime(2026, 6))
+          .first;
 
       expect(result, isEmpty);
+    });
+
+    test('emits again when a day changes', () async {
+      final counts = repository
+          .watchMonthSummaries(uid, DateTime(2026, 6))
+          .map((days) => days.map((s) => s.goalCount).toList());
+      final done = expectLater(
+        counts,
+        emitsInOrder([
+          isEmpty,
+          [2],
+        ]),
+      );
+      await pumpEventQueue();
+      await seedSummary('2026-06-17', goalCount: 2);
+      await done;
     });
   });
 
@@ -128,74 +150,6 @@ void main() {
 
       expect(zeroWidth, isEmpty);
       expect(inverted, isEmpty);
-    });
-  });
-
-  group('getMonthCalendarData', () {
-    test('produces one CalendarDayData per day in month', () async {
-      final data = await repository.getMonthCalendarData(
-        userId: uid,
-        year: 2026,
-        month: 4,
-        goalTarget: 3,
-      );
-
-      expect(data, hasLength(30));
-      expect(data.first.date, DateTime(2026, 4));
-      expect(data.last.date, DateTime(2026, 4, 30));
-      expect(data.first.goalTarget, 3);
-    });
-
-    test('merges summaries by date string', () async {
-      await seedSummary('2026-04-10', goalCount: 2, completedSdgs: [3, 11]);
-
-      final data = await repository.getMonthCalendarData(
-        userId: uid,
-        year: 2026,
-        month: 4,
-        goalTarget: 3,
-      );
-
-      final day10 = data.firstWhere((d) => d.date.day == 10);
-      expect(day10.goalCount, 2);
-      expect(day10.completedSdgs, [3, 11]);
-      final day9 = data.firstWhere((d) => d.date.day == 9);
-      expect(day9.goalCount, 0);
-      expect(day9.completedSdgs, isEmpty);
-    });
-
-    test('flags today and future days', () async {
-      final now = _now;
-      final data = await repository.getMonthCalendarData(
-        userId: uid,
-        year: now.year,
-        month: now.month,
-        goalTarget: 3,
-      );
-
-      final today = data.firstWhere((d) => d.date.day == now.day);
-      expect(today.isToday, isTrue);
-      expect(today.isFuture, isFalse);
-
-      // Today must not also be flagged as future; at least one element
-      // for each category exists in a month including today.
-      final futures = data.where((d) => d.isFuture).toList();
-      for (final f in futures) {
-        expect(f.date.isAfter(now), isTrue);
-      }
-    });
-
-    test('pads single-digit days/months so ISO lookup matches', () async {
-      await seedSummary('2026-01-05', goalCount: 5);
-
-      final data = await repository.getMonthCalendarData(
-        userId: uid,
-        year: 2026,
-        month: 1,
-        goalTarget: 3,
-      );
-
-      expect(data.firstWhere((d) => d.date.day == 5).goalCount, 5);
     });
   });
 

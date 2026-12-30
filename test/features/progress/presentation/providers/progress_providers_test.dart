@@ -1,20 +1,30 @@
+import 'dart:async';
+
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 import 'package:seed_app/core/constants/app_constants.dart';
+import 'package:seed_app/features/actions/presentation/providers/outbox_providers.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
+import 'package:seed_app/features/progress/data/models/daily_summary_model.dart';
 import 'package:seed_app/features/progress/data/repositories/progress_repository.dart';
+import 'package:seed_app/features/progress/domain/entities/calendar_day_data.dart';
 import 'package:seed_app/features/progress/presentation/providers/progress_providers.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
 
 import '../../../../helpers/test_helpers.dart';
 
-class _MockProgressRepository extends Mock implements ProgressRepository {}
-
 final _now = DateTime(2026, 6, 17, 12);
 final _clock = clockProvider.overrideWithValue(() => _now);
+
+class _Waiting extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void log() => state++;
+}
 
 void main() {
   group('dailyGoalTargetProvider', () {
@@ -148,99 +158,201 @@ void main() {
     });
   });
 
-  group('monthCalendarDataProvider', () {
-    Future<ProviderContainer> containerWith(
-      AppUserModel user,
-      _MockProgressRepository repo,
-    ) => pumpedContainer([
-      _clock,
-      userOverride(user),
-      userIdProvider.overrideWithValue(user.uid),
-      progressRepositoryProvider.overrideWith((_) => repo),
-    ]);
+  group('calendarDays', () {
+    List<CalendarDayData> days(
+      DateTime month, [
+      List<DailySummaryModel> summaries = const [],
+    ]) => calendarDays(summaries, month: month, today: _now, goalTarget: 3);
 
-    void stubCalendar(_MockProgressRepository repo) => when(
-      () => repo.getMonthCalendarData(
-        userId: any(named: 'userId'),
-        year: any(named: 'year'),
-        month: any(named: 'month'),
-        goalTarget: any(named: 'goalTarget'),
-      ),
-    ).thenAnswer((_) async => const []);
+    test('gives one day per day of the month', () {
+      final april = days(DateTime(2026, 4));
 
-    test('defaults the goal target to 3 when the user has none', () async {
-      final repo = _MockProgressRepository();
-      stubCalendar(repo);
-      final c = await containerWith(
-        const AppUserModel(uid: 'u', email: 'e'),
-        repo,
-      );
-
-      await c.read(monthCalendarDataProvider.future);
-
-      final now = _now;
-      verify(
-        () => repo.getMonthCalendarData(
-          userId: 'u',
-          year: now.year,
-          month: now.month,
-          goalTarget: 3,
-        ),
-      ).called(1);
+      expect(april, hasLength(30));
+      expect(april.first.date, DateTime(2026, 4));
+      expect(april.last.date, DateTime(2026, 4, 30));
+      expect(april.first.goalTarget, 3);
+      expect(days(DateTime(2024, 2)), hasLength(29));
     });
 
-    test('passes the user goal target and the selected month', () async {
-      final repo = _MockProgressRepository();
-      stubCalendar(repo);
-      final c = await containerWith(
-        const AppUserModel(uid: 'u', email: 'e', dailyGoalTarget: 5),
-        repo,
-      );
-      c.listen(selectedMonthProvider, (_, _) {});
-      c.read(selectedMonthProvider.notifier).state = DateTime(2025, 2);
-
-      await c.read(monthCalendarDataProvider.future);
-
-      verify(
-        () => repo.getMonthCalendarData(
-          userId: 'u',
-          year: 2025,
-          month: 2,
-          goalTarget: 5,
+    test('puts each summary on its day', () {
+      final april = days(DateTime(2026, 4), const [
+        DailySummaryModel(
+          date: '2026-04-05',
+          goalCount: 2,
+          completedSdgs: [3, 11],
         ),
-      ).called(1);
+      ]);
+
+      expect(april[4].goalCount, 2);
+      expect(april[4].completedSdgs, [3, 11]);
+      expect(april[3].goalCount, 0);
+      expect(april[3].completedSdgs, isEmpty);
     });
 
-    test('a month already read is not read again', () async {
-      final repo = _MockProgressRepository();
-      stubCalendar(repo);
-      final c = await containerWith(
-        const AppUserModel(uid: 'u', email: 'e'),
-        repo,
-      );
-      c.listen(monthCalendarDataProvider, (_, _) {});
-      final month = c.read(selectedMonthProvider.notifier);
-      await c.read(monthCalendarDataProvider.future);
-      month.goToPreviousMonth();
-      await c.read(monthCalendarDataProvider.future);
+    test('flags today and the days after it', () {
+      final june = days(DateTime(2026, 6));
+
+      expect(june.where((d) => d.isToday).single.date.day, 17);
+      expect(june.where((d) => d.isFuture).first.date.day, 18);
+      expect(june.where((d) => d.isFuture), hasLength(13));
+    });
+  });
+
+  group('the month listener', () {
+    late List<DateTime> listens;
+    late StreamController<List<DailySummaryModel>> server;
+    late StreamController<AppUserModel?> user;
+
+    DailySummaryModel day(String date, int goalCount) =>
+        DailySummaryModel(date: date, goalCount: goalCount);
+
+    Future<ProviderContainer> liveContainer({
+      List<Override> extra = const [],
+    }) async {
+      listens = [];
+      server = StreamController.broadcast();
+      user = StreamController();
+      addTearDown(() {
+        unawaited(server.close());
+        unawaited(user.close());
+      });
+      final c = await pumpedContainer([
+        _clock,
+        currentUserProvider.overrideWith((_) => user.stream),
+        serverMonthSummariesProvider.overrideWith((ref, month) {
+          listens.add(month);
+          ref.keepBriefly();
+          return server.stream;
+        }),
+        ...extra,
+      ]);
+      user.add(const AppUserModel(uid: 'u', email: 'e'));
       await pumpEventQueue();
-      month.goToNextMonth();
-      await c.read(monthCalendarDataProvider.future);
+      c
+        ..listen(todaySummaryProvider, (_, _) {})
+        ..listen(monthCalendarDataProvider, (_, _) {});
+      return c;
+    }
 
-      int reads() => verify(
-        () => repo.getMonthCalendarData(
-          userId: 'u',
-          year: any(named: 'year'),
-          month: any(named: 'month'),
-          goalTarget: 3,
-        ),
-      ).callCount;
-      expect(reads(), 2);
+    List<CalendarDayData> shown(ProviderContainer c) =>
+        c.read(monthCalendarDataProvider).requireValue;
 
-      c.invalidate(calendarMonthProvider);
-      await c.read(monthCalendarDataProvider.future);
-      expect(reads(), 1);
+    test('feeds today and the calendar with one read', () async {
+      final c = await liveContainer();
+      expect(c.read(todaySummaryProvider).isLoading, isTrue);
+      expect(c.read(monthCalendarDataProvider).isLoading, isTrue);
+
+      server.add([day('2026-06-16', 1), day('2026-06-17', 2)]);
+      await pumpEventQueue();
+
+      expect(c.read(todaySummaryProvider).value?.goalCount, 2);
+      expect(shown(c)[16].goalCount, 2);
+      expect(shown(c)[15].goalCount, 1);
+      expect(shown(c).first.goalTarget, defaultDailyGoalTarget);
+      expect(listens, [DateTime(2026, 6)]);
     });
+
+    test('a new goal keeps the days and the listener', () async {
+      final c = await liveContainer();
+      server.add([day('2026-06-17', 2)]);
+      await pumpEventQueue();
+      final states = <AsyncValue<List<CalendarDayData>>>[];
+      c.listen(monthCalendarDataProvider, (_, next) => states.add(next));
+
+      user.add(const AppUserModel(uid: 'u', email: 'e', dailyGoalTarget: 5));
+      await pumpEventQueue();
+
+      expect(shown(c)[16].goalTarget, 5);
+      expect(shown(c)[16].goalCount, 2);
+      expect(states.where((s) => s.isLoading), isEmpty);
+      expect(listens, hasLength(1));
+    });
+
+    test('a waiting log shows at once and keeps the listener', () async {
+      final waiting = NotifierProvider<_Waiting, int>(_Waiting.new);
+      final c = await liveContainer(
+        extra: [
+          summaryOverlayProvider.overrideWith((ref) {
+            final logs = ref.watch(waiting);
+            return (days, from, to) {
+              expect((from, to), ('2026-06-01', '2026-06-30'));
+              return logs == 0 ? days : [...days, day('2026-06-17', logs)];
+            };
+          }),
+        ],
+      );
+      server.add(const []);
+      await pumpEventQueue();
+      expect(c.read(todaySummaryProvider).value, isNull);
+      expect(shown(c)[16].goalCount, 0);
+
+      c.read(waiting.notifier).log();
+
+      expect(c.read(todaySummaryProvider).value?.goalCount, 1);
+      expect(shown(c)[16].goalCount, 1);
+      expect(listens, hasLength(1));
+    });
+
+    test('a month seen before shows with no new read', () async {
+      final c = await liveContainer();
+      server.add([day('2026-06-17', 2)]);
+      await pumpEventQueue();
+      final month = c.read(selectedMonthProvider.notifier)..goToPreviousMonth();
+      expect(c.read(monthCalendarDataProvider).isLoading, isTrue);
+      await pumpEventQueue();
+      server.add([day('2026-05-31', 4)]);
+      await pumpEventQueue();
+      expect(shown(c).last.goalCount, 4);
+      month.goToNextMonth();
+      await pumpEventQueue();
+      month.goToPreviousMonth();
+
+      expect(shown(c).last.goalCount, 4);
+      expect(listens, [DateTime(2026, 6), DateTime(2026, 5)]);
+    });
+  });
+
+  test('serverMonthSummaries reads the month of the signed-in user', () async {
+    final firestore = FakeFirebaseFirestore();
+    final days = firestore
+        .collection(AppConstants.collectionUsers)
+        .doc('u')
+        .collection(AppConstants.collectionDailySummaries);
+    for (final date in ['2026-05-31', '2026-06-17']) {
+      await days
+          .doc(date)
+          .set(DailySummaryModel(date: date, goalCount: 1).toJson());
+    }
+    final waiting = NotifierProvider<_Waiting, int>(_Waiting.new);
+    final c = await pumpedContainer([
+      _clock,
+      userOverride(const AppUserModel(uid: 'u', email: 'e')),
+      userIdProvider.overrideWithValue('u'),
+      firestoreProvider.overrideWithValue(firestore),
+      summaryOverlayProvider.overrideWith((ref) {
+        ref.watch(waiting);
+        return (days, _, _) => days;
+      }),
+    ]);
+    c.listen(todaySummaryProvider, (_, _) {});
+    await pumpEventQueue();
+    expect(c.read(todaySummaryProvider).value?.goalCount, 1);
+
+    await days.doc('2026-06-17').update({'goalCount': 2});
+    await pumpEventQueue();
+
+    expect(c.read(todaySummaryProvider).value?.goalCount, 2);
+    final june = c.read(monthSummariesProvider(DateTime(2026, 6)));
+    expect(june.value?.map((s) => s.date), ['2026-06-17']);
+
+    var changes = 0;
+    c.listen(
+      serverMonthSummariesProvider(DateTime(2026, 6)),
+      (_, _) => changes++,
+    );
+    c.read(waiting.notifier).log();
+    await pumpEventQueue();
+    expect(changes, 0, reason: 'a log must not restart the listener');
   });
 
   group('DailyTargetNotifier', () {

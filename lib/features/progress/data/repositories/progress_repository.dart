@@ -3,7 +3,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/core/utils/date_helpers.dart';
 import 'package:seed_app/features/progress/data/models/daily_summary_model.dart';
-import 'package:seed_app/features/progress/domain/entities/calendar_day_data.dart';
+
+/// The date keys of the first and the last day of [month].
+({String from, String to}) monthDateKeys(DateTime month) => (
+  from: formatDateKey(DateTime(month.year, month.month)),
+  to: formatDateKey(DateTime(month.year, month.month + 1, 0)),
+);
 
 /// Repository for progress-related operations, backed by the per-user
 /// dailySummaries subcollection in Firestore.
@@ -54,37 +59,28 @@ class ProgressRepository {
     });
   }
 
-  /// Get summaries for a date range, inclusive on both ends.
-  Future<List<DailySummaryModel>> _getSummariesInRange(
+  Query<Map<String, dynamic>> _rangeQuery(
     String userId,
-    DateTime startDate,
-    DateTime endDate,
-  ) async {
-    final from = formatDateKey(startDate);
-    final to = formatDateKey(endDate);
-    final snapshot = await _summariesCollection(userId)
-        .where(AppConstants.fieldDate, isGreaterThanOrEqualTo: from)
-        .where(AppConstants.fieldDate, isLessThanOrEqualTo: to)
-        .get();
+    String from,
+    String to,
+  ) => _summariesCollection(userId)
+      .where(AppConstants.fieldDate, isGreaterThanOrEqualTo: from)
+      .where(AppConstants.fieldDate, isLessThanOrEqualTo: to);
 
-    return overlay(
-      snapshot.docs
-          .map((doc) => DailySummaryModel.fromJson(doc.data()))
-          .toList(),
-      from,
-      to,
-    );
-  }
+  static List<DailySummaryModel> _fromSnapshot(
+    QuerySnapshot<Map<String, dynamic>> snapshot,
+  ) => [
+    for (final doc in snapshot.docs) DailySummaryModel.fromJson(doc.data()),
+  ];
 
-  /// Get summaries for a month (for calendar view).
-  Future<List<DailySummaryModel>> getMonthSummaries(
+  /// Stream the server's summaries of [month], the copy saved on this
+  /// device first. The [overlay] is not applied.
+  Stream<List<DailySummaryModel>> watchMonthSummaries(
     String userId,
-    int year,
-    int month,
+    DateTime month,
   ) {
-    final startOfMonth = DateTime(year, month);
-    final endOfMonth = DateTime(year, month + 1, 0);
-    return _getSummariesInRange(userId, startOfMonth, endOfMonth);
+    final (:from, :to) = monthDateKeys(month);
+    return _rangeQuery(userId, from, to).snapshots().map(_fromSnapshot);
   }
 
   /// Get summaries for a half-open date range `[start, end)`.
@@ -98,44 +94,10 @@ class ProgressRepository {
     DateTime end,
   ) async {
     if (!end.isAfter(start)) return const [];
-    final inclusiveEnd = previousCalendarDay(end);
-    return _getSummariesInRange(userId, start, inclusiveEnd);
-  }
-
-  /// Convert summaries to calendar day data for a specific month.
-  Future<List<CalendarDayData>> getMonthCalendarData({
-    required String userId,
-    required int year,
-    required int month,
-    required int goalTarget,
-  }) async {
-    final summaries = await getMonthSummaries(userId, year, month);
-    final summaryMap = {for (final s in summaries) s.date: s};
-
-    final today = clock();
-    final daysInMonth = DateTime(year, month + 1, 0).day;
-    final calendarData = <CalendarDayData>[];
-
-    for (var day = 1; day <= daysInMonth; day++) {
-      final date = DateTime(year, month, day);
-      final summary = summaryMap[formatDateKey(date)];
-
-      final isToday = isSameCalendarDay(date, today);
-      final isFuture = date.isAfter(today);
-
-      calendarData.add(
-        CalendarDayData(
-          date: date,
-          goalCount: summary?.goalCount ?? 0,
-          goalTarget: goalTarget,
-          completedSdgs: summary?.completedSdgs ?? [],
-          isToday: isToday,
-          isFuture: isFuture,
-        ),
-      );
-    }
-
-    return calendarData;
+    final from = formatDateKey(start);
+    final to = formatDateKey(previousCalendarDay(end));
+    final snapshot = await _rangeQuery(userId, from, to).get();
+    return overlay(_fromSnapshot(snapshot), from, to);
   }
 
   /// Save user's daily goal target to their profile.

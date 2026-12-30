@@ -151,6 +151,7 @@ class _CalendarView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final todaySummaryAsync = ref.watch(todaySummaryProvider);
+    final goalCount = todaySummaryAsync.value?.goalCount ?? 0;
     final goalTarget = ref.watch(effectiveDailyGoalTargetProvider);
     final needsSetup = ref.watch(needsDailyTargetSetupProvider);
     final sdgColors = ref
@@ -168,24 +169,22 @@ class _CalendarView extends ConsumerWidget {
             height: 280,
             child: todaySummaryAsync.when(
               data: (summary) {
-                final goalCount = summary?.goalCount ?? 0;
-                final completedSdgs = summary?.completedSdgs ?? [];
-
-                if (goalCount == 0 || sdgColors == null) {
-                  return EmptyRainbowSun(mascotPeeks: goalCount == 0);
+                if (goalCount == 0) {
+                  return const EmptyRainbowSun(mascotPeeks: true);
                 }
+                if (sdgColors == null) return const SizedBox.shrink();
 
                 return RainbowSunWidget(
                   goalCount: goalCount,
                   goalTarget: goalTarget,
-                  completedSdgs: completedSdgs,
+                  completedSdgs: summary?.completedSdgs ?? const [],
                   sdgColors: sdgColors,
                 );
               },
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const SizedBox.shrink(),
               error: (_, _) => Center(
                 child: ErrorDisplay(
-                  onRetry: () => ref.invalidate(todaySummaryProvider),
+                  onRetry: () => ref.invalidate(serverMonthSummariesProvider),
                 ),
               ),
             ),
@@ -194,14 +193,15 @@ class _CalendarView extends ConsumerWidget {
           // Today's stats
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: spacingXxl),
-            child: todaySummaryAsync.when(
-              data: (summary) {
-                final goalCount = summary?.goalCount ?? 0;
-                return Column(
-                  children: [
-                    _buildTodayStats(theme, l10n, goalCount, goalTarget),
-                    if (needsSetup && goalCount > 0)
-                      TextButton(
+            child: _KeepsPlace(
+              visible: todaySummaryAsync.hasValue,
+              child: Column(
+                children: [
+                  _buildTodayStats(theme, l10n, goalCount, goalTarget),
+                  if (needsSetup)
+                    _KeepsPlace(
+                      visible: goalCount > 0,
+                      child: TextButton(
                         onPressed: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
                             fullscreenDialog: true,
@@ -210,15 +210,13 @@ class _CalendarView extends ConsumerWidget {
                         ),
                         child: Text(l10n.progressSetDailyGoal),
                       ),
-                  ],
-                );
-              },
-              loading: () => const SizedBox.shrink(),
-              error: (_, _) => const SizedBox.shrink(),
+                    ),
+                ],
+              ),
             ),
           ),
 
-          const SizedBox(height: spacingXxl),
+          const SizedBox(height: spacingMd),
 
           // Calendar section
           Container(
@@ -274,8 +272,9 @@ class _CalendarView extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: spacingSm),
-        if (isGoalMet)
-          Container(
+        _KeepsPlace(
+          visible: isGoalMet,
+          child: Container(
             padding: const EdgeInsets.symmetric(
               horizontal: spacingLg,
               vertical: spacingSm,
@@ -289,17 +288,39 @@ class _CalendarView extends ConsumerWidget {
               children: [
                 Icon(Icons.celebration, size: 20, color: colorScheme.primary),
                 const SizedBox(width: spacingSm),
-                Text(
-                  l10n.progressGoalReached,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.primary,
-                    fontWeight: FontWeight.w600,
+                Flexible(
+                  child: Text(
+                    l10n.progressGoalReached,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
+        ),
       ],
     );
   }
+}
+
+/// Takes the same place whether [child] shows or not, so that nothing
+/// below it moves.
+class _KeepsPlace extends StatelessWidget {
+  const _KeepsPlace({required this.visible, required this.child});
+
+  final bool visible;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Visibility(
+    visible: visible,
+    maintainState: true,
+    maintainAnimation: true,
+    maintainSize: true,
+    child: child,
+  );
 }

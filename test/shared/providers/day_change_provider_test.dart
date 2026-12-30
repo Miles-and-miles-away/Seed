@@ -9,7 +9,7 @@ import 'package:seed_app/features/challenge/presentation/providers/challenge_pro
 import 'package:seed_app/features/eco_fact/presentation/providers/eco_fact_providers.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
 import 'package:seed_app/features/progress/data/models/daily_summary_model.dart';
-import 'package:seed_app/features/progress/domain/entities/calendar_day_data.dart';
+import 'package:seed_app/features/progress/data/repositories/progress_repository.dart';
 import 'package:seed_app/features/progress/domain/entities/co2_chart_data.dart';
 import 'package:seed_app/features/progress/domain/entities/co2_stats.dart';
 import 'package:seed_app/features/progress/domain/entities/time_period.dart';
@@ -100,15 +100,11 @@ void main() {
         }),
         todaySummaryProvider.overrideWith((_) {
           built('todaySummary');
-          return Stream<DailySummaryModel?>.value(null);
+          return const AsyncData(null);
         }),
-        calendarMonthProvider.overrideWith((_, _) async {
-          built('calendarMonth');
-          return const <CalendarDayData>[];
-        }),
-        monthCalendarDataProvider.overrideWith((_) async {
+        monthCalendarDataProvider.overrideWith((_) {
           built('monthCalendarData');
-          return const <CalendarDayData>[];
+          return const AsyncData([]);
         }),
         co2StatsProvider.overrideWith((_, p) async {
           built('co2Stats');
@@ -162,7 +158,6 @@ void main() {
       ..listen(challengeDialogShownProvider, (_, _) {})
       ..listen(todayActionsProvider, (_, _) {})
       ..listen(todaySummaryProvider, (_, _) {})
-      ..listen(calendarMonthProvider(DateTime(2026, 6)), (_, _) {})
       ..listen(monthCalendarDataProvider, (_, _) {})
       ..listen(co2StatsProvider(period), (_, _) {})
       ..listen(trendWindowSummariesProvider(period), (_, _) {})
@@ -183,7 +178,7 @@ void main() {
     test('checkDayChanged does nothing on the same day', () async {
       var current = DateTime(2026, 6, 17, 9);
       final (container, builds) = createContainer(() => current);
-      expect(builds, hasLength(21));
+      expect(builds, hasLength(20));
 
       current = DateTime(2026, 6, 17, 23, 59);
       container.read(dayChangeProvider.notifier).checkDayChanged();
@@ -193,7 +188,7 @@ void main() {
       expect(builds.values, everyElement(1));
     });
 
-    test('checkDayChanged refreshes all 21 day-sensitive providers', () async {
+    test('checkDayChanged refreshes all 20 day-sensitive providers', () async {
       var current = DateTime(2026, 6, 17, 23, 59);
       final (container, builds) = createContainer(() => current);
       expect(builds.values, everyElement(1));
@@ -203,8 +198,71 @@ void main() {
       await Future<void>.delayed(Duration.zero);
 
       expect(container.read(dayChangeProvider), '2026-06-18');
-      expect(builds, hasLength(21));
+      expect(builds, hasLength(20));
       expect(builds.values, everyElement(2), reason: '$builds');
+    });
+  });
+
+  group('the calendar over midnight', () {
+    late DateTime current;
+
+    Future<ProviderContainer> calendarAt(DateTime now) async {
+      current = now;
+      final c = await pumpedContainer([
+        clockProvider.overrideWithValue(() => current),
+        userOverride(testUser),
+        serverMonthSummariesProvider.overrideWith(
+          (_, month) => Stream.value([
+            DailySummaryModel(date: monthDateKeys(month).from, goalCount: 9),
+            DailySummaryModel(date: monthDateKeys(month).to, goalCount: 4),
+          ]),
+        ),
+      ]);
+      c
+        ..listen(todaySummaryProvider, (_, _) {})
+        ..listen(monthCalendarDataProvider, (_, _) {})
+        ..read(dayChangeProvider);
+      await pumpEventQueue();
+      return c;
+    }
+
+    int? todayCount(ProviderContainer c) =>
+        c.read(todaySummaryProvider).value?.goalCount;
+
+    DateTime todayCell(ProviderContainer c) => c
+        .read(monthCalendarDataProvider)
+        .requireValue
+        .singleWhere((d) => d.isToday)
+        .date;
+
+    test('a new month opens the calendar on that month', () async {
+      final c = await calendarAt(DateTime(2026, 6, 30, 23, 59));
+      expect(todayCount(c), 4);
+      expect(todayCell(c), DateTime(2026, 6, 30));
+
+      current = DateTime(2026, 7, 1, 0, 0, 1);
+      c.read(dayChangeProvider.notifier).checkDayChanged();
+      await pumpEventQueue();
+
+      expect(c.read(selectedMonthProvider), DateTime(2026, 7));
+      expect(todayCount(c), 9);
+      expect(todayCell(c), DateTime(2026, 7));
+    });
+
+    test('a new day in the same month keeps the month on screen', () async {
+      final c = await calendarAt(DateTime(2026, 6, 29, 23, 59));
+      expect(todayCount(c), isNull);
+      c.read(selectedMonthProvider.notifier).goToPreviousMonth();
+
+      current = DateTime(2026, 6, 30, 0, 0, 1);
+      c.read(dayChangeProvider.notifier).checkDayChanged();
+      await pumpEventQueue();
+
+      expect(todayCount(c), 4);
+      expect(c.read(selectedMonthProvider), DateTime(2026, 5));
+      c.read(selectedMonthProvider.notifier).goToNextMonth();
+      await pumpEventQueue();
+      expect(todayCell(c), DateTime(2026, 6, 30));
     });
   });
 

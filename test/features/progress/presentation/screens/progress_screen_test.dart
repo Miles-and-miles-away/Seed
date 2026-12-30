@@ -17,6 +17,7 @@ import 'package:seed_app/features/progress/presentation/widgets/progress_calenda
 import 'package:seed_app/features/progress/presentation/widgets/rainbow_sun_widget.dart';
 import 'package:seed_app/features/sdg/data/sdg_goals_loader.dart';
 import 'package:seed_app/features/sdg/presentation/providers/sdg_providers.dart';
+import 'package:seed_app/shared/providers/clock_provider.dart';
 
 import '../../../../helpers/test_helpers.dart';
 
@@ -87,13 +88,11 @@ void main() {
           needsSetupOverride ??
               needsDailyTargetSetupProvider.overrideWithValue(needsSetup),
           dailyGoalTargetProvider.overrideWithValue(testUser.dailyGoalTarget),
-          todaySummaryProvider.overrideWith(
-            (ref) => Stream.value(todaySummary),
-          ),
+          todaySummaryProvider.overrideWithValue(AsyncData(todaySummary)),
           selectedMonthProvider.overrideWith(
             () => TestSelectedMonth(testMonth),
           ),
-          monthCalendarDataProvider.overrideWith((ref) async => calendarData),
+          monthCalendarDataProvider.overrideWithValue(AsyncData(calendarData)),
           sdgGoalsDataProvider.overrideWith((ref) async => sdgData),
         ],
         child: const ProgressScreen(),
@@ -140,7 +139,8 @@ void main() {
 
       expect(find.byType(DailyTargetPicker), findsNothing);
       expect(find.byType(ProgressCalendar), findsOneWidget);
-      expect(find.text('Set Your Daily Goal'), findsNothing);
+      expect(find.text('Set Your Daily Goal').hitTestable(), findsNothing);
+      expect(find.bySemanticsLabel('Set Your Daily Goal'), findsNothing);
     });
 
     testWidgets('offers the target after a log, and closes once it is set', (
@@ -261,7 +261,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Should show celebration icon when goal is met
-      expect(find.byIcon(Icons.celebration), findsOneWidget);
+      expect(find.byIcon(Icons.celebration).hitTestable(), findsOneWidget);
     });
 
     testWidgets('does not display celebration when goal is not met', (
@@ -280,8 +280,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Should NOT show celebration icon when goal is not met
-      expect(find.byIcon(Icons.celebration), findsNothing);
+      // The badge keeps its place but does not show.
+      expect(find.byIcon(Icons.celebration).hitTestable(), findsNothing);
     });
 
     testWidgets('displays ProgressCalendar', (tester) async {
@@ -291,47 +291,91 @@ void main() {
       expect(find.byType(ProgressCalendar), findsOneWidget);
     });
 
-    testWidgets('shows loading indicator while fetching today summary', (
-      tester,
-    ) async {
-      final now = DateTime.now();
-      // Use a StreamController to simulate a loading state without timers
-      final summaryController = StreamController<DailySummaryModel?>();
+    group('while the month loads', () {
+      final now = DateTime(2026, 6, 17, 12);
 
-      final widget = createTestWidget(
+      Widget loadingScreen(
+        Stream<List<DailySummaryModel>> server, {
+        int? dailyGoalTarget,
+        Locale? locale,
+        double textScale = 1,
+      }) => createTestWidget(
         firebaseAuth: mockFirebaseAuth,
         firestore: fakeFirestore,
+        locale: locale,
         overrides: [
+          clockProvider.overrideWithValue(() => now),
           userOverride(
-            const AppUserModel(
+            AppUserModel(
               uid: 'test-uid',
               email: 'test@example.com',
-              dailyGoalTarget: 5,
+              dailyGoalTarget: dailyGoalTarget,
             ),
           ),
-          // ignore: avoid_redundant_argument_values
-          needsDailyTargetSetupProvider.overrideWithValue(false),
-          dailyGoalTargetProvider.overrideWithValue(5),
-          // Use stream that hasn't emitted yet (loading state)
-          todaySummaryProvider.overrideWith((ref) => summaryController.stream),
-          selectedMonthProvider.overrideWith(
-            () => TestSelectedMonth(DateTime(now.year, now.month)),
-          ),
-          monthCalendarDataProvider.overrideWith(
-            (ref) async => <CalendarDayData>[],
-          ),
+          serverMonthSummariesProvider.overrideWith((_, _) => server),
+          sdgGoalsDataProvider.overrideWith((_) async => sdgData),
         ],
-        child: const ProgressScreen(),
+        child: Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            child: const ProgressScreen(),
+          ),
+        ),
       );
 
-      await tester.pumpWidget(widget);
-      await tester.pump();
+      List<DailySummaryModel> today(int goalCount) => [
+        if (goalCount > 0)
+          DailySummaryModel(
+            date: '2026-06-17',
+            goalCount: goalCount,
+            completedSdgs: const [1, 2],
+          ),
+      ];
 
-      // Should show loading indicator in the sun section
-      expect(find.byType(CircularProgressIndicator), findsAtLeast(1));
+      for (final locale in ['en', 'es', 'ja']) {
+        for (final textScale in [1.0, 2.0]) {
+          for (final target in [null, 5]) {
+            testWidgets('nothing moves in $locale at ${textScale}x, '
+                'target $target', (tester) async {
+              await loadTestFonts();
+              sizeViewport(tester, size: const Size(320, 1600));
+              final server = StreamController<List<DailySummaryModel>>();
+              addTearDown(() => unawaited(server.close()));
+              await tester.pumpWidget(
+                loadingScreen(
+                  server.stream,
+                  dailyGoalTarget: target,
+                  locale: Locale(locale),
+                  textScale: textScale,
+                ),
+              );
+              await tester.pump();
+              await tester.pump();
+              final calendar = find.byType(ProgressCalendar);
+              final place = tester.getRect(calendar);
+              final cell = tester.getRect(find.text('17'));
+              expect(find.byType(CircularProgressIndicator), findsNothing);
+              expect(find.byType(EmptyRainbowSun), findsNothing);
 
-      // Clean up the controller
-      await summaryController.close();
+              for (final goalCount in [0, 2, 5, 12]) {
+                server.add(today(goalCount));
+                await tester.pump();
+                await tester.pump(const Duration(seconds: 1));
+
+                expect(tester.takeException(), isNull);
+                expect(tester.getRect(calendar), place, reason: '$goalCount');
+                expect(tester.getRect(find.text('17')), cell);
+                expect(
+                  find.byType(RainbowSunWidget),
+                  goalCount == 0 ? findsNothing : findsOneWidget,
+                );
+              }
+            });
+          }
+        }
+      }
     });
 
     testWidgets('sun section has correct height constraint', (tester) async {

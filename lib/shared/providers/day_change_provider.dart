@@ -75,7 +75,6 @@ class DayChangeNotifier extends _$DayChangeNotifier {
       ..invalidate(challengeDialogShownProvider)
       ..invalidate(todayActionsProvider)
       ..invalidate(todaySummaryProvider)
-      ..invalidate(calendarMonthProvider)
       ..invalidate(monthCalendarDataProvider)
       ..invalidate(co2StatsProvider)
       ..invalidate(trendWindowSummariesProvider)
@@ -87,7 +86,10 @@ class DayChangeNotifier extends _$DayChangeNotifier {
       ..invalidate(shouldShowEggDiscoveryProvider);
 
     // Update state and reschedule
-    state = formatDateKey(_now);
+    final today = formatDateKey(_now);
+    final month = state.substring(0, 'yyyy-MM'.length);
+    if (!today.startsWith(month)) ref.invalidate(selectedMonthProvider);
+    state = today;
     _scheduleMidnightRefresh();
   }
 

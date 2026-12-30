@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart' show DateUtils;
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ProviderListenableSelect;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import 'package:seed_app/core/utils/date_helpers.dart';
 import 'package:seed_app/features/actions/presentation/providers/outbox_providers.dart'
     show summaryOverlayProvider;
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
@@ -31,17 +33,42 @@ ProgressRepository progressRepository(Ref ref) {
 Future<List<EquivalencyMetadata>> impactEquivalenciesData(Ref ref) =>
     loadImpactEquivalencies();
 
-/// Stream of today's summary for the Rainbow Sun visualization.
+/// The server's summaries of one month, live.
 ///
-/// Keyed on the user id so the Firestore listener survives user-doc
-/// writes; dayChangeProvider invalidates it at midnight.
+/// Built without the waiting logs, so a log does not restart the listener.
 @riverpod
-Stream<DailySummaryModel?> todaySummary(Ref ref) {
+Stream<List<DailySummaryModel>> serverMonthSummaries(Ref ref, DateTime month) {
   final userId = ref.watch(userIdProvider);
-  if (userId == null) return Stream.value(null);
+  if (userId == null) return Stream.value(const []);
 
-  final repository = ref.watch(progressRepositoryProvider);
-  return repository.watchTodaySummary(userId);
+  final repository = ProgressRepository(ref.watch(firestoreProvider));
+  var kept = false;
+  return repository.watchMonthSummaries(userId, month).map((summaries) {
+    if (!kept) ref.keepBriefly();
+    kept = true;
+    return summaries;
+  });
+}
+
+/// The summaries of one month, with the logs that wait on this device.
+@riverpod
+AsyncValue<List<DailySummaryModel>> monthSummaries(Ref ref, DateTime month) {
+  final overlay = ref.watch(summaryOverlayProvider);
+  final (:from, :to) = monthDateKeys(month);
+  return ref
+      .watch(serverMonthSummariesProvider(month))
+      .whenData((server) => overlay(server, from, to));
+}
+
+/// Today's summary for the Rainbow Sun visualization, out of the same
+/// month as the calendar; dayChangeProvider invalidates it at midnight.
+@riverpod
+AsyncValue<DailySummaryModel?> todaySummary(Ref ref) {
+  final now = ref.watch(clockProvider)();
+  final today = formatDateKey(now);
+  return ref
+      .watch(monthSummariesProvider(DateTime(now.year, now.month)))
+      .whenData((days) => days.where((s) => s.date == today).firstOrNull);
 }
 
 /// User's daily goal target from their profile.
@@ -112,31 +139,45 @@ extension SummaryCache on Ref {
   }
 }
 
-/// Calendar data for the selected month.
-@riverpod
-Future<List<CalendarDayData>> monthCalendarData(Ref ref) =>
-    ref.watch(calendarMonthProvider(ref.watch(selectedMonthProvider)).future);
+/// One [CalendarDayData] for each day of [month].
+List<CalendarDayData> calendarDays(
+  List<DailySummaryModel> summaries, {
+  required DateTime month,
+  required DateTime today,
+  required int goalTarget,
+}) {
+  final byDay = {for (final s in summaries) s.date: s};
+  return List.generate(DateUtils.getDaysInMonth(month.year, month.month), (i) {
+    final date = DateTime(month.year, month.month, i + 1);
+    final summary = byDay[formatDateKey(date)];
+    return CalendarDayData(
+      date: date,
+      goalCount: summary?.goalCount ?? 0,
+      goalTarget: goalTarget,
+      completedSdgs: summary?.completedSdgs ?? const [],
+      isToday: isSameCalendarDay(date, today),
+      isFuture: date.isAfter(today),
+    );
+  });
+}
 
-/// Calendar data for one month.
-///
-/// Keyed on the user id; refreshed explicitly after logging an action
-/// and at day change instead of on every user-doc write.
+/// Calendar data for the selected month; dayChangeProvider invalidates it
+/// at midnight.
 @riverpod
-Future<List<CalendarDayData>> calendarMonth(Ref ref, DateTime month) async {
-  final userId = ref.watch(userIdProvider);
-  if (userId == null) return [];
-
+AsyncValue<List<CalendarDayData>> monthCalendarData(Ref ref) {
+  final month = ref.watch(selectedMonthProvider);
+  final today = ref.watch(clockProvider)();
   final goalTarget = ref.watch(effectiveDailyGoalTargetProvider);
-
-  final repository = ref.watch(progressRepositoryProvider);
-  final days = await repository.getMonthCalendarData(
-    userId: userId,
-    year: month.year,
-    month: month.month,
-    goalTarget: goalTarget,
-  );
-  ref.keepBriefly();
-  return days;
+  return ref
+      .watch(monthSummariesProvider(month))
+      .whenData(
+        (summaries) => calendarDays(
+          summaries,
+          month: month,
+          today: today,
+          goalTarget: goalTarget,
+        ),
+      );
 }
 
 /// Notifier to save the daily goal target.

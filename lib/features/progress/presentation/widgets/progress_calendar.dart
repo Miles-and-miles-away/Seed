@@ -5,18 +5,11 @@ import 'package:intl/intl.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/progress/domain/entities/calendar_day_data.dart';
+import 'package:seed_app/shared/providers/clock_provider.dart';
 import 'package:seed_app/shared/widgets/widgets.dart';
 import '../providers/progress_providers.dart';
 import 'calendar_day_cell.dart';
 import 'day_detail_bottom_sheet.dart';
-
-int _startingWeekday(BuildContext context, DateTime month) {
-  final firstDay = MaterialLocalizations.of(context).firstDayOfWeekIndex;
-  return (DateTime(month.year, month.month).weekday - firstDay) % 7;
-}
-
-int _weekRows(int startingWeekday, int dayCount) =>
-    ((startingWeekday + dayCount) / DateTime.daysPerWeek).ceil();
 
 /// Monthly calendar view showing daily progress.
 ///
@@ -45,29 +38,29 @@ class ProgressCalendar extends ConsumerWidget {
         calendarDataAsync.when(
           data: (data) =>
               _buildCalendarGrid(context, selectedMonth, data, cellHeight),
-          loading: () => SkeletonGrid(
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: DateTime.daysPerWeek,
-              mainAxisExtent: cellHeight - spacingXs,
-              mainAxisSpacing: spacingXs,
-              crossAxisSpacing: spacingXs,
-            ),
-            itemCount:
-                DateTime.daysPerWeek *
-                _weekRows(
-                  _startingWeekday(context, selectedMonth),
-                  DateUtils.getDaysInMonth(
-                    selectedMonth.year,
-                    selectedMonth.month,
-                  ),
+          loading: () => Semantics(
+            label: AppLocalizations.of(context).loadingLabel,
+            excludeSemantics: true,
+            child: IgnorePointer(
+              child: _buildCalendarGrid(
+                context,
+                selectedMonth,
+                calendarDays(
+                  const [],
+                  month: selectedMonth,
+                  today: ref.watch(clockProvider)(),
+                  goalTarget: ref.watch(effectiveDailyGoalTargetProvider),
                 ),
+                cellHeight,
+              ),
+            ),
           ),
           error: (_, _) => SizedBox(
             height: 200,
             child: Center(
               child: ErrorDisplay(
                 compact: true,
-                onRetry: () => ref.invalidate(monthCalendarDataProvider),
+                onRetry: () => ref.invalidate(serverMonthSummariesProvider),
               ),
             ),
           ),
@@ -97,10 +90,15 @@ class ProgressCalendar extends ConsumerWidget {
           icon: const Icon(Icons.chevron_left),
           tooltip: MaterialLocalizations.of(context).previousMonthTooltip,
         ),
-        Text(
-          monthFormat.format(selectedMonth),
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w600,
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              monthFormat.format(selectedMonth),
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
         ),
         IconButton(
@@ -153,7 +151,10 @@ class ProgressCalendar extends ConsumerWidget {
   ) {
     final l10n = AppLocalizations.of(context);
     final fullDate = MaterialLocalizations.of(context).formatFullDate;
-    final startingWeekday = _startingWeekday(context, selectedMonth);
+    final firstDay = MaterialLocalizations.of(context).firstDayOfWeekIndex;
+    final startingWeekday =
+        (DateTime(selectedMonth.year, selectedMonth.month).weekday - firstDay) %
+        DateTime.daysPerWeek;
 
     void showDay(DateTime date) =>
         DayDetailBottomSheet.show(context, date: date);
@@ -162,7 +163,8 @@ class ProgressCalendar extends ConsumerWidget {
     final rows = <Widget>[];
     var currentDay = 0;
 
-    final numRows = _weekRows(startingWeekday, calendarData.length);
+    final numRows =
+        ((startingWeekday + calendarData.length) / DateTime.daysPerWeek).ceil();
 
     for (var row = 0; row < numRows; row++) {
       final cells = <Widget>[];
