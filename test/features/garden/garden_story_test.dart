@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -10,6 +12,7 @@ import 'package:seed_app/features/garden/domain/garden_shop.dart';
 import 'package:seed_app/features/garden/domain/gardener.dart';
 import 'package:seed_app/features/garden/garden.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_hut.dart';
+import 'package:seed_app/features/garden/presentation/drawn/garden_life_painter.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_view.dart';
 import 'package:seed_app/features/garden/presentation/drawn/plant_painter.dart';
 import 'package:seed_app/features/garden/presentation/garden_camera.dart';
@@ -166,6 +169,39 @@ void main() {
 
   GardenCamera cameraOf(WidgetTester tester) =>
       tester.widget<GardenScene>(find.byType(GardenScene)).camera;
+
+  testWidgets('plants get images for this screen, gone with the garden', (
+    tester,
+  ) async {
+    await garden.haveGarden(_full);
+    await garden.pump(tester);
+    GardenLifePainter painter() => tester
+        .widgetList<CustomPaint>(
+          find.descendant(
+            of: find.byType(GardenScene),
+            matching: find.byType(CustomPaint),
+          ),
+        )
+        .map((paint) => paint.painter)
+        .whereType<GardenLifePainter>()
+        .single;
+    expect(painter().pixelRatio, tester.view.devicePixelRatio);
+    tester.view.devicePixelRatio = 2;
+    await tester.pump();
+    expect(painter().pixelRatio, 2);
+    final canvas = TestRecordingCanvas();
+    painter().images!.draw(canvas, 'dot', Offset.zero & const Size(9, 9), 1, (
+      canvas,
+    ) {
+      canvas.drawCircle(const Offset(4, 4), 4, Paint());
+    });
+    final image =
+        canvas.invocations.single.invocation.positionalArguments.first
+            as ui.Image;
+    expect(image.debugDisposed, isFalse);
+    await closeGarden(tester);
+    expect(image.debugDisposed, isTrue);
+  });
 
   group('the camera', () {
     testWidgets('a drag shows the follow button, which brings it back', (
