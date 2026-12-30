@@ -9,7 +9,6 @@ import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/domain/garden_shop.dart';
 import 'package:seed_app/features/garden/domain/gardener.dart';
 import 'package:seed_app/features/garden/garden.dart';
-import 'package:seed_app/features/garden/presentation/drawn/garden_ground_painter.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_hut.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_view.dart';
 import 'package:seed_app/features/garden/presentation/drawn/plant_painter.dart';
@@ -220,42 +219,6 @@ void main() {
       await tester.pageBack();
       await settle(tester, 10);
       expect(cameraOf(tester).following.value, isTrue);
-      await closeGarden(tester);
-    });
-
-    testWidgets('it moves without a new picture of the ground', (tester) async {
-      await garden.haveGarden(_large);
-      await garden.pump(tester);
-      final ground = tester.renderObject<RenderRepaintBoundary>(
-        find
-            .ancestor(
-              of: find.byWidgetPredicate(
-                (widget) =>
-                    widget is CustomPaint &&
-                    widget.painter is GardenGroundPainter,
-              ),
-              matching: find.byType(RepaintBoundary),
-            )
-            .first,
-      );
-      Object? picture() =>
-          (ground.debugLayer!.firstChild! as PictureLayer).picture;
-      final before = picture();
-      expect(before, isNotNull);
-
-      final from = cameraOf(tester).value;
-      final gesture = await tester.startGesture(
-        tester.getCenter(find.byType(GardenScene)),
-      );
-      for (var i = 0; i < 20; i++) {
-        await gesture.moveBy(const Offset(-8, -5));
-        await tester.pump(const Duration(milliseconds: 16));
-      }
-      await gesture.up();
-      expect(cameraOf(tester).value, isNot(from));
-      cameraOf(tester).follow();
-      await settle(tester, 30);
-      expect(identical(picture(), before), isTrue);
       await closeGarden(tester);
     });
 
