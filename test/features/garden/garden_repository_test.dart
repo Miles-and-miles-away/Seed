@@ -812,6 +812,46 @@ void main() {
       container.dispose();
     });
 
+    testWidgets('keeps the growth that another device stored meanwhile', (
+      tester,
+    ) async {
+      await have({}, bedsOf({_bed: _plant(6, '2026-01-10')}));
+      await open(tester);
+      water(_bed);
+      expect(container.read(wateringsProvider)[_bed]!.waterings, 1);
+      await tester.pump(const Duration(milliseconds: 100));
+      await gardenDoc().set(bedsOf({_bed: _plant(6)}));
+      await settle(tester);
+      expect(
+        container.read(gardenProvider).requireValue[_bed],
+        _plant(6, _today),
+      );
+      await tester.pump(Waterings.saveDelay);
+      await settle(tester);
+      expect((await garden())[_bed], _plant(6, _today));
+      container.dispose();
+    });
+
+    testWidgets('a refused save goes back to that growth too', (tester) async {
+      final mock = _MockGardenRepository();
+      final docs = StreamController<Map<String, dynamic>>();
+      addTearDown(docs.close);
+      when(() => mock.watch(_uid)).thenAnswer((_) => docs.stream);
+      when(
+        () => mock.water(_uid, {_bed: _plant(6, _today)}, lastDay: ''),
+      ).thenAnswer((_) async => throw StateError('refused'));
+      docs.add(bedsOf({_bed: _plant(6, '2026-01-10')}));
+      await open(tester, mock);
+      water(_bed);
+      docs.add(bedsOf({_bed: _plant(6)}));
+      await settle(tester);
+      await tester.pump(Waterings.saveDelay);
+      await settle(tester);
+      expect(errors, hasLength(1));
+      expect(container.read(gardenProvider).requireValue, {_bed: _plant(6)});
+      container.dispose();
+    });
+
     testWidgets('waits three seconds after the last tap', (tester) async {
       await have({}, bedsOf({_bed: _plant(1), _otherBed: _plant(1)}));
       await open(tester);

@@ -139,7 +139,7 @@ final class WateringsProvider extends $NotifierProvider<Waterings, Garden> {
   }
 }
 
-String _$wateringsHash() => r'ae12dfe2eadb90720fc06aa4e6c5a85b64b42eaf';
+String _$wateringsHash() => r'72fede337af2c2ed080969bc2ff58514f93e65e4';
 
 /// Plants that just had water, until [gardenDoc] shows them. A round of taps
 /// becomes one write.
@@ -261,7 +261,7 @@ final class GardenProvider
   }
 }
 
-String _$gardenHash() => r'684dfbc15fd5b44d884b9878812811ec2984a9a2';
+String _$gardenHash() => r'dbcfc43d3fa8cc9dc3cfda484302a1a9580c9dc5';
 
 /// The bed where a magic drop waits, or null.
 
