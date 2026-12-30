@@ -233,7 +233,12 @@ Impact, and Eco-Dex.
   for its segment), calendar grid. The daily target is 3 until the user sets
   one. After the first log of a day, "Set Your Daily Goal" under the sun
   opens the target picker (full-screen dialog, no route), and the button
-  goes away once a target is set. Supports a
+  goes away once a target is set. The button and the "Daily goal reached!"
+  badge keep their places while hidden, so the calendar does not move. The
+  sun and the calendar read one live month: a log shows at once, offline
+  too, and the day numbers show while the month loads. At midnight the
+  calendar keeps the month on screen, except when a new month starts: then
+  it goes to that month. Supports a
   `?tab=` query parameter (`calendar` / `impact` / `ecodex`) so other
   screens can deep-link to a specific segment. While no action is
   logged today, the calendar shows a small sun, and on one visit in
