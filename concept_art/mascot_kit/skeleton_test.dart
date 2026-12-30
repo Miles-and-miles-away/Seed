@@ -694,6 +694,42 @@ void main() {
       }
     }
   });
+  test('the kept plants are drawn once for each turn and growth', () {
+    var drawn = 0;
+    final kept = Kept(), canvas = Canvas(PictureRecorder());
+    void show(double yaw, List<double>? grown) =>
+        kept.show(canvas, yaw, grown, (_) => drawn++);
+    for (var i = 0; i < 3; i++) {
+      show(20, List.filled(3, 0.5));
+    }
+    expect(drawn, 1);
+    show(21, List.filled(3, 0.5));
+    show(21, List.filled(3, 0.6));
+    show(21, null);
+    show(21, null);
+    expect(drawn, 4);
+  });
+  test('a companion shrinks around its place and then goes away', () async {
+    const at = Offset(20, 20);
+    Future<int> seen(double inBed) => _ink(
+      at,
+      (canvas) => drawCompanion(
+        canvas,
+        Pose(yaw: 0, inBed: inBed),
+        at,
+        () => canvas.drawRect(
+          Rect.fromCircle(center: at, radius: 2),
+          Paint()..color = const Color(0xFF000000),
+        ),
+      ),
+    );
+    expect(
+      [
+        for (final share in const [0.0, 0.25, 0.5, 1.0]) await seen(share),
+      ],
+      [1600, 400, 0, 0],
+    );
+  });
   test('the shade is on the side away from the light', () {
     final shade = crescent(
       Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: 20)),

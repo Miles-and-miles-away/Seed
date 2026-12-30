@@ -1427,8 +1427,32 @@ void main() {
           free: const [Free(V3(0, 90, 60)), Free(V3(40, 90, 60))],
         );
         expect(await draw(who, moved), seen, reason: '$who $share');
+        // One turned leg moves the body, but both sides move it alike.
+        const calm = LegPose(), turned = LegPose(turn: 40);
+        expect(
+          await draw(who, bed.copy(legR: turned, legL: calm)),
+          await draw(who, bed.copy(legR: calm, legL: turned)),
+          reason: '$who $share',
+        );
       }
     }
+  });
+
+  test('a sleeper turns to the viewer on its way into the hammock', () {
+    const p = Pose(yaw: 40, ground: [1, 0.8]);
+    for (final share in const [0.25, 0.5, 1.0]) {
+      final bed = inHammock(p, share), far = 40 * (1 - share);
+      expect([bed.yaw, bed.groundYaw], [far, far]);
+      expect(bed.faceUp, greaterThan(inHammock(p, share / 2).faceUp));
+      expect([bed.mirror.inBed, bed.inBed], [share, share]);
+      expect(p.blend(bed, 0.5).inBed, share / 2);
+    }
+    expect(inHammock(p, 0.25).ground, [0.5, 0.4]);
+    expect(fungi3Skel.sizeOf(p), fungi3Skel.size);
+    expect(
+      fungi3Skel.sizeOf(inHammock(p, 1)),
+      closeTo(fungi3Skel.size * fungi3Skel.bedSize, 1e-9),
+    );
   });
 
   test('the crown over the rim is the crown of the sleeper', () async {

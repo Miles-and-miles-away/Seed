@@ -566,10 +566,10 @@ near the eye. The turn repairs and the motion lessons are in
    - A tap must wake the sleeping mascot (section 4.1). In the kit, only a
      timer does this.
    - The app places the mascot in the hammock, so it must do 4 things there:
-     move the mascot 3 units to the right, keep `_hammockRoll` at 0.3, use the
-     chin of the kit times `bedSize` in `_mascotFoot`, and draw
-     `crowns[who]` after the rope with the place, tilt and pose of the
-     sleeper.
+     move the mascot 3 units to the right, keep `_hammockRoll` of the garden
+     painter at 0.3, use the chin of the kit times `bedSize` in its
+     `_mascotFoot`, and draw `crowns[who]` after the rope with the place, tilt
+     and pose of the sleeper.
    - The paint cost on a device is not measured. Compare it with the app
      painters.
 
