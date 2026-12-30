@@ -263,6 +263,10 @@ burgers), and trend / category charts of the same window.
   daily-trend scatter chart with dashed mean line; category donut
   (Top 5 + Other) with center kg total and color-dot legend. Charts
   hide themselves when the window has insufficient data.
+- Live data: numbers and charts use the same live months as the
+  calendar, so a log counts at once, also while it waits offline. The
+  total card and the equivalency cards keep their place while the
+  months load, then the total and the charts show together.
 
 ### Eco-Dex (embedded in Progress)
 Encyclopedia of planet facts organized by category, with a progress
