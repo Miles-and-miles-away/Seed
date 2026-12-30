@@ -58,7 +58,14 @@ class _MainShellState extends ConsumerState<MainShell> {
       ..read(dayChangeProvider)
       // Warm the action library so the first Add-action tap does not
       // pay a cold server-first fetch inside the transition
-      ..read(actionLibraryProvider)
+      // Again on each new day and sign-in, as sign-out clears its cache
+      ..listenManual(
+        dayChangeProvider,
+        (_, _) => ref
+          ..invalidate(actionLibraryProvider)
+          ..read(actionLibraryProvider),
+        fireImmediately: true,
+      )
       ..listenManual(
         pendingStreakMilestoneProvider,
         (_, _) => _scheduleCelebrations(),

@@ -57,7 +57,7 @@ final class ActionLibraryDataSourceProvider
 }
 
 String _$actionLibraryDataSourceHash() =>
-    r'68fa4f4ab7fe595ebdf4ad76a3e2496b7ce47b49';
+    r'255eaf6ca3a80c838fe1fabb91c8044e5c552c8b';
 
 @ProviderFor(actionLogDataSource)
 final actionLogDataSourceProvider = ActionLogDataSourceProvider._();
@@ -161,7 +161,8 @@ String _$actionLogRepositoryHash() =>
 ///
 /// keepAlive + one-shot get: the library is read-only reference data,
 /// so a persistent snapshots() listener adds overhead for no benefit.
-/// Cache first: a reseed shows on the start after the one that fetches it.
+/// Cache first, with one server read a day: a reseed shows on the start or
+/// day after the one that fetches it.
 
 @ProviderFor(actionLibrary)
 final actionLibraryProvider = ActionLibraryProvider._();
@@ -170,7 +171,8 @@ final actionLibraryProvider = ActionLibraryProvider._();
 ///
 /// keepAlive + one-shot get: the library is read-only reference data,
 /// so a persistent snapshots() listener adds overhead for no benefit.
-/// Cache first: a reseed shows on the start after the one that fetches it.
+/// Cache first, with one server read a day: a reseed shows on the start or
+/// day after the one that fetches it.
 
 final class ActionLibraryProvider
     extends
@@ -186,7 +188,8 @@ final class ActionLibraryProvider
   ///
   /// keepAlive + one-shot get: the library is read-only reference data,
   /// so a persistent snapshots() listener adds overhead for no benefit.
-  /// Cache first: a reseed shows on the start after the one that fetches it.
+  /// Cache first, with one server read a day: a reseed shows on the start or
+  /// day after the one that fetches it.
   ActionLibraryProvider._()
     : super(
         from: null,
