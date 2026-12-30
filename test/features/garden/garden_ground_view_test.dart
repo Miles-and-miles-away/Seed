@@ -162,6 +162,7 @@ void main() {
       (Offset.zero, 0.93),
       (Offset(-60.1, 44.4), 0.55),
     ]) {
+      final old = drawn(tester).image;
       camera.drag(move, at: middle, zoom: zoom);
       await tester.pump();
       final (:image, :area) = drawn(tester);
@@ -169,6 +170,7 @@ void main() {
       expect(finer, inInclusiveRange(0.64, 1.71));
       await tester.pump(rest);
       expectSharp(tester, 3);
+      expect(old.debugDisposed, isTrue);
     }
     await show(tester, ratio: 2);
     expectSharp(tester, 2);
