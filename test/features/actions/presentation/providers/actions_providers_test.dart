@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart' show StateProvider;
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -12,6 +13,7 @@ import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/data/repositories/action_log_repository.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
+import 'package:seed_app/features/actions/presentation/providers/outbox_providers.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/shared/providers/app_language_provider.dart';
@@ -563,7 +565,12 @@ void main() {
       loggedAt: DateTime(2026, 1, day),
     );
 
-    Future<List<String>> recent(List<ActionLogModel> logs) async {
+    final onDevice = StateProvider<List<ActionLogModel>>((_) => const []);
+
+    Future<List<String>> recent(
+      List<ActionLogModel> logs, {
+      List<ActionLogModel> waiting = const [],
+    }) async {
       final repo = _MockRepository();
       when(
         () => repo.watchUserActionLogs('a', limit: any(named: 'limit')),
@@ -573,9 +580,15 @@ void main() {
         userIdProvider.overrideWithValue('a'),
         actionLibraryProvider.overrideWith((_) async => library),
         actionLogRepositoryProvider.overrideWith((_) async => repo),
+        waitingLogsProvider.overrideWith((ref) => ref.watch(onDevice)),
       ]);
+      c.read(onDevice.notifier).state = waiting;
       c.listen(recentActionsProvider, (_, _) {});
       final result = await c.read(recentActionsProvider.future);
+
+      c.read(onDevice.notifier).state = [log('late', 'train', 30)];
+      await pumpEventQueue();
+      expect(c.read(recentActionsProvider).value, result);
       verify(() => repo.watchUserActionLogs('a', limit: 10)).called(1);
       return [for (final action in result) action.id];
     }
@@ -592,6 +605,13 @@ void main() {
           log('2', 'train', 3),
         ]),
         ['walk', 'bike', 'veggies', 'bus'],
+      );
+    });
+
+    test('includes a log that waits on the device', () async {
+      expect(
+        await recent([log('1', 'walk', 2)], waiting: [log('2', 'bike', 3)]),
+        ['bike', 'walk'],
       );
     });
 
