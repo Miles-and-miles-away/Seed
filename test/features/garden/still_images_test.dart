@@ -74,6 +74,26 @@ void main() {
     expect(b.debugDisposed, isTrue);
   });
 
+  test('shapes that find no room keep their opacity', () {
+    for (final key in const ['a', 'b']) {
+      draw(key, area: _large);
+    }
+    final canvas = TestRecordingCanvas();
+    images.draw(
+      canvas,
+      'c',
+      _large,
+      1,
+      (canvas) => canvas.drawRect(_large, Paint()),
+      opacity: 0.5,
+    );
+    expect(canvas.invocations.map((it) => it.invocation.memberName), [
+      #saveLayer,
+      #drawRect,
+      #restore,
+    ]);
+  });
+
   test('it frees its images', () {
     final image = draw('a')!;
     images.dispose();

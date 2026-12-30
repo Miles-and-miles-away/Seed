@@ -9,6 +9,8 @@ import 'package:seed_app/features/garden/presentation/drawn/garden_view.dart';
 import 'package:seed_app/features/garden/presentation/garden_camera.dart';
 import 'package:seed_app/features/garden/presentation/widgets/garden_ground_view.dart';
 
+import 'garden_test_support.dart';
+
 class _CountedGround extends GardenGroundPainter {
   _CountedGround(this.paints, {required super.view, required super.dark});
 
@@ -76,6 +78,12 @@ void main() {
     return (image: arguments[0] as ui.Image, area: arguments[2] as Rect);
   }
 
+  void expectCovers(Rect area) {
+    final shown = camera.value.intersect(Offset.zero & size);
+    expect(area.inflate(0.01).contains(shown.topLeft), isTrue);
+    expect(area.inflate(0.01).contains(shown.bottomRight), isTrue);
+  }
+
   /// Each pixel of the image falls on one pixel of the screen.
   void expectSharp(WidgetTester tester, double ratio) {
     final (:image, :area) = drawn(tester);
@@ -86,8 +94,8 @@ void main() {
     final corner = (shown.topLeft - area.topLeft) * density;
     expect(corner.dx, closeTo(corner.dx.roundToDouble(), 0.02));
     expect(corner.dy, closeTo(corner.dy.roundToDouble(), 0.02));
-    expect(area.inflate(0.01).contains(shown.topLeft), isTrue);
-    expect(area.inflate(0.01).contains(shown.bottomRight), isTrue);
+    expectCovers(area);
+    expect(drawn(tester).image, same(image));
   }
 
   setUp(() {
@@ -103,6 +111,7 @@ void main() {
     for (var i = 0; i < 40; i++) {
       camera.drag(const Offset(-8, -5), at: middle);
       await tester.pump();
+      expectCovers(drawn(tester).area);
     }
     expect(camera.value, isNot(from));
     for (final zoom in const [1.4, 0.4, 1.7]) {
@@ -172,7 +181,7 @@ void main() {
       expectSharp(tester, 3);
       expect(old.debugDisposed, isTrue);
     }
-    await show(tester, ratio: 2);
+    expect(await newImages(() => show(tester, ratio: 2)), 1);
     expectSharp(tester, 2);
     await close(tester);
   });
