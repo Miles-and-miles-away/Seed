@@ -12,7 +12,7 @@ class StillImages {
   /// Steps of size between two images of one drawing.
   static const double _step = 1.19;
 
-  /// The closest view of a phone needs 26 MB.
+  /// The closest view of a phone needs up to 29 MB.
   static const int mostBytes = 32 << 20;
 
   void startFrame() => _frame++;
