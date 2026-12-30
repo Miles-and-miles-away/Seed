@@ -5894,7 +5894,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsBedTime.
   ///
   /// In en, this message translates to:
-  /// **'Bed time'**
+  /// **'Your mascot\'s bed time'**
   String get settingsBedTime;
 
   /// No description provided for @settingsBedTimeRange.

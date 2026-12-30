@@ -2788,7 +2788,7 @@
       "content": {"type": "String"}
     }
   },
-  "settingsBedTime": "Bed time",
+  "settingsBedTime": "Your mascot's bed time",
   "settingsBedTimeRange": "{start} to {end}",
   "@settingsBedTimeRange": {
     "placeholders": {

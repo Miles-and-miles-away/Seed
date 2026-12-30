@@ -4151,7 +4151,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsBedTime => 'Bed time';
+  String get settingsBedTime => 'Your mascot\'s bed time';
 
   @override
   String settingsBedTimeRange(String start, String end) {

@@ -4381,7 +4381,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get settingsBedTime => 'Hora de dormir';
+  String get settingsBedTime => 'Hora de dormir de tu mascota';
 
   @override
   String settingsBedTimeRange(String start, String end) {

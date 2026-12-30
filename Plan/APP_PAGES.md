@@ -1112,7 +1112,7 @@ Settings hub.
 - Functionality: Manage reminders tile (see below), language selector, theme picker, "Replay
   walkthrough" tile under Support (confirm dialog, then clears the
   user's `settings.walkthroughFound` and opens Home so the intro pops
-  straight away), Bed time row (asks for the start, then the end; the same
+  straight away), "Your mascot's bed time" row (asks for the start, then the end; the same
   time twice means that the mascot never goes to bed), haptics switch, analytics toggle, section tiles.
 - Notifications section, at the top, two fixed tiles:
   - Manage reminders: opens Reminders. Its subtitle reads "Notifications

@@ -3896,7 +3896,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get settingsBedTime => 'おやすみ時間';
+  String get settingsBedTime => 'マスコットのおやすみ時間';
 
   @override
   String settingsBedTimeRange(String start, String end) {

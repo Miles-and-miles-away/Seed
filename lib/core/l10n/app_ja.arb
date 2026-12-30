@@ -1629,7 +1629,7 @@
       "content": {"type": "String"}
     }
   },
-  "settingsBedTime": "おやすみ時間",
+  "settingsBedTime": "マスコットのおやすみ時間",
   "settingsBedTimeRange": "{start}〜{end}",
   "@settingsBedTimeRange": {
     "placeholders": {
