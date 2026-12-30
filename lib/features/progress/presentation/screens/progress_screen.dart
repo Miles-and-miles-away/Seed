@@ -204,20 +204,35 @@ class _CalendarView extends ConsumerWidget {
                 children: [
                   _buildTodayStats(theme, l10n, goalCount, goalTarget),
                   if (needsSetup)
-                    _KeepsPlace(
-                      visible: goalCount > 0,
-                      child: TextButton(
-                        onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            fullscreenDialog: true,
-                            builder: (_) => const _DailyTargetPage(),
+                    Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        _KeepsPlace(
+                          visible: goalCount == 0,
+                          child: TextButton(
+                            onPressed: () => context.push(appRoutes.actionLog),
+                            child: Text(
+                              l10n.actionLogTitle,
+                              textAlign: TextAlign.center,
+                            ),
                           ),
                         ),
-                        child: Text(
-                          l10n.progressSetDailyGoal,
-                          textAlign: TextAlign.center,
+                        _KeepsPlace(
+                          visible: goalCount > 0,
+                          child: TextButton(
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                fullscreenDialog: true,
+                                builder: (_) => const _DailyTargetPage(),
+                              ),
+                            ),
+                            child: Text(
+                              l10n.progressSetDailyGoal,
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
                         ),
-                      ),
+                      ],
                     ),
                 ],
               ),

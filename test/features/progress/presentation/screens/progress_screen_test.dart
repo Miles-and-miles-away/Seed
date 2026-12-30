@@ -6,6 +6,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:seed_app/app/router.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/features/progress/data/models/daily_summary_model.dart';
@@ -55,6 +57,7 @@ void main() {
       Override? needsSetupOverride,
       int? dailyGoalTarget,
       Locale? locale,
+      GoRouter? router,
     }) {
       final testUser =
           user ??
@@ -85,6 +88,7 @@ void main() {
         firebaseAuth: mockFirebaseAuth,
         firestore: fakeFirestore,
         locale: locale,
+        router: router,
         overrides: [
           userOverride(testUser),
           needsSetupOverride ??
@@ -145,6 +149,35 @@ void main() {
       expect(find.bySemanticsLabel('Set Your Daily Goal'), findsNothing);
     });
 
+    testWidgets('offers a log until the first one of the day', (tester) async {
+      sizeViewport(tester, size: const Size(400, 1400));
+      final router = GoRouter(
+        routes: [
+          GoRoute(path: '/', builder: (_, _) => const ProgressScreen()),
+          GoRoute(
+            path: appRoutes.actionLog,
+            builder: (_, _) => const Text('action page'),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        buildTestWidget(needsSetup: true, router: router),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Log an Action'));
+      await tester.pumpAndSettle();
+      expect(find.text('action page'), findsOneWidget);
+    });
+
+    testWidgets('offers no log button once a target is set', (tester) async {
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pumpAndSettle();
+
+      expect(find.text('Log an Action'), findsNothing);
+    });
+
     testWidgets('offers the target after a log, and closes once it is set', (
       tester,
     ) async {
@@ -168,6 +201,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      expect(find.text('Log an Action').hitTestable(), findsNothing);
+      expect(find.bySemanticsLabel('Log an Action'), findsNothing);
 
       await tester.tap(find.text('Set Your Daily Goal'));
       await tester.pumpAndSettle();

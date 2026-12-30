@@ -227,14 +227,17 @@ available / blocked).
 
 Rainbow sun daily-goal tracker plus three segmented views: Calendar,
 Impact, and Eco-Dex.
-- Links: none (see Action History below)
+- Links: `/log-action` ("Log an Action" under the sun). See also Action
+  History below
 - Functionality: segmented control (Calendar / Impact / Eco-Dex; text
   labels only, no icons, scaled together when a translation is too long
   for its segment), calendar grid. The daily target is 3 until the user sets
-  one. After the first log of a day, "Set Your Daily Goal" under the sun
-  opens the target picker (full-screen dialog, no route), and the button
-  goes away once a target is set. The button and the "Daily goal reached!"
-  badge keep their places while hidden, so the calendar does not move. The
+  one. Until then, a button under the sun shows "Log an Action" before the
+  first log of a day. After that log, "Set Your Daily Goal" takes the same
+  place and opens the target picker (full-screen dialog, no route). The
+  button goes away once a target is set. The button and the "Daily goal
+  reached!" badge keep their places while hidden, so the calendar does not
+  move. The
   sun and the calendar read one live month: a log shows at once, offline
   too, and the day numbers show while the month loads. After one second
   with no data the sun area shows a spinner and the days are dim. If the
