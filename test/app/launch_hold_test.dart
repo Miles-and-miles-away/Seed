@@ -157,6 +157,15 @@ void main() {
     expect(held(), isTrue);
   });
 
+  testWidgets('waits for the sign-in state', (tester) async {
+    final held = await pumpHost(tester);
+    users.add(null);
+    settings.add(const UserSettingsModel());
+    await settle(tester);
+    expect(held(), isTrue);
+    expect(tester.binding.sendFramesToEngine, isFalse);
+  });
+
   for (final (name, value) in [
     ('a signed-out user', null),
     ('a user without a mascot', user.copyWith(mascots: [])),
@@ -179,7 +188,7 @@ void main() {
       final held = await pumpHost(tester, userFails: fails);
       auth.add(MockUser());
       settings.add(const UserSettingsModel());
-      await tester.pump(launchHoldLimit - const Duration(milliseconds: 1));
+      await tester.pump(const Duration(milliseconds: 999));
       expect(held(), isTrue);
       await tester.pump(const Duration(milliseconds: 1));
       expect(held(), isFalse);
