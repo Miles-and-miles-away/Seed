@@ -71,6 +71,11 @@ jobs:
       - name: Test
         run: flutter test --concurrency=4
 
+      - name: Test the mascot kit
+        run: |
+          flutter test concept_art/mascot_kit/skeleton_test.dart \
+            concept_art/mascot_kit/smooth_test.dart
+
   generators:
     name: Generator Self-Checks
     runs-on: ubuntu-latest
