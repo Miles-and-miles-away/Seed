@@ -85,9 +85,8 @@ and link to the Eco-Dex. Nothing else counts towards a lock, calculator
 comparisons included.
 
 **FG-D4a -- Higher or Lower stays open.** It is the one game every user
-can play from the start. "Play Higher or lower" is a walkthrough step,
-and new users discover Eco-Dex entries slowly, so an Eco-Dex gate would
-lock a step of the walkthrough for days.
+can play from the start. The walkthrough names it, and new users discover
+Eco-Dex entries slowly, so an Eco-Dex gate would lock it for days.
 
 **FG-D5 -- Sources take turns; the three calculators count as one
 source.** `dealInTurn` shuffles the deal groups present and takes one

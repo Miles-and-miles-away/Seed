@@ -54,7 +54,6 @@ class GardenCamera extends ChangeNotifier implements ValueListenable<Rect> {
   Timer? _idle;
   int _fingers = 0;
   bool _isDisposed = false;
-  bool _isFrozen = false;
   Offset? _details;
 
   /// Whether to jump where the camera would glide.
@@ -84,19 +83,9 @@ class GardenCamera extends ChangeNotifier implements ValueListenable<Rect> {
     );
   }
 
-  /// The shop hut in the picture, or null when part of it is outside.
-  Rect? get shopOnScreen {
-    final view = _view;
-    if (view == null) return null;
-    final hut = shopHutRect(view);
-    return value.intersect(hut) == hut
-        ? MatrixUtils.transformRect(transform, hut)
-        : null;
-  }
-
   @override
   void notifyListeners() {
-    _showsShop.value = shopOnScreen != null;
+    _showsShop.value = _hasShopInView;
     super.notifyListeners();
   }
 
@@ -140,8 +129,15 @@ class GardenCamera extends ChangeNotifier implements ValueListenable<Rect> {
     }
     // The buttons that listen cannot change during a layout.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!_isDisposed) _showsShop.value = shopOnScreen != null;
+      if (!_isDisposed) _showsShop.value = _hasShopInView;
     });
+  }
+
+  bool get _hasShopInView {
+    final view = _view;
+    if (view == null) return false;
+    final hut = shopHutRect(view);
+    return value.intersect(hut) == hut;
   }
 
   void _startAt(Set<GardenTile> thirsty) {
@@ -161,7 +157,7 @@ class GardenCamera extends ChangeNotifier implements ValueListenable<Rect> {
 
   void advance(double seconds, {required Offset mascot}) {
     _mascot = mascot;
-    if (_view == null || _isFrozen) return;
+    if (_view == null) return;
     if (!_following.value && _lookedAt == null) return;
     _eased += seconds;
     final rate = _easeRate * math.min(1, _eased / _easeInSeconds);
@@ -221,12 +217,6 @@ class GardenCamera extends ChangeNotifier implements ValueListenable<Rect> {
   /// Follows the mascot, unless the user has looked away from [tile].
   void followFrom(Offset tile) {
     if (_lookedAt == tile) follow();
-  }
-
-  /// Frozen, the camera stays where it is, whatever the mascot does.
-  void setFrozen({required bool enabled}) {
-    _isFrozen = enabled;
-    if (!enabled) _begin();
   }
 
   /// The way across the screen to the plant at [tile], or null in view.

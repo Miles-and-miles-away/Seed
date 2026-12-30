@@ -13,19 +13,8 @@ void main() {
     test('is null while signed out even when settings exist', () async {
       final c = await pumpedContainer(
         walkthroughOverrides(
-          settings: Stream.value(settingsWith([WalkthroughItem.intro])),
+          settings: Stream.value(settingsWith([WalkthroughItem.tour])),
           signedIn: false,
-        ),
-        warm: walkthroughFoundProvider,
-      );
-
-      expect(c.read(walkthroughFoundProvider), isNull);
-    });
-
-    test('is null until settings load', () async {
-      final c = await pumpedContainer(
-        walkthroughOverrides(
-          settings: StreamController<UserSettingsModel>().stream,
         ),
         warm: walkthroughFoundProvider,
       );
@@ -36,93 +25,48 @@ void main() {
     test('is the found set once loaded', () async {
       final c = await pumpedContainer(
         walkthroughOverrides(
-          settings: Stream.value(settingsWith([WalkthroughItem.intro])),
+          settings: Stream.value(settingsWith([WalkthroughItem.tour])),
         ),
         warm: walkthroughFoundProvider,
       );
 
-      expect(c.read(walkthroughFoundProvider), {'intro'});
+      expect(c.read(walkthroughFoundProvider), {'tour'});
     });
   });
 
-  group('walkthroughPendingProvider', () {
-    Future<bool> pending(
-      WalkthroughItem item, {
-      Iterable<WalkthroughItem> found = const [],
+  group('nextWalkthroughItemProvider', () {
+    Future<WalkthroughItem?> next({
+      Stream<UserSettingsModel>? settings,
       bool hasMascot = true,
       bool hasNewEvolution = false,
       bool eggPending = false,
     }) async {
       final c = await pumpedContainer(
         walkthroughOverrides(
-          settings: Stream.value(settingsWith(found)),
+          settings: settings ?? Stream.value(const UserSettingsModel()),
           hasMascot: hasMascot,
           hasNewEvolution: hasNewEvolution,
           eggPending: eggPending,
         ),
-        warm: walkthroughPendingProvider(item),
+        warm: nextWalkthroughItemProvider,
       );
-      return c.read(walkthroughPendingProvider(item));
+      return c.read(nextWalkthroughItemProvider);
     }
 
-    test('the intro is pending first, and items only after it', () async {
-      expect(await pending(WalkthroughItem.intro), isTrue);
-      expect(await pending(WalkthroughItem.quiz), isFalse);
-      expect(
-        await pending(WalkthroughItem.quiz, found: [WalkthroughItem.intro]),
-        isTrue,
-      );
+    test('is the tour for a new user', () async {
+      expect(await next(), WalkthroughItem.tour);
     });
 
-    test('nothing is pending after a skip, until a reset', () async {
-      final settings = StreamController<UserSettingsModel>();
-      addTearDown(settings.close);
-      final c = await pumpedContainer(
-        walkthroughOverrides(settings: settings.stream),
-        warm: walkthroughPendingProvider(WalkthroughItem.quiz),
-      );
-      Future<List<bool>> pendingWith(List<String> found) async {
-        settings.add(UserSettingsModel(walkthroughFound: found));
-        await Future<void>.delayed(Duration.zero);
-        return [
-          for (final item in WalkthroughItem.values)
-            c.read(walkthroughPendingProvider(item)),
-        ];
-      }
-
-      expect(await pendingWith([]), contains(true));
-      expect(await pendingWith([walkthroughSkipped]), everyElement(isFalse));
-      expect(
-        await pendingWith(['intro', walkthroughSkipped]),
-        everyElement(isFalse),
-      );
-      expect(await pendingWith([]), contains(true));
+    test('is nothing until settings load', () async {
+      final loading = StreamController<UserSettingsModel>();
+      addTearDown(loading.close);
+      expect(await next(settings: loading.stream), isNull);
     });
 
-    test('a found item is not pending', () async {
-      expect(
-        await pending(
-          WalkthroughItem.quiz,
-          found: [WalkthroughItem.intro, WalkthroughItem.quiz],
-        ),
-        isFalse,
-      );
-      expect(
-        await pending(WalkthroughItem.intro, found: [WalkthroughItem.intro]),
-        isFalse,
-      );
+    test('is nothing without a mascot or during a celebration', () async {
+      expect(await next(hasMascot: false), isNull);
+      expect(await next(hasNewEvolution: true), isNull);
+      expect(await next(eggPending: true), isNull);
     });
-
-    test(
-      'nothing is pending without a mascot or during a celebration',
-      () async {
-        expect(await pending(WalkthroughItem.intro, hasMascot: false), isFalse);
-        expect(
-          await pending(WalkthroughItem.intro, hasNewEvolution: true),
-          isFalse,
-        );
-        expect(await pending(WalkthroughItem.intro, eggPending: true), isFalse);
-      },
-    );
   });
 }

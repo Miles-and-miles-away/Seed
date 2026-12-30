@@ -42,10 +42,8 @@ bool? mascotKeptUp(Ref ref) {
   final settings = ref.watch(userSettingsProvider);
   if (settings.isLoading && !settings.hasValue) return null;
   final found = settings.value?.walkthroughFound ?? const [];
-  final toured =
-      found.contains(WalkthroughItem.intro.name) ||
-      found.contains(walkthroughSkipped);
-  return !toured || ref.watch(birthdaySeedsProvider) > 0;
+  return !WalkthroughItem.hasToured(found) ||
+      ref.watch(birthdaySeedsProvider) > 0;
 }
 
 /// Whether the mascot is in its hammock, or null while that is not known.

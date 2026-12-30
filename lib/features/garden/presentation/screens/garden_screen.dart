@@ -36,8 +36,6 @@ import 'package:seed_app/features/garden/presentation/widgets/garden_panel.dart'
 import 'package:seed_app/features/garden/presentation/widgets/garden_scene.dart';
 import 'package:seed_app/features/garden/presentation/widgets/thirst_hint.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
-import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
-import 'package:seed_app/features/walkthrough/walkthrough.dart';
 import 'package:seed_app/shared/providers/analytics_providers.dart';
 import 'package:seed_app/shared/widgets/error_display.dart';
 import 'package:seed_app/shared/widgets/messages.dart';
@@ -69,15 +67,8 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
   /// Days without a watering after which the garden greets the user.
   static const int _daysAway = 3;
 
-  static const int _giftPage = 1;
-  static const int _plantPage = 2;
-  static const int _shopPage = 4;
-
   final GardenAnimator _animator = GardenAnimator();
   final GardenCamera _camera = GardenCamera();
-  final GlobalKey _panelKey = GlobalKey();
-  final GlobalKey _sceneKey = GlobalKey();
-  final GlobalKey _shopKey = GlobalKey();
   late final Ticker _ticker = createTicker(_onTick);
   Duration _lastTick = Duration.zero;
 
@@ -102,8 +93,6 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
   /// Whether the mascot has greeted the user after this break.
   bool _welcomedBack = false;
 
-  /// Whether a page of the walkthrough is open.
-  bool _onTour = false;
   bool? _asleep;
   late final Waterings _waterings;
   late ScaffoldMessengerState _messenger;
@@ -118,40 +107,31 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
       ..listenManual(magicBedProvider, (_, _) => _sync())
       ..listenManual(gardenWorldProvider, (_, _) => _sync())
       ..listenManual(gardenDayProvider, (_, _) => _sync())
-      ..listenManual(gardenAccountProvider, (_, _) => _welcome())
+      ..listenManual(gardenAccountProvider, (_, _) => _giveFirstSeed())
       ..listenManual(gardenPurchaseProvider, (_, purchase) {
         if (purchase case (item: RainItem(), outcome: PurchaseOutcome.bought)) {
           _animator.rain();
           if (_animator.reduceMotion) _tell(_l10n.gardenShopRained);
         }
-      })
-      ..listenManual(
-        walkthroughFoundProvider,
-        (_, _) => _welcome(),
-        fireImmediately: true,
-      );
+      });
     _sync();
+    _giveFirstSeed();
     ref.listenManual(
       mascotAsleepProvider,
       (_, _) => _syncNight(),
       fireImmediately: true,
     );
-    ref
-      ..listenManual(walkthroughFoundProvider, (_, _) => _syncNight())
-      ..listenManual(
-        isBedTimeProvider,
-        (_, bedTime) => _animator.drowsy = bedTime,
-        fireImmediately: true,
-      );
+    ref.listenManual(
+      isBedTimeProvider,
+      (_, bedTime) => _animator.drowsy = bedTime,
+      fireImmediately: true,
+    );
   }
 
   /// A garden that opens at night shows the mascot asleep already.
   void _syncNight() {
-    final night = ref.read(mascotAsleepProvider);
-    final found = ref.read(walkthroughFoundProvider);
-    if (night == null || found == null) return;
-    final asleep = night && !_onTour && hasPassedGardenTour(found);
-    if (asleep == _asleep) return;
+    final asleep = ref.read(mascotAsleepProvider);
+    if (asleep == null || asleep == _asleep) return;
     _animator.setNight(enabled: asleep, atOnce: _asleep == null || !_onScreen);
     _asleep = asleep;
   }
@@ -191,14 +171,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     );
   }
 
-  /// Once the walkthrough that hands it over has passed, the first seed
-  /// just arrives.
-  void _welcome() {
-    if (hasPassedGardenTour(ref.read(walkthroughFoundProvider))) {
-      _giveFirstSeed();
-    }
-  }
-
+  /// The first visit brings a seed.
   void _giveFirstSeed() {
     final uid = ref.read(userIdProvider);
     final account = ref.read(gardenAccountProvider).value;
@@ -219,24 +192,6 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     );
   }
 
-  Rect? _spotlight(int page) {
-    Rect? on(GlobalKey key, Rect? Function(RenderBox box) part) {
-      final box = key.currentContext?.findRenderObject() as RenderBox?;
-      return box == null
-          ? null
-          : part(box)?.shift(box.localToGlobal(Offset.zero));
-    }
-
-    Rect whole(RenderBox box) => Offset.zero & box.size;
-
-    return switch (page) {
-      _giftPage || _plantPage => on(_panelKey, whole),
-      _shopPage =>
-        on(_sceneKey, (_) => _camera.shopOnScreen) ?? on(_shopKey, whole),
-      _ => null,
-    };
-  }
-
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -252,7 +207,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     // A refused first seed gets one more try with each visit.
     if (onScreen && !_onScreen) {
       _welcomeAsked = false;
-      _welcome();
+      _giveFirstSeed();
     }
     _onScreen = onScreen;
     if (still) {
@@ -542,54 +497,34 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     final assetPath = ref.watch(activeMascotAssetPathProvider);
     final mascot = assetPath == null ? null : drawnMascotStage(assetPath);
     final loaded = stored.hasValue && account.hasValue;
-    final welcomed = account.value?.welcomed ?? false;
     final hasGift = ref.watch(birthdaySeedsProvider) > 0;
-    final passedTour = hasPassedGardenTour(ref.watch(walkthroughFoundProvider));
     _animator.speciesId = mascot?.speciesId;
     if (mascot != null) _animator.gardener.mascotStage = mascot.stage;
     if (loaded && mascot != null) _welcomeBack(today);
     return Scaffold(
       appBar: AppBar(title: Text(_l10n.gardenTitle), centerTitle: true),
-      body: WalkthroughTrigger(
-        item: WalkthroughItem.garden,
-        enabled: loaded && mascot != null,
-        spotlight: _spotlight,
-        onPage: (page) {
-          _camera.setFrozen(enabled: page != null);
-          final toured = _onTour && page == null;
-          _onTour = page != null;
-          if (toured) _wake();
-          _syncNight();
-          if (page != 0) _giveFirstSeed();
-        },
-        skipPages: {
-          if (welcomed) _giftPage,
-          if (welcomed && _garden.isNotEmpty) _plantPage,
-        },
-        child: !loaded && (stored.hasError || account.hasError)
-            ? Center(child: ErrorDisplay(onRetry: _reload))
-            : ref.watch(allMascotsProvider).value?.isEmpty ?? false
-            ? const _NoMascot()
-            : !loaded || mascot == null
-            ? _Loading(onRetry: _reload)
-            : Listener(
-                onPointerDown: (_) => _camera.hold(),
-                onPointerUp: (_) => _camera.release(),
-                onPointerCancel: (_) => _camera.release(),
-                child: ValueListenableBuilder(
-                  valueListenable: _animator.picture,
-                  builder: (_, picture, _) => _buildGarden(
-                    today,
-                    world,
-                    picture,
-                    mascot,
-                    logged,
-                    hasGift: hasGift,
-                    passedTour: passedTour,
-                  ),
+      body: !loaded && (stored.hasError || account.hasError)
+          ? Center(child: ErrorDisplay(onRetry: _reload))
+          : ref.watch(allMascotsProvider).value?.isEmpty ?? false
+          ? const _NoMascot()
+          : !loaded || mascot == null
+          ? _Loading(onRetry: _reload)
+          : Listener(
+              onPointerDown: (_) => _camera.hold(),
+              onPointerUp: (_) => _camera.release(),
+              onPointerCancel: (_) => _camera.release(),
+              child: ValueListenableBuilder(
+                valueListenable: _animator.picture,
+                builder: (_, picture, _) => _buildGarden(
+                  today,
+                  world,
+                  picture,
+                  mascot,
+                  logged,
+                  hasGift: hasGift,
                 ),
               ),
-      ),
+            ),
     );
   }
 
@@ -600,7 +535,6 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     ({String speciesId, int stage}) mascot,
     int? logged, {
     required bool hasGift,
-    required bool passedTour,
   }) {
     final free = _freeBeds;
     final name = ref.watch(activeMascotProvider).value?.name;
@@ -613,7 +547,6 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
             child: Stack(
               children: [
                 GardenScene(
-                  key: _sceneKey,
                   animator: _animator,
                   camera: _camera,
                   mascot: mascot,
@@ -633,7 +566,6 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
                   right: spacingSm,
                   bottom: spacingSm,
                   child: GardenControls(
-                    shopKey: _shopKey,
                     showsShop: _camera.showsShop,
                     following: _camera.following,
                     onFollow: _camera.follow,
@@ -650,25 +582,19 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
             ),
           ),
           GardenPanel(
-            key: _panelKey,
             maxHeight: math.max(
               _smallestPanel,
               constraints.maxHeight -
                   MediaQuery.heightOf(context) * _sceneShare,
             ),
-            child: _buildPanel(today, picture, logged, passedTour: passedTour),
+            child: _buildPanel(today, picture, logged),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildPanel(
-    GardenDay today,
-    GardenPicture picture,
-    int? logged, {
-    required bool passedTour,
-  }) {
+  Widget _buildPanel(GardenDay today, GardenPicture picture, int? logged) {
     final garden = _garden;
     final account = ref.read(gardenAccountProvider).value;
     final seeds = _seeds;
@@ -709,13 +635,6 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
       welcomeBack: _wasAway(today),
       onGo: _lookAt,
     );
-    // Offers no seed to buy while the walkthrough still brings the first.
-    if (seeds.isEmpty &&
-        garden.isEmpty &&
-        account?.welcomed == false &&
-        !passedTour) {
-      return const SizedBox.shrink();
-    }
     if (seeds.isEmpty && (garden.isEmpty || selected != null)) {
       // The sunflower has no lock, so the price alone decides.
       final affordable = (account?.balance ?? 0) >= seedPrice;
@@ -758,7 +677,6 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
           ),
         ),
         _ when thirsty.isNotEmpty => thirstHint(),
-        _ when garden.isEmpty && !passedTour => const SizedBox.shrink(),
         _ when garden.isEmpty => PanelHint(_l10n.gardenFirstSeed),
         _ when _freeBeds.isEmpty => PanelHint(_l10n.gardenNoFreeBed),
         _ => PanelHint(_l10n.gardenChooseSeed),
@@ -770,7 +688,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
 
   /// The mascot greets once after each break.
   void _welcomeBack(GardenDay today) {
-    if (!_onScreen || _onTour) return;
+    if (!_onScreen) return;
     final away = _wasAway(today);
     if (away && !_welcomedBack) _animator.welcomeBack();
     _welcomedBack = away;

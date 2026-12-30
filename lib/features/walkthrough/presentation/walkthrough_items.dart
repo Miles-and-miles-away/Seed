@@ -1,66 +1,106 @@
+import 'package:flutter/widgets.dart';
+
+import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 
-/// Stored in `settings.walkthroughFound` when the user skips the tour. No
-/// item counts as found, so the Eco-Dex entry for the full tour stays closed.
+/// Stored in `settings.walkthroughFound` when the user skips the tour. The
+/// Eco-Dex entry for the full tour then stays closed.
 const walkthroughSkipped = 'skipped';
 
-/// Everything the walkthrough asks a new user to find. [name] is the id
-/// stored in the user's `settings.walkthroughFound` list.
+/// What the mascot introduces. [name] is the id stored in the user's
+/// `settings.walkthroughFound` list, so a released name never changes.
+///
+/// To announce a new feature, add a value here with its step, button label
+/// and route. Users who already had the tour see it once after the update,
+/// or only the newest one if they missed some updates.
+/// New users do not, so name the feature in a step of the tour too.
 enum WalkthroughItem {
-  /// The greeting after mascot selection. Not a checklist entry.
-  intro,
-  logAction,
-  dailyChallenge,
-  sdg,
-  ecoFact,
-  calculators,
-  quiz,
-  garden,
-  progress;
+  /// The short tour for new users.
+  tour,
+  garden;
 
-  /// The entries shown in the checklist, in display order.
-  static final List<WalkthroughItem> checklist = values
-      .where((item) => item != intro)
+  /// The features added after the first tour, oldest first.
+  static final List<WalkthroughItem> features = values
+      .where((item) => item != tour)
       .toList(growable: false);
 
-  String label(AppLocalizations l10n) => switch (this) {
-    intro => '',
-    logAction => l10n.walkthroughItemLogAction,
-    dailyChallenge => l10n.walkthroughItemDailyChallenge,
-    sdg => l10n.walkthroughItemSdg,
-    ecoFact => l10n.walkthroughItemEcoFact,
-    calculators => l10n.walkthroughItemCalculators,
-    quiz => l10n.walkthroughItemQuiz,
-    garden => l10n.walkthroughItemGarden,
-    progress => l10n.walkthroughItemProgress,
+  /// The first step of the tour in older releases, stored on its own.
+  static const _olderTour = 'intro';
+
+  /// Whether a user who has seen [found] took or skipped a tour.
+  static bool hasToured(Iterable<String> found) =>
+      found.contains(tour.name) ||
+      found.contains(_olderTour) ||
+      found.contains(walkthroughSkipped);
+
+  /// What to show next to a user who has seen [found], or null for nothing.
+  static WalkthroughItem? next(Set<String> found) => hasToured(found)
+      ? features.where((item) => !found.contains(item.name)).lastOrNull
+      : tour;
+
+  List<WalkthroughStep> steps(
+    AppLocalizations l10n, {
+    required String mascotName,
+  }) => switch (this) {
+    tour => [
+      WalkthroughStep(
+        l10n.walkthroughIntroTitle(mascotName),
+        l10n.walkthroughIntroText,
+        WalkthroughTarget.mascot,
+      ),
+      WalkthroughStep(
+        l10n.walkthroughActionTitle,
+        l10n.walkthroughActionText,
+        WalkthroughTarget.action,
+      ),
+      WalkthroughStep(
+        l10n.walkthroughChallengeTitle,
+        l10n.walkthroughChallengeText,
+        WalkthroughTarget.challenge,
+      ),
+      WalkthroughStep(
+        l10n.walkthroughExploreTitle,
+        l10n.walkthroughExploreText,
+        WalkthroughTarget.explore,
+      ),
+    ],
+    garden => [
+      WalkthroughStep(
+        l10n.walkthroughGardenTitle,
+        l10n.walkthroughGardenText,
+        WalkthroughTarget.explore,
+      ),
+    ],
   };
 
-  /// The explanation, one short page per entry, tapped through in order.
-  List<String> pages(AppLocalizations l10n, {required String mascotName}) =>
-      switch (this) {
-        intro => [l10n.walkthroughIntro1(mascotName), l10n.walkthroughIntro2],
-        logAction => [l10n.walkthroughLogAction1],
-        dailyChallenge => [l10n.walkthroughDailyChallenge1],
-        sdg => [l10n.walkthroughSdg1],
-        ecoFact => [l10n.walkthroughEcoFact1],
-        calculators => [
-          l10n.walkthroughCalculators1,
-          l10n.walkthroughCalculators2,
-          l10n.walkthroughCalculators3,
-          l10n.walkthroughCalculators4,
-        ],
-        quiz => [l10n.walkthroughQuiz1],
-        garden => [
-          l10n.walkthroughGarden1,
-          l10n.walkthroughGarden2,
-          l10n.walkthroughGarden3,
-          l10n.walkthroughGarden4,
-          l10n.walkthroughGarden5,
-        ],
-        progress => [
-          l10n.walkthroughProgress1,
-          l10n.walkthroughProgress2,
-          l10n.walkthroughProgress3,
-        ],
-      };
+  /// The button that opens the feature, or null for the tour.
+  String? openLabel(AppLocalizations l10n) => switch (this) {
+    tour => null,
+    garden => l10n.walkthroughGardenOpen,
+  };
+
+  String? get route => switch (this) {
+    tour => null,
+    garden => appRoutes.garden,
+  };
+}
+
+/// One card of the walkthrough, and what it lights up on Home.
+class WalkthroughStep {
+  const WalkthroughStep(this.title, this.text, this.target);
+
+  final String title;
+  final String text;
+  final WalkthroughTarget target;
+}
+
+/// The parts of Home and its bottom bar that a step can light up.
+enum WalkthroughTarget {
+  mascot,
+  action,
+  challenge,
+  explore;
+
+  /// Goes on the one widget that shows this part.
+  GlobalKey get key => GlobalObjectKey(this);
 }

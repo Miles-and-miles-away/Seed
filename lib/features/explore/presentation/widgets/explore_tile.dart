@@ -19,8 +19,6 @@ const _textMinLineWidth =
 class ExploreTile extends StatelessWidget {
   const ExploreTile({
     required this.entry,
-    this.dimmed = false,
-    this.ringed = false,
     this.subtitle,
     this.trailingIcon,
     super.key,
@@ -34,12 +32,6 @@ class ExploreTile extends StatelessWidget {
   /// Replaces the chevron.
   final IconData? trailingIcon;
 
-  /// Faded while the walkthrough explains another tile.
-  final bool dimmed;
-
-  /// Gold-ringed while the walkthrough explains this tile.
-  final bool ringed;
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -50,46 +42,34 @@ class ExploreTile extends StatelessWidget {
       margin: EdgeInsets.zero,
       color: theme.colorScheme.surfaceContainerLow,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: borderRadiusLg,
-        side: ringed
-            ? const BorderSide(color: AppColors.gold, width: ringWidth)
-            : BorderSide.none,
-      ),
-      child: AnimatedOpacity(
-        opacity: dimmed ? opacityMuted : 1,
-        duration: durationNormal,
-        child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: spacingLg),
-          minVerticalPadding: spacingMd,
-          leading: CircleAvatar(
-            radius: _discRadius,
-            backgroundColor: color.withValues(alpha: opacityLight),
-            child: Icon(
-              entry.icon,
-              color: readableTextColor(color, theme.brightness),
-            ),
+      shape: RoundedRectangleBorder(borderRadius: borderRadiusLg),
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: spacingLg),
+        minVerticalPadding: spacingMd,
+        leading: CircleAvatar(
+          radius: _discRadius,
+          backgroundColor: color.withValues(alpha: opacityLight),
+          child: Icon(
+            entry.icon,
+            color: readableTextColor(color, theme.brightness),
           ),
-          title: PhraseText(
-            entry.title(l10n),
-            minLineWidth: _textMinLineWidth,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          subtitle: PhraseText(
-            subtitle ?? entry.subtitle(l10n),
-            minLineWidth: _textMinLineWidth,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-          trailing: Icon(
-            trailingIcon ?? Icons.chevron_right,
-            size: _chevronSize,
-          ),
-          onTap: () => context.push(entry.route),
         ),
+        title: PhraseText(
+          entry.title(l10n),
+          minLineWidth: _textMinLineWidth,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        subtitle: PhraseText(
+          subtitle ?? entry.subtitle(l10n),
+          minLineWidth: _textMinLineWidth,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        trailing: Icon(trailingIcon ?? Icons.chevron_right, size: _chevronSize),
+        onTap: () => context.push(entry.route),
       ),
     );
   }

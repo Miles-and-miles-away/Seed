@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/gestures.dart';
@@ -18,10 +17,8 @@ import 'package:seed_app/features/food/domain/services/food_calculator.dart';
 import 'package:seed_app/features/food/presentation/providers/food_providers.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/features/quiz/quiz.dart';
-import 'package:seed_app/features/settings/data/models/user_settings_model.dart';
 import 'package:seed_app/features/transport/data/models/transport_mode_model.dart';
 import 'package:seed_app/features/transport/presentation/providers/transport_providers.dart';
-import 'package:seed_app/features/walkthrough/walkthrough.dart';
 import 'package:seed_app/shared/domain/carbon_comparison.dart';
 import 'package:seed_app/shared/domain/quiz_deck.dart';
 import 'package:seed_app/shared/widgets/confetti_painter.dart';
@@ -30,7 +27,6 @@ import 'package:seed_app/shared/widgets/widgets.dart';
 import '../../../helpers/dataset_helpers.dart';
 import '../../../helpers/test_helpers.dart';
 import '../../energy/energy_fixtures.dart';
-import '../../walkthrough/walkthrough_test_support.dart';
 
 final _ledBulb = behavior(
   'led_bulb',
@@ -1444,54 +1440,6 @@ void main() {
         if (right > left) rightBigger++;
       }
       expect(rightBigger / seeds, inInclusiveRange(0.3, 0.7));
-    });
-  });
-
-  group('first visit', () {
-    double lift(WidgetTester tester) =>
-        tester.getTopLeft(find.byType(QuizTokenCard).first).dy -
-        spacingXs -
-        tester.getRect(arrows.first).bottom;
-
-    testWidgets('the arrows wait for the walkthrough, then bob', (
-      tester,
-    ) async {
-      final settings = StreamController<UserSettingsModel>();
-      addTearDown(settings.close);
-      await tester.pumpWidget(
-        createTestWidget(
-          overrides: [
-            ...walkthroughOverrides(settings: settings.stream),
-            energyBehaviorsProvider.overrideWith((_) async => _pair),
-            energyCarrierFactorsProvider.overrideWith(
-              (_) async => const CarrierFactors(grid: 458, gas: 182),
-            ),
-            foodItemsProvider.overrideWith((_) async => const []),
-            transportModesProvider.overrideWith((_) async => const []),
-          ],
-          child: HigherOrLowerScreen(random: Random(1)),
-        ),
-      );
-      settings.add(settingsWith([WalkthroughItem.intro]));
-      await tester.pump();
-      await tester.pump();
-      expect(arrows, findsNWidgets(2));
-
-      // Covered by the walkthrough: still, frame by frame.
-      for (var frame = 0; frame < 120; frame++) {
-        await tester.pump(const Duration(milliseconds: 16));
-        expect(lift(tester), closeTo(0, 0.01), reason: 'frame $frame');
-      }
-
-      // The walkthrough is done: the bob plays now, where it can be seen.
-      settings.add(settingsWith([WalkthroughItem.intro, WalkthroughItem.quiz]));
-      var highest = 0.0;
-      for (var frame = 0; frame < 120; frame++) {
-        await tester.pump(const Duration(milliseconds: 16));
-        highest = max(highest, lift(tester));
-      }
-      expect(highest, greaterThan(4));
-      await flushOverlayTimers(tester);
     });
   });
 

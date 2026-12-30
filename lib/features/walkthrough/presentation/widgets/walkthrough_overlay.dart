@@ -1,578 +1,397 @@
 import 'dart:async';
-import 'dart:math' as math;
+import 'dart:math';
 
 import 'package:flutter/material.dart' hide Durations;
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:seed_app/app/app_bottom_nav.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
-import 'package:seed_app/core/theme/text_styles.dart';
+import 'package:seed_app/core/theme/app_colors.dart';
 import 'package:seed_app/core/utils/reduce_motion.dart';
-import 'package:seed_app/features/eco_dex/presentation/providers/eco_dex_providers.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
-import 'package:seed_app/features/mascot/presentation/widgets/mascot_display.dart';
-import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
-import 'package:seed_app/shared/providers/analytics_providers.dart';
-import 'package:seed_app/shared/widgets/celebration_overlay.dart';
-import 'package:seed_app/shared/widgets/confetti_painter.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
 
-import '../providers/walkthrough_providers.dart';
 import '../walkthrough_items.dart';
-import 'walkthrough_checklist_row.dart';
 
-/// Bubble text width at 320pt: bubble inset, card margin, card padding.
-const _bubbleMinLineWidth =
-    phraseNarrowestScreenWidth - 2 * (spacingXxl + cardMargin + spacingLg);
+const _maxCardWidth = 480.0;
+const _dotSize = 8.0;
 
-const _mascotSize = 120.0;
-const _compactMascotSize = 80.0;
-const _tightMascotSize = 40.0;
+/// Card text width at 320pt: card inset and card padding.
+const _textMinLineWidth =
+    phraseNarrowestScreenWidth - 2 * (spacingLg + spacingXl);
 
-/// Compact bubble height that does not scale with text.
-const _bubbleChrome =
-    8 * spacingLg + _compactMascotSize + spacingSm + 2 * cardMargin;
-
-/// Name, two lines of page text and the button label at text scale 1.
-const _bubbleMinText = 92.0;
-
-/// From this scale on, text scrolls so that the band keeps its spotlight.
-const _maxBandTextScale = 1.5;
-
-/// A band shorter than this gets the full scrim and a centred bubble.
-double _minBandHeight(TextScaler scaler) =>
-    _bubbleChrome +
-    scaler.clamp(maxScaleFactor: _maxBandTextScale).scale(_bubbleMinText);
-
-/// A band shorter than this puts the mascot beside its name.
-double _roomyBandHeight(TextScaler scaler) =>
-    _bubbleChrome + kMinInteractiveDimension + scaler.scale(2 * _bubbleMinText);
-
-/// The Eco-Dex entry that a finished walkthrough unlocks.
-const _completionEntry = 'bio_10';
-
-/// Fraction of its height the bubble slides in by, from away from the rect.
-const _slideOffset = 0.1;
-
-/// The mascot explaining one walkthrough item over a dark scrim: short
-/// pages tapped through in order. The intro ends on the checklist.
-/// Finding the final checklist entry appends a confetti completion page.
+/// One card over Home that steps through [item]. The card keeps its place
+/// and size, and the light glides from one part of the screen to the next.
 class WalkthroughOverlay extends ConsumerStatefulWidget {
   const WalkthroughOverlay({
     required this.item,
-    required this.onDismiss,
-    this.spotlight,
-    this.onPage,
-    this.skipPages = const {},
+    required this.onClose,
     super.key,
   });
 
   final WalkthroughItem item;
-  final VoidCallback onDismiss;
 
-  /// Pages that say nothing new to this user. Never the last one.
-  final Set<int> skipPages;
-
-  /// A rect on the surface being explained, per page; null for a page
-  /// with nothing to show. The scrim leaves it clear and the bubble sits
-  /// in the taller free band beside it instead of centred.
-  final Rect? Function(int page)? spotlight;
-
-  /// Reports the page being shown, and null on dismiss, so the surface
-  /// under a spotlight can highlight the part being explained.
-  final ValueChanged<int?>? onPage;
+  /// Called once, after the fade out. Not completed means skipped.
+  final void Function({required bool completed}) onClose;
 
   @override
   ConsumerState<WalkthroughOverlay> createState() => _WalkthroughOverlayState();
 }
 
-class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay> {
+class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay>
+    with TickerProviderStateMixin {
+  late final _fade = AnimationController(vsync: this, duration: durationNormal);
+  late final _move = AnimationController(
+    vsync: this,
+    duration: durationMedium,
+    value: 1,
+  );
+  final _text = ScrollController();
+  final _cardKey = GlobalKey();
   int _page = 0;
-  bool _done = false;
-  final _scroll = ScrollController();
+  int _previous = 0;
+  Rect? _from;
+  Rect? _light;
 
-  /// Frozen at open so the page count cannot change under the user.
-  late final bool _completes;
+  /// What the step on show lights up.
+  late WalkthroughTarget _target;
+
+  /// Where [_target] was at the last build.
+  Rect? _lit;
+  bool _closing = false;
 
   @override
   void initState() {
     super.initState();
-    final found = {...?ref.read(walkthroughFoundProvider), widget.item.name};
-    _completes =
-        widget.item != WalkthroughItem.intro &&
-        WalkthroughItem.checklist.every((i) => found.contains(i.name)) &&
-        !_joinedLater;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _show(0);
+    WidgetsBinding.instance.addPostFrameCallback((time) {
+      _scrollHome();
+      _follow(time);
     });
   }
 
-  /// The garden joined the list after some users had finished it.
-  bool get _joinedLater =>
-      widget.item == WalkthroughItem.garden &&
-      ref.read(ecoDexDiscoveredProvider).contains(_completionEntry);
+  /// Keeps the light on a target that scrolls or grows. Asks for no frame.
+  void _follow(Duration _) {
+    if (!mounted) return;
+    if (_rectOf(_target) != _lit) setState(() {});
+    WidgetsBinding.instance.addPostFrameCallback(_follow);
+  }
+
+  Duration _paced(Duration duration) =>
+      reduceMotionOf(context) ? Duration.zero : duration;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _fade.duration = _paced(durationNormal);
+    _move.duration = _paced(durationMedium);
+    if (!_closing) unawaited(_fade.forward());
+  }
 
   @override
   void dispose() {
-    _scroll.dispose();
+    _fade.dispose();
+    _move.dispose();
+    _text.dispose();
     super.dispose();
+  }
+
+  void _goOn(List<WalkthroughStep> steps) {
+    if (_move.isAnimating || _closing) return;
+    if (_page == steps.length - 1) {
+      unawaited(_close(completed: true));
+      return;
+    }
+    setState(() {
+      _previous = _page;
+      _page += 1;
+      _from = _light;
+    });
+    if (_text.hasClients) _text.jumpTo(0);
+    _reveal(steps[_page].target);
+    unawaited(_move.forward(from: 0));
+  }
+
+  Future<void> _close({required bool completed}) async {
+    if (_closing) return;
+    _closing = true;
+    _scrollHome();
+    await _fade.reverse();
+    if (mounted) widget.onClose(completed: completed);
+  }
+
+  /// Scrolls Home just enough to lift the challenge clear of the card, or
+  /// back to its top for any other [target].
+  void _reveal(WalkthroughTarget target) {
+    if (target != WalkthroughTarget.challenge) return _scrollHome();
+    final part = _boxOf(target.key);
+    final card = _boxOf(_cardKey);
+    if (part == null || card == null) return;
+    final covered = part.bottom + spacingLg - card.top;
+    final room = part.top - MediaQuery.viewPaddingOf(context).top - spacingLg;
+    final by = min(covered, room);
+    if (by > 0) _scrollBy(by);
+  }
+
+  void _scrollHome() => _scrollBy(double.negativeInfinity);
+
+  void _scrollBy(double delta) {
+    final part = WalkthroughTarget.challenge.key.currentContext;
+    final home = part == null ? null : Scrollable.maybeOf(part)?.position;
+    if (home == null) return;
+    final to = (home.pixels + delta).clamp(0.0, home.maxScrollExtent);
+    if (to == home.pixels) return;
+    final duration = _paced(durationMedium);
+    if (duration == Duration.zero) return home.jumpTo(to);
+    unawaited(
+      home.animateTo(to, duration: duration, curve: Curves.easeInOutCubic),
+    );
+  }
+
+  Rect? _boxOf(GlobalKey key) {
+    final box = key.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.hasSize || box.size.isEmpty) return null;
+    return box.localToGlobal(Offset.zero) & box.size;
+  }
+
+  Rect? _rectOf(WalkthroughTarget target) => _boxOf(
+    target.key,
+  )?.inflate(spacingXs).intersect(Offset.zero & MediaQuery.sizeOf(context));
+
+  Rect? _lightNow() {
+    final to = _lit = _rectOf(_target);
+    final t = Curves.easeInOutCubic.transform(_move.value);
+    return _light = to == null ? null : Rect.lerp(_from ?? to, to, t);
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
-    final item = widget.item;
-    final mascotName =
-        ref.watch(activeMascotProvider.select((m) => m.value?.name)) ?? '';
-    final assetPath = ref.watch(activeMascotAssetPathProvider);
-    final pages = [
-      ...item.pages(l10n, mascotName: mascotName),
-      if (_completes) l10n.walkthroughComplete,
-    ];
-    final isLast = _page == pages.length - 1;
-    final buttonLabel = !isLast
-        ? l10n.walkthroughNext
-        : item == WalkthroughItem.intro
-        ? l10n.walkthroughStart
-        : l10n.walkthroughGotIt;
-
-    // Per overlay, not per page, so a fallback page keeps the same size.
-    final compact = widget.spotlight != null;
-    final mascotSize = compact ? _compactMascotSize : _mascotSize;
-    final height = MediaQuery.sizeOf(context).height;
-    final safe = MediaQuery.paddingOf(context);
-    final rect = widget.spotlight?.call(_page);
-    // The bubble takes the taller of the two bands beside the rect.
-    final rectBelow = rect != null && rect.center.dy < height / 2;
-    final band = switch (rect) {
-      null => 0.0,
-      _ when rectBelow => height - safe.bottom - rect.bottom,
-      _ => rect.top - safe.top,
-    };
-    final scaler = MediaQuery.textScalerOf(context);
-    final fits = band >= _minBandHeight(scaler);
-    final tight = compact && (fits ? band : height) < _roomyBandHeight(scaler);
-    final inset = tight
-        ? spacingSm
-        : compact
-        ? spacingLg
-        : spacingXxl;
-    final spotlight = fits ? rect : null;
-    final below = fits && rectBelow;
-    final (bandTop, bandBottom) = switch (spotlight) {
-      null => (0.0, 0.0),
-      final clear when below => (clear.bottom, 0.0),
-      final clear => (0.0, height - clear.top),
-    };
-    final still = reduceMotionOf(context);
-    final slide = spotlight == null || still
-        ? 0.0
-        : below
-        ? _slideOffset
-        : -_slideOffset;
-
-    final avatarSize = tight ? _tightMascotSize : mascotSize;
-    // Still, since a second live mascot over Home stalls the UI thread.
-    final avatar = assetPath == null
-        ? SizedBox(height: avatarSize)
-        : MascotAvatar(assetPath: assetPath, size: avatarSize, animate: false);
-    final name = Text(
-      mascotName,
-      style: theme.textTheme.titleMedium?.copyWith(
-        color: Colors.white,
-        fontWeight: FontWeight.bold,
-      ),
+    final mascotName = ref.watch(
+      activeMascotProvider.select((m) => m.value?.name ?? ''),
     );
-    final text = Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (tight)
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              avatar,
-              const SizedBox(width: spacingSm),
-              Flexible(child: name),
-            ],
-          )
-        else ...[
-          avatar,
-          const SizedBox(height: spacingSm),
-          name,
-        ],
-        SizedBox(height: tight ? spacingXs : spacingLg),
-        Card(
-          child: Padding(
-            padding: EdgeInsets.all(tight ? spacingMd : spacingLg),
-            child: Semantics(
-              liveRegion: true,
-              child: PhraseText(
-                pages[_page],
-                minLineWidth: _bubbleMinLineWidth,
-                style: theme.textTheme.bodyLarge,
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ),
-        ).animate(key: ValueKey(_page)).fadeIn(duration: durationNormal),
-        if (isLast && item == WalkthroughItem.intro) ...[
-          const SizedBox(height: spacingXl),
-          const _Checklist(),
-        ],
-      ],
-    );
+    final steps = widget.item.steps(l10n, mascotName: mascotName);
+    _target = steps[_page].target;
+    final bar =
+        appBottomNavHeight(context) + MediaQuery.viewPaddingOf(context).bottom;
 
     return PopScope(
       canPop: false,
-      child: CelebrationOverlay(
-        clearRect: spotlight,
-        clearRadius: item == WalkthroughItem.garden ? borderRadiusXxl : null,
-        children: [
-          if (_completes && isLast) const TimedConfettiLayer(),
-          Positioned(
-            left: 0,
-            right: 0,
-            top: bandTop,
-            bottom: bandBottom,
-            child: SafeArea(
-              top: !below,
-              bottom: spotlight == null || below,
-              child: Align(
-                alignment: spotlight == null
-                    ? Alignment.center
-                    : below
-                    ? Alignment.topCenter
-                    : Alignment.bottomCenter,
-                child: Padding(
-                  padding: EdgeInsets.all(inset),
-                  // Outside the scroll view, so a short band never hides it.
-                  child:
-                      Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(
-                            child: _FadingEnd(
-                              controller: _scroll,
-                              child: SingleChildScrollView(
-                                controller: _scroll,
-                                child: text,
-                              ),
-                            ),
-                          ),
-                          SizedBox(height: inset),
-                          CelebrationButton(
-                            label: buttonLabel,
-                            onPressed: () => _advance(isLast: isLast),
-                          ),
-                          if (item == WalkthroughItem.garden && !isLast)
-                            TextButton(
-                              onPressed: () => _skipToEnd(pages.length - 1),
-                              style: TextButton.styleFrom(
-                                foregroundColor: Colors.white,
-                              ),
-                              child: Text(l10n.buttonSkip),
-                            )
-                          else if (item != WalkthroughItem.garden &&
-                              !_completes)
-                            TextButton(
-                              onPressed: _skip,
-                              style: TextButton.styleFrom(
-                                foregroundColor: Colors.white,
-                              ),
-                              child: Text(l10n.walkthroughSkip),
-                            ),
-                        ],
-                      ).animate().slideY(
-                        begin: slide,
-                        end: 0,
-                        duration: durationNormal,
+      onPopInvokedWithResult: (_, _) => _close(completed: false),
+      child: FadeTransition(
+        opacity: _fade,
+        child: Material(
+          type: MaterialType.transparency,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: AnimatedBuilder(
+                  animation: _move,
+                  builder: (_, _) =>
+                      CustomPaint(painter: _ScrimPainter(_lightNow())),
+                ),
+              ),
+              Positioned.fill(
+                bottom: bar,
+                child: SafeArea(
+                  bottom: false,
+                  minimum: const EdgeInsets.all(spacingLg),
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: _maxCardWidth,
                       ),
+                      child: _card(l10n, steps),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _card(AppLocalizations l10n, List<WalkthroughStep> steps) {
+    final colors = Theme.of(context).colorScheme;
+    final openLabel = widget.item.openLabel(l10n);
+    final isLast = _page == steps.length - 1;
+    return Material(
+      key: _cardKey,
+      color: colors.surface,
+      borderRadius: borderRadiusXl,
+      child: Padding(
+        padding: const EdgeInsets.all(spacingXl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Flexible(
+              child: SingleChildScrollView(
+                controller: _text,
+                child: AnimatedBuilder(
+                  animation: _move,
+                  // Every step takes part in the layout, so the card is as
+                  // tall as the longest and never changes size.
+                  builder: (_, _) => Stack(
+                    children: [
+                      for (final (i, step) in steps.indexed)
+                        ExcludeSemantics(
+                          excluding: i != _page,
+                          child: Opacity(
+                            opacity: _opacityOf(i),
+                            child: _StepText(step),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
+            const SizedBox(height: spacingLg),
+            Row(
+              children: [
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Visibility(
+                      visible: steps.length == 1 || !isLast,
+                      maintainState: true,
+                      maintainAnimation: true,
+                      maintainSize: true,
+                      child: TextButton(
+                        onPressed: () => _close(completed: false),
+                        child: Text(
+                          openLabel == null
+                              ? l10n.buttonSkip
+                              : l10n.walkthroughNoThanks,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                if (steps.length > 1) _Dots(count: steps.length, page: _page),
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: FilledButton(
+                      onPressed: () => _goOn(steps),
+                      child: Text(
+                        !isLast
+                            ? l10n.walkthroughNext
+                            : openLabel ?? l10n.walkthroughStart,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The old text is gone before the new one comes, so they never overlap.
+  double _opacityOf(int step) {
+    final t = _move.value;
+    if (step == _page) return (2 * t - 1).clamp(0, 1);
+    if (step == _previous) return (1 - 2 * t).clamp(0, 1);
+    return 0;
+  }
+}
+
+class _StepText extends StatelessWidget {
+  const _StepText(this.step);
+
+  final WalkthroughStep step;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          PhraseText(
+            step.title,
+            minLineWidth: _textMinLineWidth,
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: spacingSm),
+          PhraseText(
+            step.text,
+            minLineWidth: _textMinLineWidth,
+            style: theme.textTheme.bodyLarge,
           ),
         ],
       ),
     );
   }
-
-  /// Goes to the end, but never past the words that close the whole list.
-  void _skipToEnd(int last) =>
-      _completes ? _show(last) : _advance(isLast: true);
-
-  /// The surface may scroll for the page, so its rect counts a frame later.
-  void _show(int page) {
-    widget.onPage?.call(page);
-    WidgetsBinding.instance
-      ..addPostFrameCallback((_) {
-        if (!mounted) return;
-        setState(() => _page = page);
-        if (_scroll.hasClients) _scroll.jumpTo(0);
-      })
-      ..ensureVisualUpdate();
-  }
-
-  void _advance({required bool isLast}) {
-    if (!isLast) {
-      var next = _page + 1;
-      while (widget.skipPages.contains(next)) {
-        next++;
-      }
-      return _show(next);
-    }
-    if (_done) return;
-    _done = true;
-    widget.onPage?.call(null);
-    final analytics = ref.read(analyticsServiceProvider);
-    ref.read(settingsProvider.notifier).markWalkthroughFound(widget.item.name);
-    analytics.logWalkthroughItemFound(item: widget.item.name);
-    if (_completes) analytics.logWalkthroughCompleted();
-    widget.onDismiss();
-  }
-
-  void _skip() {
-    if (_done) return;
-    _done = true;
-    widget.onPage?.call(null);
-    ref
-        .read(settingsProvider.notifier)
-        .markWalkthroughFound(walkthroughSkipped);
-    widget.onDismiss();
-  }
 }
 
-/// Fades the lower edge of a scroll view while there is more below it, with
-/// an arrow that goes there.
-class _FadingEnd extends StatefulWidget {
-  const _FadingEnd({required this.controller, required this.child});
+class _Dots extends StatelessWidget {
+  const _Dots({required this.count, required this.page});
 
-  final ScrollController controller;
-  final Widget child;
-
-  @override
-  State<_FadingEnd> createState() => _FadingEndState();
-}
-
-class _FadingEndState extends State<_FadingEnd> {
-  static const double _fade = 24;
-  static const double _arrowSize = 32;
-
-  /// The strip that a tap scrolls on. No words show under its arrow.
-  static const double _strip = _fade + _arrowSize;
-
-  bool _hasMore = false;
-
-  bool _onMetrics(ScrollMetrics metrics) {
-    final hasMore = metrics.extentAfter > 1;
-    if (hasMore != _hasMore) setState(() => _hasMore = hasMore);
-    return false;
-  }
-
-  void _goOn() {
-    final position = widget.controller.position;
-    final to = math.min(
-      position.pixels + position.viewportDimension - _strip,
-      position.maxScrollExtent,
-    );
-    if (reduceMotionOf(context)) return position.jumpTo(to);
-    unawaited(
-      position.animateTo(to, duration: durationNormal, curve: Curves.easeOut),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) => Stack(
-    alignment: Alignment.bottomCenter,
-    children: [
-      _fading(),
-      if (_hasMore)
-        SizedBox(
-          width: double.infinity,
-          height: _strip,
-          child: GestureDetector(
-            behavior: HitTestBehavior.translucent,
-            excludeFromSemantics: true,
-            onTap: _goOn,
-            child: const IgnorePointer(
-              child: Align(
-                alignment: Alignment.bottomCenter,
-                child: _Arrow(size: _arrowSize),
-              ),
-            ),
-          ),
-        ),
-    ],
-  );
-
-  Widget _fading() => NotificationListener<ScrollMetricsNotification>(
-    onNotification: (it) => _onMetrics(it.metrics),
-    child: NotificationListener<ScrollUpdateNotification>(
-      onNotification: (it) => _onMetrics(it.metrics),
-      child: ShaderMask(
-        blendMode: BlendMode.dstIn,
-        shaderCallback: (bounds) => LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          stops: [
-            1 - math.min(1, _strip / bounds.height),
-            1 - math.min(1, _arrowSize / bounds.height),
-          ],
-          colors: [
-            Colors.white,
-            if (_hasMore) Colors.transparent else Colors.white,
-          ],
-        ).createShader(bounds),
-        child: widget.child,
-      ),
-    ),
-  );
-}
-
-class _Arrow extends StatelessWidget {
-  const _Arrow({required this.size});
-
-  final double size;
+  final int count;
+  final int page;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return CircleAvatar(
-      radius: size / 2,
-      backgroundColor: colors.primary,
-      child: Icon(
-        Icons.arrow_downward,
-        size: size - 2 * spacingXs,
-        color: colors.onPrimary,
+    return ExcludeSemantics(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: spacingSm,
+        children: [
+          for (var i = 0; i < count; i++)
+            CircleAvatar(
+              radius: _dotSize / 2,
+              backgroundColor: i == page
+                  ? colors.primary
+                  : colors.outlineVariant,
+            ),
+        ],
       ),
     );
   }
 }
 
-class _Checklist extends StatelessWidget {
-  const _Checklist();
+/// Darkens the screen around [light] and draws a gold line round it.
+class _ScrimPainter extends CustomPainter {
+  const _ScrimPainter(this.light);
+
+  final Rect? light;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          l10n.walkthroughChecklistTitle.toUpperCase(),
-          style: theme.overline?.copyWith(
-            color: Colors.white.withValues(alpha: opacityStrong),
-          ),
-        ),
-        const SizedBox(height: spacingSm),
-        for (final item in WalkthroughItem.checklist)
-          WalkthroughChecklistRow(
-            item: item,
-            iconColor: Colors.white.withValues(alpha: opacityMedium),
-            textColor: Colors.white,
-          ),
-      ],
+  void paint(Canvas canvas, Size size) {
+    final scrim = Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRect(Offset.zero & size);
+    final light = this.light;
+    final hole = light == null ? null : borderRadiusLg.toRRect(light);
+    if (hole != null) scrim.addRRect(hole);
+    canvas.drawPath(
+      scrim,
+      Paint()..color = Colors.black.withValues(alpha: opacityStrong),
     );
-  }
-}
-
-/// Shows [item]'s explanation; resolves when dismissed. Callers check
-/// [walkthroughPendingProvider] first, or use [WalkthroughTrigger].
-Future<void> showWalkthroughItem(
-  BuildContext context,
-  WalkthroughItem item, {
-  Rect? Function(int page)? spotlight,
-  ValueChanged<int?>? onPage,
-  Set<int> skipPages = const {},
-}) {
-  return showCelebrationOverlay(
-    context,
-    (onDismiss) => WalkthroughOverlay(
-      item: item,
-      onDismiss: onDismiss,
-      spotlight: spotlight,
-      onPage: onPage,
-      skipPages: skipPages,
-    ),
-    haptic: false,
-  );
-}
-
-/// Pops [item]'s explanation once, the first time this subtree is shown
-/// while the item is still pending. Arms again after a Settings reset.
-class WalkthroughTrigger extends ConsumerStatefulWidget {
-  const WalkthroughTrigger({
-    required this.item,
-    required this.child,
-    this.enabled = true,
-    this.spotlight,
-    this.onPage,
-    this.skipPages = const {},
-    super.key,
-  });
-
-  final WalkthroughItem item;
-  final Widget child;
-
-  /// See [WalkthroughOverlay.skipPages]. Read when the overlay opens.
-  final Set<int> skipPages;
-  final bool enabled;
-
-  /// See [WalkthroughOverlay.spotlight] and [WalkthroughOverlay.onPage].
-  final Rect? Function(int page)? spotlight;
-  final ValueChanged<int?>? onPage;
-
-  @override
-  ConsumerState<WalkthroughTrigger> createState() => _WalkthroughTriggerState();
-}
-
-class _WalkthroughTriggerState extends ConsumerState<WalkthroughTrigger> {
-  bool _shown = false;
-  Animation<double>? _transition;
-
-  @override
-  void dispose() {
-    _transition?.removeStatusListener(_onTransition);
-    super.dispose();
-  }
-
-  void _show() {
-    if (!mounted) return;
-    showWalkthroughItem(
-      context,
-      widget.item,
-      spotlight: widget.spotlight,
-      onPage: widget.onPage,
-      skipPages: widget.skipPages,
+    if (hole == null) return;
+    canvas.drawRRect(
+      hole,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = ringWidth
+        ..color = AppColors.gold,
     );
   }
 
-  void _onTransition(AnimationStatus status) {
-    if (status != AnimationStatus.completed) return;
-    _transition?.removeStatusListener(_onTransition);
-    _transition = null;
-    _show();
-  }
-
   @override
-  Widget build(BuildContext context) {
-    final pending = ref.watch(walkthroughPendingProvider(widget.item));
-    if (!pending) {
-      _shown = false;
-    } else if (widget.enabled &&
-        !_shown &&
-        TickerMode.valuesOf(context).enabled) {
-      _shown = true;
-      // A route still sliding in would hand the spotlight a moving rect.
-      final transition = ModalRoute.of(context)?.animation;
-      if (transition != null && transition.status == AnimationStatus.forward) {
-        _transition = transition..addStatusListener(_onTransition);
-      } else {
-        WidgetsBinding.instance.addPostFrameCallback((_) => _show());
-      }
-    }
-    return widget.child;
-  }
+  bool shouldRepaint(_ScrimPainter old) => old.light != light;
 }

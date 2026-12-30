@@ -17,7 +17,7 @@ final _uid = NotifierProvider<_Value<String?>, String?>(() => _Value('a'));
 final _gift = NotifierProvider<_Value<int>, int>(() => _Value(0));
 
 final _toured = UserSettingsModel(
-  walkthroughFound: [WalkthroughItem.intro.name],
+  walkthroughFound: [WalkthroughItem.tour.name],
 );
 
 class _Value<T> extends Notifier<T> {

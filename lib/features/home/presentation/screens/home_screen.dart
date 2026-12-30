@@ -48,7 +48,6 @@ class HomeScreen extends ConsumerWidget {
     final level = ref.watch(currentUserProvider.select((u) => u.value?.level));
 
     return WalkthroughTrigger(
-      item: WalkthroughItem.intro,
       child: Scaffold(
         body: SafeArea(
           child: CustomScrollView(
@@ -95,12 +94,8 @@ class HomeScreen extends ConsumerWidget {
                       const SizedBox(height: spacingMd),
                     ],
 
-                    const WalkthroughShimmer(
-                      item: WalkthroughItem.dailyChallenge,
-                      child: DailyChallengeCard(),
-                    ),
+                    DailyChallengeCard(key: WalkthroughTarget.challenge.key),
                     const SizedBox(height: spacingMd),
-                    const WalkthroughRemainingCard(),
                     const MultiDayChallengeCard(),
                     const SizedBox(height: spacingMd),
                     const EcoDexNextUpSection(maxItems: 1),
@@ -131,16 +126,13 @@ class HomeScreen extends ConsumerWidget {
                   height: SdgCarousel.heightFor(
                     MediaQuery.textScalerOf(context),
                   ),
-                  child: WalkthroughShimmer(
-                    item: WalkthroughItem.sdg,
-                    child: SdgCarousel(
-                      goals: ref.watch(sdgGoalsDataProvider).value?.goals ?? [],
-                      locale: Localizations.localeOf(context).languageCode,
-                      resetSignal: ref.watch(homeVisitSignalProvider),
-                      onGoalTap: (goal) {
-                        context.push(appRoutes.sdgDetail(goal.number));
-                      },
-                    ),
+                  child: SdgCarousel(
+                    goals: ref.watch(sdgGoalsDataProvider).value?.goals ?? [],
+                    locale: Localizations.localeOf(context).languageCode,
+                    resetSignal: ref.watch(homeVisitSignalProvider),
+                    onGoalTap: (goal) {
+                      context.push(appRoutes.sdgDetail(goal.number));
+                    },
                   ),
                 ),
               ),
@@ -189,9 +181,7 @@ class HomeScreen extends ConsumerWidget {
     final stageName = ref.watch(stageLocalizedNameProvider(locale));
     // Rebuilds at midnight, so a streak broken overnight reads 0.
     ref.watch(dayChangeProvider);
-    final introPending = ref.watch(
-      walkthroughPendingProvider(WalkthroughItem.intro),
-    );
+    final introduces = ref.watch(nextWalkthroughItemProvider) != null;
 
     return MascotHousing(
       child: MascotGreetingBubble(
@@ -254,38 +244,44 @@ class HomeScreen extends ConsumerWidget {
             ],
           ),
         ),
-        child: switch (ref.watch(mascotAsleepProvider)) {
-          null => const SizedBox.square(dimension: _mascotSize),
-          true => MascotSign(
-            size: _mascotSize,
-            back:
-                ref.watch(dailyGreetingDueProvider) &&
-                ref.watch(returningAfterBreakProvider),
-            onTap: () => context.push(appRoutes.garden),
-          ),
-          false => Semantics(
-            container: true,
-            button: true,
-            label: l10n.mascotLinkTitle,
-            child: GestureDetector(
-              onTap: () => context.push(appRoutes.mascot),
-              // A celebration covers the hero, so its ticker stops.
-              child: ValueListenableBuilder<int>(
-                valueListenable: celebrationsPending(context),
-                builder: (context, pending, child) =>
-                    TickerMode(enabled: pending == 0, child: child!),
-                child: MascotDisplay(
-                  size: _mascotSize,
-                  idles: true,
-                  drowsy:
-                      ref.watch(isBedTimeProvider) &&
-                      ref.watch(mascotKeptUpProvider) == false,
-                  greets: !introPending,
+        child: KeyedSubtree(
+          key: WalkthroughTarget.mascot.key,
+          child: switch (ref.watch(mascotAsleepProvider)) {
+            null => const SizedBox.square(dimension: _mascotSize),
+            true => MascotSign(
+              size: _mascotSize,
+              back:
+                  ref.watch(dailyGreetingDueProvider) &&
+                  ref.watch(returningAfterBreakProvider),
+              onTap: () => context.push(appRoutes.garden),
+            ),
+            false => Semantics(
+              container: true,
+              button: true,
+              label: l10n.mascotLinkTitle,
+              child: GestureDetector(
+                onTap: () => context.push(appRoutes.mascot),
+                // A celebration covers the hero, so its ticker stops. The
+                // walkthrough lights the hero up, so there it lives on.
+                child: ValueListenableBuilder<int>(
+                  valueListenable: celebrationsPending(context),
+                  builder: (context, pending, child) => TickerMode(
+                    enabled: pending == 0 || introduces,
+                    child: child!,
+                  ),
+                  child: MascotDisplay(
+                    size: _mascotSize,
+                    idles: true,
+                    drowsy:
+                        ref.watch(isBedTimeProvider) &&
+                        ref.watch(mascotKeptUpProvider) == false,
+                    greets: !introduces,
+                  ),
                 ),
               ),
             ),
-          ),
-        },
+          },
+        ),
       ),
     );
   }

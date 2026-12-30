@@ -996,7 +996,7 @@ One document per user, `users/{uid}/garden/state` (`GardenAccount`):
 | `seeds` | Plant kind -> count in the seed bag |
 | `biomes` | Biome -> `cols` and `rows` |
 | `birthdaySeeds` | Number of birthday seeds that the user took |
-| `welcomed` | The user has the walkthrough's sunflower seed |
+| `welcomed` | The user has the sunflower seed of the first visit |
 | `wateredOn` | Latest day with a watering (yyyy-MM-dd) |
 | `magicDrop` | `day`, `bed` and `kind` of the last magic drop. `bed` is empty after its use |
 | `planted` | Id of the bed that the last planting filled. The rules check this bed |
@@ -1084,7 +1084,7 @@ it.
 | Biomes and garden expansion | Done |
 | Camera that follows the mascot, pan and the garden map | Done |
 | Walk speed by mascot stage and distance | Done |
-| Garden walkthrough, also for existing users | Done |
+| Garden news card on Home for existing users | Done |
 | Deploy the security rules and the index exemption | Planned |
 
 #### Eco actions and the garden
@@ -1116,8 +1116,8 @@ The magic drop:
   The extra step then counts from the stage that the plant shows.
 - Rain does not use it. When its plant moves or is replaced, the app
   clears the drop.
-- It is the blue water drop with a gold rim and two sparkles. The shimmer
-  sweep of the walkthrough crosses it in rainbow colours. The body and
+- It is the blue water drop with a gold rim and two sparkles. A sweep of
+  light crosses it in rainbow colours. The body and
   the poured water stay blue.
 - Each magic drop that the user takes has a 10% chance of a lucky rain
   (`luckyRainChance`). The rain waters every other thirsty plant for free,
@@ -1175,7 +1175,7 @@ An uneven garden is intended. Any plant can grow in any biome.
 
 | Category | Plant | The link | When full grown |
 |----------|-------|----------|-----------------|
-| None (intro) | Sunflower | Given in the walkthrough, then for sale to all | No effect of its own |
+| None (intro) | Sunflower | Given on the first visit, then for sale to all | No effect of its own |
 | Recycling | Pinwheel flower | Three curved petals chase each other, like the recycling arrows | Turns one third every few seconds |
 | Transport | Dandelion | A wheel with spokes, and its seeds travel with no fuel | Seeds float away |
 | Food | Strawberry | Food that grows at home | A berry grows, ripens and starts again |
@@ -1297,16 +1297,13 @@ user cannot water or move it, and the panel asks for an app update.
 
 ##### Walkthrough
 
-The walkthrough item `garden` has five pages: the garden, the gift seed,
-planting, daily watering and the shop. It gives the sunflower seed one
-time, also when the user skips the pages. `settings.walkthroughFound`
-stores each item that the user found, so an existing user sees only the
-garden item. A user who already has the welcome seed does not see the
-gift page and the planting page. The text of the walkthrough card
-scrolls when it does not fit. The space for the card stops growing at
-text scale 1.5, so the spotlight stays on screen. While more text
-follows, an arrow shows at the lower edge, and a tap there scrolls on.
-All walkthrough items share this card.
+The tour for new users names the garden in its Explore step. Users who
+already had the tour, or skipped it, see one card about the garden on Home
+after the update. The card opens the garden or goes away for good.
+
+The first visit to the garden gives the sunflower seed one time. The panel
+then says "Tap your seed to plant it", so the garden needs no tour of its
+own.
 
 ##### Open decisions
 
@@ -1327,7 +1324,6 @@ The code already has these choices. The owner must confirm them:
 - The biome price is 600.
 - The seed stage and the thresholds of 1, 2, 4 and 6 waterings. A test
   plant from before this change can show one stage lower.
-- The shared walkthrough card scrolls its text when it does not fit.
 
 ---
 
@@ -1586,7 +1582,7 @@ refinements. Ordered by priority:
 | EcoDexEntrySheet | Detail content, discovered date |
 | EcoDexLockedSheet | Hint text for locked entry |
 | GardenScreen | Plant, water, move, cancel, butterflies, magic drop, lucky rain, night, semantics, layout |
-| GardenScreen story | Walkthrough, birthday gift, garden map |
+| GardenScreen story | First visit, birthday gift, garden map |
 | GardenShopScreen | Seed tiles, confirm dialog, too few points, celebration |
 | GardenSeedScreen | Growth stages, locked progress, golden lavender, Plant |
 | GardenCard | Opens the garden, text by priority |
@@ -1672,7 +1668,7 @@ refinements. Ordered by priority:
 - [x] Each seed has its own page with its state and every growth stage
 - [x] The garden has three biomes that grow by a row or a column
 - [x] The camera follows the mascot, and the user can pan and zoom
-- [x] The walkthrough gives the first seed, also to existing users
+- [x] The first visit gives the first seed, also to existing users
 - [x] Tapping a plant shows its name, stage and waterings to go
 - [x] Works offline, with a screen reader and with reduced motion
 - [ ] Security rules and index exemption deployed

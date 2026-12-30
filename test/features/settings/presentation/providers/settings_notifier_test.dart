@@ -412,10 +412,12 @@ void main() {
         final c = await container();
         final notifier = c.read(settingsProvider.notifier);
 
-        await notifier.markWalkthroughFound('quiz');
-        await notifier.markWalkthroughFound('sdg');
-        await notifier.markWalkthroughFound('quiz');
-        expect((await settingsField())['walkthroughFound'], ['quiz', 'sdg']);
+        await notifier.markWalkthroughFound(['intro']);
+        await notifier.markWalkthroughFound(['intro', 'garden']);
+        expect((await settingsField())['walkthroughFound'], [
+          'intro',
+          'garden',
+        ]);
         expect(analytics.events, isEmpty);
 
         await notifier.resetWalkthrough();

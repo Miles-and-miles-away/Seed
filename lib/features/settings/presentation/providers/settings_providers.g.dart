@@ -461,19 +461,19 @@ final class AnalyticsEnabledProvider
 String _$analyticsEnabledHash() => r'b136c3eb860e46f7dee84318115ad619984da3ab';
 
 /// Walkthrough item ids the user has found, or null while signed out or
-/// until settings load, so nothing shimmers or pops on a guess.
+/// until settings load, so nothing pops up on a guess.
 
 @ProviderFor(walkthroughFound)
 final walkthroughFoundProvider = WalkthroughFoundProvider._();
 
 /// Walkthrough item ids the user has found, or null while signed out or
-/// until settings load, so nothing shimmers or pops on a guess.
+/// until settings load, so nothing pops up on a guess.
 
 final class WalkthroughFoundProvider
     extends $FunctionalProvider<Set<String>?, Set<String>?, Set<String>?>
     with $Provider<Set<String>?> {
   /// Walkthrough item ids the user has found, or null while signed out or
-  /// until settings load, so nothing shimmers or pops on a guess.
+  /// until settings load, so nothing pops up on a guess.
   WalkthroughFoundProvider._()
     : super(
         from: null,
@@ -693,7 +693,7 @@ final class SettingsNotifierProvider
   }
 }
 
-String _$settingsNotifierHash() => r'3dccc463f77f21eda8295e4a5ebde07cfdac652a';
+String _$settingsNotifierHash() => r'ce055afede24919b1221b60fcf7bd4d72c3eed11';
 
 /// Notifier that handles settings mutations.
 /// Uses AsyncValue to track loading and error states.

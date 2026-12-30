@@ -9,7 +9,6 @@ import 'package:seed_app/core/theme/app_colors.dart';
 import 'package:seed_app/features/sdg/data/sdg_data.dart';
 import 'package:seed_app/features/sdg/presentation/providers/sdg_providers.dart';
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
-import 'package:seed_app/features/walkthrough/walkthrough.dart';
 import 'package:seed_app/shared/services/analytics_service.dart';
 import 'package:seed_app/shared/widgets/error_display.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
@@ -55,43 +54,40 @@ class _SdgDetailScreenState extends ConsumerState<SdgDetailScreen> {
     final goal = sdgData.goalMap[widget.goalNumber] ?? sdgData.goals.first;
     final languageCode = ref.watch(currentLanguageProvider);
 
-    return WalkthroughTrigger(
-      item: WalkthroughItem.sdg,
-      child: Scaffold(
-        body: CustomScrollView(
-          slivers: [
-            _buildAppBar(goal, languageCode),
-            SliverPadding(
-              padding: const EdgeInsets.all(spacingXxl),
-              sliver: SliverList(
-                delegate: SliverChildListDelegate([
-                  _buildGoalBadge(context, goal),
-                  const SizedBox(height: spacingLg),
-                  PhraseText(
-                    goal.title(languageCode),
-                    minLineWidth: phraseNarrowestScreenWidth - 2 * spacingXxl,
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+    return Scaffold(
+      body: CustomScrollView(
+        slivers: [
+          _buildAppBar(goal, languageCode),
+          SliverPadding(
+            padding: const EdgeInsets.all(spacingXxl),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate([
+                _buildGoalBadge(context, goal),
+                const SizedBox(height: spacingLg),
+                PhraseText(
+                  goal.title(languageCode),
+                  minLineWidth: phraseNarrowestScreenWidth - 2 * spacingXxl,
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
                   ),
-                  const SizedBox(height: spacingXxl),
-                  SdgTargetsSection(goal: goal, locale: languageCode),
-                  const SizedBox(height: spacingXxl),
-                  // World state frames personal state, so it comes first.
-                  SdgProgressChartViewer(goal: goal, locale: languageCode),
-                  const SizedBox(height: spacingXxl),
-                  if (goal.isLearnOnly)
-                    ..._buildLearnOnlyContent(context, goal, languageCode)
-                  else
-                    ..._buildDirectContent(goal, languageCode),
-                  const SizedBox(height: spacingXxxl),
-                  _buildGoalNavigation(context, goal),
-                  const SizedBox(height: spacingHuge),
-                ]),
-              ),
+                ),
+                const SizedBox(height: spacingXxl),
+                SdgTargetsSection(goal: goal, locale: languageCode),
+                const SizedBox(height: spacingXxl),
+                // World state frames personal state, so it comes first.
+                SdgProgressChartViewer(goal: goal, locale: languageCode),
+                const SizedBox(height: spacingXxl),
+                if (goal.isLearnOnly)
+                  ..._buildLearnOnlyContent(context, goal, languageCode)
+                else
+                  ..._buildDirectContent(goal, languageCode),
+                const SizedBox(height: spacingXxxl),
+                _buildGoalNavigation(context, goal),
+                const SizedBox(height: spacingHuge),
+              ]),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

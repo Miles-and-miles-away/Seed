@@ -23,7 +23,9 @@ import 'package:seed_app/features/garden/presentation/garden_animator.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot_painter.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/mascot_pose.dart';
-import 'package:seed_app/features/walkthrough/walkthrough.dart';
+
+const double _sweepSeconds = 1;
+const double _sweepRestSeconds = 1;
 
 const Color _grain = Color(0xFF6B4A2B);
 const Color _sparkle = Color(0xFFFFE27A);
@@ -308,7 +310,7 @@ class GardenLifePainter extends CustomPainter {
         ],
       );
 
-  /// A clear line round free soil, and the walkthrough's sweep across it.
+  /// A clear line round free soil, and a sweep of light across it.
   void _paintOpen(Canvas canvas, GardenTile bed) {
     final soil = _soilOutline(bed);
     final terrain = _terrainOf(bed);
@@ -316,7 +318,7 @@ class GardenLifePainter extends CustomPainter {
     _paintSweep(canvas, soil, terrain.sweep);
   }
 
-  /// The walkthrough's sweep of [light] across [shape], or of a [rainbow].
+  /// A sweep of [light] across [shape], or of a [rainbow].
   void _paintSweep(
     Canvas canvas,
     Path shape,
@@ -324,9 +326,8 @@ class GardenLifePainter extends CustomPainter {
     bool rainbow = false,
   }) {
     if (animator.reduceMotion) return;
-    final sweep = shimmerSweepDuration.inMilliseconds / 1000;
-    final rest = shimmerSweepGap.inMilliseconds / 1000;
-    final t = animator.seconds % (sweep + rest) / sweep;
+    final t =
+        animator.seconds % (_sweepSeconds + _sweepRestSeconds) / _sweepSeconds;
     if (t >= 1) return;
     final bounds = shape.getBounds();
     final band = bounds.width * _sweepShare;

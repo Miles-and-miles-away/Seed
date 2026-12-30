@@ -4625,197 +4625,83 @@ abstract class AppLocalizations {
   /// **'Per passenger per kilometre, driving alone in an average petrol car emits about {figure} as much CO2e as local or national rail.'**
   String factRecallCarRail(String figure);
 
-  /// No description provided for @walkthroughIntro1.
+  /// No description provided for @walkthroughIntroTitle.
   ///
   /// In en, this message translates to:
-  /// **'Hi, I\'m {name}. Seed turns small everyday choices into a habit, and I grow as you go.'**
-  String walkthroughIntro1(String name);
+  /// **'Hi, I\'m {name}'**
+  String walkthroughIntroTitle(String name);
 
-  /// No description provided for @walkthroughIntro2.
+  /// No description provided for @walkthroughIntroText.
   ///
   /// In en, this message translates to:
-  /// **'There\'s more here than meets the eye. I\'ve made a list of things to find. Anything glowing gold is still waiting for you.'**
-  String get walkthroughIntro2;
+  /// **'Seed turns small everyday choices into a habit. I grow as you go.'**
+  String get walkthroughIntroText;
 
-  /// No description provided for @walkthroughItemLogAction.
+  /// No description provided for @walkthroughActionTitle.
   ///
   /// In en, this message translates to:
-  /// **'See how to log an action'**
-  String get walkthroughItemLogAction;
+  /// **'Log what you do'**
+  String get walkthroughActionTitle;
 
-  /// No description provided for @walkthroughItemDailyChallenge.
+  /// No description provided for @walkthroughActionText.
   ///
   /// In en, this message translates to:
-  /// **'Today\'s challenge'**
-  String get walkthroughItemDailyChallenge;
+  /// **'Pick an action and see the carbon it saved.'**
+  String get walkthroughActionText;
 
-  /// No description provided for @walkthroughItemSdg.
+  /// No description provided for @walkthroughChallengeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Discover SDGs'**
-  String get walkthroughItemSdg;
+  /// **'One challenge a day'**
+  String get walkthroughChallengeTitle;
 
-  /// No description provided for @walkthroughItemEcoFact.
+  /// No description provided for @walkthroughChallengeText.
   ///
   /// In en, this message translates to:
-  /// **'Your daily eco-fact'**
-  String get walkthroughItemEcoFact;
+  /// **'Complete it to unlock today\'s eco-fact.'**
+  String get walkthroughChallengeText;
 
-  /// No description provided for @walkthroughItemCalculators.
+  /// No description provided for @walkthroughExploreTitle.
   ///
   /// In en, this message translates to:
-  /// **'Meet the calculators'**
-  String get walkthroughItemCalculators;
+  /// **'More to explore'**
+  String get walkthroughExploreTitle;
 
-  /// No description provided for @walkthroughItemQuiz.
+  /// No description provided for @walkthroughExploreText.
   ///
   /// In en, this message translates to:
-  /// **'Play Higher or lower'**
-  String get walkthroughItemQuiz;
+  /// **'Grow a garden, compare choices and play a quiz.'**
+  String get walkthroughExploreText;
 
-  /// No description provided for @walkthroughItemGarden.
+  /// No description provided for @walkthroughGardenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New: our garden'**
+  String get walkthroughGardenTitle;
+
+  /// No description provided for @walkthroughGardenText.
+  ///
+  /// In en, this message translates to:
+  /// **'A sunflower seed is waiting for you. Water it to make it grow, and buy more with your points.'**
+  String get walkthroughGardenText;
+
+  /// No description provided for @walkthroughGardenOpen.
   ///
   /// In en, this message translates to:
   /// **'Visit the garden'**
-  String get walkthroughItemGarden;
+  String get walkthroughGardenOpen;
 
-  /// No description provided for @walkthroughItemProgress.
+  /// No description provided for @walkthroughNoThanks.
   ///
   /// In en, this message translates to:
-  /// **'Track your progress'**
-  String get walkthroughItemProgress;
-
-  /// No description provided for @walkthroughLogAction1.
-  ///
-  /// In en, this message translates to:
-  /// **'This is the heart of Seed. Pick something you did today and I\'ll count the carbon it saved.'**
-  String get walkthroughLogAction1;
-
-  /// No description provided for @walkthroughDailyChallenge1.
-  ///
-  /// In en, this message translates to:
-  /// **'One fresh challenge every day. Complete it to unlock today\'s eco-fact and keep your challenge streak alive.'**
-  String get walkthroughDailyChallenge1;
-
-  /// No description provided for @walkthroughSdg1.
-  ///
-  /// In en, this message translates to:
-  /// **'The 17 SDGs are the world\'s to-do list. Each one shows you the targets, the progress so far, and actions that help.'**
-  String get walkthroughSdg1;
-
-  /// No description provided for @walkthroughEcoFact1.
-  ///
-  /// In en, this message translates to:
-  /// **'A new eco-fact lands here every day. Complete today\'s challenge to open it.'**
-  String get walkthroughEcoFact1;
-
-  /// No description provided for @walkthroughCalculators1.
-  ///
-  /// In en, this message translates to:
-  /// **'Three calculators compare two choices side by side. Transport: two routes, any mix of modes. Took the greener one? Log it as an action.'**
-  String get walkthroughCalculators1;
-
-  /// No description provided for @walkthroughCalculators2.
-  ///
-  /// In en, this message translates to:
-  /// **'Food: two meals, ingredient by ingredient. Chose the lighter plate? Log that too.'**
-  String get walkthroughCalculators2;
-
-  /// No description provided for @walkthroughCalculators3.
-  ///
-  /// In en, this message translates to:
-  /// **'Home energy: two routines, from showers to tumble drying. It teaches but never scores.'**
-  String get walkthroughCalculators3;
-
-  /// No description provided for @walkthroughCalculators4.
-  ///
-  /// In en, this message translates to:
-  /// **'Below them, Where your energy goes: everyday habits ranked, measured in LED hours, phone charges, kettle litres or fan hours.'**
-  String get walkthroughCalculators4;
-
-  /// No description provided for @walkthroughQuiz1.
-  ///
-  /// In en, this message translates to:
-  /// **'Two things, one question: which produces more carbon? Build a streak. No points, just bragging rights.'**
-  String get walkthroughQuiz1;
-
-  /// No description provided for @walkthroughGarden1.
-  ///
-  /// In en, this message translates to:
-  /// **'This is our garden. You\'ll always find it at the top of Explore. Slide a finger to look around, and pinch to zoom.'**
-  String get walkthroughGarden1;
-
-  /// No description provided for @walkthroughGarden2.
-  ///
-  /// In en, this message translates to:
-  /// **'I have a gift for you: a sunflower seed. It\'s in your seed bag.'**
-  String get walkthroughGarden2;
-
-  /// No description provided for @walkthroughGarden3.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap the seed, choose a flowerbed, and I\'ll plant it for you.'**
-  String get walkthroughGarden3;
-
-  /// No description provided for @walkthroughGarden4.
-  ///
-  /// In en, this message translates to:
-  /// **'A water drop shows that a seed or plant is thirsty. Tap it and I\'ll water it. With its first water, your seed sprouts!'**
-  String get walkthroughGarden4;
-
-  /// No description provided for @walkthroughGarden5.
-  ///
-  /// In en, this message translates to:
-  /// **'The shop has more seeds, rain and new ground. You pay with the points your actions earn, and your level never goes down.'**
-  String get walkthroughGarden5;
-
-  /// No description provided for @walkthroughProgress1.
-  ///
-  /// In en, this message translates to:
-  /// **'Calendar: every day you logged something, and your daily goal.'**
-  String get walkthroughProgress1;
-
-  /// No description provided for @walkthroughProgress2.
-  ///
-  /// In en, this message translates to:
-  /// **'Impact: the carbon you\'ve saved, translated into trees, car kilometres, phone charges and burgers.'**
-  String get walkthroughProgress2;
-
-  /// No description provided for @walkthroughProgress3.
-  ///
-  /// In en, this message translates to:
-  /// **'Eco-Dex: planet facts you discover as you use Seed. Each one is a small piece of knowledge, never points.'**
-  String get walkthroughProgress3;
-
-  /// No description provided for @walkthroughComplete.
-  ///
-  /// In en, this message translates to:
-  /// **'That\'s everything. You know Seed better than most now. Something new is waiting in the Eco-Dex. Let\'s grow.'**
-  String get walkthroughComplete;
-
-  /// No description provided for @walkthroughChecklistTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Things to find'**
-  String get walkthroughChecklistTitle;
+  /// **'No thanks'**
+  String get walkthroughNoThanks;
 
   /// No description provided for @walkthroughNext.
   ///
   /// In en, this message translates to:
   /// **'Next'**
   String get walkthroughNext;
-
-  /// No description provided for @walkthroughSkip.
-  ///
-  /// In en, this message translates to:
-  /// **'Skip the tour'**
-  String get walkthroughSkip;
-
-  /// No description provided for @walkthroughGotIt.
-  ///
-  /// In en, this message translates to:
-  /// **'Got it'**
-  String get walkthroughGotIt;
 
   /// No description provided for @walkthroughStart.
   ///
@@ -4838,7 +4724,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsReplayWalkthroughConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Replay the walkthrough? Everything will glow gold again until you find it.'**
+  /// **'The short tour starts again on Home.'**
   String get settingsReplayWalkthroughConfirm;
 
   /// No description provided for @settingsReplayWalkthroughAction.

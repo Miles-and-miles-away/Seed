@@ -139,7 +139,7 @@ bool analyticsEnabled(Ref ref) =>
     _setting(ref, (s) => s.analyticsEnabled, true);
 
 /// Walkthrough item ids the user has found, or null while signed out or
-/// until settings load, so nothing shimmers or pops on a guess.
+/// until settings load, so nothing pops up on a guess.
 @riverpod
 Set<String>? walkthroughFound(Ref ref) {
   if (ref.watch(userIdProvider) == null) return null;
@@ -336,9 +336,9 @@ class SettingsNotifier extends _$SettingsNotifier {
   Future<void> markMilestoneSeen(int weekNumber) =>
       _write((uid, repo) => repo.markMilestoneSeen(uid, weekNumber));
 
-  /// Records a walkthrough item as found.
-  Future<void> markWalkthroughFound(String itemId) =>
-      _write((uid, repo) => repo.markWalkthroughFound(uid, itemId));
+  /// Records walkthrough items as found.
+  Future<void> markWalkthroughFound(List<String> itemIds) =>
+      _write((uid, repo) => repo.markWalkthroughFound(uid, itemIds));
 
   /// Replays the walkthrough from the start.
   Future<void> resetWalkthrough() => _write((uid, repo) async {

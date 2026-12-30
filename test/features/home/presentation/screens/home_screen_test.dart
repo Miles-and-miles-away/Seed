@@ -144,40 +144,43 @@ void main() {
       }
     }
 
-    testWidgets('anchors the walkthrough intro and three shimmers', (
+    testWidgets('holds the parts that the walkthrough lights up', (
       tester,
     ) async {
-      // Tall enough for the SDG carousel sliver to build.
       sizeViewport(tester);
-      await pumpHomeScreen(tester);
+      await pumpHomeScreen(tester, hasMascot: true);
 
-      final trigger = tester.widget<WalkthroughTrigger>(
-        find.byType(WalkthroughTrigger),
-      );
-      expect(trigger.item, WalkthroughItem.intro);
+      Finder part(WalkthroughTarget target) => find.byKey(target.key);
+      expect(find.byType(WalkthroughTrigger), findsOneWidget);
+      expect(part(WalkthroughTarget.mascot), findsOneWidget);
       expect(
-        tester.getTopLeft(find.byType(WalkthroughRemainingCard)).dy,
-        greaterThan(tester.getTopLeft(find.byType(DailyChallengeCard)).dy),
-      );
-      final shimmers = tester
-          .widgetList<WalkthroughShimmer>(find.byType(WalkthroughShimmer))
-          .map((s) => s.item)
-          .toSet();
-      expect(shimmers, {
-        WalkthroughItem.ecoFact,
-        WalkthroughItem.dailyChallenge,
-        WalkthroughItem.sdg,
-      });
-      expect(
-        find.ancestor(
-          of: find.byType(SettingsIconButton),
-          matching: find.byType(WalkthroughShimmer),
-        ),
-        findsNothing,
+        tester.widget(part(WalkthroughTarget.challenge)),
+        isA<DailyChallengeCard>(),
       );
 
       await disposeAndFlush(tester);
     });
+
+    for (final item in [null, WalkthroughItem.tour]) {
+      testWidgets('the mascot greets, or lives on under the walkthrough: '
+          '${item?.name}', (tester) async {
+        sizeViewport(tester);
+        await pumpHomeScreen(
+          tester,
+          hasMascot: true,
+          overrides: [nextWalkthroughItemProvider.overrideWithValue(item)],
+        );
+        await tester.pump();
+        expect(
+          find.byType(WalkthroughOverlay),
+          item == null ? findsNothing : findsOneWidget,
+        );
+        final mascot = find.byType(MascotDisplay);
+        expect(tester.widget<MascotDisplay>(mascot).greets, item == null);
+        expect(TickerMode.valuesOf(tester.element(mascot)).enabled, isTrue);
+        await disposeAndFlush(tester);
+      });
+    }
 
     for (final (language, title, close) in const [
       ('en', '3 actions could not be synced.', 'Close'),

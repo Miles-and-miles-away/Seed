@@ -8,7 +8,6 @@ import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/eco_dex/presentation/screens/eco_dex_screen.dart';
 import 'package:seed_app/features/sdg/presentation/providers/sdg_providers.dart';
-import 'package:seed_app/features/walkthrough/walkthrough.dart';
 import 'package:seed_app/shared/widgets/widgets.dart';
 import '../providers/progress_providers.dart';
 import '../widgets/daily_target_picker.dart';
@@ -90,53 +89,50 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
 
-    return WalkthroughTrigger(
-      item: WalkthroughItem.progress,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(l10n.progressTitle),
-          centerTitle: true,
-          actions: [
-            if (kDebugMode)
-              IconButton(
-                icon: const Icon(Icons.history),
-                tooltip: l10n.actionHistoryTitle,
-                onPressed: () => context.push(appRoutes.actionHistory),
-              ),
-          ],
-        ),
-        body: Column(
-          children: [
-            // Segmented control
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: spacingLg,
-                vertical: spacingSm,
-              ),
-              child: ScaledSegmentedButton<_ProgressSegment>(
-                segments: [
-                  (_ProgressSegment.calendar, l10n.progressCalendarTab),
-                  (_ProgressSegment.impact, l10n.impactTab),
-                  (_ProgressSegment.ecoDex, l10n.ecoDexTab),
-                ],
-                selected: _segment,
-                onSelected: (segment) => setState(() => _segment = segment),
-              ),
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.progressTitle),
+        centerTitle: true,
+        actions: [
+          if (kDebugMode)
+            IconButton(
+              icon: const Icon(Icons.history),
+              tooltip: l10n.actionHistoryTitle,
+              onPressed: () => context.push(appRoutes.actionHistory),
             ),
+        ],
+      ),
+      body: Column(
+        children: [
+          // Segmented control
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: spacingLg,
+              vertical: spacingSm,
+            ),
+            child: ScaledSegmentedButton<_ProgressSegment>(
+              segments: [
+                (_ProgressSegment.calendar, l10n.progressCalendarTab),
+                (_ProgressSegment.impact, l10n.impactTab),
+                (_ProgressSegment.ecoDex, l10n.ecoDexTab),
+              ],
+              selected: _segment,
+              onSelected: (segment) => setState(() => _segment = segment),
+            ),
+          ),
 
-            // Content
-            Expanded(
-              child: switch (_segment) {
-                _ProgressSegment.calendar => _CalendarView(
-                  theme: theme,
-                  l10n: l10n,
-                ),
-                _ProgressSegment.impact => const ImpactDashboard(),
-                _ProgressSegment.ecoDex => const EcoDexScreen(),
-              },
-            ),
-          ],
-        ),
+          // Content
+          Expanded(
+            child: switch (_segment) {
+              _ProgressSegment.calendar => _CalendarView(
+                theme: theme,
+                l10n: l10n,
+              ),
+              _ProgressSegment.impact => const ImpactDashboard(),
+              _ProgressSegment.ecoDex => const EcoDexScreen(),
+            },
+          ),
+        ],
       ),
     );
   }

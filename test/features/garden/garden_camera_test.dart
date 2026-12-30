@@ -339,7 +339,6 @@ void main() {
   test('without a size it shows nothing and does not fail', () {
     expect(camera.value, Rect.zero);
     expect(camera.zoom, 1);
-    expect(camera.shopOnScreen, isNull);
     camera
       ..show(GardenView.fit(const Size(390, 0), _large), mascot: _near)
       ..drag(const Offset(1, 1), at: _middle)
@@ -363,17 +362,6 @@ void main() {
       expect(camera.following.value, isFalse);
       camera.follow();
     });
-  });
-
-  test('frozen, it stays until it may follow again', () {
-    camera.reduceMotion = true;
-    show(_large);
-    final place = camera.value;
-    camera.setFrozen(enabled: true);
-    run(1, mascot: _far);
-    expect(camera.value, place);
-    camera.setFrozen(enabled: false);
-    expect(camera.value.contains(view.project(_far)), isTrue);
   });
 
   group('the first picture', () {

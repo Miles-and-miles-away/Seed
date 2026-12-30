@@ -306,23 +306,18 @@ void main() {
     // ---------------------------------------------------------------
     group('walkthroughComplete', () {
       const condition = EcoDexCondition.walkthroughComplete();
-      final checklist = WalkthroughItem.checklist.map((i) => i.name).toList();
 
-      test('false when nothing found', () {
-        expect(isConditionMet(condition, baseUser()), isFalse);
-      });
-
-      test('false when one checklist item is missing', () {
-        final user = baseUser().copyWith(
-          walkthroughFound: [WalkthroughItem.intro.name, ...checklist.skip(1)],
-        );
-        expect(isConditionMet(condition, user), isFalse);
-      });
-
-      test('true when every checklist item is found, intro not required', () {
-        final user = baseUser().copyWith(walkthroughFound: checklist);
-        expect(isConditionMet(condition, user), isTrue);
-      });
+      for (final (found, met) in [
+        (const <String>[], false),
+        ([walkthroughSkipped, WalkthroughItem.garden.name], false),
+        (['intro', 'garden'], false),
+        ([WalkthroughItem.tour.name], true),
+      ]) {
+        test('is $met with $found', () {
+          final user = baseUser().copyWith(walkthroughFound: found);
+          expect(isConditionMet(condition, user), met);
+        });
+      }
     });
 
     // ---------------------------------------------------------------

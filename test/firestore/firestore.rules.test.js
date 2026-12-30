@@ -402,7 +402,7 @@ describe('users/{userId} update — ownership', () => {
     await seed(`users/${ALICE}`, baseUserDoc);
     await assertSucceeds(
       updateDoc(doc(aliceDb(), `users/${ALICE}`), {
-        'settings.walkthroughFound': arrayUnion('intro', 'quiz'),
+        'settings.walkthroughFound': arrayUnion('intro', 'garden'),
       }),
     );
   });

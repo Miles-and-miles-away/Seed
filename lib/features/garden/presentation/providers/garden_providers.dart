@@ -16,7 +16,6 @@ import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/domain/garden_shop.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
-import 'package:seed_app/features/walkthrough/walkthrough.dart';
 import 'package:seed_app/shared/providers/day_change_provider.dart';
 import 'package:seed_app/shared/services/streak_service.dart';
 
@@ -264,12 +263,6 @@ int birthdaySeeds(Ref ref) {
     claimed: account.birthdaySeeds,
   );
 }
-
-/// Whether the walkthrough of the garden needs nothing more.
-bool hasPassedGardenTour(Set<String>? found) =>
-    found != null &&
-    (found.contains(WalkthroughItem.garden.name) ||
-        found.contains(walkthroughSkipped));
 
 /// Who brings the golden lavender seeds, or null when that is not clear.
 @riverpod

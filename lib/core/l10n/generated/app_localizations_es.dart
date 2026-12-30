@@ -3206,121 +3206,50 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String walkthroughIntro1(String name) {
-    return 'Hola, soy $name. Seed convierte las pequeñas decisiones de cada día en un hábito, y yo crezco contigo.';
+  String walkthroughIntroTitle(String name) {
+    return 'Hola, soy $name';
   }
 
   @override
-  String get walkthroughIntro2 =>
-      'Aquí hay más de lo que parece. He hecho una lista de cosas por descubrir. Todo lo que brilla en dorado aún te espera.';
+  String get walkthroughIntroText =>
+      'Seed convierte las pequeñas decisiones de cada día en un hábito. Yo crezco contigo.';
 
   @override
-  String get walkthroughItemLogAction => 'Mira cómo registrar una acción';
+  String get walkthroughActionTitle => 'Registra lo que haces';
 
   @override
-  String get walkthroughItemDailyChallenge => 'El desafío de hoy';
+  String get walkthroughActionText =>
+      'Elige una acción y mira el carbono que has ahorrado.';
 
   @override
-  String get walkthroughItemSdg => 'Descubre los ODS';
+  String get walkthroughChallengeTitle => 'Un desafío al día';
 
   @override
-  String get walkthroughItemEcoFact => 'Tu eco-dato diario';
+  String get walkthroughChallengeText =>
+      'Complétalo para desbloquear el eco-dato de hoy.';
 
   @override
-  String get walkthroughItemCalculators => 'Conoce las calculadoras';
+  String get walkthroughExploreTitle => 'Más por explorar';
 
   @override
-  String get walkthroughItemQuiz => 'Juega a ¿Más o menos?';
+  String get walkthroughExploreText =>
+      'Cultiva un jardín, compara opciones y juega a un quiz.';
 
   @override
-  String get walkthroughItemGarden => 'Visita el jardín';
+  String get walkthroughGardenTitle => 'Novedad: nuestro jardín';
 
   @override
-  String get walkthroughItemProgress => 'Sigue tu progreso';
+  String get walkthroughGardenText =>
+      'Te espera una semilla de girasol. Riégala para que crezca y compra más con tus puntos.';
 
   @override
-  String get walkthroughLogAction1 =>
-      'Este es el corazón de Seed. Elige algo que hayas hecho hoy y yo contaré el carbono que has ahorrado.';
+  String get walkthroughGardenOpen => 'Visitar el jardín';
 
   @override
-  String get walkthroughDailyChallenge1 =>
-      'Un desafío nuevo cada día. Complétalo para desbloquear el eco-dato de hoy y mantener viva tu racha de desafíos.';
-
-  @override
-  String get walkthroughSdg1 =>
-      'Los 17 ODS son la lista de tareas del mundo. Cada uno muestra sus metas, los avances hasta ahora y las acciones que ayudan.';
-
-  @override
-  String get walkthroughEcoFact1 =>
-      'Cada día llega aquí un eco-dato nuevo. Completa el desafío de hoy para abrirlo.';
-
-  @override
-  String get walkthroughCalculators1 =>
-      'Tres calculadoras comparan dos opciones. Transporte: dos rutas, cualquier combinación de medios. ¿Has elegido la más ecológica? Regístrala como acción.';
-
-  @override
-  String get walkthroughCalculators2 =>
-      'Comida: dos platos, ingrediente por ingrediente. ¿Has elegido el más ligero? Regístralo también.';
-
-  @override
-  String get walkthroughCalculators3 =>
-      'Energía del hogar: dos rutinas, de la ducha a la secadora. Enseña, pero nunca puntúa.';
-
-  @override
-  String get walkthroughCalculators4 =>
-      'Debajo, «A dónde va tu energía»: hábitos cotidianos ordenados, medidos en horas de LED, cargas de móvil, litros de hervidor u horas de ventilador.';
-
-  @override
-  String get walkthroughQuiz1 =>
-      'Dos cosas, una pregunta: ¿cuál emite más CO2? Encadena una racha. Sin puntos, solo para presumir.';
-
-  @override
-  String get walkthroughGarden1 =>
-      'Este es nuestro jardín. Siempre lo encontrarás en la parte superior de «Explorar». Desliza un dedo para mirar alrededor y pellizca para hacer zoom.';
-
-  @override
-  String get walkthroughGarden2 =>
-      'Tengo un regalo para ti: una semilla de girasol. Está en tu bolsa de semillas.';
-
-  @override
-  String get walkthroughGarden3 =>
-      'Toca la semilla, elige un parterre y yo la planto por ti.';
-
-  @override
-  String get walkthroughGarden4 =>
-      'Una gota de agua indica que una semilla o una planta tiene sed. Tócala y yo la riego. ¡Con el primer riego, tu semilla brotará!';
-
-  @override
-  String get walkthroughGarden5 =>
-      'En la tienda hay más semillas, lluvia y terreno nuevo. Pagas con los puntos que ganas con tus acciones y tu nivel nunca baja.';
-
-  @override
-  String get walkthroughProgress1 =>
-      'Calendario: cada día en que has registrado algo, y tu meta diaria.';
-
-  @override
-  String get walkthroughProgress2 =>
-      'Impacto: el carbono que has ahorrado, convertido en árboles, kilómetros en coche, cargas de móvil y hamburguesas.';
-
-  @override
-  String get walkthroughProgress3 =>
-      'Eco-Dex: datos del planeta que descubres al usar Seed. Cada uno es un pedacito de conocimiento, nunca puntos.';
-
-  @override
-  String get walkthroughComplete =>
-      'Eso es todo. Ahora conoces Seed mejor que la mayoría. Algo nuevo te espera en el Eco-Dex. A crecer.';
-
-  @override
-  String get walkthroughChecklistTitle => 'Cosas por descubrir';
+  String get walkthroughNoThanks => 'No, gracias';
 
   @override
   String get walkthroughNext => 'Siguiente';
-
-  @override
-  String get walkthroughSkip => 'Saltar el recorrido';
-
-  @override
-  String get walkthroughGotIt => 'Entendido';
 
   @override
   String get walkthroughStart => 'Vamos';
@@ -3334,7 +3263,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsReplayWalkthroughConfirm =>
-      '¿Repetir el recorrido? Todo volverá a brillar en dorado hasta que lo encuentres.';
+      'El recorrido corto volverá a empezar en Inicio.';
 
   @override
   String get settingsReplayWalkthroughAction => 'Repetir';

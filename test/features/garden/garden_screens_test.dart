@@ -16,7 +16,6 @@ import 'package:seed_app/features/garden/presentation/widgets/birthday_gift.dart
 import 'package:seed_app/features/garden/presentation/widgets/garden_panel.dart';
 import 'package:seed_app/features/garden/presentation/widgets/garden_scene.dart';
 import 'package:seed_app/features/garden/presentation/widgets/shop_offer.dart';
-import 'package:seed_app/features/walkthrough/walkthrough.dart';
 import 'package:seed_app/shared/widgets/celebration_overlay.dart';
 
 import '../../helpers/test_helpers.dart';
@@ -148,26 +147,6 @@ void main() {
         bag: const {'welcomed': true},
       );
       await _expectScreen('at_rest_shop');
-      await closeGarden(tester);
-    });
-
-    testWidgets('the walkthrough', (tester) async {
-      await garden.pump(
-        tester,
-        still: true,
-        bag: const {},
-        toFind: [WalkthroughItem.garden],
-      );
-      await settle(tester, 20);
-      await _expectScreen('walkthrough_start');
-      await tester.tap(find.text('Next'));
-      await settle(tester);
-      await _expectScreen('walkthrough_gift');
-      for (final page in ['plant', 'water', 'shop']) {
-        await tester.tap(find.text('Next'));
-        await settle(tester);
-        await _expectScreen('walkthrough_$page');
-      }
       await closeGarden(tester);
     });
 
@@ -326,10 +305,8 @@ void main() {
       for (final scale in const [1.0, 2.0]) {
         final name = 'small_${locale.languageCode}_x${scale.round()}';
         testWidgets('a small phone, $name', (tester) async {
-          final l10n = lookupAppLocalizations(locale);
           Future<void> pump({
             Map<String, Object> bag = const {},
-            List<WalkthroughItem> toFind = const [],
             DateTime? birth,
             String? route,
           }) => garden.pump(
@@ -342,14 +319,11 @@ void main() {
             size: const Size(320, 568),
             textScale: scale,
             bag: bag,
-            toFind: toFind,
             birth: birth,
           );
-          await pump(toFind: [WalkthroughItem.garden]);
-          await settle(tester, 20);
-          await tester.tap(find.text(l10n.walkthroughNext));
+          await pump();
           await settle(tester);
-          await _expectScreen('${name}_gift_page');
+          await _expectScreen('${name}_first_visit');
           await closeGarden(tester);
 
           await haveThirsty();

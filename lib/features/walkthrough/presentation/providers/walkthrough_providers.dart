@@ -6,22 +6,15 @@ import '../walkthrough_items.dart';
 
 part 'walkthrough_providers.g.dart';
 
-/// Whether [item] still shimmers and pops. Nothing is pending until the
-/// mascot exists and its celebrations are done (the character does the
-/// talking), after a skip, and no checklist item is before the intro.
+/// The item Home shows next, or null. Nothing shows until the mascot exists
+/// and its celebrations are done.
 @riverpod
-bool walkthroughPending(Ref ref, WalkthroughItem item) {
+WalkthroughItem? nextWalkthroughItem(Ref ref) {
   if (!ref.watch(hasMascotProvider) ||
       ref.watch(hasNewEvolutionProvider) ||
       ref.watch(shouldShowEggDiscoveryProvider)) {
-    return false;
+    return null;
   }
   final found = ref.watch(walkthroughFoundProvider);
-  if (found == null ||
-      found.contains(item.name) ||
-      found.contains(walkthroughSkipped)) {
-    return false;
-  }
-  return item == WalkthroughItem.intro ||
-      found.contains(WalkthroughItem.intro.name);
+  return found == null ? null : WalkthroughItem.next(found);
 }

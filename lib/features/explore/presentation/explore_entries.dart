@@ -23,7 +23,7 @@ class ExploreEntry {
   final Color? color;
 }
 
-/// Transport, food and home energy, in walkthrough page order.
+/// Transport, food and home energy.
 final calculatorEntries = [
   ExploreEntry(
     icon: Icons.commute,

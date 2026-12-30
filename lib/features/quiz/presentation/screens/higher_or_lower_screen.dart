@@ -30,7 +30,6 @@ import 'package:seed_app/features/quiz/presentation/widgets/quiz_token_pair.dart
 import 'package:seed_app/features/transport/data/models/transport_mode_model.dart';
 import 'package:seed_app/features/transport/presentation/providers/transport_providers.dart';
 import 'package:seed_app/features/transport/presentation/widgets/transport_science_sheet.dart';
-import 'package:seed_app/features/walkthrough/walkthrough.dart';
 import 'package:seed_app/shared/domain/quiz_deck.dart';
 import 'package:seed_app/shared/providers/analytics_providers.dart';
 import 'package:seed_app/shared/widgets/confetti_painter.dart';
@@ -173,25 +172,22 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
     final itemsAsync = ref.watch(foodItemsProvider);
     final modesAsync = ref.watch(transportModesProvider);
 
-    return WalkthroughTrigger(
-      item: WalkthroughItem.quiz,
-      child: Scaffold(
-        appBar: AppBar(title: Text(l10n.quizTitle)),
-        body: switch ((behaviorsAsync, factorsAsync, itemsAsync, modesAsync)) {
-          (
-            AsyncData(value: final behaviors),
-            AsyncData(value: final factors),
-            AsyncData(value: final items),
-            AsyncData(value: final modes),
-          ) =>
-            _buildBody(context, l10n, behaviors, factors, items, modes),
-          (AsyncError(), _, _, _) ||
-          (_, AsyncError(), _, _) ||
-          (_, _, AsyncError(), _) ||
-          (_, _, _, AsyncError()) => const Center(child: ErrorDisplay()),
-          _ => const Center(child: CircularProgressIndicator()),
-        },
-      ),
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.quizTitle)),
+      body: switch ((behaviorsAsync, factorsAsync, itemsAsync, modesAsync)) {
+        (
+          AsyncData(value: final behaviors),
+          AsyncData(value: final factors),
+          AsyncData(value: final items),
+          AsyncData(value: final modes),
+        ) =>
+          _buildBody(context, l10n, behaviors, factors, items, modes),
+        (AsyncError(), _, _, _) ||
+        (_, AsyncError(), _, _) ||
+        (_, _, AsyncError(), _) ||
+        (_, _, _, AsyncError()) => const Center(child: ErrorDisplay()),
+        _ => const Center(child: CircularProgressIndicator()),
+      },
     );
   }
 
@@ -456,9 +452,6 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
     final theme = Theme.of(context);
     final reduceMotion = reduceMotionOf(context);
     final best = ref.watch(quizBestStreakProvider);
-    final walkthroughOpen = ref.watch(
-      walkthroughPendingProvider(WalkthroughItem.quiz),
-    );
     final first = _pair[0];
     final second = _pair[1];
     final domain = _domain ?? QuizDomain.energy;
@@ -546,12 +539,7 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
               children: [
                 Text(l10n.quizHigher.toUpperCase(), style: zoneStyle),
                 if (_hintVisible)
-                  // Keyed so the bob starts once the walkthrough goes.
-                  _SwipeHint(
-                    key: ValueKey(walkthroughOpen),
-                    color: domain.ink(theme.brightness),
-                    still: walkthroughOpen,
-                  ),
+                  _SwipeHint(color: domain.ink(theme.brightness)),
               ],
             ),
           ),
@@ -743,14 +731,13 @@ class _HigherOrLowerScreenState extends ConsumerState<HigherOrLowerScreen> {
 
 /// Up arrows that bob a few times, or not at all under reduced motion.
 class _SwipeHint extends StatelessWidget {
-  const _SwipeHint({required this.color, required this.still, super.key});
+  const _SwipeHint({required this.color});
 
   final Color color;
-  final bool still;
 
   @override
   Widget build(BuildContext context) {
-    final still = this.still || reduceMotionOf(context);
+    final still = reduceMotionOf(context);
     final icon = Icon(
       Icons.keyboard_double_arrow_up,
       size: _hintIconSize,

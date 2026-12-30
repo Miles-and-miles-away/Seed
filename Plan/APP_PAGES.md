@@ -28,37 +28,26 @@ Anything that explains a term carries the violet info glyph
 (`InfoIconButton` / `TermWithInfo`). Nothing else uses the violet, and
 only the labelled Settings About row reuses the glyph.
 
-First-login walkthrough (`lib/features/walkthrough/`): until the user
-has found a feature, its anchor carries a gold `WalkthroughShimmer`
-sweep, and the first time its surface opens a `WalkthroughTrigger` pops
-the mascot's explanation over it. The last page of the intro on Home
-lists the things to find. After it, a `WalkthroughRemainingCard` on Home,
-below the daily challenge card, lists the items still to find with a
-found count, and goes away when the walkthrough ends. It does not
-navigate: the gold sweeps show the way. They rest after ten sweeps and
-start again on each return to Home. The card and every
-page except the final confetti page have "Skip the tour", which ends the
-walkthrough and finds nothing. Anchors: the Progress, Log Action and Explore
-nav items (Explore sweeps while the calculators, the quiz or the garden is
-pending), the daily challenge card, the SDG carousel, the mail icon, and
-the Garden card and the quiz tile on the Explore screen. The Explore
-screen itself explains the calculators, with a spotlight on each tile in
-turn. The garden screen explains the garden in five pages and gives the
-first seed. Its pages before the last have a Skip button that goes to
-the last page, in place of "Skip the tour". The last page has no skip
-button. A user who already has that
-seed does not see the gift page. When the garden also has a plant, the
-planting page does not show. A user who skips
-the tour still gets the first seed in the garden. Nothing is pending
-until a mascot exists and any evolution or egg celebration has been
-shown; the intro then pops on Home, and only after it do the items
-shimmer. One explanation per tap: the challenge card explains itself
-before opening Log Action (whose trigger is off when opened by
-category), and its completed state ticks silently so the eco-fact inbox
-can explain itself. Finding the last item ends with a confetti page.
-State is the `settings.walkthroughFound` list on the user doc;
-A skip adds the value `skipped`. Settings > Replay walkthrough empties
-the list.
+Walkthrough (`lib/features/walkthrough/`): a `WalkthroughTrigger` on Home
+shows one card above the bottom bar. The card keeps its place and size, and
+a gold-edged light glides to the part of Home that the step explains.
+
+- New users get the tour (`tour`), four steps: the mascot, Log Action, the
+  daily challenge and Explore. "Skip" and the system back button end it.
+- A user who had or skipped the tour sees the newest feature once, in one
+  card with "No thanks" and a button that opens the feature. Today that is
+  the garden, with a light on the Explore tab.
+- Each of these marks every feature of that version as seen.
+- To announce a feature, add a value to `WalkthroughItem` with its step,
+  button label and route. Name it in a step of the tour too, because new
+  users do not get the card.
+
+Nothing shows until a mascot exists and any evolution, egg or other
+celebration has closed. State is the `settings.walkthroughFound` list on the
+user doc. It holds the item names, and `skipped` after a skipped tour. From the
+older tour, `intro` counts as a tour and the other ids have no effect. Only
+`tour` opens the Eco-Dex entry "Complete Ecosystem". Settings > Replay
+walkthrough empties the list.
 
 Auth redirect logic (in `router.dart`):
 - Unauthenticated -> `/login`
@@ -169,7 +158,7 @@ Main hub with mascot summary, challenges, and SDG carousel.
   says "I remember your goal: “{goal}”" for 6 s instead, if a personal
   goal is set and the user is not back after a break. It
   plays as soon as the mascot is loaded and on screen (not while
-  covered, on another tab, asleep, during the walkthrough intro or while an
+  covered, on another tab, asleep, during the walkthrough or while an
   evolution or egg celebration is pending). The check runs again when
   the day changes. Once a day: the greeted day is stored in
   `settings.greetedDate`, so a cold start the same day does not greet
@@ -424,8 +413,7 @@ one-line description. Every tile pushes its full-screen route.
 - Garden card: a still picture of the garden with one line of text. The
   text is the first that applies: a birthday gift, the first seed
   that waits, a magic drop, the number of thirsty plants, or a
-  subtitle. The card
-  shimmers until the garden is found. It is hidden without a mascot.
+  subtitle. The card is hidden without a mascot.
 - Functionality: two sections of `ExploreTile`s, each a tinted disc
   (category colour, icon in its readable tone; the quiz takes the
   scheme's primary, Fact pairs `categoryLearning` blue grey, Fact recall
@@ -434,16 +422,8 @@ one-line description. Every tile pushes its full-screen route.
   Fact recall), a fact game tile reads "N of M Eco-Dex entries
   discovered" and a lock replaces the chevron; it stays tappable and
   opens the game's locked view. Until the user document has loaded the
-  tile shows neither, so an unlocked user never sees a lock flash. The
-  calculators
-  walkthrough pops here with a spotlight on the tile each page explains
-  (transport, food, home energy, then the ranking), the bubble in the
-  taller band beside it with its button always on screen; a tile off
-  screen, or a band too short for the bubble, gets the full scrim and a
-  centred bubble instead. The quiz tile shimmers until the quiz is
-  found. No info icon: every tile carries its own subtitle. The fact
-  game tiles dim with the others during the walkthrough but have no
-  shimmer and no walkthrough item.
+  tile shows neither, so an unlocked user never sees a lock flash. No info
+  icon: every tile carries its own subtitle.
 
 ### Garden (`/explore/garden`)
 An isometric garden of flowerbeds and paths in up to three biomes. Each
@@ -873,8 +853,7 @@ drag up the one you think produces more carbon.
   above the tokens names the round's dataset and what one card of it
   measures (a use, a serving, a passenger-kilometre).
 - Layout: a streak / session-best row, the question "Which produces
-  more carbon?" (the same wording as the walkthrough and the Explore
-  tile), the round's basis line, the instruction "Tap or drag up the
+  more carbon?" (the same wording as the Explore tile), the round's basis line, the instruction "Tap or drag up the
   one that produces more" (above the tokens, so a 320x568 phone shows
   it in round 1 without a scroll that could land on a token), then the
   two tokens side by side, tinted with their domain's category colour
@@ -891,8 +870,7 @@ drag up the one you think produces more carbon.
   character. HIGHER and LOWER label the zones above and below. On the
   first round of each visit an up chevron sits over each token, in the
   HIGHER label's row so nothing moves when it goes; it bobs three times then
-  rests (still under reduced motion, and still while the first-visit
-  walkthrough is up, bobbing once it closes) and goes on the first drag
+  rests (still under reduced motion) and goes on the first drag
   or answer, and does not return after "Keep going" or "Start again".
   After the answer: the figures, the correct/wrong copy in the
   instruction's place, a "Keep going" button pinned to the foot of the
@@ -1117,7 +1095,7 @@ Settings hub.
   - `/profile/settings/about`
 - Functionality: Manage reminders tile (see below), language selector, theme picker, "Replay
   walkthrough" tile under Support (confirm dialog, then clears the
-  user's `settings.walkthroughFound` and opens Home so the intro pops
+  user's `settings.walkthroughFound` and opens Home so the tour starts
   straight away), "Your mascot's bed time" row (asks for the start, then the end; the same
   time twice means that the mascot never goes to bed), haptics switch, analytics toggle, section tiles.
 - Notifications section, at the top, two fixed tiles:

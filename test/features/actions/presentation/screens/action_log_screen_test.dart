@@ -19,7 +19,6 @@ import 'package:seed_app/features/actions/presentation/widgets/action_sort_dropd
 import 'package:seed_app/features/actions/presentation/widgets/sdg_filter_chips.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
-import 'package:seed_app/features/walkthrough/walkthrough.dart';
 import 'package:seed_app/shared/widgets/widgets.dart';
 
 import '../../../../helpers/test_helpers.dart';
@@ -132,35 +131,6 @@ void main() {
         ),
       );
     }
-
-    testWidgets('walkthrough trigger is off when opened with a category', (
-      tester,
-    ) async {
-      await tester.pumpWidget(buildScreen(initialCategory: 'transport'));
-      await tester.pumpAndSettle();
-      var trigger = tester.widget<WalkthroughTrigger>(
-        find.byType(WalkthroughTrigger),
-      );
-      expect(trigger.item, WalkthroughItem.logAction);
-      expect(trigger.enabled, isFalse);
-
-      await tester.pumpWidget(buildScreen());
-      await tester.pumpAndSettle();
-      trigger = tester.widget<WalkthroughTrigger>(
-        find.byType(WalkthroughTrigger),
-      );
-      expect(trigger.enabled, isTrue);
-
-      // The shared bottom nav's Progress, Action and Explore items.
-      final shimmers = tester
-          .widgetList<WalkthroughShimmer>(find.byType(WalkthroughShimmer))
-          .map((s) => s.item);
-      expect(shimmers, [
-        WalkthroughItem.progress,
-        WalkthroughItem.logAction,
-        WalkthroughItem.calculators,
-      ]);
-    });
 
     testWidgets('displays app bar with title', (tester) async {
       await tester.pumpWidget(buildScreen());
