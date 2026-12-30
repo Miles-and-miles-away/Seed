@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -206,6 +208,18 @@ void main() {
       expect(stats.previousTotalGrams, 0);
       expect(stats.hasComparison, isFalse);
     });
+  });
+
+  test('the All Time total follows the user document', () async {
+    final user = StreamController<AppUserModel?>();
+    addTearDown(() => unawaited(user.close()));
+    final c = await pumpedContainer([
+      currentUserProvider.overrideWith((_) => user.stream),
+    ]);
+    for (final total in [1000, 1500]) {
+      user.add(AppUserModel(uid: 'u', email: 'e', totalCo2Grams: total));
+      expect((await _stats(c, TimePeriod.allTime)).totalGrams, total);
+    }
   });
 
   test('a one-gram previous total still yields a percent change', () async {

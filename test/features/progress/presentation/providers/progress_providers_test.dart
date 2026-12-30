@@ -423,7 +423,9 @@ void main() {
       return pumpedContainer([
         clockProvider.overrideWithValue(() => now),
         userOverride(const AppUserModel(uid: 'u', email: 'e')),
-        serverMonthSummariesProvider.overrideWith((ref, month) {
+        userIdProvider.overrideWithValue('u'),
+        serverMonthSummariesProvider.overrideWith((ref, key) {
+          final (_, month) = key;
           listens.add(month);
           final controller = StreamController<List<DailySummaryModel>>();
           addTearDown(() => unawaited(controller.close()));

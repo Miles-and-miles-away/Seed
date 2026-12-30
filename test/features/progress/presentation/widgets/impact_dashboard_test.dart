@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/actions/presentation/providers/outbox_providers.dart';
+import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/progress/data/impact_equivalencies_data.dart';
 import 'package:seed_app/features/progress/data/models/daily_summary_model.dart';
 import 'package:seed_app/features/progress/domain/entities/co2_chart_data.dart';
@@ -161,6 +162,7 @@ void main() {
           scaffold: true,
           overrides: [
             clockProvider.overrideWithValue(() => DateTime(2026, 6, 17, 12)),
+            userIdProvider.overrideWithValue('u'),
             summaryOverlayProvider.overrideWithValue((days, _, _) => days),
             serverMonthSummariesProvider.overrideWith((_, _) => june.stream),
             impactEquivalenciesDataProvider.overrideWith(
@@ -174,6 +176,7 @@ void main() {
       final waiting = tester.getRect(find.byType(Co2TotalCard));
       expect(find.bySemanticsLabel(RegExp('Loading')), findsOne);
       expect(find.text('CO2e saved today'), findsOne);
+      expect(find.bySemanticsLabel(RegExp('0${unitSpace}g')), findsNothing);
       expect(find.byType(CircularProgressIndicator), findsNothing);
 
       await tester.pump(SlowLoad.delay);
@@ -213,6 +216,7 @@ void main() {
           scaffold: true,
           overrides: [
             clockProvider.overrideWithValue(() => DateTime(2026, 6, 17, 12)),
+            userIdProvider.overrideWithValue('u'),
             summaryOverlayProvider.overrideWithValue((days, _, _) => days),
             serverMonthSummariesProvider.overrideWith(
               (_, _) => ++reads == 1

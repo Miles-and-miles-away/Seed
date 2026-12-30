@@ -58,8 +58,11 @@ class Co2TotalCard extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                Visibility.maintain(
+                Visibility(
                   visible: !isLoading,
+                  maintainState: true,
+                  maintainAnimation: true,
+                  maintainSize: true,
                   child: Text(
                     formatCO2Compact(stats.totalGrams, l10n.localeName),
                     style: theme.textTheme.displaySmall?.copyWith(

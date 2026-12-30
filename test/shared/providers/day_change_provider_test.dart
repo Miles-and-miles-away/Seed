@@ -245,8 +245,9 @@ void main() {
     final c = await pumpedContainer([
       clockProvider.overrideWithValue(() => current),
       userOverride(testUser),
+      userIdProvider.overrideWithValue('u'),
       serverMonthSummariesProvider.overrideWith(
-        (_, month) => Stream.value([
+        (_, _) => Stream.value([
           for (final (day, grams) in [('17', 100), ('18', 50)])
             DailySummaryModel(
               date: '2026-06-$day',
