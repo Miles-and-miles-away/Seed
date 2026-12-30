@@ -473,6 +473,9 @@ void main() {
   ) async {
     final repository = await buyLate(tester);
     expect(find.textContaining('takes longer than usual'), findsOneWidget);
+    final news = tester.widget<SnackBar>(find.byType(SnackBar));
+    final theme = Theme.of(tester.element(find.byType(SnackBar)));
+    expect(news.backgroundColor, theme.colorScheme.primary);
     expect(find.text('Waiting for a connection'), findsOneWidget);
     expect(enabled(tester, _buySeed), isFalse);
 
