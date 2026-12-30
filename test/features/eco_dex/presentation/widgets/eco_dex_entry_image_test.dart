@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:seed_app/features/eco_dex/presentation/providers/eco_dex_providers.dart';
 import 'package:seed_app/features/eco_dex/presentation/widgets/eco_dex_entry_image.dart';
+import 'package:vector_graphics/vector_graphics_compat.dart'
+    show RenderingStrategy;
 
 import '../../../../helpers/test_helpers.dart';
 
@@ -54,6 +56,20 @@ void main() {
         findsNothing,
       );
       expect(tester.getSize(find.byType(EcoDexEntryImage)), const Size(48, 48));
+    });
+
+    testWidgets('draws vector paths unless the caller asks for an image', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildWidget(iconName: 'climate_01', availableIcons: {'climate_01'}),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<SvgPicture>(find.byType(SvgPicture)).renderingStrategy,
+        RenderingStrategy.picture,
+      );
     });
   });
 }

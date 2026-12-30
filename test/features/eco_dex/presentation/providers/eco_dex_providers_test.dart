@@ -41,6 +41,18 @@ Future<ProviderContainer> _containerWithData({
 ]);
 
 void main() {
+  test('the picture list stays when no page shows it', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final c = ProviderContainer();
+    addTearDown(c.dispose);
+    final page = c.listen(ecoDexAvailableIconsProvider, (_, _) {});
+    await c.read(ecoDexAvailableIconsProvider.future);
+    page.close();
+    await c.pump();
+
+    expect(c.read(ecoDexAvailableIconsProvider).value, isNotEmpty);
+  });
+
   group('ecoDexDiscoveredProvider', () {
     test('returns empty when user is null', () async {
       final c = await pumpedContainer([userOverride(null)]);
