@@ -112,8 +112,8 @@ One-time species pick and naming after sign-up.
 Main hub with mascot summary, challenges, and SDG carousel.
 - Links:
   - `/home/mascot` (tap mascot display, a button labelled "Your mascot")
-  - `/explore/garden` (sign in the place of a mascot that sleeps; Back
-    returns to Home)
+  - `/explore/garden` (sign in the place of a mascot that sleeps, or the
+    dry plant card; Back returns to Home)
   - `/mascot-selection` (if no mascot)
   - `/home/sdg/:goalNumber` (SDG carousel tap)
   - `/home/daily-fact` (mail icon in app bar)
@@ -135,6 +135,9 @@ Main hub with mascot summary, challenges, and SDG carousel.
   multi-day challenge card, infinite SDG carousel under a "Discover the SDGs" header
   (official UN goal icons bundled per app language, EN/JA/ES),
   "Learn more at UN.org" external link.
+- Dry plant card: above the daily challenge card on the last two days
+  before a garden plant loses a stage. It gives the number of plants. A
+  tap opens the garden. It goes away once they have water.
 - Sync button: a sync icon with a red dot, first in the app bar, while
   actions wait on this device or the last sync failed. A tap retries
   the sync now and a snackbar gives the result: synced, still waiting
@@ -1138,7 +1141,8 @@ Settings hub.
     tile (system time picker, default 18:00, disabled while the toggle
     is off). One local notification a day nudges the user to complete
     the daily challenge that unlocks the eco-fact; its body is the
-    teaser question of that day's fact. Once today's challenge is
+    teaser question of that day's fact. A second line warns of garden
+    plants that lose a stage within two days. Once today's challenge is
     done, today's reminder is dropped. The app asks the OS for
     notification permission after a completed daily challenge, unless
     the OS already has an answer. A refusal there leaves the toggle on,

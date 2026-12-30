@@ -203,6 +203,46 @@ void main() {
       });
     }
 
+    for (final (language, warning) in const [
+      ('en', '1 plant is very dry. Water it soon to keep its growth.'),
+      (
+        'es',
+        '1 planta está muy seca. Riégala pronto para que no pierda crecimiento.',
+      ),
+      ('ja', '1株の植物がからからに乾いています。小さくなる前に、水をあげましょう。'),
+    ]) {
+      testWidgets('warns of a plant that loses growth soon in $language', (
+        tester,
+      ) async {
+        sizeViewport(tester, size: const Size(320, 2000));
+        await pumpHomeScreen(
+          tester,
+          locale: Locale(language),
+          textScaler: const TextScaler.linear(2),
+          overrides: [
+            dayChangeProvider.overrideWithValue('2026-01-06'),
+            gardenProvider.overrideWithValue(
+              const AsyncData({
+                (x: 1, y: 1): (
+                  kind: PlantKind.gourd,
+                  waterings: 6,
+                  lastWatered: '2026-01-01',
+                ),
+                (x: 2, y: 1): (
+                  kind: PlantKind.lantern,
+                  waterings: 6,
+                  lastWatered: '2026-01-02',
+                ),
+              }),
+            ),
+          ],
+        );
+        expect(find.text(warning), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await disposeAndFlush(tester);
+      });
+    }
+
     testWidgets('renders app title and logo', (tester) async {
       await pumpHomeScreen(tester);
 
@@ -298,6 +338,47 @@ void main() {
 
         await disposeAndFlush(tester);
       });
+    });
+
+    testWidgets('the warning of a dry plant opens the garden', (tester) async {
+      final router = GoRouter(
+        initialLocation: appRoutes.home,
+        routes: [
+          GoRoute(
+            path: appRoutes.home,
+            builder: (_, _) => const Scaffold(body: DryPlantsCard()),
+          ),
+          GoRoute(
+            path: appRoutes.garden,
+            builder: (_, _) => const Text('the garden'),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            dayChangeProvider.overrideWithValue('2026-01-06'),
+            gardenProvider.overrideWithValue(
+              const AsyncData({
+                (x: 1, y: 1): (
+                  kind: PlantKind.gourd,
+                  waterings: 6,
+                  lastWatered: '2026-01-01',
+                ),
+              }),
+            ),
+          ],
+          child: MaterialApp.router(
+            routerConfig: router,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
+        ),
+      );
+      await tester.tap(find.byType(DryPlantsCard));
+      await tester.pumpAndSettle();
+      expect(find.text('the garden'), findsOneWidget);
     });
 
     testWidgets('the mascot opens as a labelled button', (tester) async {

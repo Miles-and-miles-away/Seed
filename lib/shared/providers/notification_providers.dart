@@ -18,6 +18,7 @@ import 'package:seed_app/features/challenge/challenge.dart';
 import 'package:seed_app/features/eco_fact/data/eco_facts_data.dart';
 import 'package:seed_app/features/eco_fact/data/models/eco_fact_model.dart';
 import 'package:seed_app/features/eco_fact/presentation/providers/eco_fact_providers.dart';
+import 'package:seed_app/features/garden/garden.dart';
 import 'package:seed_app/features/settings/settings.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
 import '../services/services.dart';
@@ -137,6 +138,10 @@ Future<void> reminderScheduler(Ref ref) async {
       ref.watch(currentUserProvider.select((user) => user.isLoading))) {
     return;
   }
+  // A failed garden load only leaves out its warning.
+  final garden = challengeOn ? ref.watch(gardenProvider) : null;
+  if (garden != null && garden.isLoading && !garden.hasError) return;
+  final plants = garden?.value ?? const {};
   // A failed asset load falls back to the fixed body.
   final facts = challengeOn
       ? ref.watch(ecoFactsProvider).value ?? const <EcoFact>[]
@@ -156,7 +161,12 @@ Future<void> reminderScheduler(Ref ref) async {
         (
           time: time,
           title: l10n.notifReminderTitle,
-          body: teasers[dayOfYear(time)] ?? l10n.notifReminderBody,
+          body: [
+            teasers[dayOfYear(time)] ?? l10n.notifReminderBody,
+            if (plantsLosingGrowth(plants, date: formatDateKey(time))
+                case final dry when dry > 0)
+              l10n.gardenDryWarning(dry),
+          ].join('\n'),
           channelId: NotificationService.challengeChannelId,
           payload: appRoutes.dailyFact,
         ),
