@@ -1094,6 +1094,7 @@ class Skel {
     required this.arm,
     required this.foot,
     this.size = _castSize,
+    this.bedSize = 1,
   });
 
   /// The height of the body form origin when the character stands.
@@ -1107,6 +1108,12 @@ class Skel {
 
   /// The scale of the whole character. The line weight does not follow it.
   final double size;
+
+  /// The share of [size] in the hammock. A wide character is smaller there, so
+  /// that it fits between the posts.
+  final double bedSize;
+
+  double sizeOf(Pose p) => size * mix(1, bedSize, p.inBed);
 }
 
 /// The joint limits in degrees.
@@ -1246,6 +1253,7 @@ class Pose {
     this.blushR = 0,
     this.blushL = 0,
     this.free,
+    this.inBed = 0,
     this.ahead,
   });
 
@@ -1350,6 +1358,13 @@ class Pose {
   /// The companions on ways of their own. Null leaves each in its place.
   final List<Free>? free;
 
+  /// 0 to 1: how far it is in the hammock. From the middle on it lies behind the
+  /// cloth, with no arms, legs, companions or parts on the ground.
+  final double inBed;
+
+  /// How much of the companions shows on the way to the hammock.
+  double get company => math.max(1 - 2 * inBed, 0);
+
   final Ahead? ahead;
 
   double get _happy => math.max(smile, math.min(laugh * 2, 1));
@@ -1410,6 +1425,7 @@ class Pose {
     double? blushL,
     List<double>? ground,
     List<Free>? free,
+    double? inBed,
     Ahead? ahead,
   }) => Pose(
     yaw: yaw ?? this.yaw,
@@ -1455,6 +1471,7 @@ class Pose {
     blushR: blushR ?? this.blushR,
     blushL: blushL ?? this.blushL,
     free: free ?? this.free,
+    inBed: inBed ?? this.inBed,
     ahead: ahead ?? this.ahead,
   );
 
@@ -1513,6 +1530,7 @@ class Pose {
     blushR: blushL,
     blushL: blushR,
     free: free,
+    inBed: inBed,
     ahead: switch (ahead) {
       null => null,
       Ahead(:final hand, :final out, :final point, :final glint) => Ahead(
@@ -1576,6 +1594,7 @@ class Pose {
       blushR: blushR,
       blushL: blushL,
       free: free,
+      inBed: mix(inBed, o.inBed, t),
       ahead: ahead,
     );
   }
@@ -1659,6 +1678,19 @@ void outOfGround(
     ..translate(dx - sunk.dx, dy - sunk.dy)
     ..scale(1 / math.sqrt(tall), tall)
     ..translate(-dx, -dy);
+  draw();
+  canvas.restore();
+}
+
+/// Draws a companion of [p] with its middle at [at].
+void drawCompanion(Canvas canvas, Pose p, Offset at, void Function() draw) {
+  if (p.company == 0) return;
+  if (p.company == 1) return draw();
+  canvas
+    ..save()
+    ..translate(at.dx, at.dy)
+    ..scale(p.company)
+    ..translate(-at.dx, -at.dy);
   draw();
   canvas.restore();
 }
@@ -1761,6 +1793,7 @@ void drawArms(
   void Function(int, ArmView)? grow,
   Path? cover,
 }) {
+  if (p.company == 0) return;
   final held = p.held;
   if (held != null && held.hand.abs() < 1 && !front) {
     final [r, l] = [for (final v in b.wrist) project(v, p.yaw, root).$1];
@@ -1900,6 +1933,7 @@ void drawFeet(
   Color fill,
   Color shade,
 ) {
+  if (p.company == 0) return;
   final at = feetOf(root, p, k, b);
   for (final i in at[0].$2 <= at[1].$2 ? const [0, 1] : const [1, 0]) {
     final side = i == 0 ? -1 : 1;

@@ -46,6 +46,14 @@ final Map<String, Sheet<Pose>> sheets = {
   'fungi4': Sheet(drawFungi4, fungi4Poses, const []),
 };
 
+/// The crowns that hang over the rim of the hammock. They come after its front.
+const Map<String, void Function(Canvas, Pose)> crowns = {
+  'fungi': drawFungiCrown,
+  'fungi3': drawFungi3Crown,
+  'seed4': drawSeed4Crown,
+  'fungi4': drawFungi4Crown,
+};
+
 // The walk comes nearer to the viewer, so its ground place goes down.
 void _paint(Sheet<Pose> sheet, Canvas canvas, double seconds) {
   final away = _stop - sheet.rowAt(seconds).x;

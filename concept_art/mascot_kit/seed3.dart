@@ -11,6 +11,7 @@ const Skel seed3Skel = Skel(
   arm: ArmSpec(19, 19, 4.6, 4, 4.4),
   foot: Size(35, 27),
   size: 1.58,
+  bedSize: 0.95,
 );
 const Face _face3 = Face(
   eye: 12.5,
@@ -82,7 +83,7 @@ void drawSeed3(Canvas canvas, Pose p) {
   const root = stand;
   const k = seed3Skel;
   final b = solve(k, p);
-  beginBody(canvas, k.size, _line, p);
+  beginBody(canvas, k.sizeOf(p), _line, p);
   final s = seed3Form(p), o = s.outline();
   void arms({required bool front}) => drawArms(
     canvas,
