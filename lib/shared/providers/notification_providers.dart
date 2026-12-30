@@ -138,10 +138,9 @@ Future<void> reminderScheduler(Ref ref) async {
       ref.watch(currentUserProvider.select((user) => user.isLoading))) {
     return;
   }
-  // A failed garden load only leaves out its warning.
-  final garden = challengeOn ? ref.watch(gardenProvider) : null;
-  if (garden != null && garden.isLoading && !garden.hasError) return;
-  final plants = garden?.value ?? const {};
+  // Never waits: offline, a user without a garden document loads for ever.
+  final plants =
+      (challengeOn ? ref.watch(savedGardenProvider).value : null) ?? const {};
   // A failed asset load falls back to the fixed body.
   final facts = challengeOn
       ? ref.watch(ecoFactsProvider).value ?? const <EcoFact>[]

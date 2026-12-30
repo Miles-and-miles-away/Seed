@@ -3695,7 +3695,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count株の植物がからからに乾いています。小さくなる前に、水をあげましょう。',
+      other: 'ガーデンの植物$count株がからからに乾いています。小さくなる前に、水をあげましょう。',
     );
     return '$_temp0';
   }

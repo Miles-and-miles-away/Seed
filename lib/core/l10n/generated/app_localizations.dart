@@ -5624,7 +5624,7 @@ abstract class AppLocalizations {
   /// No description provided for @gardenDryWarning.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{1 plant is very dry. Water it soon to keep its growth.} other{{count} plants are very dry. Water them soon to keep their growth.}}'**
+  /// **'{count, plural, one{1 plant in your garden is very dry. Water it soon to keep its growth.} other{{count} plants in your garden are very dry. Water them soon to keep their growth.}}'**
   String gardenDryWarning(int count);
 
   /// No description provided for @gardenLostGrowthAbout.

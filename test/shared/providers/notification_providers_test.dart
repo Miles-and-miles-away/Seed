@@ -269,7 +269,7 @@ void main() {
                 isTodayChallengeCompletedProvider.overrideWithValue(doneToday),
                 clockProvider.overrideWithValue(() => now),
                 ecoFactsProvider.overrideWith((_) => facts),
-                gardenProvider.overrideWithValue(garden),
+                savedGardenProvider.overrideWithValue(garden),
                 notificationServiceProvider.overrideWithValue(notifications),
                 actionLibraryProvider.overrideWith(
                   (_) => loading == actionLibraryProvider
@@ -341,9 +341,12 @@ void main() {
       );
 
       const body = "Complete today's challenge to unlock it.";
-      const one = '1 plant is very dry. Water it soon to keep its growth.';
+      const one =
+          '1 plant in your garden is very dry. '
+          'Water it soon to keep its growth.';
       const two =
-          '2 plants are very dry. Water them soon to keep their growth.';
+          '2 plants in your garden are very dry. '
+          'Water them soon to keep their growth.';
       expect(
         [for (final r in notifications.calls.single) (r.time.day, r.body)],
         [
@@ -360,18 +363,21 @@ void main() {
       );
     });
 
-    test('waits for the garden, but not for a failed one', () async {
-      final waiting = await run(
-        settings: const UserSettingsModel(),
-        garden: const AsyncLoading(),
-      );
-      expect(waiting.calls, isEmpty);
-
-      final failed = await run(
-        settings: const UserSettingsModel(),
-        garden: const AsyncError('offline', StackTrace.empty),
-      );
-      expect(failed.calls.single, hasLength(AppConstants.reminderDaysAhead));
+    test('does not wait for the garden', () async {
+      for (final garden in const <AsyncValue<Garden>>[
+        AsyncLoading(),
+        AsyncError('offline', StackTrace.empty),
+      ]) {
+        final notifications = await run(
+          settings: const UserSettingsModel(),
+          garden: garden,
+        );
+        expect(
+          notifications.calls.single,
+          hasLength(AppConstants.reminderDaysAhead),
+          reason: '$garden',
+        );
+      }
     });
 
     test('waits for everything it reads to load', () async {

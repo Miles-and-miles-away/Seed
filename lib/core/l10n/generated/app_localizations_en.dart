@@ -3926,8 +3926,9 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count plants are very dry. Water them soon to keep their growth.',
-      one: '1 plant is very dry. Water it soon to keep its growth.',
+          '$count plants in your garden are very dry. Water them soon to keep their growth.',
+      one:
+          '1 plant in your garden is very dry. Water it soon to keep its growth.',
     );
     return '$_temp0';
   }

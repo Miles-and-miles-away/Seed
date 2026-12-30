@@ -2641,7 +2641,7 @@
   "gardenThirstyAbout": "It is a little thirsty.",
   "gardenDryAbout": "It is very dry. A watering perks it up.",
   "gardenDryWarningAbout": "It is very dry. Water it soon to keep its growth.",
-  "gardenDryWarning": "{count, plural, one{1 plant is very dry. Water it soon to keep its growth.} other{{count} plants are very dry. Water them soon to keep their growth.}}",
+  "gardenDryWarning": "{count, plural, one{1 plant in your garden is very dry. Water it soon to keep its growth.} other{{count} plants in your garden are very dry. Water them soon to keep their growth.}}",
   "@gardenDryWarning": {
     "placeholders": {
       "count": {"type": "int"}

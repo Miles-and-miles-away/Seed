@@ -2,7 +2,8 @@
 library;
 
 export 'domain/garden_plant.dart' show PlantKind, plantsLosingGrowth;
-export 'presentation/providers/garden_providers.dart' show gardenProvider;
+export 'presentation/providers/garden_providers.dart'
+    show gardenProvider, savedGardenProvider;
 export 'presentation/providers/mascot_sleep.dart';
 export 'presentation/screens/garden_screen.dart';
 export 'presentation/screens/garden_seed_screen.dart';

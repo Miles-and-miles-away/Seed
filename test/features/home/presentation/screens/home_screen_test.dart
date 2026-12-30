@@ -204,12 +204,17 @@ void main() {
     }
 
     for (final (language, warning) in const [
-      ('en', '1 plant is very dry. Water it soon to keep its growth.'),
+      (
+        'en',
+        '1 plant in your garden is very dry. '
+            'Water it soon to keep its growth.',
+      ),
       (
         'es',
-        '1 planta está muy seca. Riégala pronto para que no pierda crecimiento.',
+        '1 planta de tu jardín está muy seca. '
+            'Riégala pronto para que no pierda crecimiento.',
       ),
-      ('ja', '1株の植物がからからに乾いています。小さくなる前に、水をあげましょう。'),
+      ('ja', 'ガーデンの植物1株がからからに乾いています。小さくなる前に、水をあげましょう。'),
     ]) {
       testWidgets('warns of a plant that loses growth soon in $language', (
         tester,
@@ -340,7 +345,9 @@ void main() {
       });
     });
 
-    testWidgets('the warning of a dry plant opens the garden', (tester) async {
+    testWidgets('the warning comes with the day and opens the garden', (
+      tester,
+    ) async {
       final router = GoRouter(
         initialLocation: appRoutes.home,
         routes: [
@@ -355,10 +362,10 @@ void main() {
         ],
       );
       addTearDown(router.dispose);
-      await tester.pumpWidget(
+      Future<void> pumpOn(String day) => tester.pumpWidget(
         ProviderScope(
           overrides: [
-            dayChangeProvider.overrideWithValue('2026-01-06'),
+            dayChangeProvider.overrideWithValue(day),
             gardenProvider.overrideWithValue(
               const AsyncData({
                 (x: 1, y: 1): (
@@ -376,6 +383,10 @@ void main() {
           ),
         ),
       );
+      await pumpOn('2026-01-05');
+      expect(find.byType(Card), findsNothing);
+      await pumpOn('2026-01-06');
+      await tester.pump();
       await tester.tap(find.byType(DryPlantsCard));
       await tester.pumpAndSettle();
       expect(find.text('the garden'), findsOneWidget);

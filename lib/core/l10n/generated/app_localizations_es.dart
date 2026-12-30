@@ -4022,9 +4022,9 @@ class AppLocalizationsEs extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count plantas están muy secas. Riégalas pronto para que no pierdan crecimiento.',
+          '$count plantas de tu jardín están muy secas. Riégalas pronto para que no pierdan crecimiento.',
       one:
-          '1 planta está muy seca. Riégala pronto para que no pierda crecimiento.',
+          '1 planta de tu jardín está muy seca. Riégala pronto para que no pierda crecimiento.',
     );
     return '$_temp0';
   }
