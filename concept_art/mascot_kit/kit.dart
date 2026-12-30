@@ -1614,6 +1614,31 @@ void onGround(Canvas canvas, Pose p, void Function() draw) {
   canvas.restore();
 }
 
+/// The last drawing of parts that change only with a turn, such as the plants
+/// on the ground. The body breathes on each frame, but they do not.
+class Kept {
+  (double, List<double>?)? _of;
+  Picture? _picture;
+
+  /// Draws with [draw], or once more the picture of the same [yaw] and [grown].
+  void show(
+    Canvas canvas,
+    double yaw,
+    List<double>? grown,
+    void Function(Canvas canvas) draw,
+  ) {
+    final of = _of;
+    if (of == null || of.$1 != yaw || !identical(of.$2, grown)) {
+      final recorder = PictureRecorder();
+      draw(Canvas(recorder));
+      _picture?.dispose();
+      _picture = recorder.endRecording();
+      _of = (yaw, grown);
+    }
+    canvas.drawPicture(_picture!);
+  }
+}
+
 /// Draws a ground part that comes out of the ground at [foot], its lowest point,
 /// in the direction of its top [up]. Above 1 [grown] makes it tall and thin.
 void outOfGround(

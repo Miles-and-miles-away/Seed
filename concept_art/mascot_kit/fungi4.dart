@@ -194,6 +194,8 @@ void _drawNetwork(Canvas canvas, Pose p) {
   if (threads.isNotEmpty) drawLimbs(canvas, threads, _spot, _shade);
 }
 
+final Kept _far = Kept(), _near = Kept();
+
 void drawFungi4(Canvas canvas, Pose p) => _drawWide(
   canvas,
   p,
@@ -203,8 +205,15 @@ void drawFungi4(Canvas canvas, Pose p) => _drawWide(
   _face4,
   _spots4,
   behind: () {
-    _drawNetwork(canvas, p);
-    _drawBabies(canvas, p, front: false);
+    _far.show(canvas, p.groundYaw ?? p.yaw, p.ground, (canvas) {
+      _drawNetwork(canvas, p);
+      _drawBabies(canvas, p, front: false);
+    });
   },
-  before: () => _drawBabies(canvas, p, front: true),
+  before: () => _near.show(
+    canvas,
+    p.groundYaw ?? p.yaw,
+    p.ground,
+    (canvas) => _drawBabies(canvas, p, front: true),
+  ),
 );
