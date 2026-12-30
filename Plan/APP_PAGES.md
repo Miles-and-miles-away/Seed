@@ -297,10 +297,11 @@ unambiguous exit. Browse and log actions.
 - Tile height: the grid sizes a cell to the tile's content
   (`ActionLogScreen.tileHeightFor`) rather than to a fraction of its
   width. A 0.9 aspect ratio made a 179pt cell 199pt tall for a tile that
-  draws 180, which read as dead space above and below every card. Only
+  drew 180, which read as dead space above and below every card. Only
   the text block scales with the user's text scale, so the chrome does
   not inflate with it; tests pin that the tallest tile still fits at
-  scale 1.0, 1.3 and 2.0 (2026-09-02).
+  scale 0.8, 1.0, 1.3 and 2.0. The top of the symbol is level with the
+  top of the bell, whatever the title length.
 - Query params: `category` pre-selects the matching category tab on open
   (unknown values fall back to "All"); `sdg` pre-selects that goal's
   filter chip (SDG Detail opens it with `appRoutes.actionLogForSdg`); an
@@ -326,9 +327,9 @@ unambiguous exit. Browse and log actions.
   by default; Shuffle gives a new order each visit; a chosen sort is kept
   until the app is closed or the account changes), SDG filter chips that
   scroll away with the list, a "Clear filters" button while a category,
-  goal, search or pinned action is on, up to 4 "Recent Actions" above
-  the full list while none of them is on, action cards with
-  log confirmation (the science sheet opens from the info glyph on the
+  goal, search or pinned action is on, a "Recent Actions" title above
+  the full list while none of them is on (for a user with at least one
+  log), action cards with log confirmation (the science sheet opens from the info glyph on the
   dialog's description panel); and one custom-action tile in the
   transport and food category views -- "Log a Custom Transport action"
   and "Log a Custom Food action". The energy category has no such tile:
@@ -336,6 +337,10 @@ unambiguous exit. Browse and log actions.
   loggable actions promises a log it cannot deliver, so the energy
   calculator is reached from the Explore tab only. An empty filter
   result shows the "No actions found" state with no tile at all.
+- Recent Actions: closed on each visit, so the list does not move when
+  the page opens. The first tap reads the latest 10 logs and shows up to
+  4 library actions from them. Later openings in the same visit read
+  nothing, and a log does not move the open tiles.
 - Search matches the EN/JA/ES name and description of every action,
   ignoring case, accents and surrounding spaces ("carton" finds
   "Reciclar cartón").

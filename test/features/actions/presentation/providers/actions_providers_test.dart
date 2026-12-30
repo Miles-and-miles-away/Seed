@@ -575,7 +575,9 @@ void main() {
         actionLogRepositoryProvider.overrideWith((_) async => repo),
       ]);
       c.listen(recentActionsProvider, (_, _) {});
-      return [for (final a in await c.read(recentActionsProvider.future)) a.id];
+      final result = await c.read(recentActionsProvider.future);
+      verify(() => repo.watchUserActionLogs('a', limit: 10)).called(1);
+      return [for (final action in result) action.id];
     }
 
     test('lists each library action once, newest first, at most 4', () async {
