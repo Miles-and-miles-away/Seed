@@ -425,22 +425,20 @@ void main() {
     });
   });
 
-  for (final (lastWatered, state) in const [
-    ('2025-12-30', 'thirsty'),
-    ('2025-12-28', 'very dry'),
+  for (final (waterings, lastWatered, state) in const [
+    (6, '2025-12-30', 'Fully grown, thirsty'),
+    (6, '2025-12-28', 'Fully grown, very dry'),
+    (2, '2025-12-30', 'Young plant, very dry'),
   ]) {
-    testWidgets('a thirsty plant says that it is $state', (tester) async {
+    testWidgets('a dry plant reads "$state"', (tester) async {
       await garden.haveBed(
         'home_1_1',
         'gourd',
-        waterings: 6,
+        waterings: waterings,
         lastWatered: lastWatered,
       );
       await garden.pump(tester);
-      expect(
-        find.bySemanticsLabel(RegExp('Fully grown, $state')),
-        findsOneWidget,
-      );
+      expect(find.bySemanticsLabel(RegExp(state)), findsOneWidget);
       await closeGarden(tester);
     });
   }

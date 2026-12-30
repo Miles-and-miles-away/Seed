@@ -364,9 +364,9 @@ class PlantDetails extends StatelessWidget {
     if (health.stage == 0) return l10n.gardenSeedAbout;
     if (health.witherStep == 0) return null;
     if (plant.lostGrowthOn(today)) return l10n.gardenLostGrowthAbout;
-    return health.witherStep == 1
-        ? l10n.gardenThirstyAbout
-        : l10n.gardenDryAbout;
+    if (!health.veryDry) return l10n.gardenThirstyAbout;
+    // A sprout falls asleep and keeps its stage.
+    return health.stage == 1 ? l10n.gardenDryAbout : l10n.gardenDryWarningAbout;
   }
 
   @override

@@ -3688,6 +3688,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gardenDryAbout => 'からからに乾いています。水をあげると元気になります。';
 
   @override
+  String get gardenDryWarningAbout => 'からからに乾いています。小さくなる前に、水をあげましょう。';
+
+  @override
   String get gardenLostGrowthAbout => '水が足りず、少し小さくなりました。水をあげると、また育ちます。';
 
   @override

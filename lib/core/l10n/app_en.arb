@@ -2640,6 +2640,7 @@
   "gardenDryHint": "Water a dry plant to make it fresh again.",
   "gardenThirstyAbout": "It is a little thirsty.",
   "gardenDryAbout": "It is very dry. A watering perks it up.",
+  "gardenDryWarningAbout": "It is very dry. Water it soon to keep its growth.",
   "gardenLostGrowthAbout": "It lost some growth while dry. Water it, and it can grow again.",
   "gardenLoggedActions": "You have logged {count, plural, one{1 {category} action} other{{count} {category} actions}}.",
   "@gardenLoggedActions": {

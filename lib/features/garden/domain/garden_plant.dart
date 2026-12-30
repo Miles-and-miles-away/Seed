@@ -224,4 +224,8 @@ extension PlantHealthGrowth on PlantHealth {
 
   /// Whether the plant looks dry, up to a [dormant] one.
   bool get dry => dormant || witherStep > 0;
+
+  /// Whether the plant looks very dry. A small one does from the first step.
+  bool get veryDry =>
+      witherStep > 1 || (witherStep == 1 && (stage == 1 || stage == 2));
 }

@@ -705,10 +705,23 @@ void main() {
     (0, '', 'It sprouted! Hello, little one.', 'Water it and it sprouts.'),
     (6, '2025-12-30', 'Fresh again!', 'It is a little thirsty.'),
     (
+      1,
+      '2025-12-30',
+      'Fresh again!',
+      'It is very dry. A watering perks it up.',
+    ),
+    (
+      2,
+      '2025-12-30',
+      'Fresh again!',
+      'It is very dry. Water it soon to keep its growth.',
+    ),
+    (4, '2025-12-30', 'Fresh again!', 'It is a little thirsty.'),
+    (
       6,
       '2025-12-28',
       'Fresh again!',
-      'It is very dry. A watering perks it up.',
+      'It is very dry. Water it soon to keep its growth.',
     ),
     (
       6,
@@ -723,9 +736,8 @@ void main() {
       'It is having a rest. One watering wakes it up.',
     ),
   ]) {
-    testWidgets('a tap says "$after", and after a refused save "$before"', (
-      tester,
-    ) async {
+    testWidgets('$waterings waterings and none since "$lastWatered": '
+        '"$before", then "$after"', (tester) async {
       await garden.haveBed(
         'home_1_1',
         'gourd',

@@ -5615,6 +5615,12 @@ abstract class AppLocalizations {
   /// **'It is very dry. A watering perks it up.'**
   String get gardenDryAbout;
 
+  /// No description provided for @gardenDryWarningAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'It is very dry. Water it soon to keep its growth.'**
+  String get gardenDryWarningAbout;
+
   /// No description provided for @gardenLostGrowthAbout.
   ///
   /// In en, this message translates to:

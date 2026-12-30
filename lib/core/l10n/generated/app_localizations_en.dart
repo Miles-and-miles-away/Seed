@@ -3917,6 +3917,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gardenDryAbout => 'It is very dry. A watering perks it up.';
 
   @override
+  String get gardenDryWarningAbout =>
+      'It is very dry. Water it soon to keep its growth.';
+
+  @override
   String get gardenLostGrowthAbout =>
       'It lost some growth while dry. Water it, and it can grow again.';
 
