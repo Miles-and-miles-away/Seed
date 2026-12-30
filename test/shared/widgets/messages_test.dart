@@ -83,7 +83,9 @@ void main() {
 
     showMessage(messenger, 'Failed', action: action);
     await tester.pumpAndSettle();
-    await run(tester, const Duration(seconds: 8));
+    await run(tester, const Duration(seconds: 6));
+    expect(find.byType(SnackBar), findsOneWidget);
+    await run(tester, const Duration(seconds: 2));
     expect(find.byType(SnackBar), findsNothing);
   });
 
