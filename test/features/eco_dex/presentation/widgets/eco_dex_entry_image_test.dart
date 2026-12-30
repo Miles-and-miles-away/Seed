@@ -39,7 +39,7 @@ void main() {
       expect(container.color, Colors.white);
     });
 
-    testWidgets('renders blank fallback while manifest loads', (tester) async {
+    testWidgets('shows no white box while the manifest loads', (tester) async {
       await tester.pumpWidget(
         buildWidget(iconName: 'climate_01', availableIcons: {'climate_01'}),
       );
@@ -51,8 +51,9 @@ void main() {
           of: find.byType(EcoDexEntryImage),
           matching: find.byType(Container),
         ),
-        findsOneWidget,
+        findsNothing,
       );
+      expect(tester.getSize(find.byType(EcoDexEntryImage)), const Size(48, 48));
     });
   });
 }

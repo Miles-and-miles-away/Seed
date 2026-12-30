@@ -34,7 +34,9 @@ Future<EcoDexData> ecoDexData(Ref ref) => loadEcoDexData();
 
 /// Set of entry icon names whose SVG ships in the asset bundle.
 /// Missing entries fall back to a blank white placeholder.
-@riverpod
+///
+/// keepAlive: static bundled data, so a revisit shows the art at once.
+@Riverpod(keepAlive: true)
 Future<Set<String>> ecoDexAvailableIcons(Ref ref) async {
   final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
   return manifest
@@ -70,41 +72,18 @@ int ecoDexDiscoveredCount(Ref ref) {
   return entries.where((entry) => discovered.contains(entry.id)).length;
 }
 
-/// All entries with their discovered state.
+/// All entries with their discovered state, empty until the data loads.
 @riverpod
-Future<List<EcoDexEntryState>> ecoDexEntries(Ref ref) async {
-  final data = await ref.watch(ecoDexDataProvider.future);
+List<EcoDexEntryState> ecoDexEntries(Ref ref) {
+  final entries = ref.watch(ecoDexDataProvider).value?.entries ?? const [];
   final discovered = ref.watch(ecoDexDiscoveredProvider).toSet();
-  return data.entries.map((entry) {
-    return EcoDexEntryState(
-      entry: entry,
-      isDiscovered: discovered.contains(entry.id),
-    );
-  }).toList();
-}
-
-/// Entries filtered by category.
-@riverpod
-Future<List<EcoDexEntryState>> ecoDexEntriesByCategory(
-  Ref ref,
-  String category,
-) async {
-  final entries = await ref.watch(ecoDexEntriesProvider.future);
-  return entries.where((e) => e.entry.category == category).toList();
-}
-
-/// Per-category progress (discovered / total).
-@riverpod
-Future<Map<String, (int, int)>> ecoDexCategoryProgress(Ref ref) async {
-  final data = await ref.watch(ecoDexDataProvider.future);
-  final entries = await ref.watch(ecoDexEntriesProvider.future);
-  final result = <String, (int, int)>{};
-  for (final cat in data.categories) {
-    final catEntries = entries.where((e) => e.entry.category == cat.id);
-    final discovered = catEntries.where((e) => e.isDiscovered).length;
-    result[cat.id] = (discovered, catEntries.length);
-  }
-  return result;
+  return [
+    for (final entry in entries)
+      EcoDexEntryState(
+        entry: entry,
+        isDiscovered: discovered.contains(entry.id),
+      ),
+  ];
 }
 
 /// Ids of the library's zero-CO2 actions, empty until the library loads.
