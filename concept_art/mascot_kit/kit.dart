@@ -161,9 +161,9 @@ List<(double, Offset, Offset)> _trace(PathMetric m, int least) {
 
   final n = math.max(least, (m.length * _samples).round());
   var a = at(0);
-  final all = [a];
+  final start = a, all = [a];
   for (var i = 1; i <= n; i++) {
-    final next = at(i / n);
+    final next = i == n && m.isClosed ? (1.0, start.$2, start.$3) : at(i / n);
     if ((next.$3 - a.$3).distanceSquared > 0.25) {
       var b = next;
       for (var k = 0; k < 4; k++) {
@@ -634,7 +634,9 @@ Path puff(List<(Offset, double)> lobes) {
         if (d < r2 - r || r < r2 || j < i) gone = true;
         continue;
       }
-      final half = math.acos((d * d + r * r - r2 * r2) / (2 * d * r));
+      final half = math.acos(
+        ((d * d + r * r - r2 * r2) / (2 * d * r)).clamp(-1.0, 1.0),
+      );
       hid.add((((at - c).direction - half) % round, half * 2));
     }
     if (gone) continue;
@@ -874,13 +876,8 @@ void _drawFoot(
   Color shade,
   double dark,
 ) {
-  canvas.drawPath(foot, Paint()..color = fill);
   final w = mix(size.height / 2 * 0.55, size.width * 1.5, dark);
-  canvas
-    ..save()
-    ..clipPath(foot)
-    ..drawPath(crescent(foot, w), Paint()..color = shade)
-    ..restore();
+  tone(canvas, foot, fill, shade: crescent(foot, w), shadeColor: shade);
   rim(canvas, foot);
 }
 
