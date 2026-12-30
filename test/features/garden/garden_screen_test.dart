@@ -963,6 +963,8 @@ void main() {
         ),
         findsOneWidget,
       );
+      final GardenScene(:animator) = tester.widget(find.byType(GardenScene));
+      expect(animator.raining, isNotNull);
       await tester.pump(Waterings.saveDelay);
       await settle(tester);
       final beds = await garden.beds();
@@ -1232,6 +1234,7 @@ void main() {
       final GardenScene(:animator) = tester.widget(find.byType(GardenScene));
       expect(animator.gesture, gesture);
       await settle(tester, 40);
+      tester.element(find.byType(GardenScreen)).markNeedsBuild();
       for (var i = 0; i < 100; i++) {
         expect(animator.gesture, isNot(MascotGesture.hatTip));
         await settle(tester, 1);
