@@ -159,7 +159,7 @@ class GardenRepository {
     required GardenDay today,
   }) {
     final old = garden[drop.bed]!;
-    final plant = old.goldenOn(today);
+    final plant = old.magicOn(today);
     return _change(uid, {
       _fieldWateredOn: _latestWater({...garden, drop.bed: plant}, lastDay),
       _fieldBeds: {

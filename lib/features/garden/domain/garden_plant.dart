@@ -208,7 +208,7 @@ extension PlantGrowth on GardenPlant {
 
   /// The plant after its magic drop on [today]. The drop is also the water
   /// of a thirsty plant, so a lost stage becomes real before the extra step.
-  GardenPlant goldenOn(GardenDay today) =>
+  GardenPlant magicOn(GardenDay today) =>
       thirstyOn(today) ? wateredOn(today).fed : fed;
 
   /// The plant one step on, and as thirsty as before.
