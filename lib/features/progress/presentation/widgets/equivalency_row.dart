@@ -14,7 +14,7 @@ import 'package:seed_app/features/progress/presentation/widgets/equivalency_card
 /// Cards share the available width equally, so the grid always fits
 /// without horizontal scrolling; each card's value uses a FittedBox and
 /// its label ellipsizes after two lines. A row's height accommodates a
-/// 28px icon, the value row, and a two-line label.
+/// 28px icon, the value row, and a two-line label at any text size.
 ///
 /// Reads conversion-factor metadata from
 /// [impactEquivalenciesDataProvider], which loads the bundled JSON
@@ -23,7 +23,9 @@ import 'package:seed_app/features/progress/presentation/widgets/equivalency_card
 class EquivalencyRow extends ConsumerWidget {
   const EquivalencyRow({required this.totalGrams, super.key});
 
-  static const double height = 120;
+  static const double _frameHeight = 64;
+  static const double _textHeight = 56;
+  static const double _labelSize = 12;
 
   /// Narrower than this, the four cards wrap into two rows of two.
   static const double fourAcrossMinWidth = 600;
@@ -33,6 +35,9 @@ class EquivalencyRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final metadataAsync = ref.watch(impactEquivalenciesDataProvider);
+    final textScale =
+        MediaQuery.textScalerOf(context).scale(_labelSize) / _labelSize;
+    final height = _frameHeight + _textHeight * textScale;
 
     return LayoutBuilder(
       builder: (context, constraints) {

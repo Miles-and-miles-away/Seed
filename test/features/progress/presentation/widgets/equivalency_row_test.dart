@@ -152,6 +152,27 @@ void main() {
           );
           expect(label.didExceedMaxLines, isFalse);
         });
+
+        for (final scale in [1.3, 2.0]) {
+          testWidgets('fits at ${width}pt and text scale $scale', (
+            tester,
+          ) async {
+            await tester.binding.setSurfaceSize(Size(width, 900));
+            addTearDown(() => tester.binding.setSurfaceSize(null));
+            await tester.pumpWidget(
+              _wrap(
+                MediaQuery.withClampedTextScaling(
+                  minScaleFactor: scale,
+                  child: const EquivalencyRow(totalGrams: 21000),
+                ),
+                locale: const Locale('es'),
+              ),
+            );
+            await tester.pumpAndSettle();
+
+            expect(tester.takeException(), isNull);
+          });
+        }
       }
     });
   });
