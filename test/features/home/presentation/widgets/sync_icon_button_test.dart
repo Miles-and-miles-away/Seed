@@ -302,8 +302,29 @@ void main() {
         more == null ? findsNothing : findsOneWidget,
       );
       if (more != null) expect(find.text(more), findsOneWidget);
+
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+      expect(find.byType(MaterialBanner), findsNothing);
+      expect(store.contents.rejected, isEmpty);
     });
   }
+
+  testWidgets('a screen reader announces refused actions', (tester) async {
+    await pumpButton(
+      tester,
+      OutboxContents(rejected: [_entry('a').copyWith(reason: 'expired')]),
+    );
+    expect(
+      find.ancestor(
+        of: find.byType(MaterialBanner),
+        matching: find.byWidgetPredicate(
+          (w) => w is Semantics && (w.properties.liveRegion ?? false),
+        ),
+      ),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('a refusal holds back no other message', (tester) async {
     await pumpButton(
