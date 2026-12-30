@@ -184,6 +184,7 @@ AsyncValue<Garden> garden(Ref ref) {
 GardenTile? magicBed(Ref ref) => magicBedOf(
   magicDropOf(ref.watch(gardenDocProvider).value ?? const {}),
   ref.watch(gardenProvider).value ?? const {},
+  today: ref.watch(gardenDayProvider),
 );
 
 /// The user's balance, seed bag and biomes. Null without a user document.

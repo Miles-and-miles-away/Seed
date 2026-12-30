@@ -39,11 +39,17 @@ typedef Garden = Map<GardenTile, GardenPlant>;
 /// A growth step from an eco action. It waits on the plant for a tap.
 typedef MagicDrop = ({String day, GardenTile bed, PlantKind kind});
 
-/// The bed where [drop] waits, or null when its plant has gone or is full
-/// grown.
-GardenTile? magicBedOf(MagicDrop? drop, Garden garden) {
+/// The bed where [drop] waits, or null when its plant has gone or shows full
+/// growth [today].
+GardenTile? magicBedOf(
+  MagicDrop? drop,
+  Garden garden, {
+  required GardenDay today,
+}) {
   final plant = garden[drop?.bed];
-  return plant != null && plant.kind == drop!.kind && plant._canGrow
+  return plant != null &&
+          plant.kind == drop!.kind &&
+          !plant.healthOn(today).fullGrown
       ? drop.bed
       : null;
 }
@@ -58,11 +64,13 @@ GardenTile? bedHelpedBy(
   required String lastDay,
 }) {
   if (category == null || lastDay.compareTo(day) >= 0) return null;
+  final today = (date: day, lastAction: '');
   final growing =
       [
         for (final MapEntry(key: bed, value: plant) in garden.entries)
-          if (plant.kind?.category == category && plant._canGrow)
-            (bed: bed, missing: plant._wateringsToNextStage),
+          if (plant.kind?.category == category)
+            if (plant.healthOn(today) case final health when !health.fullGrown)
+              (bed: bed, missing: health.wateringsToGrow),
       ]..sort((a, b) {
         final order = a.missing.compareTo(b.missing);
         return order != 0 ? order : bedId(a.bed).compareTo(bedId(b.bed));
@@ -127,12 +135,6 @@ extension PlantGrowth on GardenPlant {
 
   int get _storedStage =>
       plantStageWaterings.lastIndexWhere((needed) => waterings >= needed);
-
-  bool get _canGrow => waterings < plantStageWaterings.last;
-
-  int get _wateringsToNextStage =>
-      plantStageWaterings.firstWhere((needed) => needed > waterings) -
-      waterings;
 
   /// Dryness only shows here: the next water makes a lost stage real.
   PlantHealth healthOn(GardenDay today) {

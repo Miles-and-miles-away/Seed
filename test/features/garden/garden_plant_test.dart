@@ -290,6 +290,31 @@ void main() {
         middle,
       ),
       (
+        'is the closest by the growth that shows',
+        {
+          near: plant(PlantKind.pinwheel, 3),
+          middle: (
+            kind: PlantKind.pinwheel,
+            waterings: 6,
+            lastWatered: _day(-8),
+          ),
+          far: plant(PlantKind.pinwheel, 4),
+        },
+        near,
+      ),
+      (
+        'is a full-grown one that lost a stage',
+        {
+          near: plant(PlantKind.pinwheel, 6),
+          middle: (
+            kind: PlantKind.pinwheel,
+            waterings: 6,
+            lastWatered: _day(-8),
+          ),
+        },
+        middle,
+      ),
+      (
         'is the first bed of two that are equal',
         {far: plant(PlantKind.pinwheel, 3), near: plant(PlantKind.pinwheel, 5)},
         near,
@@ -347,9 +372,23 @@ void main() {
       ({bed: _plantOf(PlantKind.gourd, 1)}, null),
       ({(x: 3, y: 1): _plantOf(PlantKind.pinwheel, 1)}, null),
     ]) {
-      expect(magicBedOf(drop, garden), found);
+      expect(magicBedOf(drop, garden, today: _on(_planted)), found);
     }
-    expect(magicBedOf(null, {bed: _plantOf(PlantKind.pinwheel, 1)}), isNull);
+    expect(
+      magicBedOf(null, {
+        bed: _plantOf(PlantKind.pinwheel, 1),
+      }, today: _on(_planted)),
+      isNull,
+    );
+  });
+
+  test('a magic drop stays on a full plant that lost a stage', () {
+    const bed = (x: 1, y: 1);
+    const drop = (day: '2026-01-31', bed: bed, kind: PlantKind.pinwheel);
+    final garden = {bed: _plantOf(PlantKind.pinwheel, 6)};
+    GardenTile? on(int day) => magicBedOf(drop, garden, today: _on(_day(day)));
+    expect(on(daysPerStageLost - 1), isNull);
+    expect(on(daysPerStageLost), bed);
   });
 }
 

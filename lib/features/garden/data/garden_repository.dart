@@ -124,7 +124,10 @@ class GardenRepository {
   }) async {
     final doc = (await _garden(uid).get()).data() ?? const {};
     final garden = gardenOf(doc);
-    if (magicBedOf(magicDropOf(doc), garden) != null) return false;
+    final today = (date: day, lastAction: '');
+    if (magicBedOf(magicDropOf(doc), garden, today: today) != null) {
+      return false;
+    }
     final bed = bedHelpedBy(
       category,
       garden,

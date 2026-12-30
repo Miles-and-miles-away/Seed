@@ -1119,6 +1119,16 @@ void main() {
       expect(await marker(), waitsIn(_bed, _today));
     });
 
+    test('comes to a full plant that lost a stage, and waits', () async {
+      final shrunk = pinwheel(6, '2026-01-23');
+      await have({}, bedsOf({_bed: shrunk}));
+      expect(await act(_today), isTrue);
+      expect(await marker(), waitsIn(_bed, _today));
+      expect(await act(next), isFalse);
+      await claim(_today, {_bed: shrunk});
+      expect(await garden(), {_bed: pinwheel(5, _today)});
+    });
+
     test('comes to a plant that sleeps', () async {
       await have({}, bedsOf({_bed: pinwheel(3, '2025-01-01')}));
       expect((await garden())[_bed]!.healthOn(_day).dormant, isTrue);

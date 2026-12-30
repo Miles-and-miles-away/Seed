@@ -307,7 +307,7 @@ final class MagicBedProvider
   }
 }
 
-String _$magicBedHash() => r'5b80dc0a05e71b02d10f46137f358cad6124d66f';
+String _$magicBedHash() => r'37112ade86ff3d3e8c5141db7a9e5aac5bd4f860';
 
 /// The user's balance, seed bag and biomes. Null without a user document.
 /// Counts only points that the server has.
