@@ -4,7 +4,10 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
+import 'package:seed_app/features/garden/presentation/drawn/garden_rain.dart';
+import 'package:seed_app/features/garden/presentation/drawn/garden_view.dart';
 import 'package:seed_app/features/garden/presentation/drawn/plant_painter.dart';
 import 'package:seed_app/features/garden/presentation/drawn/plants/seeds.dart';
 
@@ -61,6 +64,15 @@ double _difference(Uint8List a, Uint8List b) {
   return changed / (_side * _side);
 }
 
+/// Pixels with much more green than red and blue.
+int _freshGreen(Uint8List bytes) {
+  var count = 0;
+  for (var i = 0; i < bytes.length; i += 4) {
+    if (bytes[i + 1] - math.max(bytes[i], bytes[i + 2]) > 50) count++;
+  }
+  return count;
+}
+
 /// The box round the ink of one plant in design units.
 Future<Rect> _inkOf(PlantKind kind, PlantHealth health) async {
   final bytes = await _plantPixels(kind, health);
@@ -114,6 +126,40 @@ void main() {
         reason: kind.name,
       );
     }
+  });
+
+  test('a small plant droops further than a big one', () {
+    double kept(int stage) =>
+        plantTop(PlantKind.gourd, _health(stage, witherStep: 1)).dy /
+        plantTop(PlantKind.gourd, _health(stage)).dy;
+    expect(kept(1), lessThan(kept(4) - 0.2));
+  });
+
+  test('a sprout at rest has no fresh green', () async {
+    final dormant = await _plantPixels(
+      PlantKind.gourd,
+      _health(1, dormant: true),
+    );
+    final fresh = await _plantPixels(PlantKind.gourd, _health(1));
+    expect(_freshGreen(dormant), 0);
+    expect(_freshGreen(fresh), greaterThan(0));
+  });
+
+  test('the rain leaves out the dry place', () async {
+    final view = GardenView.fit(const Size.square(240), GardenWorld());
+    Future<Uint8List> rain(Rect dry) => _pixels(
+      (canvas) => paintRain(
+        canvas,
+        view,
+        Offset.zero & const Size.square(240),
+        dry,
+        0.4,
+      ),
+    );
+    expect(
+      _difference(await rain(Rect.zero), await rain(Rect.largest)),
+      greaterThan(0),
+    );
   });
 
   for (final kind in PlantKind.values) {
