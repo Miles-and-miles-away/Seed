@@ -87,6 +87,24 @@ void main() {
       expect(find.byType(EquivalencyCard), findsNWidgets(4));
     });
 
+    for (final width in [393.0, 800.0]) {
+      testWidgets('keeps its height while it loads at ${width}pt', (
+        tester,
+      ) async {
+        await tester.binding.setSurfaceSize(Size(width, 600));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(
+          _wrap(const Column(children: [EquivalencyRow(totalGrams: 21000)])),
+        );
+        final waiting = tester.getSize(find.byType(EquivalencyRow)).height;
+        expect(find.byType(EquivalencyCard), findsNothing);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(EquivalencyCard), findsNWidgets(4));
+        expect(tester.getSize(find.byType(EquivalencyRow)).height, waiting);
+      });
+    }
+
     double rowsOfCards(WidgetTester tester) => find
         .byType(EquivalencyCard)
         .evaluate()
