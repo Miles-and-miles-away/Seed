@@ -87,6 +87,24 @@ void main() {
       expect(find.byType(EquivalencyCard), findsNWidgets(4));
     });
 
+    for (final width in [393.0, 800.0]) {
+      testWidgets('keeps its height while it loads at ${width}pt', (
+        tester,
+      ) async {
+        await tester.binding.setSurfaceSize(Size(width, 600));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(
+          _wrap(const Column(children: [EquivalencyRow(totalGrams: 21000)])),
+        );
+        final waiting = tester.getSize(find.byType(EquivalencyRow)).height;
+        expect(find.byType(EquivalencyCard), findsNothing);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(EquivalencyCard), findsNWidgets(4));
+        expect(tester.getSize(find.byType(EquivalencyRow)).height, waiting);
+      });
+    }
+
     double rowsOfCards(WidgetTester tester) => find
         .byType(EquivalencyCard)
         .evaluate()
@@ -134,6 +152,27 @@ void main() {
           );
           expect(label.didExceedMaxLines, isFalse);
         });
+
+        for (final scale in [1.3, 2.0]) {
+          testWidgets('fits at ${width}pt and text scale $scale', (
+            tester,
+          ) async {
+            await tester.binding.setSurfaceSize(Size(width, 900));
+            addTearDown(() => tester.binding.setSurfaceSize(null));
+            await tester.pumpWidget(
+              _wrap(
+                MediaQuery.withClampedTextScaling(
+                  minScaleFactor: scale,
+                  child: const EquivalencyRow(totalGrams: 21000),
+                ),
+                locale: const Locale('es'),
+              ),
+            );
+            await tester.pumpAndSettle();
+
+            expect(tester.takeException(), isNull);
+          });
+        }
       }
     });
   });

@@ -10,8 +10,6 @@ import 'package:seed_app/features/eco_fact/presentation/providers/eco_fact_provi
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
 import 'package:seed_app/features/progress/data/models/daily_summary_model.dart';
 import 'package:seed_app/features/progress/data/repositories/progress_repository.dart';
-import 'package:seed_app/features/progress/domain/entities/co2_chart_data.dart';
-import 'package:seed_app/features/progress/domain/entities/co2_stats.dart';
 import 'package:seed_app/features/progress/domain/entities/time_period.dart';
 import 'package:seed_app/features/progress/presentation/providers/co2_chart_data_provider.dart';
 import 'package:seed_app/features/progress/presentation/providers/co2_stats_provider.dart';
@@ -106,31 +104,9 @@ void main() {
           built('monthCalendarData');
           return const AsyncData([]);
         }),
-        co2StatsProvider.overrideWith((_, p) async {
-          built('co2Stats');
-          return Co2Stats(
-            totalGrams: 0,
-            previousTotalGrams: 0,
-            percentChange: 0,
-            period: p,
-          );
-        }),
-        trendWindowSummariesProvider.overrideWith((_, p) async {
-          built('trendWindowSummaries');
-          return const <DailySummaryModel>[];
-        }),
-        co2TrendDataProvider.overrideWith((_, p) async {
-          built('co2TrendData');
-          return Co2TrendData(
-            points: const [],
-            averageGrams: 0,
-            windowStart: DateTime(2026, 6),
-            windowEnd: DateTime(2026, 6, 8),
-          );
-        }),
-        co2CategoryDataProvider.overrideWith((_, p) async {
-          built('co2CategoryData');
-          return const Co2CategoryData(slices: [], totalGrams: 0);
+        impactSummariesProvider.overrideWith((_, _) {
+          built('impactSummaries');
+          return const AsyncData([]);
         }),
         actionRemindersProvider.overrideWith((_) {
           built('actionReminders');
@@ -159,10 +135,7 @@ void main() {
       ..listen(todayActionsProvider, (_, _) {})
       ..listen(todaySummaryProvider, (_, _) {})
       ..listen(monthCalendarDataProvider, (_, _) {})
-      ..listen(co2StatsProvider(period), (_, _) {})
-      ..listen(trendWindowSummariesProvider(period), (_, _) {})
-      ..listen(co2TrendDataProvider(period), (_, _) {})
-      ..listen(co2CategoryDataProvider(period), (_, _) {})
+      ..listen(impactSummariesProvider(period), (_, _) {})
       ..listen(actionRemindersProvider, (_, _) {})
       ..listen(dailyGreetingDueProvider, (_, _) {});
     return (container, builds);
@@ -178,7 +151,7 @@ void main() {
     test('checkDayChanged does nothing on the same day', () async {
       var current = DateTime(2026, 6, 17, 9);
       final (container, builds) = createContainer(() => current);
-      expect(builds, hasLength(20));
+      expect(builds, hasLength(17));
 
       current = DateTime(2026, 6, 17, 23, 59);
       container.read(dayChangeProvider.notifier).checkDayChanged();
@@ -188,7 +161,7 @@ void main() {
       expect(builds.values, everyElement(1));
     });
 
-    test('checkDayChanged refreshes all 20 day-sensitive providers', () async {
+    test('checkDayChanged refreshes all 17 day-sensitive providers', () async {
       var current = DateTime(2026, 6, 17, 23, 59);
       final (container, builds) = createContainer(() => current);
       expect(builds.values, everyElement(1));
@@ -198,7 +171,7 @@ void main() {
       await Future<void>.delayed(Duration.zero);
 
       expect(container.read(dayChangeProvider), '2026-06-18');
-      expect(builds, hasLength(20));
+      expect(builds, hasLength(17));
       expect(builds.values, everyElement(2), reason: '$builds');
     });
   });
@@ -265,6 +238,47 @@ void main() {
       await pumpEventQueue();
       expect(todayCell(c), DateTime(2026, 6, 30));
     });
+  });
+
+  test('Impact counts the new day after midnight', () async {
+    var current = DateTime(2026, 6, 17, 23, 59);
+    final c = await pumpedContainer([
+      clockProvider.overrideWithValue(() => current),
+      userOverride(testUser),
+      userIdProvider.overrideWithValue('u'),
+      serverMonthSummariesProvider.overrideWith(
+        (_, _) => Stream.value([
+          for (final (day, grams) in [('17', 100), ('18', 50)])
+            DailySummaryModel(
+              date: '2026-06-$day',
+              totalCo2Grams: grams,
+              categoryCo2Grams: {'food': grams},
+            ),
+        ]),
+      ),
+    ]);
+    c
+      ..listen(co2StatsProvider(period), (_, _) {})
+      ..listen(co2TrendDataProvider(period), (_, _) {})
+      ..listen(co2CategoryDataProvider(period), (_, _) {})
+      ..read(dayChangeProvider);
+    await pumpEventQueue();
+    (int, int, int) shown() => (
+      c.read(co2StatsProvider(period)).requireValue.totalGrams,
+      c.read(co2TrendDataProvider(period)).requireValue.points.length,
+      c.read(co2CategoryDataProvider(period)).requireValue.totalGrams,
+    );
+    expect(shown(), (100, 1, 100));
+
+    current = DateTime(2026, 6, 18, 0, 0, 1);
+    c.read(dayChangeProvider.notifier).checkDayChanged();
+    await pumpEventQueue();
+
+    expect(shown(), (50, 2, 150));
+    expect(
+      c.read(co2StatsProvider(period)).requireValue.previousTotalGrams,
+      100,
+    );
   });
 
   test('an egg earned today shows after midnight', () async {

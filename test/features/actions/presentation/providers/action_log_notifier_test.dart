@@ -16,11 +16,6 @@ import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
 import 'package:seed_app/features/progress/data/models/daily_summary_model.dart';
 import 'package:seed_app/features/progress/data/repositories/progress_repository.dart';
-import 'package:seed_app/features/progress/domain/entities/co2_chart_data.dart';
-import 'package:seed_app/features/progress/domain/entities/co2_stats.dart';
-import 'package:seed_app/features/progress/domain/entities/time_period.dart';
-import 'package:seed_app/features/progress/presentation/providers/co2_chart_data_provider.dart';
-import 'package:seed_app/features/progress/presentation/providers/co2_stats_provider.dart';
 import 'package:seed_app/features/progress/presentation/providers/progress_providers.dart';
 import 'package:seed_app/shared/data/custom_action_repository.dart';
 import 'package:seed_app/shared/models/custom_action_model.dart';
@@ -253,54 +248,6 @@ void main() {
 
       verify(() => templates.create('u1', _template)).called(1);
       verify(() => logged(_template.toActionModel())).called(1);
-    });
-
-    test('refreshes every chart and stats provider after a log', () async {
-      whenLog().thenAnswer((_) async => _result());
-      final builds = <String, int>{};
-      void built(String name) => builds[name] = (builds[name] ?? 0) + 1;
-      final c = await container(
-        extra: [
-          co2StatsProvider.overrideWith((ref, period) async {
-            built('stats');
-            return Co2Stats(
-              totalGrams: 0,
-              previousTotalGrams: 0,
-              percentChange: 0,
-              period: period,
-            );
-          }),
-          trendWindowSummariesProvider.overrideWith((ref, period) async {
-            built('summaries');
-            return const <DailySummaryModel>[];
-          }),
-          co2TrendDataProvider.overrideWith((ref, period) async {
-            built('trend');
-            return Co2TrendData(
-              points: const [],
-              averageGrams: 0,
-              windowStart: DateTime(2026, 6),
-              windowEnd: DateTime(2026, 6, 8),
-            );
-          }),
-          co2CategoryDataProvider.overrideWith((ref, period) async {
-            built('category');
-            return const Co2CategoryData(slices: [], totalGrams: 0);
-          }),
-        ],
-      );
-      c
-        ..listen(co2StatsProvider(TimePeriod.today), (_, _) {})
-        ..listen(trendWindowSummariesProvider(TimePeriod.today), (_, _) {})
-        ..listen(co2TrendDataProvider(TimePeriod.today), (_, _) {})
-        ..listen(co2CategoryDataProvider(TimePeriod.today), (_, _) {});
-      await Future<void>.delayed(Duration.zero);
-      expect(builds.values, everyElement(1));
-
-      await c.read(actionLogProvider.notifier).logAction(_action);
-      await Future<void>.delayed(Duration.zero);
-
-      expect(builds, {'stats': 2, 'summaries': 2, 'trend': 2, 'category': 2});
     });
 
     test('reports the action and a crossed milestone to analytics', () async {

@@ -83,23 +83,6 @@ class ProgressRepository {
     return _rangeQuery(userId, from, to).snapshots().map(_fromSnapshot);
   }
 
-  /// Get summaries for a half-open date range `[start, end)`.
-  ///
-  /// The underlying query is inclusive on both ends, so we translate
-  /// `end` -> `end - 1 day` before querying. Returns an empty list
-  /// when the range is zero-width or inverted.
-  Future<List<DailySummaryModel>> getSummariesForDateRange(
-    String userId,
-    DateTime start,
-    DateTime end,
-  ) async {
-    if (!end.isAfter(start)) return const [];
-    final from = formatDateKey(start);
-    final to = formatDateKey(previousCalendarDay(end));
-    final snapshot = await _rangeQuery(userId, from, to).get();
-    return overlay(_fromSnapshot(snapshot), from, to);
-  }
-
   /// Save user's daily goal target to their profile.
   Future<void> saveDailyGoalTarget(String userId, int target) async {
     await _firestore

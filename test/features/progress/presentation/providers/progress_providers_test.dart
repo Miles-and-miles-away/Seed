@@ -11,6 +11,9 @@ import 'package:seed_app/features/auth/presentation/providers/auth_providers.dar
 import 'package:seed_app/features/progress/data/models/daily_summary_model.dart';
 import 'package:seed_app/features/progress/data/repositories/progress_repository.dart';
 import 'package:seed_app/features/progress/domain/entities/calendar_day_data.dart';
+import 'package:seed_app/features/progress/domain/entities/time_period.dart';
+import 'package:seed_app/features/progress/presentation/providers/co2_chart_data_provider.dart';
+import 'package:seed_app/features/progress/presentation/providers/co2_stats_provider.dart';
 import 'package:seed_app/features/progress/presentation/providers/progress_providers.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
 
@@ -402,6 +405,160 @@ void main() {
         expect(month.hasValue, isFalse);
       });
     }
+  });
+
+  group('the Impact months', () {
+    late List<DateTime> listens;
+    late Map<DateTime, StreamController<List<DailySummaryModel>>> server;
+    final waiting = NotifierProvider<_Waiting, int>(_Waiting.new);
+    final june = DateTime(2026, 6);
+    final may = DateTime(2026, 5);
+
+    DailySummaryModel day(String date, int grams) =>
+        DailySummaryModel(date: date, totalCo2Grams: grams);
+
+    Future<ProviderContainer> impactContainer(DateTime now) async {
+      listens = [];
+      server = {};
+      return pumpedContainer([
+        clockProvider.overrideWithValue(() => now),
+        userOverride(const AppUserModel(uid: 'u', email: 'e')),
+        userIdProvider.overrideWithValue('u'),
+        serverMonthSummariesProvider.overrideWith((ref, key) {
+          final (_, month) = key;
+          listens.add(month);
+          final controller = StreamController<List<DailySummaryModel>>();
+          addTearDown(() => unawaited(controller.close()));
+          server[month] = controller;
+          ref.keepBriefly();
+          return controller.stream;
+        }),
+        summaryOverlayProvider.overrideWith((ref) {
+          final logs = ref.watch(waiting);
+          return (days, from, _) => logs == 0 || from != '2026-06-01'
+              ? days
+              : [...days, day('2026-06-17', logs)];
+        }),
+      ]);
+    }
+
+    int? grams(ProviderContainer c, TimePeriod period) =>
+        c.read(co2StatsProvider(period)).value?.totalGrams;
+
+    test('an open calendar month gives Impact with no new read', () async {
+      final c = await impactContainer(_now);
+      c.listen(monthCalendarDataProvider, (_, _) {});
+      await pumpEventQueue();
+      server[june]!.add([day('2026-06-17', 300)]);
+      await pumpEventQueue();
+
+      c.listen(co2StatsProvider(TimePeriod.today), (_, _) {});
+
+      expect(grams(c, TimePeriod.today), 300);
+      expect(listens, [june]);
+    });
+
+    test('numbers and charts wait for every month they need', () async {
+      final c = await impactContainer(DateTime(2026, 6, 1, 12));
+      c
+        ..listen(co2StatsProvider(TimePeriod.today), (_, _) {})
+        ..listen(co2TrendDataProvider(TimePeriod.today), (_, _) {});
+      await pumpEventQueue();
+      expect(listens, [may, june]);
+
+      server[june]!.add([day('2026-06-01', 200)]);
+      await pumpEventQueue();
+      expect(c.read(co2StatsProvider(TimePeriod.today)).isLoading, isTrue);
+
+      server[may]!.add([day('2026-05-31', 100)]);
+      await pumpEventQueue();
+      final stats = c.read(co2StatsProvider(TimePeriod.today)).requireValue;
+      expect((stats.totalGrams, stats.previousTotalGrams), (200, 100));
+      final trend = c.read(co2TrendDataProvider(TimePeriod.today));
+      expect(trend.requireValue.points.map((p) => p.grams), [100, 200]);
+    });
+
+    test('the week before counts from the previous month', () async {
+      final c = await impactContainer(DateTime(2026, 7, 8, 12));
+      c.listen(co2StatsProvider(TimePeriod.thisWeek), (_, _) {});
+      await pumpEventQueue();
+      server[DateTime(2026, 7)]!.add([day('2026-07-06', 300)]);
+      server[june]!.add([day('2026-06-28', 1), day('2026-06-29', 100)]);
+      await pumpEventQueue();
+
+      final stats = c.read(co2StatsProvider(TimePeriod.thisWeek)).requireValue;
+      expect((stats.totalGrams, stats.previousTotalGrams), (300, 100));
+    });
+
+    test('periods share the months, back and forth', () async {
+      final c = await impactContainer(_now);
+      Future<void> open(TimePeriod period) async {
+        final open = [
+          c.listen(co2StatsProvider(period), (_, _) {}),
+          c.listen(co2TrendDataProvider(period), (_, _) {}),
+        ];
+        await pumpEventQueue();
+        for (final month in server.values.where((m) => !m.isClosed)) {
+          month.add(const []);
+        }
+        await pumpEventQueue();
+        expect(c.read(co2TrendDataProvider(period)).hasValue, isTrue);
+        for (final sub in open) {
+          sub.close();
+        }
+        await pumpEventQueue();
+      }
+
+      for (final period in [...TimePeriod.values, ...TimePeriod.values]) {
+        await open(period);
+      }
+
+      expect(listens, hasLength(4));
+      expect(listens.toSet(), {
+        june,
+        may,
+        DateTime(2026, 4),
+        DateTime(2026, 3),
+      });
+    });
+
+    test('a waiting log counts at once and restarts nothing', () async {
+      final c = await impactContainer(_now);
+      c.listen(co2StatsProvider(TimePeriod.today), (_, _) {});
+      await pumpEventQueue();
+      server[june]!.add(const []);
+      await pumpEventQueue();
+      expect(grams(c, TimePeriod.today), 0);
+
+      c.read(waiting.notifier).log();
+
+      expect(grams(c, TimePeriod.today), 1);
+      expect(listens, [june]);
+    });
+
+    test('a month that fails later keeps the total', () async {
+      final c = await impactContainer(_now);
+      c.listen(co2StatsProvider(TimePeriod.today), (_, _) {});
+      await pumpEventQueue();
+      server[june]!.add([day('2026-06-17', 300)]);
+      await pumpEventQueue();
+
+      server[june]!.addError(StateError('no access'));
+      await pumpEventQueue();
+
+      expect(grams(c, TimePeriod.today), 300);
+    });
+
+    test('a month that fails is an error, not zeros', () async {
+      final c = await impactContainer(DateTime(2026, 6, 1, 12));
+      c.listen(impactSummariesProvider(TimePeriod.today), (_, _) {});
+      await pumpEventQueue();
+      server[june]!.add([day('2026-06-01', 200)]);
+      server[may]!.addError(StateError('no access'));
+      await pumpEventQueue();
+
+      expect(c.read(co2StatsProvider(TimePeriod.today)).hasError, isTrue);
+    });
   });
 
   test('serverMonthSummaries reads the month of the signed-in user', () async {
