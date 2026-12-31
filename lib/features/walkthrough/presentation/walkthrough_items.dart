@@ -17,8 +17,9 @@ const walkthroughWelcomed = 'welcome';
 /// and route. Put the texts in all three ARB files and run
 /// `flutter gen-l10n`. A part of the app that no step lights up yet needs a
 /// [WalkthroughTarget], with its key on the widget. Users who already had the
-/// tour see it once after the update, or only the newest one if they missed
-/// some updates. New users do not, so add the feature to the [finds] too.
+/// tour see it once. If they missed some updates, they see one feature at each
+/// start of the app, the oldest first. New users do not, so add the feature to
+/// the [finds] too.
 enum WalkthroughItem {
   /// The hello to a new user. Stored once all of the [finds] are found.
   tour(WalkthroughTarget.mascot),
@@ -61,8 +62,13 @@ enum WalkthroughItem {
       : null;
 
   /// What to show next to a user who has seen [found], or null for nothing.
-  static WalkthroughItem? next(Set<String> found) => hasToured(found)
-      ? features.where((item) => !found.contains(item.name)).lastOrNull
+  static WalkthroughItem? next(
+    Set<String> found, {
+    List<WalkthroughItem>? news,
+  }) => hasToured(found)
+      ? (news ?? features)
+            .where((item) => !found.contains(item.name))
+            .firstOrNull
       : found.contains(walkthroughWelcomed)
       ? null
       : tour;
@@ -77,7 +83,7 @@ enum WalkthroughItem {
         l10n.walkthroughIntroText,
       ),
       WalkthroughStep(
-        l10n.walkthroughHuntTitle,
+        l10n.walkthroughHuntTitle(finds.length),
         l10n.walkthroughHuntText,
         list: [
           for (final item in finds)

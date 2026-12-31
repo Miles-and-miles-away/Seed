@@ -31,6 +31,10 @@ class _WalkthroughTriggerState extends ConsumerState<WalkthroughTrigger> {
 
   /// The server refused its save, so it would come back without end.
   WalkthroughItem? _refused;
+
+  /// One new feature for each start of the app: the next would cover the page
+  /// that this one opens.
+  bool _newsShown = false;
   Animation<double>? _transition;
 
   @override
@@ -66,13 +70,13 @@ class _WalkthroughTriggerState extends ConsumerState<WalkthroughTrigger> {
     // A sign-out took the card away: the user neither took nor skipped it.
     if (done == null) return setState(() => _busy = false);
     _shown = item;
+    _newsShown |= item != WalkthroughItem.tour;
     unawaited(_save(item, done: done));
     // Not awaited: a tab or a link out of the feature never completes it.
     if (done && item.route != null) unawaited(context.push(item.route!));
     setState(() => _busy = false);
   }
 
-  /// A new feature marks them all as seen, so only the newest is ever news.
   Future<void> _save(WalkthroughItem item, {required bool done}) async {
     if (item == WalkthroughItem.tour && !done) {
       await skipWalkthrough(ref);
@@ -85,12 +89,7 @@ class _WalkthroughTriggerState extends ConsumerState<WalkthroughTrigger> {
               item: done ? id : '${id}_$walkthroughSkipped',
             ),
       );
-      await ref.read(settingsProvider.notifier).markWalkthroughFound([
-        if (item == WalkthroughItem.tour)
-          id
-        else
-          for (final feature in WalkthroughItem.features) feature.name,
-      ]);
+      await ref.read(settingsProvider.notifier).markWalkthroughFound([id]);
     }
     if (mounted && ref.read(settingsProvider).hasError) _refused = item;
   }
@@ -109,6 +108,7 @@ class _WalkthroughTriggerState extends ConsumerState<WalkthroughTrigger> {
     _onScreen = TickerMode.valuesOf(context).enabled;
     if (next != null &&
         next != _refused &&
+        !(_newsShown && next != WalkthroughItem.tour) &&
         _shown == null &&
         !_busy &&
         _onScreen) {

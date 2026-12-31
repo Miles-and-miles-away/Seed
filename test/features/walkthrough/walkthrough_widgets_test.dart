@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:seed_app/app/app_bottom_nav.dart';
@@ -22,7 +23,7 @@ import 'walkthrough_test_support.dart';
 
 const _uid = walkthroughTestUid;
 const _phone = Size(390, 844);
-const _titles = ["Hi, I'm Pip", 'Four things to find'];
+const _titles = ["Hi, I'm Pip", '4 things to find'];
 const _found = {
   WalkthroughItem.action: 'Log a sustainable action',
   WalkthroughItem.challenge: 'Do a daily challenge',
@@ -159,6 +160,7 @@ void main() {
     Locale locale = const Locale('en'),
     Stream<UserSettingsModel>? settings,
     bool refuses = false,
+    List<Override> overrides = const [],
   }) async {
     sizeViewport(tester, size: size);
     tester.platformDispatcher
@@ -206,6 +208,7 @@ void main() {
             analytics: analytics,
           ),
           settingsRepositoryProvider.overrideWithValue(repository),
+          ...overrides,
         ],
         child: const SizedBox.shrink(),
       ),
@@ -666,6 +669,39 @@ void main() {
       expect(find.byType(_Home), findsOneWidget);
       expect(await stored(), [walkthroughSkipped, 'gardenNews']);
       expect(analytics.events, ['found:gardenNews_$walkthroughSkipped']);
+    });
+
+    testWidgets('shows one at each start, the oldest first', (tester) async {
+      // Another item stands in for a second feature.
+      final secondFeature = nextWalkthroughItemProvider.overrideWith((ref) {
+        final found = ref.watch(walkthroughFoundProvider);
+        return found == null
+            ? null
+            : WalkthroughItem.next(
+                found,
+                news: const [
+                  WalkthroughItem.gardenNews,
+                  WalkthroughItem.explore,
+                ],
+              );
+      });
+      await store(['tour']);
+      await pumpHome(tester, overrides: [secondFeature]);
+      expect(find.text('New: our garden'), findsOneWidget);
+      await tap(tester, 'Visit the garden');
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.text('the garden'), findsOneWidget);
+      expect(overlay, findsNothing);
+      expect(await stored(), ['tour', 'gardenNews']);
+      GoRouter.of(tester.element(find.text('the garden'))).go('/');
+      await tester.pumpAndSettle();
+      expect(overlay, findsNothing);
+      await flushOverlayTimers(tester);
+
+      await pumpHome(tester, overrides: [secondFeature]);
+      expect(find.text(_found[WalkthroughItem.explore]!), findsOneWidget);
+      await flushOverlayTimers(tester);
     });
 
     testWidgets('leaves the tour free to replay after a tab out of it', (

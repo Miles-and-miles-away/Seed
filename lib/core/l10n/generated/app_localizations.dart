@@ -4730,8 +4730,8 @@ abstract class AppLocalizations {
   /// No description provided for @walkthroughHuntTitle.
   ///
   /// In en, this message translates to:
-  /// **'Four things to find'**
-  String get walkthroughHuntTitle;
+  /// **'{count} things to find'**
+  String walkthroughHuntTitle(int count);
 
   /// No description provided for @walkthroughHuntText.
   ///

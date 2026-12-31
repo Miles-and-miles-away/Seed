@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import 'package:seed_app/features/challenge/presentation/providers/challenge_providers.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/shared/providers/analytics_providers.dart';
@@ -29,16 +28,7 @@ WalkthroughItem? nextWalkthroughItem(Ref ref) {
 List<WalkthroughItem>? walkthroughHunt(Ref ref) {
   final found = ref.watch(walkthroughFoundProvider);
   if (found == null || !ref.watch(hasMascotProvider)) return null;
-  final left = WalkthroughItem.hunt(found);
-  // Home then has no challenge card to find.
-  final noChallenge =
-      left != null &&
-      ref.watch(
-        todayChallengeActionProvider.select(
-          (today) => today.hasValue && today.value == null,
-        ),
-      );
-  return noChallenge ? ([...left]..remove(WalkthroughItem.challenge)) : left;
+  return WalkthroughItem.hunt(found);
 }
 
 /// Ends the walkthrough before the user has seen it all. The future completes

@@ -1343,7 +1343,7 @@
   "walkthroughGardenNewsOpen": "Visitar el jardín",
   "walkthroughNoThanks": "No, gracias",
   "walkthroughStep": "Paso {step} de {total}",
-  "walkthroughHuntTitle": "Cuatro cosas por encontrar",
+  "walkthroughHuntTitle": "{count} cosas por encontrar",
   "walkthroughHuntText": "Brillan en dorado. Toca cada una. Yo te daré pistas.",
   "walkthroughGotIt": "Entendido",
   "walkthroughActionClue": "¿Ves el signo más dorado en la barra de abajo? Tócalo.",

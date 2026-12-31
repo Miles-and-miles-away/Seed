@@ -1343,7 +1343,7 @@
   "walkthroughGardenNewsOpen": "ガーデンを訪ねる",
   "walkthroughNoThanks": "閉じる",
   "walkthroughStep": "全{total}ステップ中{step}",
-  "walkthroughHuntTitle": "見つけるものは4つ",
+  "walkthroughHuntTitle": "見つけるものは{count}つ",
   "walkthroughHuntText": "金色に光っています。見つけたらタップしてください。わたしがヒントを出します。",
   "walkthroughGotIt": "了解",
   "walkthroughActionClue": "下のバーの、金色の「＋」をタップ！",

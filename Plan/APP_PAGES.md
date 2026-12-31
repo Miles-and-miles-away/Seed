@@ -44,14 +44,14 @@ Walkthrough (`lib/features/walkthrough/`), in order for a new account:
 
 - "Skip" on the hello, "Skip" in the hunt row and the system back button on
   the hello end the walkthrough. A restart continues the hunt.
-- On a day without a daily challenge the hunt has three things left to find.
 - A card stays clear of the part it explains if both fit on the screen: the
   page scrolls, and at large text the card text scrolls.
-- A user who finished or skipped sees the newest feature once, in one card
+- A user who finished or skipped sees each new feature once, in one card
   with "No thanks" and a button that opens the feature. Today that is the
-  garden (`gardenNews`), with a light on the Explore tab. The end of the hunt
-  marks every feature of that version as seen, so new users do not get this
-  card.
+  garden (`gardenNews`), with a light on the Explore tab. A user who missed
+  some updates sees one feature at each start of the app, the oldest first.
+  The end of the hunt marks every feature of that version as seen, so new
+  users do not get this card.
 - To announce a feature, add a value to `WalkthroughItem` with its target,
   step, button label and route, and its texts to the three ARB files. A
   light on a new part of the screen needs a `WalkthroughTarget`. Add it

@@ -1,8 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:seed_app/features/challenge/presentation/providers/challenge_providers.dart';
 import 'package:seed_app/features/settings/data/models/user_settings_model.dart';
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
@@ -37,17 +35,13 @@ void main() {
   });
 
   group('walkthroughHuntProvider', () {
-    Future<List<WalkthroughItem>?> hunt({
-      bool hasMascot = true,
-      AsyncValue<ChallengeAction?> challenge = const AsyncLoading(),
-    }) async {
+    Future<List<WalkthroughItem>?> hunt({bool hasMascot = true}) async {
       final c = await pumpedContainer(
         walkthroughOverrides(
           settings: Stream.value(
             const UserSettingsModel(walkthroughFound: [walkthroughWelcomed]),
           ),
           hasMascot: hasMascot,
-          challenge: challenge,
         ),
         warm: walkthroughHuntProvider,
       );
@@ -56,14 +50,6 @@ void main() {
 
     test('starts with all the finds', () async {
       expect(await hunt(), WalkthroughItem.finds);
-    });
-
-    test('leaves out the challenge on a day without one', () async {
-      expect(await hunt(challenge: const AsyncData(null)), [
-        WalkthroughItem.action,
-        WalkthroughItem.explore,
-        WalkthroughItem.garden,
-      ]);
     });
 
     test('is nothing without a mascot', () async {

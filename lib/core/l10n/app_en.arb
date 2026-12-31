@@ -2276,7 +2276,14 @@
       }
     }
   },
-  "walkthroughHuntTitle": "Four things to find",
+  "walkthroughHuntTitle": "{count} things to find",
+  "@walkthroughHuntTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "walkthroughHuntText": "They glow gold. Tap each one. I'll give you clues.",
   "walkthroughGotIt": "Got it",
   "walkthroughActionClue": "See the gold plus in the bar below? Tap it.",

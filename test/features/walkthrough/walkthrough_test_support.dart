@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
-import 'package:seed_app/features/challenge/presentation/providers/challenge_providers.dart';
 import 'package:seed_app/features/mascot/data/models/mascot_model.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
 import 'package:seed_app/features/settings/data/models/user_settings_model.dart';
@@ -47,7 +46,6 @@ List<Override> walkthroughOverrides({
   bool hasNewEvolution = false,
   bool eggPending = false,
   bool signedIn = true,
-  AsyncValue<ChallengeAction?> challenge = const AsyncLoading(),
 }) => [
   if (firestore != null) firestoreProvider.overrideWithValue(firestore),
   userIdProvider.overrideWith((_) => signedIn ? user.uid : null),
@@ -62,7 +60,6 @@ List<Override> walkthroughOverrides({
     ),
   ),
   activeMascotAssetPathProvider.overrideWith((_) => null),
-  todayChallengeActionProvider.overrideWithValue(challenge),
   if (analytics != null) analyticsServiceProvider.overrideWithValue(analytics),
 ];
 

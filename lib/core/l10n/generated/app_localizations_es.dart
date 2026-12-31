@@ -3275,7 +3275,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get walkthroughHuntTitle => 'Cuatro cosas por encontrar';
+  String walkthroughHuntTitle(int count) {
+    return '$count cosas por encontrar';
+  }
 
   @override
   String get walkthroughHuntText =>

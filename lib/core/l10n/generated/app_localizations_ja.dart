@@ -3074,7 +3074,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get walkthroughHuntTitle => '見つけるものは4つ';
+  String walkthroughHuntTitle(int count) {
+    return '見つけるものは$countつ';
+  }
 
   @override
   String get walkthroughHuntText => '金色に光っています。見つけたらタップしてください。わたしがヒントを出します。';
