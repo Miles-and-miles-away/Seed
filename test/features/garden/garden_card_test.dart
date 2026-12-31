@@ -9,7 +9,6 @@ import 'package:seed_app/features/explore/explore.dart';
 import 'package:seed_app/features/garden/domain/gardener.dart';
 import 'package:seed_app/features/garden/garden.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_life_painter.dart';
-import 'package:seed_app/features/garden/presentation/providers/garden_providers.dart';
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
 import 'package:seed_app/shared/widgets/celebration_overlay.dart';
 

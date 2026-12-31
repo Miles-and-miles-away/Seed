@@ -4017,6 +4017,19 @@ class AppLocalizationsEs extends AppLocalizations {
       'Está muy seca. Riégala pronto para que no pierda crecimiento.';
 
   @override
+  String gardenDryWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count plantas de tu jardín están muy secas. Riégalas pronto para que no pierdan crecimiento.',
+      one:
+          '1 planta de tu jardín está muy seca. Riégala pronto para que no pierda crecimiento.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get gardenLostGrowthAbout =>
       'Ha perdido parte de su crecimiento por falta de agua. Riégala y podrá volver a crecer.';
 
