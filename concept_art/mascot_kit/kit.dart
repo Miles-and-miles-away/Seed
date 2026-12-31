@@ -846,12 +846,9 @@ void drawLimbs(Canvas canvas, List<ArmView> limbs, Color lit, Color shade) {
   canvas
     ..saveLayer(null, Paint())
     ..drawPath(all(line: true), Paint()..color = ink)
-    ..drawPath(fill, Paint()..color = lit)
+    ..drawPath(fill, Paint()..color = shade)
     ..clipPath(fill)
-    ..saveLayer(null, Paint())
-    ..drawColor(shade, BlendMode.src)
-    ..drawPath(fill.shift(light), Paint()..blendMode = BlendMode.dstOut)
-    ..restore()
+    ..drawPath(fill.shift(light), Paint()..color = lit)
     ..restore();
 }
 
@@ -1361,11 +1358,14 @@ class Pose {
   final List<Free>? free;
 
   /// 0 to 1: how far it is in the hammock. From the middle on it lies behind the
-  /// cloth, with no arms, legs, companions or parts on the ground.
+  /// cloth, with no legs, companions or parts on the ground.
   final double inBed;
 
   /// How much of the companions shows on the way to the hammock.
   double get company => math.max(1 - 2 * inBed, 0);
+
+  /// How far the arms are in behind the body, once it is over the cloth.
+  double get landed => math.max(2 * inBed - 1, 0);
 
   final Ahead? ahead;
 
@@ -1648,6 +1648,7 @@ class Kept {
     List<double>? grown,
     void Function(Canvas canvas) draw,
   ) {
+    if (grown != null && grown.every((g) => g <= 0)) return;
     final of = _of;
     if (of == null || of.$1 != yaw || !listEquals(of.$2, grown)) {
       final recorder = PictureRecorder();
@@ -1718,6 +1719,10 @@ class Bones {
   final List<double> toe = [];
 }
 
+// In the hammock the shoulders go in by this share, so that a wide body hides
+// its elbows and none shows past a post.
+const double _bedTuck = 0.5;
+
 /// Puts the bones of [p] on the skeleton [k]. Each joint limit is here.
 Bones solve(Skel k, Pose p) {
   final half = k.leg / 2, thigh = <V3>[], shin = <V3>[], toe = <double>[];
@@ -1748,7 +1753,7 @@ Bones solve(Skel k, Pose p) {
     // The shoulder leans with the body round the form origin.
     final h = k.shoulderY - k.base, y = k.base + b.rise;
     final up = h * cosD(p.lean), c = cosD(p.roll), r = sinD(p.roll);
-    final x = side * k.shoulderX;
+    final x = side * k.shoulderX * (1 - _bedTuck * p.landed);
     final sh = V3(x * c - up * r, y + up * c + x * r, h * sinD(p.lean));
     final a = i == 0 ? p.armR : p.armL;
     final sw = a.swing.clamp(-swingBack, swingFront);
@@ -1795,7 +1800,6 @@ void drawArms(
   void Function(int, ArmView)? grow,
   Path? cover,
 }) {
-  if (p.company == 0) return;
   final held = p.held;
   if (held != null && held.hand.abs() < 1 && !front) {
     final [r, l] = [for (final v in b.wrist) project(v, p.yaw, root).$1];
@@ -1861,7 +1865,7 @@ void _drawPoint(Canvas canvas, ArmView arm, Ahead a, Color fill, Color shade) {
     final r = arm.spec.w2;
     final hand = Path()..addOval(Rect.fromCircle(center: arm.w, radius: r));
     tone(canvas, hand, fill, shade: crescent(hand, r * 0.4), shadeColor: shade);
-    rim(canvas, hand);
+    rim(canvas, hand, scale: smoothstep(0, 0.6, a.point));
   }
   if (a.glint <= 0 || a.glint >= 1) return;
   final at = arm.w + Offset(a.hand * _handSize * 1.95, -_handSize * 0.3);

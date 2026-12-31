@@ -1404,7 +1404,7 @@ void main() {
     }
   });
 
-  test('only the body and its crown lie in the hammock', () async {
+  test('no leg, companion or ground part lies in the hammock', () async {
     Future<List<int>> draw(String who, Pose p) async {
       final recorder = PictureRecorder();
       sheets[who]!.draw(Canvas(recorder), p);
@@ -1419,10 +1419,7 @@ void main() {
       expect(w.parts, lessThanOrEqualTo(inHammock(p, 1).ground!.length));
       for (final share in [0.5, 1.0]) {
         final bed = inHammock(p, share), seen = await draw(who, bed);
-        const other = ArmPose(lift: 90);
         final moved = bed.copy(
-          armR: other,
-          armL: other,
           wing: 1,
           free: const [Free(V3(0, 90, 60)), Free(V3(40, 90, 60))],
         );

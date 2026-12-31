@@ -11,7 +11,7 @@ const Skel coral4Skel = Skel(
   arm: ArmSpec.fin(15.5, 15.5, 13, 2.8),
   foot: Size(31, 24),
   size: 1.64,
-  bedSize: 0.92,
+  bedSize: 0.85,
 );
 const Face _face4 = Face(
   eye: 15,

@@ -68,19 +68,99 @@ const double _armWay = 80;
 /// The pose of [g] at [progress] and the place of the body, for a character at
 /// rest [t] seconds into its breath.
 ///
+/// [over] is the pose that shows now, from [idle] or [follow], in place of the
+/// rest pose. Give it in each frame, so that nothing jumps.
+///
 /// The feet stay on their places. A lifted foot is one with more knee bend.
 (Pose, ({double x, double z})) playGesture(
   Walker w,
   Gesture g,
   double t,
-  double progress,
-) {
-  final rest = w.at(t).$1;
+  double progress, {
+  Pose? over,
+}) {
+  final rest = over ?? w.at(t).$1;
   if (progress <= 0 || progress >= 1) return (rest, (x: 0, z: 0));
   final (pose, body) = fitMove(w, rest, g.move(rest, progress));
   final fits = g.fits(w.who.replaceAll(RegExp(r'\d'), ''), w.stage);
   final finish = fits ? g.finish : null;
-  return (finish?.call(w, pose, progress * g.seconds) ?? pose, body);
+  final since = progress * g.seconds;
+  final done = finish?.call(w, pose, since) ?? pose;
+  final share = _swell(since, 0, g.seconds, _joinLong);
+  return (_joinWay(w, pose, done, since, share), body);
+}
+
+/// The bird of [rest] in [p], moved with its places on the canopy. In the air it
+/// moves between them.
+Pose _seated(Walker w, Pose rest, Pose p) {
+  final bird = rest.free?.first;
+  if (w.who != 'seed4' || bird == null) return p;
+  (Offset, Offset) seats(Pose q) {
+    final s = seed4Form(q), canopy = canopy4Path(s, q);
+    Offset seat(double side) => fromBody(q, perch4(s, q, canopy, side));
+    return (seat(-1), seat(1));
+  }
+
+  final (left, right) = seats(rest);
+  final (nowLeft, nowRight) = seats(p);
+  final at = bird.on(rest.yaw), wide = right.dx - left.dx;
+  final share = ((at.dx - left.dx) / wide).clamp(0.0, 1.0);
+  final by = Offset.lerp(nowLeft - left, nowRight - right, share)!;
+  return p.copy(
+    free: [
+      Free(
+        unproject(at + by - stand, p.yaw, _idleDepth),
+        turn: bird.turn,
+        wing: bird.wing,
+      ),
+    ],
+  );
+}
+
+const double _joinLong = 0.5, _joinArc = 0.35, _joinHigh = 40, _joinFar = 20;
+const double _joinDeep = 0.85, _idleDepth = -20;
+
+Free _birdAtHome(Pose p) {
+  final s = seed4Form(p), home = bird4(s, p, canopy4Path(s, p));
+  return Free(unproject(home - stand, p.yaw, _idleDepth), wing: p.wing);
+}
+
+/// The companions of [p] go by [share] from their places in [rest] to their
+/// ways in the gesture.
+Pose _joinWay(Walker w, Pose rest, Pose p, double t, double share) {
+  final way = p.free;
+  if (way == null || identical(rest.free, way)) return p;
+  final was = rest.free ?? (w.who == 'seed4' ? [_birdAtHome(rest)] : null);
+  if (was == null) return p;
+  final bird = w.who == 'seed4', mid = math.sin(math.pi * share);
+  return p.copy(
+    free: [
+      for (final (i, to) in way.indexed)
+        () {
+          final from = was[i], far = (to.at - from.at).length;
+          final start = project(from.at, p.yaw, Offset.zero).$1;
+          final (end, depth) = project(to.at, p.yaw, Offset.zero);
+          // It keeps its order with the body until it is almost there.
+          final turned = smoothstep(_joinDeep, 1, share);
+          // The bird goes over the canopy, not through it.
+          final up = bird ? mid * math.min(far * _joinArc, _joinHigh) : 0.0;
+          final flap = bird ? mid * math.min(far / _joinFar, 1) : 0.0;
+          return Free(
+            unproject(
+              Offset.lerp(start, end, share)! - Offset(0, up),
+              p.yaw,
+              mix(_idleDepth, depth, turned),
+            ),
+            turn: bird
+                ? birdTurn(mix(birdShare(from.turn), birdShare(to.turn), share))
+                : mix(from.turn, to.turn, share),
+            wing: mix(mix(from.wing, to.wing, share), wingAt(t), flap),
+            beak: to.beak,
+            song: to.song,
+          );
+        }(),
+    ],
+  );
 }
 
 /// The pose [p] of a [Move] over [rest], fitted to the character of [w].
@@ -124,12 +204,11 @@ const double _armWay = 80;
     armL: arm(rest.armL, p.armL),
     legR: leg(0, rest.legR),
     legL: leg(1, rest.legL),
-    nearFrom: math.max(rest.nearFrom, p.yaw),
-    groundYaw: rest.yaw,
+    groundYaw: rest.groundYaw ?? rest.yaw,
   );
   // A body with no feet rolls, so its lowest point does not slide.
   final roll = w.ball ? k.base * rad(pose.tilt - rest.tilt) : 0.0;
-  return (pose, (x: roll, z: 0));
+  return (_seated(w, rest, pose), (x: roll, z: 0));
 }
 
 /// How far the face looks up in the hammock.
@@ -138,12 +217,14 @@ const List<double> _bare = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 
 /// The sleeper [p] in the hammock by [share], which is 0 on the way there and 1
 /// in the cloth. It looks at the viewer and a little up, so that the rim leaves
-/// its face free. Its arms, its legs, the parts on the ground and the companions
-/// stay out of the picture.
+/// its face free. Its legs, the parts on the ground and the companions stay out
+/// of the picture, and its arms go in behind its body.
 Pose inHammock(Pose p, double share) {
   final bed = p.copy(
     yaw: mix(p.yaw, 0, share),
     groundYaw: mix(p.groundYaw ?? p.yaw, 0, share),
+    armR: mixArm(p.armR, const ArmPose(), share),
+    armL: mixArm(p.armL, const ArmPose(), share),
     faceUp: p.faceUp + _bedFace * share,
     inBed: share,
   );
@@ -154,6 +235,49 @@ Pose inHammock(Pose p, double share) {
             for (final (i, _) in (p.ground ?? _bare).indexed)
               p.grown(i) * bed.company,
           ],
+  );
+}
+
+/// Seconds of the way to bed: the arms are up, the hop and its end, the arms
+/// are down.
+const double _bedUp = 0.55, _bedHop = 0.9, _bedIn = 1.4, _bedDown = 1.8;
+const double bedSeconds = 2.1;
+const double _bedTall = 0.04, _bedFold = 110;
+
+/// The seconds from the start of the way to bed to the start of the sleep.
+const double bedSleepAt = _bedHop;
+
+/// The [sleeper] at [at] seconds of its way to bed, and its share in the
+/// hammock. It yawns with its arms up and hops in. In the hop its arms fold in
+/// behind its body, so that none swings out past a post. To get out, run [at]
+/// back from [bedSeconds] to 0.
+(Pose, double) toBed(Walker w, Pose sleeper, double at) {
+  final share = ((at - _bedHop) / (_bedIn - _bedHop)).clamp(0.0, 1.0);
+  final up = smoothstep(0, _bedUp, at) * (1 - smoothstep(_bedIn, _bedDown, at));
+  final fold =
+      smoothstep(_bedHop + 0.1, _bedIn - 0.1, at) *
+      (1 - smoothstep(_bedDown, bedSeconds, at));
+  final raised = sheets[w.who]!.drawings['waveA']?.armL.lift ?? 0;
+  // The arms stay up in the hop. They come down behind the body.
+  ArmPose arm(ArmPose from) {
+    final arm = mixArm(
+      at < _bedIn ? from : const ArmPose(),
+      ArmPose(lift: raised),
+      up,
+    );
+    return _arm(arm, 0, bend: _bedFold * fold);
+  }
+
+  return (
+    inHammock(sleeper, share).copy(
+      blink: math.max(sleeper.blink, up),
+      wow: up,
+      yawn: up,
+      stretch: sleeper.stretch + _bedTall * up,
+      armR: arm(sleeper.armR),
+      armL: arm(sleeper.armL),
+    ),
+    share,
   );
 }
 
@@ -189,7 +313,7 @@ Pose _nod(Pose p, double progress) {
   final tilt = dip - _nodBack * back;
   return _kneel(p, _nodKnee * dip).copy(
     blink: _awake(p, Gesture.nod, progress),
-    gaze: Offset(0, _nodLook * dip),
+    gaze: Offset.lerp(p.gaze, const Offset(0, _nodLook), dip),
     faceUp: p.faceUp - _nodFace * tilt,
     lean: p.lean + _nodLean * tilt,
     stretch: p.stretch - _nodSquash * dip,
@@ -205,9 +329,10 @@ Pose _lookAround(Pose p, double progress) {
   double side(double t) => _swell(t, 1.4, 2.7, 0.3) - _swell(t, 0.1, 1.4, 0.3);
   double up(double t) => _swell(t, 2.7, 4, 0.3);
   final late = t - _lookLate;
+  final own = 1 - _swell(t, 0, Gesture.lookAround.seconds, 0.3);
   return p.copy(
     blink: _awake(p, Gesture.lookAround, progress),
-    gaze: Offset(side(t), -up(t)) * _lookReach,
+    gaze: p.gaze * own + Offset(side(t), -up(t)) * _lookReach,
     yaw: p.yaw + _lookTurn * side(late),
     lean: p.lean - _lookBack * up(late),
     flop: p.flop - _lookTop * side(late - _lookLate),
@@ -255,7 +380,7 @@ const double _winkFrom = 1.2, _winkTo = 1.8, _winkLid = 0.1, _winkSmile = 0.6;
 Pose _wink(Pose p, double progress) {
   const end = _winkSeconds;
   final t = progress * end;
-  final near = p.yaw < 0 ? 1.0 : -1.0;
+  final near = _nearHand(p);
   final facing = _swell(t, 0, end, 0.5);
   final tilt = near * _swell(t, _winkFrom - 0.3, _winkTo + 0.5, 0.35);
   return p.copy(
@@ -298,7 +423,7 @@ const double _nuzzleTop = 0.4, _nuzzleKnee = 10;
 Pose _nuzzle(Pose p, double progress) {
   final end = Gesture.nuzzle.seconds;
   final amount = _swell(progress * end, 0, end, 0.5);
-  final near = p.yaw < 0 ? 1.0 : -1.0, rub = _sin(progress * _nuzzleRubs);
+  final near = _nearHand(p), rub = _sin(progress * _nuzzleRubs);
   final tilt = near * amount * (_nuzzleTilt + _nuzzleRub * rub);
   return _kneel(p, _nuzzleKnee * amount).copy(
     glad: amount,
@@ -314,6 +439,9 @@ const double _cheerStamps = 5, _cheerEdge = 0.35, _cheerLift = 68;
 const double _cheerPump = 14, _cheerTilt = 3, _cheerTop = 4;
 const double _cheerDip = 0.055, _cheerKnee = 22, _cheerTurn = 14;
 
+// The side of the arm near the viewer, from the feet: a look does not swap it.
+double _nearHand(Pose p) => (p.groundYaw ?? p.yaw) < 0 ? 1 : -1;
+
 /// Both arms pump, and the feet stamp one after the other.
 Pose _cheer(Pose p, double progress) {
   final end = Gesture.cheer.seconds;
@@ -328,7 +456,7 @@ Pose _cheer(Pose p, double progress) {
   final lift = _cheerLift * amount + _cheerPump * beat;
   return p.copy(
     smile: amount,
-    yaw: p.yaw - p.yaw.sign * _cheerTurn * amount,
+    yaw: p.yaw + _nearHand(p) * _cheerTurn * amount,
     roll: p.roll - _cheerTilt * side,
     flop: p.flop - _cheerTop * side,
     stretch: p.stretch - _cheerDip * (amount - beat),
@@ -510,7 +638,7 @@ Pose _fishDart(Pose p, double progress) {
   final look = _swell(progress, 0, 0.75, 0.1);
   return p.copy(
     blink: _awake(p, Gesture.fishDart, progress),
-    gaze: Offset(0, -0.8 * look),
+    gaze: Offset.lerp(p.gaze, const Offset(0, -0.8), look),
     wow: _dartWow * look,
     smile: _swell(progress, 0.68, 1, 0.08),
     armR: _arm(p.armR, _dartLift * look),
@@ -537,7 +665,7 @@ Pose _dartWay(Walker w, Pose p, double t) {
           );
           return Free(
             unproject(at, p.yaw, depth),
-            turn: way * turned - 360 * s,
+            turn: way * turned - 360 * (s > 0.5 ? s - 1 : s),
           );
         }(),
     ],
@@ -627,6 +755,7 @@ Pose _perchWay(Walker w, Pose p, double t) {
 const List<double> _kissAt = [1.25, 1.75];
 const double _kissLong = 0.35, _heartLong = 1.1, _kissTurn = 20;
 const double _kissDip = 0.03, _kissLift = 26, _blushFrom = 2.7;
+const double _kissSwap = 1.6;
 // The mouth of a fish goes past the middle of the cheek by this much.
 const double _kissDeep = -5;
 
@@ -676,7 +805,7 @@ Pose _kissWay(Walker w, Pose p, double t) {
     V3 at(Offset q) => unproject(q, p.yaw, depth);
     return Free(
       at(Offset(x, y)),
-      turn: turn,
+      turn: i == 0 && t > off ? turn - 360 : turn,
       song: (
         unproject(cheek + Offset(way * 8, -12), p.yaw, 60),
         (t - on - 0.1) / _heartLong,
@@ -686,10 +815,10 @@ Pose _kissWay(Walker w, Pose p, double t) {
 
   final two = shoals[w.who]!.length > 1;
   final free = [fish(0), if (two) fish(1)];
-  final near = two && t > (_kissAt[0] + _kissAt[1] + _kissLong) / 2 ? 1 : 0;
+  final near = two && t > _kissSwap ? 1 : 0;
   final look = near == 0
-      ? _swell(t, 0.15, two ? 1.6 : 3.4, 0.25)
-      : _swell(t, 1.6, 3.6, 0.25);
+      ? _swell(t, 0.15, two ? _kissSwap : 3.4, 0.25)
+      : _swell(t, _kissSwap, 3.6, 0.25);
   return _watch(
     w,
     p,
@@ -719,7 +848,7 @@ Pose _hatTip(Pose p, double progress) {
     yaw: p.yaw - _hatTurn * amount,
     lean: p.lean + _hatLean * bow,
     sway: p.sway + _hatTop * bow,
-    tip: -_hatTipBy * bow,
+    tip: mix(p.tip, -_hatTipBy, bow),
     stretch: p.stretch - _hatDip * bow,
   );
 }
@@ -740,7 +869,8 @@ const ArmPose _toViewer = ArmPose(swing: 60, lift: 24);
 /// The near hand points at the viewer. A star comes with the wink.
 Pose _pointHand(Walker w, Pose p, double t) {
   const end = _winkSeconds;
-  final near = p.yaw < 0 ? 1.0 : -1.0, amount = _swell(t, 0.1, end - 0.1, 0.55);
+  final near = _nearHand(p);
+  final amount = _swell(t, 0.1, end - 0.1, 0.55);
   final arm = mixArm(near < 0 ? p.armR : p.armL, _toViewer, amount);
   return p.copy(
     armR: near < 0 ? arm : null,
@@ -776,7 +906,8 @@ double sleepSeconds(double asleep) => sleepIn + asleep + sleepOut;
 
 /// The sleep, [since] seconds after its start, at the film time [t]. Between the
 /// ways in and out it is a loop of [sleepLoop] seconds. With no end, [asleep] is
-/// infinite. A wake at [since] sets it to [since] - [sleepIn].
+/// infinite. A wake at [since] sets it to [since] - [sleepIn]. [over] is as in
+/// [playGesture].
 ///
 /// The feet go ahead a little as the body sits down. A body with no feet only
 /// gets flat.
@@ -784,9 +915,10 @@ double sleepSeconds(double asleep) => sleepIn + asleep + sleepOut;
   Walker w,
   double t,
   double since,
-  double asleep,
-) {
-  final rest = w.at(t).$1, end = sleepSeconds(asleep), k = w.k;
+  double asleep, {
+  Pose? over,
+}) {
+  final rest = over ?? w.at(t).$1, end = sleepSeconds(asleep), k = w.k;
   if (since <= 0 || since >= end) return (rest, (x: 0, z: 0));
   final settle =
       smoothstep(0, sleepIn, since) * smoothstep(0, sleepOut, end - since);
@@ -828,8 +960,8 @@ double sleepSeconds(double asleep) => sleepIn + asleep + sleepOut;
     armL: arm(rest.armL, still.armL),
     legR: leg(0, rest.legR),
     legL: leg(1, rest.legL),
-    groundYaw: rest.yaw,
+    groundYaw: rest.groundYaw ?? rest.yaw,
   );
   final roll = w.ball ? k.base * rad(pose.tilt - rest.tilt) : 0.0;
-  return (pose, (x: roll, z: 0));
+  return (_seated(w, rest, pose), (x: roll, z: 0));
 }

@@ -708,6 +708,8 @@ void main() {
     show(21, null);
     show(21, null);
     expect(drawn, 4);
+    show(22, List.filled(3, 0));
+    expect(drawn, 4);
   });
   test('a companion shrinks around its place and then goes away', () async {
     const at = Offset(20, 20);

@@ -197,6 +197,10 @@ double wingAt(double t) => 20 + 50 * math.cos(t * 2 * math.pi / _wingSeconds);
 double birdTurn(double share) =>
     share < 0.5 ? share * 2 * _birdYaw : 180 - (1 - share) * 2 * _birdYaw;
 
+/// The share that gives [turn] in [birdTurn].
+double birdShare(double turn) =>
+    turn < 90 ? turn / (2 * _birdYaw) : 1 - (180 - turn) / (2 * _birdYaw);
+
 // A fish that leads swims this share of the lag ahead, clear of the crown.
 const double _lead = -0.25;
 const double _leafLag = 1.6;
@@ -449,7 +453,7 @@ class Walker {
   double get tripEnd => stage == 4 ? growAt + _growRest : end + _tripRest;
 
   double get waveAt => trip ? _never : gait.waveAt;
-  static const double _never = 1e6;
+  static const double _never = 1e12;
   double get waveEnd => waveAt + (ball ? _greetSeconds : _waveSeconds);
   double get jumpAt =>
       acts ? waveEnd + _backSeconds + _pause / 2 : double.infinity;
