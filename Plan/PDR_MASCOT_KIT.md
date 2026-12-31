@@ -41,7 +41,7 @@ what covers what, where the light is. This kit keeps the new look and
 takes the physics from the app.
 
 The kit is in `concept_art/mascot_kit/`. It is design code. It is not
-imported by `lib/`, and the analyzer excludes it.
+imported by `lib/`. The analyzer checks it with the rules of the app.
 
 ## 2. Standing rules
 

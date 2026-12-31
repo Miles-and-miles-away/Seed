@@ -1,12 +1,12 @@
 // The cast by stage. In stage 2 each drawing of a film shows for 12 frames.
 import 'dart:ui';
 
-import 'harness.dart';
-import 'xsheet.dart';
 import 'coral.dart';
 import 'fungi.dart';
+import 'harness.dart';
 import 'kit.dart';
 import 'seed.dart';
+import 'xsheet.dart';
 
 // 5 walk drawings inside the cell, then the turn, the wave and the rest.
 const List<String> _walk = ['c1', 'p1', 'c2', 'p2', 'c1'];

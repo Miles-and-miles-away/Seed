@@ -6,19 +6,25 @@ import 'effects.dart';
 import 'kit.dart';
 
 // The colours of the app.
-const Color _can = Color(0xFF5DB7C9), _canLit = Color(0xFF8AD3DF);
-const Color _paper = Color(0xFFF7E3B5), _fold = Color(0xFFE3C584);
-const Color _emblem = Color(0xFF6DB33F), _grain = Color(0xFF6B4A2B);
-const Color _water = Color(0xFF58B9E8), _waterLit = Color(0xFFC9EDFB);
+const Color _can = Color(0xFF5DB7C9);
+const Color _canLit = Color(0xFF8AD3DF);
+const Color _paper = Color(0xFFF7E3B5);
+const Color _fold = Color(0xFFE3C584);
+const Color _emblem = Color(0xFF6DB33F);
+const Color _grain = Color(0xFF6B4A2B);
+const Color _water = Color(0xFF58B9E8);
+const Color _waterLit = Color(0xFFC9EDFB);
 
 /// The angle from straight ahead to the bed side, where the spout points. It
 /// lies flat to the viewer in the walk view.
 const double _aside = 46;
-const double _canTip = 34, _pouchTip = 120;
+const double _canTip = 34;
+const double _pouchTip = 120;
 
 // The hand holds the pouch at its near side, so that the body does not hide it.
 // The mouth holds it at a corner and it hangs to the side, clear of the eyes.
-const (double, double) _side = (6, 0), _corner = (5, 5);
+const (double, double) _side = (6, 0);
+const (double, double) _corner = (5, 5);
 const double _mouthTurn = 78;
 
 /// A point of the tool from the grip: along the spout, up, and across, in the
@@ -34,7 +40,8 @@ Path _hull(List<Offset> points) {
     final line = <Offset>[];
     for (final q in from) {
       while (line.length > 1) {
-        final a = line[line.length - 2], b = line.last;
+        final a = line[line.length - 2];
+        final b = line.last;
         final turn = (b - a).dx * (q - a).dy - (b - a).dy * (q - a).dx;
         if (turn > 0) break;
         line.removeLast();
@@ -54,7 +61,8 @@ List<Offset> _ring(_Place at, double v, double long, double wide) => [
 
 /// True if the viewer sees the ring from above.
 bool _open(List<Offset> ring) {
-  final a = ring[0] - ring[12], b = ring[6] - ring[18];
+  final a = ring[0] - ring[12];
+  final b = ring[6] - ring[18];
   return a.dx * b.dy - a.dy * b.dx < 0;
 }
 
@@ -80,9 +88,11 @@ void drawHeld(
   final tip = can
       ? held.tip * _canTip
       : (mouth ? mix(_mouthTurn, _pouchTip, held.tip) : held.tip * _pouchTip);
-  final c = cosD(tip), s = sinD(tip);
+  final c = cosD(tip);
+  final s = sinD(tip);
   (Offset, double) at(double u, double v, [double w = 0]) {
-    final out = (u + x) * c + (v + y) * s, up = (v + y) * c - (u + x) * s;
+    final out = (u + x) * c + (v + y) * s;
+    final up = (v + y) * c - (u + x) * s;
     final q = V3(
       out * sinD(way) + w * cosD(way),
       up,
@@ -127,7 +137,8 @@ void _drawCan(Canvas canvas, _Place at, double k) {
   }
 
   void spout() {
-    final a = at(5, -13).$1, b = at(15.4, -3.2).$1;
+    final a = at(5, -13).$1;
+    final b = at(15.4, -3.2).$1;
     final tube = ArmSpec(1, 1, 1.9 * k, 1.5 * k, 1.2 * k);
     ArmView(
       a,
@@ -247,7 +258,8 @@ void _drawShower(
 ) {
   if (flow <= 0 || flow >= 1) return;
   for (var i = 0; i < _drops; i++) {
-    final t = (flow / _dropLife + i / _drops) % 1, born = flow - t * _dropLife;
+    final t = (flow / _dropLife + i / _drops) % 1;
+    final born = flow - t * _dropLife;
     if (born < 0 || born > 1 - _dropLife) continue;
     final spread = Offset((i % 4 - 1.5) * 4, (i % 3 - 1) * 2) * (k * t);
     final c = _fallTo(from, aim, t) + spread;
@@ -291,7 +303,9 @@ void _drawSeeds(
 }
 
 // The mouth holds a smaller tool, a little before the face.
-const double _canShare = 0.75, _pouchShare = 0.8, _pastLips = 2.5;
+const double _canShare = 0.75;
+const double _pouchShare = 0.8;
+const double _pastLips = 2.5;
 
 /// The tool of stage 1. The body hides it when the face looks away.
 void holdInMouth(

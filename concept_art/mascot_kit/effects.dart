@@ -26,7 +26,8 @@ const Map<String, Room> rooms = {
 /// The cell units for one design unit of the app.
 const double design = 3.2;
 
-const double _life = 0.6, _edge = 0.2;
+const double _life = 0.6;
+const double _edge = 0.2;
 
 /// Runs [draw] for each of [count] loose pieces, one after the other, each with
 /// its own progress. A piece grows in and shrinks out.
@@ -52,11 +53,15 @@ void drawPieces(
   }
 }
 
-const Color _pale = Color(0xFFFFFBF5), _gold = Color(0xFFFFD54A);
+const Color _pale = Color(0xFFFFFBF5);
+const Color _gold = Color(0xFFFFD54A);
 
 // Beside the head, then up and out.
-const double _floatFrom = 0.95, _floatUp = 28, _floatHigh = 112;
-const double _floatOut = 58, _drift = 6;
+const double _floatFrom = 0.95;
+const double _floatUp = 28;
+const double _floatHigh = 112;
+const double _floatOut = 58;
+const double _drift = 6;
 
 Offset _floatAt(Room r, double side, double t) =>
     stand +
@@ -73,7 +78,8 @@ Paint _brush(Color color, double wide) => Paint()
   ..strokeCap = StrokeCap.round
   ..strokeJoin = StrokeJoin.round;
 
-const double _stroke = 5.4, _inkWide = 11.5;
+const double _stroke = 5.4;
+const double _inkWide = 11.5;
 const List<double> _zSizes = [0.7, 0.85, 1];
 final Path _z = Path()
   ..addPolygon(const [
@@ -131,7 +137,8 @@ void drawHeart(Canvas canvas, double t) {
 }
 
 /// Up and out from a companion, for its share of the life of a piece.
-const Offset _tuneWay = Offset(44, -20), _heartWay = Offset(12, -34);
+const Offset _tuneWay = Offset(44, -20);
+const Offset _heartWay = Offset(12, -34);
 const double _songSize = 0.62;
 const int _chirps = 2;
 
@@ -162,7 +169,8 @@ const List<(double, double, double)> _stars = [
   (-1.35, 0.45, 3.2), (1.3, 0.72, 2.4), (-1.45, -0.25, 2.2), //
   (0.7, 1.12, 2.8), (1.45, 0.05, 3), (-0.8, 1.05, 2.4),
 ];
-const double _starLife = 0.5, _starTurn = 20;
+const double _starLife = 0.5;
+const double _starTurn = 20;
 
 void _drawStars(Canvas canvas, double progress, Room r, double high) =>
     drawPieces(
@@ -182,14 +190,21 @@ void _drawStars(Canvas canvas, double progress, Room r, double high) =>
       },
     );
 
-const double _glowUp = 0.5, _glowWide = 205, _glowEdge = 0.18, _glowTurn = 40;
+const double _glowUp = 0.5;
+const double _glowWide = 205;
+const double _glowEdge = 0.18;
+const double _glowTurn = 40;
 const int _rays = 12;
-const Color _glowIn = Color(0xE6FFE98F), _rayIn = Color(0xFFFFCF3D);
+const Color _glowIn = Color(0xE6FFE98F);
+const Color _rayIn = Color(0xFFFFCF3D);
 
 /// The soft gold light of [progress] behind a character of [high].
 void drawGlow(Canvas canvas, double progress, double high) {
   if (progress <= 0 || progress >= 1) return;
-  final amount = math.min(math.min(progress, 1 - progress) / _glowEdge, 1.0);
+  final amount = math.min<double>(
+    math.min(progress, 1 - progress) / _glowEdge,
+    1,
+  );
   final box = Rect.fromCircle(center: Offset.zero, radius: _glowWide);
   Paint light(Color c) => Paint()
     ..shader = Gradient.radial(
@@ -230,8 +245,10 @@ void drawAir(Canvas canvas, Pose p, Room r, double high) {
 }
 
 /// The colours of the egg, from the app.
-const Color _eggLine = Color(0xFF3A1408), _shell = Color(0xFFFFF4DC);
-const Color _shellShade = Color(0xFFEBD8B0), _speck = Color(0xFFE8C98C);
+const Color _eggLine = Color(0xFF3A1408);
+const Color _shell = Color(0xFFFFF4DC);
+const Color _shellShade = Color(0xFFEBD8B0);
+const Color _speck = Color(0xFFE8C98C);
 const Color _gloss = Color(0x99FFFFFF);
 
 // The cell units for one unit of the egg of the app, and its lowest point.
@@ -257,7 +274,9 @@ final List<Offset> _split = [
 final Path _eggPath = () {
   final path = Path()..moveTo(_egg(50, 10).dx, _egg(50, 10).dy);
   void to(double a, double b, double c, double d, double x, double y) {
-    final p = _egg(a, b), q = _egg(c, d), r = _egg(x, y);
+    final p = _egg(a, b);
+    final q = _egg(c, d);
+    final r = _egg(x, y);
     path.cubicTo(p.dx, p.dy, q.dx, q.dy, r.dx, r.dy);
   }
 
@@ -309,10 +328,14 @@ void _drawShell(Canvas canvas, Path part) {
 }
 
 /// Seconds: the egg is whole, then its shells go away.
-const double eggSeconds = 1.4, _shellSeconds = 0.8;
-const double _burst = 0.45, _shake = 0.3, _crackFrom = 0.3;
+const double eggSeconds = 1.4;
+const double _shellSeconds = 0.8;
+const double _burst = 0.45;
+const double _shake = 0.3;
+const double _crackFrom = 0.3;
 // The first shake in radians, and how much stronger each next one is.
-const double _wobble = 0.07, _wobbleUp = 0.04;
+const double _wobble = 0.07;
+const double _wobbleUp = 0.04;
 // The way of each chip: its point of the crack, then its speed.
 const List<(int, Offset)> _chips = [
   (1, Offset(-30, -24)), (3, Offset(-12, -34)), //
@@ -391,7 +414,8 @@ void drawEgg(Canvas canvas, double t, {required bool front}) {
 }
 
 void _drawWhole(Canvas canvas, double t) {
-  final burst = (t / _burst).floor(), s = t - burst * _burst;
+  final burst = (t / _burst).floor();
+  final s = t - burst * _burst;
   final amount = s < _shake
       ? (_wobble + _wobbleUp * burst) * math.sin(math.pi * s / _shake)
       : 0.0;
@@ -431,13 +455,18 @@ const Offset _smokeMid = Offset(50, 56);
 // A lit middle closes the gaps between the puffs. It grows with this puff.
 const int _heartOf = 11;
 const double _smokeHeart = 1.75;
-const Color _smokeLine = Color(0xFF5E5873), _smokeShade = Color(0xFFD9D4E8);
+const Color _smokeLine = Color(0xFF5E5873);
+const Color _smokeShade = Color(0xFFD9D4E8);
 const Color _smoke = Color(0xFFF7F5FC);
 
 /// Seconds: the smoke starts, a puff grows, the stage changes behind the smoke,
 /// and the smoke clears.
-const double _smokeAt = 0.55, _puffLate = 0.02, _puffLong = 0.35;
-const double swapSeconds = 1.25, _smokeHold = 0.1, _clearLong = 1;
+const double _smokeAt = 0.55;
+const double _puffLate = 0.02;
+const double _puffLong = 0.35;
+const double swapSeconds = 1.25;
+const double _smokeHold = 0.1;
+const double _clearLong = 1;
 
 double easeOutBack(double u) {
   const back = 1.70158;
@@ -453,7 +482,8 @@ void drawSmoke(Canvas canvas, double t, double unit) {
     for (final (i, (x, y, r)) in _puffs.indexed)
       if ((t - _smokeAt - i * _puffLate) / _puffLong case final u when u > 0)
         () {
-          final at = Offset(x, y), way = at - _smokeMid;
+          final at = Offset(x, y);
+          final way = at - _smokeMid;
           final out = way.distance == 0
               ? Offset.zero
               : way / way.distance * 14 * clear;

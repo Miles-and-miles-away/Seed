@@ -10,7 +10,9 @@ import 'harness.dart';
 import 'kit.dart';
 
 const String _folder = 'concept_art/mascot_kit';
-const double _cell = 400, _row = 440, _near = 1.8;
+const double _cell = 400;
+const double _row = 440;
+const double _near = 1.8;
 const List<String> _hop = [
   'front', 'rest', 'side', 'back', 'blink', 'crouch', 'rise', 'air', 'land', //
   'dip', 'hiA', 'hiB',

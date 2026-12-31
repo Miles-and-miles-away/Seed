@@ -11,6 +11,7 @@ import 'tools.dart';
 Color ink = const Color(0xFF2C2233);
 
 /// The weight of all outlines: 1 = the approved line. The face keeps its own.
+// ignore: do_not_use_environment
 const double lineWeight = int.fromEnvironment('LINE', defaultValue: 100) / 100;
 const Color eyeWhite = Color(0xFFFFFBF2);
 const double pitch = 0.14;
@@ -28,7 +29,8 @@ Offset polar(double d, double len) =>
     Offset(math.cos(rad(d)), math.sin(rad(d))) * len;
 
 Offset rot(Offset p, double d) {
-  final c = math.cos(rad(d)), s = math.sin(rad(d));
+  final c = math.cos(rad(d));
+  final s = math.sin(rad(d));
   return Offset(p.dx * c - p.dy * s, p.dx * s + p.dy * c);
 }
 
@@ -97,7 +99,10 @@ class Contour {
   Offset _p(int i) => pts[_i(i)];
 
   void _seg(Path path, int i) {
-    final p0 = _p(i - 1), p1 = _p(i), p2 = _p(i + 1), p3 = _p(i + 2);
+    final p0 = _p(i - 1);
+    final p1 = _p(i);
+    final p2 = _p(i + 1);
+    final p3 = _p(i + 2);
     final c1 = corners.contains(_i(i)) ? p1 : _handle(p1, p2 - p0, p2);
     final c2 = corners.contains(_i(i + 1)) ? p2 : _handle(p2, p1 - p3, p1);
     path.cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, p2.dx, p2.dy);
@@ -163,7 +168,8 @@ List<(double, Offset, Offset)> _trace(PathMetric m, int least) {
 
   final n = math.max(least, (m.length * _samples).round());
   var a = at(0);
-  final start = a, all = [a];
+  final start = a;
+  final all = [a];
   for (var i = 1; i <= n; i++) {
     final next = i == n && m.isClosed ? (1.0, start.$2, start.$3) : at(i / n);
     if ((next.$3 - a.$3).distanceSquared > 0.25) {
@@ -242,7 +248,8 @@ void rim(Canvas canvas, Path path, {double scale = 1}) {
     final at = _trace(m, 60);
     var area = 0.0;
     for (var i = 1; i < at.length; i++) {
-      final a = at[i - 1].$2, b = at[i].$2;
+      final a = at[i - 1].$2;
+      final b = at[i].$2;
       area += a.dx * b.dy - b.dx * a.dy;
     }
     final w = [
@@ -301,7 +308,10 @@ void tone(
 /// One section of a body form: half width, front depth, back depth.
 class Sec {
   const Sec(this.y, this.rx, this.rf, this.rb);
-  final double y, rx, rf, rb;
+  final double y;
+  final double rx;
+  final double rf;
+  final double rb;
 }
 
 /// A round body form that turns. Features sit on it by angle and height.
@@ -319,7 +329,11 @@ class Form {
 
   final List<Sec> secs;
   final Offset origin;
-  final double yaw, tilt, k, capTop, capBot;
+  final double yaw;
+  final double tilt;
+  final double k;
+  final double capTop;
+  final double capBot;
 
   /// For a rounded form with no surface marks that show the curve.
   final bool rounded;
@@ -332,23 +346,28 @@ class Form {
     while (i < secs.length - 2 && y > secs[i + 1].y) {
       i++;
     }
-    final a = secs[i], b = secs[i + 1];
+    final a = secs[i];
+    final b = secs[i + 1];
     double slope(int j) {
       if (j == 0) {
-        final p = secs[0], q = secs[1];
+        final p = secs[0];
+        final q = secs[1];
         return capBot > 0 ? 0 : (v(q) - v(p)) / (q.y - p.y);
       }
       if (j == secs.length - 1) {
-        final p = secs[j - 1], q = secs[j];
+        final p = secs[j - 1];
+        final q = secs[j];
         return (v(q) - v(p)) / (q.y - p.y);
       }
-      final p = secs[j - 1], q = secs[j + 1];
+      final p = secs[j - 1];
+      final q = secs[j + 1];
       return (v(q) - v(p)) / (q.y - p.y);
     }
 
     final h = b.y - a.y;
     final t = ((y - a.y) / h).clamp(0.0, 1.0);
-    final t2 = t * t, t3 = t2 * t;
+    final t2 = t * t;
+    final t3 = t2 * t;
     return (2 * t3 - 3 * t2 + 1) * v(a) +
         (t3 - 2 * t2 + t) * h * slope(i) +
         (-2 * t3 + 3 * t2) * v(b) +
@@ -361,7 +380,8 @@ class Form {
   Sec sec(double y) => _last?.y == y ? _last! : _last = _secAt(y);
 
   Sec _secAt(double y) {
-    final lo = secs.first, hi = secs.last;
+    final lo = secs.first;
+    final hi = secs.last;
     if (y > hi.y || y < lo.y) {
       final e = y > hi.y ? hi : lo;
       final cap = y > hi.y ? capTop : capBot;
@@ -374,7 +394,8 @@ class Form {
 
   /// A point of the form space on the screen.
   Offset pt(double x, double y, double z) {
-    final c = cosD(yaw), s = sinD(yaw);
+    final c = cosD(yaw);
+    final s = sinD(yaw);
     return origin + rot(Offset(x * c + z * s, -y + k * (z * c - x * s)), tilt);
   }
 
@@ -386,7 +407,8 @@ class Form {
 
   V3 _at(double a, double y, [double lift = 0]) {
     final s = sec(y);
-    final ca = cosD(a), sa = sinD(a);
+    final ca = cosD(a);
+    final sa = sinD(a);
     final r = ca >= 0 ? s.rf : s.rb;
     return V3((s.rx + lift) * sa, y, (r + lift) * ca);
   }
@@ -395,13 +417,16 @@ class Form {
   double rel(double a) => wrap(a + yaw);
 
   double aRight(double y) {
-    final s = sec(y), sn = sinD(yaw);
+    final s = sec(y);
+    final sn = sinD(yaw);
     return deg(math.atan2(s.rx * cosD(yaw), (sn >= 0 ? s.rf : s.rb) * sn));
   }
 
   /// The left end of the seen side. It is below [aRight], with no wrap.
   double aLeft(double y) {
-    final s = sec(y), sn = sinD(yaw), r = aRight(y);
+    final s = sec(y);
+    final sn = sinD(yaw);
+    final r = aRight(y);
     final l = math.atan2(-s.rx * cosD(yaw), -(sn >= 0 ? s.rb : s.rf) * sn);
     return r - (r - deg(l)) % 360;
   }
@@ -413,13 +438,16 @@ class Form {
   }
 
   bool sees(double a, double y, [double margin = 0]) {
-    final r = aRight(y), d = (r - a) % 360;
+    final r = aRight(y);
+    final d = (r - a) % 360;
     return d >= -margin && d <= r - aLeft(y) + margin || d >= 360 - margin;
   }
 
   /// [a] as an angle of the seen side, or the nearer end of that side.
   double clampA(double a, double y) {
-    final r = aRight(y), l = aLeft(y), d = (r - a) % 360;
+    final r = aRight(y);
+    final l = aLeft(y);
+    final d = (r - a) % 360;
     if (d <= r - l) return r - d;
     return d - (r - l) <= 360 - d ? l : r;
   }
@@ -436,13 +464,15 @@ class Form {
 
   /// The front edge of the form at height [y], from right to left.
   List<Offset> rimArc(double y, {int n = 12}) {
-    final l = aLeft(y), r = aRight(y);
+    final l = aLeft(y);
+    final r = aRight(y);
     return [for (var i = 1; i < n; i++) on(mix(r, l, i / n), y)];
   }
 
   /// The outline as strokes: left side, top, right side, bottom.
   Outline outline() {
-    final l = side(left: true), r = side(left: false).reversed.toList();
+    final l = side(left: true);
+    final r = side(left: false).reversed.toList();
     final pts = <Offset>[...l];
     final topL = l.length - 1;
     if ((pts.last - r.first).distance < 0.3) r.removeAt(0);
@@ -460,8 +490,11 @@ class Form {
 
   /// The angle at height [y] where the light leaves the form.
   double termA(double y) {
-    final s = sec(y), l = rad(_lightTurn - yaw), way = lightDir.x.sign;
-    final lx = math.sin(l) * way, lz = math.cos(l) * way;
+    final s = sec(y);
+    final l = rad(_lightTurn - yaw);
+    final way = lightDir.x.sign;
+    final lx = math.sin(l) * way;
+    final lz = math.cos(l) * way;
     var a = math.atan2(-lz * s.rx, lx * s.rf);
     if (math.cos(a) < 0) a = math.atan2(-lz * s.rx, lx * s.rb);
     return clampA(deg(a), y);
@@ -478,7 +511,8 @@ class Form {
     bool bare = false,
   }) {
     final right = lightDir.x < 0;
-    final edge = <Offset>[], term = <Offset>[];
+    final edge = <Offset>[];
+    final term = <Offset>[];
     for (final y in _levels(30)) {
       final t = (y - bottom) / (top - bottom);
       final far = right ? aRight(y) : aLeft(y);
@@ -498,11 +532,13 @@ class Form {
   /// The place of the sheen: the surface there faces the light, a little
   /// to the viewer, so it stays when the form turns.
   Offset get gleam {
-    final z = lightDir.z + 0.1, flat = Offset(lightDir.x, z).distance;
+    final z = lightDir.z + 0.1;
+    final flat = Offset(lightDir.x, z).distance;
     final y = _levels(
       60,
     ).firstWhere((y) => sec(y).rx - sec(y + 0.5).rx > 0.5 * lightDir.y / flat);
-    final s = sec(y), l = math.atan2(lightDir.x, z) - rad(yaw);
+    final s = sec(y);
+    final l = math.atan2(lightDir.x, z) - rad(yaw);
     final r = math.cos(l) >= 0 ? s.rf : s.rb;
     return on(deg(math.atan2(s.rx * math.sin(l), r * math.cos(l))), y);
   }
@@ -545,7 +581,8 @@ class Form {
     Offset flat(V3 d) => pt(d.x, d.y, d.z) * (1 / d.length) - origin / d.length;
     final u = flat(_at(a + e, y) - _at(a - e, y)) * w;
     final v = flat(_at(a, y + e) - _at(a, y - e)) * h;
-    final area = u.dy * v.dx - u.dx * v.dy, c = on(a, y);
+    final area = u.dy * v.dx - u.dx * v.dy;
+    final c = on(a, y);
     final path = smooth([
       for (var i = 0; i < 360; i += 45)
         c + u * (sinD(i * 1.0) / 2) + v * (cosD(i * 1.0) / 2),
@@ -556,9 +593,12 @@ class Form {
   /// The middle of a flat mark [w] wide at angle [a], and its width share.
   /// Near the edge [share] goes over to the width that the surface shows.
   (Offset, double) facing(double a, double y, double w, double share) {
-    final c = on(a, y), turn = rel(a).abs(), h = deg(w / 2 / sec(y).rx);
+    final c = on(a, y);
+    final turn = rel(a).abs();
+    final h = deg(w / 2 / sec(y).rx);
     if (turn > 120) return (c, 0);
-    final l = on(clampA(a - h, y), y), r = on(clampA(a + h, y), y);
+    final l = on(clampA(a - h, y), y);
+    final r = on(clampA(a + h, y), y);
     final t = smoothstep(_faceTurn, 80, turn);
     return (
       Offset.lerp(c, (l + r) / 2, t)!,
@@ -571,7 +611,8 @@ class Form {
   /// It stays [inset] units inside the outline in each view.
   Offset root(double a, double y, double inset) {
     final p = on(a, y);
-    final l = on(aLeft(y), y), r = on(aRight(y), y);
+    final l = on(aLeft(y), y);
+    final r = on(aRight(y), y);
     final m = (inset / (r - l).distance).clamp(0.0, 0.5);
     final t = ((p.dx - l.dx) / (r.dx - l.dx)).clamp(m, 1 - m);
     return Offset(mix(l.dx, r.dx, t), mix(l.dy, r.dy, t));
@@ -581,8 +622,10 @@ class Form {
 // The largest turn of a face mark in the three-quarter view.
 const double _faceTurn = 58;
 const double _faceLine = 0.03;
-const double _shutBelow = 0.14, _tongueFrom = 0.45;
-const double _gazeReach = 20, _wowGrowth = 0.12;
+const double _shutBelow = 0.14;
+const double _tongueFrom = 0.45;
+const double _gazeReach = 20;
+const double _wowGrowth = 0.12;
 
 /// A mark on a form: its angle, height, width and length.
 typedef Mark = (double, double, double, double);
@@ -611,7 +654,9 @@ List<Mark> backMarksOn(Form f, double mouthY, List<Mark> shares) {
 class Outline {
   const Outline(this.contour, this.topL, this.topR, this.botR);
   final Contour contour;
-  final int topL, topR, botR;
+  final int topL;
+  final int topR;
+  final int botR;
   Path get path => contour.path;
   Path get left => contour.sub(0, topL);
   Path get right => contour.sub(topR, botR);
@@ -622,7 +667,8 @@ class Outline {
 ///
 /// Exact arcs: Path.combine is slow, and it drops a lobe at a few angles.
 Path puff(List<(Offset, double)> lobes) {
-  const round = math.pi * 2, tiny = 1e-6;
+  const round = math.pi * 2;
+  const tiny = 1e-6;
   final path = Path();
   final arcs = <(Rect, Offset, Offset, double, double)>[];
   for (final (i, (c, r)) in lobes.indexed) {
@@ -659,7 +705,8 @@ Path puff(List<(Offset, double)> lobes) {
   }
   while (arcs.isNotEmpty) {
     // From the middle of an arc, so that no line starts in a corner.
-    final first = arcs.removeLast(), half = first.$5 / 2;
+    final first = arcs.removeLast();
+    final half = first.$5 / 2;
     path.arcTo(first.$1, first.$4 + half, half, true);
     var end = first.$3;
     while (true) {
@@ -695,7 +742,11 @@ class ArmSpec {
     : w1 = (w0 + w2) / 2,
       fin = true;
   final bool fin;
-  final double l1, l2, w0, w1, w2;
+  final double l1;
+  final double l2;
+  final double w0;
+  final double w1;
+  final double w2;
 
   /// The arm that points at the viewer by [share]: its hand is nearer and so
   /// larger.
@@ -717,7 +768,9 @@ class ArmSpec {
 const int _dabs = 72;
 // The far arm slides behind the body while its part outside goes from the first
 // share to the second, [_tuckWay] units in all.
-const double _leastArm = 1 / 3, _noArm = 0.1, _tuckWay = 14;
+const double _leastArm = 1 / 3;
+const double _noArm = 0.1;
+const double _tuckWay = 14;
 const double _thinArm = 2.5;
 const double _armLine = 1.25;
 final Offset _armHeavy = toLight * -0.55;
@@ -725,7 +778,9 @@ final Offset _armHeavy = toLight * -0.55;
 /// One arm on the screen: its joints and its tone.
 class ArmView {
   const ArmView(this.s, this.e, this.w, this.spec, this.dark, [this.from = 0]);
-  final Offset s, e, w;
+  final Offset s;
+  final Offset e;
+  final Offset w;
   final ArmSpec spec;
 
   /// 0 = the arm is in the light, 1 = it is all in shade.
@@ -737,7 +792,8 @@ class ArmView {
   ArmView cut(double from) => ArmView(s, e, w, spec, dark, from);
 
   Offset at(double t) {
-    final q = 1 - t, mid = e * 1.5 - (s + w) * 0.25;
+    final q = 1 - t;
+    final mid = e * 1.5 - (s + w) * 0.25;
     return s * (q * q) + mid * (2 * q * t) + w * (t * t);
   }
 
@@ -750,10 +806,12 @@ class ArmView {
   double shown(Path body) {
     const n = 24;
     bool out(double t) => !body.contains(at(t));
-    var sum = 0.0, was = out(0);
+    var sum = 0.0;
+    var was = out(0);
     for (var i = 1; i <= n; i++) {
       final now = out(i / n);
-      var a = (i - 1) / n, b = i / n;
+      var a = (i - 1) / n;
+      var b = i / n;
       if (was == now) {
         if (now) sum += b - a;
       } else {
@@ -806,8 +864,10 @@ class ArmView {
   /// A foreshortened arm becomes one clean disc. With [line] it is the
   /// larger shape under the fill.
   Path shape({bool line = false}) {
-    final path = Path(), n = steps;
-    var last = Offset.zero, wide = 0.0;
+    final path = Path();
+    final n = steps;
+    var last = Offset.zero;
+    var wide = 0.0;
     for (var i = 0; i <= n; i++) {
       final t = mix(from, math.max(from, 1), i / n);
       final ink = line ? mix(0.8, 1, smoothstep(0.1, 0.4, t)) : 0.0;
@@ -816,7 +876,9 @@ class ArmView {
       final r = spec.width(t) + grow;
       path.addOval(Rect.fromCircle(center: c, radius: r));
       if (i > 0) {
-        final out = normal(unit(c - last)), a = out * wide, b = out * r;
+        final out = normal(unit(c - last));
+        final a = out * wide;
+        final b = out * r;
         path.addPolygon([last - a, c - b, c + b, last + a], true);
       }
       last = c;
@@ -856,7 +918,8 @@ void drawLimbs(Canvas canvas, List<ArmView> limbs, Color lit, Color shade) {
 Path footPath(Offset sole, double deg, Size size, double yaw) {
   final sn = sinD(yaw);
   // A foot that points at the viewer or away is shorter.
-  final rx = size.width / 2 * mix(0.86, 1, sn.abs()), ry = size.height / 2;
+  final rx = size.width / 2 * mix(0.86, 1, sn.abs());
+  final ry = size.height / 2;
   final c = sole + Offset(0, -ry);
   // The toe side is longer.
   double x(double v) => v * (v * sn > 0 ? 1 + 0.3 * sn.abs() : 1);
@@ -900,7 +963,8 @@ Path glint(Offset c, double radius, double star) {
   final waist = radius * mix(math.sqrt2, 0.3, star);
   final path = Path()..moveTo(c.dx, c.dy - tip);
   for (var a = -90.0; a < 270; a += 90) {
-    final m = c + polar(a + 45, waist), e = c + polar(a + 90, tip);
+    final m = c + polar(a + 45, waist);
+    final e = c + polar(a + 90, tip);
     path.quadraticBezierTo(m.dx, m.dy, e.dx, e.dy);
   }
   return path..close();
@@ -938,13 +1002,16 @@ void drawEye(
     ..scale(k * wide, k)
     ..translate(-100, -122);
   if (open < _shutBelow) {
-    final ends = mix(126, 138, arch), bend = mix(150, 52, arch);
+    final ends = mix(126, 138, arch);
+    final bend = mix(150, 52, arch);
     final line = Path()..moveTo(mix(26, 36, laugh), mix(ends, 147, laugh));
     if (laugh == 0) {
       line.quadraticBezierTo(100, bend, 174, ends);
     } else {
-      final high = (ends + bend) / 2, y = mix(high, 122, laugh);
-      final end = mix(174, 164, laugh), near = mix(63, 68, laugh);
+      final high = (ends + bend) / 2;
+      final y = mix(high, 122, laugh);
+      final end = mix(174, 164, laugh);
+      final near = mix(63, 68, laugh);
       line
         ..quadraticBezierTo(near, y, 100, mix(high, 97, laugh))
         ..quadraticBezierTo(200 - near, y, end, mix(ends, 147, laugh));
@@ -1004,7 +1071,8 @@ void drawEye(
   canvas.restore();
 }
 
-const Color _blush = Color(0x50FC9078), _redBlush = Color(0x98F4604C);
+const Color _blush = Color(0x50FC9078);
+const Color _redBlush = Color(0x98F4604C);
 
 /// The blush: one flat oval under an eye. [red] goes from 0 to 1.
 void drawBlush(
@@ -1033,7 +1101,8 @@ void drawBlushLines(
   double smile,
 ) {
   final (c, wide) = f.facing(a, y, w, _flat(f, a));
-  final k = w / 13, seen = smoothstep(0.25, 0.5, wide) * smile;
+  final k = w / 13;
+  final seen = smoothstep(0.25, 0.5, wide) * smile;
   if (seen == 0) return;
   final line = _line(0.75)
     ..color = const Color(0xFFE8705A).withValues(alpha: 0.7 * seen);
@@ -1052,7 +1121,9 @@ void drawBlushLines(
 /// z to the face side. The origin is on the ground under the body centre.
 class V3 {
   const V3(this.x, this.y, this.z);
-  final double x, y, z;
+  final double x;
+  final double y;
+  final double z;
   V3 operator +(V3 o) => V3(x + o.x, y + o.y, z + o.z);
   V3 operator -(V3 o) => V3(x - o.x, y - o.y, z - o.z);
   V3 operator *(double k) => V3(x * k, y * k, z * k);
@@ -1063,14 +1134,17 @@ class V3 {
 /// The screen place of [p] at [yaw] from the ground point [root], and its
 /// depth. A larger depth is nearer to the viewer.
 (Offset, double) project(V3 p, double yaw, Offset root) {
-  final c = cosD(yaw), s = sinD(yaw), d = p.z * c - p.x * s;
+  final c = cosD(yaw);
+  final s = sinD(yaw);
+  final d = p.z * c - p.x * s;
   return (root + Offset(p.x * c + p.z * s, -p.y + pitch * d), d);
 }
 
 /// The point of body space that [project] shows at [at], from the ground point,
 /// with that [depth].
 V3 unproject(Offset at, double yaw, double depth) {
-  final c = cosD(yaw), s = sinD(yaw);
+  final c = cosD(yaw);
+  final s = sinD(yaw);
   return V3(
     at.dx * c - depth * s,
     pitch * depth - at.dy,
@@ -1098,7 +1172,10 @@ class Skel {
 
   /// The height of the body form origin when the character stands.
   final double base;
-  final double shoulderX, shoulderY, hipX, hipZ;
+  final double shoulderX;
+  final double shoulderY;
+  final double hipX;
+  final double hipZ;
 
   /// Thigh plus shin, equal. The character stands with bent knees.
   final double leg;
@@ -1116,8 +1193,13 @@ class Skel {
 }
 
 /// The joint limits in degrees.
-const double swingBack = 25, swingFront = 60, liftMax = 160, bendMax = 120;
-const double hipMax = 50, crossMax = 25, kneeMax = 150;
+const double swingBack = 25;
+const double swingFront = 60;
+const double liftMax = 160;
+const double bendMax = 120;
+const double hipMax = 50;
+const double crossMax = 25;
+const double kneeMax = 150;
 
 /// The knee bend of a character that stands.
 const double standKnee = 90;
@@ -1125,7 +1207,9 @@ const double standKnee = 90;
 /// The joint angles of one arm: forward swing, lift to the side, elbow.
 class ArmPose {
   const ArmPose({this.swing = 0, this.lift = 0, this.bend = 0});
-  final double swing, lift, bend;
+  final double swing;
+  final double lift;
+  final double bend;
 }
 
 ArmPose mixArm(ArmPose a, ArmPose b, double t) => ArmPose(
@@ -1146,7 +1230,10 @@ class LegPose {
     this.cross = 0,
     this.turn = 0,
   });
-  final double swing, knee, cross, turn;
+  final double swing;
+  final double knee;
+  final double cross;
+  final double turn;
 }
 
 /// How a companion moves by itself: its way from its place in the drawing, and
@@ -1170,7 +1257,9 @@ class Free {
   final V3 at;
 
   /// The wing angle of the bird, and how far its beak is open.
-  final double turn, wing, beak;
+  final double turn;
+  final double wing;
+  final double beak;
 
   /// What it leaves in the air: the first place and the progress.
   final (V3, double)? song;
@@ -1183,11 +1272,13 @@ class Free {
 /// cap by the share [out]. The far arm still starts behind the body.
 class Ahead {
   const Ahead(this.hand, this.out, {this.point = 0, this.glint = 0});
-  final double hand, out;
+  final double hand;
+  final double out;
 
   /// 0 to 1: how far the hand points at the viewer. Then the progress of the
   /// star at the hand.
-  final double point, glint;
+  final double point;
+  final double glint;
 }
 
 enum Tool { can, pouch }
@@ -1203,7 +1294,8 @@ class Held {
 
   /// How far the tool is tipped to its side, and the progress of its drops or
   /// seeds. At 0 and 1 of [flow] there are none.
-  final double tip, flow;
+  final double tip;
+  final double flow;
 }
 
 /// One pose in body space. It draws at each [yaw] with no other change.
@@ -1260,16 +1352,20 @@ class Pose {
   final double yaw;
 
   /// The forward lean of the body and the lag of the top part, in degrees.
-  final double lean, sway;
+  final double lean;
+  final double sway;
 
   /// The sideways tilt. Above 0 the body tilts to its right side.
   final double roll;
-  final ArmPose armR, armL;
-  final LegPose legR, legL;
+  final ArmPose armR;
+  final ArmPose armL;
+  final LegPose legR;
+  final LegPose legL;
 
   /// The height of a hop above the ground, and the body height as a share of
   /// the rest height. The body gets wider when it gets lower.
-  final double up, stretch;
+  final double up;
+  final double stretch;
 
   /// The sideways lag of the top part. Above 0 it hangs to the left side.
   final double flop;
@@ -1281,17 +1377,20 @@ class Pose {
   /// The bird: 0 = it sits, 1 = it is above its perch, 2 = it is beside the
   /// top, clear of a jump. Above 1 the fish do not follow the body.
   /// [wing] is the wing angle.
-  final double fly, wing;
+  final double fly;
+  final double wing;
 
   /// The eyes are closed. The mouth is open.
-  final bool shut, open;
+  final bool shut;
+  final bool open;
 
   /// Closed eyes with an open mouth are the happy face.
   bool get happy => shut && open;
 
   /// The same faces in between, for motion: [blink] closes the eyes, [smile]
   /// goes from the rest face to the happy face.
-  final double blink, smile;
+  final double blink;
+  final double smile;
 
   /// Where the eyes look on the screen, each axis -1 to 1: x right, y down.
   final Offset gaze;
@@ -1301,7 +1400,9 @@ class Pose {
 
   /// 0 to 1: [glad] closes the eyes into arches and leaves the mouth, [wow]
   /// gives large eyes and a round mouth, [blush] makes the cheeks redder.
-  final double glad, wow, blush;
+  final double glad;
+  final double wow;
+  final double blush;
 
   /// 0 to 1: from the rest face through the happy face, at half, to eyes like
   /// > < with the open mouth.
@@ -1313,11 +1414,15 @@ class Pose {
 
   /// 0 to 1: [yawn] makes the round mouth of [wow] tall and large. [sparkle]
   /// turns the lights in the eyes into stars and keeps the eyes open in a smile.
-  final double yawn, sparkle;
+  final double yawn;
+  final double sparkle;
 
   /// The progress of what is loose in the air: stars, notes and "Zzz", then the
   /// gold light behind the body. 0 and 1 show none.
-  final double stars, tune, snooze, glow;
+  final double stars;
+  final double tune;
+  final double snooze;
+  final double glow;
 
   /// How far the "Zzz" has faded: 1 shows none.
   final double snoozeOut;
@@ -1352,7 +1457,8 @@ class Pose {
   final double grin;
 
   /// 0 to 1: [blush] on one cheek only.
-  final double blushR, blushL;
+  final double blushR;
+  final double blushL;
 
   /// The companions on ways of their own. Null leaves each in its place.
   final List<Free>? free;
@@ -1378,7 +1484,8 @@ class Pose {
 
   /// How far the eye on [side] is an arch, and how far it is open.
   double archOf(double side) {
-    final both = math.max(arch, glad), one = wink * side;
+    final both = math.max(arch, glad);
+    final one = wink * side;
     return (one > 0 ? math.max(both, one) : both * (1 + one)) * (1 - sparkle);
   }
 
@@ -1609,7 +1716,8 @@ class Pose {
   double get topTilt => tilt + sway * sinD(yaw) + flop * cosD(yaw);
 }
 
-const double walkYaw = 44, frontYaw = 10;
+const double walkYaw = 44;
+const double frontYaw = 10;
 const Offset stand = Offset(200, 350);
 
 /// Starts a character: its line colour, its scale and its hop from [stand].
@@ -1674,7 +1782,8 @@ void outOfGround(
   if (grown == 1) return draw();
   final Offset(:dx, :dy) = foot;
   final sunk = up * math.max(1 - grown, 0);
-  final tall = math.max(grown, 1.0), high = up.distance;
+  final tall = math.max<double>(grown, 1);
+  final high = up.distance;
   canvas
     ..save()
     ..clipRect(Rect.fromLTRB(dx - 2 * high, dy - 2 * high, dx + 2 * high, dy))
@@ -1712,8 +1821,12 @@ class Bones {
 
   /// The body height above the stand height.
   final double rise;
-  final List<V3> shoulder = [], elbow = [], wrist = [];
-  final List<V3> hip = [], knee = [], ankle = [];
+  final List<V3> shoulder = [];
+  final List<V3> elbow = [];
+  final List<V3> wrist = [];
+  final List<V3> hip = [];
+  final List<V3> knee = [];
+  final List<V3> ankle = [];
 
   /// The toe-down angle of each foot.
   final List<double> toe = [];
@@ -1725,15 +1838,20 @@ const double _bedTuck = 0.5;
 
 /// Puts the bones of [p] on the skeleton [k]. Each joint limit is here.
 Bones solve(Skel k, Pose p) {
-  final half = k.leg / 2, thigh = <V3>[], shin = <V3>[], toe = <double>[];
+  final half = k.leg / 2;
+  final thigh = <V3>[];
+  final shin = <V3>[];
+  final toe = <double>[];
   // In a crouch both knees bend and the feet stay flat.
   final flat = p.up > 0
       ? standKnee
       : math.max(standKnee, math.min(p.legR.knee, p.legL.knee));
   for (final (i, l) in [p.legR, p.legL].indexed) {
-    final sw = l.swing.clamp(-hipMax, hipMax), kn = l.knee.clamp(0, kneeMax);
-    final cr = l.cross.clamp(-crossMax, crossMax).toDouble();
-    final x = sinD(cr) * (i == 0 ? 1 : -1), c = cosD(cr);
+    final sw = l.swing.clamp(-hipMax, hipMax);
+    final kn = l.knee.clamp(0, kneeMax);
+    final cr = l.cross.clamp(-crossMax, crossMax);
+    final x = sinD(cr) * (i == 0 ? 1 : -1);
+    final c = cosD(cr);
     V3 dir(double a) => V3(x, -cosD(a) * c, sinD(a) * c) * half;
     thigh.add(dir(sw + kn / 2));
     shin.add(dir(sw - kn / 2));
@@ -1751,13 +1869,17 @@ Bones solve(Skel k, Pose p) {
     b.ankle.add(hip + thigh[i] + shin[i]);
     b.toe.add(toe[i]);
     // The shoulder leans with the body round the form origin.
-    final h = k.shoulderY - k.base, y = k.base + b.rise;
-    final up = h * cosD(p.lean), c = cosD(p.roll), r = sinD(p.roll);
+    final h = k.shoulderY - k.base;
+    final y = k.base + b.rise;
+    final up = h * cosD(p.lean);
+    final c = cosD(p.roll);
+    final r = sinD(p.roll);
     final x = side * k.shoulderX * (1 - _bedTuck * p.landed);
     final sh = V3(x * c - up * r, y + up * c + x * r, h * sinD(p.lean));
     final a = i == 0 ? p.armR : p.armL;
     final sw = a.swing.clamp(-swingBack, swingFront);
-    final li = a.lift.clamp(0.0, liftMax), be = a.bend.clamp(0.0, bendMax);
+    final li = a.lift.clamp(0.0, liftMax);
+    final be = a.bend.clamp(0.0, bendMax);
     final u = V3(side * sinD(li), -cosD(li) * cosD(sw), cosD(li) * sinD(sw));
     // The elbow bends to the front when the arm hangs, up when it is lifted.
     final to = V3(0, sinD(li), math.max(cosD(li), 0));
@@ -1775,8 +1897,10 @@ final double _nearTo = sinD(walkYaw);
 
 /// 0 = arm [i] is behind the body, 1 = it is before the body.
 double armOut(Pose p, int i) {
-  final side = i == 0 ? 1 : -1, sn = side * sinD(p.yaw);
-  final from = sinD(p.nearFrom), ahead = p.ahead;
+  final side = i == 0 ? 1 : -1;
+  final sn = side * sinD(p.yaw);
+  final from = sinD(p.nearFrom);
+  final ahead = p.ahead;
   final out = ((sn - from) / (_nearTo - from)).clamp(0.0, 1.0);
   return ahead?.hand == -side ? math.max(out, ahead!.out) : out;
 }
@@ -1807,7 +1931,8 @@ void drawArms(
   }
   for (var i = 0; i < 2; i++) {
     final (s, depth) = project(b.shoulder[i], p.yaw, root);
-    final d = depth / k.shoulderX, x = (s.dx - root.dx) / k.shoulderX;
+    final d = depth / k.shoulderX;
+    final x = (s.dx - root.dx) / k.shoulderX;
     final points = p.ahead?.hand == (i == 0 ? -1 : 1);
     var arm = ArmView(
       s,
@@ -1816,7 +1941,8 @@ void drawArms(
       points ? k.arm.near(p.ahead!.point) : k.arm,
       limbShade(x, d),
     );
-    final out = armOut(p, i), here = front ? out > 0 : out < 1;
+    final out = armOut(p, i);
+    final here = front ? out > 0 : out < 1;
     final tuck = here && d < 0 ? arm.tuck(body) : 0.0;
     if (d < 0) arm = arm.move(-x.sign * tuck * _tuckWay);
     void limb() {
@@ -1855,7 +1981,8 @@ void drawArms(
 const Rect _everywhere = Rect.fromLTRB(-999, -999, 999, 999);
 
 const double _handSize = 13;
-const double _glintSize = 8, _glintTurn = 40;
+const double _glintSize = 8;
+const double _glintTurn = 40;
 const Color _glintFill = Color(0xFFFFD54A);
 
 /// The round end of the [arm] that points at the viewer, before the rest of the
@@ -1894,9 +2021,9 @@ void _drawPart(
     ..save()
     ..clipPath(arm.shape().shift(toLight * -3));
   castShade(canvas, body, part.shape(), 3, shade);
-  canvas.restore();
   // The round end has a line only on the body.
   canvas
+    ..restore()
     ..save()
     ..clipPath(arm.shape(line: true))
     ..clipPath(body);
@@ -1948,7 +2075,9 @@ void drawFeet(
   }
 }
 
-const double walkSwing = 42, walkKnee = 48, walkCross = 22.5;
+const double walkSwing = 42;
+const double walkKnee = 48;
+const double walkCross = 22.5;
 
 /// The body travel for each walk drawing, so that a support foot stays.
 double strideOf(Skel k) =>
@@ -2116,13 +2245,18 @@ class Face {
   });
 
   /// The eye width, and the mouth scale as a share of it.
-  final double eye, mouth;
+  final double eye;
+  final double mouth;
   final double mouthY;
 
   /// The angle from the face middle and the height.
-  final (double, double) eyeAt, blushAt;
+  final (double, double) eyeAt;
+  final (double, double) blushAt;
   final Size blush;
-  final Color bead, glow, inside, tongue;
+  final Color bead;
+  final Color glow;
+  final Color inside;
+  final Color tongue;
 
   /// The heavy upper eye line of the grown stages, from stage 3.
   final bool lash;
@@ -2181,10 +2315,13 @@ class Face {
   }
 }
 
-const double _yawnWide = 0.7, _yawnHigh = 1.3, _yawnTongue = 100;
+const double _yawnWide = 0.7;
+const double _yawnHigh = 1.3;
+const double _yawnTongue = 100;
 
 Path _wider(Path mouth, double yawn) {
-  final x = 1 + _yawnWide * yawn, y = 1 + _yawnHigh * yawn;
+  final x = 1 + _yawnWide * yawn;
+  final y = 1 + _yawnHigh * yawn;
   return mouth.transform(
     Float64List.fromList([
       x, 0, 0, 0, 0, y, 0, 0, 0, 0, 1, 0, 130 - 130 * x, 60 - 60 * y, 0, 1, //
@@ -2203,18 +2340,20 @@ void drawMouth(
   double y,
   double k, {
   required double open,
-  double wow = 0,
-  double yawn = 0,
   required Color inside,
   required Color tongue,
+  double wow = 0,
+  double yawn = 0,
 }) {
   final (c, wide) = f.facing(a, y, 260 * k, math.max(cosD(f.rel(a)), 0));
   if (wide < _faceLine) return;
   double part(double rest, double happy, double round) =>
       mix(mix(rest, happy, open), round, wow);
   final corner = part(30, 30, 85);
-  final lip = part(106, 90, -10), floor = part(83, 166, 135);
-  final sideX = part(180, 216, 185), sideY = part(83, 158, 125);
+  final lip = part(106, 90, -10);
+  final floor = part(83, 166, 135);
+  final sideX = part(180, 216, 185);
+  final sideY = part(83, 158, 125);
   final shape = Path()
     ..moveTo(corner, 60)
     ..quadraticBezierTo(130, lip, 260 - corner, 60)

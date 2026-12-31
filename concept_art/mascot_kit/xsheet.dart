@@ -41,7 +41,7 @@ class Sheet<P> {
   Image _celOf(String name) => _cels.putIfAbsent(name, () {
     final recorder = PictureRecorder();
     final canvas = Canvas(recorder)..scale(1 / _pixel);
-    draw(canvas, drawings[name]!);
+    draw(canvas, drawings[name] as P);
     return recorder.endRecording().toImageSync(_cel, _cel);
   });
 
@@ -59,7 +59,7 @@ class Sheet<P> {
     canvas
       ..save()
       ..translate((row.x - 320) * _pixel, 0);
-    draw(canvas, drawings[row.drawing]!);
+    draw(canvas, drawings[row.drawing] as P);
     canvas.restore();
   }
 
@@ -91,8 +91,9 @@ class Sheet<P> {
           onion ? 0 : cell * (i ~/ wide).toDouble(),
         )
         ..scale(cell / 400);
-      if (onion)
+      if (onion) {
         canvas.saveLayer(null, Paint()..color = const Color(0x70FFFFFF));
+      }
       canvas.translate(dx, 0);
       draw(canvas, pose);
       if (onion) canvas.restore();

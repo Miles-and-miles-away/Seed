@@ -44,7 +44,8 @@ const List<_Leaf> _ring = [
   (V3(26, 36, 17), 12),
   (V3(-26, 36, -17), 12),
 ];
-const double _twigLeaf = 20, _twigLeafWide = 8.5;
+const double _twigLeaf = 20;
+const double _twigLeafWide = 8.5;
 
 final Map<String, Pose> seed3Poses = castPoses(
   30,
@@ -66,11 +67,13 @@ Form seed3Form(Pose p) => Form(
 ///
 /// It points up. On a low arm it goes out, on a high arm back to the body.
 (Offset, Offset) twigLeaf(Pose p, Bones b, int i, ArmView arm) {
-  final f = b.wrist[i] - b.elbow[i], side = i == 0 ? -1.0 : 1.0;
-  final n = f * (1 / f.length), way = V3(-side * n.y, side * n.x + 0.8, 0);
+  final f = b.wrist[i] - b.elbow[i];
+  final side = i == 0 ? -1.0 : 1.0;
+  final n = f * (1 / f.length);
+  final way = V3(-side * n.y, side * n.x + 0.8, 0);
   final d = project(way * (_twigLeaf / way.length), p.yaw, Offset.zero).$1;
-  final u = rot(unit(d), p.leaf + _flutter * _shiver(p, i)),
-      len = math.max(d.distance, _twigLeaf * 0.62);
+  final u = rot(unit(d), p.leaf + _flutter * _shiver(p, i));
+  final len = math.max(d.distance, _twigLeaf * 0.62);
   return (arm.at(0.84) + u * (arm.spec.w2 / 2), u * len);
 }
 
@@ -84,7 +87,8 @@ void drawSeed3(Canvas canvas, Pose p) {
   const k = seed3Skel;
   final b = solve(k, p);
   beginBody(canvas, k.sizeOf(p), _line, p);
-  final s = seed3Form(p), o = s.outline();
+  final s = seed3Form(p);
+  final o = s.outline();
   void arms({required bool front}) => drawArms(
     canvas,
     root,
