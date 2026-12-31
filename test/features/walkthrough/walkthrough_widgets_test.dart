@@ -22,12 +22,14 @@ import 'walkthrough_test_support.dart';
 
 const _uid = walkthroughTestUid;
 const _phone = Size(390, 844);
-const _titles = ["Hi, I'm Pip", 'Three things to find'];
+const _titles = ["Hi, I'm Pip", 'Four things to find'];
 const _found = {
-  WalkthroughItem.action: 'Log what you do',
-  WalkthroughItem.challenge: 'One challenge a day',
-  WalkthroughItem.explore: 'More to explore',
+  WalkthroughItem.action: 'Log a sustainable action',
+  WalkthroughItem.challenge: 'Do a daily challenge',
+  WalkthroughItem.explore: 'Explore the mini games',
+  WalkthroughItem.garden: 'Tend the garden',
 };
+const _explorePath = '/explore-page';
 
 /// Applies writes locally, but the server never acknowledges them, or
 /// [refuses] them.
@@ -87,6 +89,37 @@ class _Home extends StatelessWidget {
       currentIndex: 0,
       onTabSelected: (_) => onNavTap(),
       onActionPressed: onNavTap,
+    ),
+  );
+}
+
+/// Explore, with a garden card as high as the real one on a phone.
+class _Explore extends StatelessWidget {
+  const _Explore();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(),
+    body: SingleChildScrollView(
+      padding: const EdgeInsets.all(spacingLg),
+      child: Column(
+        children: [
+          WalkthroughFind(
+            item: WalkthroughItem.garden,
+            child: SizedBox(
+              key: WalkthroughTarget.garden.key,
+              width: double.infinity,
+              height: 290,
+            ),
+          ),
+          const SizedBox(height: 900),
+        ],
+      ),
+    ),
+    bottomNavigationBar: AppBottomNav(
+      currentIndex: null,
+      onTabSelected: (_) {},
+      onActionPressed: () {},
     ),
   );
 }
@@ -153,6 +186,7 @@ void main() {
             ),
           ),
         ),
+        GoRoute(path: _explorePath, builder: (_, _) => const _Explore()),
         GoRoute(
           path: appRoutes.garden,
           builder: (_, _) => const Scaffold(body: Text('the garden')),
@@ -235,6 +269,18 @@ void main() {
     matching: find.byType(AbsorbPointer),
   );
 
+  Future<void> toExplore(WidgetTester tester) async {
+    unawaited(
+      GoRouter.of(tester.element(find.byType(_Home))).push(_explorePath),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> toHome(WidgetTester tester) async {
+    GoRouter.of(tester.element(find.byType(_Explore))).pop();
+    await tester.pumpAndSettle();
+  }
+
   Future<void> open(WidgetTester tester, WalkthroughItem item) async {
     await tester.ensureVisible(glow(item));
     await tester.pumpAndSettle();
@@ -282,7 +328,7 @@ void main() {
       expect(overlay, findsNothing);
       expect(await stored(), [walkthroughWelcomed]);
       expect(analytics.events, ['found:$walkthroughWelcomed']);
-      expect(find.text('0 of 3 found'), findsOneWidget);
+      expect(find.text('0 of 4 found'), findsOneWidget);
     });
 
     testWidgets('one tap on Skip ends it, with the news of today', (
@@ -293,7 +339,7 @@ void main() {
       await tap(tester, 'Skip');
 
       expect(overlay, findsNothing);
-      expect(await stored(), [walkthroughSkipped, 'garden']);
+      expect(await stored(), [walkthroughSkipped, 'gardenNews']);
       expect(analytics.events, ['found:$walkthroughSkipped']);
     });
 
@@ -306,7 +352,7 @@ void main() {
 
       expect(overlay, findsNothing);
       expect(find.byType(_Home), findsOneWidget);
-      expect(await stored(), [walkthroughSkipped, 'garden']);
+      expect(await stored(), [walkthroughSkipped, 'gardenNews']);
     });
 
     testWidgets('without motion each step is there at once', (tester) async {
@@ -418,9 +464,11 @@ void main() {
         WalkthroughItem.explore,
         WalkthroughItem.challenge,
         WalkthroughItem.action,
+        WalkthroughItem.garden,
       ];
       for (final (i, item) in order.indexed) {
-        expect(find.text('$i of 3 found'), findsOneWidget);
+        expect(find.text('$i of 4 found'), findsOneWidget);
+        if (item == WalkthroughItem.garden) await toExplore(tester);
         await open(tester, item);
         expect(find.text(_found[item]!), findsOneWidget);
         expectLit(tester, item.target);
@@ -429,20 +477,23 @@ void main() {
         expect(overlay, findsNothing);
         expect(glow(item), findsNothing);
       }
+      await toHome(tester);
       expect(navTaps, 0);
-      expect(find.textContaining('of 3 found'), findsNothing);
+      expect(find.textContaining('of 4 found'), findsNothing);
       expect(await stored(), [
         walkthroughWelcomed,
         'explore',
         'challenge',
         'action',
-        'tour',
         'garden',
+        'tour',
+        'gardenNews',
       ]);
       expect(analytics.events, [
         'found:explore',
         'found:challenge',
         'found:action',
+        'found:garden',
         'completed',
       ]);
       await tester.tap(find.byIcon(Icons.explore_outlined));
@@ -453,7 +504,7 @@ void main() {
       await store([walkthroughWelcomed, 'action']);
       await pumpHome(tester);
       expect(overlay, findsNothing);
-      expect(find.text('1 of 3 found'), findsOneWidget);
+      expect(find.text('1 of 4 found'), findsOneWidget);
       expect(glow(WalkthroughItem.action), findsNothing);
       expect(glow(WalkthroughItem.explore), findsOneWidget);
     });
@@ -469,7 +520,7 @@ void main() {
       expect(await stored(), [
         walkthroughWelcomed,
         walkthroughSkipped,
-        'garden',
+        'gardenNews',
       ]);
       expect(analytics.events, ['found:$walkthroughSkipped']);
     });
@@ -478,7 +529,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       await store([walkthroughWelcomed]);
       await pumpHome(tester);
-      tester.semantics.tap(find.semantics.byLabel('More to explore'));
+      tester.semantics.tap(find.semantics.byLabel('Explore the mini games'));
       await tester.pumpAndSettle();
       expect(overlay, findsOneWidget);
       await tap(tester, 'Got it');
@@ -552,6 +603,32 @@ void main() {
       await tap(tester, 'Got it');
     });
 
+    testWidgets('the garden goes to the top of Explore, under its bar', (
+      tester,
+    ) async {
+      await store([walkthroughWelcomed]);
+      await pumpHome(tester);
+      await toExplore(tester);
+      final explore =
+          tester
+              .state<ScrollableState>(
+                find.descendant(
+                  of: find.byType(_Explore),
+                  matching: find.byType(Scrollable),
+                ),
+              )
+              .position
+            ..jumpTo(150);
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(200, 100));
+      await tester.pumpAndSettle();
+      expect(find.text('Tend the garden'), findsOneWidget);
+      expect(explore.pixels, 0);
+      expectLit(tester, WalkthroughTarget.garden);
+      expectClear(tester, WalkthroughTarget.garden);
+      await tap(tester, 'Got it');
+    });
+
     testWidgets('the light follows a part that moves', (tester) async {
       await store([walkthroughWelcomed]);
       await pumpHome(tester);
@@ -576,8 +653,8 @@ void main() {
 
       expect(find.text('the garden'), findsOneWidget);
       expect(overlay, findsNothing);
-      expect(await stored(), ['intro', 'quiz', 'garden']);
-      expect(analytics.events, ['found:garden']);
+      expect(await stored(), ['intro', 'quiz', 'gardenNews']);
+      expect(analytics.events, ['found:gardenNews']);
     });
 
     testWidgets('goes away for good with No thanks', (tester) async {
@@ -587,8 +664,8 @@ void main() {
 
       expect(overlay, findsNothing);
       expect(find.byType(_Home), findsOneWidget);
-      expect(await stored(), [walkthroughSkipped, 'garden']);
-      expect(analytics.events, ['found:garden_$walkthroughSkipped']);
+      expect(await stored(), [walkthroughSkipped, 'gardenNews']);
+      expect(analytics.events, ['found:gardenNews_$walkthroughSkipped']);
     });
 
     testWidgets('leaves the tour free to replay after a tab out of it', (
@@ -610,7 +687,7 @@ void main() {
 
   group('the trigger', () {
     testWidgets('shows nothing to a user who knows it all', (tester) async {
-      await store(['intro', 'garden']);
+      await store(['intro', 'gardenNews']);
       await pumpHome(tester);
       expect(overlay, findsNothing);
     });
@@ -647,7 +724,7 @@ void main() {
       await pumpHome(tester);
       await tap(tester, 'Next');
       await tap(tester, 'Skip');
-      expect(await stored(), [walkthroughSkipped, 'garden']);
+      expect(await stored(), [walkthroughSkipped, 'gardenNews']);
 
       final container = ProviderScope.containerOf(
         tester.element(find.byType(_Home)),
@@ -657,7 +734,7 @@ void main() {
       expect(find.text(_titles[0]), findsOneWidget);
       await tap(tester, 'Skip');
       expect(overlay, findsNothing);
-      expect(await stored(), [walkthroughSkipped, 'garden']);
+      expect(await stored(), [walkthroughSkipped, 'gardenNews']);
     });
 
     testWidgets('does not come back when the server refuses the save', (
@@ -746,8 +823,18 @@ void main() {
             WalkthroughItem.tour,
             ...WalkthroughItem.finds,
           ]) {
+            if (item == WalkthroughItem.garden) await toExplore(tester);
             if (item != WalkthroughItem.tour) await open(tester, item);
-            expectClear(tester, item.target);
+            if (item == WalkthroughItem.garden) {
+              expect(
+                tester.getTopLeft(card).dy,
+                greaterThan(
+                  tester.getTopLeft(find.byKey(item.target.key)).dy + 100,
+                ),
+              );
+            } else {
+              expectClear(tester, item.target);
+            }
             expect(button.hitTestable(), findsOneWidget);
             await tester.tap(button);
             await tester.pumpAndSettle();

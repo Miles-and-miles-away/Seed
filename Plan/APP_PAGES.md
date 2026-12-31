@@ -33,27 +33,29 @@ Walkthrough (`lib/features/walkthrough/`), in order for a new account:
 1. **Egg.** The shell covers itself with Mascot Selection until a mascot
    exists, so a new user meets no menu first.
 2. **Hello** (`tour`). A `WalkthroughTrigger` on Home shows one card above
-   the bottom bar, in two steps: the companion says hello, then lists three
+   the bottom bar, in two steps: the companion says hello, then lists four
    things to find. A gold-edged light rests on the mascot.
-3. **Hunt.** Log Action, the daily challenge and Explore glow gold
-   (`WalkthroughFind`), in any order. The mascot gives a clue for the next
-   one in its bubble, and a row under it counts them (`WalkthroughProgress`).
+3. **Hunt.** Log Action, the daily challenge, Explore and the garden card
+   on Explore glow gold (`WalkthroughFind`), in any order. The mascot gives a
+   clue for the next one in its bubble, and a row under it counts them
+   (`WalkthroughProgress`).
    A tap on a glowing part opens one card that explains it, and not the part
    itself. After "Got it" the part works as normal.
 
 - "Skip" on the hello, "Skip" in the hunt row and the system back button on
   the hello end the walkthrough. A restart continues the hunt.
-- On a day without a daily challenge the hunt has two things left to find.
-- A card stays clear of the part it explains if both fit on the screen: Home
-  scrolls, and at large text the card text scrolls.
+- On a day without a daily challenge the hunt has three things left to find.
+- A card stays clear of the part it explains if both fit on the screen: the
+  page scrolls, and at large text the card text scrolls.
 - A user who finished or skipped sees the newest feature once, in one card
   with "No thanks" and a button that opens the feature. Today that is the
-  garden, with a light on the Explore tab. The end of the hunt marks every
-  feature of that version as seen, so new users do not get this card.
+  garden (`gardenNews`), with a light on the Explore tab. The end of the hunt
+  marks every feature of that version as seen, so new users do not get this
+  card.
 - To announce a feature, add a value to `WalkthroughItem` with its target,
   step, button label and route, and its texts to the three ARB files. A
-  light on a new part of the screen needs a `WalkthroughTarget`. Name it in
-  a card of the hunt too.
+  light on a new part of the screen needs a `WalkthroughTarget`. Add it
+  to the hunt too.
 
 The hello and the feature card wait until any evolution, egg or other
 celebration has closed. A tapped notification opens after the card closes.

@@ -62,6 +62,7 @@ void main() {
       expect(await hunt(challenge: const AsyncData(null)), [
         WalkthroughItem.action,
         WalkthroughItem.explore,
+        WalkthroughItem.garden,
       ]);
     });
 

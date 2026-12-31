@@ -3221,35 +3221,42 @@ class AppLocalizationsEs extends AppLocalizations {
       'Seed convierte las pequeñas decisiones de cada día en un hábito. Yo crezco contigo.';
 
   @override
-  String get walkthroughActionTitle => 'Registra lo que haces';
+  String get walkthroughActionTitle => 'Registra una acción sostenible';
 
   @override
   String get walkthroughActionText =>
       'Elige una acción y mira el carbono que has ahorrado.';
 
   @override
-  String get walkthroughChallengeTitle => 'Un desafío al día';
+  String get walkthroughChallengeTitle => 'Haz un desafío diario';
 
   @override
   String get walkthroughChallengeText =>
       'Complétalo para desbloquear el eco-dato de hoy.';
 
   @override
-  String get walkthroughExploreTitle => 'Más por explorar';
+  String get walkthroughExploreTitle => 'Explora los minijuegos';
 
   @override
   String get walkthroughExploreText =>
-      'Cultiva un jardín, compara opciones y juega a un quiz.';
+      'Juega a un quiz y compara opciones de cada día.';
 
   @override
-  String get walkthroughGardenTitle => 'Novedad: nuestro jardín';
+  String get walkthroughGardenTitle => 'Cuida el jardín';
 
   @override
   String get walkthroughGardenText =>
+      'Planta semillas, riégalas y mira cómo crecen.';
+
+  @override
+  String get walkthroughGardenNewsTitle => 'Novedad: nuestro jardín';
+
+  @override
+  String get walkthroughGardenNewsText =>
       'Te espera una semilla de girasol. Riégala para que crezca y compra más con tus puntos.';
 
   @override
-  String get walkthroughGardenOpen => 'Visitar el jardín';
+  String get walkthroughGardenNewsOpen => 'Visitar el jardín';
 
   @override
   String get walkthroughNoThanks => 'No, gracias';
@@ -3268,7 +3275,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get walkthroughHuntTitle => 'Tres cosas por encontrar';
+  String get walkthroughHuntTitle => 'Cuatro cosas por encontrar';
 
   @override
   String get walkthroughHuntText =>
@@ -3288,6 +3295,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get walkthroughExploreClue =>
       'Busca la brújula dorada en la barra de abajo.';
+
+  @override
+  String get walkthroughGardenClue =>
+      'Abre Explorar. Nuestro jardín brilla arriba.';
 
   @override
   String walkthroughProgress(int found, int total) {

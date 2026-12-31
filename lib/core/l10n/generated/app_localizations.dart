@@ -4652,7 +4652,7 @@ abstract class AppLocalizations {
   /// No description provided for @walkthroughActionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Log what you do'**
+  /// **'Log a sustainable action'**
   String get walkthroughActionTitle;
 
   /// No description provided for @walkthroughActionText.
@@ -4664,7 +4664,7 @@ abstract class AppLocalizations {
   /// No description provided for @walkthroughChallengeTitle.
   ///
   /// In en, this message translates to:
-  /// **'One challenge a day'**
+  /// **'Do a daily challenge'**
   String get walkthroughChallengeTitle;
 
   /// No description provided for @walkthroughChallengeText.
@@ -4676,32 +4676,44 @@ abstract class AppLocalizations {
   /// No description provided for @walkthroughExploreTitle.
   ///
   /// In en, this message translates to:
-  /// **'More to explore'**
+  /// **'Explore the mini games'**
   String get walkthroughExploreTitle;
 
   /// No description provided for @walkthroughExploreText.
   ///
   /// In en, this message translates to:
-  /// **'Grow a garden, compare choices and play a quiz.'**
+  /// **'Play a quiz and compare everyday choices.'**
   String get walkthroughExploreText;
 
   /// No description provided for @walkthroughGardenTitle.
   ///
   /// In en, this message translates to:
-  /// **'New: our garden'**
+  /// **'Tend the garden'**
   String get walkthroughGardenTitle;
 
   /// No description provided for @walkthroughGardenText.
   ///
   /// In en, this message translates to:
-  /// **'A sunflower seed is waiting for you. Water it to make it grow, and buy more with your points.'**
+  /// **'Plant seeds, water them and watch them grow.'**
   String get walkthroughGardenText;
 
-  /// No description provided for @walkthroughGardenOpen.
+  /// No description provided for @walkthroughGardenNewsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New: our garden'**
+  String get walkthroughGardenNewsTitle;
+
+  /// No description provided for @walkthroughGardenNewsText.
+  ///
+  /// In en, this message translates to:
+  /// **'A sunflower seed is waiting for you. Water it to make it grow, and buy more with your points.'**
+  String get walkthroughGardenNewsText;
+
+  /// No description provided for @walkthroughGardenNewsOpen.
   ///
   /// In en, this message translates to:
   /// **'Visit the garden'**
-  String get walkthroughGardenOpen;
+  String get walkthroughGardenNewsOpen;
 
   /// No description provided for @walkthroughNoThanks.
   ///
@@ -4718,7 +4730,7 @@ abstract class AppLocalizations {
   /// No description provided for @walkthroughHuntTitle.
   ///
   /// In en, this message translates to:
-  /// **'Three things to find'**
+  /// **'Four things to find'**
   String get walkthroughHuntTitle;
 
   /// No description provided for @walkthroughHuntText.
@@ -4750,6 +4762,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Look for the gold compass in the bar below.'**
   String get walkthroughExploreClue;
+
+  /// No description provided for @walkthroughGardenClue.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Explore. Our garden glows at the top.'**
+  String get walkthroughGardenClue;
 
   /// No description provided for @walkthroughProgress.
   ///

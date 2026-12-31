@@ -3149,34 +3149,41 @@ class AppLocalizationsEn extends AppLocalizations {
       'Seed turns small everyday choices into a habit. I grow as you go.';
 
   @override
-  String get walkthroughActionTitle => 'Log what you do';
+  String get walkthroughActionTitle => 'Log a sustainable action';
 
   @override
   String get walkthroughActionText =>
       'Pick an action and see the carbon it saved.';
 
   @override
-  String get walkthroughChallengeTitle => 'One challenge a day';
+  String get walkthroughChallengeTitle => 'Do a daily challenge';
 
   @override
   String get walkthroughChallengeText => 'Complete it for today\'s eco-fact.';
 
   @override
-  String get walkthroughExploreTitle => 'More to explore';
+  String get walkthroughExploreTitle => 'Explore the mini games';
 
   @override
   String get walkthroughExploreText =>
-      'Grow a garden, compare choices and play a quiz.';
+      'Play a quiz and compare everyday choices.';
 
   @override
-  String get walkthroughGardenTitle => 'New: our garden';
+  String get walkthroughGardenTitle => 'Tend the garden';
 
   @override
   String get walkthroughGardenText =>
+      'Plant seeds, water them and watch them grow.';
+
+  @override
+  String get walkthroughGardenNewsTitle => 'New: our garden';
+
+  @override
+  String get walkthroughGardenNewsText =>
       'A sunflower seed is waiting for you. Water it to make it grow, and buy more with your points.';
 
   @override
-  String get walkthroughGardenOpen => 'Visit the garden';
+  String get walkthroughGardenNewsOpen => 'Visit the garden';
 
   @override
   String get walkthroughNoThanks => 'No thanks';
@@ -3195,7 +3202,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get walkthroughHuntTitle => 'Three things to find';
+  String get walkthroughHuntTitle => 'Four things to find';
 
   @override
   String get walkthroughHuntText =>
@@ -3215,6 +3222,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get walkthroughExploreClue =>
       'Look for the gold compass in the bar below.';
+
+  @override
+  String get walkthroughGardenClue =>
+      'Open Explore. Our garden glows at the top.';
 
   @override
   String walkthroughProgress(int found, int total) {

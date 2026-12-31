@@ -124,6 +124,7 @@ class GardenHarness {
     DateTime? birth,
     (String, int) drawn = ('seed', 2),
     Stream<Map<String, dynamic>?> Function()? userData,
+    List<String>? walkthroughFound,
     List<Override> overrides = const [],
   }) async {
     await user.set({
@@ -217,9 +218,9 @@ class GardenHarness {
           userSettingsProvider.overrideWith(
             (_) => Stream.value(
               UserSettingsModel(
-                walkthroughFound: [
-                  for (final item in WalkthroughItem.values) item.name,
-                ],
+                walkthroughFound:
+                    walkthroughFound ??
+                    [for (final item in WalkthroughItem.values) item.name],
               ),
             ),
           ),

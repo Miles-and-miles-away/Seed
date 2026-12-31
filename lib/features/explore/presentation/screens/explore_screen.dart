@@ -9,6 +9,7 @@ import 'package:seed_app/features/explore/presentation/widgets/explore_tile.dart
 import 'package:seed_app/features/fact_games/fact_games.dart';
 import 'package:seed_app/features/garden/garden.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
+import 'package:seed_app/features/walkthrough/walkthrough.dart';
 
 /// The Explore tab: the garden, the three calculators, then the surfaces that
 /// teach and play over the same data.
@@ -28,7 +29,10 @@ class ExploreScreen extends ConsumerWidget {
             if (ref.watch(hasMascotProvider))
               Padding(
                 padding: const EdgeInsets.only(bottom: spacingXxl),
-                child: const GardenCard(),
+                child: WalkthroughFind(
+                  item: WalkthroughItem.garden,
+                  child: GardenCard(key: WalkthroughTarget.garden.key),
+                ),
               ),
             _SectionHeader(l10n.calculatorsSheetTitle),
             for (final (i, entry) in calculatorEntries.indexed) ...[

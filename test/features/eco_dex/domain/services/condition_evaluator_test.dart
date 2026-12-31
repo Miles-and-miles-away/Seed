@@ -309,7 +309,7 @@ void main() {
 
       for (final (found, met) in [
         (const <String>[], false),
-        ([walkthroughSkipped, WalkthroughItem.garden.name], false),
+        ([walkthroughSkipped, WalkthroughItem.gardenNews.name], false),
         (['intro', 'garden'], false),
         ([WalkthroughItem.tour.name], true),
       ]) {

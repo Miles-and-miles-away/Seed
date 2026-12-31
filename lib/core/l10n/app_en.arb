@@ -2251,15 +2251,17 @@
     }
   },
   "walkthroughIntroText": "Seed turns small everyday choices into a habit. I grow as you go.",
-  "walkthroughActionTitle": "Log what you do",
+  "walkthroughActionTitle": "Log a sustainable action",
   "walkthroughActionText": "Pick an action and see the carbon it saved.",
-  "walkthroughChallengeTitle": "One challenge a day",
+  "walkthroughChallengeTitle": "Do a daily challenge",
   "walkthroughChallengeText": "Complete it for today's eco-fact.",
-  "walkthroughExploreTitle": "More to explore",
-  "walkthroughExploreText": "Grow a garden, compare choices and play a quiz.",
-  "walkthroughGardenTitle": "New: our garden",
-  "walkthroughGardenText": "A sunflower seed is waiting for you. Water it to make it grow, and buy more with your points.",
-  "walkthroughGardenOpen": "Visit the garden",
+  "walkthroughExploreTitle": "Explore the mini games",
+  "walkthroughExploreText": "Play a quiz and compare everyday choices.",
+  "walkthroughGardenTitle": "Tend the garden",
+  "walkthroughGardenText": "Plant seeds, water them and watch them grow.",
+  "walkthroughGardenNewsTitle": "New: our garden",
+  "walkthroughGardenNewsText": "A sunflower seed is waiting for you. Water it to make it grow, and buy more with your points.",
+  "walkthroughGardenNewsOpen": "Visit the garden",
   "walkthroughNoThanks": "No thanks",
   "walkthroughStep": "Step {step} of {total}",
   "@walkthroughStep": {
@@ -2274,12 +2276,13 @@
       }
     }
   },
-  "walkthroughHuntTitle": "Three things to find",
+  "walkthroughHuntTitle": "Four things to find",
   "walkthroughHuntText": "They glow gold. Tap each one. I'll give you clues.",
   "walkthroughGotIt": "Got it",
   "walkthroughActionClue": "See the gold plus in the bar below? Tap it.",
   "walkthroughChallengeClue": "Look a little below me. Something glows there.",
   "walkthroughExploreClue": "Look for the gold compass in the bar below.",
+  "walkthroughGardenClue": "Open Explore. Our garden glows at the top.",
   "walkthroughProgress": "{found} of {total} found",
   "@walkthroughProgress": {
     "placeholders": {

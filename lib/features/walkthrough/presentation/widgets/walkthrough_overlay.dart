@@ -30,8 +30,8 @@ const _maxButtonTextScale = 2.0;
 const _textMinLineWidth =
     phraseNarrowestScreenWidth - 2 * (spacingLg + spacingXl);
 
-/// One card over Home that steps through [item] and lights up its target. The
-/// card keeps its place and size.
+/// One card over the page that steps through [item] and lights up its target.
+/// The card keeps its place and size.
 class WalkthroughOverlay extends ConsumerStatefulWidget {
   const WalkthroughOverlay({
     required this.item,
@@ -67,7 +67,7 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay>
   /// Where [_target] was at the last paint.
   Rect? _lit;
 
-  /// Size of [_target] when Home last scrolled to it.
+  /// Size of [_target] when the page last scrolled to it.
   Size? _revealed;
   bool _closing = false;
 
@@ -131,50 +131,62 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay>
   Future<void> _close({required bool completed}) async {
     if (_closing) return;
     _closing = true;
-    _scrollHome();
+    _scrollToTop();
     await _fade.reverse();
     if (mounted) widget.onClose(completed: completed);
   }
 
-  /// Scrolls Home just enough to lift [_target] clear of the card, or back to
-  /// its top for a part of the bottom bar.
+  /// Scrolls the page just enough to lift [_target] clear of the card, or back
+  /// to its top for a part of the bottom bar.
   void _reveal() {
     final part = _boxOf(_target.key);
     final card = _boxOf(_cardKey);
     _revealed = part?.size;
-    if (!_target.isOnHome || part == null || card == null) return _scrollHome();
+    final page = _rectOf(_scroll?.context);
+    if (_target.isInBar || part == null || card == null || page == null) {
+      return _scrollToTop();
+    }
     final covered = part.bottom + spacingLg - card.top;
-    final room = part.top - MediaQuery.viewPaddingOf(context).top - spacingLg;
+    final room = part.top - page.top - spacingLg;
     _scrollBy(min(covered, room));
   }
 
-  ScrollPosition? get _home {
-    final part = WalkthroughTarget.challenge.key.currentContext;
-    return part == null ? null : Scrollable.maybeOf(part)?.position;
+  /// The page that [_target] scrolls with, or Home for a part of the bar.
+  ScrollableState? get _scroll {
+    final part = _target == WalkthroughTarget.garden
+        ? _target
+        : WalkthroughTarget.challenge;
+    final context = part.key.currentContext;
+    return context == null ? null : Scrollable.maybeOf(context);
   }
 
-  void _scrollHome() => _scrollBy(double.negativeInfinity);
+  void _scrollToTop() => _scrollBy(double.negativeInfinity);
 
   void _scrollBy(double delta) {
-    final home = _home;
-    if (home == null) return;
-    final to = (home.pixels + delta).clamp(0.0, home.maxScrollExtent);
-    if (to == home.pixels) return;
+    final page = _scroll?.position;
+    if (page == null) return;
+    final to = (page.pixels + delta).clamp(0.0, page.maxScrollExtent);
+    if (to == page.pixels) return;
     final duration = _paced(durationMedium);
-    if (duration == Duration.zero) return home.jumpTo(to);
+    if (duration == Duration.zero) return page.jumpTo(to);
     unawaited(
-      home.animateTo(to, duration: duration, curve: Curves.easeInOutCubic),
+      page.animateTo(to, duration: duration, curve: Curves.easeInOutCubic),
     );
   }
 
-  Rect? _boxOf(GlobalKey key) {
-    final box = key.currentContext?.findRenderObject();
+  Rect? _boxOf(GlobalKey key) => _rectOf(key.currentContext);
+
+  Rect? _rectOf(BuildContext? context) {
+    final box = context?.findRenderObject();
     if (box is! RenderBox || !box.hasSize || box.size.isEmpty) return null;
     return box.localToGlobal(Offset.zero) & box.size;
   }
 
-  Rect? _light() =>
-      _boxOf(_target.key)?.intersect(Offset.zero & MediaQuery.sizeOf(context));
+  /// What the page shows of [_target].
+  Rect? _light() => _boxOf(_target.key)?.intersect(
+    (_target.isInBar ? null : _rectOf(_scroll?.context)) ??
+        Offset.zero & MediaQuery.sizeOf(context),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -197,7 +209,10 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay>
             children: [
               Positioned.fill(
                 child: CustomPaint(
-                  painter: _ScrimPainter(() => _lit = _light(), repaint: _home),
+                  painter: _ScrimPainter(
+                    () => _lit = _light(),
+                    repaint: _scroll?.position,
+                  ),
                 ),
               ),
               Positioned.fill(
@@ -211,9 +226,9 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay>
                       child: ConstrainedBox(
                         constraints: BoxConstraints(
                           maxWidth: _maxCardWidth,
-                          maxHeight: _target.isOnHome
-                              ? max(_cardMinHeight, area.maxHeight - _litRoom)
-                              : double.infinity,
+                          maxHeight: _target.isInBar
+                              ? double.infinity
+                              : max(_cardMinHeight, area.maxHeight - _litRoom),
                         ),
                         child: _card(l10n, steps),
                       ),

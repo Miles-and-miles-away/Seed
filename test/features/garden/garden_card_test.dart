@@ -9,6 +9,7 @@ import 'package:seed_app/features/garden/domain/gardener.dart';
 import 'package:seed_app/features/garden/garden.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_life_painter.dart';
 import 'package:seed_app/features/garden/presentation/providers/garden_providers.dart';
+import 'package:seed_app/features/walkthrough/walkthrough.dart';
 
 import '../../helpers/test_helpers.dart';
 import 'garden_test_support.dart';
@@ -108,6 +109,28 @@ void main() {
     await settle(tester);
     expect(find.byType(GardenScreen), findsNothing);
     expect(find.byType(GardenCard), findsOneWidget);
+    await closeGarden(tester);
+  });
+
+  testWidgets('on the hunt it explains itself and stays closed', (
+    tester,
+  ) async {
+    await garden.pump(
+      tester,
+      route: appRoutes.explore,
+      walkthroughFound: [walkthroughWelcomed, WalkthroughItem.explore.name],
+    );
+    await tester.tapAt(tester.getCenter(find.byType(GardenCard)));
+    await settle(tester);
+    expect(find.text('Tend the garden'), findsOneWidget);
+    expect(
+      tester.getRect(find.byType(GardenCard)).bottom,
+      lessThan(tester.getRect(find.text('Tend the garden')).top),
+    );
+    await tester.tap(find.text('Got it'));
+    await settle(tester, 12);
+    expect(find.text('Tend the garden'), findsNothing);
+    expect(find.byType(GardenScreen), findsNothing);
     await closeGarden(tester);
   });
 

@@ -15,26 +15,28 @@ const walkthroughWelcomed = 'welcome';
 ///
 /// To announce a new feature, add a value here with its step, button label
 /// and route. Put the texts in all three ARB files and run
-/// `flutter gen-l10n`. A part of Home that no step lights up yet needs a
+/// `flutter gen-l10n`. A part of the app that no step lights up yet needs a
 /// [WalkthroughTarget], with its key on the widget. Users who already had the
 /// tour see it once after the update, or only the newest one if they missed
-/// some updates. New users do not, so name the feature in one of the [finds]
-/// too.
+/// some updates. New users do not, so add the feature to the [finds] too.
 enum WalkthroughItem {
   /// The hello to a new user. Stored once all of the [finds] are found.
   tour(WalkthroughTarget.mascot),
   action(WalkthroughTarget.action),
   challenge(WalkthroughTarget.challenge),
   explore(WalkthroughTarget.explore),
-  garden(WalkthroughTarget.explore);
+  garden(WalkthroughTarget.garden),
+
+  /// The garden for users from before it.
+  gardenNews(WalkthroughTarget.explore);
 
   const WalkthroughItem(this.target);
 
   /// What its card lights up.
   final WalkthroughTarget target;
 
-  /// What a new user looks for on Home, in the order of the clues.
-  static const finds = [action, challenge, explore];
+  /// What a new user looks for, in the order of the clues.
+  static const finds = [action, challenge, explore, garden];
 
   /// The features added after the first tour, oldest first.
   static final List<WalkthroughItem> features = values
@@ -78,9 +80,8 @@ enum WalkthroughItem {
         l10n.walkthroughHuntTitle,
         l10n.walkthroughHuntText,
         list: [
-          l10n.walkthroughActionTitle,
-          l10n.walkthroughChallengeTitle,
-          l10n.walkthroughExploreTitle,
+          for (final item in finds)
+            item.steps(l10n, mascotName: mascotName).single.title,
         ],
       ),
     ],
@@ -102,20 +103,26 @@ enum WalkthroughItem {
     garden => [
       WalkthroughStep(l10n.walkthroughGardenTitle, l10n.walkthroughGardenText),
     ],
+    gardenNews => [
+      WalkthroughStep(
+        l10n.walkthroughGardenNewsTitle,
+        l10n.walkthroughGardenNewsText,
+      ),
+    ],
   };
 
   /// The button that ends the last step.
   String doneLabel(AppLocalizations l10n) => switch (this) {
     tour => l10n.walkthroughStart,
-    action || challenge || explore => l10n.walkthroughGotIt,
-    garden => l10n.walkthroughGardenOpen,
+    action || challenge || explore || garden => l10n.walkthroughGotIt,
+    gardenNews => l10n.walkthroughGardenNewsOpen,
   };
 
   /// The button that goes without, or null where there is nothing to skip.
   String? skipLabel(AppLocalizations l10n) => switch (this) {
     tour => l10n.buttonSkip,
-    action || challenge || explore => null,
-    garden => l10n.walkthroughNoThanks,
+    action || challenge || explore || garden => null,
+    gardenNews => l10n.walkthroughNoThanks,
   };
 
   /// Where the mascot tells a new user to look, or null outside the hunt.
@@ -123,17 +130,18 @@ enum WalkthroughItem {
     action => l10n.walkthroughActionClue,
     challenge => l10n.walkthroughChallengeClue,
     explore => l10n.walkthroughExploreClue,
-    tour || garden => null,
+    garden => l10n.walkthroughGardenClue,
+    tour || gardenNews => null,
   };
 
   /// The page of a new feature.
   String? get route => switch (this) {
-    garden => appRoutes.garden,
+    gardenNews => appRoutes.garden,
     _ => null,
   };
 }
 
-/// One card of the walkthrough, and what it lights up on Home.
+/// One card of the walkthrough.
 class WalkthroughStep {
   const WalkthroughStep(this.title, this.text, {this.list = const []});
 
@@ -144,15 +152,16 @@ class WalkthroughStep {
   final List<String> list;
 }
 
-/// The parts of Home and its bottom bar that a step can light up.
+/// The parts of Home, its bottom bar and Explore that a step can light up.
 enum WalkthroughTarget {
   mascot,
   action,
   challenge,
-  explore;
+  explore,
+  garden;
 
-  /// Whether it scrolls with Home. The others are in the bottom bar.
-  bool get isOnHome => this == mascot || this == challenge;
+  /// Whether it is in the bottom bar. The others scroll with their page.
+  bool get isInBar => this == action || this == explore;
 
   /// Goes on the one widget that shows this part.
   GlobalKey get key => GlobalObjectKey(this);

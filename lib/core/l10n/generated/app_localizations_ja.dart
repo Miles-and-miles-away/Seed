@@ -3024,32 +3024,38 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkthroughIntroText => '毎日の小さな選択を習慣に。あなたが続けるほど、わたしも育ちます。';
 
   @override
-  String get walkthroughActionTitle => 'やったことを記録';
+  String get walkthroughActionTitle => 'サステナブルなアクションを記録';
 
   @override
   String get walkthroughActionText => 'アクションを選ぶと、減らせたCO2が分かります。';
 
   @override
-  String get walkthroughChallengeTitle => '1日1つのチャレンジ';
+  String get walkthroughChallengeTitle => '1日1つのチャレンジに挑戦';
 
   @override
   String get walkthroughChallengeText => '達成すると、今日のエコファクトを解除できます。';
 
   @override
-  String get walkthroughExploreTitle => 'もっと探索';
+  String get walkthroughExploreTitle => 'ミニゲームを探索';
 
   @override
-  String get walkthroughExploreText => 'ガーデンを育てたり、選択肢を比べたり、クイズで遊んだりできます。';
+  String get walkthroughExploreText => 'クイズで遊んだり、毎日の選択肢を比べたりできます。';
 
   @override
-  String get walkthroughGardenTitle => '新登場：わたしたちのガーデン';
+  String get walkthroughGardenTitle => 'ガーデンのお世話';
 
   @override
-  String get walkthroughGardenText =>
+  String get walkthroughGardenText => '種を植えて、水をあげて、成長を見守りましょう。';
+
+  @override
+  String get walkthroughGardenNewsTitle => '新登場：わたしたちのガーデン';
+
+  @override
+  String get walkthroughGardenNewsText =>
       'ひまわりの種があなたを待っています。水をあげて育てましょう。他の種はポイントで交換できます。';
 
   @override
-  String get walkthroughGardenOpen => 'ガーデンを訪ねる';
+  String get walkthroughGardenNewsOpen => 'ガーデンを訪ねる';
 
   @override
   String get walkthroughNoThanks => '閉じる';
@@ -3068,7 +3074,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get walkthroughHuntTitle => '見つけるものは3つ';
+  String get walkthroughHuntTitle => '見つけるものは4つ';
 
   @override
   String get walkthroughHuntText => '金色に光っています。見つけたらタップしてください。わたしがヒントを出します。';
@@ -3084,6 +3090,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkthroughExploreClue => '下のバーに、金色のコンパスがあります。';
+
+  @override
+  String get walkthroughGardenClue => '「探索」の上に、光るガーデンがあります。';
 
   @override
   String walkthroughProgress(int found, int total) {

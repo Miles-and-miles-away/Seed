@@ -9,18 +9,18 @@ void main() {
 
     for (final (who, found, item) in const [
       ('a new user', <String>{}, WalkthroughItem.tour),
-      ('a user of the older tour', oldTour, WalkthroughItem.garden),
-      ('a user of the tour', {'tour'}, WalkthroughItem.garden),
-      ('a user who skipped', {walkthroughSkipped}, WalkthroughItem.garden),
-      ('a user who knows the garden', {...oldTour, 'garden'}, null),
-      ('a skip that covers the garden', {walkthroughSkipped, 'garden'}, null),
+      ('a user of the older tour', oldTour, WalkthroughItem.gardenNews),
+      ('a user of the tour', {'tour'}, WalkthroughItem.gardenNews),
+      ('a user who skipped', {walkthroughSkipped}, WalkthroughItem.gardenNews),
+      ('a user who knows the garden', {...oldTour, 'gardenNews'}, null),
+      ('a skip that covers the news', {walkthroughSkipped, 'gardenNews'}, null),
       ('a user on the hunt', {'welcome', 'action'}, null),
       (
         'a user who found all',
-        {'action', 'challenge', 'explore'},
-        WalkthroughItem.garden,
+        {'action', 'challenge', 'explore', 'garden'},
+        WalkthroughItem.gardenNews,
       ),
-      ('half an older tour', {'sdg', 'garden'}, WalkthroughItem.tour),
+      ('half an older tour', {'sdg', 'gardenNews'}, WalkthroughItem.tour),
     ]) {
       test('shows ${item?.name} to $who', () {
         expect(WalkthroughItem.next(found), item);
@@ -35,7 +35,11 @@ void main() {
       (
         'a user who found one',
         {'welcome', 'challenge'},
-        [WalkthroughItem.action, WalkthroughItem.explore],
+        [
+          WalkthroughItem.action,
+          WalkthroughItem.explore,
+          WalkthroughItem.garden,
+        ],
       ),
       ('a user who found all', {'welcome', 'tour'}, null),
       ('a user who skipped', {'welcome', walkthroughSkipped}, null),
