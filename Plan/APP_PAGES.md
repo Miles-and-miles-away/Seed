@@ -1010,11 +1010,17 @@ Decisions in `PDR_FACT_GAMES.md`.
   only after 万/億/兆 before a digit, at a space, or before a unit word
   of two or more characters (1万 / 5,400 / リットル).
 - Layout: the rule line, a wrapping status row (pairs found, moves),
-  the grid, and the no-points footnote. Face down shows an eco glyph on
-  `primaryContainer`, face up the text on `surfaceContainerHigh`
-  (figures in bold primary), matched `tertiaryContainer` with a check.
-- Interaction: tap to turn (a 3D flip, none under reduced motion). A
-  miss stays up for 1.2 s, and taps meanwhile are ignored. A match
+  the grid, and the no-points footnote. A face-down back tells the two
+  kinds apart: a clue shows `?` on `primary`, a figure `!` on `tertiary`.
+  A card turned before fades to that colour's container. Face up shows
+  the text on `surfaceContainerHigh` (figures in bold tertiary).
+  Matched is `outline` text on `surfaceContainerLow`, with the pair's
+  number in solving order in the corner. The text always leaves the
+  corner's row free.
+- Interaction: tap to turn (a 3D flip, none under reduced motion). One
+  unmatched card shows at a time: each new card is compared with it, and
+  a miss covers the old card and leaves the new one up for the next tap.
+  Every comparison counts as a move. A match
   opens the fact in full over the board, so it never depends on
   scrolling: an eco-fact's text and source, an SDG goal's whole
   description (both in the info sheet), an action's info sheet
@@ -1027,7 +1033,8 @@ Decisions in `PDR_FACT_GAMES.md`.
   no confetti or slide under reduced motion). Screen readers
   hear each turned card, then "Pair found" or "Not a pair", in one
   announcement, plus the finish line on the last match and the new
-  board's pair count after Play again.
+  board's pair count after Play again. A face-down card's label says
+  whether it is a question or an answer, and whether it was already seen.
 - Locked until 5 Eco-Dex entries are discovered: a centred lock, a
   line saying the game opens once enough Eco-Dex entries are
   discovered, the progress count and an "Open the Eco-Dex" button

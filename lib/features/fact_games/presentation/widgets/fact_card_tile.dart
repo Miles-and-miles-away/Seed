@@ -9,8 +9,7 @@ import 'package:seed_app/features/fact_games/domain/fact_pairs_board.dart';
 import 'package:seed_app/shared/widgets/no_word_break.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
 
-const _glyphSize = 28.0;
-const _checkSize = 16.0;
+const _numberSize = 12.0;
 const _perspective = 0.001;
 
 /// Grid columns at text scale 1.0; larger text gets
@@ -30,6 +29,8 @@ class FactCardTile extends StatelessWidget {
     required this.state,
     required this.index,
     required this.total,
+    this.seen = false,
+    this.pairNumber,
     this.onTap,
     super.key,
   });
@@ -40,6 +41,12 @@ class FactCardTile extends StatelessWidget {
   /// Position on the board, for the face-down label.
   final int index;
   final int total;
+
+  /// Whether the card was turned before, which fades its back.
+  final bool seen;
+
+  /// Shown on a matched card, so a pair can be found again.
+  final int? pairNumber;
   final VoidCallback? onTap;
 
   @override
@@ -51,9 +58,17 @@ class FactCardTile extends StatelessWidget {
       button: true,
       enabled: onTap != null,
       label: switch (state) {
-        FactCardState.faceDown => l10n.factPairsCardHidden(index + 1, total),
+        FactCardState.faceDown => l10n.factPairsCardHidden(
+          index + 1,
+          total,
+          card.face.name,
+          '$seen',
+        ),
         FactCardState.faceUp => card.text,
-        FactCardState.matched => l10n.factPairsCardMatched(card.text),
+        FactCardState.matched => l10n.factPairsCardMatched(
+          card.text,
+          pairNumber ?? 0,
+        ),
       },
       onTap: onTap,
       excludeSemantics: true,
@@ -86,20 +101,21 @@ class FactCardTile extends StatelessWidget {
   Widget _face(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final isClue = card.face == FactFace.clue;
     final (background, foreground) = switch (state) {
-      FactCardState.faceDown => (
-        scheme.primaryContainer,
-        scheme.onPrimaryContainer,
-      ),
+      FactCardState.faceDown => switch ((isClue, seen)) {
+        (true, false) => (scheme.primary, scheme.onPrimary),
+        (true, true) => (scheme.primaryContainer, scheme.onPrimaryContainer),
+        (false, false) => (scheme.tertiary, scheme.onTertiary),
+        (false, true) => (scheme.tertiaryContainer, scheme.onTertiaryContainer),
+      },
       FactCardState.faceUp => (
         scheme.surfaceContainerHigh,
-        card.face == FactFace.clue ? scheme.onSurface : scheme.primary,
+        isClue ? scheme.onSurface : scheme.tertiary,
       ),
-      FactCardState.matched => (
-        scheme.tertiaryContainer,
-        scheme.onTertiaryContainer,
-      ),
+      FactCardState.matched => (scheme.surfaceContainerLow, scheme.outline),
     };
+    final numberSize = MediaQuery.textScalerOf(context).scale(_numberSize);
     return Card(
       margin: EdgeInsets.zero,
       color: background,
@@ -109,18 +125,40 @@ class FactCardTile extends StatelessWidget {
         child: Stack(
           children: [
             Positioned.fill(
-              child: Padding(
-                padding: const EdgeInsets.all(spacingSm),
-                child: state == FactCardState.faceDown
-                    ? Icon(Icons.eco, size: _glyphSize, color: foreground)
-                    : _text(context, theme, foreground),
-              ),
+              child: state == FactCardState.faceDown
+                  ? Center(
+                      child: Text(
+                        isClue ? '?' : '!',
+                        textScaler: TextScaler.noScaling,
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: foreground,
+                        ),
+                      ),
+                    )
+                  : Padding(
+                      // Every face leaves the number's row free.
+                      padding: EdgeInsets.fromLTRB(
+                        spacingSm,
+                        spacingXs + numberSize,
+                        spacingSm,
+                        spacingSm,
+                      ),
+                      child: _text(context, theme, foreground),
+                    ),
             ),
             if (state == FactCardState.matched)
               PositionedDirectional(
                 top: spacingXs,
-                end: spacingXs,
-                child: Icon(Icons.check, size: _checkSize, color: foreground),
+                end: spacingSm,
+                child: Text(
+                  '$pairNumber',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    fontSize: _numberSize,
+                    height: 1,
+                    color: foreground,
+                  ),
+                ),
               ),
           ],
         ),

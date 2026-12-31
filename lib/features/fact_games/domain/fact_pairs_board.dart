@@ -64,15 +64,24 @@ class FactPairsBoard {
   }
 
   final List<FactCard> cards;
-  final _faceUp = <int>{};
   final _matched = <int>{};
+  final _seen = <int>{};
+  int? _faceUp;
   int _moves = 0;
 
-  /// Unmatched cards currently face up: none, the first of a move, or
-  /// the two of a miss.
-  Set<int> get faceUp => UnmodifiableSetView(_faceUp);
+  /// The one unmatched card showing, which the next flip is compared with.
+  int? get faceUp => _faceUp;
 
   Set<int> get matched => UnmodifiableSetView(_matched);
+
+  /// The place in solving order of the pair holding [index], from 1, or
+  /// null while it is unmatched.
+  int? pairNumber(int index) => _matched.contains(index)
+      ? _matched.toList().indexOf(index) ~/ 2 + 1
+      : null;
+
+  /// Every card turned at least once.
+  Set<int> get seen => UnmodifiableSetView(_seen);
 
   int get moves => _moves;
 
@@ -82,31 +91,21 @@ class FactPairsBoard {
 
   bool get finished => _matched.length == cards.length;
 
-  /// Turns [index] face up. Ignored when it is already up, matched, or
-  /// two unmatched cards are showing.
+  /// Turns [index] face up and compares it with the card showing. A miss
+  /// covers that card and leaves [index] showing in its place. Ignored
+  /// when [index] is matched or already showing.
   FlipResult flip(int index) {
-    if (_faceUp.contains(index) ||
-        _matched.contains(index) ||
-        _faceUp.length == 2) {
+    if (_matched.contains(index) || _faceUp == index) {
       return FlipResult.ignored;
     }
-    if (_faceUp.isEmpty) {
-      _faceUp.add(index);
-      return FlipResult.first;
-    }
-    final first = _faceUp.single;
+    _seen.add(index);
+    final previous = _faceUp;
+    _faceUp = index;
+    if (previous == null) return FlipResult.first;
     _moves += 1;
-    if (cards[first].factId == cards[index].factId) {
-      _faceUp.clear();
-      _matched.addAll([first, index]);
-      return FlipResult.match;
-    }
-    _faceUp.add(index);
-    return FlipResult.miss;
-  }
-
-  /// Turns the two unmatched cards back down after a miss.
-  void hideMiss() {
-    if (_faceUp.length == 2) _faceUp.clear();
+    if (cards[previous].factId != cards[index].factId) return FlipResult.miss;
+    _faceUp = null;
+    _matched.addAll([previous, index]);
+    return FlipResult.match;
   }
 }
