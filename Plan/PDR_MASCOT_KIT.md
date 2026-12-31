@@ -316,7 +316,7 @@ sheets are `sheet.png` (11 poses), `rotation.png` (rest at 8 yaws) and
 | `pointWink` | all | 3 | 3 |
 
 `perch`, `kiss`, `hatTip` and `pointWink` are the owner's own ideas. The app
-does not have them.
+has them too.
 
 The `nod` is mostly a tilt: down, back, then down again, with only a small
 squash (owner decision).
@@ -335,11 +335,16 @@ goes from 0 on the grass to 1 in the cloth:
 
 - The body turns to the viewer and the face looks a little up, so the rim
   leaves the eyes free.
-- From `share` 0.5 on, the arms, the legs, the ground parts and the companions
-  are away.
+- From `share` 0.5 on, the legs, the ground parts and the companions are away.
+  The shoulders go in, so the body hides the arms.
 - Stages 3 and 4 are smaller there (`Skel.bedSize`), to fit between the posts.
 - `crowns` in `cast.dart` draws only the cap or the canopy, to go over the
   rope.
+
+`toBed(walker, sleeper, at)` gives the whole way to bed, 2.1 seconds long
+(owner decision). The mascot yawns with its arms up and hops in. In the hop its
+arms fold in behind its body, so no arm shows past a post. Run `at` backwards to
+get out.
 
 ### 4.2 Face values in `Pose`
 
@@ -556,8 +561,22 @@ near the eye. The turn repairs and the motion lessons are in
      degrees, and the app uses radians.
    - The app must call `playGesture`, not `move` alone. If not, the arms, the
      top and the feet do not fit the character.
-   - `playGesture` reads its rest pose from a `Walker`. The app needs its own
-     source of the rest pose.
+   - `playGesture` reads its rest pose from a `Walker`, or from `over`. The app
+     must pass the pose that shows now, so that a tap does not jump.
+   - `follow` and `playSleep` take the same `over`. Pass the pose of `idle`, so
+     that the fish and the bird start from where they are (owner decision).
+   - `follow` also returns a body place. If its pose is the `over` of a gesture or
+     of the sleep, add that place to the place that `playGesture` or `playSleep`
+     returns.
+   - A walk and a garden act start with the companions at home. Start them when
+     `idle` has the companions at home, or bring the companions home first. If
+     not, the bird or the fish jumps.
+   - The way to bed is `toBed`. The hop starts at 0.9 seconds, so the animator
+     must hold the mascot in its place for the yawn before it. The way out has
+     its own yawn, so do not play the `yawn` gesture too.
+   - The app has the gestures `smile` and `sleepyEyes`. The kit does not.
+   - The app supports reduced motion. The kit has no rule for it yet.
+   - `lookAround`, `yawn` and `rustle` are longer in the kit than in the app.
    - Stage 1 needs the body place that `playGesture` returns. Without it the
      body slides when it rolls.
    - `cheer` is a gesture in the kit. In the app it is a routine that runs on

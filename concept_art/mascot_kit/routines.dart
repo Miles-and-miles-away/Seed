@@ -276,9 +276,10 @@ Look chase(Look now, Offset to, double dt) {
   return (eyes: go(now.eyes, _eyeRate), body: go(now.body, _bodyRate));
 }
 
-/// The rest pose of [w] at [t] with [look]. The blinks go on.
-_Placed follow(Walker w, double t, Look look) {
-  final rest = w.at(t).$1;
+/// The rest pose of [w] at [t] with [look]. The blinks go on. [over] is as in
+/// [playGesture].
+_Placed follow(Walker w, double t, Look look, {Pose? over}) {
+  final rest = over ?? w.at(t).$1;
   final Offset(:dx, :dy) = look.body;
   if (look == noLook) return (rest, (x: 0, z: 0));
   return fitMove(

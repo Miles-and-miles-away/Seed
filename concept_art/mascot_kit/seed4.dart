@@ -152,7 +152,9 @@ void _drawBlossom(Canvas canvas, (Offset, Offset, Offset, double) at) {
   final flower = _flower.transform(flat);
   final pollen = Path()
     ..addOval(Rect.fromCircle(center: Offset.zero, radius: 2.6));
-  canvas.saveLayer(null, Paint()..color = ink.withValues(alpha: alpha));
+  alpha == 1
+      ? canvas.save()
+      : canvas.saveLayer(null, Paint()..color = ink.withValues(alpha: alpha));
   tone(canvas, flower, _petal, shade: crescent(flower, 2.2 * wide));
   rim(canvas, flower, scale: 0.6 * smoothstep(0, 0.5, wide));
   canvas
