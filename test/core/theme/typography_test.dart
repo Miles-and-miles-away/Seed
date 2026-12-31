@@ -16,6 +16,7 @@ final _allowedSizes = {
 const _fontSizeAllowlist = {
   'lib/core/theme/app_theme.dart',
   'lib/features/energy/presentation/widgets/energy_explore_sheet.dart',
+  'lib/features/garden/presentation/drawn/plants/seeds.dart',
   'lib/shared/widgets/scaled_segmented_button.dart',
 };
 

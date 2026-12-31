@@ -115,6 +115,8 @@ class FacePainter {
     final grow = 1 + wowGrowth * pose.wow;
     final opening = _oval(_eyeCentre, _openingRx, _openingRy);
     final white = _fill(_eyeWhite);
+    // The shine comes from the light, so it does not flip with the face.
+    final lit = pose.mirrored ? -1.0 : 1.0;
     final reach = gaze.distance > 1 ? gaze / gaze.distance : gaze;
     canvas
       ..save()
@@ -142,8 +144,8 @@ class FacePainter {
         _oval(const Offset(100, 34), 100, 44),
         _fill(palette.line.withValues(alpha: _lidShade)),
       )
-      ..drawPath(glint(const Offset(72, 92), 28, pose.sparkle), white)
-      ..drawPath(glint(const Offset(126, 154), 14, pose.sparkle), white)
+      ..drawPath(glint(Offset(100 - 28 * lit, 92), 28, pose.sparkle), white)
+      ..drawPath(glint(Offset(100 + 26 * lit, 154), 14, pose.sparkle), white)
       ..restore();
     if (lash) {
       final corner = _eyeCentre + Offset(side * 79.6, -21.3);

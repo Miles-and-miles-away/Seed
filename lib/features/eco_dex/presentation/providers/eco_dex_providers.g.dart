@@ -65,12 +65,16 @@ String _$ecoDexDataHash() => r'd2c2bad57232d81e8718ba486519756af5cf3a38';
 
 /// Set of entry icon names whose SVG ships in the asset bundle.
 /// Missing entries fall back to a blank white placeholder.
+///
+/// keepAlive: static bundled data, so a revisit shows the art at once.
 
 @ProviderFor(ecoDexAvailableIcons)
 final ecoDexAvailableIconsProvider = EcoDexAvailableIconsProvider._();
 
 /// Set of entry icon names whose SVG ships in the asset bundle.
 /// Missing entries fall back to a blank white placeholder.
+///
+/// keepAlive: static bundled data, so a revisit shows the art at once.
 
 final class EcoDexAvailableIconsProvider
     extends
@@ -82,13 +86,15 @@ final class EcoDexAvailableIconsProvider
     with $FutureModifier<Set<String>>, $FutureProvider<Set<String>> {
   /// Set of entry icon names whose SVG ships in the asset bundle.
   /// Missing entries fall back to a blank white placeholder.
+  ///
+  /// keepAlive: static bundled data, so a revisit shows the art at once.
   EcoDexAvailableIconsProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
         name: r'ecoDexAvailableIconsProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -109,7 +115,7 @@ final class EcoDexAvailableIconsProvider
 }
 
 String _$ecoDexAvailableIconsHash() =>
-    r'adb3e9de8e0158e04487963d620b8a0f87da2f26';
+    r'b3341a61e1b2a4163c2ca6de6a4b83e6e164a9fd';
 
 /// User's set of discovered Eco-Dex entry IDs.
 
@@ -204,24 +210,22 @@ final class EcoDexDiscoveredCountProvider
 String _$ecoDexDiscoveredCountHash() =>
     r'500a1dac62057c4772be9ffc3a94ba62aa01dffa';
 
-/// All entries with their discovered state.
+/// All entries with their discovered state, empty until the data loads.
 
 @ProviderFor(ecoDexEntries)
 final ecoDexEntriesProvider = EcoDexEntriesProvider._();
 
-/// All entries with their discovered state.
+/// All entries with their discovered state, empty until the data loads.
 
 final class EcoDexEntriesProvider
     extends
         $FunctionalProvider<
-          AsyncValue<List<EcoDexEntryState>>,
           List<EcoDexEntryState>,
-          FutureOr<List<EcoDexEntryState>>
+          List<EcoDexEntryState>,
+          List<EcoDexEntryState>
         >
-    with
-        $FutureModifier<List<EcoDexEntryState>>,
-        $FutureProvider<List<EcoDexEntryState>> {
-  /// All entries with their discovered state.
+    with $Provider<List<EcoDexEntryState>> {
+  /// All entries with their discovered state, empty until the data loads.
   EcoDexEntriesProvider._()
     : super(
         from: null,
@@ -238,152 +242,25 @@ final class EcoDexEntriesProvider
 
   @$internal
   @override
-  $FutureProviderElement<List<EcoDexEntryState>> $createElement(
+  $ProviderElement<List<EcoDexEntryState>> $createElement(
     $ProviderPointer pointer,
-  ) => $FutureProviderElement(pointer);
+  ) => $ProviderElement(pointer);
 
   @override
-  FutureOr<List<EcoDexEntryState>> create(Ref ref) {
+  List<EcoDexEntryState> create(Ref ref) {
     return ecoDexEntries(ref);
   }
-}
 
-String _$ecoDexEntriesHash() => r'092b47c9b4ae6a353a043530dac1df0187464997';
-
-/// Entries filtered by category.
-
-@ProviderFor(ecoDexEntriesByCategory)
-final ecoDexEntriesByCategoryProvider = EcoDexEntriesByCategoryFamily._();
-
-/// Entries filtered by category.
-
-final class EcoDexEntriesByCategoryProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<List<EcoDexEntryState>>,
-          List<EcoDexEntryState>,
-          FutureOr<List<EcoDexEntryState>>
-        >
-    with
-        $FutureModifier<List<EcoDexEntryState>>,
-        $FutureProvider<List<EcoDexEntryState>> {
-  /// Entries filtered by category.
-  EcoDexEntriesByCategoryProvider._({
-    required EcoDexEntriesByCategoryFamily super.from,
-    required String super.argument,
-  }) : super(
-         retry: null,
-         name: r'ecoDexEntriesByCategoryProvider',
-         isAutoDispose: true,
-         dependencies: null,
-         $allTransitiveDependencies: null,
-       );
-
-  @override
-  String debugGetCreateSourceHash() => _$ecoDexEntriesByCategoryHash();
-
-  @override
-  String toString() {
-    return r'ecoDexEntriesByCategoryProvider'
-        ''
-        '($argument)';
-  }
-
-  @$internal
-  @override
-  $FutureProviderElement<List<EcoDexEntryState>> $createElement(
-    $ProviderPointer pointer,
-  ) => $FutureProviderElement(pointer);
-
-  @override
-  FutureOr<List<EcoDexEntryState>> create(Ref ref) {
-    final argument = this.argument as String;
-    return ecoDexEntriesByCategory(ref, argument);
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return other is EcoDexEntriesByCategoryProvider &&
-        other.argument == argument;
-  }
-
-  @override
-  int get hashCode {
-    return argument.hashCode;
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<EcoDexEntryState> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<List<EcoDexEntryState>>(value),
+    );
   }
 }
 
-String _$ecoDexEntriesByCategoryHash() =>
-    r'fa38eb907b6e87eddf9e0f4cd6c05c469987f548';
-
-/// Entries filtered by category.
-
-final class EcoDexEntriesByCategoryFamily extends $Family
-    with $FunctionalFamilyOverride<FutureOr<List<EcoDexEntryState>>, String> {
-  EcoDexEntriesByCategoryFamily._()
-    : super(
-        retry: null,
-        name: r'ecoDexEntriesByCategoryProvider',
-        dependencies: null,
-        $allTransitiveDependencies: null,
-        isAutoDispose: true,
-      );
-
-  /// Entries filtered by category.
-
-  EcoDexEntriesByCategoryProvider call(String category) =>
-      EcoDexEntriesByCategoryProvider._(argument: category, from: this);
-
-  @override
-  String toString() => r'ecoDexEntriesByCategoryProvider';
-}
-
-/// Per-category progress (discovered / total).
-
-@ProviderFor(ecoDexCategoryProgress)
-final ecoDexCategoryProgressProvider = EcoDexCategoryProgressProvider._();
-
-/// Per-category progress (discovered / total).
-
-final class EcoDexCategoryProgressProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<Map<String, (int, int)>>,
-          Map<String, (int, int)>,
-          FutureOr<Map<String, (int, int)>>
-        >
-    with
-        $FutureModifier<Map<String, (int, int)>>,
-        $FutureProvider<Map<String, (int, int)>> {
-  /// Per-category progress (discovered / total).
-  EcoDexCategoryProgressProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'ecoDexCategoryProgressProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$ecoDexCategoryProgressHash();
-
-  @$internal
-  @override
-  $FutureProviderElement<Map<String, (int, int)>> $createElement(
-    $ProviderPointer pointer,
-  ) => $FutureProviderElement(pointer);
-
-  @override
-  FutureOr<Map<String, (int, int)>> create(Ref ref) {
-    return ecoDexCategoryProgress(ref);
-  }
-}
-
-String _$ecoDexCategoryProgressHash() =>
-    r'0590842c3a00d58ab033185747a2ee8ca6e4de89';
+String _$ecoDexEntriesHash() => r'b0081de10b48684da5bf592f0d186262baa134ad';
 
 /// Ids of the library's zero-CO2 actions, empty until the library loads.
 

@@ -65,13 +65,35 @@ void main() {
 
       final shimmers = tester
           .widgetList<WalkthroughShimmer>(find.byType(WalkthroughShimmer))
-          .map((s) => (s.item, s.orItem));
+          .map((s) => [s.item, ...s.orItems]);
       expect(shimmers, [
-        (WalkthroughItem.progress, null),
-        (WalkthroughItem.logAction, null),
-        (WalkthroughItem.calculators, WalkthroughItem.quiz),
+        [WalkthroughItem.progress],
+        [WalkthroughItem.logAction],
+        [
+          WalkthroughItem.calculators,
+          WalkthroughItem.quiz,
+          WalkthroughItem.garden,
+        ],
       ]);
       expect(find.byType(Animate), findsNWidgets(3));
+      await flushOverlayTimers(tester);
+    });
+
+    testWidgets('the items sweep again on each return to Home', (tester) async {
+      final overrides = walkthroughOverrides(
+        settings: Stream.value(settingsWith([WalkthroughItem.intro])),
+      );
+      Future<void> show(int tab) async {
+        await tester.pumpWidget(wrap(currentIndex: tab, overrides: overrides));
+        await tester.pump();
+      }
+
+      await show(0);
+      await restSweeps(tester);
+      await show(3);
+      await restSweeps(tester);
+      await show(0);
+      expect(tester.binding.transientCallbackCount, 3);
       await flushOverlayTimers(tester);
     });
 

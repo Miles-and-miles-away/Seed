@@ -17,6 +17,7 @@ import '../features/settings/settings.dart';
 import '../shared/providers/app_language_provider.dart';
 import '../shared/providers/notification_providers.dart';
 import '../shared/services/analytics_service.dart';
+import 'launch_hold.dart';
 import 'router.dart';
 
 const _budouxLicenceAsset = 'assets/licences/budoux.txt';
@@ -41,9 +42,12 @@ class SeedApp extends ConsumerStatefulWidget {
 }
 
 class _SeedAppState extends ConsumerState<SeedApp> with WidgetsBindingObserver {
+  late final LaunchHold _launch;
+
   @override
   void initState() {
     super.initState();
+    _launch = LaunchHold(ref);
     WidgetsBinding.instance.addObserver(this);
 
     // Sync the collection toggle only on change. While settings load the
@@ -91,6 +95,7 @@ class _SeedAppState extends ConsumerState<SeedApp> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _launch.end();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -127,6 +132,10 @@ class _SeedAppState extends ConsumerState<SeedApp> with WidgetsBindingObserver {
       theme: appTheme(Brightness.light, seedColor: themeSeed),
       darkTheme: appTheme(Brightness.dark, seedColor: themeSeed),
       themeMode: themeMode,
+      // Behind the launch screen the user's colours apply at once.
+      themeAnimationDuration: _launch.active
+          ? Duration.zero
+          : kThemeAnimationDuration,
 
       // Routing
       routerConfig: router,

@@ -6,8 +6,12 @@
   [PDR_MASCOT_REDESIGN.md](./PDR_MASCOT_REDESIGN.md)). Sections 7.1
   and 9.2 are superseded. Section 4 stays as the character reference
   and the list of candidate species.
-- **Garden, cosmetics and backgrounds:** Not built. Sections 5, 6,
-  7.2, 7.3 and 9.3 onwards still give the scope. They assume Rive
+- **Garden:** First version done in code (see
+  [PLAN_PHASE_5.md](./PLAN_PHASE_5.md), section 5.4). Section 5 stays
+  as a source of ideas for more plants. Its unlocks by eco action no
+  longer apply.
+- **Cosmetics and backgrounds:** Not built. Sections 6, 7.2, 7.3 and
+  9.3 onwards still give the scope. They assume Rive
   files, so the owner must choose an art format before this work
   starts.
 - **Rive guide:** Sections 8 and 10 apply only if Rive returns.

@@ -41,6 +41,18 @@ Future<ProviderContainer> _containerWithData({
 ]);
 
 void main() {
+  test('the picture list stays when no page shows it', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final c = ProviderContainer();
+    addTearDown(c.dispose);
+    final page = c.listen(ecoDexAvailableIconsProvider, (_, _) {});
+    await c.read(ecoDexAvailableIconsProvider.future);
+    page.close();
+    await c.pump();
+
+    expect(c.read(ecoDexAvailableIconsProvider).value, isNotEmpty);
+  });
+
   group('ecoDexDiscoveredProvider', () {
     test('returns empty when user is null', () async {
       final c = await pumpedContainer([userOverride(null)]);
@@ -256,7 +268,8 @@ void main() {
         entries: [ecoDexEntry('a'), ecoDexEntry('b'), ecoDexEntry('c')],
       );
 
-      final entries = await c.read(ecoDexEntriesProvider.future);
+      await c.read(ecoDexDataProvider.future);
+      final entries = c.read(ecoDexEntriesProvider);
       expect(entries.map((e) => '${e.entry.id}:${e.isDiscovered}').toList(), [
         'a:true',
         'b:false',
@@ -270,81 +283,9 @@ void main() {
         entries: [ecoDexEntry('a'), ecoDexEntry('b')],
       );
 
-      final entries = await c.read(ecoDexEntriesProvider.future);
+      await c.read(ecoDexDataProvider.future);
+      final entries = c.read(ecoDexEntriesProvider);
       expect(entries.every((e) => !e.isDiscovered), isTrue);
-    });
-  });
-
-  group('ecoDexEntriesByCategoryProvider', () {
-    test('filters entries to a single category', () async {
-      final c = await _containerWithData(
-        user: const AppUserModel(uid: 'u', email: 'e'),
-        categories: const [forestsCategory, oceansCategory],
-        entries: [
-          ecoDexEntry('f1'),
-          ecoDexEntry('o1', category: 'oceans'),
-          ecoDexEntry('f2'),
-        ],
-      );
-
-      final forests = await c.read(
-        ecoDexEntriesByCategoryProvider('forests').future,
-      );
-      expect(forests.map((e) => e.entry.id).toList(), ['f1', 'f2']);
-
-      final oceans = await c.read(
-        ecoDexEntriesByCategoryProvider('oceans').future,
-      );
-      expect(oceans.map((e) => e.entry.id).toList(), ['o1']);
-    });
-  });
-
-  group('ecoDexCategoryProgressProvider', () {
-    test('returns (0, total) when nothing discovered', () async {
-      final c = await _containerWithData(
-        user: const AppUserModel(uid: 'u', email: 'e'),
-        categories: const [forestsCategory, oceansCategory],
-        entries: [
-          ecoDexEntry('f1'),
-          ecoDexEntry('f2'),
-          ecoDexEntry('o1', category: 'oceans'),
-        ],
-      );
-
-      final progress = await c.read(ecoDexCategoryProgressProvider.future);
-      expect(progress['forests'], (0, 2));
-      expect(progress['oceans'], (0, 1));
-    });
-
-    test('counts discovered per category', () async {
-      final c = await _containerWithData(
-        user: const AppUserModel(
-          uid: 'u',
-          email: 'e',
-          ecodexDiscovered: ['f1', 'o1'],
-        ),
-        categories: const [forestsCategory, oceansCategory],
-        entries: [
-          ecoDexEntry('f1'),
-          ecoDexEntry('f2'),
-          ecoDexEntry('o1', category: 'oceans'),
-        ],
-      );
-
-      final progress = await c.read(ecoDexCategoryProgressProvider.future);
-      expect(progress['forests'], (1, 2));
-      expect(progress['oceans'], (1, 1));
-    });
-
-    test('reports (0, 0) for a category with no entries', () async {
-      final c = await _containerWithData(
-        user: const AppUserModel(uid: 'u', email: 'e'),
-        categories: const [forestsCategory, oceansCategory],
-        entries: [ecoDexEntry('f1')],
-      );
-
-      final progress = await c.read(ecoDexCategoryProgressProvider.future);
-      expect(progress['oceans'], (0, 0));
     });
   });
 

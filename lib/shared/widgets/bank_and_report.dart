@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/utils/haptics.dart';
 import 'package:seed_app/core/utils/log_error_message.dart';
-import 'package:seed_app/shared/widgets/level_message.dart';
+import 'package:seed_app/shared/widgets/messages.dart';
 
 /// Runs [log] and reports the outcome on [context]'s messenger: on
 /// success [successMessage] then [onSuccess], otherwise the matching
@@ -26,34 +26,33 @@ Future<void> bankAndReport(
   if (result == null || !context.mounted) return;
   if (result.hasError) {
     final message = logErrorMessage(context, result.error);
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(message),
-        persist: false,
-        action: isOfflineError(result.error)
-            ? SnackBarAction(
-                label: AppLocalizations.of(context).buttonRetry,
-                onPressed: () {
-                  // Retry needs its screen, so repeat that nothing was saved.
-                  if (!context.mounted) {
-                    messenger.showSnackBar(SnackBar(content: Text(message)));
-                    return;
-                  }
-                  unawaited(
-                    bankAndReport(
-                      context,
-                      log: log,
-                      successMessage: successMessage,
-                      onSuccess: onSuccess,
-                    ),
-                  );
-                },
-              )
-            : null,
-      ),
+    showMessage(
+      messenger,
+      message,
+      problem: true,
+      action: isOfflineError(result.error)
+          ? (
+              label: AppLocalizations.of(context).buttonRetry,
+              onPressed: () {
+                // Retry needs its screen, so repeat that nothing was saved.
+                if (!context.mounted) {
+                  showMessage(messenger, message, problem: true);
+                  return;
+                }
+                unawaited(
+                  bankAndReport(
+                    context,
+                    log: log,
+                    successMessage: successMessage,
+                    onSuccess: onSuccess,
+                  ),
+                );
+              },
+            )
+          : null,
     );
   } else {
-    messenger.showSnackBar(SnackBar(content: Text(successMessage())));
+    showMessage(messenger, successMessage());
     onSuccess();
   }
 }

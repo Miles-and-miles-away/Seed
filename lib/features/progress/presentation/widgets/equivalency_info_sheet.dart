@@ -9,6 +9,7 @@ import 'package:seed_app/features/progress/data/impact_equivalencies_data.dart';
 import 'package:seed_app/features/progress/domain/entities/impact_equivalency.dart';
 import 'package:seed_app/features/progress/presentation/providers/progress_providers.dart';
 import 'package:seed_app/features/progress/presentation/widgets/equivalency_display.dart';
+import 'package:seed_app/shared/widgets/messages.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
 
 const double _kMaxChildSize = 0.9;
@@ -34,7 +35,7 @@ class EquivalencyInfoSheet extends ConsumerWidget {
       isScrollControlled: true,
       showDragHandle: true,
       shape: sheetShape,
-      builder: (_) => const EquivalencyInfoSheet(),
+      builder: (_) => const SheetMessages(child: EquivalencyInfoSheet()),
     );
   }
 

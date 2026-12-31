@@ -65,6 +65,7 @@ class MascotImage extends StatelessWidget {
     this.wavesOnTap = false,
     this.hopOnLoad = false,
     this.idles = false,
+    this.drowsy = false,
     this.play,
     this.routine,
     super.key,
@@ -88,6 +89,9 @@ class MascotImage extends StatelessWidget {
 
   /// See [DrawnMascot.idles]. Ignored for SVGs.
   final bool idles;
+
+  /// See [DrawnMascot.drowsy].
+  final bool drowsy;
 
   /// See [DrawnMascot.play]. Ignored for SVGs.
   final List<MascotGesture>? play;
@@ -115,6 +119,7 @@ class MascotImage extends StatelessWidget {
             wavesOnTap: wavesOnTap,
             hopOnLoad: hopOnLoad,
             idles: idles,
+            drowsy: drowsy,
             play: play,
             routine: routine,
           ),

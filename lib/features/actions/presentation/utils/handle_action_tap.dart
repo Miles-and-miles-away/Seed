@@ -15,7 +15,7 @@ import 'package:seed_app/features/eco_dex/eco_dex.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/shared/widgets/celebration_overlay.dart';
-import 'package:seed_app/shared/widgets/level_message.dart';
+import 'package:seed_app/shared/widgets/messages.dart';
 import '../providers/actions_providers.dart';
 import '../widgets/action_log_confirmation_dialog.dart';
 import '../widgets/learn_only_info_dialog.dart';
@@ -37,11 +37,9 @@ void showEggResetMessage(
   ScaffoldMessengerState messenger,
   AppLocalizations l10n,
 ) {
-  final shown = _eggReset[messenger] = messenger.showSnackBar(
-    SnackBar(
-      content: Text(l10n.eggStreakResetMessage),
-      behavior: SnackBarBehavior.floating,
-    ),
+  final shown = _eggReset[messenger] = showMessage(
+    messenger,
+    l10n.eggStreakResetMessage,
   );
   unawaited(
     shown.closed.whenComplete(() {
@@ -70,12 +68,10 @@ Future<ActionLogResult?> logActionWithWaitMessage(
     // Emptied first: a queued message would show after the wait is over.
     clearMessages(messenger);
     messenger.removeCurrentSnackBar();
-    final waiting = _waiting[messenger] = messenger.showSnackBar(
-      SnackBar(
-        content: Text(l10n.actionLogging),
-        behavior: SnackBarBehavior.floating,
-        duration: _maxLogWait,
-      ),
+    final waiting = _waiting[messenger] = showMessage(
+      messenger,
+      l10n.actionLogging,
+      duration: _maxLogWait,
     );
     unawaited(
       waiting.closed.whenComplete(() {
@@ -112,10 +108,11 @@ String withLogNews(
 ].join('\n');
 
 /// Reports the rest of [result] once its celebrations close: the mascot's
-/// reaction, a new level, and a completed daily challenge. With [alwaysCheer]
-/// a log without a larger event gets the jump cheer. A celebration covers the
-/// message of the log, [celebrated] being one that already closed, so the line
-/// for a log that waits on this device then shows again.
+/// reaction, a magic drop, a new level, and a completed daily challenge. With
+/// [alwaysCheer] a log without a larger event gets the jump cheer. A
+/// celebration covers the message of the log, [celebrated] being one that
+/// already closed, so the line for a log that waits on this device then shows
+/// again.
 Future<void> reportLogNews(
   BuildContext context,
   WidgetRef ref,
@@ -140,12 +137,16 @@ Future<void> reportLogNews(
   );
 
   if (covered && result.queuedOffline) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(AppLocalizations.of(context).actionSavedOffline),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: Theme.of(context).colorScheme.primary,
-      ),
+    showMessage(
+      ScaffoldMessenger.of(context),
+      AppLocalizations.of(context).actionSavedOffline,
+    );
+  }
+
+  if (result.magicDrop) {
+    showMessage(
+      ScaffoldMessenger.of(context),
+      AppLocalizations.of(context).gardenMagicNews,
     );
   }
 
@@ -160,20 +161,14 @@ Future<void> reportLogNews(
 /// Says that the daily challenge is complete and offers its eco-fact.
 void _showChallengeCompleted(BuildContext context) {
   final l10n = AppLocalizations.of(context);
-  final colorScheme = Theme.of(context).colorScheme;
   // The message outlives the screen that shows it.
   final router = GoRouter.of(context);
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      content: Text(l10n.challengeCompletedSnackbar),
-      behavior: SnackBarBehavior.floating,
-      backgroundColor: colorScheme.tertiary,
-      persist: false,
-      action: SnackBarAction(
-        label: l10n.challengeSeeFact,
-        textColor: colorScheme.onTertiary,
-        onPressed: () => router.go(appRoutes.dailyFact),
-      ),
+  showMessage(
+    ScaffoldMessenger.of(context),
+    l10n.challengeCompletedSnackbar,
+    action: (
+      label: l10n.challengeSeeFact,
+      onPressed: () => router.go(appRoutes.dailyFact),
     ),
   );
 }
@@ -243,14 +238,9 @@ Future<void> _logAndReport(
     );
 
     final l10n = AppLocalizations.of(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          withLogNews(l10n, l10n.actionLogged(action.points), logResult),
-        ),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: Theme.of(context).colorScheme.primary,
-      ),
+    showMessage(
+      ScaffoldMessenger.of(context),
+      withLogNews(l10n, l10n.actionLogged, logResult),
     );
 
     final unlocked = await discoverAndCelebrateEcoDex(
@@ -274,42 +264,31 @@ Future<void> _logAndReport(
 
     final messenger = ScaffoldMessenger.of(context);
     final message = logErrorMessage(context, logState.error);
-    final errorColor = Theme.of(context).colorScheme.error;
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(message),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: errorColor,
-        persist: false,
-        action: isOfflineError(logState.error)
-            ? SnackBarAction(
-                label: AppLocalizations.of(context).buttonRetry,
-                textColor: Theme.of(context).colorScheme.onError,
-                onPressed: () {
-                  // Retry needs its screen, so repeat that nothing was saved.
-                  if (!context.mounted) {
-                    messenger.showSnackBar(
-                      SnackBar(
-                        content: Text(message),
-                        behavior: SnackBarBehavior.floating,
-                        backgroundColor: errorColor,
-                      ),
-                    );
-                    return;
-                  }
-                  unawaited(
-                    _logAndReport(
-                      context,
-                      ref,
-                      action: action,
-                      note: note,
-                      languageCode: languageCode,
-                    ),
-                  );
-                },
-              )
-            : null,
-      ),
+    showMessage(
+      messenger,
+      message,
+      problem: true,
+      action: isOfflineError(logState.error)
+          ? (
+              label: AppLocalizations.of(context).buttonRetry,
+              onPressed: () {
+                // Retry needs its screen, so repeat that nothing was saved.
+                if (!context.mounted) {
+                  showMessage(messenger, message, problem: true);
+                  return;
+                }
+                unawaited(
+                  _logAndReport(
+                    context,
+                    ref,
+                    action: action,
+                    note: note,
+                    languageCode: languageCode,
+                  ),
+                );
+              },
+            )
+          : null,
     );
   }
 }

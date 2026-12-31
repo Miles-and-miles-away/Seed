@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart'
-    show SetOptions, Timestamp;
+    show DocumentReference, SetOptions, Timestamp;
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
@@ -16,10 +16,14 @@ import 'package:seed_app/features/actions/data/datasources/action_library_remote
 import 'package:seed_app/features/actions/data/datasources/action_log_remote_datasource.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/data/repositories/action_log_repository.dart';
+import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
 import 'package:seed_app/features/actions/presentation/providers/outbox_providers.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/challenge/domain/models/challenge_templates.dart';
+import 'package:seed_app/features/garden/data/garden_repository.dart';
+import 'package:seed_app/features/garden/domain/garden_plant.dart';
+import 'package:seed_app/features/garden/presentation/providers/garden_providers.dart';
 import 'package:seed_app/shared/models/custom_action_model.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
 
@@ -99,6 +103,29 @@ class _FakeLibrary extends ActionLibraryRemoteDataSource {
       server ?? (throw const SocketException('offline'));
 }
 
+class _BrokenGarden extends Fake implements GardenRepository {
+  @override
+  Future<bool> offerMagicDrop(
+    String uid,
+    ActionCategory? category, {
+    required String day,
+  }) async => throw const FileSystemException('refused');
+}
+
+class _SlowGarden extends Fake implements GardenRepository {
+  int offers = 0;
+
+  @override
+  Future<bool> offerMagicDrop(
+    String uid,
+    ActionCategory? category, {
+    required String day,
+  }) {
+    offers++;
+    return Completer<bool>().future;
+  }
+}
+
 /// A store whose next loads or every save can fail like a busy disk.
 class _FlakyStore extends MemoryOutboxStore {
   _FlakyStore([super.contents]);
@@ -157,7 +184,7 @@ void main() {
     now = DateTime.now();
   });
 
-  Future<ProviderContainer> container() async {
+  Future<ProviderContainer> container({GardenRepository? garden}) async {
     final c = ProviderContainer(
       overrides: [
         actionLibraryProvider.overrideWith((_) async {
@@ -167,6 +194,7 @@ void main() {
         actionLibraryDataSourceProvider.overrideWithValue(library),
         languageStoreOverride(),
         firestoreProvider.overrideWithValue(firestore),
+        if (garden != null) gardenRepositoryProvider.overrideWithValue(garden),
         userIdProvider.overrideWithValue(_uid),
         userDocRecoveryProvider.overrideWith((_) async {}),
         currentUserDataProvider.overrideWith(
@@ -1158,6 +1186,151 @@ void main() {
           'createdAt': {'__ts': 1000},
         },
       ]);
+    });
+  });
+
+  group('the garden', () {
+    const recycle = ActionModel(
+      id: 'recycle',
+      nameEn: 'Recycle',
+      nameJa: 'リサイクル',
+      category: 'recycling',
+      points: 20,
+    );
+    const calculated = CustomAction(
+      id: 'tpl-1',
+      name: 'Train over plane',
+      co2Grams: 500,
+      points: 12,
+      category: 'transport',
+      relatedSdgs: [],
+    );
+
+    DocumentReference<Map<String, dynamic>> garden() => firestore
+        .collection(AppConstants.collectionUsers)
+        .doc(_uid)
+        .collection('garden')
+        .doc('state');
+    Future<void> plant() => garden().set({
+      'beds': {
+        for (final (bed, kind) in [
+          ('home_0_0', 'sunflower'),
+          ('home_1_1', 'pinwheel'),
+          (
+            'home_2_2',
+            PlantKind.values
+                .firstWhere((it) => it.category == ActionCategory.transport)
+                .name,
+          ),
+        ])
+          bed: {'kind': kind, 'waterings': 1, 'lastWatered': '2026-01-01'},
+      },
+    });
+    Future<Map<Object?, Object?>?> drop() async =>
+        (await garden().get()).data()!['magicDrop'] as Map<Object?, Object?>?;
+    String today() => formatDateKey(now);
+
+    Future<bool> log(
+      ProviderContainer c,
+      ActionModel action, [
+      CustomAction? custom,
+    ]) async {
+      final logged = await c
+          .read(actionLogProvider.notifier)
+          .logAction(action, customAction: custom);
+      expect(logged, isNotNull);
+      await pumpEventQueue();
+      return logged!.magicDrop;
+    }
+
+    test('gets one magic drop a day, retries or not', () async {
+      offline = true;
+      await plant();
+      final c = await container();
+      expect(await log(c, recycle), isTrue);
+      final first = {'day': today(), 'bed': 'home_1_1', 'kind': 'pinwheel'};
+      expect(await drop(), first);
+      expect(await log(c, calculated.toActionModel(), calculated), isFalse);
+      expect(await drop(), first);
+
+      final taken = {...first, 'bed': ''};
+      await garden().update({'magicDrop': taken});
+      offline = false;
+      sync.responses.add(_error('internal', {}));
+      await outbox(c).drain();
+      now = now.add(const Duration(seconds: 31));
+      await outbox(c).drain();
+      await pumpEventQueue();
+      expect(sync.payloads, hasLength(2));
+      expect(pendingIds(c), isEmpty);
+      expect(await drop(), taken);
+    });
+
+    test('keeps a drop that waits on the next day', () async {
+      offline = true;
+      await plant();
+      final c = await container();
+      await log(c, recycle);
+      final first = await drop();
+      now = now.add(const Duration(days: 1));
+      await log(c, calculated.toActionModel(), calculated);
+      expect(await drop(), first);
+    });
+
+    test('gets a drop from a calculator', () async {
+      offline = true;
+      await plant();
+      final c = await container();
+      await log(c, calculated.toActionModel(), calculated);
+      expect((await drop())!['bed'], 'home_2_2');
+    });
+
+    test('gets no drop from an action without a plant', () async {
+      offline = true;
+      await plant();
+      final c = await container();
+      expect(await log(c, _walk.copyWith(category: 'water')), isFalse);
+      expect(await drop(), isNull);
+    });
+
+    test('gets no drop once the first action went by', () async {
+      offline = true;
+      await plant();
+      final c = await container();
+      await log(c, _walk.copyWith(category: 'water'));
+      await log(c, recycle);
+      expect(await drop(), isNull);
+    });
+
+    test('gets no drop from a log that failed', () async {
+      final flaky = store = _FlakyStore();
+      offline = true;
+      await plant();
+      final c = await container();
+      flaky.failSaves = true;
+      expect(await c.read(actionLogProvider.notifier).logAction(recycle), null);
+      await pumpEventQueue();
+      expect(await drop(), isNull);
+
+      flaky.failSaves = false;
+      await log(c, recycle);
+      expect((await drop())!['bed'], 'home_1_1');
+    });
+
+    test('that never answers does not hold the log', () async {
+      offline = true;
+      final slow = _SlowGarden();
+      final c = await container(garden: slow);
+      await log(c, recycle).timeout(const Duration(seconds: 5));
+      expect(slow.offers, 1);
+      expect(pendingIds(c), hasLength(1));
+    });
+
+    test('that refuses the drop leaves the log alone', () async {
+      offline = true;
+      final c = await container(garden: _BrokenGarden());
+      await log(c, recycle);
+      expect(pendingIds(c), hasLength(1));
     });
   });
 }

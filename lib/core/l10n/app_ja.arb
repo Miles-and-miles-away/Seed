@@ -36,15 +36,7 @@
   "homeNoActions": "まだアクションがありません。始めましょう！",
   "actionLogTitle": "アクションを記録",
   "actionSearchHint": "アクションを検索…",
-  "actionLogged": "記録しました！ {points}ポイント獲得",
-  "@actionLogged": {
-    "placeholders": {
-      "points": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
+  "actionLogged": "記録しました！",
   "actionLogging": "記録中…",
   "noActionsFound": "アクションが見つかりません",
   "clearFilters": "絞り込みを解除",
@@ -802,7 +794,7 @@
       }
     }
   },
-  "challengeCompletedSnackbar": "チャレンジ完了！エコファクトが解除されました！",
+  "challengeCompletedSnackbar": "チャレンジ完了！エコファクト解除！",
   "challengesScreenTitle": "複数日チャレンジ",
   "challengeStart": "チャレンジ開始",
   "challengeStartConfirm": "このチャレンジを開始しますか？",
@@ -1336,12 +1328,13 @@
   "factRecallCarRail": "乗客1人・1kmあたりで比べると、平均的なガソリン車を1人で運転するときのCO2eは在来線・国内鉄道の約{figure}です。",
   "walkthroughIntro1": "はじめまして、{name}です。Seedは毎日の小さな選択を習慣に変えるアプリ。あなたが続けるほど、わたしも育ちます。",
   "walkthroughIntro2": "このアプリには見た目以上のものがあります。見つけてほしいもののリストを作りました。金色に光っているものは、まだ見つけていない場所です。",
-  "walkthroughItemLogAction": "最初のアクションを記録する",
+  "walkthroughItemLogAction": "アクションの記録方法を見る",
   "walkthroughItemDailyChallenge": "今日のチャレンジ",
   "walkthroughItemSdg": "SDGsを知る",
   "walkthroughItemEcoFact": "今日のエコファクト",
   "walkthroughItemCalculators": "計算ツールを知る",
   "walkthroughItemQuiz": "「多い？ 少ない？」で遊ぶ",
+  "walkthroughItemGarden": "ガーデンを訪ねる",
   "walkthroughItemProgress": "進み具合を見る",
   "walkthroughLogAction1": "ここがSeedの中心です。今日やったことを選ぶと、減らせたCO2をわたしが数えます。",
   "walkthroughDailyChallenge1": "毎日新しいチャレンジが一つ。達成すると今日のエコファクトが開き、チャレンジの連続記録も続きます。",
@@ -1352,6 +1345,11 @@
   "walkthroughCalculators3": "家庭のエネルギー：シャワーから乾燥機まで、2つの習慣を比較。学ぶためのツールで、ポイントはつきません。",
   "walkthroughCalculators4": "その下の「エネルギーの行き先」では、日々の習慣を、LED 1時間、スマホ充電1回、ケトル1L、扇風機1時間のいずれかを基準にランキングで見られます。",
   "walkthroughQuiz1": "2つのもの、1つの問い：どちらがCO2を多く出す？連続正解を伸ばしましょう。ポイントはなし、自慢できるだけです。",
+  "walkthroughGarden1": "ここはわたしたちのガーデンです。いつでも「探索」の一番上から来られます。指でなぞると見回せて、つまむと拡大・縮小できます。",
+  "walkthroughGarden2": "あなたへの贈り物があります。ひまわりの種です。種袋に入れておきました。",
+  "walkthroughGarden3": "種をタップして花壇を選んでください。わたしが植えます。",
+  "walkthroughGarden4": "しずくマークは、種や植物ののどが渇いたしるしです。タップしてくれれば、わたしが水をあげます。種は、最初の水で芽を出しますよ！",
+  "walkthroughGarden5": "ショップには、他の種や雨、新しい土地があります。アクションで貯めたポイントで交換できます。交換しても、レベルは下がりません。",
   "walkthroughProgress1": "カレンダー：記録した日と、1日の目標。",
   "walkthroughProgress2": "インパクト：減らせたCO2を、木、車の走行距離、スマホの充電回数、ハンバーガーの個数に換算。",
   "walkthroughProgress3": "エコ図鑑：Seedを使うなかで見つかる地球の豆知識。一つ一つが小さな知識で、ポイントではありません。",
@@ -1375,6 +1373,15 @@
     }
   },
   "offlineSyncRejectedItem": "{action}：{reason}",
+  "offlineSyncRejectedMore": "他に{count}件",
+  "@offlineSyncRejectedMore": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "offlineSyncReasonExpired": "{days}日を超えて待機していました",
   "offlineSyncReasonMismatch": "アクションが変更されたか、存在しなくなりました",
   "offlineSyncReasonLimit": "1日の上限を超えています",
@@ -1404,6 +1411,242 @@
   "@offlineSyncWaiting": {
     "placeholders": {
       "count": {"type": "int"}
+    }
+  },
+  "gardenTitle": "ガーデン",
+  "gardenCardWelcome": "ようこそ！ひまわりの種があなたを待っています。",
+  "gardenOffline": "いつもより時間がかかっています。インターネット接続を確認してください。",
+  "gardenFirstSeed": "種をタップして植えましょう",
+  "gardenNothingYet": "花壇が種を待っています",
+  "gardenBagEmpty": "種袋は空です",
+  "gardenBuySeed": "新しい種と交換できるポイントがあります。",
+  "gardenEarnSeed": "アクションを記録してポイントを貯めると、新しい種と交換できます。",
+  "gardenNoFreeBed": "花壇はいっぱいです。ショップで増やせます。",
+  "gardenDormantAbout": "ひと休みしています。一度の水やりで目を覚まします。",
+  "gardenFollow": "マスコットを追いかける",
+  "gardenMapTitle": "ガーデンの地図",
+  "gardenMapBed": "{biome}、{row}行目、{column}列目、{content}",
+  "gardenMapBedFree": "空き",
+  "gardenBiomeMeadow": "草原",
+  "gardenBiomeCoast": "海辺",
+  "gardenBiomeForest": "森",
+  "gardenGiftWaits": "誕生日プレゼントが届いています。開けてみましょう！",
+  "gardenGiftOpened": "誕生日を迎えた{name}が、金色のラベンダーの種を{count}\u2060個くれました！",
+  "gardenGiftLater": "とっておく",
+  "gardenShopHut": "ガーデンショップ",
+  "gardenShopTitle": "ショップ",
+  "gardenShopOpen": "ショップに行く",
+  "gardenShopSeedName": "{plant}の種",
+  "gardenShopRain": "雨",
+  "gardenShopRainAbout": "水が必要な植物すべてに、まとめて水をあげます。",
+  "gardenShopColumn": "{biome}：列を追加",
+  "gardenShopRow": "{biome}：行を追加",
+  "gardenShopConfirm": "{price}ポイントかかります。交換後の残りは{balance}ポイントです。",
+  "gardenShopBuy": "交換する",
+  "gardenShopBuyLabel": "{item}を{price}ポイントで交換",
+  "gardenShopChanged": "途中で状態が変わったため、交換されませんでした。ポイント数を確認してもう一度お試しください。",
+  "gardenShopOffline": "ショップはオンラインのときに使えます。ポイントは減っていません。",
+  "gardenShopLate": "いつもより時間がかかっています。つながったら、交換を済ませておきますね。",
+  "gardenShopSeedBought": "{plant}の種が種袋に入りました！",
+  "gardenShopRained": "ガーデンに雨が降っています。すべての植物に水が届きました。",
+  "gardenShopWaiting": "つながるのを待っています",
+  "gardenShopFreeBeds": "{count, plural, =0{花壇はいっぱいです} other{空いている花壇：{count}か所}}",
+  "gardenShopNoBed": "花壇がいっぱいなので、この種は場所が空くまで種袋で待っています。",
+  "gardenShopAddBeds": "花壇を増やす",
+  "gardenThirstyAway": "{count, plural, other{この先に水がほしい植物が{count}株}}",
+  "gardenWaterNotSaved": "水やりを保存できませんでした。端末の日付が正しいか確認して、もう一度お試しください。",
+  "gardenPlantGone": "その種または花壇は使えなくなりました。もう一度選んでください。",
+  "gardenShopPlantNow": "今すぐ植える",
+  "gardenShopStay": "ショップに残る",
+  "gardenShopLandBought": "ガーデンが広がりました！",
+  "gardenShopSeeGarden": "ガーデンを見る",
+  "gardenShopBalance": "{points}ポイント使えます",
+  "gardenShopLevelSafe": "ポイントを使ってもレベルは下がりません。使った分も含めて、これまでに獲得したポイントがすべてレベルに反映されます。",
+  "gardenShopSeeds": "種",
+  "gardenShopLand": "ガーデンの広さ",
+  "gardenShopOnTheWay": "最近のアクションの{points}ポイントは、これから届きます。",
+  "gardenShopMissing": "あと{points}ポイント必要です",
+  "gardenShopNoThirst": "今、水が必要な植物はありません。",
+  "gardenShopLargest": "この場所はこれ以上広げられません。",
+  "gardenShopProgress": "{category, select, recycling{「リサイクル」} transport{「移動」} food{「食事」} energy{「エネルギー」} consumption{「消費」} water{「水」} community{「コミュニティ」} advocacy{「働きかけ」} learning{「学習」} other{「このカテゴリ」}}のアクション {done}/{goal}回",
+  "gardenShopGift": "マスコットの誕生日にもらえます",
+  "gardenShopGiftDate": "次回：{date}",
+  "gardenShopPlantOwned": "{count, plural, other{植える（種袋に{count}個）}}",
+  "gardenShopSize": "{beds, plural, other{現在の花壇：{beds}か所}}",
+  "gardenShopNewBeds": "{count, plural, other{花壇を{count}か所追加}}",
+  "gardenShopNewBiome": "独自の地面がある、新しい場所です。最初から花壇が{count}か所あります。",
+  "gardenCardSubtitle": "種を植えて、成長を見守ろう。",
+  "gardenCardThirsty": "{count, plural, other{{count}株の植物に水やりできます}}",
+  "@gardenCardThirsty": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "gardenChooseSeed": "植える種を選んでください",
+  "gardenChooseSeedForBed": "この花壇に植える種を選んでください",
+  "gardenChooseBed": "植えたい花壇をタップしてください",
+  "gardenChooseMoveBed": "{plant}を移したい花壇をタップしてください。成長はそのままです。",
+  "@gardenChooseMoveBed": {
+    "placeholders": {
+      "plant": {"type": "String"}
+    }
+  },
+  "gardenTapThirsty": "しずくマークの植物をタップして水をあげましょう",
+  "gardenMagicNews": "アクションのおかげで、ガーデンに魔法のしずくが現れました！",
+  "gardenMagicAbout": "魔法のしずくのおかげで、水やり1回分多く育ちました。",
+  "gardenLuckyRain": "今日はラッキーデー！魔法のしずくが雨を降らせました。",
+  "gardenAllWatered": "今日の水やりは全部終わりました。",
+  "gardenGrowsTomorrow": "{plant}は次の水やりで成長します！",
+  "@gardenGrowsTomorrow": {
+    "placeholders": {
+      "plant": {"type": "String"}
+    }
+  },
+  "gardenInviteButterfly": "アクションを記録すると、今日のガーデンに蝶が遊びに来ます。",
+  "gardenButterflies": "{count, plural, other{今日のアクションのお礼に、蝶が{count}匹来ました}}",
+  "@gardenButterflies": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "gardenPlantSunflower": "ひまわり",
+  "gardenPlantLavender": "金色のラベンダー",
+  "gardenPlantMystery": "ふしぎな植物",
+  "gardenMysteryAbout": "アプリを更新すると、この植物が見られます",
+  "gardenPlantStrawberry": "いちご",
+  "gardenPlantPinwheel": "かざぐるまの花",
+  "gardenPlantDandelion": "たんぽぽ",
+  "gardenPlantLantern": "ほおずき",
+  "gardenPlantGourd": "ひょうたん",
+  "gardenPlantDewdrop": "しずく草",
+  "gardenPlantTwinVine": "ふたごのつる",
+  "gardenPlantTrumpet": "ラッパの花",
+  "gardenPlantFiddlehead": "ぜんまい",
+  "gardenStageSeedling": "ふたば",
+  "gardenStageYoung": "若い株",
+  "gardenStageAlmost": "あと少しで大人の株",
+  "gardenStageFull": "大人の株",
+  "gardenStageDormant": "おやすみ中。一度水をあげると目を覚まします。",
+  "gardenStageWilting": "{stage}（のどが渇き気味）",
+  "gardenStageDry": "{stage}（からから）",
+  "gardenToGrow": "{count, plural, other{あと{count}回の水やりで成長します}}",
+  "@gardenToGrow": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "gardenWater": "水をあげる",
+  "gardenWatered": "今日は水やり済み",
+  "gardenMove": "移す",
+  "gardenSeedLabel": "{count, plural, other{{plant}の種、{count}個}}",
+  "@gardenSeedLabel": {
+    "placeholders": {
+      "plant": {"type": "String"},
+      "count": {"type": "int"}
+    }
+  },
+  "gardenSceneLabel": "マスコットがガーデンを歩き、植物の世話をしています",
+  "gardenBedEmpty": "花壇{number}：空き",
+  "@gardenBedEmpty": {
+    "placeholders": {
+      "number": {"type": "int"}
+    }
+  },
+  "gardenPlantWithState": "{plant}、{state}",
+  "@gardenPlantWithState": {
+    "placeholders": {
+      "plant": {"type": "String"},
+      "state": {"type": "String"}
+    }
+  },
+  "gardenPlantThirsty": "{plant}。水やりできます",
+  "@gardenPlantThirsty": {
+    "placeholders": {
+      "plant": {"type": "String"}
+    }
+  },
+  "gardenPlantMagic": "{plant}。魔法のしずくで成長を早められます",
+  "@gardenPlantMagic": {
+    "placeholders": {
+      "plant": {"type": "String"}
+    }
+  },
+  "gardenHappy": "元気いっぱいです。",
+  "gardenNoWaterToday": "今日は水やりをお休みできます。",
+  "gardenWelcomeBack": "おかえりなさい。水をあげた植物から元気になります。",
+  "gardenDryHint": "乾いた植物に水をあげると、また元気になります。",
+  "gardenThirstyAbout": "少しのどが渇いています。",
+  "gardenDryAbout": "からからに乾いています。水をあげると元気になります。",
+  "gardenDryWarningAbout": "からからに乾いています。小さくなる前に、水をあげましょう。",
+  "gardenDryWarning": "{count, plural, other{ガーデンの植物{count}株がからからに乾いています。小さくなる前に、水をあげましょう。}}",
+  "gardenLostGrowthAbout": "水が足りず、少し小さくなりました。水をあげると、また育ちます。",
+  "gardenLoggedActions": "{category, select, recycling{「リサイクル」} transport{「移動」} food{「食事」} energy{「エネルギー」} consumption{「消費」} water{「水」} community{「コミュニティ」} advocacy{「働きかけ」} learning{「学習」} other{「このカテゴリ」}}のアクションを、これまでに{count}回記録しました。",
+  "gardenNearestUnlock": "{category, select, recycling{「リサイクル」} transport{「移動」} food{「食事」} energy{「エネルギー」} consumption{「消費」} water{「水」} community{「コミュニティ」} advocacy{「働きかけ」} learning{「学習」} other{「このカテゴリ」}}のアクションをあと{count}回記録すると、{plant}の種と交換できるようになります。",
+  "gardenStageSeed": "たね",
+  "gardenSeedAbout": "水をあげると芽が出ます。",
+  "gardenSproutedAbout": "芽が出ました！こんにちは、小さな芽さん。",
+  "gardenRevivedAbout": "また元気になりました！",
+  "gardenWokeAbout": "目を覚ましました！会えてうれしそうです。",
+  "gardenShopBuyFor": "{price}ポイントで交換",
+  "gardenShopBuyAnother": "もう1つ、{price}ポイントで交換",
+  "gardenShopLandLabel": "{item}（{price}ポイント）",
+  "gardenShopInBag": "種袋に{count}個",
+  "gardenShopLocked": "ロック中。{progress}",
+  "gardenShopBirthday": "誕生日プレゼント",
+  "gardenShopGrowth": "育ち方",
+  "gardenShopGrowthEffort": "{count, plural, other{水やり{count}回で大人の株になります。水やりは1日1回です。}}",
+  "gardenShopGrowthBonus": "その日最初のアクションが「{category}」なら、この種類の育っている株の一つに、水やり1回分の魔法のしずくが現れることがあります。",
+  "gardenShopWhatCounts": "「{category}」カテゴリのアクションなら、どれでも回数に入ります。",
+  "gardenYourMascot": "マスコット",
+  "gardenStorySunflower": "どのガーデンも、この花から始まります。若いひまわりは、太陽を追って向きを変えます。",
+  "gardenGrownSunflower": "大きく育つと、金色の太陽のような花が開きます。",
+  "gardenStoryPinwheel": "花びらが、リサイクルマークの矢印のように回ります。",
+  "gardenGrownPinwheel": "大きく育つと、花びらがくるくる回ります。",
+  "gardenStoryDandelion": "車輪のように丸く、種は燃料なしで旅をします。",
+  "gardenGrownDandelion": "大きく育つと、種が風に乗って飛んでいきます。",
+  "gardenStoryStrawberry": "家の近くで育つ食べ物は、お皿に届くまでの道のりが短くてすみます。",
+  "gardenGrownStrawberry": "大きく育つと、実が白から赤へと色づきます。",
+  "gardenStoryLantern": "紙のちょうちんのような実は、電気がなくても光ります。",
+  "gardenGrownLantern": "大きく育つと、ちょうちんに明かりがともります。",
+  "gardenStoryGourd": "乾かしたひょうたんは、何度でも使える水筒になります。",
+  "gardenGrownGourd": "大きく育つと、ときどき栓がぽんと跳ねます。",
+  "gardenStoryDewdrop": "花の一つ一つに、しずくが一滴。どの一滴も大切だからです。",
+  "gardenGrownDewdrop": "大きく育つと、花からしずくが落ちます。",
+  "gardenStoryTwinVine": "2本のつるが支え合い、一緒にハートを作ります。",
+  "gardenGrownTwinVine": "大きく育つと、ハートがとくとくと脈打ちます。",
+  "gardenStoryTrumpet": "この花はメガホンです。自然のために声を上げます。",
+  "gardenGrownTrumpet": "大きく育つと、マスコットのほうを向いて音楽を奏でます。",
+  "gardenStoryFiddlehead": "くるくるほどけて、開いた本になります。学びに終わりはありません。",
+  "gardenGrownFiddlehead": "大きく育つと、ページがめくれます。",
+  "gardenStoryLavender": "マスコットからの、金色の誕生日プレゼントです。ポイントでは交換できません。",
+  "gardenGrownLavender": "大きく育つと、光ってきらきら輝きます。",
+  "gardenMapShort": "地図",
+  "gardenFollowShort": "追いかける",
+  "gardenShopPlantOwnedLabel": "{plant}を植える。種袋に{count}個。",
+  "gardenBedPlanted": "花壇{number}：{content}",
+  "@gardenBedPlanted": {
+    "placeholders": {
+      "number": {"type": "int"},
+      "content": {"type": "String"}
+    }
+  },
+  "settingsBedTime": "マスコットのおやすみ時間",
+  "settingsBedTimeRange": "{start}〜{end}",
+  "@settingsBedTimeRange": {
+    "placeholders": {
+      "start": {"type": "String"},
+      "end": {"type": "String"}
+    }
+  },
+  "settingsBedTimeNever": "マスコットはずっと起きています",
+  "settingsBedTimeStart": "マスコットが寝る時刻",
+  "settingsBedTimeEnd": "マスコットが起きる時刻。同じ時刻を選ぶと、ずっと起きています。",
+  "homeMascotAsleep": "ガーデンで寝ています",
+  "homeWelcomeBack": "おかえりなさい！",
+  "gardenWakeMascot": "{name}を起こす",
+  "@gardenWakeMascot": {
+    "placeholders": {
+      "name": {"type": "String"}
     }
   }
 }

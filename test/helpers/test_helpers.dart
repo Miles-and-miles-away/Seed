@@ -492,3 +492,23 @@ List<String> recordHaptics(WidgetTester tester) {
   );
   return types;
 }
+
+/// Finds the message that says [text]. A message balances its lines, so
+/// `find.text` misses one that wraps.
+Finder findMessage(String text) => find.byElementPredicate((element) {
+  if (element.widget is! SnackBar) return false;
+  final lines = <String>[];
+  void collect(Element child) {
+    final widget = child.widget;
+    if (widget is TextButton) return;
+    if (widget is Text) {
+      final said = widget.data ?? widget.textSpan!.toPlainText();
+      lines.add(said.replaceAll('\n', ' '));
+    } else {
+      child.visitChildren(collect);
+    }
+  }
+
+  element.visitChildren(collect);
+  return lines.join('\n') == text;
+}, description: 'message "$text"');

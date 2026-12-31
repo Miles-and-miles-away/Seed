@@ -151,6 +151,7 @@ class ActionLogResult {
     this.newMascotLevel,
     this.isLongestStreak = false,
     this.brokenStreak,
+    this.magicDrop = false,
   });
 
   final ActionLogModel actionLog;
@@ -195,6 +196,27 @@ class ActionLogResult {
   /// The streak a missed day ended with this log, or null.
   final int? brokenStreak;
 
+  /// Whether this log brought the garden a magic drop.
+  final bool magicDrop;
+
+  ActionLogResult withMagicDrop() => ActionLogResult(
+    actionLog: actionLog,
+    newStreakDays: newStreakDays,
+    crossedMilestoneWeek: crossedMilestoneWeek,
+    hatchedMascotId: hatchedMascotId,
+    eggStreakReset: eggStreakReset,
+    challengeCompleted: challengeCompleted,
+    newTotalActionsCount: newTotalActionsCount,
+    newGoalCount: newGoalCount,
+    queuedOffline: queuedOffline,
+    newPoints: newPoints,
+    newLevel: newLevel,
+    newMascotLevel: newMascotLevel,
+    isLongestStreak: isLongestStreak,
+    brokenStreak: brokenStreak,
+    magicDrop: true,
+  );
+
   bool get shouldShowMilestone => crossedMilestoneWeek != null;
 
   /// The new streak when this log is the day's first, else null.
@@ -216,5 +238,6 @@ class ActionLogResult {
         newMascotLevel: newMascotLevel,
         isLongestStreak: isLongestStreak,
         brokenStreak: brokenStreak,
+        magicDrop: magicDrop,
       );
 }

@@ -15,6 +15,7 @@ import 'package:seed_app/features/settings/data/models/action_reminder_model.dar
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
 import 'package:seed_app/shared/providers/notification_providers.dart';
+import 'package:seed_app/shared/widgets/messages.dart';
 
 /// The sheet's answer: a reminder to save, or null to delete it.
 typedef _SheetResult = ({ActionReminder? reminder});
@@ -34,15 +35,12 @@ Future<void> showActionReminderSheet(
   final existing = reminders[action.id];
   if (existing == null && reminders.length >= AppConstants.maxActionReminders) {
     final router = GoRouter.maybeOf(context);
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(l10n.reminderLimit(AppConstants.maxActionReminders)),
-        behavior: SnackBarBehavior.floating,
-        persist: false,
-        action: SnackBarAction(
-          label: l10n.reminderManage,
-          onPressed: () => router?.push(appRoutes.settingsReminders),
-        ),
+    showMessage(
+      messenger,
+      l10n.reminderLimit(AppConstants.maxActionReminders),
+      action: (
+        label: l10n.reminderManage,
+        onPressed: () => router?.push(appRoutes.settingsReminders),
       ),
     );
     return;
@@ -76,12 +74,7 @@ Future<void> showActionReminderSheet(
   );
   if (!context.mounted) return;
   if (permitted) {
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(l10n.reminderSaved),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+    showMessage(messenger, l10n.reminderSaved);
   } else {
     showNotificationsBlockedSnackBar(context, ref);
   }
@@ -91,15 +84,13 @@ Future<void> showActionReminderSheet(
 void showNotificationsBlockedSnackBar(BuildContext context, WidgetRef ref) {
   final l10n = AppLocalizations.of(context);
   final service = ref.read(notificationServiceProvider);
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      content: Text(l10n.notifBlocked),
-      behavior: SnackBarBehavior.floating,
-      persist: false,
-      action: SnackBarAction(
-        label: l10n.notifOpenSettings,
-        onPressed: () => unawaited(service.openSettings()),
-      ),
+  showMessage(
+    ScaffoldMessenger.of(context),
+    l10n.notifBlocked,
+    problem: true,
+    action: (
+      label: l10n.notifOpenSettings,
+      onPressed: () => unawaited(service.openSettings()),
     ),
   );
 }

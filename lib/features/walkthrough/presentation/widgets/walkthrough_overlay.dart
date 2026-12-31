@@ -8,6 +8,7 @@ import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/theme/text_styles.dart';
 import 'package:seed_app/core/utils/reduce_motion.dart';
+import 'package:seed_app/features/eco_dex/presentation/providers/eco_dex_providers.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_display.dart';
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
@@ -18,6 +19,7 @@ import 'package:seed_app/shared/widgets/phrase_text.dart';
 
 import '../providers/walkthrough_providers.dart';
 import '../walkthrough_items.dart';
+import 'walkthrough_checklist_row.dart';
 
 /// Bubble text width at 320pt: bubble inset, card margin, card padding.
 const _bubbleMinLineWidth =
@@ -46,6 +48,9 @@ double _minBandHeight(TextScaler scaler) =>
 double _roomyBandHeight(TextScaler scaler) =>
     _bubbleChrome + kMinInteractiveDimension + scaler.scale(2 * _bubbleMinText);
 
+/// The Eco-Dex entry that a finished walkthrough unlocks.
+const _completionEntry = 'bio_10';
+
 /// Fraction of its height the bubble slides in by, from away from the rect.
 const _slideOffset = 0.1;
 
@@ -58,11 +63,15 @@ class WalkthroughOverlay extends ConsumerStatefulWidget {
     required this.onDismiss,
     this.spotlight,
     this.onPage,
+    this.skipPages = const {},
     super.key,
   });
 
   final WalkthroughItem item;
   final VoidCallback onDismiss;
+
+  /// Pages that say nothing new to this user. Never the last one.
+  final Set<int> skipPages;
 
   /// A rect on the surface being explained, per page; null for a page
   /// with nothing to show. The scrim leaves it clear and the bubble sits
@@ -91,11 +100,17 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay> {
     final found = {...?ref.read(walkthroughFoundProvider), widget.item.name};
     _completes =
         widget.item != WalkthroughItem.intro &&
-        WalkthroughItem.checklist.every((i) => found.contains(i.name));
+        WalkthroughItem.checklist.every((i) => found.contains(i.name)) &&
+        !_joinedLater;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) widget.onPage?.call(0);
+      if (mounted) _show(0);
     });
   }
+
+  /// The garden joined the list after some users had finished it.
+  bool get _joinedLater =>
+      widget.item == WalkthroughItem.garden &&
+      ref.read(ecoDexDiscoveredProvider).contains(_completionEntry);
 
   @override
   void dispose() {
@@ -212,6 +227,7 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay> {
       canPop: false,
       child: CelebrationOverlay(
         clearRect: spotlight,
+        clearRadius: item == WalkthroughItem.garden ? borderRadiusXxl : null,
         children: [
           if (_completes && isLast) const TimedConfettiLayer(),
           Positioned(
@@ -249,7 +265,16 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay> {
                             label: buttonLabel,
                             onPressed: () => _advance(isLast: isLast),
                           ),
-                          if (!_completes)
+                          if (item == WalkthroughItem.garden && !isLast)
+                            TextButton(
+                              onPressed: () => _skipToEnd(pages.length - 1),
+                              style: TextButton.styleFrom(
+                                foregroundColor: Colors.white,
+                              ),
+                              child: Text(l10n.buttonSkip),
+                            )
+                          else if (item != WalkthroughItem.garden &&
+                              !_completes)
                             TextButton(
                               onPressed: _skip,
                               style: TextButton.styleFrom(
@@ -272,12 +297,29 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay> {
     );
   }
 
+  /// Goes to the end, but never past the words that close the whole list.
+  void _skipToEnd(int last) =>
+      _completes ? _show(last) : _advance(isLast: true);
+
+  /// The surface may scroll for the page, so its rect counts a frame later.
+  void _show(int page) {
+    widget.onPage?.call(page);
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (!mounted) return;
+        setState(() => _page = page);
+        if (_scroll.hasClients) _scroll.jumpTo(0);
+      })
+      ..ensureVisualUpdate();
+  }
+
   void _advance({required bool isLast}) {
     if (!isLast) {
-      setState(() => _page++);
-      if (_scroll.hasClients) _scroll.jumpTo(0);
-      widget.onPage?.call(_page);
-      return;
+      var next = _page + 1;
+      while (widget.skipPages.contains(next)) {
+        next++;
+      }
+      return _show(next);
     }
     if (_done) return;
     _done = true;
@@ -426,26 +468,10 @@ class _Checklist extends StatelessWidget {
         ),
         const SizedBox(height: spacingSm),
         for (final item in WalkthroughItem.checklist)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: spacingXs),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.radio_button_unchecked,
-                  color: Colors.white.withValues(alpha: opacityMedium),
-                  size: 20,
-                ),
-                const SizedBox(width: spacingSm),
-                Expanded(
-                  child: Text(
-                    item.label(l10n),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+          WalkthroughChecklistRow(
+            item: item,
+            iconColor: Colors.white.withValues(alpha: opacityMedium),
+            textColor: Colors.white,
           ),
       ],
     );
@@ -459,6 +485,7 @@ Future<void> showWalkthroughItem(
   WalkthroughItem item, {
   Rect? Function(int page)? spotlight,
   ValueChanged<int?>? onPage,
+  Set<int> skipPages = const {},
 }) {
   return showCelebrationOverlay(
     context,
@@ -467,6 +494,7 @@ Future<void> showWalkthroughItem(
       onDismiss: onDismiss,
       spotlight: spotlight,
       onPage: onPage,
+      skipPages: skipPages,
     ),
     haptic: false,
   );
@@ -481,11 +509,15 @@ class WalkthroughTrigger extends ConsumerStatefulWidget {
     this.enabled = true,
     this.spotlight,
     this.onPage,
+    this.skipPages = const {},
     super.key,
   });
 
   final WalkthroughItem item;
   final Widget child;
+
+  /// See [WalkthroughOverlay.skipPages]. Read when the overlay opens.
+  final Set<int> skipPages;
   final bool enabled;
 
   /// See [WalkthroughOverlay.spotlight] and [WalkthroughOverlay.onPage].
@@ -513,6 +545,7 @@ class _WalkthroughTriggerState extends ConsumerState<WalkthroughTrigger> {
       widget.item,
       spotlight: widget.spotlight,
       onPage: widget.onPage,
+      skipPages: widget.skipPages,
     );
   }
 

@@ -5,6 +5,7 @@ import 'package:seed_app/core/utils/external_link.dart';
 import 'package:seed_app/features/eco_dex/data/models/eco_dex_entry_model.dart';
 import 'package:seed_app/features/eco_dex/presentation/widgets/eco_dex_entry_image.dart';
 import 'package:seed_app/shared/widgets/balanced_text.dart';
+import 'package:seed_app/shared/widgets/messages.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
 
 const double _sheetImageSize = 160;
@@ -31,7 +32,9 @@ class EcoDexEntrySheet extends StatelessWidget {
       isScrollControlled: true,
       showDragHandle: true,
       shape: sheetShape,
-      builder: (_) => EcoDexEntrySheet(entry: entry, locale: locale),
+      builder: (_) => SheetMessages(
+        child: EcoDexEntrySheet(entry: entry, locale: locale),
+      ),
     );
   }
 

@@ -4,8 +4,8 @@ import 'package:seed_app/features/walkthrough/walkthrough.dart';
 
 void main() {
   group('WalkthroughItem', () {
-    test('checklist excludes the intro and has seven entries', () {
-      expect(WalkthroughItem.checklist, hasLength(7));
+    test('checklist excludes the intro and has eight entries', () {
+      expect(WalkthroughItem.checklist, hasLength(8));
       expect(WalkthroughItem.checklist, isNot(contains(WalkthroughItem.intro)));
     });
 

@@ -14,7 +14,12 @@ import 'package:seed_app/shared/widgets/phrase_text.dart';
 /// animated layers. The backdrop sits in its own [RepaintBoundary] so the
 /// fade does not invalidate the animated content above it (Impeller).
 class CelebrationOverlay extends StatelessWidget {
-  const CelebrationOverlay({required this.children, this.clearRect, super.key});
+  const CelebrationOverlay({
+    required this.children,
+    this.clearRect,
+    this.clearRadius,
+    super.key,
+  });
 
   /// Layers stacked above the backdrop, in paint order.
   final List<Widget> children;
@@ -22,6 +27,9 @@ class CelebrationOverlay extends StatelessWidget {
   /// Screen rect the backdrop leaves clear, full width, so the surface
   /// being explained stays visible. Null covers everything.
   final Rect? clearRect;
+
+  /// Leaves only [clearRect] itself clear, with these corners.
+  final BorderRadius? clearRadius;
 
   @override
   Widget build(BuildContext context) {
@@ -31,12 +39,15 @@ class CelebrationOverlay extends StatelessWidget {
       ).animate().fadeIn(duration: durationNormal),
     );
     final clear = clearRect;
+    final radius = clearRadius;
     return Material(
       color: Colors.transparent,
       child: Stack(
         children: [
           if (clear == null)
             backdrop
+          else if (radius != null)
+            ClipPath(clipper: _Around(radius.toRRect(clear)), child: backdrop)
           else ...[
             Positioned(
               top: 0,
@@ -58,6 +69,21 @@ class CelebrationOverlay extends StatelessWidget {
       ),
     );
   }
+}
+
+class _Around extends CustomClipper<Path> {
+  const _Around(this.hole);
+
+  final RRect hole;
+
+  @override
+  Path getClip(Size size) => Path()
+    ..fillType = PathFillType.evenOdd
+    ..addRect(Offset.zero & size)
+    ..addRRect(hole);
+
+  @override
+  bool shouldReclip(_Around old) => old.hole != hole;
 }
 
 /// Bold white headline that fades in and drops into place after [delay].

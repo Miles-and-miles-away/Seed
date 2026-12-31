@@ -113,7 +113,7 @@ void main() {
       await flushOverlayTimers(tester);
     });
 
-    testWidgets('rests for good after ten sweeps', (tester) async {
+    testWidgets('rests after ten sweeps', (tester) async {
       await tester.pumpWidget(shimmer([WalkthroughItem.intro]));
       await tester.pump();
       var sweeps = 0;
@@ -126,6 +126,60 @@ void main() {
       }
       expect(sweeps, 9);
       expect(tester.binding.hasScheduledFrame, isFalse);
+      await flushOverlayTimers(tester);
+    });
+
+    testWidgets('sweeps again when its tab or page is shown again', (
+      tester,
+    ) async {
+      final tab = ValueNotifier(0);
+      addTearDown(tab.dispose);
+      await tester.pumpWidget(
+        shimmer(
+          [WalkthroughItem.intro],
+          child: ValueListenableBuilder(
+            valueListenable: tab,
+            builder: (_, index, _) => IndexedStack(
+              index: index,
+              children: [
+                for (var i = 0; i < 2; i++)
+                  TickerMode(
+                    enabled: i == index,
+                    child: i == 0
+                        ? const WalkthroughShimmer(
+                            item: WalkthroughItem.quiz,
+                            child: Text('anchor'),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await restSweeps(tester);
+
+      tab.value = 1;
+      await tester.pump();
+      await tester.pump();
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      tab.value = 0;
+      await tester.pump();
+      expect(tester.binding.hasScheduledFrame, isTrue);
+      await restSweeps(tester);
+
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+      unawaited(
+        navigator.push(
+          MaterialPageRoute<void>(builder: (_) => const SizedBox.shrink()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      navigator.pop();
+      await tester.pumpAndSettle();
+      // Past the pop: only a sweep's own gap can ask for the next frame.
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.binding.hasScheduledFrame, isTrue);
       await flushOverlayTimers(tester);
     });
 
@@ -144,12 +198,12 @@ void main() {
       expect(find.byType(Animate), findsNothing);
     });
 
-    testWidgets('an orItem keeps the sweep while only it is pending', (
+    testWidgets('one of orItems keeps the sweep while only it is pending', (
       tester,
     ) async {
       const both = WalkthroughShimmer(
         item: WalkthroughItem.calculators,
-        orItem: WalkthroughItem.quiz,
+        orItems: [WalkthroughItem.quiz],
         child: Text('anchor'),
       );
       await tester.pumpWidget(shimmer(_allButQuiz, child: both));
@@ -456,10 +510,82 @@ void main() {
       await flushOverlayTimers(tester);
     });
 
+    for (final still in const [false, true]) {
+      testWidgets('an arrow scrolls on, reduced motion: $still', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        tester.platformDispatcher
+          ..textScaleFactorTestValue = 2
+          ..accessibilityFeaturesTestValue = FakeAccessibilityFeatures(
+            disableAnimations: still,
+          );
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        await seedFound([WalkthroughItem.intro]);
+        await pumpTrigger(
+          tester,
+          WalkthroughItem.sdg,
+          size: const Size(320, 568),
+        );
+        await tester.pump();
+        while (find.text('Next').evaluate().isNotEmpty) {
+          await tapButton(tester, 'Next');
+        }
+        for (var i = 0; i < 5; i++) {
+          await tester.pump(durationNormal);
+        }
+
+        final arrow = find.byIcon(Icons.arrow_downward);
+        expect(arrow, findsOneWidget);
+        final view = find.descendant(
+          of: find.byType(WalkthroughOverlay),
+          matching: find.byType(SingleChildScrollView),
+        );
+        final tappable = find.semantics.byAction(SemanticsAction.tap);
+        expect(
+          [for (final node in tappable.evaluate()) node.label],
+          ['Got it', 'Skip the tour'],
+        );
+        final strip = find.ancestor(
+          of: arrow,
+          matching: find.byType(GestureDetector),
+        );
+        expect(
+          tester.getSize(strip.first).height,
+          greaterThanOrEqualTo(kMinInteractiveDimension),
+        );
+        final position = tester
+            .state<ScrollableState>(
+              find.descendant(of: view, matching: find.byType(Scrollable)),
+            )
+            .position;
+
+        // Beside the arrow, just above the button.
+        await tester.tapAt(
+          tester.getRect(view).bottomLeft + const Offset(4, -4),
+        );
+        await tester.pump();
+        final step =
+            position.viewportDimension - tester.getSize(strip.first).height;
+        expect(position.pixels, still ? step : 0);
+        await tester.pump(durationNormal * 2);
+        await tester.pump();
+        expect(position.pixels, step);
+        expect(find.byType(WalkthroughOverlay), findsOneWidget);
+
+        position.jumpTo(position.maxScrollExtent);
+        await tester.pump();
+        await tester.pump();
+        expect(arrow, findsNothing);
+        semantics.dispose();
+        await flushOverlayTimers(tester);
+      });
+    }
+
     testWidgets('the last item ends with confetti and a completed event', (
       tester,
     ) async {
-      await seedFound(_allButQuiz);
+      await seedFound([..._allButQuiz, WalkthroughItem.garden]);
       await pumpTrigger(tester, WalkthroughItem.quiz);
 
       expect(find.text('Next'), findsOneWidget);
@@ -487,7 +613,7 @@ void main() {
       await tapButton(tester, 'Next');
       expect(find.text("Let's go"), findsOneWidget);
       expect(find.byIcon(Icons.check_circle), findsNothing);
-      expect(find.byIcon(Icons.radio_button_unchecked), findsNWidgets(7));
+      expect(find.byIcon(Icons.radio_button_unchecked), findsNWidgets(8));
 
       await tapButton(tester, "Let's go");
       expect(find.byType(WalkthroughOverlay), findsNothing);

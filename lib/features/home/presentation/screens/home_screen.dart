@@ -12,7 +12,10 @@ import 'package:seed_app/features/auth/presentation/providers/auth_providers.dar
 import 'package:seed_app/features/challenge/challenge.dart';
 import 'package:seed_app/features/eco_dex/presentation/widgets/eco_dex_next_up_section.dart';
 import 'package:seed_app/features/eco_fact/presentation/widgets/mail_icon_button.dart';
+import 'package:seed_app/features/garden/garden.dart';
 import 'package:seed_app/features/home/presentation/providers/home_providers.dart';
+import 'package:seed_app/features/home/presentation/widgets/mascot_sign.dart';
+import 'package:seed_app/features/home/presentation/widgets/refused_actions_banner.dart';
 import 'package:seed_app/features/home/presentation/widgets/sync_icon_button.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/features/profile/presentation/providers/profile_providers.dart';
@@ -69,6 +72,8 @@ class HomeScreen extends ConsumerWidget {
                 ],
               ),
 
+              const PinnedHeaderSliver(child: RefusedActionsBanner()),
+
               // Main content
               SliverPadding(
                 padding: const EdgeInsets.all(spacingXxl),
@@ -90,11 +95,13 @@ class HomeScreen extends ConsumerWidget {
                       const SizedBox(height: spacingMd),
                     ],
 
+                    const DryPlantsCard(),
                     const WalkthroughShimmer(
                       item: WalkthroughItem.dailyChallenge,
                       child: DailyChallengeCard(),
                     ),
                     const SizedBox(height: spacingMd),
+                    const WalkthroughRemainingCard(),
                     const MultiDayChallengeCard(),
                     const SizedBox(height: spacingMd),
                     const EcoDexNextUpSection(maxItems: 1),
@@ -248,25 +255,38 @@ class HomeScreen extends ConsumerWidget {
             ],
           ),
         ),
-        child: Semantics(
-          container: true,
-          button: true,
-          label: l10n.mascotLinkTitle,
-          child: GestureDetector(
-            onTap: () => context.push(appRoutes.mascot),
-            // A celebration covers the hero, so its ticker stops.
-            child: ValueListenableBuilder<int>(
-              valueListenable: celebrationsPending(context),
-              builder: (context, pending, child) =>
-                  TickerMode(enabled: pending == 0, child: child!),
-              child: MascotDisplay(
-                size: _mascotSize,
-                idles: true,
-                greets: !introPending,
+        child: switch (ref.watch(mascotAsleepProvider)) {
+          null => const SizedBox.square(dimension: _mascotSize),
+          true => MascotSign(
+            size: _mascotSize,
+            back:
+                ref.watch(dailyGreetingDueProvider) &&
+                ref.watch(returningAfterBreakProvider),
+            onTap: () => context.push(appRoutes.garden),
+          ),
+          false => Semantics(
+            container: true,
+            button: true,
+            label: l10n.mascotLinkTitle,
+            child: GestureDetector(
+              onTap: () => context.push(appRoutes.mascot),
+              // A celebration covers the hero, so its ticker stops.
+              child: ValueListenableBuilder<int>(
+                valueListenable: celebrationsPending(context),
+                builder: (context, pending, child) =>
+                    TickerMode(enabled: pending == 0, child: child!),
+                child: MascotDisplay(
+                  size: _mascotSize,
+                  idles: true,
+                  drowsy:
+                      ref.watch(isBedTimeProvider) &&
+                      ref.watch(mascotKeptUpProvider) == false,
+                  greets: !introPending,
+                ),
               ),
             ),
           ),
-        ),
+        },
       ),
     );
   }

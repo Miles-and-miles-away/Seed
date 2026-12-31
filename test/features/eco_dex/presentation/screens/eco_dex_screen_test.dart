@@ -46,8 +46,10 @@ void main() {
       await tester.pumpWidget(_wrap(const EcoDexScreen()));
       expect(find.byType(SkeletonGrid), findsOne);
       await tester.pump();
-      await tester.pump();
 
+      // The first frame with data holds everything, so nothing moves later.
+      expect(find.text('1/2'), findsOne);
+      expect(find.text('0/1'), findsOne);
       expect(find.byType(EcoDexCategorySection), findsNWidgets(2));
       expect(find.text('Forests'), findsOne);
       expect(find.text('Oceans'), findsOne);

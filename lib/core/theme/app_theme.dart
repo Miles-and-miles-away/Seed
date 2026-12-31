@@ -61,4 +61,8 @@ ThemeData appTheme(Brightness brightness, {Color? seedColor}) => ThemeData(
     filled: true,
     border: OutlineInputBorder(borderRadius: borderRadiusMd),
   ),
+  snackBarTheme: SnackBarThemeData(
+    behavior: SnackBarBehavior.floating,
+    shape: RoundedRectangleBorder(borderRadius: borderRadiusMd),
+  ),
 );

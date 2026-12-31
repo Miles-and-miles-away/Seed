@@ -19,12 +19,15 @@ import 'package:seed_app/features/auth/presentation/screens/email_verification_s
 import 'package:seed_app/features/auth/presentation/screens/login_screen.dart';
 import 'package:seed_app/features/eco_fact/presentation/screens/eco_fact_screen.dart';
 import 'package:seed_app/features/explore/explore.dart';
+import 'package:seed_app/features/garden/garden.dart';
 import 'package:seed_app/features/home/presentation/screens/home_screen.dart';
+import 'package:seed_app/features/home/presentation/widgets/mascot_sign.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/features/profile/presentation/screens/profile_screen.dart';
 import 'package:seed_app/features/settings/settings.dart';
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
 import 'package:seed_app/shared/providers/analytics_providers.dart';
+import 'package:seed_app/shared/providers/clock_provider.dart';
 import 'package:seed_app/shared/providers/notification_providers.dart';
 import 'package:seed_app/shared/services/analytics_service.dart';
 import 'package:seed_app/shared/services/fcm_service.dart';
@@ -99,10 +102,12 @@ void main() {
     MockFirebaseAuth auth, {
     bool withMascot = false,
     NotificationService? notifications,
+    DateTime? now,
   }) {
     return ProviderScope(
       overrides: [
         languageStoreOverride(),
+        if (now != null) clockProvider.overrideWithValue(() => now),
         if (notifications != null)
           notificationServiceProvider.overrideWithValue(notifications),
         crashlyticsProvider.overrideWithValue(_FakeCrashlytics()),
@@ -190,6 +195,27 @@ void main() {
 
       expect(locationOf(tester), appRoutes.home);
       expect(find.byType(MainShell), findsOneWidget);
+
+      await disposeAndFlush(tester);
+    });
+
+    testWidgets('a link to a seed that no version knows opens the sunflower', (
+      tester,
+    ) async {
+      setLargeScreenSize(tester);
+      await tester.pumpWidget(
+        buildApp(authReturning(createMockUser()), withMascot: true),
+      );
+      await pumpRedirects(tester);
+      containerOf(
+        tester,
+      ).read(routerProvider).go('${appRoutes.gardenShop}/seed/triffid');
+      await pumpRedirects(tester);
+      final page = tester.widget<GardenSeedScreen>(
+        find.byType(GardenSeedScreen),
+      );
+      expect(page.kind, PlantKind.sunflower);
+      expect(tester.takeException(), isNull);
 
       await disposeAndFlush(tester);
     });
@@ -403,7 +429,11 @@ void main() {
     ) async {
       setLargeScreenSize(tester);
       await tester.pumpWidget(
-        buildApp(authReturning(createMockUser()), withMascot: true),
+        buildApp(
+          authReturning(createMockUser()),
+          withMascot: true,
+          now: DateTime(2026, 1, 1, 12),
+        ),
       );
       await pumpRedirects(tester);
 
@@ -420,6 +450,32 @@ void main() {
 
       await disposeAndFlush(tester);
     });
+  });
+
+  testWidgets('the sign on Home opens the garden, and back returns', (
+    tester,
+  ) async {
+    setLargeScreenSize(tester);
+    await tester.pumpWidget(
+      buildApp(
+        authReturning(createMockUser()),
+        withMascot: true,
+        now: DateTime(2026, 1, 1, 23),
+      ),
+    );
+    await pumpRedirects(tester);
+
+    await tester.tap(find.byType(MascotSign));
+    await pumpRedirects(tester);
+    expect(find.byType(GardenScreen), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await pumpRedirects(tester);
+    await pumpRedirects(tester);
+    expect(find.byType(GardenScreen), findsNothing);
+    expect(find.byType(MascotSign).hitTestable(), findsOneWidget);
+
+    await disposeAndFlush(tester);
   });
 
   group('settings entry from Home', () {

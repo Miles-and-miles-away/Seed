@@ -32,13 +32,24 @@ First-login walkthrough (`lib/features/walkthrough/`): until the user
 has found a feature, its anchor carries a gold `WalkthroughShimmer`
 sweep, and the first time its surface opens a `WalkthroughTrigger` pops
 the mascot's explanation over it. The last page of the intro on Home
-lists the things to find, and no other page repeats that list. Every
-page except the final confetti page has "Skip the tour", which ends the
+lists the things to find. After it, a `WalkthroughRemainingCard` on Home,
+below the daily challenge card, lists the items still to find with a
+found count, and goes away when the walkthrough ends. It does not
+navigate: the gold sweeps show the way. They rest after ten sweeps and
+start again on each return to Home. The card and every
+page except the final confetti page have "Skip the tour", which ends the
 walkthrough and finds nothing. Anchors: the Progress, Log Action and Explore
-nav items (Explore sweeps while the calculators or the quiz is pending),
-the daily challenge card, the SDG carousel, the mail icon, and the quiz
-tile on the Explore screen; the Explore screen itself explains the
-calculators, with a spotlight on each tile in turn. Nothing is pending
+nav items (Explore sweeps while the calculators, the quiz or the garden is
+pending), the daily challenge card, the SDG carousel, the mail icon, and
+the Garden card and the quiz tile on the Explore screen. The Explore
+screen itself explains the calculators, with a spotlight on each tile in
+turn. The garden screen explains the garden in five pages and gives the
+first seed. Its pages before the last have a Skip button that goes to
+the last page, in place of "Skip the tour". The last page has no skip
+button. A user who already has that
+seed does not see the gift page. When the garden also has a plant, the
+planting page does not show. A user who skips
+the tour still gets the first seed in the garden. Nothing is pending
 until a mascot exists and any evolution or egg celebration has been
 shown; the intro then pops on Home, and only after it do the items
 shimmer. One explanation per tap: the challenge card explains itself
@@ -101,6 +112,8 @@ One-time species pick and naming after sign-up.
 Main hub with mascot summary, challenges, and SDG carousel.
 - Links:
   - `/home/mascot` (tap mascot display, a button labelled "Your mascot")
+  - `/explore/garden` (sign in the place of a mascot that sleeps, or the
+    dry plant card; Back returns to Home)
   - `/mascot-selection` (if no mascot)
   - `/home/sdg/:goalNumber` (SDG carousel tap)
   - `/home/daily-fact` (mail icon in app bar)
@@ -122,6 +135,9 @@ Main hub with mascot summary, challenges, and SDG carousel.
   multi-day challenge card, infinite SDG carousel under a "Discover the SDGs" header
   (official UN goal icons bundled per app language, EN/JA/ES),
   "Learn more at UN.org" external link.
+- Dry plant card: above the daily challenge card on the last two days
+  before a garden plant loses a stage. It gives the number of plants. A
+  tap opens the garden. It goes away once they have water.
 - Sync button: a sync icon with a red dot, first in the app bar, while
   actions wait on this device or the last sync failed. A tap retries
   the sync now and a snackbar gives the result: synced, still waiting
@@ -129,8 +145,19 @@ Main hub with mascot summary, challenges, and SDG carousel.
   tooltip (long press, also the semantic label) gives the state, one
   at a time, highest first: a sync in progress, actions within 3 days
   of the 30-day limit, "Sync failed. Tap to retry.", or the count that
-  waits. Refused or expired actions show once in a snackbar ("{n}
-  offline actions could not be synced.") and are then marked as seen.
+  waits.
+- Refused actions: a banner under the app bar ("{n} actions could not be
+  synced.") names two of the offline actions that expired or that the
+  server refused, with the reason. It stays in sight on Home until the
+  user closes it, and then marks them as seen. Other messages still show.
+- Bed time (22:00 to 07:00, set in Settings): the mascot sleeps in the
+  garden and a wooden sign "Asleep in the garden" takes its place. A user
+  whose last log was three or more days ago also sees a second sign,
+  "Welcome back!". A tap on the mascot in the garden or any logged action
+  brings the mascot back to Home, where it mostly yawns. With no touch it
+  naps after 1 minute and is back in bed after 2 minutes. The mascot
+  stays up until the welcome tour is done and while a birthday gift
+  waits. While the user data loads, the space stays empty.
 - Daily greeting: on the first Home visit of a day with no log yet,
   the mascot waves (a smile under reduced motion) and hops down to the
   bottom left of its card. A comic speech bubble shows beside its head
@@ -145,7 +172,7 @@ Main hub with mascot summary, challenges, and SDG carousel.
   says "I remember your goal: “{goal}”" for 6 s instead, if a personal
   goal is set and the user is not back after a break. It
   plays as soon as the mascot is loaded and on screen (not while
-  covered, on another tab, during the walkthrough intro or while an
+  covered, on another tab, asleep, during the walkthrough intro or while an
   evolution or egg celebration is pending). The check runs again when
   the day changes. Once a day: the greeted day is stored in
   `settings.greetedDate`, so a cold start the same day does not greet
@@ -182,7 +209,7 @@ Pushed (never `go`) so Home's SDG carousel keeps its place; the bottom
 nav stays visible and the tab it was opened from stays selected.
 - Reached from: tapping the mascot on Home; the Your mascot row on
   Profile.
-- Links: none
+- Links: none (debug builds: `/home/mascot/lab`)
 - Functionality: rename (edit/check/cancel), switch-mascot dialog,
   mascot thumbnails (always shown, with the egg at the end when one
   exists), a line under them that gives the days left to hatch the egg
@@ -205,7 +232,7 @@ release builds.
 - Functionality: the selected code-drawn hero (breathes, blinks,
   follows the pointer, waves when tapped) beside its 48 dp static
   twin, chips that play a routine on the hero from its start (idle,
-  dance, cheer, evolve, hatch), a static cast of every code-drawn stage
+  dance, cheer, evolve, hatch, stroll, sow, pour), a static cast of every code-drawn stage
   (tap one to select it), and an app bar button that fires the smile
   trigger. The hatch chip hatches stage 1 of the selected species from
   an egg, as the real egg hatch does. The evolve chip plays the smoke
@@ -223,13 +250,23 @@ available / blocked).
 
 Rainbow sun daily-goal tracker plus three segmented views: Calendar,
 Impact, and Eco-Dex.
-- Links: none (see Action History below)
+- Links: `/log-action` ("Log an Action" under the sun). See also Action
+  History below
 - Functionality: segmented control (Calendar / Impact / Eco-Dex; text
   labels only, no icons, scaled together when a translation is too long
   for its segment), calendar grid. The daily target is 3 until the user sets
-  one. After the first log of a day, "Set Your Daily Goal" under the sun
-  opens the target picker (full-screen dialog, no route), and the button
-  goes away once a target is set. Supports a
+  one. Until then, a button under the sun shows "Log an Action" before the
+  first log of a day. After that log, "Set Your Daily Goal" takes the same
+  place and opens the target picker (full-screen dialog, no route). The
+  button goes away once a target is set. The button and the "Daily goal
+  reached!" badge keep their places while hidden, so the calendar does not
+  move. The
+  sun and the calendar read one live month: a log shows at once, offline
+  too, and the day numbers show while the month loads. After one second
+  with no data the sun area shows a spinner and the days are dim. If the
+  listener fails later, the days it has read stay. At midnight the
+  calendar keeps the month on screen, except when a new month starts: then
+  it goes to that month. Supports a
   `?tab=` query parameter (`calendar` / `impact` / `ecodex`) so other
   screens can deep-link to a specific segment. While no action is
   logged today, the calendar shows a small sun, and on one visit in
@@ -249,6 +286,12 @@ burgers), and trend / category charts of the same window.
   daily-trend scatter chart with dashed mean line; category donut
   (Top 5 + Other) with center kg total and color-dot legend. Charts
   hide themselves when the window has insufficient data.
+- Live data: numbers and charts use the same live months as the
+  calendar, so a log counts at once, also while it waits offline. The
+  total card and the equivalency cards keep their place while the
+  months load, then the total and the charts show together. After one
+  second with no data the card shows a spinner. On a change of period
+  the last total stays, and it is dim after one second.
 
 ### Eco-Dex (embedded in Progress)
 Encyclopedia of planet facts organized by category, with a progress
@@ -293,10 +336,11 @@ unambiguous exit. Browse and log actions.
 - Tile height: the grid sizes a cell to the tile's content
   (`ActionLogScreen.tileHeightFor`) rather than to a fraction of its
   width. A 0.9 aspect ratio made a 179pt cell 199pt tall for a tile that
-  draws 180, which read as dead space above and below every card. Only
+  drew 180, which read as dead space above and below every card. Only
   the text block scales with the user's text scale, so the chrome does
   not inflate with it; tests pin that the tallest tile still fits at
-  scale 1.0, 1.3 and 2.0 (2026-09-02).
+  scale 0.8, 1.0, 1.3 and 2.0. The top of the symbol is level with the
+  top of the bell, whatever the title length.
 - Query params: `category` pre-selects the matching category tab on open
   (unknown values fall back to "All"); `sdg` pre-selects that goal's
   filter chip (SDG Detail opens it with `appRoutes.actionLogForSdg`); an
@@ -322,9 +366,9 @@ unambiguous exit. Browse and log actions.
   by default; Shuffle gives a new order each visit; a chosen sort is kept
   until the app is closed or the account changes), SDG filter chips that
   scroll away with the list, a "Clear filters" button while a category,
-  goal, search or pinned action is on, up to 4 "Recent Actions" above
-  the full list while none of them is on, action cards with
-  log confirmation (the science sheet opens from the info glyph on the
+  goal, search or pinned action is on, a "Recent Actions" title above
+  the full list while none of them is on (for a user with at least one
+  log), action cards with log confirmation (the science sheet opens from the info glyph on the
   dialog's description panel); and one custom-action tile in the
   transport and food category views -- "Log a Custom Transport action"
   and "Log a Custom Food action". The energy category has no such tile:
@@ -332,6 +376,10 @@ unambiguous exit. Browse and log actions.
   loggable actions promises a log it cannot deliver, so the energy
   calculator is reached from the Explore tab only. An empty filter
   result shows the "No actions found" state with no tile at all.
+- Recent Actions: closed on each visit, so the list does not move when
+  the page opens. The first tap reads the latest 10 logs and shows up to
+  4 library actions from them. Later openings in the same visit read
+  nothing, and a log does not move the open tiles.
 - Search matches the EN/JA/ES name and description of every action,
   ignoring case, accents and surrounding spaces ("carton" finds
   "Reciclar cartón").
@@ -343,12 +391,16 @@ unambiguous exit. Browse and log actions.
   under reduced motion). It reacts only to the first of these that
   applies:
   - a streak milestone: nothing, as it has its own celebration
-  - a new mascot level: proud, saying "Level {n}"
-  - a longest streak on a full week: proud, saying "{n} days: your
-    longest streak yet!"
+  - a new mascot level: proud, saying "Level {n}". A level that brings a
+    new mascot stage shows a gesture that opens at that stage, if there
+    is one
+  - a longest streak on a full week: a gesture from the rare pool, saying
+    "{n} days: your longest streak yet!". Without a code-drawn mascot:
+    proud
   - the day's first log: hops to the left and dances, saying "Streak
     started!" or "{n}-day streak!", with the days left to hatch an egg
-    while the user has one
+    while the user has one. In 20% of these logs, a gesture from the rare
+    pool replaces the dance
   - the daily challenge completed: a nod
   - today's count exactly at the daily goal (the user's target, else 3):
     the jump cheer
@@ -383,14 +435,21 @@ pins the contrast for every category on both themes (2026-09-02).
 
 ## Tab 2 -- Explore (`/explore`)
 
-Calculators and games as a top-level destination, each a labelled tile
-with a one-line description; every tile pushes its full-screen route.
+The garden, calculators and games as a top-level destination. The Garden
+card is at the top. Each calculator and game is a labelled tile with a
+one-line description. Every tile pushes its full-screen route.
 - Links:
+  - `/explore/garden` (Garden card)
   - Calculators: `/transport-calculator` (Transport),
     `/food-calculator` (Food), `/energy-calculator` (Home energy)
   - Learn and play: `/energy-explore` (Where your energy goes),
     `/quiz` (Higher or lower?), `/fact-pairs` (Fact pairs),
     `/fact-recall` (Fact recall)
+- Garden card: a still picture of the garden with one line of text. The
+  text is the first that applies: a birthday gift, the first seed
+  that waits, a magic drop, the number of thirsty plants, or a
+  subtitle. The card
+  shimmers until the garden is found. It is hidden without a mascot.
 - Functionality: two sections of `ExploreTile`s, each a tinted disc
   (category colour, icon in its readable tone; the quiz takes the
   scheme's primary, Fact pairs `categoryLearning` blue grey, Fact recall
@@ -409,6 +468,154 @@ with a one-line description; every tile pushes its full-screen route.
   found. No info icon: every tile carries its own subtitle. The fact
   game tiles dim with the others during the walkthrough but have no
   shimmer and no walkthrough item.
+
+### Garden (`/explore/garden`)
+An isometric garden of flowerbeds and paths in up to three biomes. Each
+biome has its own ground: grass in the meadow, yellow sand with shells on
+the coast, and leaf litter in the forest. The first mascot that the user
+chose decides the home biome: the meadow for the seed, the coast for the
+coral and the forest for the fungi. The shop hut stands on cobbles. The
+grounds blend at their edges, with leaves, sand and grass that drift
+across. The mascot strolls on the paths by itself, and does the planting,
+watering and moving that the user asks for.
+- Reached from: the Garden card on Explore, and "Plant" on a seed page
+  that a deep link opened.
+- Parameter: `/explore/garden?plant={kind}` hands a seed to the garden.
+  The garden map opens to choose a bed for it. The garden reads a new
+  value only while it is already open, so a first open at this address
+  does not open the map. An unknown kind, a kind that the user
+  does not own, a garden that still loads, or an open map or dialog: no
+  effect.
+- Links:
+  - `/explore/garden/shop` (the shop hut in the garden, the Shop button
+    while the hut is not fully in view, and "Visit the shop" on the
+    garden map)
+  - `/mascot-selection` (if no mascot)
+- Planting: the panel shows a tray with the seeds in the bag and a count
+  per kind. Choose a seed and then a free bed on the garden map (a
+  sheet), or an empty bed and then a seed. A chosen seed and a move can
+  be cancelled. A planted seed lies in the soil and stays a seed until its
+  first watering. Then it is a sprout.
+- Watering: a drop above each thirsty plant marks it (one watering per
+  plant per day), and one tap on that plant waters it. A full-grown plant
+  is thirsty only when it is dry. A hint explains the tap. The hint
+  welcomes the user back after 3 or more days. The days count from the
+  newest watering or the last day with a logged action, whichever is
+  later.
+  With no thirsty plant in view, the hint is a button that shows the
+  number and the direction, and moves the camera there.
+  The garden map also shows the drop, and its screen reader labels give
+  the same state as the garden.
+- Magic drop: the first logged action of a day can bring a blue drop with
+  a gold rim and a rainbow shimmer to a growing plant of the same
+  category. It waits until the user taps it, and adds one growth step on
+  top of the daily watering. In 10% of the cases, the tap also starts a
+  lucky rain that waters every other thirsty plant.
+  The message after the log says that a drop came, and the panel explains
+  the drop while it waits.
+- Plant details: a tap on any plant shows its stage, the waterings to the
+  next stage, Water, and Move, which keeps the growth. After a tap that
+  waters, a note says what the water did: the seed sprouted, the growth
+  is back, or the plant woke. The story of the plant
+  follows, with the number of actions that the user logged in its
+  category. A plant that this app does not know asks for an app update
+  and has no buttons.
+- Camera: shows the whole garden while it is small, else follows the
+  mascot. When it shows only a part and no thirsty plant is in view, the
+  garden opens on the nearest thirsty plant. Drag to pan, pinch to zoom.
+  The Follow button returns to the mascot. So do 4 seconds with no touch
+  after a drag or a pinch, and 10 seconds after a look at a place from the
+  map or a button. The camera stays on a plant whose details are open, and
+  first brings the whole plant into view.
+- Garden map: the Map button opens it. It marks the place of the mascot
+  and the thirsty plants. A tap on a bed moves the camera there at once
+  and sends the mascot there for a look. The camera shows the flowerbed
+  while the mascot is busy, and follows the mascot when it starts to walk
+  there. It does not follow if the user looks somewhere else first. The
+  Map and Follow buttons carry words up to text scale 1.3, then only
+  icons. The Shop button always carries its word.
+- Birthday gift: a button at the top left while a golden lavender seed
+  waits. It opens a celebration with "plant now" or "keep it for later".
+- Eco actions: a butterfly visits for each action logged today, up to
+  five.
+- Panel with a thirsty plant: it names a plant that grows with the next
+  watering.
+- Panel at rest (nothing is thirsty and no seed is left): it thanks the
+  user for today's actions or invites them to log one. It also names the
+  locked seed that needs the fewest actions. It has no buttons.
+- Empty garden or empty bed with no seed in the bag: a button to the shop
+  when the user can pay for a seed, else a Log Action button.
+- Withering: a plant without water loses colour, then shows a lower
+  stage, and at last is dormant. It never dies, and a seed never withers.
+  Only water stops it. One watering makes the plant fresh at the stage
+  it shows, and the lost stages do not come back. PLAN_PHASE_5.md section 5.4 has the timing.
+- After a purchase the garden shows it: rain with a rainbow, or the
+  camera on the new land.
+- A watering shows at once and saves a few seconds after the last tap.
+  Under reduced motion the mascot's work is done at once and the camera
+  jumps. With a screen reader the camera shows the whole garden.
+- Tapping the mascot makes it wave.
+- At bed time the mascot sleeps in its hammock beside the shop hut. A tap
+  wakes it: it yawns, gets out and waves, and is then also on Home. A
+  screen reader hears a button "Wake {name}". After 2 minutes with no
+  touch it goes back to bed. It gets up for a task and goes back after
+  it.
+- A load over 5 seconds shows an offline message with a retry. A failed
+  load shows an error with a retry. A failed save shows a snackbar.
+
+### Garden shop (`/explore/garden/shop`)
+Sells seeds, rain and land for points. A purchase never lowers the level.
+- Reached from: the garden (shop hut, Shop button, garden map).
+- Links:
+  - `/explore/garden/shop/seed/{kind}` (seed tile)
+  - Back to the garden (after a purchase, or "Plant" on the seed page)
+- Functionality, from the top:
+  - Balance card: points to spend, and the number of free beds. With no
+    free bed it leads to the land section.
+  - Seeds: a grid with one tile per plant kind, at least two in a row. A
+    tile shows the drawn seed, with no soil under it, and the price only.
+    The golden lavender is never for sale, so its tile has no price. A
+    tap opens the seed page, which shows the state. A screen reader hears
+    the state on the tile.
+  - Rain: waters every thirsty plant. Only a line of text when no plant
+    is thirsty.
+  - Garden size: per owned biome a row or a column of new beds with a
+    small plan, and per missing biome a preview with a buy button. A
+    progress bar shows how much of the biome price the balance covers,
+    until it covers all of it.
+- Each purchase has a confirm dialog with the price and the points that
+  remain. For a seed, it warns when no bed is free. Too few points: the
+  button says how many more the user needs.
+- After a seed or land, a celebration offers the next step. Rain returns
+  to the garden at once.
+- Offline: the shop refuses the purchase. A slow purchase shows that it
+  waits for a connection.
+- A skeleton shows while the shop loads. A failed load shows an error
+  with a retry.
+
+### Garden seed (`/explore/garden/shop/seed/{kind}`)
+Everything about one seed. An unknown kind opens the sunflower.
+- Reached from: a seed tile in the garden shop.
+- Links:
+  - `/log-action?category={category}` (Log Action, on a locked seed)
+  - Back to the garden with the seed ("Plant"). After a deep link it
+    opens `/explore/garden?plant={kind}`.
+  - Back to the land section of the shop ("Add flowerbeds")
+- Functionality, from the top:
+  - The drawn seed, the plant name, the action category and the story of
+    the plant. The sunflower and the golden lavender have no category.
+  - How it grows: the seed and the four growth stages in order, and a
+    line about the full-grown plant. The "Seed" step shows the seed with
+    no soil and no symbol.
+  - State of the seed:
+    - Buyable: a buy button with the price. The confirm dialog and the
+      celebration are those of the shop.
+    - In the bag: Plant with the count, then a button to buy another.
+    - Locked: a lock, the progress to 10 actions in the category
+      ("6/10") with a bar, and Log Action.
+    - Golden lavender: "Birthday gift" and the next birthday.
+- A spinner shows while the account loads. A failed load shows an error
+  with a retry.
 
 ## Transport Calculator (`/transport-calculator`)
 
@@ -935,7 +1142,8 @@ Settings hub.
 - Functionality: Manage reminders tile (see below), language selector, theme picker, "Replay
   walkthrough" tile under Support (confirm dialog, then clears the
   user's `settings.walkthroughFound` and opens Home so the intro pops
-  straight away), haptics switch, analytics toggle, section tiles.
+  straight away), "Your mascot's bed time" row (asks for the start, then the end; the same
+  time twice means that the mascot never goes to bed), haptics switch, analytics toggle, section tiles.
 - Notifications section, at the top, two fixed tiles:
   - Manage reminders: opens Reminders. Its subtitle reads "Notifications
     are blocked" while a reminder switch is on but the OS blocks them
@@ -954,7 +1162,8 @@ Settings hub.
     tile (system time picker, default 18:00, disabled while the toggle
     is off). One local notification a day nudges the user to complete
     the daily challenge that unlocks the eco-fact; its body is the
-    teaser question of that day's fact. Once today's challenge is
+    teaser question of that day's fact. A second line warns of garden
+    plants that lose a stage within two days. Once today's challenge is
     done, today's reminder is dropped. The app asks the OS for
     notification permission after a completed daily challenge, unless
     the OS already has an answer. A refusal there leaves the toggle on,
@@ -1067,6 +1276,10 @@ All values are full paths suitable for `context.push` / `context.go`.
 | `explore`                 | `/explore`                        |
 | `profile`                 | `/profile`                        |
 | `mascot`                  | `/home/mascot`                    |
+| `garden`                  | `/explore/garden`                 |
+| `gardenPlanting(kind)`    | `/explore/garden?plant={kind}`    |
+| `gardenShop`              | `/explore/garden/shop`            |
+| `gardenSeed(kind)`        | `/explore/garden/shop/seed/{kind}` |
 | `mascotLab` (debug only)  | `/home/mascot/lab`                |
 | `dailyFact`               | `/home/daily-fact`                |
 | `challenges`              | `/home/challenges`                |

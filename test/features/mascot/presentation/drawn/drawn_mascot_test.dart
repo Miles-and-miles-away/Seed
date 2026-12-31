@@ -44,6 +44,12 @@ final _celebrationPoses = <String, MascotPose>{
   'evolve gasp': evolve(const MascotPose(), evolveGaspSeconds / 2),
   'evolve crouch': evolve(const MascotPose(), evolveGaspSeconds + 0.17),
   'hatch asleep': hatch(const MascotPose(), 0.3),
+  for (var step = 0; step < 4; step++)
+    'stroll $step': stroll(const MascotPose(), step / 4 / strollStepsPerSecond),
+  for (final progress in [0.3, 0.5, 0.7]) ...{
+    'sow $progress': sow(const MascotPose(), progress),
+    'pour $progress': pour(const MascotPose(), progress),
+  },
   'hatch look': hatch(const MascotPose(), 1.5),
   'hatch gasp': hatch(const MascotPose(), hatchGaspSeconds - 0.3),
   for (final frame in _hopWiggleFrames)
@@ -108,10 +114,11 @@ const _thumbPoses = ['rest', 'smile', 'wave'];
 const _portraitPoses = ['rest', 'smile', 'wave', 'wink'];
 const _sheetSize = Size(1580, 600);
 const _portraitSheetSize = Size(1200, 1200);
-const _goldenScale = 2.0;
+const _magicScale = 2.0;
 final _lineUpSize = Size(drawnSpeciesIds.length * 520, 460);
 const _opaque = 128;
 const _pixelsPerUnit = 2;
+const _light = 160;
 const _eyeSamples = 32;
 const _clearanceStep = 0.05;
 const _minEyeClearance = 0.3;
@@ -141,7 +148,15 @@ class _Raster {
   final int side;
   final ByteData rgba;
 
+  int colourAt(Offset unit) {
+    final x = (unit.dx * _pixelsPerUnit).round();
+    final y = (unit.dy * _pixelsPerUnit).round();
+    return rgba.getUint32((y * side + x) * 4);
+  }
+
   bool opaque(int x, int y) => rgba.getUint8((y * side + x) * 4 + 3) >= _opaque;
+
+  bool light(int x, int y) => rgba.getUint8((y * side + x) * 4 + 2) >= _light;
 
   Iterable<int> get _range => Iterable.generate(side);
 
@@ -159,10 +174,7 @@ class _Raster {
   );
 }
 
-Future<_Raster> _rasterise(
-  WidgetTester tester,
-  DrawnMascotPainter painter,
-) async {
+Future<_Raster> _rasterise(WidgetTester tester, CustomPainter painter) async {
   const side = DrawnMascotPainter.designSize * _pixelsPerUnit;
   final recorder = ui.PictureRecorder();
   painter.paint(Canvas(recorder), const Size.square(side));
@@ -260,13 +272,13 @@ Widget _band(Brightness brightness, List<Widget> rows) {
   );
 }
 
-Future<void> _expectGolden(
+Future<void> _expectMagic(
   WidgetTester tester,
   Size size,
   List<Widget> bands,
   String file,
 ) async {
-  sizeViewport(tester, size: size * _goldenScale);
+  sizeViewport(tester, size: size * _magicScale);
   await tester.pumpWidget(
     Directionality(
       textDirection: TextDirection.ltr,
@@ -298,7 +310,7 @@ void main() {
   // Anti-aliasing differs per platform; the goldens are macOS renders.
   group('approved look', skip: !Platform.isMacOS, () {
     testWidgets('the cast line-up', (tester) async {
-      await _expectGolden(tester, _lineUpSize, [
+      await _expectMagic(tester, _lineUpSize, [
         for (final brightness in Brightness.values.reversed)
           _band(brightness, [
             for (final size in [_heroSize, _thumbSize])
@@ -319,7 +331,7 @@ void main() {
 
     for (final speciesId in drawnSpeciesIds) {
       testWidgets('the $speciesId contact sheet', (tester) async {
-        await _expectGolden(tester, _sheetSize, [
+        await _expectMagic(tester, _sheetSize, [
           _band(Brightness.light, [
             for (final stage in _stages)
               _spread([
@@ -342,7 +354,7 @@ void main() {
       });
 
       testWidgets('the $speciesId portrait sheet', (tester) async {
-        await _expectGolden(tester, _portraitSheetSize, [
+        await _expectMagic(tester, _portraitSheetSize, [
           _band(Brightness.light, [
             for (final stage in _stages)
               _spread([
@@ -357,6 +369,103 @@ void main() {
         ], '${speciesId}_portrait_sheet.png');
       });
     }
+  });
+
+  test('the front view keeps its hands and feet', () {
+    const pose = MascotPose(armL: 0.3, armR: -0.2, kickL: 0.5);
+    final joints = drawnMascotPainter('coral', 3, pose).joints;
+    for (final (joint, place) in [
+      (joints.handL, const Offset(11.3, 70.3)),
+      (joints.handR, const Offset(85.8, 76.1)),
+      (joints.footL, const Offset(37.3, 93.5)),
+      (joints.footR, const Offset(61.5, 96)),
+    ]) {
+      expect((joint - place).distance, lessThan(0.1));
+    }
+  });
+
+  for (final id in drawnSpeciesIds) {
+    test('$id closes its feet in a turn and steps the way it faces', () {
+      Offset gap(MascotPose pose) {
+        final joints = drawnMascotPainter(id, 3, pose).joints;
+        return joints.footR - joints.footL;
+      }
+
+      final edgeOn = gap(const MascotPose(slide: 0.9)).dx;
+      expect(edgeOn / gap(const MascotPose()).dx, closeTo(0.436, 0.001));
+
+      double step({required bool away}) {
+        MascotJoints at(double kick) => drawnMascotPainter(
+          id,
+          3,
+          MascotPose(slide: 0.99, away: away, kickL: kick),
+        ).joints;
+        return at(1).footL.dx - at(0).footL.dx;
+      }
+
+      expect(step(away: false), greaterThan(1));
+      expect(step(away: true), lessThan(-1));
+    });
+
+    test('$id swaps its sides with the back view and the mirror', () {
+      for (final (away, mirrored) in const [
+        (false, false),
+        (false, true),
+        (true, false),
+        (true, true),
+      ]) {
+        DrawnMascotPainter at(double slide) => drawnMascotPainter(
+          id,
+          3,
+          MascotPose(slide: slide, away: away, mirrored: mirrored),
+        );
+        final way = away == mirrored ? 1 : -1;
+        final reason = 'away $away mirrored $mirrored';
+        expect(at(0).swivel, way, reason: reason);
+        expect([at(0).layerOf(-1), at(0).layerOf(1)], [0, 0], reason: reason);
+        final turned = at(0.9);
+        expect(
+          [turned.layerOf(-1), turned.layerOf(1)],
+          [way, -way],
+          reason: reason,
+        );
+      }
+    });
+  }
+
+  testWidgets('a turn brings the near arm in front and hides the far one', (
+    tester,
+  ) async {
+    const arm = Offset(15, 73);
+    const limb = 0x9F8EEAFF;
+    const body = 0xB3A4F5FF;
+    for (final slide in [-0.9, 0.9]) {
+      final raster = await _rasterise(
+        tester,
+        drawnMascotPainter('coral', 3, MascotPose(slide: slide)),
+      );
+      final near = Offset(50 - arm.dx * slide.sign, arm.dy);
+      final far = Offset(50 + arm.dx * slide.sign, arm.dy);
+      expect(raster.colourAt(near), limb);
+      expect(raster.colourAt(far), body);
+    }
+  });
+
+  testWidgets('the shine stays on its side when the scene flips', (
+    tester,
+  ) async {
+    const shine = Offset(40.7, 52.3);
+    final (left, right) = (
+      await _rasterise(tester, drawnMascotPainter('coral', 3)),
+      await _rasterise(
+        tester,
+        drawnMascotPainter('coral', 3, const MascotPose(mirrored: true)),
+      ),
+    );
+    final opposite = Offset(100 - shine.dx, shine.dy);
+    expect(right.colourAt(opposite), left.colourAt(shine));
+    expect(right.colourAt(shine), left.colourAt(opposite));
+    expect(left.colourAt(shine), isNot(left.colourAt(opposite)));
   });
 
   // A flat translucent fill shows a doubled or a missed strip at the split.
@@ -882,6 +991,48 @@ void main() {
     }
   });
 
+  testWidgets('notes and Zzz read the same on a mirrored mascot', (
+    tester,
+  ) async {
+    /// The light lines of the last mark in the air, from their own corner.
+    Future<({Set<(int, int)> shape, bool onRight})> mark(
+      MascotPose pose,
+      MascotPose bare,
+    ) async {
+      final [a, b] = [
+        for (final each in [pose, bare])
+          await _rasterise(tester, _Seen(drawnMascotPainter('seed', 1, each))),
+      ];
+      final marked = {
+        for (var y = 0; y < a.side; y++)
+          for (var x = 0; x < a.side; x++)
+            if (a.light(x, y) && !b.opaque(x, y)) (x, y),
+      };
+      final left = marked.map((at) => at.$1).reduce(math.min);
+      final top = marked.map((at) => at.$2).reduce(math.min);
+      return (
+        shape: {for (final (x, y) in marked) (x - left, y - top)},
+        onRight: left > a.side / 2,
+      );
+    }
+
+    const late = 0.86;
+    for (final (pose, mirroredOnRight) in const [
+      (MascotPose(tune: late), true),
+      (MascotPose(snooze: late), false),
+    ]) {
+      final plain = await mark(pose, const MascotPose());
+      final mirrored = await mark(
+        pose.copyWith(mirrored: true),
+        const MascotPose(mirrored: true),
+      );
+      final (a, b) = (plain.shape, mirrored.shape);
+      expect(a.length, greaterThan(50));
+      expect(a.intersection(b).length / a.union(b).length, greaterThan(0.75));
+      expect((plain.onRight, mirrored.onRight), (true, mirroredOnRight));
+    }
+  });
+
   test('Zzz rises with every second breath, not all the time', () {
     double snooze(double seconds) => sleep(const MascotPose(), seconds).snooze;
     expect(snooze(0), 0);
@@ -933,4 +1084,24 @@ void main() {
     expect(closing, inExclusiveRange(0, 1));
     expect(opening, inExclusiveRange(0, 1));
   });
+}
+
+/// A painter as a scene shows it, which flips a mirrored mascot.
+class _Seen extends CustomPainter {
+  const _Seen(this.painter);
+
+  final DrawnMascotPainter painter;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (painter.pose.mirrored) {
+      canvas
+        ..translate(size.width, 0)
+        ..scale(-1, 1);
+    }
+    painter.paint(canvas, size);
+  }
+
+  @override
+  bool shouldRepaint(_Seen oldDelegate) => true;
 }

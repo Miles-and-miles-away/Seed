@@ -4,6 +4,7 @@ library;
 
 // Data layer - Models
 export 'data/models/action_reminder_model.dart';
+export 'data/models/bed_time.dart';
 export 'data/models/user_settings_model.dart';
 
 // Data layer - Repositories

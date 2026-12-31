@@ -1,10 +1,16 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart' show StateProvider;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
+import 'package:seed_app/features/actions/presentation/providers/outbox_providers.dart';
+import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/progress/data/impact_equivalencies_data.dart';
+import 'package:seed_app/features/progress/data/models/daily_summary_model.dart';
 import 'package:seed_app/features/progress/domain/entities/co2_chart_data.dart';
 import 'package:seed_app/features/progress/domain/entities/co2_stats.dart';
 import 'package:seed_app/features/progress/domain/entities/impact_equivalency.dart';
@@ -12,10 +18,15 @@ import 'package:seed_app/features/progress/domain/entities/time_period.dart';
 import 'package:seed_app/features/progress/presentation/providers/co2_chart_data_provider.dart';
 import 'package:seed_app/features/progress/presentation/providers/co2_stats_provider.dart';
 import 'package:seed_app/features/progress/presentation/providers/progress_providers.dart';
+import 'package:seed_app/features/progress/presentation/widgets/co2_category_chart.dart';
+import 'package:seed_app/features/progress/presentation/widgets/co2_total_card.dart';
+import 'package:seed_app/features/progress/presentation/widgets/co2_trend_chart.dart';
 import 'package:seed_app/features/progress/presentation/widgets/equivalency_info_sheet.dart';
 import 'package:seed_app/features/progress/presentation/widgets/equivalency_row.dart';
 import 'package:seed_app/features/progress/presentation/widgets/impact_dashboard.dart';
-import 'package:seed_app/shared/widgets/info_affordance.dart';
+import 'package:seed_app/features/progress/presentation/widgets/slow_load.dart';
+import 'package:seed_app/shared/providers/clock_provider.dart';
+import 'package:seed_app/shared/widgets/widgets.dart';
 
 import '../../../../helpers/test_helpers.dart';
 
@@ -99,20 +110,28 @@ Co2Stats _statsFor(TimePeriod period) {
   };
 }
 
+/// Holds the stats of This Week back, like a month that still loads.
+final _weekLoading = StateProvider<bool>((_) => false);
+
 Future<void> _pumpDashboard(WidgetTester tester) async {
   await tester.pumpWidget(
     createTestWidget(
       scaffold: true,
       overrides: [
-        co2StatsProvider.overrideWith((ref, period) async => _statsFor(period)),
+        co2StatsProvider.overrideWith(
+          (ref, period) =>
+              period == TimePeriod.thisWeek && ref.watch(_weekLoading)
+              ? const AsyncLoading()
+              : AsyncData(_statsFor(period)),
+        ),
         impactEquivalenciesDataProvider.overrideWith(
           (_) async => _equivalencyFixture,
         ),
         co2TrendDataProvider.overrideWith(
-          (ref, period) async => _emptyTrend(period),
+          (ref, period) => AsyncData(_emptyTrend(period)),
         ),
         co2CategoryDataProvider.overrideWith(
-          (ref, period) async => _emptyCategory,
+          (ref, period) => const AsyncData(_emptyCategory),
         ),
       ],
       child: const ImpactDashboard(),
@@ -131,15 +150,117 @@ void main() {
       expect(find.text('CO2e saved today'), findsOneWidget);
     });
 
+    testWidgets('the card waits at its final place, then all shows at once', (
+      tester,
+    ) async {
+      sizeViewport(tester, size: const Size(412, 2000));
+      final semantics = tester.ensureSemantics();
+      final june = StreamController<List<DailySummaryModel>>();
+      addTearDown(() => unawaited(june.close()));
+      await tester.pumpWidget(
+        createTestWidget(
+          scaffold: true,
+          overrides: [
+            clockProvider.overrideWithValue(() => DateTime(2026, 6, 17, 12)),
+            userIdProvider.overrideWithValue('u'),
+            summaryOverlayProvider.overrideWithValue((days, _, _) => days),
+            serverMonthSummariesProvider.overrideWith((_, _) => june.stream),
+            impactEquivalenciesDataProvider.overrideWith(
+              (_) async => _equivalencyFixture,
+            ),
+          ],
+          child: const ImpactDashboard(),
+        ),
+      );
+      await tester.pump();
+      final waiting = tester.getRect(find.byType(Co2TotalCard));
+      expect(find.bySemanticsLabel(RegExp('Loading')), findsOne);
+      expect(find.text('CO2e saved today'), findsOne);
+      expect(find.bySemanticsLabel(RegExp('0${unitSpace}g')), findsNothing);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+
+      await tester.pump(SlowLoad.delay);
+      expect(find.byType(CircularProgressIndicator), findsOne);
+      expect(tester.getRect(find.byType(Co2TotalCard)), waiting);
+
+      june.add([
+        for (final day in ['15', '17'])
+          DailySummaryModel(
+            date: '2026-06-$day',
+            totalCo2Grams: 1500,
+            categoryCo2Grams: const {'food': 1500},
+          ),
+      ]);
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.bySemanticsLabel(RegExp('Loading')), findsNothing);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.text('1.5${unitSpace}kg'), findsOne);
+      expect(tester.getRect(find.byType(Co2TotalCard)), waiting);
+      final charts = [Co2TrendChart, Co2CategoryChart];
+      final places = [
+        for (final chart in charts) tester.getTopLeft(find.byType(chart)),
+      ];
+      await tester.pumpAndSettle();
+      expect([
+        for (final chart in charts) tester.getTopLeft(find.byType(chart)),
+      ], places);
+      semantics.dispose();
+    });
+
+    testWidgets('a retry reads the months again', (tester) async {
+      var reads = 0;
+      await tester.pumpWidget(
+        createTestWidget(
+          scaffold: true,
+          overrides: [
+            clockProvider.overrideWithValue(() => DateTime(2026, 6, 17, 12)),
+            userIdProvider.overrideWithValue('u'),
+            summaryOverlayProvider.overrideWithValue((days, _, _) => days),
+            serverMonthSummariesProvider.overrideWith(
+              (_, _) => ++reads == 1
+                  ? Stream.error(StateError('no access'))
+                  : Stream.value(const []),
+            ),
+          ],
+          child: const ImpactDashboard(),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(ErrorDisplay), findsOne);
+
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ErrorDisplay), findsNothing);
+      expect(find.text('0${unitSpace}g'), findsOne);
+      expect(reads, 2);
+    });
+
     testWidgets('switching to This Week updates the displayed total', (
       tester,
     ) async {
       await _pumpDashboard(tester);
 
+      final loading = ProviderScope.containerOf(
+        tester.element(find.byType(ImpactDashboard)),
+      ).read(_weekLoading.notifier)..state = true;
       await tester.tap(find.text('This Week'));
       await tester.pump();
       // The last total holds the layout while the new period loads.
-      expect(find.text('1.5${unitSpace}kg'), findsOneWidget);
+      final total = find.text('1.5${unitSpace}kg');
+      final dim = find.ancestor(
+        of: total,
+        matching: find.byWidgetPredicate((w) => w is Opacity && w.opacity < 1),
+      );
+      expect(total, findsOneWidget);
+      expect(dim, findsNothing);
+      await tester.pump(SlowLoad.delay);
+      expect(total, findsOneWidget);
+      expect(dim, findsOneWidget);
+      loading.state = false;
       await tester.pumpAndSettle();
 
       // 7200g -> 7.2 kg
@@ -183,21 +304,23 @@ void main() {
           scaffold: true,
           overrides: [
             co2StatsProvider.overrideWith(
-              (ref, period) async => const Co2Stats(
-                totalGrams: 0,
-                previousTotalGrams: 0,
-                percentChange: 0,
-                period: TimePeriod.today,
+              (ref, period) => const AsyncData(
+                Co2Stats(
+                  totalGrams: 0,
+                  previousTotalGrams: 0,
+                  percentChange: 0,
+                  period: TimePeriod.today,
+                ),
               ),
             ),
             impactEquivalenciesDataProvider.overrideWith(
               (_) async => _equivalencyFixture,
             ),
             co2TrendDataProvider.overrideWith(
-              (ref, period) async => _emptyTrend(period),
+              (ref, period) => AsyncData(_emptyTrend(period)),
             ),
             co2CategoryDataProvider.overrideWith(
-              (ref, period) async => _emptyCategory,
+              (ref, period) => const AsyncData(_emptyCategory),
             ),
           ],
           child: const ImpactDashboard(),
@@ -223,24 +346,26 @@ void main() {
         ],
         totalGrams: 1000,
       );
-      final month = Completer<Co2CategoryData>();
+      final month = StateProvider<AsyncValue<Co2CategoryData>>(
+        (_) => const AsyncLoading(),
+      );
       await tester.pumpWidget(
         createTestWidget(
           scaffold: true,
           overrides: [
             co2StatsProvider.overrideWith(
-              (ref, period) async => _statsFor(period),
+              (ref, period) => AsyncData(_statsFor(period)),
             ),
             impactEquivalenciesDataProvider.overrideWith(
               (_) async => _equivalencyFixture,
             ),
             co2TrendDataProvider.overrideWith(
-              (ref, period) async => _emptyTrend(period),
+              (ref, period) => AsyncData(_emptyTrend(period)),
             ),
             co2CategoryDataProvider.overrideWith(
               (ref, period) => period == TimePeriod.thisMonth
-                  ? month.future
-                  : Future.value(category),
+                  ? ref.watch(month)
+                  : const AsyncData(category),
             ),
           ],
           child: const ImpactDashboard(),
@@ -253,7 +378,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('By category, last 7 days'), findsOneWidget);
 
-      month.complete(category);
+      ProviderScope.containerOf(
+        tester.element(find.byType(ImpactDashboard)),
+      ).read(month.notifier).state = const AsyncData(
+        category,
+      );
       await tester.pumpAndSettle();
       expect(find.text('By category, last 30 days'), findsOneWidget);
     });
