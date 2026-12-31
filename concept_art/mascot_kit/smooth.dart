@@ -582,13 +582,6 @@ class Walker {
   double _sinking(double left, int i) =>
       _growth((left - _sinkSpread * i / (parts - 1)) / _sinkSeconds);
 
-  /// How much of the ground part [i] shows at [since] of [seconds] of work. They
-  /// sink as it starts and are back at its end.
-  double cleared(double since, double seconds, int i) => _sinking(
-    _sinkSeconds + _sinkSpread - math.min(since, seconds - since),
-    i,
-  );
-
   /// How much of the ground part [i] shows [t] seconds after the growth starts.
   double growing(double t, int i) =>
       _growth((t - _growSpread * i / (parts - 1)) / _growSeconds);
@@ -758,7 +751,7 @@ class Walker {
 
   /// Companion [i] follows the path late, with no part in the waddle. Its place
   /// is relative to the ground point [body].
-  Drift _drift(double t, int i, _Ground body) {
+  Drift _drift(double t, int i, _Ground body, double? clock) {
     final now = _path(_u(t));
     final then = _path(_u(t - _followLate * (1 + i * 0.3)));
     // Fish 0 is on the left, fish 1 on the right.
@@ -780,9 +773,7 @@ class Walker {
     double arc(double from) => fish ? 0 : _arc * math.sin(math.pi * part(from));
     final free = fish ? 1.0 : _fly(t);
     final jump = _span(t - late, takeoff - 0.3, landing + 0.8, 0.5);
-    final float = math.sin(
-      t * 2 * math.pi / _cycle(_floatSeconds * (1 + i * 0.2)),
-    );
+    final float = math.sin(_clocked(t, clock, _floatSeconds * (1 + i * 0.2)));
     return (
       by: Offset(
         (now.x - body.x + lag * (near ? _lead : 1)) * free,
@@ -796,9 +787,13 @@ class Walker {
     );
   }
 
-  /// The pose at [t] seconds and the place of the body on the ground.
-  (Pose, _Ground) at(double t) {
-    if (before != null && t < since) return before!.at(t);
+  double _clocked(double t, double? clock, double seconds) =>
+      (clock ?? t) * 2 * math.pi / (clock == null ? _cycle(seconds) : seconds);
+
+  /// The pose at [t] seconds and the place of the body on the ground. With the
+  /// [clock] of the idle pose, the breath and the blinks go on from it.
+  (Pose, _Ground) at(double t, {double? clock}) {
+    if (before != null && t < since) return before!.at(t, clock: clock);
     final Gait(
       :waddle,
       :topSway,
@@ -818,7 +813,7 @@ class Walker {
         smoothstep(0, 1.2 * _soft, u) *
         (1 - smoothstep(_n - 1.2 * _soft, _n * 1.0, u));
     final side = on * math.sin(phase);
-    final breathing = t * 2 * math.pi / _cycle(_breathSeconds);
+    final breathing = _clocked(t, clock, _breathSeconds);
     // The lean goes on after the last step.
     final v = (t - start) * cadence;
     double turned(double late) =>
@@ -1034,7 +1029,9 @@ class Walker {
         armL: arm(1),
         legR: ball ? const LegPose() : leg(0),
         legL: ball ? const LegPose() : leg(1),
-        blink: _blink(still ? t % _blinkLoop : t, _blinks),
+        blink: clock == null
+            ? _blink(still ? t % _blinkLoop : t, _blinks)
+            : _blink(clock % _blinkLoop, blinks),
         smile: [
           up,
           dance,
@@ -1057,7 +1054,7 @@ class Walker {
         fly: _fly(t),
         wing: _fly(t) * wingAt(t),
         drift: [
-          for (final i in const [0, 1]) _drift(t, i, body),
+          for (final i in const [0, 1]) _drift(t, i, body, clock),
         ],
         ground: [for (var i = 0; i < parts; i++) _grown(t, i)],
       ),

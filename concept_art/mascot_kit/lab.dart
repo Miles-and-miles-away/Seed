@@ -92,7 +92,7 @@ Map<String, Clip> clipsOf(String kind, int stage) {
     return (
       seconds: to - from,
       paint: (c, t, now, _) {
-        final (pose, body) = walk.at(from + t);
+        final (pose, body) = walk.at(from + t, clock: now);
         final p = makeWay(w, idle(w, now), pose, t, to - from);
         walk.paintPose(c, p, (x: body.x - at.x, z: body.z - at.z));
       },

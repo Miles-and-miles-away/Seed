@@ -199,12 +199,20 @@ gaps.
   back, with no spin. Stage 1 has no hands, so it holds the tool in its
   mouth.
 - **K47. The small foot stamp in the cheer stays** (owner decision).
-- **K48. Companions and ground parts make way before a walk and garden
-  work** (owner decision). No companion jumps. In the first half second the
-  fish swim behind the body to their usual places, and the bird flies over
-  the canopy to its perch. The ground parts sink (K39). At the end, the
-  companions go back to where `idle` has them, and the ground parts grow
-  again. A gesture on the spot keeps its ground parts.
+- **K48. Companions make way before a walk and garden work** (owner
+  decision). No companion jumps. In the first half second the fish swim
+  behind the body to their usual places, and the bird flies over the canopy
+  to its perch. At the end, they go back to where `idle` has them.
+  The ground parts sink only for a walk (K39). They stay up for a gesture on
+  the spot, for garden work and while the mascot stands with a tool (owner
+  decision). The arms and the tool go in front of them (K50).
+- **K49. The breath and the blinks have one clock.** A walk or an action
+  goes on from the breath of the rest (`clock` in `Walker.at`). It does not
+  start a new breath.
+- **K50. The arms and the tool go in front of the ground parts** (owner
+  decision). Up to a turn of 36 degrees the near ground parts go before the
+  body and all arms in the drawing order. In a larger turn they go between
+  the body and the near arm (`groundFirst`).
 
 Retired: K5 (now K6), K12 (now K11), K15 and K29 (now K13), K20 (now
 K30), K22 (now K21), K26 (now K23), K40 and K41 (now K19), K28 (now K46).
@@ -412,8 +420,8 @@ place. These use it:
   drops or seeds. The tools are the can and the seed pouch (`Tool`).
 - `carry` gives the pose with a tool. `work` puts a `GardenAct` on it:
   `water` (2.6 s, can), `plant` (2.4 s, pouch) or `admire` (2.6 s, either
-  tool). `work` also sinks the ground parts. With `over` it brings the
-  companions home (K48).
+  tool). With `over` it brings the companions home (K48). Neither of them
+  sinks the ground parts.
 - The garden films use a scale of 0.84 (`_gardenScale` in
   `smooth_test.dart`), so that the water stays in the cell. This is a film
   value, not a rule for the app.
@@ -516,8 +524,6 @@ This is the one live list for this workstream.
   eye.
 - **W35.** Coral: in the walk the body hides most of the can. In the change of
   hands, part of the can shows between the feet for a few frames.
-- **W36.** Fungi stage 4: at rest with a tool in the hand, the baby mushrooms
-  overlap the tool. In the work they are in the ground (K48).
 - **W37.** Skip: one foot hides the other at the first landing and near the
   last step. The rear fish of coral stage 4 trails.
 - **W38.** The gestures are checked only from the rest view.
@@ -560,7 +566,8 @@ base (`_drawBird` in `seed4.dart`). The owner had said that the wing sat too
 near the eye. The turn repairs and the motion lessons are in
 `design_notes.md`.
 
-1. **Repair the open faults:** W19, W20, W22, W26 to W28 and W31 to W43.
+1. **Repair the open faults:** W19, W20, W22, W26 to W28, W31 to W35
+   and W37 to W43.
 2. **Owner review** of the motion at speed, with W2, W24, W25 and W29, and of
    the stills of stages 1, 3 and 4.
 3. **Persona panel** on the present kit. It gives opinions, not a verdict
@@ -580,6 +587,8 @@ near the eye. The turn repairs and the motion lessons are in
    - For a walk, pass each pose through `makeWay`. For a garden act, pass `over`
      to `work`. Give both the pose of `idle` in each frame. If not, the bird or
      the fish jumps (K48).
+   - Give `Walker.at` the clock of `idle`. If not, the breath steps at the
+     start of a walk (K49).
    - The way to bed is `toBed`. The hop starts at 0.9 seconds, so the animator
      must hold the mascot in its place for the yawn before it. The way out has
      its own yawn, so do not play the `yawn` gesture too.

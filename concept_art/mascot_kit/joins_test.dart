@@ -58,13 +58,12 @@ Future<Uint8List> _shot(Walker w, Placed at) =>
     _film((c) => w.paintPose(c, at.$1, at.$2));
 
 /// The pixels that differ clearly between [a] and [b].
-int _changed(Uint8List a, Uint8List b) {
-  var n = 0;
-  for (var i = 0; i < a.length; i += 4) {
-    if ([0, 1, 2].any((c) => (a[i + c] - b[i + c]).abs() > 48)) n++;
-  }
-  return n;
-}
+Set<int> _changedAt(Uint8List a, Uint8List b) => {
+  for (var i = 0; i < a.length; i += 4)
+    if ([0, 1, 2].any((c) => (a[i + c] - b[i + c]).abs() > 48)) i,
+};
+
+int _changed(Uint8List a, Uint8List b) => _changedAt(a, b).length;
 
 Look _lookAt(Offset to) => (eyes: to, body: to);
 
@@ -279,21 +278,62 @@ void main() {
     }
   });
 
-  test('the parts on the ground sink for garden work', () async {
+  test('the parts on the ground stay up for garden work', () async {
     for (final who in const ['coral4', 'fungi4']) {
       final w = await _still(who);
       for (final act in GardenAct.values) {
-        List<double> at(double s) =>
-            work(w, act, act.tool ?? Tool.can, s, s / act.seconds).$1.ground!;
-        expect(at(0), everyElement(1), reason: who);
-        expect(at(act.seconds), everyElement(1), reason: who);
-        for (var s = _frame; s < act.seconds; s += _frame) {
-          for (final (i, now) in at(s).indexed) {
-            expect(now, closeTo(at(s - _frame)[i], 0.13), reason: '$who $s');
-          }
-          if (s < 0.56 || s > act.seconds - 0.56) continue;
-          expect(at(s), everyElement(0), reason: '$who ${act.name} $s');
+        for (var s = 0.0; s <= act.seconds; s += _frame) {
+          final tool = act.tool ?? Tool.can;
+          final p = work(w, act, tool, s, s / act.seconds, over: idle(w, s)).$1;
+          expect(p.ground, everyElement(1), reason: '$who ${act.name} $s');
         }
+      }
+    }
+  });
+
+  test('a tool covers the parts on the ground', () async {
+    const home = (x: 0.0, z: 0.0);
+    for (final who in const ['coral4', 'fungi4']) {
+      final w = Walker(who, await _heightOf(who), trip: true);
+      final none = List<double>.filled(w.parts, 0);
+      final t = w.growAt + 1;
+      for (final yaw in const <double>[-120, -30, 0, 10]) {
+        final p = carry(w, t, Tool.can).$1.at(yaw);
+        final free = w.at(t).$1.at(yaw).copy(armL: p.armL, armR: p.armR);
+        final up = await _shot(w, (p, home));
+        final down = await _shot(w, (p.copy(ground: none), home));
+        final bare = await _shot(w, (free.copy(ground: none), home));
+        final can = _changedAt(down, bare);
+        expect(can.length, greaterThan(100), reason: '$who $yaw');
+        // The soft edge of the can mixes with what is behind it.
+        final hidden = can.intersection(_changedAt(up, down));
+        expect(hidden.length, lessThan(20), reason: '$who $yaw');
+      }
+    }
+  });
+
+  test('a walk goes on with the breath and the blinks of the rest', () async {
+    const clocks = [0.6, 1.3, 2.7, 3.5, 14.5, 20.2];
+    for (final who in sheets.keys) {
+      final w = await _still(who);
+      final high = await _heightOf(who);
+      final trip = Walker(who, high, trip: true);
+      final all = Walker(who, high, acts: true);
+      const home = (x: 0.0, z: 0.0);
+      for (final clock in clocks) {
+        final rest = w.at(clock).$1;
+        final still = await _shot(w, (rest, home));
+        for (final walk in [trip, all]) {
+          final start = walk.at(0, clock: clock).$1;
+          expect(
+            _changed(still, await _shot(w, (start, home))),
+            0,
+            reason: '$who $clock',
+          );
+        }
+        final end = trip.at(trip.tripEnd, clock: clock).$1;
+        expect(end.stretch, closeTo(rest.stretch, 0.001), reason: who);
+        expect(end.blink, rest.blink, reason: who);
       }
     }
   });

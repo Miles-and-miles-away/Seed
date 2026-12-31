@@ -1743,6 +1743,13 @@ void onGround(Canvas canvas, Pose p, void Function() draw) {
   canvas.restore();
 }
 
+/// The most turn at which the ground parts do not touch the body in the view.
+const double _apart = 36;
+
+/// True if the near ground parts go before all arms, so that each arm and tool
+/// covers them. In a larger turn they go between the body and the near arm.
+bool groundFirst(Pose p) => (p.groundYaw ?? p.yaw).abs() <= _apart;
+
 /// The last drawing of parts that change only with a turn, such as the plants
 /// on the ground. The body breathes on each frame, but they do not.
 class Kept {
