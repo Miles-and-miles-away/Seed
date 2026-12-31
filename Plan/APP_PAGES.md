@@ -30,7 +30,9 @@ only the labelled Settings About row reuses the glyph.
 
 Walkthrough (`lib/features/walkthrough/`): a `WalkthroughTrigger` on Home
 shows one card above the bottom bar. The card keeps its place and size, and
-a gold-edged light glides to the part of Home that the step explains.
+a gold-edged light glides to the part of Home that the step explains. The
+card stays clear of that part if both fit on the screen: Home scrolls, and
+at large text the card text scrolls.
 
 - New users get the tour (`tour`), four steps: the mascot, Log Action, the
   daily challenge and Explore. "Skip" and the system back button end it.
@@ -39,15 +41,17 @@ a gold-edged light glides to the part of Home that the step explains.
   the garden, with a light on the Explore tab.
 - Each of these marks every feature of that version as seen.
 - To announce a feature, add a value to `WalkthroughItem` with its step,
-  button label and route. Name it in a step of the tour too, because new
-  users do not get the card.
+  button label and route, and its texts to the three ARB files. A light on a
+  new part of the screen needs a `WalkthroughTarget`. Name it in a step of
+  the tour too, because new users do not get the card.
 
 Nothing shows until a mascot exists and any evolution, egg or other
-celebration has closed. State is the `settings.walkthroughFound` list on the
-user doc. It holds the item names, and `skipped` after a skipped tour. From the
-older tour, `intro` counts as a tour and the other ids have no effect. Only
-`tour` opens the Eco-Dex entry "Complete Ecosystem". Settings > Replay
-walkthrough empties the list.
+celebration has closed. A tapped notification opens after the card closes.
+If a sign-out takes the card away, nothing is saved. State is the
+`settings.walkthroughFound` list on the user doc. It holds the item names,
+and `skipped` after a skipped tour. From the older tour, `intro` counts as a
+tour and the other ids have no effect. Only `tour` opens the Eco-Dex entry
+"Complete Ecosystem". Settings > Replay walkthrough empties the list.
 
 Auth redirect logic (in `router.dart`):
 - Unauthenticated -> `/login`

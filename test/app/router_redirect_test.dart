@@ -32,6 +32,7 @@ import 'package:seed_app/shared/providers/notification_providers.dart';
 import 'package:seed_app/shared/services/analytics_service.dart';
 import 'package:seed_app/shared/services/fcm_service.dart';
 import 'package:seed_app/shared/services/notification_service.dart';
+import 'package:seed_app/shared/widgets/celebration_overlay.dart';
 
 import '../features/walkthrough/walkthrough_test_support.dart';
 import '../helpers/test_helpers.dart';
@@ -541,6 +542,35 @@ void main() {
       expect(find.byType(EcoFactScreen), findsOneWidget);
       expect(find.byType(ActionLogScreen, skipOffstage: false), findsNothing);
       expect(find.byType(MainShell, skipOffstage: false), findsOneWidget);
+
+      await disposeAndFlush(tester);
+    });
+
+    testWidgets('waits until an open celebration closes', (tester) async {
+      setLargeScreenSize(tester);
+      final notifications = NotificationService.forTesting();
+      await tester.pumpWidget(
+        buildApp(authReturning(createMockUser()), notifications: notifications),
+      );
+      await pumpRedirects(tester);
+      late VoidCallback dismiss;
+      unawaited(
+        showCelebrationOverlay(tester.element(find.byType(MainShell)), (close) {
+          dismiss = close;
+          return const Text('party');
+        }),
+      );
+      await pumpRedirects(tester);
+
+      notifications.tappedRoute.value = appRoutes.dailyFact;
+      await pumpRedirects(tester);
+      expect(find.text('party'), findsOneWidget);
+      expect(locationOf(tester), appRoutes.home);
+
+      dismiss();
+      await pumpRedirects(tester);
+      expect(find.text('party'), findsNothing);
+      expect(locationOf(tester), appRoutes.dailyFact);
 
       await disposeAndFlush(tester);
     });

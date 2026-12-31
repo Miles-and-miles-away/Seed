@@ -3049,6 +3049,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkthroughNoThanks => '閉じる';
 
   @override
+  String walkthroughStep(int step, int total) {
+    final intl.NumberFormat stepNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String stepString = stepNumberFormat.format(step);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '全$totalStringステップ中$stepString';
+  }
+
+  @override
   String get walkthroughNext => '次へ';
 
   @override

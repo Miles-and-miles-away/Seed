@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:seed_app/app/router.dart';
+import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/theme/app_theme.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
@@ -158,6 +159,33 @@ void main() {
         isA<DailyChallengeCard>(),
       );
 
+      await disposeAndFlush(tester);
+    });
+
+    testWidgets('the walkthrough keeps clear of the mascot at large text', (
+      tester,
+    ) async {
+      sizeViewport(tester, size: const Size(800, 568));
+      await pumpHomeScreen(
+        tester,
+        hasMascot: true,
+        textScaler: const TextScaler.linear(2),
+        overrides: [
+          nextWalkthroughItemProvider.overrideWithValue(WalkthroughItem.tour),
+        ],
+      );
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      final card = find.descendant(
+        of: find.byType(WalkthroughOverlay),
+        matching: find.byWidgetPredicate(
+          (w) => w is Material && w.borderRadius == borderRadiusXl,
+        ),
+      );
+      final mascot = tester.getRect(find.byKey(WalkthroughTarget.mascot.key));
+      expect(mascot.top, greaterThan(0));
+      expect(mascot.bottom, lessThan(tester.getRect(card).top));
       await disposeAndFlush(tester);
     });
 

@@ -1338,6 +1338,7 @@
   "walkthroughGardenText": "ひまわりの種があなたを待っています。水をあげて育てましょう。他の種はポイントで交換できます。",
   "walkthroughGardenOpen": "ガーデンを訪ねる",
   "walkthroughNoThanks": "閉じる",
+  "walkthroughStep": "全{total}ステップ中{step}",
   "walkthroughNext": "次へ",
   "walkthroughStart": "はじめる",
   "settingsReplayWalkthrough": "アプリ案内をもう一度見る",

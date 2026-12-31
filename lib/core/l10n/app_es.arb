@@ -1338,6 +1338,7 @@
   "walkthroughGardenText": "Te espera una semilla de girasol. Riégala para que crezca y compra más con tus puntos.",
   "walkthroughGardenOpen": "Visitar el jardín",
   "walkthroughNoThanks": "No, gracias",
+  "walkthroughStep": "Paso {step} de {total}",
   "walkthroughNext": "Siguiente",
   "walkthroughStart": "Vamos",
   "settingsReplayWalkthrough": "Repetir el recorrido",

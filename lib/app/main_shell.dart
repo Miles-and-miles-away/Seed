@@ -16,6 +16,7 @@ import '../features/mascot/mascot.dart';
 import '../shared/providers/analytics_providers.dart';
 import '../shared/providers/day_change_provider.dart';
 import '../shared/providers/notification_providers.dart';
+import '../shared/widgets/celebration_overlay.dart';
 import 'app_bottom_nav.dart';
 import 'router.dart';
 
@@ -153,20 +154,23 @@ class _MainShellState extends ConsumerState<MainShell> {
     super.dispose();
   }
 
-  void _openTappedRoute() {
+  Future<void> _openTappedRoute() async {
     final route = _tappedRoute.value;
     if (route == null || !mounted) return;
     _tappedRoute.value = null;
+    // A page that opens now would lie under the celebration, or trap it.
+    await celebrationsDone(context);
+    if (!mounted) return;
     final router = GoRouter.of(context);
     // Replace an open action log rather than stack a second one.
     if (router.state.uri.path == appRoutes.actionLog &&
         route != appRoutes.dailyFact) {
-      router.pushReplacement(route);
+      unawaited(router.pushReplacement(route));
     } else if (route == appRoutes.dailyFact) {
       // Pushing a Home-branch page from a root route duplicates the shell.
       router.go(route);
     } else {
-      router.push(route);
+      unawaited(router.push(route));
     }
   }
 

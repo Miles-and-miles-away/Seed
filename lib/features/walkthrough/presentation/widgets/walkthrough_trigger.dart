@@ -28,6 +28,9 @@ class _WalkthroughTriggerState extends ConsumerState<WalkthroughTrigger> {
 
   /// Shown already, while its save is on the way.
   WalkthroughItem? _shown;
+
+  /// The server refused its save, so it would come back without end.
+  WalkthroughItem? _refused;
   Animation<double>? _transition;
 
   @override
@@ -46,39 +49,39 @@ class _WalkthroughTriggerState extends ConsumerState<WalkthroughTrigger> {
       _busy = false;
       return;
     }
-    var done = false;
+    bool? closed;
     await showCelebrationOverlay(
       context,
       (onDismiss) => WalkthroughOverlay(
         item: item,
         onClose: ({required completed}) {
-          done = completed;
+          closed = completed;
           onDismiss();
         },
       ),
       haptic: false,
     );
     if (!mounted) return;
+    final done = closed;
+    // A sign-out took the card away: the user neither took nor skipped it.
+    if (done == null) return setState(() => _busy = false);
     _shown = item;
-    _save(item, done: done);
+    unawaited(_save(item, done: done));
     // Not awaited: a tab or a link out of the feature never completes it.
     if (done && item.route != null) unawaited(context.push(item.route!));
     setState(() => _busy = false);
   }
 
   /// Marks every feature of today as seen, so only the newest is ever news.
-  void _save(WalkthroughItem item, {required bool done}) {
+  Future<void> _save(WalkthroughItem item, {required bool done}) async {
     final isTour = item == WalkthroughItem.tour;
     final features = WalkthroughItem.features.map((it) => it.name);
     final analytics = ref.read(analyticsServiceProvider);
-    // Not awaited: offline, the write only completes on server ack.
-    unawaited(
-      ref.read(settingsProvider.notifier).markWalkthroughFound([
-        if (isTour)
-          if (done) item.name else walkthroughSkipped,
-        ...features,
-      ]),
-    );
+    final saved = ref.read(settingsProvider.notifier).markWalkthroughFound([
+      if (isTour)
+        if (done) item.name else walkthroughSkipped,
+      ...features,
+    ]);
     if (isTour && done) {
       unawaited(analytics.logWalkthroughCompleted());
     } else {
@@ -92,6 +95,9 @@ class _WalkthroughTriggerState extends ConsumerState<WalkthroughTrigger> {
         ),
       );
     }
+    // Last: offline, the write only completes on server ack.
+    await saved;
+    if (mounted && ref.read(settingsProvider).hasError) _refused = item;
   }
 
   void _onTransition(AnimationStatus status) {
@@ -106,7 +112,11 @@ class _WalkthroughTriggerState extends ConsumerState<WalkthroughTrigger> {
     final next = ref.watch(nextWalkthroughItemProvider);
     if (next != _shown) _shown = null;
     _onScreen = TickerMode.valuesOf(context).enabled;
-    if (next != null && _shown == null && !_busy && _onScreen) {
+    if (next != null &&
+        next != _refused &&
+        _shown == null &&
+        !_busy &&
+        _onScreen) {
       _busy = true;
       // A route still sliding in would hand the spotlight a moving rect.
       final transition = ModalRoute.of(context)?.animation;

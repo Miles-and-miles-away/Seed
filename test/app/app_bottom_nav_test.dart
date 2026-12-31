@@ -49,6 +49,22 @@ void main() {
   }
 
   group('AppBottomNav', () {
+    testWidgets('the bar of a pushed page can show beside that of the shell', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        Column(
+          textDirection: TextDirection.ltr,
+          children: [
+            for (final index in [0, null])
+              Expanded(child: wrap(currentIndex: index)),
+          ],
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.byType(AppBottomNav), findsNWidgets(2));
+    });
+
     testWidgets('renders all five navigation entries', (tester) async {
       await tester.pumpWidget(wrap());
 

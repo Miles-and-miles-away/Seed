@@ -3249,6 +3249,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get walkthroughNoThanks => 'No, gracias';
 
   @override
+  String walkthroughStep(int step, int total) {
+    final intl.NumberFormat stepNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String stepString = stepNumberFormat.format(step);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Paso $stepString de $totalString';
+  }
+
+  @override
   String get walkthroughNext => 'Siguiente';
 
   @override

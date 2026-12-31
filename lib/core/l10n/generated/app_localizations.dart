@@ -4697,6 +4697,12 @@ abstract class AppLocalizations {
   /// **'No thanks'**
   String get walkthroughNoThanks;
 
+  /// No description provided for @walkthroughStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String walkthroughStep(int step, int total);
+
   /// No description provided for @walkthroughNext.
   ///
   /// In en, this message translates to:

@@ -11,9 +11,12 @@ const walkthroughSkipped = 'skipped';
 /// `settings.walkthroughFound` list, so a released name never changes.
 ///
 /// To announce a new feature, add a value here with its step, button label
-/// and route. Users who already had the tour see it once after the update,
-/// or only the newest one if they missed some updates.
-/// New users do not, so name the feature in a step of the tour too.
+/// and route. Put the texts in all three ARB files and run
+/// `flutter gen-l10n`. A part of Home that no step lights up yet needs a
+/// [WalkthroughTarget], with its key on the widget. Users who already had the
+/// tour see it once after the update, or only the newest one if they missed
+/// some updates. New users do not, so name the feature in a step of the tour
+/// too.
 enum WalkthroughItem {
   /// The short tour for new users.
   tour,
@@ -100,6 +103,9 @@ enum WalkthroughTarget {
   action,
   challenge,
   explore;
+
+  /// Whether it scrolls with Home. The others are in the bottom bar.
+  bool get isOnHome => this == mascot || this == challenge;
 
   /// Goes on the one widget that shows this part.
   GlobalKey get key => GlobalObjectKey(this);

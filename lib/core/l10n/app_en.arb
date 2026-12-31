@@ -2259,6 +2259,19 @@
   "walkthroughGardenText": "A sunflower seed is waiting for you. Water it to make it grow, and buy more with your points.",
   "walkthroughGardenOpen": "Visit the garden",
   "walkthroughNoThanks": "No thanks",
+  "walkthroughStep": "Step {step} of {total}",
+  "@walkthroughStep": {
+    "placeholders": {
+      "step": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "walkthroughNext": "Next",
   "walkthroughStart": "Let's go",
   "settingsReplayWalkthrough": "Replay walkthrough",

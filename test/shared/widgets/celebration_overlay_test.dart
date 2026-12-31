@@ -169,6 +169,32 @@ void main() {
     expect(find.text('second'), findsNothing);
   });
 
+  testWidgets('closing under a newer page leaves that page', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: Text('home')));
+    final context = tester.element(find.text('home'));
+    late VoidCallback dismiss;
+    var closed = false;
+    unawaited(
+      showCelebrationOverlay(context, (onDismiss) {
+        dismiss = onDismiss;
+        return const Text('party');
+      }).then((_) => closed = true),
+    );
+    await tester.pump();
+    unawaited(
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => const Text('page'))),
+    );
+    await tester.pumpAndSettle();
+    dismiss();
+    await tester.pumpAndSettle();
+
+    expect(closed, isTrue);
+    expect(find.text('page'), findsOneWidget);
+    expect(find.text('party', skipOffstage: false), findsNothing);
+  });
+
   testWidgets('a celebration opens with a medium haptic unless turned off', (
     tester,
   ) async {

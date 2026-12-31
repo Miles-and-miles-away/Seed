@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:seed_app/app/app_bottom_nav.dart';
@@ -27,13 +28,23 @@ const _titles = [
   'More to explore',
 ];
 
-/// Applies writes locally, but the server never acknowledges them.
+/// Applies writes locally, but the server never acknowledges them, or
+/// [refuses] them.
 class _OfflineSettingsRepository extends SettingsRepository {
-  _OfflineSettingsRepository({required super.firestore});
+  _OfflineSettingsRepository({required super.firestore, this.refuses = false});
+
+  final bool refuses;
 
   @override
   Future<void> markWalkthroughFound(String uid, List<String> itemIds) {
+    if (refuses) return Future.error(Exception('refused'));
     unawaited(super.markWalkthroughFound(uid, itemIds));
+    return Completer<void>().future;
+  }
+
+  @override
+  Future<void> resetWalkthrough(String uid) {
+    unawaited(super.resetWalkthrough(uid));
     return Completer<void>().future;
   }
 }
@@ -41,7 +52,9 @@ class _OfflineSettingsRepository extends SettingsRepository {
 /// The parts of Home that the walkthrough lights up, in their places. The
 /// challenge starts below the fold of a small phone.
 class _Home extends StatelessWidget {
-  const _Home();
+  const _Home(this.challengeHeight);
+
+  final ValueNotifier<double> challengeHeight;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -49,12 +62,16 @@ class _Home extends StatelessWidget {
       child: Column(
         children: [
           const SizedBox(width: double.infinity),
-          SizedBox(key: WalkthroughTarget.mascot.key, width: 200, height: 300),
-          const SizedBox(height: 250),
-          SizedBox(
-            key: WalkthroughTarget.challenge.key,
-            width: 300,
-            height: 100,
+          const SizedBox(height: 120),
+          SizedBox.square(key: WalkthroughTarget.mascot.key, dimension: 160),
+          const SizedBox(height: 270),
+          ValueListenableBuilder(
+            valueListenable: challengeHeight,
+            builder: (_, height, _) => SizedBox(
+              key: WalkthroughTarget.challenge.key,
+              width: 300,
+              height: height,
+            ),
           ),
           const SizedBox(height: 900),
         ],
@@ -72,6 +89,7 @@ void main() {
   late FakeFirebaseFirestore firestore;
   late RecordingWalkthroughAnalytics analytics;
   late ValueNotifier<bool> onScreen;
+  late ValueNotifier<double> challengeHeight;
 
   setUpAll(loadTestFonts);
 
@@ -80,6 +98,8 @@ void main() {
     analytics = RecordingWalkthroughAnalytics();
     onScreen = ValueNotifier(true);
     addTearDown(onScreen.dispose);
+    challengeHeight = ValueNotifier(100);
+    addTearDown(challengeHeight.dispose);
   });
 
   Future<void> store(List<String> found) =>
@@ -97,6 +117,7 @@ void main() {
     bool still = false,
     Locale locale = const Locale('en'),
     Stream<UserSettingsModel>? settings,
+    bool refuses = false,
   }) async {
     sizeViewport(tester, size: size);
     tester.platformDispatcher
@@ -105,7 +126,10 @@ void main() {
         disableAnimations: still,
       );
     addTearDown(tester.platformDispatcher.clearAllTestValues);
-    final repository = _OfflineSettingsRepository(firestore: firestore);
+    final repository = _OfflineSettingsRepository(
+      firestore: firestore,
+      refuses: refuses,
+    );
     final router = GoRouter(
       routes: [
         GoRoute(
@@ -114,7 +138,9 @@ void main() {
             valueListenable: onScreen,
             builder: (_, enabled, child) =>
                 TickerMode(enabled: enabled, child: child!),
-            child: const WarmUser(child: WalkthroughTrigger(child: _Home())),
+            child: WarmUser(
+              child: WalkthroughTrigger(child: _Home(challengeHeight)),
+            ),
           ),
         ),
         GoRoute(
@@ -160,6 +186,12 @@ void main() {
 
   ScrollableState homeScroll(WidgetTester tester) => tester.state(
     find.descendant(of: find.byType(_Home), matching: find.byType(Scrollable)),
+  );
+
+  void expectClear(WidgetTester tester, WalkthroughTarget target) => expect(
+    tester.getRect(card).overlaps(tester.getRect(find.byKey(target.key))),
+    isFalse,
+    reason: 'the card covers the ${target.name}',
   );
 
   void expectLit(WidgetTester tester, WalkthroughTarget target) {
@@ -213,12 +245,7 @@ void main() {
         expect(tester.getRect(card), place, reason: 'step $page');
         if (page < 3) {
           expect(tester.getRect(find.byType(FilledButton)), next);
-          expect(
-            tester.getRect(find.byKey(target.key)).bottom <= place.top ||
-                tester.getRect(find.byKey(target.key)).top >= place.bottom,
-            isTrue,
-            reason: 'the card covers step $page',
-          );
+          expectClear(tester, target);
           await tap(tester, 'Next');
         }
       }
@@ -270,11 +297,73 @@ void main() {
     });
 
     testWidgets('without motion each step is there at once', (tester) async {
+      final platform = tester.platformDispatcher
+        ..accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+          disableAnimations: true,
+        );
+      addTearDown(platform.clearAccessibilityFeaturesTestValue);
       await store([]);
       await pumpHome(tester, still: true, size: const Size(320, 568));
       await tester.tap(find.text('Next'));
       await tester.pump();
       expectLit(tester, WalkthroughTarget.action);
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      expectLit(tester, WalkthroughTarget.action);
+      await tap(tester, 'Skip');
+    });
+
+    testWidgets('lifts a challenge that grows, and drops one that shrinks', (
+      tester,
+    ) async {
+      await store([]);
+      await pumpHome(tester, size: const Size(375, 667));
+      await tap(tester, 'Next');
+      await tap(tester, 'Next');
+      final before = homeScroll(tester).position.pixels;
+
+      challengeHeight.value = 200;
+      await tester.pumpAndSettle();
+      expect(homeScroll(tester).position.pixels, greaterThan(before));
+      expectLit(tester, WalkthroughTarget.challenge);
+      expectClear(tester, WalkthroughTarget.challenge);
+
+      challengeHeight.value = 100;
+      await tester.pumpAndSettle();
+      expect(homeScroll(tester).position.pixels, before);
+      await tap(tester, 'Skip');
+    });
+
+    testWidgets('a challenge taller than the screen shows its top', (
+      tester,
+    ) async {
+      challengeHeight.value = 700;
+      await store([]);
+      await pumpHome(tester, size: const Size(320, 568));
+      await tap(tester, 'Next');
+      await tap(tester, 'Next');
+      final challenge = find.byKey(WalkthroughTarget.challenge.key);
+      expect(tester.getTopLeft(challenge).dy, spacingLg);
+      await tap(tester, 'Skip');
+    });
+
+    testWidgets('each step starts at the top of a text that scrolls', (
+      tester,
+    ) async {
+      await store([]);
+      await pumpHome(tester, size: const Size(320, 568), textScale: 3);
+      final text = tester
+          .state<ScrollableState>(
+            find.descendant(of: card, matching: find.byType(Scrollable)),
+          )
+          .position;
+      expect(text.maxScrollExtent, greaterThan(0));
+      await tester.drag(find.text(_titles[0]), const Offset(0, -60));
+      await tester.pumpAndSettle();
+      expect(text.pixels, greaterThan(0));
+      await tap(tester, 'Next');
+      expect(text.pixels, 0);
       await tap(tester, 'Skip');
     });
 
@@ -297,7 +386,9 @@ void main() {
       await tap(tester, "Let's go");
     });
 
-    testWidgets('starts and ends at the top of Home', (tester) async {
+    testWidgets('scrolls back to the mascot, and ends at the top of Home', (
+      tester,
+    ) async {
       final settings = StreamController<UserSettingsModel>();
       addTearDown(settings.close);
       await store([]);
@@ -310,8 +401,9 @@ void main() {
       home.position.jumpTo(200);
       settings.add(const UserSettingsModel());
       await tester.pumpAndSettle();
-      expect(home.position.pixels, 0);
+      expect(home.position.pixels, lessThan(200));
       expectLit(tester, WalkthroughTarget.mascot);
+      expectClear(tester, WalkthroughTarget.mascot);
 
       await tap(tester, 'Next');
       await tap(tester, 'Next');
@@ -362,6 +454,7 @@ void main() {
       expect(live.evaluate().single.label, contains(_titles[0]));
       await tap(tester, 'Next');
       expect(live.evaluate().single.label, contains(_titles[1]));
+      expect(find.bySemanticsLabel('Step 2 of 4'), findsOneWidget);
       await tap(tester, 'Skip');
       semantics.dispose();
     });
@@ -445,6 +538,61 @@ void main() {
       await tap(tester, 'Skip');
     });
 
+    testWidgets('replays while the server is out of reach', (tester) async {
+      await store([]);
+      await pumpHome(tester);
+      await tap(tester, 'Next');
+      await tap(tester, 'Skip');
+      expect(await stored(), [walkthroughSkipped, 'garden']);
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(_Home)),
+      );
+      unawaited(container.read(settingsProvider.notifier).resetWalkthrough());
+      await tester.pumpAndSettle();
+      expect(find.text(_titles[0]), findsOneWidget);
+      await tap(tester, 'Skip');
+      expect(overlay, findsNothing);
+      expect(await stored(), [walkthroughSkipped, 'garden']);
+    });
+
+    testWidgets('does not come back when the server refuses the save', (
+      tester,
+    ) async {
+      final settings = StreamController<UserSettingsModel>();
+      addTearDown(settings.close);
+      await store([]);
+      await pumpHome(tester, settings: settings.stream, refuses: true);
+      settings.add(const UserSettingsModel());
+      await tester.pumpAndSettle();
+      await tap(tester, 'Skip');
+
+      settings.add(settingsWith(WalkthroughItem.values));
+      await tester.pumpAndSettle();
+      settings.add(const UserSettingsModel());
+      await tester.pumpAndSettle();
+      expect(overlay, findsNothing);
+    });
+
+    testWidgets('saves nothing when something else closes the card', (
+      tester,
+    ) async {
+      await store([]);
+      await pumpHome(tester);
+      onScreen.value = false;
+      await tester.pump();
+      Navigator.of(tester.element(overlay)).pop();
+      await tester.pumpAndSettle();
+      await settleWrites(tester);
+      expect(await stored(), isEmpty);
+      expect(analytics.events, isEmpty);
+
+      onScreen.value = true;
+      await tester.pumpAndSettle();
+      expect(overlay, findsOneWidget);
+      await tap(tester, 'Skip');
+    });
+
     testWidgets('waits for a celebration, and for Home after it', (
       tester,
     ) async {
@@ -478,6 +626,29 @@ void main() {
   });
 
   for (final locale in const [Locale('en'), Locale('ja'), Locale('es')]) {
+    for (final size in const [Size(320, 568), Size(375, 667), _phone]) {
+      testWidgets('leaves what it lights in sight in $locale on $size', (
+        tester,
+      ) async {
+        for (final scale in const [1.3, 2.0, 3.0]) {
+          await store([]);
+          await pumpHome(tester, size: size, textScale: scale, locale: locale);
+          final button = find.descendant(
+            of: overlay,
+            matching: find.byType(FilledButton),
+          );
+          for (final target in WalkthroughTarget.values) {
+            expectClear(tester, target);
+            expect(button.hitTestable(), findsOneWidget);
+            await tester.tap(button);
+            await tester.pumpAndSettle();
+          }
+          expect(overlay, findsNothing);
+          await settleWrites(tester);
+          await tester.pumpWidget(const SizedBox.shrink());
+        }
+      });
+    }
     for (final found in const [
       <String>[],
       ['intro'],

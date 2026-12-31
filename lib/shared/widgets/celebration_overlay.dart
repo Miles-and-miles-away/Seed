@@ -219,9 +219,10 @@ ValueNotifier<int> _countOn(NavigatorState navigator) =>
     _celebrationCounts[navigator] ??= ValueNotifier(0);
 
 /// Presents [builder]'s widget as a full-screen celebration: transparent
-/// barrier, no transition, dismiss wired to pop. The shared launcher every
-/// `show*Celebration` helper delegates to. The dismiss callback pops once:
-/// a rapid double tap must not pop the dialog and then the route beneath.
+/// barrier, no transition, dismiss wired to close it. The shared launcher
+/// every `show*Celebration` helper delegates to. The dismiss callback works
+/// once, and only on the dialog: a rapid double tap must not pop the route
+/// beneath, nor a page that came on top meanwhile.
 ///
 /// Celebrations on one root navigator show one at a time, in call order.
 /// The future completes when this one closes, or at once when [context]
@@ -245,7 +246,9 @@ Future<void> showCelebrationOverlay(
       pageBuilder: (context, _, _) => builder(() {
         if (dismissed) return;
         dismissed = true;
-        Navigator.of(context).pop();
+        final route = ModalRoute.of(context)!;
+        final navigator = Navigator.of(context);
+        route.isCurrent ? navigator.pop() : navigator.removeRoute(route);
       }),
     );
   });
