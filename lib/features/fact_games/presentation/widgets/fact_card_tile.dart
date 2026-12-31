@@ -3,13 +3,13 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
+import 'package:seed_app/core/theme/app_theme.dart';
 import 'package:seed_app/core/utils/ja_phrase.dart';
 import 'package:seed_app/core/utils/reduce_motion.dart';
 import 'package:seed_app/features/fact_games/domain/fact_pairs_board.dart';
 import 'package:seed_app/shared/widgets/no_word_break.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
 
-const _numberSize = 12.0;
 const _perspective = 0.001;
 
 /// Grid columns at text scale 1.0; larger text gets
@@ -115,7 +115,7 @@ class FactCardTile extends StatelessWidget {
       ),
       FactCardState.matched => (scheme.surfaceContainerLow, scheme.outline),
     };
-    final numberSize = MediaQuery.textScalerOf(context).scale(_numberSize);
+    final numberSize = MediaQuery.textScalerOf(context).scale(fontSizeSmall);
     return Card(
       margin: EdgeInsets.zero,
       color: background,
@@ -154,7 +154,6 @@ class FactCardTile extends StatelessWidget {
                 child: Text(
                   '$pairNumber',
                   style: theme.textTheme.labelSmall?.copyWith(
-                    fontSize: _numberSize,
                     height: 1,
                     color: foreground,
                   ),
