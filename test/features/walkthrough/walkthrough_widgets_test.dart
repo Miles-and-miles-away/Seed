@@ -109,7 +109,7 @@ class _Explore extends StatelessWidget {
             child: SizedBox(
               key: WalkthroughTarget.garden.key,
               width: double.infinity,
-              height: 72,
+              height: 96,
             ),
           ),
           const SizedBox(height: 900),

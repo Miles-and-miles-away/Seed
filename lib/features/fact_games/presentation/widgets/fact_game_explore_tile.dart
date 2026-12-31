@@ -28,6 +28,7 @@ class FactGameExploreTile extends ConsumerWidget {
     final locked = loaded && count < needed;
     return ExploreTile(
       entry: entry,
+      stacked: true,
       subtitle: locked
           ? AppLocalizations.of(context).factGamesLockedProgress(count, needed)
           : null,

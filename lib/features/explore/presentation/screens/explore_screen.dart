@@ -41,24 +41,52 @@ class ExploreScreen extends ConsumerWidget {
             ],
             const SizedBox(height: spacingXxl),
             _SectionHeader(l10n.explorePlayHeader),
-            ExploreTile(entry: energyRankedEntry),
-            const SizedBox(height: spacingSm),
-            ExploreTile(entry: quizEntry),
-            const SizedBox(height: spacingSm),
-            FactGameExploreTile(
-              entry: factPairsEntry,
-              needed: factPairsMinEcoDex,
+            _Pair(
+              ExploreTile(entry: energyRankedEntry, stacked: true),
+              ExploreTile(entry: quizEntry, stacked: true),
             ),
             const SizedBox(height: spacingSm),
-            FactGameExploreTile(
-              entry: factRecallEntry,
-              needed: factRecallMinEcoDex,
+            _Pair(
+              FactGameExploreTile(
+                entry: factPairsEntry,
+                needed: factPairsMinEcoDex,
+              ),
+              FactGameExploreTile(
+                entry: factRecallEntry,
+                needed: factRecallMinEcoDex,
+              ),
             ),
           ],
         ),
       ),
     );
   }
+}
+
+/// Two tiles of one height side by side, or in a column at large text.
+class _Pair extends StatelessWidget {
+  const _Pair(this.first, this.second);
+
+  final Widget first;
+  final Widget second;
+
+  @override
+  Widget build(BuildContext context) => isLargeText(context)
+      ? Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: spacingSm,
+          children: [first, second],
+        )
+      : IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: spacingSm,
+            children: [
+              Expanded(child: first),
+              Expanded(child: second),
+            ],
+          ),
+        );
 }
 
 class _SectionHeader extends StatelessWidget {

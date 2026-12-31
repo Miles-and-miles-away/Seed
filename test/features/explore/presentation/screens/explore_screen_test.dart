@@ -7,17 +7,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:seed_app/app/router.dart';
-import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/theme/app_colors.dart';
 import 'package:seed_app/core/theme/app_theme.dart';
 import 'package:seed_app/core/utils/ja_phrase.dart';
-import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/eco_dex/presentation/providers/eco_dex_providers.dart';
 import 'package:seed_app/features/explore/explore.dart';
 import 'package:seed_app/features/fact_games/fact_games.dart';
+import 'package:seed_app/shared/widgets/phrase_text.dart';
 
 import '../../../../helpers/test_helpers.dart';
 import '../../../eco_dex/eco_dex_fixtures.dart';
@@ -31,6 +30,14 @@ const _titles = [
   'Higher or lower?',
   'Fact pairs',
   'Fact recall',
+];
+
+final _entries = [
+  ...calculatorEntries,
+  energyRankedEntry,
+  quizEntry,
+  factPairsEntry,
+  factRecallEntry,
 ];
 
 const _factGames = {
@@ -88,8 +95,12 @@ void main() {
         'LEARN AND PLAY',
         ..._titles.skip(3),
       ];
-      final tops = [for (final t in order) tester.getTopLeft(find.text(t)).dy];
-      expect(tops, [...tops]..sort());
+      final places = [for (final t in order) tester.getTopLeft(find.text(t))];
+      final reading = [...places]
+        ..sort(
+          (a, b) => a.dy == b.dy ? a.dx.compareTo(b.dx) : a.dy.compareTo(b.dy),
+        );
+      expect(places, reading);
       expect(find.text('Two routes, any mix of modes'), findsOneWidget);
       expect(find.text('Which produces more carbon?'), findsOneWidget);
       for (final subtitle in _factGames.values) {
@@ -210,7 +221,7 @@ void main() {
       expect(find.text('0 of 10 Eco-Dex entries discovered'), findsOneWidget);
     });
 
-    testWidgets('unlocked fact games show their subtitles and chevrons', (
+    testWidgets('unlocked fact games show their subtitles and no lock', (
       tester,
     ) async {
       sizeViewport(tester);
@@ -225,11 +236,6 @@ void main() {
           reason: title,
         );
         expect(
-          find.descendant(of: tile, matching: find.byIcon(Icons.chevron_right)),
-          findsOneWidget,
-          reason: title,
-        );
-        expect(
           find.descendant(of: tile, matching: find.byIcon(Icons.lock_outline)),
           findsNothing,
           reason: title,
@@ -238,73 +244,74 @@ void main() {
     });
 
     testWidgets('each tile wears its own category colour', (tester) async {
-      // All three used to be the same primaryContainer blue, which said
-      // nothing about which domain each one leads to.
+      sizeViewport(tester);
       await tester.pumpWidget(buildScreen());
       await tester.pumpAndSettle();
 
-      Color avatarColour(String label) => tester
-          .widget<CircleAvatar>(
-            find.descendant(
-              of: find.widgetWithText(ExploreTile, label),
-              matching: find.byType(CircleAvatar),
-            ),
-          )
-          .backgroundColor!;
-
-      for (final (label, category) in const [
-        ('Transport', ActionCategory.transport),
-        ('Food', ActionCategory.food),
-        ('Home energy', ActionCategory.energy),
+      for (final (title, colour) in const [
+        ('Transport', AppColors.categoryTransport),
+        ('Food', AppColors.categoryFood),
+        ('Home energy', AppColors.categoryEnergy),
+        ('Where your energy goes', AppColors.categoryEnergy),
+        ('Higher or lower?', AppColors.success),
+        ('Fact pairs', AppColors.categoryWater),
+        ('Fact recall', AppColors.categoryAdvocacy),
       ]) {
-        expect(
-          avatarColour(label),
-          category.color.withValues(alpha: opacityLight),
-          reason: '$label tile should carry its category colour',
+        final disc = tester.widget<CircleAvatar>(
+          find.descendant(
+            of: find.widgetWithText(ExploreTile, title),
+            matching: find.byType(CircleAvatar),
+          ),
         );
+        expect(disc.backgroundColor, colour, reason: title);
       }
-      // ...and three distinct colours, not one repeated.
-      expect({
-        for (final l in const ['Transport', 'Food', 'Home energy'])
-          avatarColour(l),
-      }, hasLength(3));
     });
 
     for (final brightness in Brightness.values) {
-      testWidgets('icons take the readable tone, ${brightness.name}', (
-        tester,
-      ) async {
-        sizeViewport(tester);
-        final theme = appTheme(brightness);
-        await tester.pumpWidget(buildScreen(theme: theme));
-        await tester.pumpAndSettle();
-
-        final expected = {
-          'Transport': AppColors.categoryTransport,
-          'Food': AppColors.categoryFood,
-          'Home energy': AppColors.categoryEnergy,
-          'Where your energy goes': AppColors.categoryEnergy,
-          'Higher or lower?': theme.colorScheme.primary,
-          'Fact pairs': AppColors.categoryLearning,
-          'Fact recall': AppColors.categoryAdvocacy,
-        };
-        for (final MapEntry(key: title, value: colour) in expected.entries) {
-          final icon = tester.widget<Icon>(
-            find.descendant(
-              of: find.descendant(
-                of: find.widgetWithText(ExploreTile, title),
-                matching: find.byType(CircleAvatar),
+      for (final MapEntry(key: species, value: seed)
+          in AppColors.speciesThemeSeeds.entries) {
+        testWidgets('tiles read under the $species theme, ${brightness.name}', (
+          tester,
+        ) async {
+          for (final entry in [gardenEntry, ..._entries]) {
+            final garden = entry == gardenEntry;
+            await tester.pumpWidget(
+              createTestWidget(
+                theme: appTheme(brightness, seedColor: seed),
+                child: ExploreTile(
+                  entry: entry,
+                  picture: garden ? const SizedBox.shrink() : null,
+                ),
               ),
-              matching: find.byType(Icon),
-            ),
-          );
-          expect(
-            icon.color,
-            readableTextColor(colour, brightness),
-            reason: title,
-          );
-        }
-      });
+            );
+            final ink = tester.widget<Ink>(find.byType(Ink));
+            final fills =
+                (ink.decoration as BoxDecoration?)?.gradient?.colors ??
+                [tester.widget<Card>(find.byType(Card)).color!];
+            for (final text in tester.widgetList<RichText>(
+              find.descendant(
+                of: find.byType(PhraseText),
+                matching: find.byType(RichText),
+              ),
+            )) {
+              for (final fill in fills) {
+                expect(
+                  contrastRatio(text.text.style!.color!, fill),
+                  greaterThanOrEqualTo(4.5),
+                  reason: text.text.toPlainText(),
+                );
+              }
+            }
+            if (garden) continue;
+            final icon = tester.widget<Icon>(find.byIcon(entry.icon));
+            expect(
+              contrastRatio(icon.color!, entry.color),
+              greaterThanOrEqualTo(3),
+              reason: entry.route,
+            );
+          }
+        });
+      }
     }
 
     testWidgets('each tile pushes its route', (tester) async {
@@ -402,7 +409,7 @@ void main() {
         }
       }
 
-      for (final scale in [1.3, 2.0]) {
+      for (final scale in [1.0, 1.3, 2.0]) {
         testWidgets('Japanese titles wrap between phrases at 320pt, $scale', (
           tester,
         ) async {
@@ -417,13 +424,7 @@ void main() {
           await tester.pumpAndSettle();
 
           final l10n = lookupAppLocalizations(const Locale('ja'));
-          for (final entry in [
-            ...calculatorEntries,
-            energyRankedEntry,
-            quizEntry,
-            factPairsEntry,
-            factRecallEntry,
-          ]) {
+          for (final entry in _entries) {
             final title = entry.title(l10n);
             final lines = renderedLines(
               tester,
@@ -439,8 +440,8 @@ void main() {
                 reason: '$lines',
               );
             }
-            // At 2.0 a line holds four glyphs, shorter than エネルギー.
-            if (scale < 2) {
+            // At 1.3 a grid tile's line holds five glyphs, too few for エネルギーの.
+            if (scale != 1.3) {
               expect(
                 breaksBetweenPhrases(lines, jaPhrases(title)),
                 isTrue,

@@ -5,6 +5,7 @@ import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/explore/presentation/explore_entries.dart';
 import 'package:seed_app/features/explore/presentation/widgets/explore_tile.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
+import 'package:seed_app/features/garden/presentation/drawn/plant_painter.dart';
 import 'package:seed_app/features/garden/presentation/providers/garden_providers.dart';
 
 /// The way into the garden, with a word on what waits there.
@@ -24,6 +25,10 @@ class GardenCard extends ConsumerWidget {
     );
     return ExploreTile(
       entry: gardenEntry,
+      picture: const CustomPaint(
+        size: Size(48, 80),
+        painter: PlantPortrait(PlantKind.sunflower),
+      ),
       subtitle: switch (null) {
         _ when ref.watch(birthdaySeedsProvider) > 0 => l10n.gardenGiftWaits,
         _ when welcomed == false => l10n.gardenCardWelcome,

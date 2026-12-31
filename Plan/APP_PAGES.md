@@ -433,17 +433,21 @@ one-line description. Every tile pushes its full-screen route.
   - Learn and play: `/energy-explore` (Where your energy goes),
     `/quiz` (Higher or lower?), `/fact-pairs` (Fact pairs),
     `/fact-recall` (Fact recall)
-- Garden card: an `ExploreTile` with a flower and one line of text. The
-  text is the first that applies: a birthday gift, the first seed
+- Garden card: an `ExploreTile` with a drawn sunflower on a green
+  gradient and one line of text. The sunflower never changes. The text is the first that applies: a birthday gift, the first seed
   that waits, a magic drop, the number of thirsty plants, or a
   subtitle. The card is hidden without a mascot.
-- Functionality: two sections of `ExploreTile`s, each a tinted disc
-  (category colour, icon in its readable tone; the quiz takes the
-  scheme's primary, Fact pairs `categoryLearning` blue grey, Fact recall
-  `categoryAdvocacy` pink), title, subtitle and chevron. Until the
+- Functionality: two sections of `ExploreTile`s, each a disc in the
+  tile's colour, a title and a subtitle on a light tint of that colour.
+  The calculators are rows with a chevron. The games are a 2 by 2 grid
+  without chevrons. At a text scale of 1.5 or more, every tile takes the
+  full width with its disc above the text. The colours are the same under
+  every mascot theme: the garden and the quiz are green, Fact pairs is
+  `categoryWater` cyan and Fact recall is `categoryAdvocacy` pink. The
+  other tiles take their category colour. Until the
   user has discovered enough Eco-Dex entries (5 for Fact pairs, 10 for
   Fact recall), a fact game tile reads "N of M Eco-Dex entries
-  discovered" and a lock replaces the chevron; it stays tappable and
+  discovered" and shows a lock; it stays tappable and
   opens the game's locked view. Until the user document has loaded the
   tile shows neither, so an unlocked user never sees a lock flash. No info
   icon: every tile carries its own subtitle.
