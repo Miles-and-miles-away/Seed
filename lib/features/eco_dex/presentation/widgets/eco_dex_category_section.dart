@@ -34,14 +34,11 @@ class EcoDexCategorySection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final entriesAsync = ref.watch(
-      ecoDexEntriesByCategoryProvider(category.id),
-    );
-    final progressAsync = ref.watch(ecoDexCategoryProgressProvider);
-
-    final entries = entriesAsync.value ?? [];
-    final progress = progressAsync.value ?? {};
-    final categoryProgress = progress[category.id] ?? (0, 0);
+    final entries = [
+      for (final state in ref.watch(ecoDexEntriesProvider))
+        if (state.entry.category == category.id) state,
+    ];
+    final discovered = entries.where((state) => state.isDiscovered).length;
 
     return SliverMainAxisGroup(
       slivers: [
@@ -59,7 +56,7 @@ class EcoDexCategorySection extends ConsumerWidget {
                   ),
                 ),
                 Text(
-                  '${categoryProgress.$1}/${categoryProgress.$2}',
+                  '$discovered/${entries.length}',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),

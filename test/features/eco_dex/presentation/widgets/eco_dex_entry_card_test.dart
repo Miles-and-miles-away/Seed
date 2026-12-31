@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import 'package:seed_app/features/eco_dex/domain/models/eco_dex_entry_state.dart';
+import 'package:seed_app/features/eco_dex/presentation/providers/eco_dex_providers.dart';
 import 'package:seed_app/features/eco_dex/presentation/widgets/eco_dex_entry_card.dart';
+import 'package:vector_graphics/vector_graphics_compat.dart'
+    show RenderingStrategy;
 
 import '../../../../helpers/test_helpers.dart';
 import '../../eco_dex_fixtures.dart';
@@ -44,6 +49,34 @@ void main() {
 
     expect(find.text('Bees'), findsOneWidget);
     expect(find.byIcon(Icons.lock_outline), findsNothing);
+  });
+
+  testWidgets('the art is rastered, so a scroll does not redraw its paths', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      createTestWidget(
+        overrides: [
+          ecoDexAvailableIconsProvider.overrideWith(
+            (_) async => {'climate_01'},
+          ),
+        ],
+        scaffold: true,
+        child: EcoDexEntryCard(
+          entryState: EcoDexEntryState(
+            entry: ecoDexEntry('climate_01'),
+            isDiscovered: true,
+          ),
+          locale: 'en',
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(
+      tester.widget<SvgPicture>(find.byType(SvgPicture)).renderingStrategy,
+      RenderingStrategy.raster,
+    );
   });
 
   final scalers = {
