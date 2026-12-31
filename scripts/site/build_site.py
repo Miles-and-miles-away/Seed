@@ -306,7 +306,8 @@ DELETE_TEXT = {
         'account is deleted.',
         'what': 'Deleting your account permanently removes your profile, '
         'action history, daily summaries, mascot progress and settings '
-        'from our servers. This cannot be undone.',
+        'from our servers. This cannot be undone. Backup copies are '
+        'deleted within 7 days.',
         'alt': 'If you can no longer sign in, email {email} from the address '
         'registered on the account. Before deleting anything, we will reply '
         'to that address and ask you to confirm.',
@@ -318,7 +319,8 @@ DELETE_TEXT = {
         'が削除されます。',
         'what': 'アカウントを削除すると、プロフィール、アクション履歴、日次'
         'サマリー、マスコットの進行状況、設定がサーバーから完全に削除されます。'
-        'この操作は取り消せません。',
+        'この操作は取り消せません。'
+        'バックアップの複製は7日以内に削除されます。',
         'alt': 'サインインできない場合は、アカウントに登録したメールアドレス'
         'から {email} にご連絡ください。削除の前に、そのアドレス宛てに確認'
         'のメールをお送りします。',
@@ -330,7 +332,8 @@ DELETE_TEXT = {
         'cuenta quedará eliminada.',
         'what': 'Eliminar su cuenta borra permanentemente de nuestros '
         'servidores su perfil, historial de acciones, resúmenes diarios, '
-        'progreso de la mascota y ajustes. Esta acción no se puede deshacer.',
+        'progreso de la mascota y ajustes. Esta acción no se puede deshacer. '
+        'Las copias de seguridad se eliminan en un plazo de 7 días.',
         'alt': 'Si ya no puede iniciar sesión, escriba a {email} desde la '
         'dirección registrada en la cuenta. Antes de eliminar nada, le '
         'responderemos a esa dirección para que lo confirme.',

@@ -705,9 +705,12 @@ void main() {
         await tester.pump(const Duration(seconds: 1));
       }
       await expectWrites(0, 0);
+      Garden saved() => container.read(savedGardenProvider).requireValue;
+      expect(saved().values, everyElement(_plant(1)));
       await tester.pump(Waterings.saveDelay);
       await expectWrites(1, 0);
       expect((await garden()).values, everyElement(_plant(2, _today)));
+      expect(saved().values, everyElement(_plant(2, _today)));
 
       await repository.buyRain(_uid, await account(), await garden(), (
         date: '2026-02-01',

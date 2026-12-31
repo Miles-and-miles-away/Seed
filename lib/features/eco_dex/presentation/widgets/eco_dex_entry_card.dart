@@ -7,6 +7,8 @@ import 'package:seed_app/features/eco_dex/presentation/widgets/eco_dex_entry_ima
 import 'package:seed_app/features/eco_dex/presentation/widgets/eco_dex_entry_sheet.dart';
 import 'package:seed_app/features/eco_dex/presentation/widgets/eco_dex_locked_sheet.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
+import 'package:vector_graphics/vector_graphics_compat.dart'
+    show RenderingStrategy;
 
 const double _cardImageSize = 48;
 
@@ -92,7 +94,11 @@ class EcoDexEntryCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (isDiscovered)
-                EcoDexEntryImage(iconName: entry.iconName, size: _cardImageSize)
+                EcoDexEntryImage(
+                  iconName: entry.iconName,
+                  size: _cardImageSize,
+                  renderingStrategy: RenderingStrategy.raster,
+                )
               else
                 Icon(
                   Icons.lock_outline,

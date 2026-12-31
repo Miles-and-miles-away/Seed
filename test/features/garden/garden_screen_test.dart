@@ -678,6 +678,27 @@ void main() {
     await closeGarden(tester);
   });
 
+  for (final (hertz, moves) in [(60, 60), (90, 90), (120, 60)]) {
+    testWidgets('a $hertz Hz screen moves the garden $moves times a second', (
+      tester,
+    ) async {
+      await garden.pump(tester);
+      final GardenScene(:animator) = tester.widget(find.byType(GardenScene));
+      await tester.pump(const Duration(milliseconds: 20));
+      var count = 0;
+      void onMove() => count++;
+      animator.addListener(onMove);
+      final before = animator.seconds;
+      for (var i = 0; i < hertz; i++) {
+        await tester.pump(Duration(microseconds: 1000000 ~/ hertz));
+      }
+      animator.removeListener(onMove);
+      expect(count, moves);
+      expect(animator.seconds - before, closeTo(1, 0.01));
+      await closeGarden(tester);
+    });
+  }
+
   testWidgets('a low window keeps room for the panel', (tester) async {
     await garden.pump(tester, size: const Size(700, 260));
     expect(tester.takeException(), isNull);

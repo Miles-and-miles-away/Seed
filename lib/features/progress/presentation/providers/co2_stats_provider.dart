@@ -20,68 +20,37 @@ part 'co2_stats_provider.g.dart';
 /// For [TimePeriod.allTime] we read `user.totalCo2Grams` directly
 /// (already aggregated on the user doc) and treat the previous period
 /// as zero-width so the comparison badge stays hidden.
-/// Keyed on the user id (not the whole user doc) so logging an action
-/// does not implicitly re-run the queries; ActionLogNotifier and
-/// dayChangeProvider invalidate this explicitly when the data moves.
 @riverpod
-Future<Co2Stats> co2Stats(Ref ref, TimePeriod period) async {
-  final userId = ref.watch(userIdProvider);
-  if (userId == null) {
-    return Co2Stats(
-      totalGrams: 0,
-      previousTotalGrams: 0,
-      percentChange: 0,
-      period: period,
+AsyncValue<Co2Stats> co2Stats(Ref ref, TimePeriod period) {
+  if (period == TimePeriod.allTime) {
+    // Watching just this field is cheap and keeps the total live.
+    final total = ref.watch(
+      currentUserProvider.select((user) => user.value?.totalCo2Grams ?? 0),
+    );
+    return AsyncData(
+      Co2Stats(
+        totalGrams: total,
+        previousTotalGrams: 0,
+        percentChange: 0,
+        period: period,
+      ),
     );
   }
 
   final now = ref.watch(clockProvider)();
-  final repository = ref.watch(progressRepositoryProvider);
+  return ref.watch(impactSummariesProvider(period)).whenData((summaries) {
+    int gramsIn(DateRange range) => summariesIn(
+      range,
+      summaries,
+    ).fold(0, (sum, s) => sum + s.totalCo2Grams);
 
-  final int currentTotal;
-  final int previousTotal;
-
-  if (period == TimePeriod.allTime) {
-    // Already aggregated on the user doc; watching just this field is
-    // cheap and keeps the all-time figure live.
-    currentTotal = ref.watch(
-      currentUserProvider.select((user) => user.value?.totalCo2Grams ?? 0),
+    final current = gramsIn(TimePeriodRange.current(period, now: now));
+    final previous = gramsIn(TimePeriodRange.previous(period, now: now));
+    return Co2Stats(
+      totalGrams: current,
+      previousTotalGrams: previous,
+      percentChange: previous > 0 ? (current - previous) / previous * 100 : 0,
+      period: period,
     );
-    previousTotal = 0;
-  } else {
-    final currentRange = TimePeriodRange.current(period, now: now);
-    final previousRange = TimePeriodRange.previous(period, now: now);
-
-    // Independent queries; run them concurrently so the comparison
-    // badge is not gated on two sequential round-trips.
-    final summaries = await Future.wait([
-      repository.getSummariesForDateRange(
-        userId,
-        currentRange.start,
-        currentRange.end,
-      ),
-      repository.getSummariesForDateRange(
-        userId,
-        previousRange.start,
-        previousRange.end,
-      ),
-    ]);
-    currentTotal = summaries[0].fold<int>(0, (sum, s) => sum + s.totalCo2Grams);
-    previousTotal = summaries[1].fold<int>(
-      0,
-      (sum, s) => sum + s.totalCo2Grams,
-    );
-    ref.keepBriefly();
-  }
-
-  final percentChange = previousTotal > 0
-      ? ((currentTotal - previousTotal) / previousTotal) * 100.0
-      : 0.0;
-
-  return Co2Stats(
-    totalGrams: currentTotal,
-    previousTotalGrams: previousTotal,
-    percentChange: percentChange,
-    period: period,
-  );
+  });
 }

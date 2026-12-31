@@ -1585,6 +1585,7 @@ refinements. Ordered by priority:
 | GardenShopScreen | Seed tiles, confirm dialog, too few points, celebration |
 | GardenSeedScreen | Growth stages, locked progress, golden lavender, Plant |
 | GardenCard | Opens the garden, text by priority |
+| DryPlantsCard | Count of plants, hidden without one, opens the garden |
 
 ### Security Rules Tests
 

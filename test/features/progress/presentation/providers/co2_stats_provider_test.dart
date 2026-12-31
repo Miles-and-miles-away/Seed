@@ -1,15 +1,18 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
-import 'package:flutter_riverpod/misc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:seed_app/core/constants/app_constants.dart';
+import 'package:seed_app/features/actions/presentation/providers/outbox_providers.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
-import 'package:seed_app/features/progress/data/repositories/progress_repository.dart';
+import 'package:seed_app/features/progress/domain/entities/co2_stats.dart';
 import 'package:seed_app/features/progress/domain/entities/time_period.dart';
 import 'package:seed_app/features/progress/presentation/providers/co2_stats_provider.dart';
-import 'package:seed_app/features/progress/presentation/providers/progress_providers.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
 
 import '../../../../helpers/test_helpers.dart';
@@ -22,14 +25,16 @@ List<Override> _overrides(
 ]) => [
   _clock,
   userOverride(user),
-  // The stats provider keys on the user id, not the whole doc.
   userIdProvider.overrideWithValue(user?.uid),
-  // Replace the repository so it reads from fake firestore instead
-  // of the FirebaseFirestore.instance the production provider uses.
-  progressRepositoryProvider.overrideWith(
-    (_) => ProgressRepository(firestore, clock: () => _now),
-  ),
+  firestoreProvider.overrideWithValue(firestore),
+  summaryOverlayProvider.overrideWithValue((days, _, _) => days),
 ];
+
+Future<Co2Stats> _stats(ProviderContainer c, TimePeriod period) async {
+  c.listen(co2StatsProvider(period), (_, _) {});
+  await pumpEventQueue();
+  return c.read(co2StatsProvider(period)).requireValue;
+}
 
 CollectionReference<Map<String, dynamic>> _summariesCollection(
   FakeFirebaseFirestore firestore,
@@ -65,7 +70,7 @@ void main() {
       final firestore = FakeFirebaseFirestore();
       final c = await pumpedContainer(_overrides(firestore));
 
-      final stats = await c.read(co2StatsProvider(TimePeriod.today).future);
+      final stats = await _stats(c, TimePeriod.today);
 
       expect(stats.totalGrams, 0);
       expect(stats.previousTotalGrams, 0);
@@ -82,27 +87,22 @@ void main() {
         _overrides(firestore, const AppUserModel(uid: _userId, email: 'e')),
       );
 
-      final stats = await c.read(co2StatsProvider(TimePeriod.today).future);
+      final stats = await _stats(c, TimePeriod.today);
 
       expect(stats.totalGrams, 1500);
     });
 
-    test('a period is kept until it is invalidated', () async {
+    test('the total follows a change on the server', () async {
       final firestore = FakeFirebaseFirestore();
       await _seedSummary(firestore, _now, 1500);
       final c = await pumpedContainer(
         _overrides(firestore, const AppUserModel(uid: _userId, email: 'e')),
       );
-      Future<int> grams() async =>
-          (await c.read(co2StatsProvider(TimePeriod.today).future)).totalGrams;
-      expect(await grams(), 1500);
+      expect((await _stats(c, TimePeriod.today)).totalGrams, 1500);
 
       await _seedSummary(firestore, _now, 2000);
-      await pumpEventQueue();
-      expect(await grams(), 1500);
 
-      c.invalidate(co2StatsProvider);
-      expect(await grams(), 2000);
+      expect((await _stats(c, TimePeriod.today)).totalGrams, 2000);
     });
 
     test("today comparison reads yesterday's total", () async {
@@ -116,7 +116,7 @@ void main() {
         _overrides(firestore, const AppUserModel(uid: _userId, email: 'e')),
       );
 
-      final stats = await c.read(co2StatsProvider(TimePeriod.today).future);
+      final stats = await _stats(c, TimePeriod.today);
 
       expect(stats.totalGrams, 2300);
       expect(stats.previousTotalGrams, 2000);
@@ -133,7 +133,7 @@ void main() {
         _overrides(firestore, const AppUserModel(uid: _userId, email: 'e')),
       );
 
-      final stats = await c.read(co2StatsProvider(TimePeriod.today).future);
+      final stats = await _stats(c, TimePeriod.today);
 
       expect(stats.totalGrams, 500);
       expect(stats.previousTotalGrams, 0);
@@ -166,7 +166,7 @@ void main() {
         _overrides(firestore, const AppUserModel(uid: _userId, email: 'e')),
       );
 
-      final stats = await c.read(co2StatsProvider(TimePeriod.thisWeek).future);
+      final stats = await _stats(c, TimePeriod.thisWeek);
 
       expect(stats.totalGrams, 100);
       // Wednesday: last week counts only Monday to Wednesday.
@@ -183,7 +183,7 @@ void main() {
         _overrides(firestore, const AppUserModel(uid: _userId, email: 'e')),
       );
 
-      final stats = await c.read(co2StatsProvider(TimePeriod.thisWeek).future);
+      final stats = await _stats(c, TimePeriod.thisWeek);
 
       expect(stats.previousTotalGrams, 200);
       expect(stats.percentChange, closeTo(50.0, 0.001));
@@ -202,12 +202,24 @@ void main() {
         ),
       );
 
-      final stats = await c.read(co2StatsProvider(TimePeriod.allTime).future);
+      final stats = await _stats(c, TimePeriod.allTime);
 
       expect(stats.totalGrams, 42000);
       expect(stats.previousTotalGrams, 0);
       expect(stats.hasComparison, isFalse);
     });
+  });
+
+  test('the All Time total follows the user document', () async {
+    final user = StreamController<AppUserModel?>();
+    addTearDown(() => unawaited(user.close()));
+    final c = await pumpedContainer([
+      currentUserProvider.overrideWith((_) => user.stream),
+    ]);
+    for (final total in [1000, 1500]) {
+      user.add(AppUserModel(uid: 'u', email: 'e', totalCo2Grams: total));
+      expect((await _stats(c, TimePeriod.allTime)).totalGrams, total);
+    }
   });
 
   test('a one-gram previous total still yields a percent change', () async {
@@ -218,7 +230,7 @@ void main() {
       _overrides(firestore, const AppUserModel(uid: _userId, email: 'e')),
     );
 
-    final stats = await c.read(co2StatsProvider(TimePeriod.today).future);
+    final stats = await _stats(c, TimePeriod.today);
 
     expect(stats.previousTotalGrams, 1);
     expect(stats.percentChange, 200);

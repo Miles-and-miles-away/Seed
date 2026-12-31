@@ -573,6 +573,12 @@ void main() {
     ),
     (
       6,
+      '2025-12-21',
+      'Fresh again!',
+      'It is very dry. Water it soon to keep its growth.',
+    ),
+    (
+      6,
       '2025-12-24',
       'Fresh again!',
       'It lost some growth while dry. Water it, and it can grow again.',

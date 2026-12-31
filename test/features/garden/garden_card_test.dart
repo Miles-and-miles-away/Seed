@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:seed_app/app/router.dart';
 import 'package:seed_app/features/garden/garden.dart';
-import 'package:seed_app/features/garden/presentation/providers/garden_providers.dart';
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
 
 import '../../helpers/test_helpers.dart';

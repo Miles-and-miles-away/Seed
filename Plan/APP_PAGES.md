@@ -125,8 +125,8 @@ The first page of a new account. The shell shows it in place, over Home.
 Main hub with mascot summary, challenges, and SDG carousel.
 - Links:
   - `/home/mascot` (tap mascot display, a button labelled "Your mascot")
-  - `/explore/garden` (sign in the place of a mascot that sleeps; Back
-    returns to Home)
+  - `/explore/garden` (sign in the place of a mascot that sleeps, or the
+    dry plant card; Back returns to Home)
   - `/home/sdg/:goalNumber` (SDG carousel tap)
   - `/home/daily-fact` (mail icon in app bar)
   - `/profile/settings` (settings gear in app bar; pushed on the Home tab)
@@ -147,6 +147,9 @@ Main hub with mascot summary, challenges, and SDG carousel.
   multi-day challenge card, infinite SDG carousel under a "Discover the SDGs" header
   (official UN goal icons bundled per app language, EN/JA/ES),
   "Learn more at UN.org" external link.
+- Dry plant card: above the daily challenge card on the last two days
+  before a garden plant loses a stage. It gives the number of plants. A
+  tap opens the garden. It goes away once they have water.
 - Sync button: a sync icon with a red dot, first in the app bar, while
   actions wait on this device or the last sync failed. A tap retries
   the sync now and a snackbar gives the result: synced, still waiting
@@ -259,13 +262,23 @@ available / blocked).
 
 Rainbow sun daily-goal tracker plus three segmented views: Calendar,
 Impact, and Eco-Dex.
-- Links: none (see Action History below)
+- Links: `/log-action` ("Log an Action" under the sun). See also Action
+  History below
 - Functionality: segmented control (Calendar / Impact / Eco-Dex; text
   labels only, no icons, scaled together when a translation is too long
   for its segment), calendar grid. The daily target is 3 until the user sets
-  one. After the first log of a day, "Set Your Daily Goal" under the sun
-  opens the target picker (full-screen dialog, no route), and the button
-  goes away once a target is set. Supports a
+  one. Until then, a button under the sun shows "Log an Action" before the
+  first log of a day. After that log, "Set Your Daily Goal" takes the same
+  place and opens the target picker (full-screen dialog, no route). The
+  button goes away once a target is set. The button and the "Daily goal
+  reached!" badge keep their places while hidden, so the calendar does not
+  move. The
+  sun and the calendar read one live month: a log shows at once, offline
+  too, and the day numbers show while the month loads. After one second
+  with no data the sun area shows a spinner and the days are dim. If the
+  listener fails later, the days it has read stay. At midnight the
+  calendar keeps the month on screen, except when a new month starts: then
+  it goes to that month. Supports a
   `?tab=` query parameter (`calendar` / `impact` / `ecodex`) so other
   screens can deep-link to a specific segment. While no action is
   logged today, the calendar shows a small sun, and on one visit in
@@ -285,6 +298,12 @@ burgers), and trend / category charts of the same window.
   daily-trend scatter chart with dashed mean line; category donut
   (Top 5 + Other) with center kg total and color-dot legend. Charts
   hide themselves when the window has insufficient data.
+- Live data: numbers and charts use the same live months as the
+  calendar, so a log counts at once, also while it waits offline. The
+  total card and the equivalency cards keep their place while the
+  months load, then the total and the charts show together. After one
+  second with no data the card shows a spinner. On a change of period
+  the last total stays, and it is dim after one second.
 
 ### Eco-Dex (embedded in Progress)
 Encyclopedia of planet facts organized by category, with a progress
@@ -329,10 +348,11 @@ unambiguous exit. Browse and log actions.
 - Tile height: the grid sizes a cell to the tile's content
   (`ActionLogScreen.tileHeightFor`) rather than to a fraction of its
   width. A 0.9 aspect ratio made a 179pt cell 199pt tall for a tile that
-  draws 180, which read as dead space above and below every card. Only
+  drew 180, which read as dead space above and below every card. Only
   the text block scales with the user's text scale, so the chrome does
   not inflate with it; tests pin that the tallest tile still fits at
-  scale 1.0, 1.3 and 2.0 (2026-09-02).
+  scale 0.8, 1.0, 1.3 and 2.0. The top of the symbol is level with the
+  top of the bell, whatever the title length.
 - Query params: `category` pre-selects the matching category tab on open
   (unknown values fall back to "All"); `sdg` pre-selects that goal's
   filter chip (SDG Detail opens it with `appRoutes.actionLogForSdg`); an
@@ -358,9 +378,9 @@ unambiguous exit. Browse and log actions.
   by default; Shuffle gives a new order each visit; a chosen sort is kept
   until the app is closed or the account changes), SDG filter chips that
   scroll away with the list, a "Clear filters" button while a category,
-  goal, search or pinned action is on, up to 4 "Recent Actions" above
-  the full list while none of them is on, action cards with
-  log confirmation (the science sheet opens from the info glyph on the
+  goal, search or pinned action is on, a "Recent Actions" title above
+  the full list while none of them is on (for a user with at least one
+  log), action cards with log confirmation (the science sheet opens from the info glyph on the
   dialog's description panel); and one custom-action tile in the
   transport and food category views -- "Log a Custom Transport action"
   and "Log a Custom Food action". The energy category has no such tile:
@@ -368,6 +388,10 @@ unambiguous exit. Browse and log actions.
   loggable actions promises a log it cannot deliver, so the energy
   calculator is reached from the Explore tab only. An empty filter
   result shows the "No actions found" state with no tile at all.
+- Recent Actions: closed on each visit, so the list does not move when
+  the page opens. The first tap reads the latest 10 logs and shows up to
+  4 library actions from them. Later openings in the same visit read
+  nothing, and a log does not move the open tiles.
 - Search matches the EN/JA/ES name and description of every action,
   ignoring case, accents and surrounding spaces ("carton" finds
   "Reciclar cartón").
@@ -1143,7 +1167,8 @@ Settings hub.
     tile (system time picker, default 18:00, disabled while the toggle
     is off). One local notification a day nudges the user to complete
     the daily challenge that unlocks the eco-fact; its body is the
-    teaser question of that day's fact. Once today's challenge is
+    teaser question of that day's fact. A second line warns of garden
+    plants that lose a stage within two days. Once today's challenge is
     done, today's reminder is dropped. The app asks the OS for
     notification permission after a completed daily challenge, unless
     the OS already has an answer. A refusal there leaves the toggle on,

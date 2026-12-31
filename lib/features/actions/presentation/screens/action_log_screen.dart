@@ -12,6 +12,7 @@ import 'package:seed_app/core/utils/app_logger.dart';
 import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
+import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/shared/widgets/widgets.dart';
 import '../providers/actions_providers.dart';
@@ -22,6 +23,7 @@ import '../widgets/action_sort_dropdown.dart';
 import '../widgets/sdg_filter_chips.dart';
 
 const _skeletonTileCount = 8;
+const _recentSkeletonCount = 4;
 const _gridPadding = EdgeInsets.fromLTRB(
   spacingLg,
   spacingSm,
@@ -56,10 +58,10 @@ class ActionLogScreen extends ConsumerStatefulWidget {
   /// not move with the text scale.
   ///
   /// Split measured off the rendered grid: the tallest tile draws about
-  /// 180pt at scale 1.0 and 261pt at scale 2.0, and the constants carry
+  /// 170pt at scale 1.0 and 251pt at scale 2.0, and the constants carry
   /// a few points of slack over both. A test pins that nothing
   /// overflows at either.
-  static const _tileChromeHeight = 108.0;
+  static const _tileChromeHeight = 98.0;
 
   /// Title, badge and SDG row at the default text scale.
   static const _tileTextHeight = 82.0;
@@ -84,6 +86,9 @@ class ActionLogScreen extends ConsumerStatefulWidget {
 class _ActionLogScreenState extends ConsumerState<ActionLogScreen> {
   final _searchController = TextEditingController();
   final _showClear = ValueNotifier(false);
+  bool _incomingFilter = false;
+  bool _recentOpen = false;
+  bool _recentRead = false;
   Timer? _debounceTimer;
 
   @override
@@ -96,10 +101,12 @@ class _ActionLogScreenState extends ConsumerState<ActionLogScreen> {
     if (initialCategory != null ||
         initialSdg != null ||
         initialActionId != null) {
+      _incomingFilter = true;
       // Provider mutations are disallowed during initState, so apply the
       // incoming filter on the first frame (during the route transition).
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
+        setState(() => _incomingFilter = false);
         if (initialCategory != null) {
           ref.read(selectedCategoryProvider.notifier).select(initialCategory);
         }
@@ -180,13 +187,18 @@ class _ActionLogScreenState extends ConsumerState<ActionLogScreen> {
     final selectedSdg = ref.watch(selectedSdgFilterProvider);
     final searchQuery = ref.watch(actionSearchQueryProvider);
     final hasFilter =
+        _incomingFilter ||
         selectedCategory != null ||
         selectedSdg != null ||
         searchQuery.isNotEmpty ||
         ref.watch(pinnedActionIdProvider) != null;
-    // Watched under a filter too, so the section returns with no new read.
-    final recentActions = ref.watch(recentActionsProvider).value ?? const [];
-    final recent = hasFilter ? const <ActionModel>[] : recentActions;
+    // Watched from the first opening on, so reopening reads nothing.
+    final recent = _recentRead ? ref.watch(recentActionsProvider) : null;
+    final hasLogged = ref.watch(
+      currentUserProvider.select(
+        (user) => (user.value?.totalActionsCount ?? 0) > 0,
+      ),
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -272,23 +284,10 @@ class _ActionLogScreenState extends ConsumerState<ActionLogScreen> {
                       ),
                     ),
                   ),
-                if (recent.isNotEmpty) ...[
-                  _sectionHeader(l10n.homeRecentActions),
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(
-                      spacingLg,
-                      spacingSm,
-                      spacingLg,
-                      0,
-                    ),
-                    sliver: SliverGrid.list(
-                      gridDelegate: _gridDelegate(),
-                      children: [
-                        for (final action in recent)
-                          _buildActionCard(action, languageCode),
-                      ],
-                    ),
-                  ),
+                if (hasLogged && !hasFilter) ...[
+                  SliverToBoxAdapter(child: _recentHeader(l10n)),
+                  if (_recentOpen && recent != null)
+                    _recentGrid(recent, languageCode),
                   _sectionHeader(l10n.actionLogAllActions),
                 ],
               ],
@@ -333,15 +332,81 @@ class _ActionLogScreenState extends ConsumerState<ActionLogScreen> {
   }
 
   Widget _sectionHeader(String title) => SliverPadding(
-    padding: const EdgeInsets.fromLTRB(spacingLg, spacingLg, spacingLg, 0),
+    padding: const EdgeInsets.symmetric(horizontal: spacingLg),
     sliver: SliverToBoxAdapter(
-      child: Semantics(
-        header: true,
-        child: Text(
-          title,
-          style: Theme.of(
-            context,
-          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+      child: Semantics(header: true, child: _sectionTitle(title)),
+    ),
+  );
+
+  Widget _sectionTitle(String title) => Text(
+    title,
+    style: Theme.of(
+      context,
+    ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+  );
+
+  /// The section title that opens and closes the recent actions.
+  Widget _recentHeader(AppLocalizations l10n) => Semantics(
+    header: true,
+    button: true,
+    expanded: _recentOpen,
+    child: InkWell(
+      onTap: () => setState(() {
+        _recentOpen = !_recentOpen;
+        _recentRead = true;
+      }),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: spacingLg,
+          vertical: spacingMd,
+        ),
+        child: Row(
+          children: [
+            Expanded(child: _sectionTitle(l10n.homeRecentActions)),
+            AnimatedRotation(
+              turns: _recentOpen ? 0.5 : 0,
+              duration: durationNormal,
+              child: Icon(
+                Icons.expand_more,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  Widget _recentGrid(
+    AsyncValue<List<ActionModel>> recent,
+    String languageCode,
+  ) => SliverPadding(
+    padding: const EdgeInsets.fromLTRB(spacingLg, 0, spacingLg, spacingMd),
+    sliver: recent.when(
+      data: (actions) => actions.isEmpty
+          ? SliverToBoxAdapter(
+              child: Text(AppLocalizations.of(context).noActionsFound),
+            )
+          : SliverGrid.list(
+              gridDelegate: _gridDelegate(),
+              children: [
+                for (final action in actions)
+                  _buildActionCard(action, languageCode),
+              ],
+            ),
+      loading: () => SliverToBoxAdapter(
+        child: SkeletonGrid(
+          gridDelegate: _gridDelegate(),
+          itemCount: _recentSkeletonCount,
+        ),
+      ),
+      error: (_, _) => SliverToBoxAdapter(
+        child: ErrorDisplay(
+          onRetry: () => ref.invalidate(
+            ref.read(actionLibraryProvider).hasError
+                ? actionLibraryProvider
+                : recentActionsProvider,
+          ),
         ),
       ),
     ),

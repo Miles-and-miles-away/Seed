@@ -88,6 +88,7 @@ class HomeScreen extends ConsumerWidget {
                       const SizedBox(height: spacingMd),
                     ],
 
+                    const DryPlantsCard(),
                     WalkthroughFind(
                       item: WalkthroughItem.challenge,
                       child: DailyChallengeCard(

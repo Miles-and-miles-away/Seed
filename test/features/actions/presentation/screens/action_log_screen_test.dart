@@ -84,6 +84,9 @@ void main() {
       List<ActionModel>? actions,
       List<ActionModel> recent = const [],
       VoidCallback? onRecentRead,
+      Completer<void>? recentGate,
+      AppUserModel user = testUser,
+      Stream<AppUserModel?>? userStream,
       String? initialCategory,
       int? initialSdg,
       bool isLoading = false,
@@ -95,7 +98,10 @@ void main() {
         locale: locale,
         theme: theme,
         overrides: [
-          userOverride(testUser),
+          if (userStream == null)
+            userOverride(user)
+          else
+            currentUserProvider.overrideWith((_) => userStream),
           userIdProvider.overrideWithValue(testUser.uid),
           actionLibraryProvider.overrideWith((ref) {
             if (isLoading) {
@@ -106,6 +112,7 @@ void main() {
           }),
           recentActionsProvider.overrideWith((_) async {
             onRecentRead?.call();
+            await recentGate?.future;
             return recent;
           }),
           filteredActionsProvider.overrideWith((ref) {
@@ -315,7 +322,7 @@ void main() {
       tester,
     ) async {
       // A 0.9 aspect ratio made a 179pt-wide cell 199pt tall while the
-      // tallest tile drew 180, leaving ~10pt of dead space above and
+      // tallest tile drew 180, leaving dead space above and
       // below every card.
       tester.view.physicalSize = const Size(402, 1400);
       tester.view.devicePixelRatio = 1.0;
@@ -324,7 +331,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final tile = tester.getRect(find.byType(ActionTile).first);
-      expect(tile.height, lessThan(195));
+      expect(tile.height, lessThan(185));
       expect(tile.height, greaterThan(170));
     });
 
@@ -379,34 +386,78 @@ void main() {
       expect(find.byType(SdgFilterChips), findsOneWidget);
     });
 
-    testWidgets('recent actions sit above the list until a filter is on', (
-      tester,
-    ) async {
+    final loggedUser = testUser.copyWith(totalActionsCount: 3);
+
+    testWidgets('recent actions open and close above the list', (tester) async {
       useTallView(tester);
+      var reads = 0;
       await tester.pumpWidget(
-        buildScreen(recent: [testActions[2], testActions.first]),
+        buildScreen(
+          user: loggedUser,
+          recent: [testActions[2], testActions.first],
+          onRecentRead: () => reads++,
+        ),
       );
       await tester.pumpAndSettle();
-
-      expect(find.text('Recent Actions'), findsOneWidget);
       expect(find.text('All actions'), findsOneWidget);
+      expect(find.byType(ActionCard), findsNWidgets(4));
+      expect(reads, 0, reason: 'a closed section costs no read');
+
+      await tester.tap(find.text('Recent Actions'));
+      await tester.pumpAndSettle();
       expect(cardIds(tester).take(2), ['action3', 'action1']);
       expect(find.byType(ActionCard), findsNWidgets(6));
-      expect(find.text('Clear filters'), findsNothing);
 
-      await tester.tap(find.text('Transport'));
+      await tester.tap(find.text('Recent Actions'));
       await tester.pumpAndSettle();
-      expect(find.text('Recent Actions'), findsNothing);
-      expect(cardIds(tester), ['action2']);
+      expect(find.byType(ActionCard), findsNWidgets(4));
+
+      await tester.tap(find.text('Recent Actions'));
+      await tester.pump();
+      expect(find.byType(ActionCard), findsNWidgets(6));
+      expect(reads, 1);
     });
 
-    testWidgets('recents are read once while filters go on and off', (
+    testWidgets('the recent actions title is a button that says its state', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        buildScreen(user: loggedUser, recent: [testActions.first]),
+      );
+      await tester.pumpAndSettle();
+      final title = find.bySemanticsLabel('Recent Actions');
+      expect(
+        tester.getSemantics(title),
+        isSemantics(
+          isButton: true,
+          isHeader: true,
+          hasTapAction: true,
+          hasExpandedState: true,
+          isExpanded: false,
+        ),
+      );
+      expect(tester.getSize(title).height, greaterThanOrEqualTo(48));
+
+      await tester.tap(title);
+      await tester.pumpAndSettle();
+      expect(tester.getSemantics(title), isSemantics(isExpanded: true));
+      semantics.dispose();
+    });
+
+    testWidgets('a filter hides the recents and brings them back unread', (
       tester,
     ) async {
       var reads = 0;
       await tester.pumpWidget(
-        buildScreen(recent: [testActions.first], onRecentRead: () => reads++),
+        buildScreen(
+          user: loggedUser,
+          recent: [testActions.first],
+          onRecentRead: () => reads++,
+        ),
       );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Recent Actions'));
       await tester.pumpAndSettle();
       final goal = ProviderScope.containerOf(
         tester.element(find.byType(ActionLogScreen)),
@@ -421,7 +472,127 @@ void main() {
       expect(reads, 1);
     });
 
-    testWidgets('no recent actions, no section titles', (tester) async {
+    testWidgets('open recents show blocks, then a retry after an error', (
+      tester,
+    ) async {
+      useTallView(tester);
+      final gate = Completer<void>();
+      var reads = 0;
+      await tester.pumpWidget(
+        buildScreen(
+          user: loggedUser,
+          recentGate: gate,
+          onRecentRead: () => reads++,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Recent Actions'));
+      await tester.pump();
+      expect(find.byType(SkeletonGrid), findsOneWidget);
+
+      gate.completeError(StateError('offline'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(ErrorDisplay), findsOneWidget);
+      expect(reads, 1);
+
+      await tester.tap(find.text('Retry'));
+      await tester.pump();
+      expect(reads, 2);
+    });
+
+    testWidgets('the retry of the recents reloads a failed library', (
+      tester,
+    ) async {
+      useTallView(tester);
+      var libraryReads = 0;
+      await tester.pumpWidget(
+        createTestWidget(
+          overrides: [
+            userOverride(loggedUser),
+            userIdProvider.overrideWithValue(testUser.uid),
+            actionLibraryProvider.overrideWith((_) async {
+              if (++libraryReads == 1) throw StateError('offline');
+              return testActions;
+            }),
+            recentActionsProvider.overrideWith(
+              (ref) async => ref.watch(actionLibraryProvider.future),
+            ),
+          ],
+          child: const ActionLogScreen(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Recent Actions'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ErrorDisplay), findsNWidgets(2));
+
+      await tester.tap(find.text('Retry').first);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ErrorDisplay), findsNothing);
+      expect(find.byType(ActionCard), findsNWidgets(8));
+      expect(libraryReads, 2);
+    });
+
+    testWidgets('a filtered route has its filter row from the first frame', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildScreen(user: loggedUser, initialCategory: 'transport'),
+      );
+      expect(find.text('Clear filters'), findsOneWidget);
+      expect(find.text('Recent Actions'), findsNothing);
+
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Clear filters'));
+      await tester.pumpAndSettle();
+      expect(find.text('Clear filters'), findsNothing);
+      expect(find.text('Recent Actions'), findsOneWidget);
+    });
+
+    testWidgets('a log leaves the open recents in place', (tester) async {
+      useTallView(tester);
+      final user = StreamController<AppUserModel?>();
+      addTearDown(user.close);
+      var reads = 0;
+      await tester.pumpWidget(
+        buildScreen(
+          userStream: user.stream,
+          recent: [testActions[2], testActions.first],
+          onRecentRead: () => reads++,
+        ),
+      );
+      user.add(loggedUser);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Recent Actions'));
+      await tester.pumpAndSettle();
+      List<Offset> places() => [
+        for (final card in tester.elementList(find.byType(ActionCard)))
+          tester.getTopLeft(find.byWidget(card.widget)),
+      ];
+      final before = places();
+
+      user.add(loggedUser.copyWith(totalActionsCount: 4));
+      await tester.pumpAndSettle();
+
+      expect(places(), before);
+      expect(cardIds(tester).take(2), ['action3', 'action1']);
+      expect(reads, 1);
+    });
+
+    testWidgets('only custom logs: open recents say there are none', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildScreen(user: loggedUser));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Recent Actions'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('No actions found'), findsOneWidget);
+    });
+
+    testWidgets('no logs, no section titles', (tester) async {
       await tester.pumpWidget(buildScreen());
       await tester.pumpAndSettle();
 
@@ -454,7 +625,7 @@ void main() {
       expect(find.byType(ActionCard), findsNWidgets(4));
     });
 
-    for (final locale in const [Locale('ja'), Locale('es')]) {
+    for (final locale in AppLocalizations.supportedLocales) {
       for (final width in testPhoneWidths) {
         testWidgets('recents and clear fit in $locale at $width pt', (
           tester,
@@ -463,10 +634,13 @@ void main() {
           await tester.pumpWidget(
             buildScreen(
               locale: locale,
+              user: loggedUser,
               recent: testActions,
               scaler: const TextScaler.linear(2),
             ),
           );
+          await tester.pumpAndSettle();
+          await tester.tap(find.byIcon(Icons.expand_more));
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
 

@@ -124,10 +124,12 @@ void main() async {
       );
 
       // Notification setup makes platform and network calls (FCM token);
-      // defer it past the first frame so it can never block startup.
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        unawaited(_initializeNotificationServices());
-      });
+      // defer it past the first visible frame so it can never block startup.
+      unawaited(
+        WidgetsBinding.instance.waitUntilFirstFrameRasterized.then(
+          (_) => _initializeNotificationServices(),
+        ),
+      );
     },
     (error, stack) {
       // Catch any errors that weren't caught by the Flutter framework

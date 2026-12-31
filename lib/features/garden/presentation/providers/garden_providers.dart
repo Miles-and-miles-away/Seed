@@ -162,14 +162,24 @@ GardenDay gardenDay(Ref ref) {
   return (date: ref.watch(dayChangeProvider), lastAction: lastAction);
 }
 
+/// The garden without the taps that wait for their save.
+@riverpod
+AsyncValue<Garden> savedGarden(Ref ref) {
+  final world = ref.watch(gardenWorldProvider);
+  return ref
+      .watch(gardenDocProvider)
+      .whenData(
+        (doc) => gardenOf(doc)..removeWhere((bed, _) => !world.isBed(bed)),
+      );
+}
+
 /// The planted beds of the user's [gardenWorld], with the water of the last
 /// moments.
 @riverpod
 AsyncValue<Garden> garden(Ref ref) {
   final waterings = ref.watch(wateringsProvider);
-  final world = ref.watch(gardenWorldProvider);
-  return ref.watch(gardenDocProvider).whenData((doc) {
-    final garden = gardenOf(doc)..removeWhere((bed, _) => !world.isBed(bed));
+  return ref.watch(savedGardenProvider).whenData((saved) {
+    final garden = {...saved};
     for (final MapEntry(key: bed, value: watered) in waterings.entries) {
       final stored = garden[bed];
       if (watered.isNewerThan(stored)) garden[bed] = watered.onTopOf(stored!);

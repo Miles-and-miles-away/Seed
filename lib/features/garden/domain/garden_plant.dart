@@ -219,6 +219,11 @@ extension PlantGrowth on GardenPlant {
   );
 }
 
+/// How many plants of [garden] lose growth soon if [date] brings no water.
+int plantsLosingGrowth(Garden garden, {required String date}) => garden.values
+    .where((it) => it.healthOn((date: date, lastAction: '')).losesGrowthSoon)
+    .length;
+
 extension PlantHealthGrowth on PlantHealth {
   bool get fullGrown => stage == plantStageCount;
 
@@ -228,4 +233,8 @@ extension PlantHealthGrowth on PlantHealth {
   /// Whether the plant looks very dry. A small one does from the first step.
   bool get veryDry =>
       witherStep > 1 || (witherStep == 1 && (stage == 1 || stage == 2));
+
+  /// Whether the plant shows a smaller stage in a day or two without water. A
+  /// sprout falls asleep and keeps its stage.
+  bool get losesGrowthSoon => witherStep == witherStepDays.length && stage > 1;
 }

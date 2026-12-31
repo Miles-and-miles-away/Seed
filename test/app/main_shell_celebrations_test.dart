@@ -147,6 +147,7 @@ Future<void> _pumpApp(
   bool challengeLog = false,
   bool Function()? syncDown,
   DateTime Function()? clock,
+  FirebaseAuth? auth,
   Widget app = const _RouterApp(),
 }) async {
   tester.view.physicalSize = const Size(800, 1400);
@@ -177,7 +178,7 @@ Future<void> _pumpApp(
               );
         }),
         crashlyticsProvider.overrideWithValue(_FakeCrashlytics()),
-        firebaseAuthProvider.overrideWithValue(_auth(createMockUser())),
+        firebaseAuthProvider.overrideWithValue(auth ?? _auth(createMockUser())),
         firestoreProvider.overrideWithValue(fs),
         analyticsServiceProvider.overrideWithValue(_Analytics()),
         mascotSpeciesDataProvider.overrideWith(
@@ -387,6 +388,69 @@ void main() {
     expect(stored[AppConstants.fieldEggPendingDiscovery], isFalse);
     expect(stored[AppConstants.fieldTotalActionsCount], 1);
     expect(find.byType(EggDiscoveryCelebration), findsNothing);
+    await _unmount(tester);
+  });
+
+  testWidgets('an app opened again on a new day reads the library again', (
+    tester,
+  ) async {
+    void setLifecycle(AppLifecycleState state) =>
+        tester.binding.handleAppLifecycleStateChanged(state);
+    var now = DateTime(2026, 6, 17, 21);
+    final fs = await _store(_userDoc());
+    await _pumpApp(tester, fs, clock: () => now);
+    final library = _container(tester).listen(actionLibraryProvider, (_, _) {});
+    expect(library.read().value, isEmpty);
+    await fs.collection(AppConstants.collectionActionLibrary).add({
+      ..._walk.toJson(),
+      AppConstants.fieldIsActive: true,
+      AppConstants.fieldSortOrder: 1,
+    });
+
+    Future<void> reopen() async {
+      setLifecycle(AppLifecycleState.inactive);
+      setLifecycle(AppLifecycleState.resumed);
+      await _settle(tester);
+    }
+
+    await reopen();
+    expect(library.read().value, isEmpty);
+    now = DateTime(2026, 6, 18, 8);
+    await reopen();
+    expect(library.read().value, hasLength(1));
+    await _unmount(tester);
+  });
+
+  testWidgets('a new sign-in reads the library again', (tester) async {
+    final user = createMockUser();
+    final users = StreamController<User?>.broadcast();
+    addTearDown(users.close);
+    final auth = _auth(user);
+    when(auth.userChanges).thenAnswer((_) async* {
+      yield user;
+      yield* users.stream;
+    });
+    final fs = await _store(_userDoc());
+    await _pumpApp(tester, fs, auth: auth);
+    final container = _container(tester);
+    expect(container.read(actionLibraryProvider).value, isEmpty);
+    await fs.collection(AppConstants.collectionActionLibrary).add({
+      ..._walk.toJson(),
+      AppConstants.fieldIsActive: true,
+      AppConstants.fieldSortOrder: 1,
+    });
+
+    when(() => auth.currentUser).thenReturn(null);
+    users.add(null);
+    await _settle(tester, 20);
+    expect(find.byType(MainShell), findsNothing);
+    expect(container.read(actionLibraryProvider).value, isEmpty);
+    when(() => auth.currentUser).thenReturn(user);
+    users.add(user);
+    await _settle(tester, 20);
+
+    expect(find.byType(MainShell), findsOneWidget);
+    expect(container.read(actionLibraryProvider).value, hasLength(1));
     await _unmount(tester);
   });
 
