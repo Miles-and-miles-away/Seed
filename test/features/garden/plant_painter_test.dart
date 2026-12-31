@@ -4,9 +4,14 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
+import 'package:seed_app/features/garden/presentation/drawn/garden_rain.dart';
+import 'package:seed_app/features/garden/presentation/drawn/garden_view.dart';
 import 'package:seed_app/features/garden/presentation/drawn/plant_painter.dart';
+import 'package:seed_app/features/garden/presentation/drawn/plants/plant_brush.dart';
 import 'package:seed_app/features/garden/presentation/drawn/plants/seeds.dart';
+import 'package:seed_app/features/garden/presentation/drawn/still_images.dart';
 
 import '../../helpers/test_helpers.dart';
 
@@ -39,12 +44,14 @@ Future<Uint8List> _plantPixels(
   PlantHealth health, {
   double time = 0,
   bool dark = false,
+  StillImages? images,
 }) => _pixels(
   (canvas) => paintPlant(
     canvas..translate(_side / 2, _side * 0.75),
     kind,
     health,
     moment: (time: time, dark: dark, mascotSide: 1),
+    images: images,
   ),
 );
 
@@ -59,6 +66,15 @@ double _difference(Uint8List a, Uint8List b) {
     if (gap > 24) changed++;
   }
   return changed / (_side * _side);
+}
+
+/// Pixels with much more green than red and blue.
+int _freshGreen(Uint8List bytes) {
+  var count = 0;
+  for (var i = 0; i < bytes.length; i += 4) {
+    if (bytes[i + 1] - math.max(bytes[i], bytes[i + 2]) > 50) count++;
+  }
+  return count;
 }
 
 /// The box round the ink of one plant in design units.
@@ -116,6 +132,42 @@ void main() {
     }
   });
 
+  test('a small plant droops further than a big one', () {
+    double kept(int stage) =>
+        plantTop(PlantKind.gourd, _health(stage, witherStep: 1)).dy /
+        plantTop(PlantKind.gourd, _health(stage)).dy;
+    expect(kept(1), lessThan(kept(4) - 0.2));
+  });
+
+  test('a sprout at rest has no fresh green', () async {
+    final dormant = await _plantPixels(
+      PlantKind.gourd,
+      _health(1, dormant: true),
+    );
+    final fresh = await _plantPixels(PlantKind.gourd, _health(1));
+    expect(_freshGreen(dormant), 0);
+    expect(_freshGreen(fresh), greaterThan(0));
+  });
+
+  test('the rain leaves out the dry place', () async {
+    final view = GardenView.fit(const Size.square(240), GardenWorld());
+    Future<Uint8List> rain(Rect dry) => _pixels(
+      (canvas) => paintRain(
+        canvas,
+        view,
+        Offset.zero & const Size.square(240),
+        dry,
+        0.4,
+      ),
+    );
+    expect(
+      _difference(await rain(Rect.zero), await rain(Rect.largest)),
+      greaterThan(0),
+    );
+  });
+
+  final images = StillImages();
+  tearDownAll(images.dispose);
   for (final kind in PlantKind.values) {
     test('${kind.name} fits its height and reach in every health', () async {
       for (final health in _healths) {
@@ -186,6 +238,56 @@ void main() {
           fail('ink at $dot for $health');
         }
       }
+    });
+
+    test('${kind.name} looks the same from an image', () async {
+      for (final dark in const [false, true]) {
+        for (final health in _healths) {
+          final shapes = await _plantPixels(kind, health, dark: dark);
+          final copy = await _plantPixels(
+            kind,
+            health,
+            dark: dark,
+            images: images,
+          );
+          expect(
+            _difference(shapes, copy),
+            lessThan(0.02),
+            reason: '$health, dark: $dark',
+          );
+        }
+      }
+    });
+
+    test('${kind.name} fits in its image', () async {
+      final images = StillImages();
+      for (final health in _healths) {
+        final canvas = TestRecordingCanvas();
+        paintPlant(canvas, kind, health, images: images);
+        final area =
+            canvas.invocations
+                    .singleWhere(
+                      (it) => it.invocation.memberName == #drawImageRect,
+                    )
+                    .invocation
+                    .positionalArguments[2]
+                as Rect;
+        final ink = await _pixels(
+          (canvas) => plantArt(kind).paint(
+            PlantBrush(canvas..translate(_side / 2, _side * 0.75)),
+            health.stage,
+          ),
+        );
+        for (var i = 0; i < _side * _side; i++) {
+          final dot = Offset(
+            i % _side + 0.5 - _side / 2,
+            i ~/ _side + 0.5 - _side * 0.75,
+          );
+          if (ink[i * 4 + 3] == 0 || area.contains(dot)) continue;
+          fail('ink at $dot for $health');
+        }
+      }
+      images.dispose();
     });
 
     test('${kind.name} paints at any moment', () {

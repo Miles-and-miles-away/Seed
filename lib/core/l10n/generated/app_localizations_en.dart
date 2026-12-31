@@ -3917,6 +3917,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gardenDryAbout => 'It is very dry. A watering perks it up.';
 
   @override
+  String get gardenDryWarningAbout =>
+      'It is very dry. Water it soon to keep its growth.';
+
+  @override
+  String gardenDryWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count plants in your garden are very dry. Water them soon to keep their growth.',
+      one:
+          '1 plant in your garden is very dry. Water it soon to keep its growth.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get gardenLostGrowthAbout =>
       'It lost some growth while dry. Water it, and it can grow again.';
 
@@ -4147,7 +4164,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsBedTime => 'Bed time';
+  String get settingsBedTime => 'Your mascot\'s bed time';
 
   @override
   String settingsBedTimeRange(String start, String end) {

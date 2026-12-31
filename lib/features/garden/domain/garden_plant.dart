@@ -39,11 +39,17 @@ typedef Garden = Map<GardenTile, GardenPlant>;
 /// A growth step from an eco action. It waits on the plant for a tap.
 typedef MagicDrop = ({String day, GardenTile bed, PlantKind kind});
 
-/// The bed where [drop] waits, or null when its plant has gone or is full
-/// grown.
-GardenTile? magicBedOf(MagicDrop? drop, Garden garden) {
+/// The bed where [drop] waits, or null when its plant has gone or shows full
+/// growth [today].
+GardenTile? magicBedOf(
+  MagicDrop? drop,
+  Garden garden, {
+  required GardenDay today,
+}) {
   final plant = garden[drop?.bed];
-  return plant != null && plant.kind == drop!.kind && plant._canGrow
+  return plant != null &&
+          plant.kind == drop!.kind &&
+          !plant.healthOn(today).fullGrown
       ? drop.bed
       : null;
 }
@@ -58,11 +64,13 @@ GardenTile? bedHelpedBy(
   required String lastDay,
 }) {
   if (category == null || lastDay.compareTo(day) >= 0) return null;
+  final today = (date: day, lastAction: '');
   final growing =
       [
         for (final MapEntry(key: bed, value: plant) in garden.entries)
-          if (plant.kind?.category == category && plant._canGrow)
-            (bed: bed, missing: plant._wateringsToNextStage),
+          if (plant.kind?.category == category)
+            if (plant.healthOn(today) case final health when !health.fullGrown)
+              (bed: bed, missing: health.wateringsToGrow),
       ]..sort((a, b) {
         final order = a.missing.compareTo(b.missing);
         return order != 0 ? order : bedId(a.bed).compareTo(bedId(b.bed));
@@ -127,12 +135,6 @@ extension PlantGrowth on GardenPlant {
 
   int get _storedStage =>
       plantStageWaterings.lastIndexWhere((needed) => waterings >= needed);
-
-  bool get _canGrow => waterings < plantStageWaterings.last;
-
-  int get _wateringsToNextStage =>
-      plantStageWaterings.firstWhere((needed) => needed > waterings) -
-      waterings;
 
   /// Dryness only shows here: the next water makes a lost stage real.
   PlantHealth healthOn(GardenDay today) {
@@ -206,7 +208,7 @@ extension PlantGrowth on GardenPlant {
 
   /// The plant after its magic drop on [today]. The drop is also the water
   /// of a thirsty plant, so a lost stage becomes real before the extra step.
-  GardenPlant goldenOn(GardenDay today) =>
+  GardenPlant magicOn(GardenDay today) =>
       thirstyOn(today) ? wateredOn(today).fed : fed;
 
   /// The plant one step on, and as thirsty as before.
@@ -217,9 +219,22 @@ extension PlantGrowth on GardenPlant {
   );
 }
 
+/// How many plants of [garden] lose growth soon if [date] brings no water.
+int plantsLosingGrowth(Garden garden, {required String date}) => garden.values
+    .where((it) => it.healthOn((date: date, lastAction: '')).losesGrowthSoon)
+    .length;
+
 extension PlantHealthGrowth on PlantHealth {
   bool get fullGrown => stage == plantStageCount;
 
   /// Whether the plant looks dry, up to a [dormant] one.
   bool get dry => dormant || witherStep > 0;
+
+  /// Whether the plant looks very dry. A small one does from the first step.
+  bool get veryDry =>
+      witherStep > 1 || (witherStep == 1 && (stage == 1 || stage == 2));
+
+  /// Whether the plant shows a smaller stage in a day or two without water. A
+  /// sprout falls asleep and keeps its stage.
+  bool get losesGrowthSoon => witherStep == witherStepDays.length && stage > 1;
 }

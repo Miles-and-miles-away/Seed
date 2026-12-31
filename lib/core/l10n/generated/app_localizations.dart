@@ -5615,6 +5615,18 @@ abstract class AppLocalizations {
   /// **'It is very dry. A watering perks it up.'**
   String get gardenDryAbout;
 
+  /// No description provided for @gardenDryWarningAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'It is very dry. Water it soon to keep its growth.'**
+  String get gardenDryWarningAbout;
+
+  /// No description provided for @gardenDryWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 plant in your garden is very dry. Water it soon to keep its growth.} other{{count} plants in your garden are very dry. Water them soon to keep their growth.}}'**
+  String gardenDryWarning(int count);
+
   /// No description provided for @gardenLostGrowthAbout.
   ///
   /// In en, this message translates to:
@@ -5888,7 +5900,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsBedTime.
   ///
   /// In en, this message translates to:
-  /// **'Bed time'**
+  /// **'Your mascot\'s bed time'**
   String get settingsBedTime;
 
   /// No description provided for @settingsBedTimeRange.

@@ -705,9 +705,12 @@ void main() {
         await tester.pump(const Duration(seconds: 1));
       }
       await expectWrites(0, 0);
+      Garden saved() => container.read(savedGardenProvider).requireValue;
+      expect(saved().values, everyElement(_plant(1)));
       await tester.pump(Waterings.saveDelay);
       await expectWrites(1, 0);
       expect((await garden()).values, everyElement(_plant(2, _today)));
+      expect(saved().values, everyElement(_plant(2, _today)));
 
       await repository.buyRain(_uid, await account(), await garden(), (
         date: '2026-02-01',
@@ -809,6 +812,46 @@ void main() {
         (x: 1, y: 1): _plant(2, _today),
         _bed: _plant(3),
       });
+      container.dispose();
+    });
+
+    testWidgets('keeps the growth that another device stored meanwhile', (
+      tester,
+    ) async {
+      await have({}, bedsOf({_bed: _plant(6, '2026-01-10')}));
+      await open(tester);
+      water(_bed);
+      expect(container.read(wateringsProvider)[_bed]!.waterings, 1);
+      await tester.pump(const Duration(milliseconds: 100));
+      await gardenDoc().set(bedsOf({_bed: _plant(6)}));
+      await settle(tester);
+      expect(
+        container.read(gardenProvider).requireValue[_bed],
+        _plant(6, _today),
+      );
+      await tester.pump(Waterings.saveDelay);
+      await settle(tester);
+      expect((await garden())[_bed], _plant(6, _today));
+      container.dispose();
+    });
+
+    testWidgets('a refused save goes back to that growth too', (tester) async {
+      final mock = _MockGardenRepository();
+      final docs = StreamController<Map<String, dynamic>>();
+      addTearDown(docs.close);
+      when(() => mock.watch(_uid)).thenAnswer((_) => docs.stream);
+      when(
+        () => mock.water(_uid, {_bed: _plant(6, _today)}, lastDay: ''),
+      ).thenAnswer((_) async => throw StateError('refused'));
+      docs.add(bedsOf({_bed: _plant(6, '2026-01-10')}));
+      await open(tester, mock);
+      water(_bed);
+      docs.add(bedsOf({_bed: _plant(6)}));
+      await settle(tester);
+      await tester.pump(Waterings.saveDelay);
+      await settle(tester);
+      expect(errors, hasLength(1));
+      expect(container.read(gardenProvider).requireValue, {_bed: _plant(6)});
       container.dispose();
     });
 
@@ -1077,6 +1120,16 @@ void main() {
       await repository.buyRain(_uid, await account(), before, _day);
       expect(await garden(), {_bed: pinwheel(3, _today)});
       expect(await marker(), waitsIn(_bed, _today));
+    });
+
+    test('comes to a full plant that lost a stage, and waits', () async {
+      final shrunk = pinwheel(6, '2026-01-23');
+      await have({}, bedsOf({_bed: shrunk}));
+      expect(await act(_today), isTrue);
+      expect(await marker(), waitsIn(_bed, _today));
+      expect(await act(next), isFalse);
+      await claim(_today, {_bed: shrunk});
+      expect(await garden(), {_bed: pinwheel(5, _today)});
     });
 
     test('comes to a plant that sleeps', () async {

@@ -379,7 +379,7 @@ void main() {
       await tester.pump();
       expect(find.text('10:00 PM to 7:00 AM'), findsOneWidget);
 
-      await tester.tap(find.text('Bed time'));
+      await tester.tap(find.text("Your mascot's bed time"));
       await tester.pumpAndSettle();
       expect(find.text('When your mascot goes to bed'), findsOneWidget);
       await tester.tap(find.text('OK'));

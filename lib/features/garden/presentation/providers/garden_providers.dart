@@ -77,8 +77,9 @@ class Waterings extends _$Waterings {
     final garden = gardenOf(doc);
     final saved = {
       for (final MapEntry(key: bed, value: plant) in _unsaved.entries)
-        if (plant.isNewerThan(garden[bed])) bed: plant,
+        if (plant.isNewerThan(garden[bed])) bed: plant.onTopOf(garden[bed]!),
     };
+    final tapped = _unsaved;
     _unsaved = {};
     if (saved.isEmpty) return;
     final uid = ref.read(userIdProvider);
@@ -89,7 +90,7 @@ class Waterings extends _$Waterings {
           .read(gardenRepositoryProvider)
           .water(uid, saved, lastDay: wateredOnOf(doc))
           .catchError((Object error) {
-            if (ref.mounted) _keep((bed, plant) => saved[bed] != plant);
+            if (ref.mounted) _keep((bed, plant) => tapped[bed] != plant);
             _onError?.call(error);
           }),
     );
@@ -113,6 +114,10 @@ extension on GardenPlant {
   /// Whether this is [stored] after more water.
   bool isNewerThan(GardenPlant? stored) =>
       stored != null && stored.kind == kind && !stored.hadWaterOn(lastWatered);
+
+  /// This water on [stored], which another device may have changed since.
+  GardenPlant onTopOf(GardenPlant stored) =>
+      stored.wateredOn((date: lastWatered, lastAction: ''));
 }
 
 /// How long the news of an action waits to hear of a magic drop.
@@ -158,16 +163,27 @@ GardenDay gardenDay(Ref ref) {
   return (date: ref.watch(dayChangeProvider), lastAction: lastAction);
 }
 
+/// The garden without the taps that wait for their save.
+@riverpod
+AsyncValue<Garden> savedGarden(Ref ref) {
+  final world = ref.watch(gardenWorldProvider);
+  return ref
+      .watch(gardenDocProvider)
+      .whenData(
+        (doc) => gardenOf(doc)..removeWhere((bed, _) => !world.isBed(bed)),
+      );
+}
+
 /// The planted beds of the user's [gardenWorld], with the water of the last
 /// moments.
 @riverpod
 AsyncValue<Garden> garden(Ref ref) {
   final waterings = ref.watch(wateringsProvider);
-  final world = ref.watch(gardenWorldProvider);
-  return ref.watch(gardenDocProvider).whenData((doc) {
-    final garden = gardenOf(doc)..removeWhere((bed, _) => !world.isBed(bed));
+  return ref.watch(savedGardenProvider).whenData((saved) {
+    final garden = {...saved};
     for (final MapEntry(key: bed, value: watered) in waterings.entries) {
-      if (watered.isNewerThan(garden[bed])) garden[bed] = watered;
+      final stored = garden[bed];
+      if (watered.isNewerThan(stored)) garden[bed] = watered.onTopOf(stored!);
     }
     return garden;
   });
@@ -178,6 +194,7 @@ AsyncValue<Garden> garden(Ref ref) {
 GardenTile? magicBed(Ref ref) => magicBedOf(
   magicDropOf(ref.watch(gardenDocProvider).value ?? const {}),
   ref.watch(gardenProvider).value ?? const {},
+  today: ref.watch(gardenDayProvider),
 );
 
 /// The user's balance, seed bag and biomes. Null without a user document.

@@ -425,22 +425,20 @@ void main() {
     });
   });
 
-  for (final (lastWatered, state) in const [
-    ('2025-12-30', 'thirsty'),
-    ('2025-12-28', 'very dry'),
+  for (final (waterings, lastWatered, state) in const [
+    (6, '2025-12-30', 'Fully grown, thirsty'),
+    (6, '2025-12-28', 'Fully grown, very dry'),
+    (2, '2025-12-30', 'Young plant, very dry'),
   ]) {
-    testWidgets('a thirsty plant says that it is $state', (tester) async {
+    testWidgets('a dry plant reads "$state"', (tester) async {
       await garden.haveBed(
         'home_1_1',
         'gourd',
-        waterings: 6,
+        waterings: waterings,
         lastWatered: lastWatered,
       );
       await garden.pump(tester);
-      expect(
-        find.bySemanticsLabel(RegExp('Fully grown, $state')),
-        findsOneWidget,
-      );
+      expect(find.bySemanticsLabel(RegExp(state)), findsOneWidget);
       await closeGarden(tester);
     });
   }
@@ -680,6 +678,27 @@ void main() {
     expect(find.text('Cancel'), findsOneWidget);
     await closeGarden(tester);
   });
+
+  for (final (hertz, moves) in [(60, 60), (90, 90), (120, 60)]) {
+    testWidgets('a $hertz Hz screen moves the garden $moves times a second', (
+      tester,
+    ) async {
+      await garden.pump(tester);
+      final GardenScene(:animator) = tester.widget(find.byType(GardenScene));
+      await tester.pump(const Duration(milliseconds: 20));
+      var count = 0;
+      void onMove() => count++;
+      animator.addListener(onMove);
+      final before = animator.seconds;
+      for (var i = 0; i < hertz; i++) {
+        await tester.pump(Duration(microseconds: 1000000 ~/ hertz));
+      }
+      animator.removeListener(onMove);
+      expect(count, moves);
+      expect(animator.seconds - before, closeTo(1, 0.01));
+      await closeGarden(tester);
+    });
+  }
 
   testWidgets('a low window keeps room for the panel', (tester) async {
     await garden.pump(tester, size: const Size(700, 260));
@@ -965,6 +984,8 @@ void main() {
         ),
         findsOneWidget,
       );
+      final GardenScene(:animator) = tester.widget(find.byType(GardenScene));
+      expect(animator.raining, isNotNull);
       await tester.pump(Waterings.saveDelay);
       await settle(tester);
       final beds = await garden.beds();
@@ -1234,6 +1255,7 @@ void main() {
       final GardenScene(:animator) = tester.widget(find.byType(GardenScene));
       expect(animator.gesture, gesture);
       await settle(tester, 40);
+      tester.element(find.byType(GardenScreen)).markNeedsBuild();
       for (var i = 0; i < 100; i++) {
         expect(animator.gesture, isNot(MascotGesture.hatTip));
         await settle(tester, 1);

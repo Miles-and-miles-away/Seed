@@ -131,9 +131,15 @@ class _GardenPictureState extends State<_GardenPicture> {
 
   final GardenAnimator _animator = GardenAnimator();
 
+  /// The picture is still, so the GPU copies one image of it on each frame.
+  final SnapshotController _snapshot = SnapshotController(
+    allowSnapshotting: true,
+  );
+
   @override
   void dispose() {
     _animator.dispose();
+    _snapshot.dispose();
     super.dispose();
   }
 
@@ -145,6 +151,7 @@ class _GardenPictureState extends State<_GardenPicture> {
       ..gardener.mascotStage = mascot.stage
       ..sync(garden, world: world, today: today, magicBed: magicBed)
       ..setNight(enabled: widget.asleep, atOnce: true);
+    _snapshot.clear();
     return ExcludeSemantics(
       child: SizedBox(
         height: _height,
@@ -153,7 +160,9 @@ class _GardenPictureState extends State<_GardenPicture> {
             final size = constraints.biggest;
             final view = GardenView.fit(size, world);
             return ClipRect(
-              child: RepaintBoundary(
+              child: SnapshotWidget(
+                controller: _snapshot,
+                autoresize: true,
                 child: Stack(
                   children: [
                     for (final painter in <CustomPainter>[

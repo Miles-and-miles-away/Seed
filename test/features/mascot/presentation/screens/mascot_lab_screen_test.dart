@@ -60,7 +60,7 @@ void main() {
     const always = [
       ...['idle', 'dance', 'cheer', 'sleep', 'yawn'],
       ...['look around', 'nuzzle', 'nod', 'proud', 'sparkle'],
-      'sleepy eyes',
+      ...['sleepy eyes', 'smile once'],
       ...['smile', 'greet', 'first log', 'jump'],
       ...['stroll', 'sow', 'pour', 'turn'],
     ];

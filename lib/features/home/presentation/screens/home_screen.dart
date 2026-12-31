@@ -15,6 +15,7 @@ import 'package:seed_app/features/eco_fact/presentation/widgets/mail_icon_button
 import 'package:seed_app/features/garden/garden.dart';
 import 'package:seed_app/features/home/presentation/providers/home_providers.dart';
 import 'package:seed_app/features/home/presentation/widgets/mascot_sign.dart';
+import 'package:seed_app/features/home/presentation/widgets/refused_actions_banner.dart';
 import 'package:seed_app/features/home/presentation/widgets/sync_icon_button.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/features/profile/presentation/providers/profile_providers.dart';
@@ -71,6 +72,8 @@ class HomeScreen extends ConsumerWidget {
                 ],
               ),
 
+              const PinnedHeaderSliver(child: RefusedActionsBanner()),
+
               // Main content
               SliverPadding(
                 padding: const EdgeInsets.all(spacingXxl),
@@ -92,6 +95,7 @@ class HomeScreen extends ConsumerWidget {
                       const SizedBox(height: spacingMd),
                     ],
 
+                    const DryPlantsCard(),
                     const WalkthroughShimmer(
                       item: WalkthroughItem.dailyChallenge,
                       child: DailyChallengeCard(),

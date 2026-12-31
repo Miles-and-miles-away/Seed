@@ -88,11 +88,8 @@ extension GardenLabels on AppLocalizations {
   String plantStateName(PlantHealth health) {
     if (health.dormant) return gardenStageDormant;
     final stage = stageName(health.stage);
-    return switch (health.witherStep) {
-      0 => stage,
-      1 => gardenStageWilting(stage),
-      _ => gardenStageDry(stage),
-    };
+    if (health.veryDry) return gardenStageDry(stage);
+    return health.dry ? gardenStageWilting(stage) : stage;
   }
 
   /// The plant and how it is on [today], for a screen reader. [magic] when a

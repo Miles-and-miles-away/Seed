@@ -71,7 +71,9 @@ mixin ShopCheckout<T extends ConsumerStatefulWidget> on ConsumerState<T> {
             showMessage(
               messenger,
               _messageOf(outcome, item, l10n),
-              problem: outcome != PurchaseOutcome.bought,
+              problem:
+                  outcome != PurchaseOutcome.bought &&
+                  outcome != PurchaseOutcome.late,
             );
           },
         );

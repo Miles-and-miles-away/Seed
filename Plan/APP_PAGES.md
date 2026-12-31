@@ -112,8 +112,8 @@ One-time species pick and naming after sign-up.
 Main hub with mascot summary, challenges, and SDG carousel.
 - Links:
   - `/home/mascot` (tap mascot display, a button labelled "Your mascot")
-  - `/explore/garden` (sign in the place of a mascot that sleeps; Back
-    returns to Home)
+  - `/explore/garden` (sign in the place of a mascot that sleeps, or the
+    dry plant card; Back returns to Home)
   - `/mascot-selection` (if no mascot)
   - `/home/sdg/:goalNumber` (SDG carousel tap)
   - `/home/daily-fact` (mail icon in app bar)
@@ -135,6 +135,9 @@ Main hub with mascot summary, challenges, and SDG carousel.
   multi-day challenge card, infinite SDG carousel under a "Discover the SDGs" header
   (official UN goal icons bundled per app language, EN/JA/ES),
   "Learn more at UN.org" external link.
+- Dry plant card: above the daily challenge card on the last two days
+  before a garden plant loses a stage. It gives the number of plants. A
+  tap opens the garden. It goes away once they have water.
 - Sync button: a sync icon with a red dot, first in the app bar, while
   actions wait on this device or the last sync failed. A tap retries
   the sync now and a snackbar gives the result: synced, still waiting
@@ -142,9 +145,11 @@ Main hub with mascot summary, challenges, and SDG carousel.
   tooltip (long press, also the semantic label) gives the state, one
   at a time, highest first: a sync in progress, actions within 3 days
   of the 30-day limit, "Sync failed. Tap to retry.", or the count that
-  waits. Refused or expired actions show in a snackbar ("{n} offline
-  actions could not be synced.") that stays until the user closes it.
-  They are then marked as seen.
+  waits.
+- Refused actions: a banner under the app bar ("{n} actions could not be
+  synced.") names two of the offline actions that expired or that the
+  server refused, with the reason. It stays in sight on Home until the
+  user closes it, and then marks them as seen. Other messages still show.
 - Bed time (22:00 to 07:00, set in Settings): the mascot sleeps in the
   garden and a wooden sign "Asleep in the garden" takes its place. A user
   whose last log was three or more days ago also sees a second sign,
@@ -365,12 +370,16 @@ unambiguous exit. Browse and log actions.
   under reduced motion). It reacts only to the first of these that
   applies:
   - a streak milestone: nothing, as it has its own celebration
-  - a new mascot level: proud, saying "Level {n}"
-  - a longest streak on a full week: proud, saying "{n} days: your
-    longest streak yet!"
+  - a new mascot level: proud, saying "Level {n}". A level that brings a
+    new mascot stage shows a gesture that opens at that stage, if there
+    is one
+  - a longest streak on a full week: a gesture from the rare pool, saying
+    "{n} days: your longest streak yet!". Without a code-drawn mascot:
+    proud
   - the day's first log: hops to the left and dances, saying "Streak
     started!" or "{n}-day streak!", with the days left to hatch an egg
-    while the user has one
+    while the user has one. In 20% of these logs, a gesture from the rare
+    pool replaces the dance
   - the daily challenge completed: a nod
   - today's count exactly at the daily goal (the user's target, else 3):
     the jump cheer
@@ -417,7 +426,7 @@ one-line description. Every tile pushes its full-screen route.
     `/fact-recall` (Fact recall)
 - Garden card: a still picture of the garden with one line of text. The
   text is the first that applies: a birthday gift, the first seed
-  that waits, a golden drop, the number of thirsty plants, or a
+  that waits, a magic drop, the number of thirsty plants, or a
   subtitle. The card
   shimmers until the garden is found. It is hidden without a mascot.
 - Functionality: two sections of `ExploreTile`s, each a tinted disc
@@ -476,9 +485,11 @@ watering and moving that the user asks for.
   number and the direction, and moves the camera there.
   The garden map also shows the drop, and its screen reader labels give
   the same state as the garden.
-- Golden drop: the first logged action of a day can bring a blue drop with
-  a gold rim to a growing plant of the same category. It waits until the
-  user taps it, and adds one growth step on top of the daily watering.
+- Magic drop: the first logged action of a day can bring a blue drop with
+  a gold rim and a rainbow shimmer to a growing plant of the same
+  category. It waits until the user taps it, and adds one growth step on
+  top of the daily watering. In 10% of the cases, the tap also starts a
+  lucky rain that waters every other thirsty plant.
   The message after the log says that a drop came, and the panel explains
   the drop while it waits.
 - Plant details: a tap on any plant shows its stage, the waterings to the
@@ -1110,7 +1121,7 @@ Settings hub.
 - Functionality: Manage reminders tile (see below), language selector, theme picker, "Replay
   walkthrough" tile under Support (confirm dialog, then clears the
   user's `settings.walkthroughFound` and opens Home so the intro pops
-  straight away), Bed time row (asks for the start, then the end; the same
+  straight away), "Your mascot's bed time" row (asks for the start, then the end; the same
   time twice means that the mascot never goes to bed), haptics switch, analytics toggle, section tiles.
 - Notifications section, at the top, two fixed tiles:
   - Manage reminders: opens Reminders. Its subtitle reads "Notifications
@@ -1130,7 +1141,8 @@ Settings hub.
     tile (system time picker, default 18:00, disabled while the toggle
     is off). One local notification a day nudges the user to complete
     the daily challenge that unlocks the eco-fact; its body is the
-    teaser question of that day's fact. Once today's challenge is
+    teaser question of that day's fact. A second line warns of garden
+    plants that lose a stage within two days. Once today's challenge is
     done, today's reminder is dropped. The app asks the OS for
     notification permission after a completed daily challenge, unless
     the OS already has an answer. A refusal there leaves the toggle on,

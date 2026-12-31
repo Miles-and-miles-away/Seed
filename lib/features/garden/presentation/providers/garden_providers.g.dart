@@ -139,7 +139,7 @@ final class WateringsProvider extends $NotifierProvider<Waterings, Garden> {
   }
 }
 
-String _$wateringsHash() => r'ae12dfe2eadb90720fc06aa4e6c5a85b64b42eaf';
+String _$wateringsHash() => r'72fede337af2c2ed080969bc2ff58514f93e65e4';
 
 /// Plants that just had water, until [gardenDoc] shows them. A round of taps
 /// becomes one write.
@@ -208,6 +208,58 @@ final class GardenDayProvider
 
 String _$gardenDayHash() => r'a11423b8cb2c24b275210191dd37f5eee0dd3700';
 
+/// The garden without the taps that wait for their save.
+
+@ProviderFor(savedGarden)
+final savedGardenProvider = SavedGardenProvider._();
+
+/// The garden without the taps that wait for their save.
+
+final class SavedGardenProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Garden>,
+          AsyncValue<Garden>,
+          AsyncValue<Garden>
+        >
+    with $Provider<AsyncValue<Garden>> {
+  /// The garden without the taps that wait for their save.
+  SavedGardenProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'savedGardenProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$savedGardenHash();
+
+  @$internal
+  @override
+  $ProviderElement<AsyncValue<Garden>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  AsyncValue<Garden> create(Ref ref) {
+    return savedGarden(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<Garden> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<Garden>>(value),
+    );
+  }
+}
+
+String _$savedGardenHash() => r'7c9d22dcb0698b67e9ede634926860f75595f44f';
+
 /// The planted beds of the user's [gardenWorld], with the water of the last
 /// moments.
 
@@ -261,7 +313,7 @@ final class GardenProvider
   }
 }
 
-String _$gardenHash() => r'684dfbc15fd5b44d884b9878812811ec2984a9a2';
+String _$gardenHash() => r'52b2a63e167d850fb16b9727b93ab6118d43528a';
 
 /// The bed where a magic drop waits, or null.
 
@@ -307,7 +359,7 @@ final class MagicBedProvider
   }
 }
 
-String _$magicBedHash() => r'5b80dc0a05e71b02d10f46137f358cad6124d66f';
+String _$magicBedHash() => r'37112ade86ff3d3e8c5141db7a9e5aac5bd4f860';
 
 /// The user's balance, seed bag and biomes. Null without a user document.
 /// Counts only points that the server has.

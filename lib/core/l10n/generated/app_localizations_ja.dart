@@ -3688,6 +3688,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gardenDryAbout => 'からからに乾いています。水をあげると元気になります。';
 
   @override
+  String get gardenDryWarningAbout => 'からからに乾いています。小さくなる前に、水をあげましょう。';
+
+  @override
+  String gardenDryWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ガーデンの植物$count株がからからに乾いています。小さくなる前に、水をあげましょう。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get gardenLostGrowthAbout => '水が足りず、少し小さくなりました。水をあげると、また育ちます。';
 
   @override
@@ -3893,7 +3906,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get settingsBedTime => 'おやすみ時間';
+  String get settingsBedTime => 'マスコットのおやすみ時間';
 
   @override
   String settingsBedTimeRange(String start, String end) {

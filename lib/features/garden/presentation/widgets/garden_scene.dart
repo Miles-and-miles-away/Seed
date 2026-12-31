@@ -13,9 +13,11 @@ import 'package:seed_app/features/garden/presentation/drawn/garden_life_painter.
 import 'package:seed_app/features/garden/presentation/drawn/garden_rain.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_sky_painter.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_view.dart';
+import 'package:seed_app/features/garden/presentation/drawn/still_images.dart';
 import 'package:seed_app/features/garden/presentation/garden_animator.dart';
 import 'package:seed_app/features/garden/presentation/garden_camera.dart';
 import 'package:seed_app/features/garden/presentation/garden_labels.dart';
+import 'package:seed_app/features/garden/presentation/widgets/garden_ground_view.dart';
 
 /// The garden itself, with the mascot at work and beds to tap, as the
 /// camera shows it.
@@ -69,6 +71,7 @@ class GardenScene extends StatefulWidget {
 class _GardenSceneState extends State<GardenScene> {
   late double _seconds = widget.animator.seconds;
   final GlobalKey _flow = GlobalKey();
+  final StillImages _images = StillImages();
   double _pinch = 1;
 
   @override
@@ -82,6 +85,7 @@ class _GardenSceneState extends State<GardenScene> {
   void dispose() {
     widget.animator.removeListener(_follow);
     widget.camera.removeListener(_moveLabels);
+    _images.dispose();
     super.dispose();
   }
 
@@ -119,6 +123,8 @@ class _GardenSceneState extends State<GardenScene> {
           butterflies: widget.butterflies,
           dark: dark,
           visible: camera,
+          images: _images,
+          pixelRatio: MediaQuery.devicePixelRatioOf(context),
         );
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -155,13 +161,16 @@ class _GardenSceneState extends State<GardenScene> {
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
-                            for (final painter in <CustomPainter>[
-                              GardenGroundPainter(view: view, dark: dark),
-                              life,
-                            ])
-                              RepaintBoundary(
-                                child: CustomPaint(painter: painter),
+                            RepaintBoundary(
+                              child: GardenGroundView(
+                                painter: GardenGroundPainter(
+                                  view: view,
+                                  dark: dark,
+                                ),
+                                camera: camera,
                               ),
+                            ),
+                            RepaintBoundary(child: CustomPaint(painter: life)),
                             ..._labels(view),
                           ],
                         ),

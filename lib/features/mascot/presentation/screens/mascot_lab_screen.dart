@@ -62,6 +62,7 @@ class _MascotLabScreenState extends State<MascotLabScreen> {
   static const Map<String, MascotGesture> _gestures = {
     'wink': MascotGesture.wink,
     'yawn': MascotGesture.yawn,
+    'smile once': MascotGesture.smile,
     'giggle': MascotGesture.giggle,
     'look around': MascotGesture.lookAround,
     'hum': MascotGesture.hum,

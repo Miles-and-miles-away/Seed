@@ -1577,6 +1577,8 @@
   "gardenDryHint": "乾いた植物に水をあげると、また元気になります。",
   "gardenThirstyAbout": "少しのどが渇いています。",
   "gardenDryAbout": "からからに乾いています。水をあげると元気になります。",
+  "gardenDryWarningAbout": "からからに乾いています。小さくなる前に、水をあげましょう。",
+  "gardenDryWarning": "{count, plural, other{ガーデンの植物{count}株がからからに乾いています。小さくなる前に、水をあげましょう。}}",
   "gardenLostGrowthAbout": "水が足りず、少し小さくなりました。水をあげると、また育ちます。",
   "gardenLoggedActions": "{category, select, recycling{「リサイクル」} transport{「移動」} food{「食事」} energy{「エネルギー」} consumption{「消費」} water{「水」} community{「コミュニティ」} advocacy{「働きかけ」} learning{「学習」} other{「このカテゴリ」}}のアクションを、これまでに{count}回記録しました。",
   "gardenNearestUnlock": "{category, select, recycling{「リサイクル」} transport{「移動」} food{「食事」} energy{「エネルギー」} consumption{「消費」} water{「水」} community{「コミュニティ」} advocacy{「働きかけ」} learning{「学習」} other{「このカテゴリ」}}のアクションをあと{count}回記録すると、{plant}の種と交換できるようになります。",
@@ -1628,7 +1630,7 @@
       "content": {"type": "String"}
     }
   },
-  "settingsBedTime": "おやすみ時間",
+  "settingsBedTime": "マスコットのおやすみ時間",
   "settingsBedTimeRange": "{start}〜{end}",
   "@settingsBedTimeRange": {
     "placeholders": {

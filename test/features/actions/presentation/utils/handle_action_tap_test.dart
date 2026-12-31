@@ -30,6 +30,7 @@ import 'package:seed_app/features/mascot/data/models/evolution_stage_model.dart'
 import 'package:seed_app/features/mascot/presentation/drawn/mascot_gesture.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_cheer.dart';
+import 'package:seed_app/features/mascot/presentation/widgets/mascot_display.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_image.dart';
 import 'package:seed_app/features/progress/presentation/providers/progress_providers.dart';
 import 'package:seed_app/features/sdg/data/sdg_goals_loader.dart';
@@ -749,6 +750,11 @@ void main() {
       logReactionRandom = const _Dice(firstLogRareChance - 0.01);
       await logWith(tester, _result(), mascotAsset: drawnMascotPath('seed', 1));
       expect(cheer(tester).gesture, MascotGesture.sparkle);
+      final mascot = find.descendant(
+        of: find.byType(MascotCheer),
+        matching: find.byType(MascotDisplay),
+      );
+      expect(tester.widget<MascotDisplay>(mascot).routine, isNull);
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('7-day streak!'), findsOneWidget);
       await drain(tester);
