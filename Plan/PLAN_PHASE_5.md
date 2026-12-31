@@ -958,8 +958,7 @@ three screens.
   mascot is with the user, and a sign on Home says when it is asleep. A
   tap on the mascot or a logged action wakes it. It goes back to bed
   after 2 minutes with no touch. A task gets it up only for the task. The
-  welcome tour and a birthday gift keep it awake. The garden card in
-  Explore also shows it asleep.
+  welcome tour and a birthday gift keep it awake.
 - **Growth.** A planted seed stays a seed in the soil until its first
   watering. The four plant stages start at 1, 2, 4 and 6 waterings
   (`plantStageWaterings`). Planting does not count as a watering. One

@@ -93,7 +93,7 @@ class _Home extends StatelessWidget {
   );
 }
 
-/// Explore, with a garden card as high as the real one on a phone.
+/// Explore, with a garden card as high as the real one.
 class _Explore extends StatelessWidget {
   const _Explore();
 
@@ -109,7 +109,7 @@ class _Explore extends StatelessWidget {
             child: SizedBox(
               key: WalkthroughTarget.garden.key,
               width: double.infinity,
-              height: 290,
+              height: 72,
             ),
           ),
           const SizedBox(height: 900),
@@ -618,9 +618,9 @@ void main() {
                 ),
               )
               .position
-            ..jumpTo(150);
+            ..jumpTo(60);
       await tester.pumpAndSettle();
-      await tester.tapAt(const Offset(200, 100));
+      await tester.tapAt(const Offset(200, 80));
       await tester.pumpAndSettle();
       expect(find.text('Tend the garden'), findsOneWidget);
       expect(explore.pixels, 0);
@@ -825,16 +825,7 @@ void main() {
           ]) {
             if (item == WalkthroughItem.garden) await toExplore(tester);
             if (item != WalkthroughItem.tour) await open(tester, item);
-            if (item == WalkthroughItem.garden) {
-              expect(
-                tester.getTopLeft(card).dy,
-                greaterThan(
-                  tester.getTopLeft(find.byKey(item.target.key)).dy + 100,
-                ),
-              );
-            } else {
-              expectClear(tester, item.target);
-            }
+            expectClear(tester, item.target);
             expect(button.hitTestable(), findsOneWidget);
             await tester.tap(button);
             await tester.pumpAndSettle();

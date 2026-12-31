@@ -23,6 +23,13 @@ class ExploreEntry {
   final Color? color;
 }
 
+final gardenEntry = ExploreEntry(
+  icon: Icons.local_florist,
+  title: (l10n) => l10n.gardenTitle,
+  subtitle: (l10n) => l10n.gardenCardSubtitle,
+  route: appRoutes.garden,
+);
+
 /// Transport, food and home energy.
 final calculatorEntries = [
   ExploreEntry(

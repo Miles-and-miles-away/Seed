@@ -433,7 +433,7 @@ one-line description. Every tile pushes its full-screen route.
   - Learn and play: `/energy-explore` (Where your energy goes),
     `/quiz` (Higher or lower?), `/fact-pairs` (Fact pairs),
     `/fact-recall` (Fact recall)
-- Garden card: a still picture of the garden with one line of text. The
+- Garden card: an `ExploreTile` with a flower and one line of text. The
   text is the first that applies: a birthday gift, the first seed
   that waits, a magic drop, the number of thirsty plants, or a
   subtitle. The card is hidden without a mascot.
