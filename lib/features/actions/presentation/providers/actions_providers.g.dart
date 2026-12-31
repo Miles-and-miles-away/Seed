@@ -1084,7 +1084,7 @@ final class ActionLogNotifierProvider
   }
 }
 
-String _$actionLogNotifierHash() => r'd51224aac054458f51e803c4dac2510a1ddc35a9';
+String _$actionLogNotifierHash() => r'32beab94a773fdfce0c7ef2e4e9f1a8c2c693d96';
 
 /// Notifier that handles logging actions.
 ///

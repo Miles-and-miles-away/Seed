@@ -16,6 +16,8 @@ import 'package:seed_app/features/challenge/challenge.dart';
 import 'package:seed_app/features/eco_fact/data/eco_facts_data.dart';
 import 'package:seed_app/features/eco_fact/data/models/eco_fact_model.dart';
 import 'package:seed_app/features/eco_fact/presentation/providers/eco_fact_providers.dart';
+import 'package:seed_app/features/garden/domain/garden_plant.dart';
+import 'package:seed_app/features/garden/garden.dart';
 import 'package:seed_app/features/settings/data/models/action_reminder_model.dart';
 import 'package:seed_app/features/settings/data/models/user_settings_model.dart';
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
@@ -239,6 +241,7 @@ void main() {
       List<ActionLogModel> todayLogs = const [],
       List<ActionModel> library = const [_bag],
       List<EcoFact> facts = const [],
+      AsyncValue<Garden> garden = const AsyncData({}),
       Object? loading,
       Object? failing,
       Duration? retry,
@@ -280,6 +283,7 @@ void main() {
                       ? Future.error(const FormatException())
                       : Future.value(facts),
                 ),
+                savedGardenProvider.overrideWithValue(garden),
                 notificationServiceProvider.overrideWithValue(notifications),
                 actionLibraryProvider.overrideWith(
                   (_) => loading == actionLibraryProvider
@@ -332,6 +336,63 @@ void main() {
       final bodies = {for (final r in notifications.calls.last) r.time: r.body};
       expect(bodies[DateTime(2026, 11, 8, 18)], 'Which country did it?');
       expect(bodies[DateTime(2026, 11, 7, 18)], isNot(contains('?')));
+    });
+
+    test('warns of dry plants on the days before they lose growth', () async {
+      final notifications = await run(
+        settings: const UserSettingsModel(),
+        garden: const AsyncData({
+          (x: 1, y: 1): (
+            kind: PlantKind.gourd,
+            waterings: 6,
+            lastWatered: '2026-11-04',
+          ),
+          (x: 2, y: 1): (
+            kind: PlantKind.lantern,
+            waterings: 2,
+            lastWatered: '2026-11-05',
+          ),
+        }),
+      );
+
+      const body = "Complete today's challenge to unlock it.";
+      const one =
+          '1 plant in your garden is very dry. '
+          'Water it soon to keep its growth.';
+      const two =
+          '2 plants in your garden are very dry. '
+          'Water them soon to keep their growth.';
+      expect(
+        [for (final r in notifications.calls.single) (r.time.day, r.body)],
+        [
+          for (var day = 7; day <= 20; day++)
+            (
+              day,
+              switch (day) {
+                9 || 11 || 16 || 17 => '$body\n$one',
+                10 => '$body\n$two',
+                _ => body,
+              },
+            ),
+        ],
+      );
+    });
+
+    test('does not wait for the garden', () async {
+      for (final garden in const <AsyncValue<Garden>>[
+        AsyncLoading(),
+        AsyncError('offline', StackTrace.empty),
+      ]) {
+        final notifications = await run(
+          settings: const UserSettingsModel(),
+          garden: garden,
+        );
+        expect(
+          notifications.calls.single,
+          hasLength(AppConstants.reminderDaysAhead),
+          reason: '$garden',
+        );
+      }
     });
 
     test('waits for everything it reads to load', () async {

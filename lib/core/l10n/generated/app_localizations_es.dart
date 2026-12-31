@@ -97,19 +97,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get actionSearchHint => 'Buscar acciones...';
 
   @override
-  String actionLogged(int points) {
-    final intl.NumberFormat pointsNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String pointsString = pointsNumberFormat.format(points);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      points,
-      locale: localeName,
-      other: '¡Acción registrada! Has ganado $pointsString puntos',
-      one: '¡Acción registrada! Has ganado 1 punto',
-    );
-    return '$_temp0';
-  }
+  String get actionLogged => '¡Acción registrada!';
 
   @override
   String get actionLogging => 'Registrando tu acción...';
@@ -3245,6 +3233,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get walkthroughItemQuiz => 'Juega a ¿Más o menos?';
 
   @override
+  String get walkthroughItemGarden => 'Visita el jardín';
+
+  @override
   String get walkthroughItemProgress => 'Sigue tu progreso';
 
   @override
@@ -3282,6 +3273,26 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get walkthroughQuiz1 =>
       'Dos cosas, una pregunta: ¿cuál emite más CO2? Encadena una racha. Sin puntos, solo para presumir.';
+
+  @override
+  String get walkthroughGarden1 =>
+      'Este es nuestro jardín. Siempre lo encontrarás en la parte superior de «Explorar». Desliza un dedo para mirar alrededor y pellizca para hacer zoom.';
+
+  @override
+  String get walkthroughGarden2 =>
+      'Tengo un regalo para ti: una semilla de girasol. Está en tu bolsa de semillas.';
+
+  @override
+  String get walkthroughGarden3 =>
+      'Toca la semilla, elige un parterre y yo la planto por ti.';
+
+  @override
+  String get walkthroughGarden4 =>
+      'Una gota de agua indica que una semilla o una planta tiene sed. Tócala y yo la riego. ¡Con el primer riego, tu semilla brotará!';
+
+  @override
+  String get walkthroughGarden5 =>
+      'En la tienda hay más semillas, lluvia y terreno nuevo. Pagas con los puntos que ganas con tus acciones y tu nivel nunca baja.';
 
   @override
   String get walkthroughProgress1 =>
@@ -3352,6 +3363,15 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String offlineSyncRejectedItem(String action, String reason) {
     return '$action: $reason';
+  }
+
+  @override
+  String offlineSyncRejectedMore(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'y $countString más';
   }
 
   @override
@@ -3428,5 +3448,977 @@ class AppLocalizationsEs extends AppLocalizations {
           '1 acción guardada en este dispositivo. Se sincronizará automáticamente.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get gardenTitle => 'Jardín';
+
+  @override
+  String get gardenCardWelcome => '¡Entra! Te espera una semilla de girasol.';
+
+  @override
+  String get gardenOffline =>
+      'Está tardando más de lo habitual. Comprueba tu conexión.';
+
+  @override
+  String get gardenFirstSeed => 'Toca tu semilla para plantarla';
+
+  @override
+  String get gardenNothingYet => 'Tus parterres están listos para una semilla';
+
+  @override
+  String get gardenBagEmpty => 'Tu bolsa de semillas está vacía';
+
+  @override
+  String get gardenBuySeed =>
+      'Tienes puntos suficientes para una semilla nueva.';
+
+  @override
+  String get gardenEarnSeed =>
+      'Registra acciones y gana puntos para una semilla nueva.';
+
+  @override
+  String get gardenNoFreeBed =>
+      'Todos los parterres están plantados. En la tienda puedes añadir más.';
+
+  @override
+  String get gardenDormantAbout =>
+      'Está descansando. Con un riego se despierta.';
+
+  @override
+  String get gardenFollow => 'Seguir a tu mascota';
+
+  @override
+  String get gardenMapTitle => 'Mapa del jardín';
+
+  @override
+  String gardenMapBed(String biome, int row, int column, String content) {
+    return '$biome, fila $row, columna $column, $content';
+  }
+
+  @override
+  String get gardenMapBedFree => 'vacío';
+
+  @override
+  String get gardenBiomeMeadow => 'Pradera';
+
+  @override
+  String get gardenBiomeCoast => 'Costa';
+
+  @override
+  String get gardenBiomeForest => 'Bosque';
+
+  @override
+  String get gardenGiftWaits => 'Te espera un regalo de cumpleaños. ¡Ábrelo!';
+
+  @override
+  String gardenGiftOpened(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '¡$name te regala por su cumpleaños $count semillas de lavanda dorada!',
+      one: '¡$name te regala por su cumpleaños una semilla de lavanda dorada!',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gardenGiftLater => 'Guardar';
+
+  @override
+  String get gardenShopHut => 'Tienda del jardín';
+
+  @override
+  String get gardenShopTitle => 'Tienda';
+
+  @override
+  String get gardenShopOpen => 'Visitar la tienda';
+
+  @override
+  String gardenShopSeedName(String plant) {
+    return 'Semilla: $plant';
+  }
+
+  @override
+  String get gardenShopRain => 'Lluvia';
+
+  @override
+  String get gardenShopRainAbout =>
+      'Riega a la vez todas las plantas que tienen sed.';
+
+  @override
+  String gardenShopColumn(String biome) {
+    return '$biome: añadir una columna';
+  }
+
+  @override
+  String gardenShopRow(String biome) {
+    return '$biome: añadir una fila';
+  }
+
+  @override
+  String gardenShopConfirm(int price, int balance) {
+    final intl.NumberFormat priceNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String priceString = priceNumberFormat.format(price);
+    final intl.NumberFormat balanceNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String balanceString = balanceNumberFormat.format(balance);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      price,
+      locale: localeName,
+      other: 'Cuesta $priceString puntos.',
+      one: 'Cuesta 1 punto.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      balance,
+      locale: localeName,
+      other: 'Te quedarán $balanceString puntos.',
+      one: 'Te quedará 1 punto.',
+    );
+    return '$_temp0 $_temp1';
+  }
+
+  @override
+  String get gardenShopBuy => 'Comprar';
+
+  @override
+  String gardenShopBuyLabel(String item, int price) {
+    final intl.NumberFormat priceNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String priceString = priceNumberFormat.format(price);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      price,
+      locale: localeName,
+      other: 'Comprar por $priceString puntos. $item',
+      one: 'Comprar por 1 punto. $item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gardenShopChanged =>
+      'Algo ha cambiado entretanto y no se ha comprado nada. Comprueba el precio e inténtalo de nuevo.';
+
+  @override
+  String get gardenShopOffline =>
+      'La tienda necesita conexión. No se ha comprado nada.';
+
+  @override
+  String get gardenShopLate =>
+      'Está tardando más de lo habitual. Terminaremos la compra cuando vuelva la conexión.';
+
+  @override
+  String gardenShopSeedBought(String plant) {
+    return '¡La semilla de $plant ya está en tu bolsa!';
+  }
+
+  @override
+  String get gardenShopRained =>
+      'Llueve en tu jardín. Todas las plantas tienen agua.';
+
+  @override
+  String get gardenShopWaiting => 'Esperando la conexión';
+
+  @override
+  String gardenShopFreeBeds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parterres libres',
+      one: '1 parterre libre',
+      zero: 'Todos los parterres están plantados',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gardenShopNoBed =>
+      'Todos los parterres están plantados, así que esta semilla esperará en tu bolsa hasta que haya sitio.';
+
+  @override
+  String get gardenShopAddBeds => 'Añadir parterres';
+
+  @override
+  String gardenThirstyAway(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plantas con sed en esta dirección',
+      one: '1 planta con sed en esta dirección',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gardenWaterNotSaved =>
+      'No se ha podido guardar el riego. Comprueba que la fecha de tu dispositivo es correcta y vuelve a intentarlo.';
+
+  @override
+  String get gardenPlantGone =>
+      'Esa semilla o ese parterre ya no está disponible. Vuelve a elegir.';
+
+  @override
+  String get gardenShopPlantNow => 'Plantar ahora';
+
+  @override
+  String get gardenShopStay => 'Seguir en la tienda';
+
+  @override
+  String get gardenShopLandBought => '¡Tu jardín ha crecido!';
+
+  @override
+  String get gardenShopSeeGarden => 'Ver el jardín';
+
+  @override
+  String gardenShopBalance(int points) {
+    final intl.NumberFormat pointsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String pointsString = pointsNumberFormat.format(points);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '$pointsString puntos para gastar',
+      one: '1 punto para gastar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gardenShopLevelSafe =>
+      'Gastar puntos nunca te baja de nivel. Cada punto que has ganado sigue contando.';
+
+  @override
+  String get gardenShopSeeds => 'Semillas';
+
+  @override
+  String get gardenShopLand => 'Tamaño del jardín';
+
+  @override
+  String gardenShopOnTheWay(int points) {
+    final intl.NumberFormat pointsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String pointsString = pointsNumberFormat.format(points);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '$pointsString puntos de tus últimas acciones están en camino.',
+      one: '1 punto de tu última acción está en camino.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gardenShopMissing(int points) {
+    final intl.NumberFormat pointsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String pointsString = pointsNumberFormat.format(points);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: 'Te faltan $pointsString puntos',
+      one: 'Te falta 1 punto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gardenShopNoThirst => 'Ahora ninguna planta tiene sed.';
+
+  @override
+  String get gardenShopLargest =>
+      'Esta parte del jardín ya no puede crecer más.';
+
+  @override
+  String gardenShopProgress(int done, int goal, String category) {
+    String _temp0 = intl.Intl.selectLogic(category, {
+      'recycling': 'de reciclaje',
+      'transport': 'de transporte',
+      'food': 'de alimentación',
+      'energy': 'de energía',
+      'consumption': 'de consumo',
+      'water': 'relacionadas con el agua',
+      'community': 'comunitarias',
+      'advocacy': 'de activismo',
+      'learning': 'de aprendizaje',
+      'other': 'de esta categoría',
+    });
+    return '$done de $goal acciones $_temp0';
+  }
+
+  @override
+  String get gardenShopGift => 'Un regalo en el cumpleaños de tu mascota';
+
+  @override
+  String gardenShopGiftDate(String date) {
+    return 'Próximo: $date';
+  }
+
+  @override
+  String gardenShopPlantOwned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Plantar ($count en tu bolsa)',
+      one: 'Plantar (1 en tu bolsa)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gardenShopSize(int beds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      beds,
+      locale: localeName,
+      other: 'Ahora hay $beds parterres',
+      one: 'Ahora hay 1 parterre',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gardenShopNewBeds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parterres nuevos',
+      one: '1 parterre nuevo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gardenShopNewBiome(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parterres',
+      one: '1 parterre',
+    );
+    return 'Un lugar nuevo con su propio suelo y $_temp0 para empezar.';
+  }
+
+  @override
+  String get gardenCardSubtitle => 'Planta semillas y mira cómo crecen.';
+
+  @override
+  String gardenCardThirsty(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plantas listas para regar',
+      one: '1 planta lista para regar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gardenChooseSeed => 'Elige una semilla para plantar';
+
+  @override
+  String get gardenChooseSeedForBed => 'Elige una semilla para este parterre';
+
+  @override
+  String get gardenChooseBed => 'Toca un parterre para plantarla ahí';
+
+  @override
+  String gardenChooseMoveBed(String plant) {
+    return 'Toca un parterre para mover ahí tu $plant. Conservará su crecimiento.';
+  }
+
+  @override
+  String get gardenTapThirsty =>
+      'Toca una planta con una gota de agua para regarla';
+
+  @override
+  String get gardenMagicNews =>
+      '¡Tu acción ha traído una gota mágica a tu jardín!';
+
+  @override
+  String get gardenMagicAbout =>
+      'La gota mágica le ha dado un riego extra a esta planta.';
+
+  @override
+  String get gardenLuckyRain =>
+      '¡Es tu día de suerte! La gota mágica ha traído un chaparrón.';
+
+  @override
+  String get gardenAllWatered => 'Todo está regado por hoy.';
+
+  @override
+  String gardenGrowsTomorrow(String plant) {
+    return '¡Tu $plant crecerá con el próximo riego!';
+  }
+
+  @override
+  String get gardenInviteButterfly =>
+      'Registra una acción y una mariposa visitará hoy tu jardín.';
+
+  @override
+  String gardenButterflies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count mariposas han venido a darte las gracias por tus acciones de hoy',
+      one: 'Una mariposa ha venido a darte las gracias por tu acción de hoy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gardenPlantSunflower => 'Girasol';
+
+  @override
+  String get gardenPlantLavender => 'Lavanda dorada';
+
+  @override
+  String get gardenPlantMystery => 'Planta misteriosa';
+
+  @override
+  String get gardenMysteryAbout =>
+      'Actualiza la aplicación para ver esta planta';
+
+  @override
+  String get gardenPlantStrawberry => 'Fresa';
+
+  @override
+  String get gardenPlantPinwheel => 'Flor molinillo';
+
+  @override
+  String get gardenPlantDandelion => 'Diente de león';
+
+  @override
+  String get gardenPlantLantern => 'Farolillo';
+
+  @override
+  String get gardenPlantGourd => 'Calabaza vinatera';
+
+  @override
+  String get gardenPlantDewdrop => 'Gota de rocío';
+
+  @override
+  String get gardenPlantTwinVine => 'Enredadera gemela';
+
+  @override
+  String get gardenPlantTrumpet => 'Flor trompeta';
+
+  @override
+  String get gardenPlantFiddlehead => 'Helecho de cayado';
+
+  @override
+  String get gardenStageSeedling => 'Brote';
+
+  @override
+  String get gardenStageYoung => 'Planta joven';
+
+  @override
+  String get gardenStageAlmost => 'Casi adulta';
+
+  @override
+  String get gardenStageFull => 'Planta adulta';
+
+  @override
+  String get gardenStageDormant => 'Dormida. Un riego la despierta.';
+
+  @override
+  String gardenStageWilting(String stage) {
+    return '$stage, con sed';
+  }
+
+  @override
+  String gardenStageDry(String stage) {
+    return '$stage, con mucha sed';
+  }
+
+  @override
+  String gardenToGrow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Crecerá tras $count riegos más',
+      one: 'Crecerá tras 1 riego más',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gardenWater => 'Regar';
+
+  @override
+  String get gardenWatered => 'Regada hoy';
+
+  @override
+  String get gardenMove => 'Mover';
+
+  @override
+  String gardenSeedLabel(String plant, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Semilla: $plant, $count en tu bolsa',
+      one: 'Semilla: $plant',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gardenSceneLabel =>
+      'Tu mascota pasea por el jardín y cuida las plantas';
+
+  @override
+  String gardenBedEmpty(int number) {
+    return 'Parterre vacío $number';
+  }
+
+  @override
+  String gardenPlantWithState(String plant, String state) {
+    return '$plant, $state';
+  }
+
+  @override
+  String gardenPlantThirsty(String plant) {
+    return '$plant. Se puede regar';
+  }
+
+  @override
+  String gardenPlantMagic(String plant) {
+    return '$plant. Gota mágica: puede crecer un paso más';
+  }
+
+  @override
+  String get gardenHappy => 'Feliz y sana.';
+
+  @override
+  String get gardenNoWaterToday => 'Hoy nada necesita agua.';
+
+  @override
+  String get gardenWelcomeBack =>
+      '¡Qué alegría verte! Con un riego, cada planta se reanima.';
+
+  @override
+  String get gardenDryHint =>
+      'Riega una planta seca para que vuelva a estar fresca.';
+
+  @override
+  String get gardenThirstyAbout => 'Tiene un poco de sed.';
+
+  @override
+  String get gardenDryAbout => 'Está muy seca. Un riego la reanima.';
+
+  @override
+  String get gardenDryWarningAbout =>
+      'Está muy seca. Riégala pronto para que no pierda crecimiento.';
+
+  @override
+  String gardenDryWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count plantas de tu jardín están muy secas. Riégalas pronto para que no pierdan crecimiento.',
+      one:
+          '1 planta de tu jardín está muy seca. Riégala pronto para que no pierda crecimiento.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gardenLostGrowthAbout =>
+      'Ha perdido parte de su crecimiento por falta de agua. Riégala y podrá volver a crecer.';
+
+  @override
+  String gardenLoggedActions(int count, String category) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString acciones de reciclaje',
+      one: '1 acción de reciclaje',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString acciones de transporte',
+      one: '1 acción de transporte',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString acciones de alimentación',
+      one: '1 acción de alimentación',
+    );
+    String _temp3 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString acciones de energía',
+      one: '1 acción de energía',
+    );
+    String _temp4 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString acciones de consumo',
+      one: '1 acción de consumo',
+    );
+    String _temp5 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString acciones relacionadas con el agua',
+      one: '1 acción relacionada con el agua',
+    );
+    String _temp6 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString acciones comunitarias',
+      one: '1 acción comunitaria',
+    );
+    String _temp7 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString acciones de activismo',
+      one: '1 acción de activismo',
+    );
+    String _temp8 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString acciones de aprendizaje',
+      one: '1 acción de aprendizaje',
+    );
+    String _temp9 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString acciones de esta categoría',
+      one: '1 acción de esta categoría',
+    );
+    String _temp10 = intl.Intl.selectLogic(category, {
+      'recycling': '$_temp0',
+      'transport': '$_temp1',
+      'food': '$_temp2',
+      'energy': '$_temp3',
+      'consumption': '$_temp4',
+      'water': '$_temp5',
+      'community': '$_temp6',
+      'advocacy': '$_temp7',
+      'learning': '$_temp8',
+      'other': '$_temp9',
+    });
+    return 'Has registrado $_temp10.';
+  }
+
+  @override
+  String gardenNearestUnlock(int count, String category, String plant) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Te faltan $count acciones de reciclaje',
+      one: 'Te falta 1 acción de reciclaje',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Te faltan $count acciones de transporte',
+      one: 'Te falta 1 acción de transporte',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Te faltan $count acciones de alimentación',
+      one: 'Te falta 1 acción de alimentación',
+    );
+    String _temp3 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Te faltan $count acciones de energía',
+      one: 'Te falta 1 acción de energía',
+    );
+    String _temp4 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Te faltan $count acciones de consumo',
+      one: 'Te falta 1 acción de consumo',
+    );
+    String _temp5 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Te faltan $count acciones relacionadas con el agua',
+      one: 'Te falta 1 acción relacionada con el agua',
+    );
+    String _temp6 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Te faltan $count acciones comunitarias',
+      one: 'Te falta 1 acción comunitaria',
+    );
+    String _temp7 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Te faltan $count acciones de activismo',
+      one: 'Te falta 1 acción de activismo',
+    );
+    String _temp8 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Te faltan $count acciones de aprendizaje',
+      one: 'Te falta 1 acción de aprendizaje',
+    );
+    String _temp9 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Te faltan $count acciones de esta categoría',
+      one: 'Te falta 1 acción de esta categoría',
+    );
+    String _temp10 = intl.Intl.selectLogic(category, {
+      'recycling': '$_temp0',
+      'transport': '$_temp1',
+      'food': '$_temp2',
+      'energy': '$_temp3',
+      'consumption': '$_temp4',
+      'water': '$_temp5',
+      'community': '$_temp6',
+      'advocacy': '$_temp7',
+      'learning': '$_temp8',
+      'other': '$_temp9',
+    });
+    return '$_temp10 para desbloquear en la tienda la semilla de $plant.';
+  }
+
+  @override
+  String get gardenStageSeed => 'Semilla';
+
+  @override
+  String get gardenSeedAbout => 'Riégala y brotará.';
+
+  @override
+  String get gardenSproutedAbout => '¡Ha brotado! Hola, pequeña.';
+
+  @override
+  String get gardenRevivedAbout => '¡Fresca de nuevo!';
+
+  @override
+  String get gardenWokeAbout => '¡Se ha despertado y se alegra de verte!';
+
+  @override
+  String gardenShopBuyFor(int price) {
+    final intl.NumberFormat priceNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String priceString = priceNumberFormat.format(price);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      price,
+      locale: localeName,
+      other: 'Comprar por $priceString puntos',
+      one: 'Comprar por 1 punto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gardenShopBuyAnother(int price) {
+    final intl.NumberFormat priceNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String priceString = priceNumberFormat.format(price);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      price,
+      locale: localeName,
+      other: 'Comprar otra por $priceString puntos',
+      one: 'Comprar otra por 1 punto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gardenShopLandLabel(String item, int price) {
+    final intl.NumberFormat priceNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String priceString = priceNumberFormat.format(price);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      price,
+      locale: localeName,
+      other: '$item por $priceString puntos',
+      one: '$item por 1 punto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gardenShopInBag(int count) {
+    return '$count en tu bolsa';
+  }
+
+  @override
+  String gardenShopLocked(String progress) {
+    return 'Bloqueada. $progress';
+  }
+
+  @override
+  String get gardenShopBirthday => 'Regalo de cumpleaños';
+
+  @override
+  String get gardenShopGrowth => 'Cómo crece';
+
+  @override
+  String gardenShopGrowthEffort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'La planta será adulta tras $count riegos, uno al día.',
+      one: 'La planta será adulta tras 1 riego, uno al día.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gardenShopGrowthBonus(String category) {
+    return 'Si tu primera acción del día es de la categoría $category, puede dar una gota mágica a una planta de este tipo que esté creciendo: un riego extra.';
+  }
+
+  @override
+  String gardenShopWhatCounts(String category) {
+    return 'Cuenta cualquier acción de la categoría $category.';
+  }
+
+  @override
+  String get gardenYourMascot => 'Tu mascota';
+
+  @override
+  String get gardenStorySunflower =>
+      'Con él empieza cada jardín. Los girasoles jóvenes giran para seguir al sol.';
+
+  @override
+  String get gardenGrownSunflower =>
+      'Cuando crece del todo, se abre como un gran sol dorado.';
+
+  @override
+  String get gardenStoryPinwheel =>
+      'Sus pétalos giran como las flechas del reciclaje.';
+
+  @override
+  String get gardenGrownPinwheel => 'Cuando crece del todo, sus pétalos giran.';
+
+  @override
+  String get gardenStoryDandelion =>
+      'Es redondo como una rueda y sus semillas viajan sin combustible.';
+
+  @override
+  String get gardenGrownDandelion =>
+      'Cuando crece del todo, sus semillas vuelan con el viento.';
+
+  @override
+  String get gardenStoryStrawberry =>
+      'La comida que crece cerca de casa recorre poco camino hasta tu plato.';
+
+  @override
+  String get gardenGrownStrawberry =>
+      'Cuando crece del todo, sus fresas pasan de pálidas a rojas.';
+
+  @override
+  String get gardenStoryLantern =>
+      'Sus farolillos de papel brillan sin electricidad.';
+
+  @override
+  String get gardenGrownLantern =>
+      'Cuando crece del todo, sus farolillos se encienden.';
+
+  @override
+  String get gardenStoryGourd =>
+      'Una calabaza seca es una botella que puedes rellenar una y otra vez.';
+
+  @override
+  String get gardenGrownGourd =>
+      'Cuando crece del todo, su corcho salta de vez en cuando.';
+
+  @override
+  String get gardenStoryDewdrop =>
+      'Cada flor guarda una sola gota, porque cada gota cuenta.';
+
+  @override
+  String get gardenGrownDewdrop =>
+      'Cuando crece del todo, sus flores dejan caer gotas de agua.';
+
+  @override
+  String get gardenStoryTwinVine =>
+      'Dos enredaderas se sostienen entre sí. Juntas forman un corazón.';
+
+  @override
+  String get gardenGrownTwinVine => 'Cuando crece del todo, su corazón late.';
+
+  @override
+  String get gardenStoryTrumpet =>
+      'Esta flor es un megáfono. Alza la voz por la naturaleza.';
+
+  @override
+  String get gardenGrownTrumpet =>
+      'Cuando crece del todo, se gira hacia tu mascota y toca una melodía.';
+
+  @override
+  String get gardenStoryFiddlehead =>
+      'Se desenrolla y se convierte en un libro abierto. Siempre hay más que aprender.';
+
+  @override
+  String get gardenGrownFiddlehead =>
+      'Cuando crece del todo, pasa las páginas.';
+
+  @override
+  String get gardenStoryLavender =>
+      'Un regalo de cumpleaños dorado de tu mascota. No se puede comprar con puntos.';
+
+  @override
+  String get gardenGrownLavender =>
+      'Cuando crece del todo, brilla y centellea.';
+
+  @override
+  String get gardenMapShort => 'Mapa';
+
+  @override
+  String get gardenFollowShort => 'Seguir';
+
+  @override
+  String gardenShopPlantOwnedLabel(String plant, int count) {
+    return 'Plantar $plant. $count en tu bolsa.';
+  }
+
+  @override
+  String gardenBedPlanted(int number, String content) {
+    return 'Parterre $number: $content';
+  }
+
+  @override
+  String get settingsBedTime => 'Hora de dormir de tu mascota';
+
+  @override
+  String settingsBedTimeRange(String start, String end) {
+    return 'De $start a $end';
+  }
+
+  @override
+  String get settingsBedTimeNever => 'Tu mascota nunca se va a dormir';
+
+  @override
+  String get settingsBedTimeStart => 'A qué hora se va a dormir tu mascota';
+
+  @override
+  String get settingsBedTimeEnd =>
+      'A qué hora se levanta tu mascota. Elige la misma hora y nunca se irá a dormir.';
+
+  @override
+  String get homeMascotAsleep => 'Durmiendo en el jardín';
+
+  @override
+  String get homeWelcomeBack => '¡Hola de nuevo!';
+
+  @override
+  String gardenWakeMascot(String name) {
+    return 'Despertar a $name';
   }
 }

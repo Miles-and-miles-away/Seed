@@ -8,7 +8,7 @@ import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
-import 'package:seed_app/core/theme/app_colors.dart';
+import 'package:seed_app/shared/widgets/messages.dart';
 import '../providers/auth_providers.dart';
 import '../utils/listen_auth_result.dart';
 
@@ -147,8 +147,9 @@ class _EmailVerificationScreenState
                           return;
                         }
                         _startResendCooldown();
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(l10n.authVerificationSent)),
+                        showMessage(
+                          ScaffoldMessenger.of(context),
+                          l10n.authVerificationSent,
                         );
                       },
                 icon: isLoading
@@ -187,15 +188,10 @@ class _EmailVerificationScreenState
       // propagated the updated emailVerified flag yet at this point.
       final verified =
           ref.read(authRepositoryProvider).currentUser?.emailVerified ?? false;
-      final fill = verified ? AppColors.success : AppColors.warning;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            verified ? l10n.authEmailVerified : l10n.authEmailNotVerified,
-            style: TextStyle(color: inkOnFill(fill)),
-          ),
-          backgroundColor: fill,
-        ),
+      showMessage(
+        ScaffoldMessenger.of(context),
+        verified ? l10n.authEmailVerified : l10n.authEmailNotVerified,
+        problem: !verified,
       );
       if (verified) context.go(appRoutes.home);
     } finally {

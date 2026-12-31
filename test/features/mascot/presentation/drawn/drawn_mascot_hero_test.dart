@@ -6,18 +6,14 @@ import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot_painter.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/mascot_gesture.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/mascot_pose.dart';
-import 'package:seed_app/shared/providers/clock_provider.dart';
 
 import '../../../../helpers/test_helpers.dart';
-
-final _day = DateTime(2026, 3, 10, 12);
-final _night = DateTime(2026, 3, 10, 23);
 
 void main() {
   Future<void> pumpHero(
     WidgetTester tester, {
-    DateTime? now,
     bool idles = false,
+    bool drowsy = false,
     bool reduce = false,
     List<MascotGesture>? play,
     String speciesId = 'seed',
@@ -26,7 +22,6 @@ void main() {
     MediaQuery(
       data: MediaQueryData(disableAnimations: reduce),
       child: createTestWidget(
-        overrides: [clockProvider.overrideWithValue(() => now ?? _day)],
         scaffold: true,
         child: Center(
           child: DrawnMascot(
@@ -35,6 +30,7 @@ void main() {
             size: 200,
             wavesOnTap: true,
             idles: idles,
+            drowsy: drowsy,
             play: play,
           ),
         ),
@@ -73,51 +69,36 @@ void main() {
     return top;
   }
 
-  test('the night runs from 22:00 to 06:00', () {
-    for (final (hour, night) in [
-      (21, false),
-      (22, true),
-      (0, true),
-      (5, true),
-      (6, false),
-    ]) {
-      expect(
-        isMascotNight(DateTime(2026, 3, 10, hour)),
-        night,
-        reason: '$hour',
-      );
-    }
-  });
-
-  testWidgets('it is asleep on the first frames of a night visit', (
+  testWidgets('a drowsy mascot naps after a minute, and a touch wakes it', (
     tester,
   ) async {
-    await pumpHero(tester, now: _night, idles: true);
-    await run(tester, 0.2);
-    expect(pose(tester).eyeOpen, lessThan(0.2));
-  });
-
-  testWidgets('a touch wakes it, and it falls asleep again', (tester) async {
-    await pumpHero(tester, now: _night, idles: true);
-    await run(tester, 1);
+    await pumpHero(tester, idles: true, drowsy: true);
+    await run(tester, 50);
     await tester.tapAt(const Offset(5, 5));
-    await run(tester, 10);
+    await run(tester, 50);
     expect(await peak(tester, 1, (pose) => pose.eyeOpen), greaterThan(0.8));
 
-    await run(tester, 70);
+    await run(tester, 20);
     expect(await peak(tester, 2, (pose) => pose.eyeOpen), lessThan(0.2));
+
+    // A touch brings heavy blinks as often as the yawn that wakes it.
+    var open = 0.0;
+    for (var touch = 0; touch < 20 && open < 0.8; touch++) {
+      await tester.tapAt(const Offset(5, 5));
+      await run(tester, 10);
+      open = await peak(tester, 1, (pose) => pose.eyeOpen);
+    }
+    expect(open, greaterThan(0.8));
   });
 
-  testWidgets('it stays awake at night off Home and under reduce motion', (
-    tester,
-  ) async {
-    await pumpHero(tester, now: _night);
-    await run(tester, 1);
+  testWidgets('it takes no nap by day or under reduce motion', (tester) async {
+    await pumpHero(tester, idles: true);
+    await run(tester, 80);
     expect(await peak(tester, 1, (pose) => pose.eyeOpen), greaterThan(0.8));
 
     await tester.pumpWidget(const SizedBox.shrink());
-    await pumpHero(tester, now: _night, idles: true, reduce: true);
-    await run(tester, 1);
+    await pumpHero(tester, idles: true, drowsy: true, reduce: true);
+    await run(tester, 80);
     expect(await peak(tester, 1, (pose) => pose.eyeOpen), greaterThan(0.8));
   });
 

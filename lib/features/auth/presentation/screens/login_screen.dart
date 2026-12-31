@@ -8,6 +8,7 @@ import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/utils/validators.dart';
 import 'package:seed_app/features/settings/presentation/widgets/language_picker_sheet.dart';
 import 'package:seed_app/shared/providers/app_language_provider.dart';
+import 'package:seed_app/shared/widgets/messages.dart';
 import '../providers/auth_providers.dart';
 import '../utils/auth_cooldown.dart';
 import '../utils/listen_auth_result.dart';
@@ -249,9 +250,7 @@ class _ForgotPasswordDialogState extends ConsumerState<_ForgotPasswordDialog> {
     }
 
     Navigator.pop(context);
-    messenger.showSnackBar(
-      SnackBar(content: Text(l10n.authForgotPasswordSent)),
-    );
+    showMessage(messenger, l10n.authForgotPasswordSent);
   }
 
   @override

@@ -10,11 +10,12 @@ import 'package:seed_app/core/utils/reduce_motion.dart';
 import '../providers/walkthrough_providers.dart';
 import '../walkthrough_items.dart';
 
-const _sweepGap = Duration(seconds: 1);
-const _sweepDuration = Duration(seconds: 1);
+/// The pace of the gold sweep, also for a sweep that a painter draws.
+const shimmerSweepGap = Duration(seconds: 1);
+const shimmerSweepDuration = Duration(seconds: 1);
 const _sweepLimit = 10;
 
-/// Sweeps gold over [child] until [item] and any [orItem] are found, then
+/// Sweeps gold over [child] until [item] and all [orItems] are found, then
 /// returns [child] untouched. The controller only runs during a sweep and
 /// sits idle for the gap, so no frames are requested in between. It rests
 /// after [_sweepLimit] sweeps, until the anchor's page is shown again or
@@ -23,7 +24,7 @@ class WalkthroughShimmer extends ConsumerWidget {
   const WalkthroughShimmer({
     required this.item,
     required this.child,
-    this.orItem,
+    this.orItems = const [],
     this.atHome = false,
     this.borderRadius,
     super.key,
@@ -32,8 +33,8 @@ class WalkthroughShimmer extends ConsumerWidget {
   final WalkthroughItem item;
   final Widget child;
 
-  /// A second item that keeps the sweep running while it is pending.
-  final WalkthroughItem? orItem;
+  /// More items that keep the sweep running while any is pending.
+  final List<WalkthroughItem> orItems;
 
   /// Whether Home is the current tab, for an anchor that every tab shows.
   final bool atHome;
@@ -43,10 +44,10 @@ class WalkthroughShimmer extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final other = orItem;
-    final pending =
-        ref.watch(walkthroughPendingProvider(item)) ||
-        (other != null && ref.watch(walkthroughPendingProvider(other)));
+    final pending = [
+      item,
+      ...orItems,
+    ].any((item) => ref.watch(walkthroughPendingProvider(item)));
     if (!pending) return child;
 
     if (reduceMotionOf(context)) {
@@ -85,15 +86,16 @@ class _SweepState extends State<_Sweep> with SingleTickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: _sweepDuration)
-      ..addStatusListener((status) {
-        if (status != AnimationStatus.completed) return;
-        if (++_sweeps >= _sweepLimit) return;
-        _rest = Timer(_sweepGap, () {
-          if (mounted) _controller.forward(from: 0);
-        });
-      })
-      ..forward();
+    _controller =
+        AnimationController(vsync: this, duration: shimmerSweepDuration)
+          ..addStatusListener((status) {
+            if (status != AnimationStatus.completed) return;
+            if (++_sweeps >= _sweepLimit) return;
+            _rest = Timer(shimmerSweepGap, () {
+              if (mounted) _controller.forward(from: 0);
+            });
+          })
+          ..forward();
   }
 
   @override
@@ -130,7 +132,7 @@ class _SweepState extends State<_Sweep> with SingleTickerProviderStateMixin {
       child: widget.child
           .animate(controller: _controller, autoPlay: false)
           .shimmer(
-            duration: _sweepDuration,
+            duration: shimmerSweepDuration,
             color: AppColors.gold.withValues(alpha: opacityModerate),
           ),
     );

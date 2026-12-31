@@ -11,6 +11,22 @@ import 'package:seed_app/shared/widgets/celebration_overlay.dart';
 import '../../helpers/test_helpers.dart';
 
 void main() {
+  for (final (scale, shown) in const [(1.0, 1.0), (1.2, 1.2), (2.0, 1.2)]) {
+    testWidgets('a title at text scale $scale shows at $shown', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+            child: const CelebrationTitle('Hooray'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final title = tester.widget<RichText>(find.byType(RichText));
+      expect(title.textScaler.scale(10), closeTo(10 * shown, 0.01));
+    });
+  }
+
   group('on a 320pt screen', () {
     setUpAll(loadTestFonts);
 

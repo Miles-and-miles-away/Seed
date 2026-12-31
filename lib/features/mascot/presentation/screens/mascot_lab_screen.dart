@@ -37,6 +37,19 @@ MascotRoutine _replay(MascotGesture gesture) =>
 MascotPose _nuzzleRight(MascotPose pose, double seconds) =>
     nuzzle(pose.copyWith(gaze: const Offset(1, 0)), seconds);
 
+/// Turns to the back and to the front again, with a rest at each. The mirror
+/// swaps edge on, as in the garden.
+MascotPose _turnRound(MascotPose pose, double seconds) {
+  final spin = (1.5 - (seconds % 4 - 1.5).abs()).clamp(0.0, 1.0);
+  final away = spin > 0.5;
+  final mirrored = ((seconds + 3.5) ~/ 4).isOdd;
+  return breathe(pose, seconds).copyWith(
+    away: away,
+    slide: math.sin(spin * math.pi) * (away == mirrored ? 1 : -1),
+    mirrored: mirrored,
+  );
+}
+
 /// Debug-only preview of the code-drawn mascots and their routines.
 class MascotLabScreen extends StatefulWidget {
   const MascotLabScreen({super.key});
@@ -49,15 +62,21 @@ class _MascotLabScreenState extends State<MascotLabScreen> {
   static const Map<String, MascotGesture> _gestures = {
     'wink': MascotGesture.wink,
     'yawn': MascotGesture.yawn,
+    'smile once': MascotGesture.smile,
     'giggle': MascotGesture.giggle,
     'look around': MascotGesture.lookAround,
     'hum': MascotGesture.hum,
     'nod': MascotGesture.nod,
     'proud': MascotGesture.proud,
     'sparkle': MascotGesture.sparkle,
+    'sleepy eyes': MascotGesture.sleepyEyes,
     'leaf rustle': MascotGesture.rustle,
     'fish dart': MascotGesture.fishDart,
     'spore puff': MascotGesture.sporePuff,
+    'point and wink': MascotGesture.pointWink,
+    'perch': MascotGesture.perch,
+    'kiss': MascotGesture.kiss,
+    'hat tip': MascotGesture.hatTip,
   };
   static final Map<String, MascotRoutine?> _routines = {
     'idle': null,
@@ -65,6 +84,10 @@ class _MascotLabScreenState extends State<MascotLabScreen> {
     'cheer': cheer,
     'evolve': evolve,
     'hatch': hatch,
+    'stroll': stroll,
+    'sow': (pose, seconds) => sow(pose, seconds / _taskSeconds % 1),
+    'pour': (pose, seconds) => pour(pose, seconds / _taskSeconds % 1),
+    'turn': _turnRound,
     'sleep': sleep,
     'nuzzle': _nuzzleRight,
     for (final MapEntry(key: name, value: gesture) in _gestures.entries)
@@ -72,6 +95,7 @@ class _MascotLabScreenState extends State<MascotLabScreen> {
   };
   static const List<String> _scenes = ['smile', 'greet', 'first log', 'jump'];
   static const Set<String> _bubbleScenes = {'greet', 'first log'};
+  static const double _taskSeconds = 2.5;
   static const double _castSize = 72;
   static const double _thumbSize = 48;
 

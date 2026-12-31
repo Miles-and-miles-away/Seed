@@ -11,12 +11,11 @@ import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot_painter
 import 'package:seed_app/features/mascot/presentation/drawn/fungi_painter.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/mascot_gesture.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/mascot_gestures.dart'
-    show nuzzle, sleep, sleepSettleSeconds;
+    show nuzzle, sleep;
 import 'package:seed_app/features/mascot/presentation/drawn/mascot_pose.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/sprout_painter.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_image.dart';
-import 'package:seed_app/shared/providers/clock_provider.dart';
 
 /// Species ids that have a code-drawn painter.
 const List<String> drawnSpeciesIds = ['seed', 'coral', 'fungi'];
@@ -34,19 +33,13 @@ DrawnMascotPainter drawnMascotPainter(
   };
 }
 
-const int _nightStartHour = 22;
-const int _nightEndHour = 6;
-
-/// Whether the hero on Home sleeps at [now].
-bool isMascotNight(DateTime now) =>
-    now.hour >= _nightStartHour || now.hour < _nightEndHour;
-
 /// One code-drawn mascot.
 ///
 /// With [animate] it is the hero: it breathes, blinks, follows the
 /// pointer and smiles on [mascotSmileTriggerProvider]. With [wavesOnTap]
 /// it also answers taps with a gesture and leans into a finger that holds
-/// it. With [idles] it moves by itself now and then, and it sleeps at night.
+/// it. With [idles] it moves by itself now and then, and with [drowsy] too it
+/// yawns a lot and naps when nobody touches the screen.
 /// With [hopOnLoad] it hops once when it first appears, and with [routine]
 /// it moves to that routine in place of breathing. Under reduce motion the
 /// hop, the gestures and the routine become a smile, and it stays awake.
@@ -60,6 +53,7 @@ class DrawnMascot extends ConsumerStatefulWidget {
     this.wavesOnTap = false,
     this.hopOnLoad = false,
     this.idles = false,
+    this.drowsy = false,
     this.grounded = true,
     this.play,
     this.routine,
@@ -75,6 +69,7 @@ class DrawnMascot extends ConsumerStatefulWidget {
   final bool wavesOnTap;
   final bool hopOnLoad;
   final bool idles;
+  final bool drowsy;
 
   /// See [DrawnMascotPainter.grounded].
   final bool grounded;
@@ -105,23 +100,28 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
   static const double _nextIdleSeconds = 20;
   static const double _nextIdleSpread = 20;
   static const Map<MascotGesture, int> _tapGestures = {
-    MascotGesture.wave: 40,
-    MascotGesture.nod: 15,
-    MascotGesture.nuzzle: 15,
-    MascotGesture.lookAround: 10,
-    MascotGesture.hum: 15,
-    MascotGesture.rustle: 25,
-    MascotGesture.fishDart: 25,
-    MascotGesture.sporePuff: 25,
-    MascotGesture.wink: 10,
+    MascotGesture.wave: 9,
+    MascotGesture.nod: 6,
+    MascotGesture.nuzzle: 6,
+    MascotGesture.lookAround: 4,
+    MascotGesture.hum: 6,
+    MascotGesture.rustle: 10,
+    MascotGesture.fishDart: 10,
+    MascotGesture.sporePuff: 10,
+    MascotGesture.wink: 4,
   };
   static const Map<MascotGesture, int> _idleGestures = {
-    MascotGesture.lookAround: 62,
-    MascotGesture.rustle: 20,
-    MascotGesture.fishDart: 20,
-    MascotGesture.sporePuff: 20,
-    MascotGesture.giggle: 10,
-    MascotGesture.wink: 8,
+    MascotGesture.lookAround: 60,
+    MascotGesture.hum: 10,
+    MascotGesture.wink: 10,
+    MascotGesture.pointWink: 10,
+    MascotGesture.rustle: 5,
+    MascotGesture.fishDart: 5,
+    MascotGesture.sporePuff: 5,
+  };
+  static const Map<MascotGesture, int> _drowsyGestures = {
+    MascotGesture.yawn: 150,
+    ..._idleGestures,
   };
 
   final _pose = ValueNotifier(const MascotPose());
@@ -147,7 +147,7 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
   double _loopAt = 0;
   double _loopAmount = 0;
   bool _loopHeld = false;
-  double _awakeUntil = 0;
+  double _awakeUntil = _awakeSeconds;
   int _idlesLeft = _idlesPerVisit;
   double _idleAt = _firstIdleSeconds;
   late bool _hopping = widget.hopOnLoad;
@@ -256,6 +256,7 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
 
   void _beginVisit() {
     _tappedThisVisit = false;
+    _awakeUntil = _seconds + _awakeSeconds;
     _idlesLeft = _idlesPerVisit;
     _idleAt =
         _seconds + _firstIdleSeconds + _random.nextDouble() * _firstIdleSpread;
@@ -263,14 +264,9 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
 
   void _updateSleep() {
     if (_queue.isNotEmpty) _awakeUntil = _seconds + _awakeSeconds;
-    final tired =
-        _seconds >= _awakeUntil && isMascotNight(ref.read(clockProvider)());
+    final tired = widget.drowsy && _seconds >= _awakeUntil;
     if (_asleep && !tired) _loopHeld = false;
-    if (tired && _free) {
-      // It was asleep before the page opened.
-      final settled = _seconds <= _maxFrameSeconds ? sleepSettleSeconds : 0.0;
-      _beginLoop(sleep, _seconds - settled);
-    }
+    if (tired && _free) _beginLoop(sleep, _seconds);
   }
 
   void _updateGestures() {
@@ -284,7 +280,7 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
         _seconds >= _idleAt &&
         _gazeTarget == Offset.zero) {
       _idlesLeft--;
-      _start(_pick(_idleGestures));
+      _start(_pick(widget.drowsy ? _drowsyGestures : _idleGestures));
     }
   }
 
@@ -323,8 +319,13 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
   void _onGlobalPointer(PointerEvent event) {
     if (!mounted) return;
     if (event is PointerDownEvent && _asleep && !_ticker!.muted) {
-      _enqueue(const [MascotGesture.yawn]);
+      if (_random.nextBool()) {
+        _enqueue(const [MascotGesture.yawn]);
+      } else if (_gesture == null && _queue.isEmpty) {
+        _start(MascotGesture.sleepyEyes);
+      }
     }
+    if (!_asleep) _awakeUntil = _seconds + _awakeSeconds;
     if (event is PointerUpEvent || event is PointerCancelEvent) {
       if (!_asleep) _loopHeld = false;
     }

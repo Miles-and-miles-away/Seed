@@ -722,21 +722,23 @@ void main() {
       await flushOverlayTimers(tester);
     });
 
-    testWidgets('a tile cut off by the viewport gets the full scrim', (
+    testWidgets('a tile below the fold scrolls into view for its page', (
       tester,
     ) async {
       sizeViewport(tester, size: const Size(360, 500));
       await tester.pumpWidget(buildPending([WalkthroughItem.intro]));
       await openOverlay(tester);
+      Rect ranked() => tester.getRect(find.byType(ExploreTile).at(3));
 
       for (var page = 1; page < 4; page++) {
         await next(tester, 'Next');
       }
-      final ranked = tester.getRect(find.byType(ExploreTile).at(3));
-      expect(ranked.top, lessThan(500));
-      expect(ranked.bottom, greaterThan(500));
-      expect(clearRect(tester), isNull);
-      expect(bubble(tester).center.dy, closeTo(500 / 2, 1));
+      expect(ranked().bottom, lessThan(500));
+      expectButtonReachable(tester);
+
+      await next(tester, 'Got it');
+      await tester.pump();
+      expect(ranked().bottom, greaterThan(500), reason: 'back at the top');
       await flushOverlayTimers(tester);
     });
 

@@ -188,7 +188,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Remind me'), findsNothing);
-      expect(find.textContaining('up to 10 action reminders'), findsOneWidget);
+      expect(
+        findMessage('You can have up to 10 action reminders.'),
+        findsOneWidget,
+      );
     });
   });
 
@@ -330,7 +333,7 @@ void main() {
       expect(find.text('Open settings'), findsOneWidget);
 
       // A snackbar with an action would otherwise stay until swiped.
-      await tester.pump(const Duration(seconds: 5));
+      await tester.pump(const Duration(seconds: 8));
       await tester.pumpAndSettle();
       expect(find.textContaining('Notifications are off'), findsNothing);
     });

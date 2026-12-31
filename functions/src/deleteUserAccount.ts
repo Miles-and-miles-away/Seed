@@ -18,8 +18,7 @@ export interface DeleteUserAccountResult {
 
 /**
  * Deletes all data for the given user: the Firestore user
- * document with every subcollection (actionLog,
- * dailySummaries), then the Auth user.
+ * document with all subcollections, then the Auth user.
  *
  * Firestore data is deleted first so that a failure leaves
  * the Auth account intact and the deletion retryable.

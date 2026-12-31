@@ -62,12 +62,12 @@ void main() {
     settings.add(settingsWith([WalkthroughItem.intro]));
     await tester.pumpAndSettle();
     expect(find.text('THINGS TO FIND'), findsOneWidget);
-    expect(find.text('0/7'), findsOneWidget);
-    expect(find.byIcon(Icons.radio_button_unchecked), findsNWidgets(7));
+    expect(find.text('0/8'), findsOneWidget);
+    expect(find.byIcon(Icons.radio_button_unchecked), findsNWidgets(8));
 
     settings.add(settingsWith([WalkthroughItem.intro, WalkthroughItem.quiz]));
     await tester.pumpAndSettle();
-    expect(find.text('1/7'), findsOneWidget);
+    expect(find.text('1/8'), findsOneWidget);
     expect(find.text('Play Higher or lower'), findsNothing);
     expect(find.text('Track your progress'), findsOneWidget);
 
@@ -161,7 +161,7 @@ void main() {
     for (final (name, found, count) in [
       ('finished', [for (final i in WalkthroughItem.values) i.name], null),
       ('skipped', ['intro', 'quiz', walkthroughSkipped], null),
-      ('half-done', ['intro', 'quiz', 'sdg'], '2/7'),
+      ('half-done', ['intro', 'quiz', 'sdg'], '2/8'),
     ]) {
       testWidgets('replay restarts a $name tour', (tester) async {
         sizeViewport(tester);
@@ -183,7 +183,7 @@ void main() {
         await tester.tap(find.text("Let's go"));
         await settleWrites(tester);
         expect(find.byType(WalkthroughOverlay), findsNothing);
-        expect(find.text('0/7'), findsOneWidget);
+        expect(find.text('0/8'), findsOneWidget);
         await flushOverlayTimers(tester);
       });
     }
@@ -210,22 +210,22 @@ void main() {
       await store(['intro', 'sdg']);
       await open(tester, WalkthroughItem.quiz);
       await pumpUntilFound(tester, find.byType(WalkthroughOverlay));
-      expect(find.text('1/7'), findsOneWidget);
+      expect(find.text('1/8'), findsOneWidget);
       await tester.tap(find.text('Got it'));
       await settleWrites(tester);
       expect(find.byType(WalkthroughOverlay), findsNothing);
-      expect(find.text('2/7'), findsOneWidget);
+      expect(find.text('2/8'), findsOneWidget);
 
       await open(tester, WalkthroughItem.progress);
       await pumpUntilFound(tester, find.byType(WalkthroughOverlay));
-      expect(find.text('2/7'), findsOneWidget);
+      expect(find.text('2/8'), findsOneWidget);
       await tester.tap(find.text('Next'));
       await settleWrites(tester);
       expect(find.textContaining('Impact:'), findsOneWidget);
 
       await open(tester, WalkthroughItem.progress);
       await pumpUntilFound(tester, find.byType(WalkthroughOverlay));
-      expect(find.text('2/7'), findsOneWidget);
+      expect(find.text('2/8'), findsOneWidget);
       expect(find.textContaining('Calendar:'), findsOneWidget);
       await flushOverlayTimers(tester);
     });
@@ -237,6 +237,6 @@ void main() {
       locale: locale,
       theme: theme,
     ),
-    act: (_, _) async => expect(find.text('0/7'), findsOneWidget),
+    act: (_, _) async => expect(find.text('0/8'), findsOneWidget),
   );
 }

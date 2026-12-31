@@ -15,6 +15,12 @@ _UserSettingsModel _$UserSettingsModelFromJson(Map<String, dynamic> json) =>
       reminderMinute:
           (json['reminderMinute'] as num?)?.toInt() ??
           AppConstants.defaultReminderMinute,
+      bedTimeStart:
+          (json['bedTimeStart'] as num?)?.toInt() ??
+          AppConstants.defaultBedTimeStart,
+      bedTimeEnd:
+          (json['bedTimeEnd'] as num?)?.toInt() ??
+          AppConstants.defaultBedTimeEnd,
       actionRemindersEnabled: json['actionRemindersEnabled'] as bool? ?? false,
       actionReminders:
           (json['actionReminders'] as Map<String, dynamic>?)?.map(
@@ -45,6 +51,8 @@ Map<String, dynamic> _$UserSettingsModelToJson(_UserSettingsModel instance) =>
       'dailyReminderOn': instance.notificationsEnabled,
       'reminderHour': instance.reminderHour,
       'reminderMinute': instance.reminderMinute,
+      'bedTimeStart': instance.bedTimeStart,
+      'bedTimeEnd': instance.bedTimeEnd,
       'actionRemindersEnabled': instance.actionRemindersEnabled,
       'actionReminders': instance.actionReminders,
       'language': instance.language,

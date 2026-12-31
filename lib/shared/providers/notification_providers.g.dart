@@ -219,7 +219,7 @@ final class ReminderSchedulerProvider
   }
 }
 
-String _$reminderSchedulerHash() => r'dfad6a2da643e94a331bdf527c7ea06a0c4d1934';
+String _$reminderSchedulerHash() => r'2e63691e583291faa12bb1e44b90afcfbb5cc603';
 
 /// Whether the OS lets this app post notifications, or null until it
 /// has asked the user. Rechecked on resume since the user changes it in

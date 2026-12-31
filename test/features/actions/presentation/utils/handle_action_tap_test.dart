@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart' show FirebaseException;
@@ -17,6 +18,7 @@ import 'package:seed_app/features/actions/data/models/action_log_model.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
 import 'package:seed_app/features/actions/presentation/utils/handle_action_tap.dart';
+import 'package:seed_app/features/actions/presentation/utils/log_reaction.dart';
 import 'package:seed_app/features/actions/presentation/widgets/learn_only_info_dialog.dart';
 import 'package:seed_app/features/actions/presentation/widgets/points_animation_overlay.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
@@ -24,9 +26,11 @@ import 'package:seed_app/features/auth/presentation/providers/auth_providers.dar
 import 'package:seed_app/features/eco_dex/presentation/providers/eco_dex_providers.dart';
 import 'package:seed_app/features/eco_dex/presentation/screens/eco_dex_celebration_screen.dart';
 import 'package:seed_app/features/mascot/data/models/egg_model.dart';
+import 'package:seed_app/features/mascot/data/models/evolution_stage_model.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/mascot_gesture.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_cheer.dart';
+import 'package:seed_app/features/mascot/presentation/widgets/mascot_display.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_image.dart';
 import 'package:seed_app/features/progress/presentation/providers/progress_providers.dart';
 import 'package:seed_app/features/sdg/data/sdg_goals_loader.dart';
@@ -138,6 +142,7 @@ ActionLogResult _result({
   int newTotalActionsCount = 1,
   int newGoalCount = 1,
   bool queuedOffline = false,
+  bool magicDrop = false,
   int newStreakDays = 7,
   int? newMascotLevel,
   bool isLongestStreak = false,
@@ -161,9 +166,26 @@ ActionLogResult _result({
   newTotalActionsCount: newTotalActionsCount,
   newGoalCount: newGoalCount,
   queuedOffline: queuedOffline,
+  magicDrop: magicDrop,
   newLevel: newLevel,
   hatchedMascotId: hatchedMascotId,
 );
+
+/// Rolls [roll] for a chance and draws the first gesture of a pool.
+class _Dice implements math.Random {
+  const _Dice(this.roll);
+
+  final double roll;
+
+  @override
+  double nextDouble() => roll;
+
+  @override
+  int nextInt(int max) => 0;
+
+  @override
+  bool nextBool() => false;
+}
 
 void main() {
   late FakeFirebaseFirestore firestore;
@@ -172,6 +194,7 @@ void main() {
   late _MockFcmService fcm;
 
   setUp(() async {
+    logReactionRandom = const _Dice(1);
     firestore = FakeFirebaseFirestore();
     await firestore.collection(AppConstants.collectionUsers).doc(_uid).set({
       'uid': _uid,
@@ -196,6 +219,7 @@ void main() {
     UserSettingsModel settings = const UserSettingsModel(),
     AppUserModel user = const AppUserModel(uid: _uid, email: 'e'),
     String? mascotAsset,
+    int? stageLevel,
     bool celebrationPending = false,
   }) async {
     final router = GoRouter(
@@ -238,7 +262,16 @@ void main() {
           ecoDexAvailableIconsProvider.overrideWith((_) async => <String>{}),
           userSettingsProvider.overrideWith((_) => Stream.value(settings)),
           activeMascotAssetPathProvider.overrideWith((_) => mascotAsset),
-          activeStageDataProvider.overrideWith((_) => null),
+          activeStageDataProvider.overrideWith(
+            (_) => stageLevel == null
+                ? null
+                : EvolutionStageModel(
+                    level: stageLevel,
+                    assetPath: mascotAsset!,
+                    nameEn: '',
+                    nameJa: '',
+                  ),
+          ),
           mascotCelebrationPendingProvider.overrideWith(
             (_) => celebrationPending,
           ),
@@ -323,18 +356,34 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '  used my own bag ');
     await tester.tap(find.text('Confirm'));
-    await pumpUntil(tester, find.text('Action logged! 20 points earned'));
+    await pumpUntil(tester, find.text('Action logged!'));
 
     expect(log.calls.single.action, _walk);
     expect(log.calls.single.note, 'used my own bag');
     expect(log.calls.single.lang, 'en');
     expect(haptics, ['HapticFeedbackType.lightImpact']);
-    expect(find.text('Action logged! 20 points earned'), findsOneWidget);
+    expect(find.text('Action logged!'), findsOneWidget);
     expect(find.byType(PointsAnimationOverlay), findsOneWidget);
     expect(discovery.receivedMinCount, 42);
     expect(find.byType(StreakMilestoneDialog), findsNothing);
     expect(find.byType(EcoDexCelebrationScreen), findsNothing);
     await drain(tester);
+  });
+
+  testWidgets('a screen reader hears the points once', (tester) async {
+    final semantics = tester.ensureSemantics();
+    log.result = _result();
+    await pumpHost(tester);
+    await tapAndConfirm(tester, until: find.byType(PointsAnimationOverlay));
+    await tester.pump(const Duration(milliseconds: 700));
+
+    expect(
+      tester.getSemantics(find.text('20 points')),
+      isSemantics(label: '20 points', isLiveRegion: true),
+    );
+    expect(find.textContaining('20 points'), findsOneWidget);
+    await drain(tester);
+    semantics.dispose();
   });
 
   testWidgets('a log saved on this device says it will sync', (tester) async {
@@ -345,17 +394,62 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Confirm'));
     const message =
-        'Action logged! 20 points earned\n'
+        'Action logged!\n'
         'Saved on this device. It will sync automatically.';
-    await pumpUntil(tester, find.text(message));
+    await pumpUntil(tester, findMessage(message));
 
-    expect(find.text(message), findsOneWidget);
+    expect(findMessage(message), findsOneWidget);
     expect(find.byType(PointsAnimationOverlay), findsOneWidget);
     await drain(tester);
   });
 
+  testWidgets('a log that brings a magic drop says so', (tester) async {
+    log.result = _result(magicDrop: true);
+    await pumpHost(tester);
+
+    await tester.tap(find.text('tap'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm'));
+    final news = find.text('Your action brought your garden a magic drop!');
+    await pumpUntil(tester, find.text('Action logged!'));
+    expect(find.text('Action logged!'), findsOneWidget);
+    for (var i = 0; i < 20 && news.evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+
+    expect(news, findsOneWidget);
+    await drain(tester);
+  });
+
+  testWidgets('a magic drop is said once the celebration closes', (
+    tester,
+  ) async {
+    log.result = _result(magicDrop: true);
+    discovery.newIds = ['forests_01'];
+    await pumpHost(tester);
+    final news = find.text(
+      'Your action brought your garden a magic drop!',
+      skipOffstage: false,
+    );
+
+    await tapAndConfirm(tester, until: find.byType(EcoDexCelebrationScreen));
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(news, findsNothing);
+    }
+    await tester.tap(find.text('Awesome!'));
+    for (var i = 0; i < 20 && news.evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+
+    expect(news, findsOneWidget);
+    await drain(tester);
+  });
+
   group('the sync line under a celebration', () {
-    final line = find.text('Saved on this device. It will sync automatically.');
+    final line = findMessage(
+      'Saved on this device. It will sync automatically.',
+    );
 
     Future<void> pumpSeconds(WidgetTester tester, int seconds) async {
       for (var i = 0; i < seconds * 2 && line.evaluate().isEmpty; i++) {
@@ -485,11 +579,8 @@ void main() {
     log.result = _result(challengeCompleted: true);
     await pumpHost(tester);
 
-    await tapAndConfirm(
-      tester,
-      until: find.text('Action logged! 20 points earned'),
-    );
-    expect(find.text('Action logged! 20 points earned'), findsOneWidget);
+    await tapAndConfirm(tester, until: find.text('Action logged!'));
+    expect(find.text('Action logged!'), findsOneWidget);
     // The first snackbar has to hide before the queued one animates in.
     final queued = find.text('Challenge completed! Eco-fact unlocked!');
     for (var i = 0; i < 20 && queued.evaluate().isEmpty; i++) {
@@ -537,10 +628,7 @@ void main() {
     log.result = _result(milestoneWeek: 1);
     await pumpHost(tester);
 
-    await tapAndConfirm(
-      tester,
-      until: find.text('Action logged! 20 points earned'),
-    );
+    await tapAndConfirm(tester, until: find.text('Action logged!'));
 
     expect(find.byType(StreakMilestoneDialog), findsNothing);
     await drain(tester);
@@ -577,18 +665,17 @@ void main() {
       AppUserModel user = const AppUserModel(uid: _uid, email: 'e'),
       bool celebrationPending = false,
       String mascotAsset = _svg,
+      int? stageLevel,
     }) async {
       log.result = result;
       await pumpHost(
         tester,
         user: user,
         mascotAsset: mascotAsset,
+        stageLevel: stageLevel,
         celebrationPending: celebrationPending,
       );
-      await tapAndConfirm(
-        tester,
-        until: find.text('Action logged! 20 points earned'),
-      );
+      await tapAndConfirm(tester, until: find.text('Action logged!'));
       await tester.pump();
     }
 
@@ -641,10 +728,51 @@ void main() {
       await drain(tester);
     });
 
+    testWidgets('the level that opens a stage shows its new gesture', (
+      tester,
+    ) async {
+      final fungi = drawnMascotPath('fungi', 2);
+      final risen = _result(newMascotLevel: 9);
+      await logWith(tester, risen, mascotAsset: fungi, stageLevel: 9);
+      expect(cheer(tester).gesture, MascotGesture.sporePuff);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Level 9'), findsOneWidget);
+      await drain(tester);
+
+      await logWith(tester, risen, mascotAsset: fungi, stageLevel: 8);
+      expect(cheer(tester).gesture, MascotGesture.proud);
+      await drain(tester);
+    });
+
+    testWidgets('a lucky first log swaps the dance for a rare gesture', (
+      tester,
+    ) async {
+      logReactionRandom = const _Dice(firstLogRareChance - 0.01);
+      await logWith(tester, _result(), mascotAsset: drawnMascotPath('seed', 1));
+      expect(cheer(tester).gesture, MascotGesture.sparkle);
+      final mascot = find.descendant(
+        of: find.byType(MascotCheer),
+        matching: find.byType(MascotDisplay),
+      );
+      expect(tester.widget<MascotDisplay>(mascot).routine, isNull);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('7-day streak!'), findsOneWidget);
+      await drain(tester);
+
+      logReactionRandom = const _Dice(firstLogRareChance);
+      await logWith(tester, _result(), mascotAsset: drawnMascotPath('seed', 1));
+      expect(cheer(tester).gesture, isNull);
+      await drain(tester);
+    });
+
     testWidgets('the longest streak is said once a week', (tester) async {
       const words = '35 days: your longest streak yet!';
-      await logWith(tester, _result(newStreakDays: 35, isLongestStreak: true));
-      expect(cheer(tester).gesture, MascotGesture.proud);
+      await logWith(
+        tester,
+        _result(newStreakDays: 35, isLongestStreak: true),
+        mascotAsset: drawnMascotPath('seed', 1),
+      );
+      expect(cheer(tester).gesture, MascotGesture.sparkle);
       await tester.pump(const Duration(seconds: 1));
       expect(find.text(words), findsOneWidget);
       await drain(tester);
@@ -802,9 +930,9 @@ void main() {
   group('failure snackbars', () {
     Future<void> expectMessage(WidgetTester tester, String message) async {
       await pumpHost(tester);
-      await tapAndConfirm(tester, until: find.text(message));
+      await tapAndConfirm(tester, until: findMessage(message));
 
-      expect(find.text(message), findsOneWidget);
+      expect(findMessage(message), findsOneWidget);
       expect(find.byType(PointsAnimationOverlay), findsNothing);
       await drain(tester);
     }
@@ -874,7 +1002,7 @@ void main() {
 
   group('a log that waits for the log before it', () {
     const logging = 'Logging your action...';
-    const logged = 'Action logged! 20 points earned';
+    const logged = 'Action logged!';
 
     /// Runs the hide of one snackbar and the entrance of the next.
     Future<void> swapSnackBars(WidgetTester tester) async {

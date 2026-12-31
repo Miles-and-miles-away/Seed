@@ -23,6 +23,10 @@ abstract class UserSettingsModel with _$UserSettingsModel {
     @Default(AppConstants.defaultReminderHour) int reminderHour,
     @Default(AppConstants.defaultReminderMinute) int reminderMinute,
 
+    /// When the mascot sleeps, in minutes after local midnight.
+    @Default(AppConstants.defaultBedTimeStart) int bedTimeStart,
+    @Default(AppConstants.defaultBedTimeEnd) int bedTimeEnd,
+
     /// Master switch for the reminders in [actionReminders].
     @Default(false) bool actionRemindersEnabled,
 

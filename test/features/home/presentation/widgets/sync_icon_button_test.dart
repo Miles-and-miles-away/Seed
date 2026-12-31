@@ -6,8 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/presentation/providers/outbox_providers.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
+import 'package:seed_app/features/home/presentation/widgets/refused_actions_banner.dart';
 import 'package:seed_app/features/home/presentation/widgets/sync_icon_button.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
+import 'package:seed_app/shared/widgets/messages.dart';
 
 import '../../../../helpers/test_helpers.dart';
 
@@ -97,7 +99,9 @@ void main() {
     store = customStore ?? MemoryOutboxStore(contents);
     await tester.pumpWidget(
       createTestWidget(
-        child: const SyncIconButton(),
+        child: const Column(
+          children: [SyncIconButton(), RefusedActionsBanner()],
+        ),
         scaffold: true,
         locale: const Locale('en'),
         outbox: outboxOverrides(store: store, offline: true),
@@ -248,7 +252,7 @@ void main() {
     await tester.pump();
 
     expect(
-      find.text('1 action saved on this device. It syncs automatically.'),
+      findMessage('1 action saved on this device. It syncs automatically.'),
       findsOneWidget,
     );
   });
@@ -261,9 +265,11 @@ void main() {
     expect(find.textContaining('could not be synced.'), findsOneWidget);
     expect(find.textContaining('Walk'), findsOneWidget);
     expect(find.textContaining('30 days'), findsOneWidget);
+    await tester.pump(const Duration(minutes: 1));
+    await tester.pumpAndSettle();
     expect(store.contents.rejected, hasLength(1));
 
-    await tester.pump(const Duration(seconds: 8));
+    await tester.tap(find.text('Close'));
     await tester.pumpAndSettle();
     expect(find.textContaining('could not be synced.'), findsNothing);
     expect(store.contents.rejected, isEmpty);
@@ -274,27 +280,65 @@ void main() {
     expect(find.textContaining('could not be synced.'), findsNothing);
   });
 
-  testWidgets('a refusal that another message cleared shows again', (
-    tester,
-  ) async {
+  for (final (count, more) in [
+    (2, null),
+    (3, 'and 1 more'),
+    (20, 'and 18 more'),
+  ]) {
+    testWidgets('names two of $count refused actions', (tester) async {
+      await pumpButton(
+        tester,
+        OutboxContents(
+          rejected: [
+            for (var i = 0; i < count; i++)
+              _entry('$i').copyWith(reason: 'expired'),
+          ],
+        ),
+      );
+
+      expect(find.textContaining('Walk'), findsNWidgets(2));
+      expect(
+        find.textContaining(RegExp('^and ')),
+        more == null ? findsNothing : findsOneWidget,
+      );
+      if (more != null) expect(find.text(more), findsOneWidget);
+
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+      expect(find.byType(MaterialBanner), findsNothing);
+      expect(store.contents.rejected, isEmpty);
+    });
+  }
+
+  testWidgets('a screen reader announces refused actions', (tester) async {
     await pumpButton(
       tester,
       OutboxContents(rejected: [_entry('a').copyWith(reason: 'expired')]),
     );
-    ScaffoldMessenger.of(tester.element(find.byType(SyncIconButton)))
-      ..clearSnackBars()
-      ..showSnackBar(const SnackBar(content: Text('Please wait')));
-    await tester.pumpAndSettle();
-    expect(find.text('Please wait'), findsOneWidget);
-    expect(store.contents.rejected, hasLength(1));
+    expect(
+      find.ancestor(
+        of: find.byType(MaterialBanner),
+        matching: find.byWidgetPredicate(
+          (w) => w is Semantics && (w.properties.liveRegion ?? false),
+        ),
+      ),
+      findsOneWidget,
+    );
+  });
 
-    await tester.pump(const Duration(seconds: 4));
+  testWidgets('a refusal holds back no other message', (tester) async {
+    await pumpButton(
+      tester,
+      OutboxContents(rejected: [_entry('a').copyWith(reason: 'expired')]),
+    );
+    showMessage(
+      ScaffoldMessenger.of(tester.element(find.byType(SyncIconButton))),
+      'Action logged!',
+    );
     await tester.pumpAndSettle();
+    expect(findMessage('Action logged!'), findsOneWidget);
     expect(find.textContaining('could not be synced.'), findsOneWidget);
-
-    await tester.pump(const Duration(seconds: 8));
-    await tester.pumpAndSettle();
-    expect(store.contents.rejected, isEmpty);
+    expect(store.contents.rejected, hasLength(1));
   });
 
   testWidgets('a refusal the app closed on is reported again', (tester) async {
@@ -319,7 +363,7 @@ void main() {
         OutboxContents(rejected: [_entry('a').copyWith(reason: 'expired')]),
       ),
     );
-    await tester.pump(const Duration(seconds: 8));
+    await tester.tap(find.text('Close'));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('could not be synced.'), findsNothing);

@@ -7,6 +7,7 @@ import 'package:seed_app/core/utils/date_helpers.dart';
 import 'package:seed_app/shared/data/language_store.dart';
 
 import '../models/action_reminder_model.dart';
+import '../models/bed_time.dart';
 import '../models/user_settings_model.dart';
 
 /// User settings persistence.
@@ -110,6 +111,16 @@ class SettingsRepository {
           time.hour,
       '${AppConstants.fieldSettings}.${AppConstants.fieldReminderMinute}':
           time.minute,
+    });
+  }
+
+  /// Sets when the mascot goes to bed and gets up.
+  Future<void> setBedTime(String uid, BedTime bedTime) async {
+    await _userDoc(uid).update({
+      '${AppConstants.fieldSettings}.${AppConstants.fieldBedTimeStart}':
+          minuteOfDay(bedTime.start),
+      '${AppConstants.fieldSettings}.${AppConstants.fieldBedTimeEnd}':
+          minuteOfDay(bedTime.end),
     });
   }
 
@@ -259,6 +270,7 @@ class SettingsRepository {
     AppConstants.collectionActionLog,
     AppConstants.collectionCustomActions,
     AppConstants.collectionDailySummaries,
+    AppConstants.collectionGarden,
   ];
 
   static Object? _toJsonValue(Object? value) => switch (value) {

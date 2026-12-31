@@ -6,8 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
-import 'package:seed_app/core/theme/app_colors.dart';
 import 'package:seed_app/core/utils/validators.dart';
+import 'package:seed_app/shared/widgets/messages.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
 import '../providers/auth_providers.dart';
 import '../utils/auth_cooldown.dart';
@@ -231,14 +231,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
     setState(() => _pendingSocial = null);
     final l10n = AppLocalizations.of(context);
     if (!_acceptedTerms) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            l10n.authAcceptTermsError,
-            style: TextStyle(color: inkOnFill(AppColors.warning)),
-          ),
-          backgroundColor: AppColors.warning,
-        ),
+      showMessage(
+        ScaffoldMessenger.of(context),
+        l10n.authAcceptTermsError,
+        problem: true,
       );
       return;
     }

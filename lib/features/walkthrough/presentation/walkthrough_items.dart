@@ -15,6 +15,7 @@ enum WalkthroughItem {
   ecoFact,
   calculators,
   quiz,
+  garden,
   progress;
 
   /// The entries shown in the checklist, in display order.
@@ -30,6 +31,7 @@ enum WalkthroughItem {
     ecoFact => l10n.walkthroughItemEcoFact,
     calculators => l10n.walkthroughItemCalculators,
     quiz => l10n.walkthroughItemQuiz,
+    garden => l10n.walkthroughItemGarden,
     progress => l10n.walkthroughItemProgress,
   };
 
@@ -48,6 +50,13 @@ enum WalkthroughItem {
           l10n.walkthroughCalculators4,
         ],
         quiz => [l10n.walkthroughQuiz1],
+        garden => [
+          l10n.walkthroughGarden1,
+          l10n.walkthroughGarden2,
+          l10n.walkthroughGarden3,
+          l10n.walkthroughGarden4,
+          l10n.walkthroughGarden5,
+        ],
         progress => [
           l10n.walkthroughProgress1,
           l10n.walkthroughProgress2,

@@ -111,7 +111,7 @@ class AppBottomNav extends StatelessWidget {
           Expanded(
             child: WalkthroughShimmer(
               item: WalkthroughItem.calculators,
-              orItem: WalkthroughItem.quiz,
+              orItems: const [WalkthroughItem.quiz, WalkthroughItem.garden],
               atHome: currentIndex == 0,
               child: _NavBarItem(
                 icon: Icons.explore_outlined,

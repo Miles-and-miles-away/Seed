@@ -6,6 +6,7 @@ import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/utils/log_error_message.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
+import 'package:seed_app/shared/widgets/messages.dart';
 
 /// Mascot name (with inline rename) and stage badge shown inside the
 /// housing card on the mascot screen.
@@ -161,12 +162,10 @@ class _MascotHeaderState extends ConsumerState<MascotHeader>
       return;
     }
     final l10n = AppLocalizations.of(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          isOfflineError(error) ? l10n.errorNetwork : l10n.errorGeneric,
-        ),
-      ),
+    showMessage(
+      ScaffoldMessenger.of(context),
+      isOfflineError(error) ? l10n.errorNetwork : l10n.errorGeneric,
+      problem: true,
     );
   }
 
