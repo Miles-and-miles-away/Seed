@@ -67,7 +67,7 @@ final energyRankedEntry = ExploreEntry(
 
 /// Domain-neutral: the game rotates between all three datasets.
 final quizEntry = ExploreEntry(
-  icon: Icons.quiz_outlined,
+  icon: Icons.swap_vert,
   color: AppColors.success,
   title: (l10n) => l10n.quizTitle,
   subtitle: (l10n) => l10n.exploreQuizSubtitle,
@@ -75,7 +75,7 @@ final quizEntry = ExploreEntry(
 );
 
 final factPairsEntry = ExploreEntry(
-  icon: Icons.style,
+  icon: Icons.compare,
   color: AppColors.categoryWater,
   title: (l10n) => l10n.factPairsTitle,
   subtitle: (l10n) => l10n.factPairsSubtitle,
