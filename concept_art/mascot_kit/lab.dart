@@ -87,13 +87,14 @@ Map<String, Clip> clipsOf(String kind, int stage) {
     w.paintPose(c, p, (x: body.x + by.x, z: body.z + by.z));
   }
 
-  Clip part(Walker w, double from, double to) {
-    final at = w.at(from).$2;
+  Clip part(Walker walk, double from, double to) {
+    final at = walk.at(from).$2;
     return (
       seconds: to - from,
-      paint: (c, t, _, _) {
-        final (p, body) = w.at(from + t);
-        w.paintPose(c, p, (x: body.x - at.x, z: body.z - at.z));
+      paint: (c, t, now, _) {
+        final (pose, body) = walk.at(from + t);
+        final p = makeWay(w, idle(w, now), pose, t, to - from);
+        walk.paintPose(c, p, (x: body.x - at.x, z: body.z - at.z));
       },
     );
   }
@@ -146,7 +147,14 @@ Map<String, Clip> clipsOf(String kind, int stage) {
         seconds: act.seconds,
         paint: (c, t, now, _) {
           final tool = act.tool ?? Tool.can;
-          final (p, body) = work(w, act, tool, now, t / act.seconds);
+          final (p, body) = work(
+            w,
+            act,
+            tool,
+            now,
+            t / act.seconds,
+            over: idle(w, now),
+          );
           final from = w.at(now).$2;
           w.paintPose(c, p, (x: body.x - from.x, z: body.z - from.z));
         },

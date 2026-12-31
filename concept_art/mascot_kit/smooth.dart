@@ -575,14 +575,21 @@ class Walker {
   };
 
   /// How much of the ground part [i] shows. The last one to grow sinks first.
-  double _grown(double t, int i) {
-    final late = i / (parts - 1);
-    final x = t < begin
-        ? (begin - _sinkSpread * late - t) / _sinkSeconds
-        : (t - growAt - _growSpread * late) / _growSeconds;
-    return _growth(x);
-  }
+  double _grown(double t, int i) =>
+      t < begin ? _sinking(begin - t, i) : growing(t - growAt, i);
 
+  /// How much of the ground part [i] shows [left] seconds before all are gone.
+  double _sinking(double left, int i) =>
+      _growth((left - _sinkSpread * i / (parts - 1)) / _sinkSeconds);
+
+  /// How much of the ground part [i] shows at [since] of [seconds] of work. They
+  /// sink as it starts and are back at its end.
+  double cleared(double since, double seconds, int i) => _sinking(
+    _sinkSeconds + _sinkSpread - math.min(since, seconds - since),
+    i,
+  );
+
+  /// How much of the ground part [i] shows [t] seconds after the growth starts.
   double growing(double t, int i) =>
       _growth((t - _growSpread * i / (parts - 1)) / _growSeconds);
 

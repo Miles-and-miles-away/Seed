@@ -126,10 +126,28 @@ const double _joinFar = 20;
 const double _joinDeep = 0.85;
 const double _idleDepth = -20;
 
-Free _birdAtHome(Pose p) {
-  final s = seed4Form(p);
-  final home = bird4(s, p, canopy4Path(s, p));
-  return Free(unproject(home - stand, p.yaw, _idleDepth), wing: p.wing);
+/// The companions of [w] at their usual places in [p].
+List<Free> _atHome(Walker w, Pose p) {
+  Free at(Offset place, int i, double wing) => Free(
+    unproject(place - stand, p.yaw, _idleDepth),
+    turn: p.drift?[i].turn ?? 0,
+    wing: wing,
+  );
+  if (w.who == 'seed4') {
+    final s = seed4Form(p);
+    return [at(bird4(s, p, canopy4Path(s, p)), 0, p.wing)];
+  }
+  final fish = shoals[w.who]?.length ?? 0;
+  return [for (var i = 0; i < fish; i++) at(_fishHome(w, p, i), i, 0)];
+}
+
+/// The pose [p] at [since] of the [seconds] of a walk or of garden work. The
+/// companions go home from their places in [over] as it starts, the fish behind
+/// the body and the bird over the canopy. At its end they go back.
+Pose makeWay(Walker w, Pose over, Pose p, double since, double seconds) {
+  final share = _swell(since, 0, seconds, _joinLong);
+  if (over.free == null || share >= 1) return p;
+  return _joinWay(w, over, p.copy(free: _atHome(w, p)), since, share);
 }
 
 /// The companions of [p] go by [share] from their places in [rest] to their
@@ -137,7 +155,7 @@ Free _birdAtHome(Pose p) {
 Pose _joinWay(Walker w, Pose rest, Pose p, double t, double share) {
   final way = p.free;
   if (way == null || identical(rest.free, way)) return p;
-  final was = rest.free ?? (w.who == 'seed4' ? [_birdAtHome(rest)] : null);
+  final was = rest.free ?? (w.who == 'seed4' ? _atHome(w, rest) : null);
   if (was == null) return p;
   final bird = w.who == 'seed4';
   final mid = math.sin(math.pi * share);
@@ -147,7 +165,7 @@ Pose _joinWay(Walker w, Pose rest, Pose p, double t, double share) {
         () {
           final from = was[i];
           final far = (to.at - from.at).length;
-          final start = project(from.at, p.yaw, Offset.zero).$1;
+          final start = from.on(rest.yaw) - stand;
           final (end, depth) = project(to.at, p.yaw, Offset.zero);
           // It keeps its order with the body until it is almost there.
           final turned = smoothstep(_joinDeep, 1, share);

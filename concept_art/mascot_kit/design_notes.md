@@ -511,6 +511,11 @@ One method makes all three stages. `gaits` holds the values that change:
   body hides the far hand and the can. Stage 1 turns more, because the mouth
   must reach past the body.
 - `Walker.wait` gives time for the work between the two trips.
+- `work` sinks the ground parts in the first 0.55 s and grows them in the last
+  0.55 s. If not, the baby mushrooms cover the drops and the seeds.
+- `makeWay` brings the companions home in the first 0.5 s of a walk or of the
+  work, and back in the last 0.5 s. If not, a fish jumps up to 174 units in one
+  frame. It reads `idle` in each frame, so `idle` needs no restart after it.
 
 ### Hatch, change of stage, pointer and idle (`routines.dart`)
 

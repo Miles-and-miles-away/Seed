@@ -199,6 +199,12 @@ gaps.
   back, with no spin. Stage 1 has no hands, so it holds the tool in its
   mouth.
 - **K47. The small foot stamp in the cheer stays** (owner decision).
+- **K48. Companions and ground parts make way before a walk and garden
+  work** (owner decision). No companion jumps. In the first half second the
+  fish swim behind the body to their usual places, and the bird flies over
+  the canopy to its perch. The ground parts sink (K39). At the end, the
+  companions go back to where `idle` has them, and the ground parts grow
+  again. A gesture on the spot keeps its ground parts.
 
 Retired: K5 (now K6), K12 (now K11), K15 and K29 (now K13), K20 (now
 K30), K22 (now K21), K26 (now K23), K40 and K41 (now K19), K28 (now K46).
@@ -397,6 +403,8 @@ place. These use it:
 - `rustle`, seed stage 4: the bird flies in a circle round the canopy and
   comes back to its perch (owner decision).
 - The routines `evolve` and `idle`.
+- `makeWay`: the companions go from their places in `idle` to their usual
+  places for a walk or garden work, and back at the end (K48).
 
 ### 4.5 Garden work (`garden.dart`, `tools.dart`)
 
@@ -404,7 +412,8 @@ place. These use it:
   drops or seeds. The tools are the can and the seed pouch (`Tool`).
 - `carry` gives the pose with a tool. `work` puts a `GardenAct` on it:
   `water` (2.6 s, can), `plant` (2.4 s, pouch) or `admire` (2.6 s, either
-  tool).
+  tool). `work` also sinks the ground parts. With `over` it brings the
+  companions home (K48).
 - The garden films use a scale of 0.84 (`_gardenScale` in
   `smooth_test.dart`), so that the water stays in the cell. This is a film
   value, not a rule for the app.
@@ -507,8 +516,8 @@ This is the one live list for this workstream.
   eye.
 - **W35.** Coral: in the walk the body hides most of the can. In the change of
   hands, part of the can shows between the feet for a few frames.
-- **W36.** Fungi stage 4: the baby mushrooms overlap the tool, the drops and
-  the seeds.
+- **W36.** Fungi stage 4: at rest with a tool in the hand, the baby mushrooms
+  overlap the tool. In the work they are in the ground (K48).
 - **W37.** Skip: one foot hides the other at the first landing and near the
   last step. The rear fish of coral stage 4 trails.
 - **W38.** The gestures are checked only from the rest view.
@@ -568,9 +577,9 @@ near the eye. The turn repairs and the motion lessons are in
    - `follow` also returns a body place. If its pose is the `over` of a gesture or
      of the sleep, add that place to the place that `playGesture` or `playSleep`
      returns.
-   - A walk and a garden act start with the companions at home. Start them when
-     `idle` has the companions at home, or bring the companions home first. If
-     not, the bird or the fish jumps.
+   - For a walk, pass each pose through `makeWay`. For a garden act, pass `over`
+     to `work`. Give both the pose of `idle` in each frame. If not, the bird or
+     the fish jumps (K48).
    - The way to bed is `toBed`. The hop starts at 0.9 seconds, so the animator
      must hold the mascot in its place for the yawn before it. The way out has
      its own yawn, so do not play the `yawn` gesture too.
