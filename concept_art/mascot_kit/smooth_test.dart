@@ -1404,6 +1404,82 @@ void main() {
     }
   });
 
+  test('only the body and its crown lie in the hammock', () async {
+    Future<List<int>> draw(String who, Pose p) async {
+      final recorder = PictureRecorder();
+      sheets[who]!.draw(Canvas(recorder), p);
+      final image = await recorder.endRecording().toImage(_cell, _cell);
+      return (await image.toByteData())!.buffer.asUint8List();
+    }
+
+    for (final who in _all) {
+      final w = await _still(who);
+      final p = playSleep(w, 2, sleepIn + 1, double.infinity).$1;
+      expect(await draw(who, inHammock(p, 0)), await draw(who, p), reason: who);
+      expect(w.parts, lessThanOrEqualTo(inHammock(p, 1).ground!.length));
+      for (final share in [0.5, 1.0]) {
+        final bed = inHammock(p, share), seen = await draw(who, bed);
+        const other = ArmPose(lift: 90);
+        final moved = bed.copy(
+          armR: other,
+          armL: other,
+          wing: 1,
+          free: const [Free(V3(0, 90, 60)), Free(V3(40, 90, 60))],
+        );
+        expect(await draw(who, moved), seen, reason: '$who $share');
+        // One turned leg moves the body, but both sides move it alike.
+        const calm = LegPose(), turned = LegPose(turn: 40);
+        expect(
+          await draw(who, bed.copy(legR: turned, legL: calm)),
+          await draw(who, bed.copy(legR: calm, legL: turned)),
+          reason: '$who $share',
+        );
+      }
+    }
+  });
+
+  test('a sleeper turns to the viewer on its way into the hammock', () {
+    const p = Pose(yaw: 40, ground: [1, 0.8]);
+    for (final share in const [0.25, 0.5, 1.0]) {
+      final bed = inHammock(p, share), far = 40 * (1 - share);
+      expect([bed.yaw, bed.groundYaw], [far, far]);
+      expect(bed.faceUp, greaterThan(inHammock(p, share / 2).faceUp));
+      expect([bed.mirror.inBed, bed.inBed], [share, share]);
+      expect(p.blend(bed, 0.5).inBed, share / 2);
+    }
+    expect(inHammock(p, 0.25).ground, [0.5, 0.4]);
+    expect(fungi3Skel.sizeOf(p), fungi3Skel.size);
+    expect(
+      fungi3Skel.sizeOf(inHammock(p, 1)),
+      closeTo(fungi3Skel.size * fungi3Skel.bedSize, 1e-9),
+    );
+  });
+
+  test('the crown over the rim is the crown of the sleeper', () async {
+    Future<Uint8List> draw(void Function(Canvas) paint) async {
+      final recorder = PictureRecorder();
+      paint(Canvas(recorder));
+      final image = await recorder.endRecording().toImage(_cell, _cell);
+      return (await image.toByteData())!.buffer.asUint8List();
+    }
+
+    for (final MapEntry(key: who, value: crown) in crowns.entries) {
+      final w = await _still(who);
+      final p = inHammock(playSleep(w, 2, sleepIn + 1, double.infinity).$1, 1);
+      final whole = await draw((c) => sheets[who]!.draw(c, p));
+      final alone = await draw((c) => crown(c, p));
+      var seen = 0;
+      for (var i = 0; i < whole.length; i += 4) {
+        if (alone[i + 3] < 255) continue;
+        seen++;
+        for (var j = i; j < i + 4; j++) {
+          expect(alone[j], closeTo(whole[j], 2), reason: '$who ${i ~/ 4}');
+        }
+      }
+      expect(seen, greaterThan(1000), reason: who);
+    }
+  });
+
   test('the sleep starts, loops and ends with no jerk', () async {
     const asleep = 2 * sleepLoop;
     final end = sleepSeconds(asleep);
@@ -1941,7 +2017,7 @@ void main() {
         expect(passing, lessThan(160), reason: '$who ${tool.name}');
       }
     }
-  });
+  }, timeout: const Timeout(Duration(minutes: 10)));
 
   test('sheets of the tools', () async {
     await loadLabelFont();

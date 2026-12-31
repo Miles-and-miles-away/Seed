@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart' show listEquals;
+
 import 'tools.dart';
 
 /// The line colour of the character in work. Each draw function sets it.
@@ -161,9 +163,9 @@ List<(double, Offset, Offset)> _trace(PathMetric m, int least) {
 
   final n = math.max(least, (m.length * _samples).round());
   var a = at(0);
-  final all = [a];
+  final start = a, all = [a];
   for (var i = 1; i <= n; i++) {
-    final next = at(i / n);
+    final next = i == n && m.isClosed ? (1.0, start.$2, start.$3) : at(i / n);
     if ((next.$3 - a.$3).distanceSquared > 0.25) {
       var b = next;
       for (var k = 0; k < 4; k++) {
@@ -634,7 +636,9 @@ Path puff(List<(Offset, double)> lobes) {
         if (d < r2 - r || r < r2 || j < i) gone = true;
         continue;
       }
-      final half = math.acos((d * d + r * r - r2 * r2) / (2 * d * r));
+      final half = math.acos(
+        ((d * d + r * r - r2 * r2) / (2 * d * r)).clamp(-1.0, 1.0),
+      );
       hid.add((((at - c).direction - half) % round, half * 2));
     }
     if (gone) continue;
@@ -874,13 +878,8 @@ void _drawFoot(
   Color shade,
   double dark,
 ) {
-  canvas.drawPath(foot, Paint()..color = fill);
   final w = mix(size.height / 2 * 0.55, size.width * 1.5, dark);
-  canvas
-    ..save()
-    ..clipPath(foot)
-    ..drawPath(crescent(foot, w), Paint()..color = shade)
-    ..restore();
+  tone(canvas, foot, fill, shade: crescent(foot, w), shadeColor: shade);
   rim(canvas, foot);
 }
 
@@ -1097,6 +1096,7 @@ class Skel {
     required this.arm,
     required this.foot,
     this.size = _castSize,
+    this.bedSize = 1,
   });
 
   /// The height of the body form origin when the character stands.
@@ -1110,6 +1110,12 @@ class Skel {
 
   /// The scale of the whole character. The line weight does not follow it.
   final double size;
+
+  /// The share of [size] in the hammock. A wide character is smaller there, so
+  /// that it fits between the posts.
+  final double bedSize;
+
+  double sizeOf(Pose p) => size * mix(1, bedSize, p.inBed);
 }
 
 /// The joint limits in degrees.
@@ -1249,6 +1255,7 @@ class Pose {
     this.blushR = 0,
     this.blushL = 0,
     this.free,
+    this.inBed = 0,
     this.ahead,
   });
 
@@ -1353,6 +1360,13 @@ class Pose {
   /// The companions on ways of their own. Null leaves each in its place.
   final List<Free>? free;
 
+  /// 0 to 1: how far it is in the hammock. From the middle on it lies behind the
+  /// cloth, with no arms, legs, companions or parts on the ground.
+  final double inBed;
+
+  /// How much of the companions shows on the way to the hammock.
+  double get company => math.max(1 - 2 * inBed, 0);
+
   final Ahead? ahead;
 
   double get _happy => math.max(smile, math.min(laugh * 2, 1));
@@ -1413,6 +1427,7 @@ class Pose {
     double? blushL,
     List<double>? ground,
     List<Free>? free,
+    double? inBed,
     Ahead? ahead,
   }) => Pose(
     yaw: yaw ?? this.yaw,
@@ -1458,6 +1473,7 @@ class Pose {
     blushR: blushR ?? this.blushR,
     blushL: blushL ?? this.blushL,
     free: free ?? this.free,
+    inBed: inBed ?? this.inBed,
     ahead: ahead ?? this.ahead,
   );
 
@@ -1516,6 +1532,7 @@ class Pose {
     blushR: blushL,
     blushL: blushR,
     free: free,
+    inBed: inBed,
     ahead: switch (ahead) {
       null => null,
       Ahead(:final hand, :final out, :final point, :final glint) => Ahead(
@@ -1579,6 +1596,7 @@ class Pose {
       blushR: blushR,
       blushL: blushL,
       free: free,
+      inBed: mix(inBed, o.inBed, t),
       ahead: ahead,
     );
   }
@@ -1617,6 +1635,31 @@ void onGround(Canvas canvas, Pose p, void Function() draw) {
   canvas.restore();
 }
 
+/// The last drawing of parts that change only with a turn, such as the plants
+/// on the ground. The body breathes on each frame, but they do not.
+class Kept {
+  (double, List<double>?)? _of;
+  Picture? _picture;
+
+  /// Draws with [draw], or once more the picture of the same [yaw] and [grown].
+  void show(
+    Canvas canvas,
+    double yaw,
+    List<double>? grown,
+    void Function(Canvas canvas) draw,
+  ) {
+    final of = _of;
+    if (of == null || of.$1 != yaw || !listEquals(of.$2, grown)) {
+      final recorder = PictureRecorder();
+      draw(Canvas(recorder));
+      _picture?.dispose();
+      _picture = recorder.endRecording();
+      _of = (yaw, grown);
+    }
+    canvas.drawPicture(_picture!);
+  }
+}
+
 /// Draws a ground part that comes out of the ground at [foot], its lowest point,
 /// in the direction of its top [up]. Above 1 [grown] makes it tall and thin.
 void outOfGround(
@@ -1637,6 +1680,19 @@ void outOfGround(
     ..translate(dx - sunk.dx, dy - sunk.dy)
     ..scale(1 / math.sqrt(tall), tall)
     ..translate(-dx, -dy);
+  draw();
+  canvas.restore();
+}
+
+/// Draws a companion of [p] with its middle at [at].
+void drawCompanion(Canvas canvas, Pose p, Offset at, void Function() draw) {
+  if (p.company == 0) return;
+  if (p.company == 1) return draw();
+  canvas
+    ..save()
+    ..translate(at.dx, at.dy)
+    ..scale(p.company)
+    ..translate(-at.dx, -at.dy);
   draw();
   canvas.restore();
 }
@@ -1739,6 +1795,7 @@ void drawArms(
   void Function(int, ArmView)? grow,
   Path? cover,
 }) {
+  if (p.company == 0) return;
   final held = p.held;
   if (held != null && held.hand.abs() < 1 && !front) {
     final [r, l] = [for (final v in b.wrist) project(v, p.yaw, root).$1];
@@ -1878,6 +1935,7 @@ void drawFeet(
   Color fill,
   Color shade,
 ) {
+  if (p.company == 0) return;
   final at = feetOf(root, p, k, b);
   for (final i in at[0].$2 <= at[1].$2 ? const [0, 1] : const [1, 0]) {
     final side = i == 0 ? -1 : 1;

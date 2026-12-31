@@ -111,6 +111,25 @@ Future<Uint8List> _draw(String who, Pose p) async {
   return (await image.toByteData())!.buffer.asUint8List();
 }
 
+// The dark pixels that [draw] puts within 4 units of [at], 10 px a unit.
+Future<int> _ink(Offset at, void Function(Canvas) draw) async {
+  final recorder = PictureRecorder();
+  draw(
+    Canvas(recorder)
+      ..drawColor(const Color(0xFFFFFFFF), BlendMode.src)
+      ..translate(40, 40)
+      ..scale(10)
+      ..translate(-at.dx, -at.dy),
+  );
+  final image = await recorder.endRecording().toImage(80, 80);
+  final px = (await image.toByteData())!;
+  image.dispose();
+  return [
+    for (var i = 0; i < px.lengthInBytes; i += 4)
+      if (px.getUint8(i) < 128) i,
+  ].length;
+}
+
 const Pose _plain = Pose(yaw: 0);
 
 // The box round the point at angle [a] and height [y] of the coral face.
@@ -619,6 +638,131 @@ void main() {
         for (var a = 0.0; a < 360; a += 5) {
           final q = at + polar(a, r * 0.98);
           expect(canopy.contains(q), isTrue, reason: '$yaw');
+        }
+      }
+    }
+  });
+  test('the line of the canopy has no dot where it starts', () async {
+    for (var yaw = 0.0; yaw < 360; yaw += 3) {
+      final p = seed4Poses['r0']!.at(yaw),
+          canopy = canopy4Path(seed4Form(p), p);
+      final m = canopy.computeMetrics().single;
+      Future<int> ink(double at) => _ink(
+        m.getTangentForOffset(at)!.position,
+        (canvas) => rim(canvas, canopy),
+      );
+      final (was, now, next) = (
+        await ink(m.length - 5),
+        await ink(0),
+        await ink(5),
+      );
+      expect(now, lessThan(math.max(was, next) * 1.1), reason: '$yaw');
+    }
+  });
+  test('a line keeps its weight in a corner', () async {
+    final path = Path()
+      ..moveTo(0, 30)
+      ..lineTo(0, 0.4)
+      ..lineTo(30, 0.4);
+    final corner = await _ink(
+      const Offset(0, 0.4),
+      (canvas) => pen(canvas, path, [4]),
+    );
+    final line = await _ink(
+      const Offset(15, 0.4),
+      (canvas) => pen(canvas, path, [4]),
+    );
+    expect(corner / line, greaterThan(0.96));
+  });
+  test('the kept plants follow each turn and each growth', () async {
+    for (final who in const ['coral4', 'fungi4']) {
+      final rest = sheets[who]!.drawings['rest']!;
+      final other = rest.copy(yaw: 100, ground: List.filled(12, 0.7));
+      final poses = [
+        rest.copy(yaw: 20),
+        rest.copy(yaw: 200),
+        rest.copy(yaw: 200, ground: List.filled(12, 0.4)),
+      ];
+      final fresh = <Uint8List>[];
+      for (final p in poses) {
+        await _draw(who, other);
+        fresh.add(await _draw(who, p));
+      }
+      for (final (i, p) in [...poses, poses.last].indexed) {
+        final whole = fresh[math.min(i, poses.length - 1)];
+        expect(await _draw(who, p), whole, reason: '$who $i');
+      }
+    }
+  });
+  test('the kept plants are drawn once for each turn and growth', () {
+    var drawn = 0;
+    final kept = Kept(), canvas = Canvas(PictureRecorder());
+    void show(double yaw, List<double>? grown) =>
+        kept.show(canvas, yaw, grown, (_) => drawn++);
+    for (var i = 0; i < 3; i++) {
+      show(20, List.filled(3, 0.5));
+    }
+    expect(drawn, 1);
+    show(21, List.filled(3, 0.5));
+    show(21, List.filled(3, 0.6));
+    show(21, null);
+    show(21, null);
+    expect(drawn, 4);
+  });
+  test('a companion shrinks around its place and then goes away', () async {
+    const at = Offset(20, 20);
+    Future<int> seen(double inBed) => _ink(
+      at,
+      (canvas) => drawCompanion(
+        canvas,
+        Pose(yaw: 0, inBed: inBed),
+        at,
+        () => canvas.drawRect(
+          Rect.fromCircle(center: at, radius: 2),
+          Paint()..color = const Color(0xFF000000),
+        ),
+      ),
+    );
+    expect(
+      [
+        for (final share in const [0.0, 0.25, 0.5, 1.0]) await seen(share),
+      ],
+      [1600, 400, 0, 0],
+    );
+  });
+  test('the shade is on the side away from the light', () {
+    final shade = crescent(
+      Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: 20)),
+      6,
+    );
+    expect(shade.contains(toLight * -18), isTrue);
+    expect(shade.contains(toLight * 18), isFalse);
+  });
+  test('the shade stays inside its part', () async {
+    final part = Path()
+      ..addOval(Rect.fromCircle(center: Offset.zero, radius: 20));
+    final outside = await _ink(
+      toLight * 27,
+      (canvas) => tone(canvas, part, ink, shade: crescent(part, 9)),
+    );
+    expect(outside, 0);
+  });
+  test('an arm has its full width between the joints', () {
+    for (final skel in _skels.values) {
+      for (final wrist in const [Offset(30, 0), Offset(22, 22)]) {
+        final arm = ArmView(
+          Offset.zero,
+          const Offset(2, 22),
+          const Offset(2, 22) + wrist * 0.7,
+          skel.arm,
+          0,
+        );
+        final shape = arm.shape();
+        for (var t = 0.02; t < 0.98; t += 0.005) {
+          final way = unit(arm.at(t + 0.01) - arm.at(t - 0.01));
+          final out = normal(way) * (skel.arm.width(t) * 0.99);
+          expect(shape.contains(arm.at(t) + out), isTrue, reason: '$t');
+          expect(shape.contains(arm.at(t) - out), isTrue, reason: '$t');
         }
       }
     }

@@ -11,6 +11,7 @@ const Skel fungi3Skel = Skel(
   arm: ArmSpec(12.5, 12.5, 5.5, 5.8, 7.6),
   foot: Size(27, 20.5),
   size: 1.5,
+  bedSize: 0.82,
 );
 const Face _face3 = Face(
   eye: 12,
@@ -94,6 +95,15 @@ void drawFungi3(Canvas canvas, Pose p) => _drawWide(
   stem3Form(p),
   cap3Form(p),
   _face3,
+  _spots3, //
+);
+
+void drawFungi3Crown(Canvas canvas, Pose p) => _drawWideCrown(
+  canvas,
+  p,
+  fungi3Skel,
+  stem3Form(p),
+  cap3Form(p),
   _spots3, //
 );
 
@@ -213,6 +223,39 @@ void _drawGills(Canvas canvas, Form cap, {double? stem}) {
 double stemAt(Form stem, Form cap) =>
     stem.sec((cap.origin - stem.origin).distance + cap.secs.first.y / 2).rx;
 
+void _drawHat(
+  Canvas canvas,
+  Pose p,
+  Skel k,
+  Form s,
+  Form cap,
+  List<List<double>> spots,
+) {
+  _drawGills(canvas, cap, stem: stemAt(s, cap));
+  _drawSpores(canvas, p, k, s, cap);
+  _drawCap(
+    canvas,
+    cap,
+    capPath(cap),
+    cap.shade(under: 0.2, crown: 0.96, bare: true),
+    spots,
+  );
+}
+
+/// Only the cap, to go over the rim of the hammock.
+void _drawWideCrown(
+  Canvas canvas,
+  Pose p,
+  Skel k,
+  Form s,
+  Form cap,
+  List<List<double>> spots,
+) {
+  beginBody(canvas, k.sizeOf(p), _line, p);
+  _drawHat(canvas, p, k, s, cap, spots);
+  canvas.restore();
+}
+
 /// The mushroom with a wide cap, from stage 3. [behind] and [before] draw the
 /// ground parts on the far and the near side of the body.
 void _drawWide(
@@ -228,7 +271,7 @@ void _drawWide(
 }) {
   const root = stand;
   final b = solve(k, p);
-  beginBody(canvas, k.size, _line, p);
+  beginBody(canvas, k.sizeOf(p), _line, p);
   final o = s.outline();
   if (behind != null) onGround(canvas, p, behind);
   drawArms(canvas, root, p, k, b, _stem, _shade, o.path, front: false);
@@ -251,15 +294,7 @@ void _drawWide(
     cover: p.ahead == null ? null : minus(o.path, capPath(cap)),
   );
   if (p.ahead == null) near();
-  _drawGills(canvas, cap, stem: stemAt(s, cap));
-  _drawSpores(canvas, p, k, s, cap);
-  _drawCap(
-    canvas,
-    cap,
-    capPath(cap),
-    cap.shade(under: 0.2, crown: 0.96, bare: true),
-    spots,
-  );
+  _drawHat(canvas, p, k, s, cap, spots);
   if (p.ahead != null) near();
   if (before != null) onGround(canvas, p, before);
   canvas.restore();

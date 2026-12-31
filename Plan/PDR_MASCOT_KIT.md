@@ -251,8 +251,12 @@ K30), K22 (now K21), K26 (now K23), K40 and K41 (now K19), K28 (now K46).
 
 ## 4. How to work with the kit
 
-Run each command from the repo root.
+Run each command from the repo root. CI runs `skeleton_test.dart` and
+`smooth_test.dart`. The commands that write a film or a picture with labels
+need macOS: `harness.dart` uses a system font and the Homebrew `ffmpeg`.
 
+- Look at one character and play its gestures on a phone or a simulator:
+  `flutter run -t concept_art/mascot_kit/lab.dart`
 - Check the skeleton and the light:
   `flutter test --no-pub concept_art/mascot_kit/skeleton_test.dart`
 - Render named drawings to `table.png`:
@@ -325,6 +329,17 @@ The sleep is not a `Gesture`. `playSleep` has a way in, a loop and a way out:
   `since - sleepIn`. This works at any moment and the pose does not jump.
 - The body starts to wake immediately, and the "Zzz" fades
   (`Pose.snoozeOut`, owner decision).
+
+`inHammock(pose, share)` puts the sleeper in the hammock of the app. `share`
+goes from 0 on the grass to 1 in the cloth:
+
+- The body turns to the viewer and the face looks a little up, so the rim
+  leaves the eyes free.
+- From `share` 0.5 on, the arms, the legs, the ground parts and the companions
+  are away.
+- Stages 3 and 4 are smaller there (`Skel.bedSize`), to fit between the posts.
+- `crowns` in `cast.dart` draws only the cap or the canopy, to go over the
+  rope.
 
 ### 4.2 Face values in `Pose`
 
@@ -550,6 +565,11 @@ near the eye. The turn repairs and the motion lessons are in
      the kit.
    - A tap must wake the sleeping mascot (section 4.1). In the kit, only a
      timer does this.
+   - The app places the mascot in the hammock, so it must do 4 things there:
+     move the mascot 3 units to the right, keep `_hammockRoll` of the garden
+     painter at 0.3, use the chin of the kit times `bedSize` in its
+     `_mascotFoot`, and draw `crowns[who]` after the rope with the place, tilt
+     and pose of the sleeper.
    - The paint cost on a device is not measured. Compare it with the app
      painters.
 

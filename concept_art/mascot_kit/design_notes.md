@@ -298,8 +298,8 @@ left foot lifted:
 - Canopy: 12 round lobes at 3D places, drawn as one shape with one shade. The
   shade is low and to the right. The 5 high lobes have none. Circles make the
   lit part, because `Path.combine` gave a wrong shade at a few angles. The
-  outline must be one contour that holds every lobe. If not, `canopy4Path`
-  tries again with lobes that are 0.01 larger.
+  outline must be one contour that holds every lobe. `puff` builds it from
+  exact arcs.
 - Blossoms: 11, at fixed places on the outer sides of the outer lobes, on the
   back also. `blossomAt` gives the place and the width share. Petals and
   pollen get narrow together in the direction from the middle of the lobe.

@@ -11,6 +11,7 @@ const Skel coral4Skel = Skel(
   arm: ArmSpec.fin(15.5, 15.5, 13, 2.8),
   foot: Size(31, 24),
   size: 1.64,
+  bedSize: 0.92,
 );
 const Face _face4 = Face(
   eye: 15,
@@ -170,14 +171,28 @@ void _drawGrass(Canvas canvas, Pose p, {required bool front}) {
   }
 }
 
+final Kept _far = Kept(), _near = Kept();
+
+void _showGrass(Canvas canvas, Pose p, Kept kept, {required bool front}) =>
+    onGround(
+      canvas,
+      p,
+      () => kept.show(
+        canvas,
+        p.groundYaw ?? p.yaw,
+        p.ground,
+        (canvas) => _drawGrass(canvas, p, front: front),
+      ),
+    );
+
 void drawCoral4(Canvas canvas, Pose p) {
   const root = stand;
   const k = coral4Skel;
   final b = solve(k, p);
-  beginBody(canvas, k.size, _line, p);
+  beginBody(canvas, k.sizeOf(p), _line, p);
   final s = coral4Form(p), o = s.outline();
   _drawFishes(canvas, p, 'coral4', b, front: false);
-  onGround(canvas, p, () => _drawGrass(canvas, p, front: false));
+  _showGrass(canvas, p, _far, front: false);
   drawArms(canvas, root, p, k, b, _body, _shade, o.path, front: false);
   drawFeet(canvas, root, p, k, b, _body, _shade);
   _drawGarden(canvas, s, p);
@@ -185,7 +200,7 @@ void drawCoral4(Canvas canvas, Pose p) {
   rim(canvas, o.path);
   _face4.draw(canvas, s, p);
   drawArms(canvas, root, p, k, b, _body, _shade, o.path, front: true);
-  onGround(canvas, p, () => _drawGrass(canvas, p, front: true));
+  _showGrass(canvas, p, _near, front: true);
   _drawFishes(canvas, p, 'coral4', b, front: true);
   canvas.restore();
 }

@@ -11,6 +11,7 @@ const Skel seed4Skel = Skel(
   arm: ArmSpec(20, 20, 5, 4.4, 4.8),
   foot: Size(36, 28),
   size: 1.58,
+  bedSize: 0.92,
 );
 const Face _face4 = Face(
   eye: 12.9,
@@ -264,7 +265,16 @@ void _drawCanopy(Canvas canvas, Form s, Pose p, Path body) {
   final free = p.free?.first, turn = p.drift?.first.turn ?? 0;
   if (free == null) {
     final bird = bird4(s, p, canopy);
-    onGround(canvas, p, () => _drawBird(canvas, bird, p.wing, turn));
+    onGround(
+      canvas,
+      p,
+      () => drawCompanion(
+        canvas,
+        p,
+        bird,
+        () => _drawBird(canvas, bird, p.wing, turn),
+      ),
+    );
   } else if (!free.before(p.yaw)) {
     _drawFree(canvas, p, free);
   }
@@ -286,7 +296,13 @@ void _drawCanopy(Canvas canvas, Form s, Pose p, Path body) {
 }
 
 void _drawFree(Canvas canvas, Pose p, Free f) => onGround(canvas, p, () {
-  _drawBird(canvas, f.on(p.yaw), f.wing, f.turn, f.beak);
+  final at = f.on(p.yaw);
+  drawCompanion(
+    canvas,
+    p,
+    at,
+    () => _drawBird(canvas, at, f.wing, f.turn, f.beak),
+  );
   drawSongs(canvas, p);
 });
 
@@ -328,7 +344,7 @@ void drawSeed4(Canvas canvas, Pose p) {
   const root = stand;
   const k = seed4Skel;
   final b = solve(k, p);
-  beginBody(canvas, k.size, _line, p);
+  beginBody(canvas, k.sizeOf(p), _line, p);
   final s = seed4Form(p), o = trunk4Path(s, p);
   void arms({required bool front}) => drawArms(
     canvas,
@@ -360,5 +376,12 @@ void drawSeed4(Canvas canvas, Pose p) {
     _drawFree(canvas, p, free);
   }
   onGround(canvas, p, () => _drawPetals(canvas, p));
+  canvas.restore();
+}
+
+/// Only the canopy, to go over the rim of the hammock. It throws no shade there.
+void drawSeed4Crown(Canvas canvas, Pose p) {
+  beginBody(canvas, seed4Skel.sizeOf(p), _line, p);
+  _drawCanopy(canvas, seed4Form(p), p, Path());
   canvas.restore();
 }
