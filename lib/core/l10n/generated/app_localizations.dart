@@ -391,14 +391,26 @@ abstract class AppLocalizations {
   /// No description provided for @mascotSelectionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Choose Your Companion'**
+  /// **'Choose an egg'**
   String get mascotSelectionTitle;
 
   /// No description provided for @mascotSelectionSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'This little friend will grow with you on your sustainability journey!'**
+  /// **'A companion is waiting inside. It will grow with you.'**
   String get mascotSelectionSubtitle;
+
+  /// No description provided for @mascotSelectionOtherEgg.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another egg'**
+  String get mascotSelectionOtherEgg;
+
+  /// No description provided for @eggTree.
+  ///
+  /// In en, this message translates to:
+  /// **'Tree'**
+  String get eggTree;
 
   /// No description provided for @mascotNameLabel.
   ///
@@ -4658,7 +4670,7 @@ abstract class AppLocalizations {
   /// No description provided for @walkthroughChallengeText.
   ///
   /// In en, this message translates to:
-  /// **'Complete it to unlock today\'s eco-fact.'**
+  /// **'Complete it for today\'s eco-fact.'**
   String get walkthroughChallengeText;
 
   /// No description provided for @walkthroughExploreTitle.
@@ -4702,6 +4714,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Step {step} of {total}'**
   String walkthroughStep(int step, int total);
+
+  /// No description provided for @walkthroughHuntTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Three things to find'**
+  String get walkthroughHuntTitle;
+
+  /// No description provided for @walkthroughHuntText.
+  ///
+  /// In en, this message translates to:
+  /// **'They glow gold. Tap each one. I\'ll give you clues.'**
+  String get walkthroughHuntText;
+
+  /// No description provided for @walkthroughGotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get walkthroughGotIt;
+
+  /// No description provided for @walkthroughActionClue.
+  ///
+  /// In en, this message translates to:
+  /// **'See the gold plus in the bar below? Tap it.'**
+  String get walkthroughActionClue;
+
+  /// No description provided for @walkthroughChallengeClue.
+  ///
+  /// In en, this message translates to:
+  /// **'Look a little below me. Something glows there.'**
+  String get walkthroughChallengeClue;
+
+  /// No description provided for @walkthroughExploreClue.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for the gold compass in the bar below.'**
+  String get walkthroughExploreClue;
+
+  /// No description provided for @walkthroughProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{found} of {total} found'**
+  String walkthroughProgress(int found, int total);
 
   /// No description provided for @walkthroughNext.
   ///

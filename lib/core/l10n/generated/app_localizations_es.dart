@@ -200,11 +200,17 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get mascotSelectionTitle => 'Elige a tu compañero';
+  String get mascotSelectionTitle => 'Elige un huevo';
 
   @override
   String get mascotSelectionSubtitle =>
-      '¡Este pequeño amigo crecerá contigo en tu camino hacia la sostenibilidad!';
+      'Dentro te espera un compañero. Crecerá contigo.';
+
+  @override
+  String get mascotSelectionOtherEgg => 'Elegir otro huevo';
+
+  @override
+  String get eggTree => 'Árbol';
 
   @override
   String get mascotNameLabel => 'Dale un nombre a tu compañero';
@@ -3259,6 +3265,33 @@ class AppLocalizationsEs extends AppLocalizations {
     final String totalString = totalNumberFormat.format(total);
 
     return 'Paso $stepString de $totalString';
+  }
+
+  @override
+  String get walkthroughHuntTitle => 'Tres cosas por encontrar';
+
+  @override
+  String get walkthroughHuntText =>
+      'Brillan en dorado. Toca cada una. Yo te daré pistas.';
+
+  @override
+  String get walkthroughGotIt => 'Entendido';
+
+  @override
+  String get walkthroughActionClue =>
+      '¿Ves el signo más dorado en la barra de abajo? Tócalo.';
+
+  @override
+  String get walkthroughChallengeClue =>
+      'Mira un poco más abajo. Ahí brilla algo.';
+
+  @override
+  String get walkthroughExploreClue =>
+      'Busca la brújula dorada en la barra de abajo.';
+
+  @override
+  String walkthroughProgress(int found, int total) {
+    return '$found de $total encontradas';
   }
 
   @override

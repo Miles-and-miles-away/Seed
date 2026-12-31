@@ -99,7 +99,6 @@ void main() {
       WidgetTester tester, {
       Locale? locale,
       TextScaler textScaler = TextScaler.noScaling,
-      Stream<List<MascotModel>>? mascots,
       bool hasMascot = false,
       List<Override> overrides = const [],
     }) async {
@@ -108,7 +107,7 @@ void main() {
           overrides: [
             hasMascotProvider.overrideWithValue(hasMascot),
             allMascotsProvider.overrideWith(
-              (_) => mascots ?? Stream.value(const <MascotModel>[]),
+              (_) => Stream.value(const <MascotModel>[]),
             ),
             homeVisitSignalProvider.overrideWith(_StubHomeVisitSignal.new),
             todayChallengeActionProvider.overrideWithValue(
@@ -240,29 +239,6 @@ void main() {
       // Verify app bar elements - 'Seed' is the app title from l10n
       expect(find.text('Seed'), findsOneWidget);
       expect(find.byIcon(Icons.eco), findsAtLeast(1));
-
-      await disposeAndFlush(tester);
-    });
-
-    testWidgets('displays mascot selection prompt when no mascot', (
-      tester,
-    ) async {
-      await pumpHomeScreen(tester);
-
-      // Verify mascot selection prompt is shown (uses localized strings)
-      // The button has a pets icon
-      expect(find.byIcon(Icons.pets), findsOneWidget);
-
-      await disposeAndFlush(tester);
-    });
-
-    testWidgets('no mascot prompt while the user doc loads', (tester) async {
-      final pending = StreamController<List<MascotModel>>();
-      addTearDown(pending.close);
-
-      await pumpHomeScreen(tester, mascots: pending.stream);
-
-      expect(find.byIcon(Icons.pets), findsNothing);
 
       await disposeAndFlush(tester);
     });
@@ -537,19 +513,6 @@ void main() {
       // Looking for SDG goal indicators - there should be 17 goals
       // At least some should be visible in the carousel
       expect(find.byType(SdgCarousel), findsOneWidget);
-
-      await disposeAndFlush(tester);
-    });
-
-    testWidgets('mascot selection has proper styling', (tester) async {
-      await pumpHomeScreen(tester);
-
-      // Find the mascot selection container (has gradient decoration)
-      final mascotContainer = find.ancestor(
-        of: find.byIcon(Icons.pets),
-        matching: find.byType(Container),
-      );
-      expect(mascotContainer, findsAtLeast(1));
 
       await disposeAndFlush(tester);
     });

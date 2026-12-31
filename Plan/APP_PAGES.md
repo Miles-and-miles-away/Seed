@@ -28,35 +28,51 @@ Anything that explains a term carries the violet info glyph
 (`InfoIconButton` / `TermWithInfo`). Nothing else uses the violet, and
 only the labelled Settings About row reuses the glyph.
 
-Walkthrough (`lib/features/walkthrough/`): a `WalkthroughTrigger` on Home
-shows one card above the bottom bar. The card keeps its place and size, and
-a gold-edged light glides to the part of Home that the step explains. The
-card stays clear of that part if both fit on the screen: Home scrolls, and
-at large text the card text scrolls.
+Walkthrough (`lib/features/walkthrough/`), in order for a new account:
 
-- New users get the tour (`tour`), four steps: the mascot, Log Action, the
-  daily challenge and Explore. "Skip" and the system back button end it.
-- A user who had or skipped the tour sees the newest feature once, in one
-  card with "No thanks" and a button that opens the feature. Today that is
-  the garden, with a light on the Explore tab.
-- Each of these marks every feature of that version as seen.
-- To announce a feature, add a value to `WalkthroughItem` with its step,
-  button label and route, and its texts to the three ARB files. A light on a
-  new part of the screen needs a `WalkthroughTarget`. Name it in a step of
-  the tour too, because new users do not get the card.
+1. **Egg.** The shell covers itself with Mascot Selection until a mascot
+   exists, so a new user meets no menu first.
+2. **Hello** (`tour`). A `WalkthroughTrigger` on Home shows one card above
+   the bottom bar, in two steps: the companion says hello, then lists three
+   things to find. A gold-edged light rests on the mascot.
+3. **Hunt.** Log Action, the daily challenge and Explore glow gold
+   (`WalkthroughFind`), in any order. The mascot gives a clue for the next
+   one in its bubble, and a row under it counts them (`WalkthroughProgress`).
+   A tap on a glowing part opens one card that explains it, and not the part
+   itself. After "Got it" the part works as normal.
 
-Nothing shows until a mascot exists and any evolution, egg or other
+- "Skip" on the hello, "Skip" in the hunt row and the system back button on
+  the hello end the walkthrough. A restart continues the hunt.
+- On a day without a daily challenge the hunt has two things left to find.
+- A card stays clear of the part it explains if both fit on the screen: Home
+  scrolls, and at large text the card text scrolls.
+- A user who finished or skipped sees the newest feature once, in one card
+  with "No thanks" and a button that opens the feature. Today that is the
+  garden, with a light on the Explore tab. The end of the hunt marks every
+  feature of that version as seen, so new users do not get this card.
+- To announce a feature, add a value to `WalkthroughItem` with its target,
+  step, button label and route, and its texts to the three ARB files. A
+  light on a new part of the screen needs a `WalkthroughTarget`. Name it in
+  a card of the hunt too.
+
+The hello and the feature card wait until any evolution, egg or other
 celebration has closed. A tapped notification opens after the card closes.
 If a sign-out takes the card away, nothing is saved. State is the
-`settings.walkthroughFound` list on the user doc. It holds the item names,
-and `skipped` after a skipped tour. From the older tour, `intro` counts as a
-tour and the other ids have no effect. Only `tour` opens the Eco-Dex entry
-"Complete Ecosystem". Settings > Replay walkthrough empties the list.
+`settings.walkthroughFound` list on the user doc. It holds `welcome` after
+the hello, the name of each found item, `tour` once all are found, and
+`skipped` after a skip. From the older tour, `intro` counts as a tour and
+the other ids have no effect. Only `tour` opens the Eco-Dex entry "Complete
+Ecosystem". Settings > Replay walkthrough empties the list and starts again
+at the hello.
 
 Auth redirect logic (in `router.dart`):
 - Unauthenticated -> `/login`
 - Email/password user, unverified -> `/verify-email`
 - Authenticated + verified on auth/splash -> `/home`
+
+The shell (`main_shell.dart`) covers Home and the bottom bar with Mascot
+Selection while the loaded account has no mascot. Until the account has
+loaded it shows the splash, for at most 5 seconds, then Home.
 
 ## Auth Flow
 
@@ -96,9 +112,11 @@ Post-registration verification gate.
 - Functionality: check verification, resend email, sign out.
 
 ### Mascot Selection (`/mascot-selection`)
-One-time species pick and naming after sign-up.
+The first page of a new account. The shell shows it in place, over Home.
 - Links: `/home` (on submit)
-- Functionality: species carousel, name input, confirm.
+- Functionality: three eggs (green, blue, red) with one word each and no
+  choice made in advance. A tap hatches the egg, then the page asks for a
+  name. "Choose another egg" and the system back button return to the eggs.
 
 ## Tab 0 — Home (`/home`)
 
@@ -107,7 +125,6 @@ Main hub with mascot summary, challenges, and SDG carousel.
   - `/home/mascot` (tap mascot display, a button labelled "Your mascot")
   - `/explore/garden` (sign in the place of a mascot that sleeps; Back
     returns to Home)
-  - `/mascot-selection` (if no mascot)
   - `/home/sdg/:goalNumber` (SDG carousel tap)
   - `/home/daily-fact` (mail icon in app bar)
   - `/profile/settings` (settings gear in app bar; pushed on the Home tab)

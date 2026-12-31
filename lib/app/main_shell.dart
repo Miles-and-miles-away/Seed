@@ -46,9 +46,15 @@ class _MainShellState extends ConsumerState<MainShell> {
   final _shownEvolutions = <String>{};
   final _shownHatchIds = <String>{};
 
+  /// Ends the wait for the account of a new user, who may be offline.
+  static const _patience = Duration(seconds: 5);
+  bool _waits = true;
+  late final Timer _wait;
+
   @override
   void initState() {
     super.initState();
+    _wait = Timer(_patience, () => setState(() => _waits = false));
     // The shell only shows once signed in, so a tap from a cold start
     // waits here for the auth redirects to settle.
     _tappedRoute.addListener(_openTappedRoute);
@@ -150,6 +156,7 @@ class _MainShellState extends ConsumerState<MainShell> {
 
   @override
   void dispose() {
+    _wait.cancel();
     _tappedRoute.removeListener(_openTappedRoute);
     super.dispose();
   }
@@ -176,14 +183,30 @@ class _MainShellState extends ConsumerState<MainShell> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: widget.navigationShell,
-      bottomNavigationBar: AppBottomNav(
-        currentIndex: widget.navigationShell.currentIndex,
-        onTabSelected: _onItemTapped,
-        onActionPressed: _onActionPressed,
-        onActionHover: _onActionHover,
-      ),
+    final cover = switch (ref.watch(allMascotsProvider)) {
+      AsyncValue(value: final mascots?) =>
+        mascots.isEmpty ? const MascotSelectionScreen() : null,
+      AsyncValue(hasError: true) => null,
+      _ => _waits ? const SplashScreen() : null,
+    };
+    return Stack(
+      children: [
+        // Covered, not replaced: the router asks its navigators about back.
+        Visibility(
+          visible: cover == null,
+          maintainState: true,
+          child: Scaffold(
+            body: widget.navigationShell,
+            bottomNavigationBar: AppBottomNav(
+              currentIndex: widget.navigationShell.currentIndex,
+              onTabSelected: _onItemTapped,
+              onActionPressed: _onActionPressed,
+              onActionHover: _onActionHover,
+            ),
+          ),
+        ),
+        ?cover,
+      ],
     );
   }
 

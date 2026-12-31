@@ -199,11 +199,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get mascotSelectionTitle => 'Choose Your Companion';
+  String get mascotSelectionTitle => 'Choose an egg';
 
   @override
   String get mascotSelectionSubtitle =>
-      'This little friend will grow with you on your sustainability journey!';
+      'A companion is waiting inside. It will grow with you.';
+
+  @override
+  String get mascotSelectionOtherEgg => 'Choose another egg';
+
+  @override
+  String get eggTree => 'Tree';
 
   @override
   String get mascotNameLabel => 'Give your companion a name';
@@ -3153,8 +3159,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkthroughChallengeTitle => 'One challenge a day';
 
   @override
-  String get walkthroughChallengeText =>
-      'Complete it to unlock today\'s eco-fact.';
+  String get walkthroughChallengeText => 'Complete it for today\'s eco-fact.';
 
   @override
   String get walkthroughExploreTitle => 'More to explore';
@@ -3187,6 +3192,33 @@ class AppLocalizationsEn extends AppLocalizations {
     final String totalString = totalNumberFormat.format(total);
 
     return 'Step $stepString of $totalString';
+  }
+
+  @override
+  String get walkthroughHuntTitle => 'Three things to find';
+
+  @override
+  String get walkthroughHuntText =>
+      'They glow gold. Tap each one. I\'ll give you clues.';
+
+  @override
+  String get walkthroughGotIt => 'Got it';
+
+  @override
+  String get walkthroughActionClue =>
+      'See the gold plus in the bar below? Tap it.';
+
+  @override
+  String get walkthroughChallengeClue =>
+      'Look a little below me. Something glows there.';
+
+  @override
+  String get walkthroughExploreClue =>
+      'Look for the gold compass in the bar below.';
+
+  @override
+  String walkthroughProgress(int found, int total) {
+    return '$found of $total found';
   }
 
   @override

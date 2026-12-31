@@ -16,14 +16,17 @@ const double _outlineWidth = 1.5;
 
 /// The egg at rest, whole and still.
 class DrawnEgg extends StatelessWidget {
-  const DrawnEgg({required this.size, super.key});
+  const DrawnEgg({required this.size, this.tint, super.key});
 
   final double size;
+
+  /// The colour of the shell, cream without one.
+  final Color? tint;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
     size: Size.square(size),
-    painter: const _EggPainter(_Shell.whole, 0),
+    painter: _EggPainter(_Shell.whole, 0, tint),
   );
 }
 
@@ -31,10 +34,18 @@ class DrawnEgg extends StatelessWidget {
 ///
 /// [child] mounts when the shell splits, so its routine starts then.
 class HatchingEgg extends StatelessWidget {
-  const HatchingEgg({required this.size, required this.child, super.key});
+  const HatchingEgg({
+    required this.size,
+    required this.child,
+    this.tint,
+    super.key,
+  });
 
   final double size;
   final Widget child;
+
+  /// See [DrawnEgg.tint].
+  final Color? tint;
 
   static const double _shellSeconds = 0.8;
   static const double _hopSeconds = 0.6;
@@ -49,7 +60,7 @@ class HatchingEgg extends StatelessWidget {
         if (t < eggSplitSeconds) {
           return CustomPaint(
             size: Size.square(size),
-            painter: _EggPainter(_Shell.whole, t),
+            painter: _EggPainter(_Shell.whole, t, tint),
           );
         }
         final u = ((t - eggSplitSeconds) / _hopSeconds).clamp(0.0, 1.0);
@@ -58,7 +69,7 @@ class HatchingEgg extends StatelessWidget {
           children: [
             CustomPaint(
               size: Size.square(size),
-              painter: _EggPainter(_Shell.top, t),
+              painter: _EggPainter(_Shell.top, t, tint),
             ),
             Transform.translate(
               offset: Offset(0, -20 * unit * math.sin(math.pi * u)),
@@ -70,7 +81,7 @@ class HatchingEgg extends StatelessWidget {
             ),
             CustomPaint(
               size: Size.square(size),
-              painter: _EggPainter(_Shell.bottom, t),
+              painter: _EggPainter(_Shell.bottom, t, tint),
             ),
           ],
         );
@@ -207,16 +218,18 @@ Path _bottomHalf(double side) => Path.combine(
 final List<Path> _bottomHalves = [_bottomHalf(-1), _bottomHalf(1)];
 
 class _EggPainter extends CustomPainter {
-  const _EggPainter(this.shell, this.t);
+  const _EggPainter(this.shell, this.t, this.tint);
 
   final _Shell shell;
   final double t;
+  final Color? tint;
 
   static const Color _outline = Color(0xFF3A1408);
   static const Color _cream = Color(0xFFFFF4DC);
   static const Color _shade = Color(0xFFEBD8B0);
   static const Color _spot = Color(0xFFE8C98C);
   static const Color _gloss = Color(0x99FFFFFF);
+  static const Color _white = Color(0xFFFFFFFF);
   static const Offset _pivot = Offset(50, 94);
   static const double _burstSeconds = 0.45;
   static const double _shakeSeconds = 0.3;
@@ -233,6 +246,14 @@ class _EggPainter extends CustomPainter {
     (5, Offset(14, -32)),
     (7, Offset(30, -22)),
   ];
+
+  Color get _shellColor => _tinted(0.45, _cream);
+
+  /// [tint] with [paleness] of white in it, or [plain] without a tint.
+  Color _tinted(double paleness, Color plain) => switch (tint) {
+    final tint? => Color.lerp(tint, _white, paleness)!,
+    null => plain,
+  };
 
   double get _wobble {
     final burst = (t / _burstSeconds).floor();
@@ -308,10 +329,13 @@ class _EggPainter extends CustomPainter {
     canvas
       ..save()
       ..clipPath(piece)
-      ..drawPath(_egg, Paint()..color = _shade)
-      ..drawPath(_egg.shift(const Offset(-5, -4)), Paint()..color = _cream);
+      ..drawPath(_egg, Paint()..color = _tinted(0.25, _shade))
+      ..drawPath(
+        _egg.shift(const Offset(-5, -4)),
+        Paint()..color = _shellColor,
+      );
     for (final (centre, radius) in _spots) {
-      canvas.drawCircle(centre, radius, Paint()..color = _spot);
+      canvas.drawCircle(centre, radius, Paint()..color = _tinted(0.1, _spot));
     }
     canvas
       ..save()
@@ -353,7 +377,7 @@ class _EggPainter extends CustomPainter {
           at + const Offset(1.5, 4.5),
         ], true);
       canvas
-        ..drawPath(shard, Paint()..color = _cream.withValues(alpha: alpha))
+        ..drawPath(shard, Paint()..color = _shellColor.withValues(alpha: alpha))
         ..drawPath(
           shard,
           _line(_outline.withValues(alpha: alpha), _outlineWidth),
@@ -362,7 +386,8 @@ class _EggPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_EggPainter old) => old.t != t || old.shell != shell;
+  bool shouldRepaint(_EggPainter old) =>
+      old.t != t || old.shell != shell || old.tint != tint;
 }
 
 class _SmokePainter extends CustomPainter {

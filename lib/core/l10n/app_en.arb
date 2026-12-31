@@ -124,8 +124,10 @@
       }
     }
   },
-  "mascotSelectionTitle": "Choose Your Companion",
-  "mascotSelectionSubtitle": "This little friend will grow with you on your sustainability journey!",
+  "mascotSelectionTitle": "Choose an egg",
+  "mascotSelectionSubtitle": "A companion is waiting inside. It will grow with you.",
+  "mascotSelectionOtherEgg": "Choose another egg",
+  "eggTree": "Tree",
   "mascotNameLabel": "Give your companion a name",
   "mascotNameHint": "e.g., Sprouty, Leafy, Bud...",
   "mascotNameRequired": "Please enter a name",
@@ -2252,7 +2254,7 @@
   "walkthroughActionTitle": "Log what you do",
   "walkthroughActionText": "Pick an action and see the carbon it saved.",
   "walkthroughChallengeTitle": "One challenge a day",
-  "walkthroughChallengeText": "Complete it to unlock today's eco-fact.",
+  "walkthroughChallengeText": "Complete it for today's eco-fact.",
   "walkthroughExploreTitle": "More to explore",
   "walkthroughExploreText": "Grow a garden, compare choices and play a quiz.",
   "walkthroughGardenTitle": "New: our garden",
@@ -2269,6 +2271,23 @@
       "total": {
         "type": "int",
         "format": "decimalPattern"
+      }
+    }
+  },
+  "walkthroughHuntTitle": "Three things to find",
+  "walkthroughHuntText": "They glow gold. Tap each one. I'll give you clues.",
+  "walkthroughGotIt": "Got it",
+  "walkthroughActionClue": "See the gold plus in the bar below? Tap it.",
+  "walkthroughChallengeClue": "Look a little below me. Something glows there.",
+  "walkthroughExploreClue": "Look for the gold compass in the bar below.",
+  "walkthroughProgress": "{found} of {total} found",
+  "@walkthroughProgress": {
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
       }
     }
   },

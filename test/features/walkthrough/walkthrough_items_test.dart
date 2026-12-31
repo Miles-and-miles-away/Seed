@@ -14,10 +14,35 @@ void main() {
       ('a user who skipped', {walkthroughSkipped}, WalkthroughItem.garden),
       ('a user who knows the garden', {...oldTour, 'garden'}, null),
       ('a skip that covers the garden', {walkthroughSkipped, 'garden'}, null),
+      ('a user on the hunt', {'welcome', 'action'}, null),
+      (
+        'a user who found all',
+        {'action', 'challenge', 'explore'},
+        WalkthroughItem.garden,
+      ),
       ('half an older tour', {'sdg', 'garden'}, WalkthroughItem.tour),
     ]) {
       test('shows ${item?.name} to $who', () {
         expect(WalkthroughItem.next(found), item);
+      });
+    }
+  });
+
+  group('WalkthroughItem.hunt', () {
+    for (final (who, found, left) in const [
+      ('a new user', <String>{}, null),
+      ('a user just welcomed', {'welcome'}, WalkthroughItem.finds),
+      (
+        'a user who found one',
+        {'welcome', 'challenge'},
+        [WalkthroughItem.action, WalkthroughItem.explore],
+      ),
+      ('a user who found all', {'welcome', 'tour'}, null),
+      ('a user who skipped', {'welcome', walkthroughSkipped}, null),
+      ('a user of the older tour', {'intro'}, null),
+    ]) {
+      test('leaves $left to $who', () {
+        expect(WalkthroughItem.hunt(found), left);
       });
     }
   });
@@ -28,7 +53,8 @@ void main() {
       for (final item in WalkthroughItem.values) {
         final steps = item.steps(l10n, mascotName: 'Pip');
         expect(steps, isNotEmpty, reason: item.name);
-        expect(item.openLabel(l10n) == null, item.route == null);
+        expect(item.doneLabel(l10n), isNotEmpty);
+        expect(item.clue(l10n) != null, WalkthroughItem.finds.contains(item));
       }
       for (final item in WalkthroughItem.features) {
         expect(item.steps(l10n, mascotName: 'Pip'), hasLength(1));

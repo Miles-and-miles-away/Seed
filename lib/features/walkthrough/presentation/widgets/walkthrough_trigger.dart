@@ -72,31 +72,26 @@ class _WalkthroughTriggerState extends ConsumerState<WalkthroughTrigger> {
     setState(() => _busy = false);
   }
 
-  /// Marks every feature of today as seen, so only the newest is ever news.
+  /// A new feature marks them all as seen, so only the newest is ever news.
   Future<void> _save(WalkthroughItem item, {required bool done}) async {
-    final isTour = item == WalkthroughItem.tour;
-    final features = WalkthroughItem.features.map((it) => it.name);
-    final analytics = ref.read(analyticsServiceProvider);
-    final saved = ref.read(settingsProvider.notifier).markWalkthroughFound([
-      if (isTour)
-        if (done) item.name else walkthroughSkipped,
-      ...features,
-    ]);
-    if (isTour && done) {
-      unawaited(analytics.logWalkthroughCompleted());
+    if (item == WalkthroughItem.tour && !done) {
+      await skipWalkthrough(ref);
     } else {
+      final id = item == WalkthroughItem.tour ? walkthroughWelcomed : item.name;
       unawaited(
-        analytics.logWalkthroughItemFound(
-          item: done
-              ? item.name
-              : isTour
-              ? walkthroughSkipped
-              : '${item.name}_$walkthroughSkipped',
-        ),
+        ref
+            .read(analyticsServiceProvider)
+            .logWalkthroughItemFound(
+              item: done ? id : '${id}_$walkthroughSkipped',
+            ),
       );
+      await ref.read(settingsProvider.notifier).markWalkthroughFound([
+        if (item == WalkthroughItem.tour)
+          id
+        else
+          for (final feature in WalkthroughItem.features) feature.name,
+      ]);
     }
-    // Last: offline, the write only completes on server ack.
-    await saved;
     if (mounted && ref.read(settingsProvider).hasError) _refused = item;
   }
 

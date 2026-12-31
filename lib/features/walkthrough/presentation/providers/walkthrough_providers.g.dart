@@ -62,3 +62,55 @@ final class NextWalkthroughItemProvider
 
 String _$nextWalkthroughItemHash() =>
     r'e992c738161714356106b2fb67409517c3c435fc';
+
+/// What a new user still has to find, or null while no hunt is on.
+
+@ProviderFor(walkthroughHunt)
+final walkthroughHuntProvider = WalkthroughHuntProvider._();
+
+/// What a new user still has to find, or null while no hunt is on.
+
+final class WalkthroughHuntProvider
+    extends
+        $FunctionalProvider<
+          List<WalkthroughItem>?,
+          List<WalkthroughItem>?,
+          List<WalkthroughItem>?
+        >
+    with $Provider<List<WalkthroughItem>?> {
+  /// What a new user still has to find, or null while no hunt is on.
+  WalkthroughHuntProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'walkthroughHuntProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$walkthroughHuntHash();
+
+  @$internal
+  @override
+  $ProviderElement<List<WalkthroughItem>?> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  List<WalkthroughItem>? create(Ref ref) {
+    return walkthroughHunt(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<WalkthroughItem>? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<List<WalkthroughItem>?>(value),
+    );
+  }
+}
+
+String _$walkthroughHuntHash() => r'a68d4a9e91546b3cf1d5133897c12e57d73ac26d';

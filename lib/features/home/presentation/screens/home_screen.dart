@@ -42,9 +42,6 @@ class HomeScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final hasMascot = ref.watch(hasMascotProvider);
-    final mascotsLoaded = ref.watch(
-      allMascotsProvider.select((mascots) => mascots.hasValue),
-    );
     final level = ref.watch(currentUserProvider.select((u) => u.value?.level));
 
     return WalkthroughTrigger(
@@ -78,11 +75,8 @@ class HomeScreen extends ConsumerWidget {
                 padding: const EdgeInsets.all(spacingXxl),
                 sliver: SliverList(
                   delegate: SliverChildListDelegate([
-                    // Mascot section or selection prompt
-                    if (hasMascot)
-                      _buildMascotSection(context, ref)
-                    else if (mascotsLoaded)
-                      _buildMascotSelectionPrompt(context, ref, l10n),
+                    if (hasMascot) _buildMascotSection(context, ref),
+                    const WalkthroughProgress(),
                     const SizedBox(height: spacingMd),
 
                     if (level != null) ...[
@@ -94,7 +88,12 @@ class HomeScreen extends ConsumerWidget {
                       const SizedBox(height: spacingMd),
                     ],
 
-                    DailyChallengeCard(key: WalkthroughTarget.challenge.key),
+                    WalkthroughFind(
+                      item: WalkthroughItem.challenge,
+                      child: DailyChallengeCard(
+                        key: WalkthroughTarget.challenge.key,
+                      ),
+                    ),
                     const SizedBox(height: spacingMd),
                     const MultiDayChallengeCard(),
                     const SizedBox(height: spacingMd),
@@ -182,10 +181,12 @@ class HomeScreen extends ConsumerWidget {
     // Rebuilds at midnight, so a streak broken overnight reads 0.
     ref.watch(dayChangeProvider);
     final introduces = ref.watch(nextWalkthroughItemProvider) != null;
+    final clue = ref.watch(walkthroughHuntProvider)?.firstOrNull?.clue(l10n);
 
     return MascotHousing(
       child: MascotGreetingBubble(
         size: _mascotSize,
+        clue: clue,
         details: Padding(
           padding: const EdgeInsets.only(top: spacingMd),
           child: Column(
@@ -275,7 +276,7 @@ class HomeScreen extends ConsumerWidget {
                     drowsy:
                         ref.watch(isBedTimeProvider) &&
                         ref.watch(mascotKeptUpProvider) == false,
-                    greets: !introduces,
+                    greets: !introduces && clue == null,
                   ),
                 ),
               ),
@@ -322,77 +323,6 @@ class HomeScreen extends ConsumerWidget {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildMascotSelectionPrompt(
-    BuildContext context,
-    WidgetRef ref,
-    AppLocalizations l10n,
-  ) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final firstStage = ref
-        .watch(mascotSpeciesDataProvider)
-        .value
-        ?.first
-        .evolutionStages
-        .first;
-
-    return Container(
-      padding: const EdgeInsets.all(spacingXxl),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            colorScheme.primaryContainer,
-            colorScheme.secondaryContainer,
-          ],
-        ),
-        borderRadius: borderRadiusXxl,
-      ),
-      child: Column(
-        children: [
-          // Preview mascot
-          MascotAvatar(
-            assetPath:
-                firstStage?.assetPath ?? 'assets/images/mascot/seed_stage1.svg',
-          ),
-
-          const SizedBox(height: spacingLg),
-
-          Text(
-            l10n.mascotSelectionTitle,
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: colorScheme.onPrimaryContainer,
-            ),
-            textAlign: TextAlign.center,
-          ),
-
-          const SizedBox(height: spacingSm),
-
-          PhraseText(
-            l10n.mascotSelectionSubtitle,
-            minLineWidth: phraseNarrowestScreenWidth - 4 * spacingXxl,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: colorScheme.onPrimaryContainer.withValues(
-                alpha: opacityHeavy,
-              ),
-            ),
-            textAlign: TextAlign.center,
-          ),
-
-          const SizedBox(height: spacingLg),
-
-          FilledButton.icon(
-            onPressed: () => context.push(appRoutes.mascotSelection),
-            icon: const Icon(Icons.pets),
-            label: Text(l10n.mascotSelectionConfirm),
-          ),
-        ],
-      ),
     );
   }
 

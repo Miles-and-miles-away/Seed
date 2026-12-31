@@ -7,6 +7,9 @@ import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 /// Eco-Dex entry for the full tour then stays closed.
 const walkthroughSkipped = 'skipped';
 
+/// Stored once the mascot has said hello, so the hunt is on.
+const walkthroughWelcomed = 'welcome';
+
 /// What the mascot introduces. [name] is the id stored in the user's
 /// `settings.walkthroughFound` list, so a released name never changes.
 ///
@@ -15,30 +18,51 @@ const walkthroughSkipped = 'skipped';
 /// `flutter gen-l10n`. A part of Home that no step lights up yet needs a
 /// [WalkthroughTarget], with its key on the widget. Users who already had the
 /// tour see it once after the update, or only the newest one if they missed
-/// some updates. New users do not, so name the feature in a step of the tour
+/// some updates. New users do not, so name the feature in one of the [finds]
 /// too.
 enum WalkthroughItem {
-  /// The short tour for new users.
-  tour,
-  garden;
+  /// The hello to a new user. Stored once all of the [finds] are found.
+  tour(WalkthroughTarget.mascot),
+  action(WalkthroughTarget.action),
+  challenge(WalkthroughTarget.challenge),
+  explore(WalkthroughTarget.explore),
+  garden(WalkthroughTarget.explore);
+
+  const WalkthroughItem(this.target);
+
+  /// What its card lights up.
+  final WalkthroughTarget target;
+
+  /// What a new user looks for on Home, in the order of the clues.
+  static const finds = [action, challenge, explore];
 
   /// The features added after the first tour, oldest first.
   static final List<WalkthroughItem> features = values
-      .where((item) => item != tour)
+      .where((item) => item.route != null)
       .toList(growable: false);
 
   /// The first step of the tour in older releases, stored on its own.
   static const _olderTour = 'intro';
 
-  /// Whether a user who has seen [found] took or skipped a tour.
+  /// Whether a user who has seen [found] finished or skipped the tour.
   static bool hasToured(Iterable<String> found) =>
       found.contains(tour.name) ||
       found.contains(_olderTour) ||
-      found.contains(walkthroughSkipped);
+      found.contains(walkthroughSkipped) ||
+      finds.every((item) => found.contains(item.name));
+
+  /// What is left to find for a user who has seen [found], or null while no
+  /// hunt is on.
+  static List<WalkthroughItem>? hunt(Set<String> found) =>
+      found.contains(walkthroughWelcomed) && !hasToured(found)
+      ? finds.where((item) => !found.contains(item.name)).toList()
+      : null;
 
   /// What to show next to a user who has seen [found], or null for nothing.
   static WalkthroughItem? next(Set<String> found) => hasToured(found)
       ? features.where((item) => !found.contains(item.name)).lastOrNull
+      : found.contains(walkthroughWelcomed)
+      ? null
       : tour;
 
   List<WalkthroughStep> steps(
@@ -49,52 +73,75 @@ enum WalkthroughItem {
       WalkthroughStep(
         l10n.walkthroughIntroTitle(mascotName),
         l10n.walkthroughIntroText,
-        WalkthroughTarget.mascot,
       ),
       WalkthroughStep(
-        l10n.walkthroughActionTitle,
-        l10n.walkthroughActionText,
-        WalkthroughTarget.action,
+        l10n.walkthroughHuntTitle,
+        l10n.walkthroughHuntText,
+        list: [
+          l10n.walkthroughActionTitle,
+          l10n.walkthroughChallengeTitle,
+          l10n.walkthroughExploreTitle,
+        ],
       ),
+    ],
+    action => [
+      WalkthroughStep(l10n.walkthroughActionTitle, l10n.walkthroughActionText),
+    ],
+    challenge => [
       WalkthroughStep(
         l10n.walkthroughChallengeTitle,
         l10n.walkthroughChallengeText,
-        WalkthroughTarget.challenge,
       ),
+    ],
+    explore => [
       WalkthroughStep(
         l10n.walkthroughExploreTitle,
         l10n.walkthroughExploreText,
-        WalkthroughTarget.explore,
       ),
     ],
     garden => [
-      WalkthroughStep(
-        l10n.walkthroughGardenTitle,
-        l10n.walkthroughGardenText,
-        WalkthroughTarget.explore,
-      ),
+      WalkthroughStep(l10n.walkthroughGardenTitle, l10n.walkthroughGardenText),
     ],
   };
 
-  /// The button that opens the feature, or null for the tour.
-  String? openLabel(AppLocalizations l10n) => switch (this) {
-    tour => null,
+  /// The button that ends the last step.
+  String doneLabel(AppLocalizations l10n) => switch (this) {
+    tour => l10n.walkthroughStart,
+    action || challenge || explore => l10n.walkthroughGotIt,
     garden => l10n.walkthroughGardenOpen,
   };
 
+  /// The button that goes without, or null where there is nothing to skip.
+  String? skipLabel(AppLocalizations l10n) => switch (this) {
+    tour => l10n.buttonSkip,
+    action || challenge || explore => null,
+    garden => l10n.walkthroughNoThanks,
+  };
+
+  /// Where the mascot tells a new user to look, or null outside the hunt.
+  String? clue(AppLocalizations l10n) => switch (this) {
+    action => l10n.walkthroughActionClue,
+    challenge => l10n.walkthroughChallengeClue,
+    explore => l10n.walkthroughExploreClue,
+    tour || garden => null,
+  };
+
+  /// The page of a new feature.
   String? get route => switch (this) {
-    tour => null,
     garden => appRoutes.garden,
+    _ => null,
   };
 }
 
 /// One card of the walkthrough, and what it lights up on Home.
 class WalkthroughStep {
-  const WalkthroughStep(this.title, this.text, this.target);
+  const WalkthroughStep(this.title, this.text, {this.list = const []});
 
   final String title;
   final String text;
-  final WalkthroughTarget target;
+
+  /// Short lines under [text].
+  final List<String> list;
 }
 
 /// The parts of Home and its bottom bar that a step can light up.

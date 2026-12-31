@@ -64,8 +64,16 @@ class AppBottomNav extends StatelessWidget {
   final bool isActionSelected;
 
   /// The bar of a pushed route is a second one, and a global key has one place.
-  Key? _keyOf(WalkthroughTarget target) =>
-      currentIndex == null ? null : target.key;
+  Widget _toFind(
+    WalkthroughItem item,
+    WalkthroughTarget target,
+    Widget child,
+  ) => currentIndex == null
+      ? child
+      : WalkthroughFind(
+          item: item,
+          child: KeyedSubtree(key: target.key, child: child),
+        );
 
   @override
   Widget build(BuildContext context) {
@@ -95,24 +103,30 @@ class AppBottomNav extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: _NavBarItem(
-              key: _keyOf(WalkthroughTarget.action),
-              icon: Icons.add_circle_outline,
-              selectedIcon: Icons.add_circle,
-              label: l10n.navLogAction,
-              isSelected: isActionSelected,
-              onTap: onActionPressed,
-              onHover: onActionHover,
+            child: _toFind(
+              WalkthroughItem.action,
+              WalkthroughTarget.action,
+              _NavBarItem(
+                icon: Icons.add_circle_outline,
+                selectedIcon: Icons.add_circle,
+                label: l10n.navLogAction,
+                isSelected: isActionSelected,
+                onTap: onActionPressed,
+                onHover: onActionHover,
+              ),
             ),
           ),
           Expanded(
-            child: _NavBarItem(
-              key: _keyOf(WalkthroughTarget.explore),
-              icon: Icons.explore_outlined,
-              selectedIcon: Icons.explore,
-              label: l10n.navExplore,
-              isSelected: currentIndex == 2,
-              onTap: () => onTabSelected(2),
+            child: _toFind(
+              WalkthroughItem.explore,
+              WalkthroughTarget.explore,
+              _NavBarItem(
+                icon: Icons.explore_outlined,
+                selectedIcon: Icons.explore,
+                label: l10n.navExplore,
+                isSelected: currentIndex == 2,
+                onTap: () => onTabSelected(2),
+              ),
             ),
           ),
           Expanded(
@@ -138,7 +152,6 @@ class _NavBarItem extends StatelessWidget {
     required this.isSelected,
     required this.onTap,
     this.onHover,
-    super.key,
   });
 
   final IconData icon;

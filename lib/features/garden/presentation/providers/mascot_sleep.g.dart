@@ -100,7 +100,7 @@ final class MascotKeptUpProvider
   }
 }
 
-String _$mascotKeptUpHash() => r'bfdb76ac55892d6e41159b0cd77cc21c694e4031';
+String _$mascotKeptUpHash() => r'71154042797e7c8039ed63532af33f92e256e3d7';
 
 /// Whether the mascot is in its hammock, or null while that is not known.
 ///

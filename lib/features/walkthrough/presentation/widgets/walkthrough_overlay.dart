@@ -30,8 +30,8 @@ const _maxButtonTextScale = 2.0;
 const _textMinLineWidth =
     phraseNarrowestScreenWidth - 2 * (spacingLg + spacingXl);
 
-/// One card over Home that steps through [item]. The card keeps its place
-/// and size, and the light glides from one part of the screen to the next.
+/// One card over Home that steps through [item] and lights up its target. The
+/// card keeps its place and size.
 class WalkthroughOverlay extends ConsumerStatefulWidget {
   const WalkthroughOverlay({
     required this.item,
@@ -61,13 +61,10 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay>
   final _cardKey = GlobalKey();
   int _page = 0;
   int _previous = 0;
-  Rect? _from;
-  Rect? _light;
 
-  /// What the step on show lights up.
-  late WalkthroughTarget _target;
+  WalkthroughTarget get _target => widget.item.target;
 
-  /// Where [_target] was at the last build.
+  /// Where [_target] was at the last paint.
   Rect? _lit;
 
   /// Size of [_target] when Home last scrolled to it.
@@ -78,7 +75,7 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((time) {
-      _reveal(_target);
+      _reveal();
       _follow(time);
     });
   }
@@ -87,11 +84,11 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay>
   /// frame.
   void _follow(Duration _) {
     if (!mounted) return;
-    if (_rectOf(_target) != _lit) setState(() {});
+    if (_light() != _lit) setState(() {});
     if (!_closing &&
         !_move.isAnimating &&
         _boxOf(_target.key)?.size != _revealed) {
-      _reveal(_target);
+      _reveal();
     }
     WidgetsBinding.instance.addPostFrameCallback(_follow);
   }
@@ -126,10 +123,8 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay>
     setState(() {
       _previous = _page;
       _page += 1;
-      _from = _light;
     });
     if (_text.hasClients) _text.jumpTo(0);
-    _reveal(steps[_page].target);
     unawaited(_move.forward(from: 0));
   }
 
@@ -141,23 +136,27 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay>
     if (mounted) widget.onClose(completed: completed);
   }
 
-  /// Scrolls Home just enough to lift [target] clear of the card, or back to
+  /// Scrolls Home just enough to lift [_target] clear of the card, or back to
   /// its top for a part of the bottom bar.
-  void _reveal(WalkthroughTarget target) {
-    final part = _boxOf(target.key);
+  void _reveal() {
+    final part = _boxOf(_target.key);
     final card = _boxOf(_cardKey);
     _revealed = part?.size;
-    if (!target.isOnHome || part == null || card == null) return _scrollHome();
+    if (!_target.isOnHome || part == null || card == null) return _scrollHome();
     final covered = part.bottom + spacingLg - card.top;
     final room = part.top - MediaQuery.viewPaddingOf(context).top - spacingLg;
     _scrollBy(min(covered, room));
   }
 
+  ScrollPosition? get _home {
+    final part = WalkthroughTarget.challenge.key.currentContext;
+    return part == null ? null : Scrollable.maybeOf(part)?.position;
+  }
+
   void _scrollHome() => _scrollBy(double.negativeInfinity);
 
   void _scrollBy(double delta) {
-    final part = WalkthroughTarget.challenge.key.currentContext;
-    final home = part == null ? null : Scrollable.maybeOf(part)?.position;
+    final home = _home;
     if (home == null) return;
     final to = (home.pixels + delta).clamp(0.0, home.maxScrollExtent);
     if (to == home.pixels) return;
@@ -174,15 +173,8 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay>
     return box.localToGlobal(Offset.zero) & box.size;
   }
 
-  Rect? _rectOf(WalkthroughTarget target) => _boxOf(
-    target.key,
-  )?.inflate(spacingXs).intersect(Offset.zero & MediaQuery.sizeOf(context));
-
-  Rect? _lightNow() {
-    final to = _lit = _rectOf(_target);
-    final t = Curves.easeInOutCubic.transform(_progress);
-    return _light = to == null ? null : Rect.lerp(_from ?? to, to, t);
-  }
+  Rect? _light() =>
+      _boxOf(_target.key)?.intersect(Offset.zero & MediaQuery.sizeOf(context));
 
   @override
   Widget build(BuildContext context) {
@@ -191,7 +183,6 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay>
       activeMascotProvider.select((m) => m.value?.name ?? ''),
     );
     final steps = widget.item.steps(l10n, mascotName: mascotName);
-    _target = steps[_page].target;
     final bar =
         appBottomNavHeight(context) + MediaQuery.viewPaddingOf(context).bottom;
 
@@ -205,10 +196,8 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay>
           child: Stack(
             children: [
               Positioned.fill(
-                child: AnimatedBuilder(
-                  animation: _move,
-                  builder: (_, _) =>
-                      CustomPaint(painter: _ScrimPainter(_lightNow())),
+                child: CustomPaint(
+                  painter: _ScrimPainter(() => _lit = _light(), repaint: _home),
                 ),
               ),
               Positioned.fill(
@@ -222,7 +211,7 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay>
                       child: ConstrainedBox(
                         constraints: BoxConstraints(
                           maxWidth: _maxCardWidth,
-                          maxHeight: steps.any((step) => step.target.isOnHome)
+                          maxHeight: _target.isOnHome
                               ? max(_cardMinHeight, area.maxHeight - _litRoom)
                               : double.infinity,
                         ),
@@ -241,7 +230,7 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay>
 
   Widget _card(AppLocalizations l10n, List<WalkthroughStep> steps) {
     final colors = Theme.of(context).colorScheme;
-    final openLabel = widget.item.openLabel(l10n);
+    final skipLabel = widget.item.skipLabel(l10n);
     final isLast = _page == steps.length - 1;
     return Material(
       key: _cardKey,
@@ -287,20 +276,12 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay>
                   Expanded(
                     child: Align(
                       alignment: AlignmentDirectional.centerStart,
-                      child: Visibility(
-                        visible: steps.length == 1 || !isLast,
-                        maintainState: true,
-                        maintainAnimation: true,
-                        maintainSize: true,
-                        child: TextButton(
-                          onPressed: () => _close(completed: false),
-                          child: Text(
-                            openLabel == null
-                                ? l10n.buttonSkip
-                                : l10n.walkthroughNoThanks,
-                          ),
-                        ),
-                      ),
+                      child: skipLabel == null
+                          ? null
+                          : TextButton(
+                              onPressed: () => _close(completed: false),
+                              child: Text(skipLabel),
+                            ),
                     ),
                   ),
                   if (steps.length > 1) _Dots(count: steps.length, page: _page),
@@ -310,9 +291,9 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay>
                       child: FilledButton(
                         onPressed: () => _goOn(steps),
                         child: Text(
-                          !isLast
-                              ? l10n.walkthroughNext
-                              : openLabel ?? l10n.walkthroughStart,
+                          isLast
+                              ? widget.item.doneLabel(l10n)
+                              : l10n.walkthroughNext,
                           textAlign: TextAlign.center,
                         ),
                       ),
@@ -363,6 +344,19 @@ class _StepText extends StatelessWidget {
             minLineWidth: _textMinLineWidth,
             style: theme.textTheme.bodyLarge,
           ),
+          for (final line in step.list)
+            Padding(
+              padding: const EdgeInsets.only(top: spacingMd),
+              child: Row(
+                children: [
+                  const Icon(Icons.auto_awesome, color: AppColors.gold),
+                  const SizedBox(width: spacingMd),
+                  Expanded(
+                    child: Text(line, style: theme.textTheme.titleMedium),
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );
@@ -395,18 +389,19 @@ class _Dots extends StatelessWidget {
   }
 }
 
-/// Darkens the screen around [light] and draws a gold line round it.
+/// Darkens the screen around [light] and draws a gold line round it. Asks for
+/// [light] at each paint, so it moves in the same frame as a scroll.
 class _ScrimPainter extends CustomPainter {
-  const _ScrimPainter(this.light);
+  _ScrimPainter(this.light, {super.repaint});
 
-  final Rect? light;
+  final ValueGetter<Rect?> light;
 
   @override
   void paint(Canvas canvas, Size size) {
     final scrim = Path()
       ..fillType = PathFillType.evenOdd
       ..addRect(Offset.zero & size);
-    final light = this.light;
+    final light = this.light();
     final hole = light == null ? null : borderRadiusLg.toRRect(light);
     if (hole != null) scrim.addRRect(hole);
     canvas.drawPath(
@@ -424,5 +419,5 @@ class _ScrimPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ScrimPainter old) => old.light != light;
+  bool shouldRepaint(_ScrimPainter old) => true;
 }

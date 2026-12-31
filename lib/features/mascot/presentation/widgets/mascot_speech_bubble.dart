@@ -334,7 +334,8 @@ class MascotWithBubble extends StatelessWidget {
 }
 
 /// Shows the daily greeting beside [child] (Home's mascot) while it plays,
-/// in place of the [details] below it.
+/// or a [clue] for as long as there is one, in place of the [details] below
+/// it.
 /// One greeting in three recalls the personal goal in place of the streak,
 /// but never after a break.
 class MascotGreetingBubble extends ConsumerStatefulWidget {
@@ -342,6 +343,7 @@ class MascotGreetingBubble extends ConsumerStatefulWidget {
     required this.size,
     required this.child,
     this.details,
+    this.clue,
     this.random,
     super.key,
   });
@@ -350,6 +352,7 @@ class MascotGreetingBubble extends ConsumerStatefulWidget {
   final double size;
   final Widget child;
   final Widget? details;
+  final String? clue;
   final math.Random? random;
 
   @override
@@ -414,7 +417,14 @@ class _MascotGreetingBubbleState extends ConsumerState<MascotGreetingBubble> {
       size: widget.size,
       mascot: widget.child,
       details: widget.details,
-      bubble: _showing ? _bubble : null,
+      bubble: switch (widget.clue) {
+        final clue? => (tail) => SpeechBubble(
+          key: ValueKey(clue),
+          tail: tail,
+          text: clue,
+        ),
+        null => _showing ? _bubble : null,
+      },
     );
   }
 

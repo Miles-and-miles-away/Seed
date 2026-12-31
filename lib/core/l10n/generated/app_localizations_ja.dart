@@ -196,10 +196,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get mascotSelectionTitle => 'あなたの相棒を選ぼう';
+  String get mascotSelectionTitle => 'タマゴを選ぼう';
 
   @override
-  String get mascotSelectionSubtitle => 'この小さな相棒は、あなたのサステナブルな旅と一緒に成長していきます！';
+  String get mascotSelectionSubtitle => '中で相棒が待っています。あなたと一緒に成長します。';
+
+  @override
+  String get mascotSelectionOtherEgg => '別のタマゴを選ぶ';
+
+  @override
+  String get eggTree => '木';
 
   @override
   String get mascotNameLabel => '相棒に名前をつけよう';
@@ -3059,6 +3065,29 @@ class AppLocalizationsJa extends AppLocalizations {
     final String totalString = totalNumberFormat.format(total);
 
     return '全$totalStringステップ中$stepString';
+  }
+
+  @override
+  String get walkthroughHuntTitle => '見つけるものは3つ';
+
+  @override
+  String get walkthroughHuntText => '金色に光っています。見つけたらタップしてください。わたしがヒントを出します。';
+
+  @override
+  String get walkthroughGotIt => '了解';
+
+  @override
+  String get walkthroughActionClue => '下のバーの、金色の「＋」をタップ！';
+
+  @override
+  String get walkthroughChallengeClue => 'わたしの少し下に、光るものがあります。';
+
+  @override
+  String get walkthroughExploreClue => '下のバーに、金色のコンパスがあります。';
+
+  @override
+  String walkthroughProgress(int found, int total) {
+    return '$total個中$found個発見';
   }
 
   @override
