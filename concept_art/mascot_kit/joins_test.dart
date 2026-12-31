@@ -15,13 +15,13 @@ import 'kit.dart';
 import 'seed.dart';
 import 'smooth.dart';
 
-const int _cell = 400, _wide = cellWide ~/ 2, _high = cellHigh ~/ 2;
+const int _cell = 400;
+const int _wide = cellWide ~/ 2;
+const int _high = cellHigh ~/ 2;
 const double _frame = 1 / 60;
 
 // Moments of the idle loop: at home, on the way, on the other side.
 const _moments = [1.0, 2.0, 3.5, 4.5, 5.5, 6.5, 9.0, 11.0];
-
-typedef _Placed = (Pose, ({double x, double z}));
 
 Future<double> _heightOf(String who) async {
   final recorder = PictureRecorder();
@@ -52,7 +52,7 @@ Future<Uint8List> _film(void Function(Canvas) paint) async {
   return (await image.toByteData())!.buffer.asUint8List();
 }
 
-Future<Uint8List> _shot(Walker w, _Placed at) =>
+Future<Uint8List> _shot(Walker w, Placed at) =>
     _film((c) => w.paintPose(c, at.$1, at.$2));
 
 /// The pixels that differ clearly between [a] and [b].
@@ -103,7 +103,8 @@ void main() {
     for (final who in const ['seed4', 'coral3', 'coral4']) {
       final w = await _still(who);
       for (final t in _moments) {
-        final next = t + _frame, over = idle(w, next);
+        final next = t + _frame;
+        final over = idle(w, next);
         final before = await _shot(w, (idle(w, t), (x: 0, z: 0)));
         final starts = {
           for (final g in _gesturesOf(w))
@@ -213,7 +214,7 @@ void main() {
     const home = (x: 0.0, z: 0.0);
     for (final who in sheets.keys) {
       final w = await _still(who);
-      _Placed way(double at) {
+      Placed way(double at) {
         final asleep = playSleep(w, 2 + at, at - bedSleepAt, double.infinity);
         final (p, share) = toBed(w, asleep.$1, at);
         expect(share, inInclusiveRange(0, 1));
@@ -242,12 +243,14 @@ void main() {
       );
       if (w.ball) continue;
       List<Offset> hands(double at) {
-        final p = way(at).$1, b = solve(w.k, p);
+        final p = way(at).$1;
+        final b = solve(w.k, p);
         return [for (final v in b.wrist) project(v, p.yaw, Offset.zero).$1];
       }
 
       for (var at = 0.0; at < bedSeconds; at += _frame) {
-        final now = hands(at), next = hands(at + _frame);
+        final now = hands(at);
+        final next = hands(at + _frame);
         for (final i in const [0, 1]) {
           expect(
             (next[i] - now[i]).distance,
@@ -317,8 +320,8 @@ void main() {
       ('coral', 'coral3'),
       ('fungi3', 'fungi4'),
     ]) {
-      final old = await _still(from),
-          now = evolving(to, await _heightOf(to), 1);
+      final old = await _still(from);
+      final now = evolving(to, await _heightOf(to), 1);
       var glow = 0.0;
       for (var t = 0.0; t < evolvedAt(now); t += _frame) {
         glow = math.max(glow, playEvolve(old, now, t).$2.$1.glow);

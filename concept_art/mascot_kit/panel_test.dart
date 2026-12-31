@@ -1,3 +1,4 @@
+// ignore_for_file: do_not_use_environment
 // Writes one comparison sheet: 3 species, 4 stages, rest and wave.
 // flutter test --no-pub --dart-define=OUT=<png> <this file>
 import 'dart:io';
@@ -19,8 +20,11 @@ void _draw(Canvas canvas, String who, int stage, {required bool wave}) {
   sheet.draw(canvas, wave ? pose.at(front.yaw) : front);
 }
 
-const double _wide = 480, _high = 400;
-const double _left = 110, _head = 60, _ground = 372;
+const double _wide = 480;
+const double _high = 400;
+const double _left = 110;
+const double _head = 60;
+const double _ground = 372;
 const Color _white = Color(0xFFFFFFFF);
 const List<String> _species = ['seed', 'coral', 'fungi'];
 

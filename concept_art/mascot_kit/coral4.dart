@@ -33,7 +33,7 @@ const List<Sec> _secs4 = [Sec(0, 67.5, 63, 60), Sec(1, 67.5, 63, 60)];
 // of the character, a bubble coral on its left side. Neighbours have
 // different depths, so a side view shows them apart.
 const ArmSpec _branch = ArmSpec(1, 1, 5.8, 5.4, 5.6);
-final List<List<_Prong>> _branches = [
+final List<List<Prong>> _branches = [
   [
     (_reefAt(0, 0, -6), _reefAt(0, 0, 26), _reefAt(0, 0, 58)),
     for (final (a, y) in const [(50.0, 20.0), (170.0, 7.0), (290.0, 14.0)])
@@ -56,7 +56,7 @@ const List<(V3, double)> _bubbles = [
 // clear of the body, so none covers the other when a blade changes its order.
 const Color _grass = Color(0xFF5DBB6E);
 const ArmSpec _blade = ArmSpec(1, 1, 5, 5.2, 3);
-final List<_Prong> blades4 = [
+final List<Prong> blades4 = [
   for (final (a, out, high) in const [
     (75.0, 70.0, 37.0), (104.0, 74.0, 28.0), //
     (253.0, 70.0, 39.0), (287.0, 74.0, 27.0),
@@ -94,7 +94,8 @@ double tubeOpen(V3 from, V3 to, double yaw) {
 }
 
 void _drawTube(Canvas canvas, _At at, Pose p, V3 from, V3 to, double w) {
-  final a = at(from), b = at(to);
+  final a = at(from);
+  final b = at(to);
   drawLimbs(
     canvas,
     [ArmView(a, Offset.lerp(a, b, 0.5)!, b, ArmSpec(1, 1, w, w, w), 0)],
@@ -102,7 +103,8 @@ void _drawTube(Canvas canvas, _At at, Pose p, V3 from, V3 to, double w) {
     _fishShade,
   );
   // The opening lies across the round end, so the view makes it thin.
-  final open = tubeOpen(from, to, p.yaw), axis = to - from;
+  final open = tubeOpen(from, to, p.yaw);
+  final axis = to - from;
   final top = at(to + axis * (w * 0.8 / axis.length));
   if (open <= 0) return;
   canvas
@@ -171,7 +173,8 @@ void _drawGrass(Canvas canvas, Pose p, {required bool front}) {
   }
 }
 
-final Kept _far = Kept(), _near = Kept();
+final Kept _far = Kept();
+final Kept _near = Kept();
 
 void _showGrass(Canvas canvas, Pose p, Kept kept, {required bool front}) =>
     onGround(
@@ -190,7 +193,8 @@ void drawCoral4(Canvas canvas, Pose p) {
   const k = coral4Skel;
   final b = solve(k, p);
   beginBody(canvas, k.sizeOf(p), _line, p);
-  final s = coral4Form(p), o = s.outline();
+  final s = coral4Form(p);
+  final o = s.outline();
   _drawFishes(canvas, p, 'coral4', b, front: false);
   _showGrass(canvas, p, _far, front: false);
   drawArms(canvas, root, p, k, b, _body, _shade, o.path, front: false);

@@ -1,6 +1,5 @@
 // The skeleton check: bone lengths, joint limits, support feet on the ground.
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
@@ -14,7 +13,8 @@ import 'kit.dart';
 import 'seed.dart';
 import 'smooth.dart';
 
-const double _eps = 1e-6, _filmScale = 1.6;
+const double _eps = 1e-6;
+const double _filmScale = 1.6;
 const Pose _wild = Pose(
   armR: ArmPose(swing: 170, lift: 300, bend: 200),
   armL: ArmPose(swing: -170, lift: -40, bend: -30),
@@ -28,8 +28,10 @@ void _check(Skel k, Pose p) {
   var low = double.infinity;
   for (var i = 0; i < 2; i++) {
     final side = i == 0 ? -1.0 : 1.0;
-    final u = b.elbow[i] - b.shoulder[i], f = b.wrist[i] - b.elbow[i];
-    final t = b.knee[i] - b.hip[i], s = b.ankle[i] - b.knee[i];
+    final u = b.elbow[i] - b.shoulder[i];
+    final f = b.wrist[i] - b.elbow[i];
+    final t = b.knee[i] - b.hip[i];
+    final s = b.ankle[i] - b.knee[i];
     expect(u.length, closeTo(k.arm.l1, _eps));
     expect(f.length, closeTo(k.arm.l2, _eps));
     expect(t.length, closeTo(k.leg / 2, _eps));
@@ -61,7 +63,8 @@ void _check(Skel k, Pose p) {
 // The mean x of the part of [area] inside [body].
 double _middle(Path area, Path body) {
   final r = body.getBounds();
-  var sum = 0.0, n = 0;
+  var sum = 0.0;
+  var n = 0;
   for (var x = r.left; x < r.right; x++) {
     for (var y = r.top; y < r.bottom; y++) {
       final q = Offset(x, y);
@@ -103,7 +106,8 @@ Future<Uint8List> _pixels(String who, double yaw) =>
     _draw(who, sheets[who]!.drawings['rest']!.at(yaw));
 
 Future<Uint8List> _draw(String who, Pose p) async {
-  final sheet = sheets[who]!, recorder = PictureRecorder();
+  final sheet = sheets[who]!;
+  final recorder = PictureRecorder();
   final canvas = Canvas(recorder)
     ..drawColor(const Color(0xFFFFFFFF), BlendMode.src);
   sheet.draw(canvas, p);
@@ -163,7 +167,8 @@ int _light(List<int> c) => (c[0] + c[1] + c[2]) ~/ 3;
 
 // The middle of the dark part in [box].
 Offset _dark(Uint8List px, Rect box) {
-  var sum = Offset.zero, n = 0;
+  var sum = Offset.zero;
+  var n = 0;
   for (final (at, c) in _inBox(px, box)) {
     if (_light(c) < 100) (sum, n) = (sum + at, n + 1);
   }
@@ -246,13 +251,15 @@ void main() {
   });
   test('a planted foot stays in the jump and the dance', () {
     for (final MapEntry(key: who, value: k) in _skels.entries) {
-      var planted = 0, worst = 0.0;
+      var planted = 0;
+      var worst = 0.0;
       final all = _moves(who);
       for (var i = 1; i < all.length; i++) {
         final (_, p) = all[i - 1];
         final (now, q) = all[i];
         if (p.up > 0 || q.up > 0) continue;
-        final a = solve(k, p).ankle, b = solve(k, q).ankle;
+        final a = solve(k, p).ankle;
+        final b = solve(k, q).ankle;
         for (var f = 0; f < 2; f++) {
           if (a[f].y > _eps || b[f].y > _eps) continue;
           planted++;
@@ -311,7 +318,8 @@ void main() {
       ('fungi4', cap4Form),
     ]) {
       for (final (name, p) in _moves(who)) {
-        final f = form(p), body = f.outline().path;
+        final f = form(p);
+        final body = f.outline().path;
         final mid = body.getBounds().center.dx;
         expect(
           _middle(f.shade(), body),
@@ -324,9 +332,13 @@ void main() {
   });
   test('the support foot moves only by the step and the turn', () {
     for (final MapEntry(key: who, value: k) in _skels.entries) {
-      final round = _round(who), px = k.size * _filmScale;
+      final round = _round(who);
+      final px = k.size * _filmScale;
       expect(round.length, roundFrames);
-      var turn = 0.0, step = 0.0, turnAt = 0, stepAt = 0;
+      var turn = 0.0;
+      var step = 0.0;
+      var turnAt = 0;
+      var stepAt = 0;
       for (var i = 1; i < round.length; i++) {
         final (was, p) = round[i - 1];
         final (now, q) = round[i];
@@ -365,7 +377,8 @@ void main() {
     ]) {
       for (final (i, (_, p)) in _round(who).indexed) {
         if (i % 6 != 0) continue;
-        final f = form(p), body = f.outline().path;
+        final f = form(p);
+        final body = f.outline().path;
         final mid = body.getBounds().center;
         expect(
           _middle(f.shade(), body),
@@ -377,9 +390,11 @@ void main() {
     }
   });
   test('the bird keeps its place in the walk', () {
-    final xs = <double>[], ys = <double>[];
+    final xs = <double>[];
+    final ys = <double>[];
     for (final (name, p) in framesOf('seed4', 'walk 360')) {
-      final s = seed4Form(p), at = bird4(s, p, canopy4Path(s, p));
+      final s = seed4Form(p);
+      final at = bird4(s, p, canopy4Path(s, p));
       if (p.fly > 0) xs.add(at.dx);
       if (p.fly == 1 && name != 'rest') ys.add(at.dy);
     }
@@ -400,7 +415,8 @@ void main() {
   test('blossoms go round to the edge with no jump', () {
     final last = List<double?>.filled(blossoms4.length, null);
     for (var yaw = 0.0; yaw < 360; yaw += 0.5) {
-      final p = seed4Poses['r0']!.at(yaw), s = seed4Form(p);
+      final p = seed4Poses['r0']!.at(yaw);
+      final s = seed4Form(p);
       final canopy = canopy4Path(s, p);
       var seen = 0;
       for (final (i, b) in blossoms4.indexed) {
@@ -420,7 +436,8 @@ void main() {
   });
   test('the bird keeps its place and the canopy its outline', () {
     for (var yaw = 0.0; yaw < 360; yaw += 0.25) {
-      final p = seed4Poses['r0']!.at(yaw), s = seed4Form(p);
+      final p = seed4Poses['r0']!.at(yaw);
+      final s = seed4Form(p);
       final canopy = canopy4Path(s, p);
       final seat = rot(perch4(s, p, canopy) - s.pt(0, s.top, 0), -p.topTilt);
       expect(seat.dx, closeTo(33, 2), reason: '$yaw');
@@ -611,7 +628,8 @@ void main() {
     ]) {
       for (final e in poses.entries) {
         for (var yaw = 0.0; yaw < 360; yaw += 3) {
-          final p = e.value.at(yaw), b = solve(k, p);
+          final p = e.value.at(yaw);
+          final b = solve(k, p);
           Offset at(V3 v) => project(v, yaw, stand).$1;
           for (var i = 0; i < 2; i++) {
             final arm = ArmView(
@@ -631,7 +649,8 @@ void main() {
   });
   test('the canopy is one shape with no hole', () {
     for (final (pose, yaw) in [('r0', 351.95), ('c1', 41.45), ('c1', 318.55)]) {
-      final p = seed4Poses[pose]!.at(yaw), s = seed4Form(p);
+      final p = seed4Poses[pose]!.at(yaw);
+      final s = seed4Form(p);
       final canopy = canopy4Path(s, p);
       expect(canopy.computeMetrics().length, 1);
       for (final (at, r) in lobes4(s, p)) {
@@ -644,8 +663,8 @@ void main() {
   });
   test('the line of the canopy has no dot where it starts', () async {
     for (var yaw = 0.0; yaw < 360; yaw += 3) {
-      final p = seed4Poses['r0']!.at(yaw),
-          canopy = canopy4Path(seed4Form(p), p);
+      final p = seed4Poses['r0']!.at(yaw);
+      final canopy = canopy4Path(seed4Form(p), p);
       final m = canopy.computeMetrics().single;
       Future<int> ink(double at) => _ink(
         m.getTangentForOffset(at)!.position,
@@ -696,7 +715,8 @@ void main() {
   });
   test('the kept plants are drawn once for each turn and growth', () {
     var drawn = 0;
-    final kept = Kept(), canvas = Canvas(PictureRecorder());
+    final kept = Kept();
+    final canvas = Canvas(PictureRecorder());
     void show(double yaw, List<double>? grown) =>
         kept.show(canvas, yaw, grown, (_) => drawn++);
     for (var i = 0; i < 3; i++) {
@@ -790,7 +810,8 @@ void main() {
           }
         }
         // A spot moves and gets thin with no jump.
-        final wide = cap.disc(20, 30, 20, 14).$2, at = cap.on(20, 30);
+        final wide = cap.disc(20, 30, 20, 14).$2;
+        final at = cap.on(20, 30);
         if (last != null) {
           expect((at - last.$1).distance, lessThan(1.2));
           expect((wide - last.$2).abs(), lessThan(0.4));
@@ -805,17 +826,20 @@ void main() {
       ('fungi3', stem3Form, cap3Form),
       ('fungi4', stem4Form, cap4Form),
     ]) {
-      final drawings = sheets[who]!.drawings, size = _skels[who]!.size;
+      final drawings = sheets[who]!.drawings;
+      final size = _skels[who]!.size;
       // The pixels in the gill colour from the red part to the face.
       Future<int> seen(Pose p) async {
-        final cap = capOf(p), red = capPath(cap);
+        final cap = capOf(p);
+        final red = capPath(cap);
         expect(gillPath(cap).getBounds().isEmpty, p.tip == 0);
         expect(
           gillPath(cap, stem: stemAt(stemOf(p), cap)).getBounds().isEmpty,
           p.tip == 0,
         );
         final data = ByteData.sublistView(await _draw(who, p));
-        final wide = size / math.sqrt(p.stretch), high = size * p.stretch;
+        final wide = size / math.sqrt(p.stretch);
+        final high = size * p.stretch;
         final low = red.getBounds().bottom + 6;
         var n = 0;
         for (var y = 0; y < 400; y++) {
@@ -846,14 +870,17 @@ void main() {
       (fungi4Poses, stem4Form, cap4Form),
     ]) {
       for (final yaw in [-34.0, 0.0, 10.0, 34.0, 44.0]) {
-        var band = 0.0, area = 0.0;
-        final shown = <String>[], steps = <double>[];
+        var band = 0.0;
+        var area = 0.0;
+        final shown = <String>[];
+        final steps = <double>[];
         for (var tip = 0.0; tip <= 20; tip += 0.25) {
           final p = poses['rest']!.at(yaw).copy(tip: tip);
-          final cap = capOf(p), stem = stemOf(p);
+          final cap = capOf(p);
+          final stem = stemOf(p);
           final path = gillPath(cap, stem: stemAt(stem, cap));
-          final now = _height(path, cap.origin.dx),
-              all = _area(gillPath(cap), 1);
+          final now = _height(path, cap.origin.dx);
+          final all = _area(gillPath(cap), 1);
           expect(now, greaterThanOrEqualTo(band - 0.11));
           expect(now - band, lessThan(0.5), reason: '$yaw $tip');
           expect(all, greaterThanOrEqualTo(area - 0.5), reason: '$yaw $tip');
@@ -952,7 +979,8 @@ void main() {
     ];
     for (final e in forms.entries) {
       for (var yaw = 0; yaw < 360; yaw += 45) {
-        final f = e.key(e.value['r$yaw']!), body = f.outline().path;
+        final f = e.key(e.value['r$yaw']!);
+        final body = f.outline().path;
         final mid = body.getBounds().center;
         expect(_middle(f.shade(), body), greaterThan(mid.dx));
         expect(f.rounded, !marked.contains(e.key));
@@ -1008,7 +1036,8 @@ void main() {
   });
   test('the gaze moves the bead at each yaw', () async {
     for (var yaw = -60.0; yaw <= 60; yaw += 30) {
-      final p = _plain.at(yaw), box = _eyeBox(p, yaw > 0 ? -1 : 1);
+      final p = _plain.at(yaw);
+      final box = _eyeBox(p, yaw > 0 ? -1 : 1);
       Future<Offset> bead(Offset gaze) async =>
           _dark(await _draw('coral', p.copy(gaze: gaze)), box);
       final mid = await bead(Offset.zero);
@@ -1037,7 +1066,8 @@ void main() {
     expect(listEquals(half, smile), isTrue);
     expect(_same(laugh, smile, _mouthBox(_plain)), isTrue);
     for (final side in const [-1.0, 1.0]) {
-      final box = _eyeBox(_plain, side), mid = box.center;
+      final box = _eyeBox(_plain, side);
+      final mid = box.center;
       // The tip is on the middle line, the 2 ends are above and below it.
       final tip = Rect.fromCenter(center: mid, width: 30, height: 3);
       final top = Rect.fromLTRB(box.left, box.top, box.right, mid.dy - 6);

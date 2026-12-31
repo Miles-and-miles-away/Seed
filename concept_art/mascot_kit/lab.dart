@@ -18,10 +18,14 @@ typedef Clip = ({
   void Function(Canvas canvas, double t, double now, Look look) paint,
 });
 
-const double _gap = 1.2, _asleep = 12, _idleSeconds = 6, _followSeconds = 8;
+const double _gap = 1.2;
+const double _asleep = 12;
+const double _idleSeconds = 6;
+const double _followSeconds = 8;
 const double _inBed = 1.5;
 const double _thumb = 72;
-const int _cell = 400, _stages = 4;
+const int _cell = 400;
+const int _stages = 4;
 const _still = (x: 0.0, z: 0.0);
 
 late final Map<String, double> _heights;
@@ -61,7 +65,8 @@ Future<void> main() async {
 }
 
 Map<String, Clip> clipsOf(String kind, int stage) {
-  final who = keyOf(kind, stage), high = _heights[who]!;
+  final who = keyOf(kind, stage);
+  final high = _heights[who]!;
   final w = Walker.still(who, high);
   final all = Walker(who, high, acts: true);
   final skip = Walker(who, high, trip: true, skips: true);
@@ -169,8 +174,8 @@ class KitLab extends StatefulWidget {
 class _KitLabState extends State<KitLab> with SingleTickerProviderStateMixin {
   static const String _follow = 'follow finger';
 
-  late final Ticker _ticker = createTicker(_tick)..start();
-  final _frame = ValueNotifier(0.0);
+  late final Ticker _ticker;
+  final _frame = ValueNotifier<double>(0);
   String _kind = species.first;
   int _stage = _stages;
   late Map<String, Clip> _clips = clipsOf(_kind, _stage);
@@ -219,7 +224,9 @@ class _KitLabState extends State<KitLab> with SingleTickerProviderStateMixin {
   });
 
   void _paint(Canvas canvas) {
-    final now = _frame.value, t = now - _from, clip = _clips[_name];
+    final now = _frame.value;
+    final t = now - _from;
+    final clip = _clips[_name];
     if (clip != null && t < clip.seconds) {
       clip.paint(canvas, t, now, _look);
     } else {
@@ -231,7 +238,7 @@ class _KitLabState extends State<KitLab> with SingleTickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    _ticker;
+    _ticker = createTicker(_tick)..start();
   }
 
   @override
