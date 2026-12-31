@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
+import 'package:seed_app/features/actions/domain/constants/action_icons.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/actions/presentation/widgets/action_card.dart';
 import 'package:seed_app/features/sdg/data/sdg_goals_loader.dart';
@@ -50,6 +51,23 @@ void main() {
         ),
       );
     }
+
+    testWidgets('the symbol and the bell are level for any title', (
+      tester,
+    ) async {
+      for (final name in ['Bike', 'Attend Eco Group Meeting About It']) {
+        await tester.pumpWidget(
+          buildCard(action: testAction.copyWith(nameEn: name)),
+        );
+        await tester.pumpAndSettle();
+        double topOf(Finder icon) => tester.getTopLeft(icon).dy;
+        expect(
+          topOf(find.byIcon(getActionIcon(testAction.iconName))),
+          topOf(find.byIcon(Icons.notifications_none)),
+          reason: name,
+        );
+      }
+    });
 
     testWidgets('displays action name in English', (tester) async {
       // ignore: avoid_redundant_argument_values

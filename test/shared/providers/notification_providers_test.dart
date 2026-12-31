@@ -1,11 +1,13 @@
 import 'dart:async';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/constants/app_constants.dart';
+import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/actions/data/models/action_log_model.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
@@ -242,6 +244,8 @@ void main() {
       AsyncValue<Garden> garden = const AsyncData({}),
       Object? loading,
       Object? failing,
+      Duration? retry,
+      Stream<bool>? settled,
     }) async {
       final notifications = _RecordingNotifications();
       now = DateTime(2026, 11, 7, 9);
@@ -268,7 +272,17 @@ void main() {
                 ),
                 isTodayChallengeCompletedProvider.overrideWithValue(doneToday),
                 clockProvider.overrideWithValue(() => now),
-                ecoFactsProvider.overrideWith((_) => facts),
+                startupSettledProvider.overrideWithBuild((_, notifier) {
+                  settled?.listen((value) => notifier.state = value);
+                  return settled == null && loading != startupSettledProvider;
+                }),
+                ecoFactsProvider.overrideWith(
+                  (_) => loading == ecoFactsProvider
+                      ? Completer<List<EcoFact>>().future
+                      : failing == ecoFactsProvider
+                      ? Future.error(const FormatException())
+                      : Future.value(facts),
+                ),
                 savedGardenProvider.overrideWithValue(garden),
                 notificationServiceProvider.overrideWithValue(notifications),
                 actionLibraryProvider.overrideWith(
@@ -285,7 +299,7 @@ void main() {
                 ),
               ],
               warm: userSettingsProvider,
-              retry: (_, _) => null,
+              retry: (_, _) => retry,
             ))
             ..listen(authStateChangesProvider, (_, _) {})
             ..listen(todayActionsProvider, (_, _) {})
@@ -299,7 +313,8 @@ void main() {
       if (loading != todayActionsProvider) {
         await c.read(todayActionsProvider.future);
       }
-      await c.read(ecoFactsProvider.future);
+      c.listen(ecoFactsProvider, (_, _) {});
+      await pumpEventQueue();
       await c.read(reminderSchedulerProvider.future);
       return notifications;
     }
@@ -385,8 +400,10 @@ void main() {
         authStateChangesProvider,
         userSettingsProvider,
         currentUserProvider,
+        ecoFactsProvider,
         actionLibraryProvider,
         todayActionsProvider,
+        startupSettledProvider,
       ]) {
         final notifications = await run(
           loading: provider,
@@ -413,6 +430,74 @@ void main() {
         expect(notifications.calls, isEmpty);
       });
     }
+
+    test('uses the fixed text at once while failed facts retry', () async {
+      final notifications = await run(
+        failing: ecoFactsProvider,
+        retry: const Duration(minutes: 1),
+        settings: const UserSettingsModel(language: 'en'),
+      );
+
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      expect(notifications.calls.single, isNotEmpty);
+      expect(
+        {for (final r in notifications.calls.single) r.body},
+        {l10n.notifReminderBody},
+      );
+    });
+
+    test('settles three seconds after the app starts', () {
+      fakeAsync((async) {
+        final c = ProviderContainer()
+          ..listen(startupSettledProvider, (_, _) {});
+        async.elapse(const Duration(milliseconds: 2999));
+        expect(c.read(startupSettledProvider), isFalse);
+        async.elapse(const Duration(milliseconds: 1));
+        expect(c.read(startupSettledProvider), isTrue);
+        c.dispose();
+      });
+    });
+
+    test('leaves no timer when the app ends before it settles', () {
+      fakeAsync((async) {
+        ProviderContainer()
+          ..listen(startupSettledProvider, (_, _) {})
+          ..dispose();
+        expect(async.pendingTimers, isEmpty);
+      });
+    });
+
+    test('queues once when the app settles', () async {
+      final settled = StreamController<bool>();
+      addTearDown(settled.close);
+      final notifications = await run(
+        settled: settled.stream,
+        settings: const UserSettingsModel(),
+      );
+      c.listen(reminderSchedulerProvider, (_, _) {});
+      expect(notifications.calls, isEmpty);
+
+      settled.add(true);
+      await pumpEventQueue();
+
+      expect(notifications.calls.single, isNotEmpty);
+    });
+
+    test(
+      'clears shown notifications at a sign-out before it settles',
+      () async {
+        final notifications = await run(
+          loading: startupSettledProvider,
+          settings: const UserSettingsModel(),
+        );
+        c.listen(reminderSchedulerProvider, (_, _) {});
+        c.read(_uid.notifier).signOut();
+        await c.pump();
+
+        expect(notifications.cleared, 1);
+        expect(notifications.calls, isEmpty);
+      },
+    );
 
     test('reschedules on resume, as the time zone may have changed', () async {
       final notifications = await run(settings: const UserSettingsModel());

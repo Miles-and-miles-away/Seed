@@ -20,8 +20,6 @@ import 'package:seed_app/features/auth/presentation/providers/auth_providers.dar
 import 'package:seed_app/features/challenge/challenge.dart';
 import 'package:seed_app/features/garden/presentation/providers/garden_providers.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
-import 'package:seed_app/features/progress/presentation/providers/co2_chart_data_provider.dart';
-import 'package:seed_app/features/progress/presentation/providers/co2_stats_provider.dart';
 import 'package:seed_app/features/progress/presentation/providers/progress_providers.dart';
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/shared/models/custom_action_model.dart';
@@ -42,7 +40,10 @@ part 'actions_providers.g.dart';
 
 @riverpod
 ActionLibraryRemoteDataSource actionLibraryDataSource(Ref ref) {
-  return ActionLibraryRemoteDataSource(firestore: ref.watch(firestoreProvider));
+  return ActionLibraryRemoteDataSource(
+    firestore: ref.watch(firestoreProvider),
+    clock: ref.watch(clockProvider),
+  );
 }
 
 @riverpod
@@ -82,7 +83,8 @@ const actionHistoryPageSize = 50;
 ///
 /// keepAlive + one-shot get: the library is read-only reference data,
 /// so a persistent snapshots() listener adds overhead for no benefit.
-/// Cache first: a reseed shows on the start after the one that fetches it.
+/// Cache first, with one server read a day: a reseed shows on the start or
+/// day after the one that fetches it.
 @Riverpod(keepAlive: true)
 Future<List<ActionModel>> actionLibrary(Ref ref) {
   return ref.watch(actionLibraryDataSourceProvider).getActions();
@@ -115,7 +117,8 @@ Stream<List<ActionLogModel>> userActionLogs(Ref ref) async* {
       .map((logs) => mergeWaitingLogs(logs, waiting));
 }
 
-const _recentLogsRead = 30;
+/// Logs repeat, so this reads more than it shows. Each one is billed.
+const _recentLogsRead = 10;
 const _maxRecentActions = 4;
 
 /// The library actions behind the latest logs, newest first. Read once per
@@ -551,20 +554,8 @@ class ActionLogNotifier extends _$ActionLogNotifier {
     }
 
     if (result.hasValue && result.asData?.value != null) {
-      // The chart/stats providers are keyed on the user id (not the
-      // whole user doc) to avoid re-querying on every doc change, so
-      // refresh them explicitly at the one moment their data moves.
-      if (ref.mounted) {
-        ref
-          ..invalidate(co2StatsProvider)
-          ..invalidate(trendWindowSummariesProvider)
-          ..invalidate(co2TrendDataProvider)
-          ..invalidate(co2CategoryDataProvider)
-          ..invalidate(calendarMonthProvider)
-          ..invalidate(monthCalendarDataProvider);
-        if (result.value?.eggStreakReset ?? false) {
-          ref.read(eggStreakResetSignalProvider.notifier).fire();
-        }
+      if (ref.mounted && (result.value?.eggStreakReset ?? false)) {
+        ref.read(eggStreakResetSignalProvider.notifier).fire();
       }
 
       // Telemetry must never gate the points animation, which fires as
@@ -581,7 +572,10 @@ class ActionLogNotifier extends _$ActionLogNotifier {
   /// Reads the summary itself: [todaySummaryProvider] pauses while no
   /// visible screen shows it.
   Future<int> _goalCountToday(String userId) async {
-    final shown = ref.read(todaySummaryProvider).value?.goalCount ?? 0;
+    // A read of the unopened provider would load the whole month.
+    final shown = ref.read(todaySummaryProvider.exists)
+        ? ref.read(todaySummaryProvider).value?.goalCount ?? 0
+        : 0;
     try {
       final summary = await ref
           .read(progressRepositoryProvider)

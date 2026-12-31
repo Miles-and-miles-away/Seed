@@ -27,10 +27,9 @@ class EcoDexNextUpSection extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final locale = l10n.localeName;
     final user = ref.watch(currentUserProvider).value;
-    final entriesAsync = ref.watch(ecoDexEntriesProvider);
-    final entries = entriesAsync.value;
+    final entries = ref.watch(ecoDexEntriesProvider);
 
-    if (user == null || entries == null) return const SizedBox.shrink();
+    if (user == null) return const SizedBox.shrink();
     final zeroCo2Ids = ref.watch(zeroCo2ActionIdsProvider);
     final discoveredCount = entries.where((e) => e.isDiscovered).length;
 

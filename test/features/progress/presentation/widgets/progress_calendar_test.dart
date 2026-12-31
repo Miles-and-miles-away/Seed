@@ -1,11 +1,11 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/progress/domain/entities/calendar_day_data.dart';
 import 'package:seed_app/features/progress/presentation/providers/progress_providers.dart';
+import 'package:seed_app/features/progress/presentation/widgets/calendar_day_cell.dart';
+import 'package:seed_app/features/progress/presentation/widgets/day_detail_bottom_sheet.dart';
 import 'package:seed_app/features/progress/presentation/widgets/progress_calendar.dart';
 import 'package:seed_app/shared/providers/app_language_provider.dart';
 import 'package:seed_app/shared/widgets/widgets.dart';
@@ -70,9 +70,7 @@ void main() {
           selectedMonthProvider.overrideWith(
             () => TestSelectedMonth(testMonth),
           ),
-          monthCalendarDataProvider.overrideWith(
-            (ref) => Future.value(testData),
-          ),
+          monthCalendarDataProvider.overrideWithValue(AsyncData(testData)),
         ],
         child: MaterialApp(
           locale: locale,
@@ -176,35 +174,37 @@ void main() {
       expect(find.byIcon(Icons.chevron_right), findsOneWidget);
     });
 
-    testWidgets('shows loading indicator while fetching data', (tester) async {
+    testWidgets('shows the day numbers while the month loads', (tester) async {
+      final semantics = tester.ensureSemantics();
       setMobileScreenSize(tester);
       addTearDown(() => resetScreenSize(tester));
 
-      // Use a completer so we can control when the future completes
-      final completer = Completer<List<CalendarDayData>>();
-
-      final widget = ProviderScope(
-        overrides: [
-          selectedMonthProvider.overrideWith(
-            () => TestSelectedMonth(DateTime(2024)),
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            selectedMonthProvider.overrideWith(
+              () => TestSelectedMonth(DateTime(2024)),
+            ),
+            monthCalendarDataProvider.overrideWithValue(const AsyncLoading()),
+            effectiveDailyGoalTargetProvider.overrideWithValue(3),
+          ],
+          child: const MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: appSupportedLocales,
+            home: Scaffold(body: ProgressCalendar()),
           ),
-          monthCalendarDataProvider.overrideWith((ref) => completer.future),
-        ],
-        child: const MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: appSupportedLocales,
-          home: Scaffold(body: ProgressCalendar()),
         ),
       );
 
-      await tester.pumpWidget(widget);
-      await tester.pump(); // Initial build
-
-      expect(find.byType(SkeletonGrid), findsOneWidget);
-
-      // Complete the future to clean up
-      completer.complete(<CalendarDayData>[]);
+      expect(find.byType(SkeletonGrid), findsNothing);
+      expect(find.byType(CalendarDayCell), findsNWidgets(31));
+      expect(find.text('31'), findsOneWidget);
+      expect(find.bySemanticsLabel('Loading'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('actions logged')), findsNothing);
+      await tester.tap(find.text('15'), warnIfMissed: false);
       await tester.pump();
+      expect(find.byType(DayDetailBottomSheet), findsNothing);
+      semantics.dispose();
     });
 
     testWidgets('displays calendar grid with days', (tester) async {
@@ -289,8 +289,8 @@ void main() {
           selectedMonthProvider.overrideWith(
             () => TestSelectedMonth(DateTime(2024)),
           ),
-          monthCalendarDataProvider.overrideWith(
-            (ref) async => [day(1), day(2), day(3, isFuture: true)],
+          monthCalendarDataProvider.overrideWithValue(
+            AsyncData([day(1), day(2), day(3, isFuture: true)]),
           ),
         ],
         child: const MaterialApp(

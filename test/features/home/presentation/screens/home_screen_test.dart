@@ -548,7 +548,7 @@ void main() {
             ),
           ),
           ecoDexEntriesProvider.overrideWith(
-            (_) async => [
+            (_) => [
               for (final (id, count) in [('far', 100), ('near', 10)])
                 EcoDexEntryState(
                   entry: ecoDexEntry(

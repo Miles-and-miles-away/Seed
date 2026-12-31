@@ -49,8 +49,10 @@ class _RainbowSunWidgetState extends State<RainbowSunWidget>
       curve: Curves.easeOutCubic,
     );
 
-    // Start animation on first build
-    _controller.forward();
+    // After the first frame, so a slow one does not skip the start.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _controller.forward();
+    });
   }
 
   @override
@@ -132,10 +134,14 @@ class EmptyRainbowSun extends StatelessWidget {
         children: [
           if (mascotPeeks) MascotPeek(child: sun) else sun,
           const SizedBox(height: spacingLg),
-          Text(
-            AppLocalizations.of(context).progressSunEmptyHint,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: spacingLg),
+            child: Text(
+              AppLocalizations.of(context).progressSunEmptyHint,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
         ],

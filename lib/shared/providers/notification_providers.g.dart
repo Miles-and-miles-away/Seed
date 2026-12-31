@@ -107,6 +107,64 @@ final class FcmServiceProvider
 
 String _$fcmServiceHash() => r'ee96047a03c23756073a596e4080dd0c835cda88';
 
+/// Whether Home has had time to settle after the app started.
+
+@ProviderFor(StartupSettled)
+final startupSettledProvider = StartupSettledProvider._();
+
+/// Whether Home has had time to settle after the app started.
+final class StartupSettledProvider
+    extends $NotifierProvider<StartupSettled, bool> {
+  /// Whether Home has had time to settle after the app started.
+  StartupSettledProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'startupSettledProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$startupSettledHash();
+
+  @$internal
+  @override
+  StartupSettled create() => StartupSettled();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$startupSettledHash() => r'5e2a4802dcd9d1067797c3059c4a06e263d14111';
+
+/// Whether Home has had time to settle after the app started.
+
+abstract class _$StartupSettled extends $Notifier<bool> {
+  bool build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<bool, bool>,
+              bool,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 /// Keeps the pending reminders in step with the settings, today's
 /// challenge and logs, and the app language. Kept alive from SeedApp,
 /// and rebuilt on resume in case the time zone changed.
@@ -161,7 +219,7 @@ final class ReminderSchedulerProvider
   }
 }
 
-String _$reminderSchedulerHash() => r'2327ad8f3e161fb1c0147f5096a4a64823363cae';
+String _$reminderSchedulerHash() => r'2e63691e583291faa12bb1e44b90afcfbb5cc603';
 
 /// Whether the OS lets this app post notifications, or null until it
 /// has asked the user. Rechecked on resume since the user changes it in
