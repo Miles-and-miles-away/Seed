@@ -9,7 +9,9 @@ import 'dart:ui';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'cast.dart';
+import 'coral.dart';
 import 'effects.dart';
+import 'garden.dart';
 import 'gestures.dart';
 import 'kit.dart';
 import 'seed.dart';
@@ -72,6 +74,19 @@ const _pointers = {
   'up': Offset(0, -1),
   'down': Offset(0, 1),
 };
+
+/// The places of the companions of [w] in [p].
+List<Offset> _companions(Walker w, Pose p) {
+  if (p.free case final ways?) return [for (final f in ways) f.on(p.yaw)];
+  if (w.who == 'seed4') {
+    final s = seed4Form(p);
+    return [bird4(s, p, canopy4Path(s, p))];
+  }
+  return [
+    for (final (i, at) in shoals[w.who]!.indexed)
+      stand + at + (p.drift?[i].by ?? Offset.zero),
+  ];
+}
 
 void main() {
   test('a tap while the mascot looks at a finger has no jump', () async {
@@ -205,6 +220,79 @@ void main() {
             }
             last = now;
           }
+        }
+      }
+    }
+  });
+
+  test('the companions make way for a walk and for garden work', () async {
+    for (final who in const ['seed4', 'coral3', 'coral4']) {
+      final w = await _still(who);
+      final walk = Walker(who, await _heightOf(who), trip: true);
+      final moves = <String, (double, Pose Function(double, double))>{
+        'walk': (
+          walk.tripEnd,
+          (t, s) => makeWay(w, idle(w, t), walk.at(s).$1, s, walk.tripEnd),
+        ),
+        for (final act in GardenAct.values)
+          act.name: (
+            act.seconds,
+            (t, s) => work(
+              w,
+              act,
+              act.tool ?? Tool.can,
+              t,
+              s / act.seconds,
+              over: idle(w, t),
+            ).$1,
+          ),
+      };
+      for (final MapEntry(key: name, value: (long, at)) in moves.entries) {
+        for (var from = 0.25; from < idleLoop; from += 0.25) {
+          Pose? last;
+          for (var f = 0; f * _frame <= long; f++) {
+            final s = f * _frame;
+            final p = at(from + s, s);
+            final why = '$who $from $name at $s';
+            final now = _companions(w, p);
+            final was = _companions(w, last ?? idle(w, from - _frame));
+            for (var i = 0; i < now.length; i++) {
+              expect((now[i] - was[i]).distance, lessThan(12), reason: why);
+            }
+            for (final free in p.free ?? const <Free>[]) {
+              expect(free.before(p.yaw), isFalse, reason: why);
+            }
+            if (s > 0.5 && s < long - 0.5) expect(p.free, isNull, reason: why);
+            last = p;
+          }
+          final rest = idle(w, from + long);
+          if (rest.free == null) continue;
+          final end = _companions(w, rest);
+          for (final (i, now) in _companions(
+            w,
+            at(from + long, long),
+          ).indexed) {
+            expect((now - end[i]).distance, lessThan(1), reason: '$who $name');
+          }
+        }
+      }
+    }
+  });
+
+  test('the parts on the ground sink for garden work', () async {
+    for (final who in const ['coral4', 'fungi4']) {
+      final w = await _still(who);
+      for (final act in GardenAct.values) {
+        List<double> at(double s) =>
+            work(w, act, act.tool ?? Tool.can, s, s / act.seconds).$1.ground!;
+        expect(at(0), everyElement(1), reason: who);
+        expect(at(act.seconds), everyElement(1), reason: who);
+        for (var s = _frame; s < act.seconds; s += _frame) {
+          for (final (i, now) in at(s).indexed) {
+            expect(now, closeTo(at(s - _frame)[i], 0.13), reason: '$who $s');
+          }
+          if (s < 0.56 || s > act.seconds - 0.56) continue;
+          expect(at(s), everyElement(0), reason: '$who ${act.name} $s');
         }
       }
     }
