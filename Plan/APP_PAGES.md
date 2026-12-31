@@ -227,13 +227,23 @@ available / blocked).
 
 Rainbow sun daily-goal tracker plus three segmented views: Calendar,
 Impact, and Eco-Dex.
-- Links: none (see Action History below)
+- Links: `/log-action` ("Log an Action" under the sun). See also Action
+  History below
 - Functionality: segmented control (Calendar / Impact / Eco-Dex; text
   labels only, no icons, scaled together when a translation is too long
   for its segment), calendar grid. The daily target is 3 until the user sets
-  one. After the first log of a day, "Set Your Daily Goal" under the sun
-  opens the target picker (full-screen dialog, no route), and the button
-  goes away once a target is set. Supports a
+  one. Until then, a button under the sun shows "Log an Action" before the
+  first log of a day. After that log, "Set Your Daily Goal" takes the same
+  place and opens the target picker (full-screen dialog, no route). The
+  button goes away once a target is set. The button and the "Daily goal
+  reached!" badge keep their places while hidden, so the calendar does not
+  move. The
+  sun and the calendar read one live month: a log shows at once, offline
+  too, and the day numbers show while the month loads. After one second
+  with no data the sun area shows a spinner and the days are dim. If the
+  listener fails later, the days it has read stay. At midnight the
+  calendar keeps the month on screen, except when a new month starts: then
+  it goes to that month. Supports a
   `?tab=` query parameter (`calendar` / `impact` / `ecodex`) so other
   screens can deep-link to a specific segment. While no action is
   logged today, the calendar shows a small sun, and on one visit in
@@ -253,6 +263,12 @@ burgers), and trend / category charts of the same window.
   daily-trend scatter chart with dashed mean line; category donut
   (Top 5 + Other) with center kg total and color-dot legend. Charts
   hide themselves when the window has insufficient data.
+- Live data: numbers and charts use the same live months as the
+  calendar, so a log counts at once, also while it waits offline. The
+  total card and the equivalency cards keep their place while the
+  months load, then the total and the charts show together. After one
+  second with no data the card shows a spinner. On a change of period
+  the last total stays, and it is dim after one second.
 
 ### Eco-Dex (embedded in Progress)
 Encyclopedia of planet facts organized by category, with a progress

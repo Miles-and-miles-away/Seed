@@ -1,7 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
-import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/progress/data/models/daily_summary_model.dart';
 import 'package:seed_app/features/progress/domain/entities/co2_chart_data.dart';
 import 'package:seed_app/features/progress/domain/entities/time_period.dart';
@@ -19,40 +18,24 @@ part 'co2_chart_data_provider.g.dart';
 /// window contributes one point; missing days are simply absent.
 /// The average is taken across days with data only -- folding in
 /// implicit zeros would pull the line down for users who skip days.
-/// One fetch of the trend window shared by the trend and category
-/// charts (they previously each ran the identical query). Keyed on
-/// the user id; refreshed explicitly after logging and at day change.
 @riverpod
-Future<List<DailySummaryModel>> trendWindowSummaries(
-  Ref ref,
-  TimePeriod period,
-) async {
-  final userId = ref.watch(userIdProvider);
-  if (userId == null) return const [];
-
+AsyncValue<Co2TrendData> co2TrendData(Ref ref, TimePeriod period) {
   final range = TimePeriodRange.trendWindow(
     period,
     now: ref.watch(clockProvider)(),
   );
-  final summaries = await ref
-      .watch(progressRepositoryProvider)
-      .getSummariesForDateRange(userId, range.start, range.end);
-  ref.keepBriefly();
-  return summaries;
+  return ref
+      .watch(impactSummariesProvider(period))
+      .whenData((summaries) => buildTrendData(summaries, range));
 }
 
-@riverpod
-Future<Co2TrendData> co2TrendData(Ref ref, TimePeriod period) async {
-  final range = TimePeriodRange.trendWindow(
-    period,
-    now: ref.watch(clockProvider)(),
-  );
-  final summaries = await ref.watch(
-    trendWindowSummariesProvider(period).future,
-  );
-
+/// The points of the days inside [range], in order of date.
+Co2TrendData buildTrendData(
+  List<DailySummaryModel> summaries,
+  DateRange range,
+) {
   final points =
-      summaries
+      summariesIn(range, summaries)
           .map(
             // `s.date` is always `YYYY-MM-DD` written by ProgressRepository;
             // date-only ISO strings parse to local midnight.
@@ -84,17 +67,22 @@ Future<Co2TrendData> co2TrendData(Ref ref, TimePeriod period) async {
 /// (e.g. data written by a future build that introduced a new
 /// category) flow into Other rather than being dropped.
 @riverpod
-Future<Co2CategoryData> co2CategoryData(Ref ref, TimePeriod period) async {
-  final summaries = await ref.watch(
-    trendWindowSummariesProvider(period).future,
+AsyncValue<Co2CategoryData> co2CategoryData(Ref ref, TimePeriod period) {
+  final range = TimePeriodRange.trendWindow(
+    period,
+    now: ref.watch(clockProvider)(),
   );
-  return buildCategoryData(summaries);
+  return ref
+      .watch(impactSummariesProvider(period))
+      .whenData(
+        (summaries) => buildCategoryData(summariesIn(range, summaries)),
+      );
 }
 
 /// Pure aggregator extracted from the provider so it can be unit
 /// tested without firestore or auth. Exposed for tests via this
 /// library's public surface.
-Co2CategoryData buildCategoryData(List<DailySummaryModel> summaries) {
+Co2CategoryData buildCategoryData(Iterable<DailySummaryModel> summaries) {
   final byCategory = <ActionCategory?, int>{};
   for (final summary in summaries) {
     summary.categoryCo2Grams.forEach((key, grams) {

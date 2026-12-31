@@ -1,16 +1,16 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/core/utils/date_helpers.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
+import 'package:seed_app/features/actions/presentation/providers/outbox_providers.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/progress/data/models/daily_summary_model.dart';
-import 'package:seed_app/features/progress/data/repositories/progress_repository.dart';
 import 'package:seed_app/features/progress/domain/entities/time_period.dart';
 import 'package:seed_app/features/progress/domain/services/time_period_range.dart';
 import 'package:seed_app/features/progress/presentation/providers/co2_chart_data_provider.dart';
-import 'package:seed_app/features/progress/presentation/providers/progress_providers.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
 
 DailySummaryModel _summary(String date, Map<String, int> byCategory) {
@@ -178,13 +178,21 @@ void main() {
         overrides: [
           _clock,
           userIdProvider.overrideWithValue('u'),
-          progressRepositoryProvider.overrideWith(
-            (_) => ProgressRepository(firestore, clock: () => _now),
-          ),
+          firestoreProvider.overrideWithValue(firestore),
+          summaryOverlayProvider.overrideWithValue((days, _, _) => days),
         ],
       );
       addTearDown(c.dispose);
       return c;
+    }
+
+    Future<T> loaded<T>(
+      ProviderContainer c,
+      ProviderListenable<AsyncValue<T>> provider,
+    ) async {
+      c.listen(provider, (_, _) {});
+      await pumpEventQueue();
+      return c.read(provider).requireValue;
     }
 
     test('co2TrendData sorts one point per day and averages them', () async {
@@ -193,8 +201,9 @@ void main() {
       await seed(daysAgo(3), 200);
       await seed(daysAgo(8), 999);
 
-      final data = await container().read(
-        co2TrendDataProvider(TimePeriod.thisWeek).future,
+      final data = await loaded(
+        container(),
+        co2TrendDataProvider(TimePeriod.thisWeek),
       );
 
       expect(data.points.map((p) => p.grams), [200, 100, 300]);
@@ -209,38 +218,24 @@ void main() {
       expect(data.isPlottable, isTrue);
     });
 
-    test('a period is kept until it is invalidated', () async {
-      await seed(today, 300);
-      final c = container();
-      Future<int> grams() async => (await c.read(
-        trendWindowSummariesProvider(TimePeriod.thisWeek).future,
-      )).fold<int>(0, (sum, s) => sum + s.totalCo2Grams);
-      expect(await grams(), 300);
-
-      await seed(today, 500);
-      await pumpEventQueue();
-      expect(await grams(), 300);
-
-      c.invalidate(trendWindowSummariesProvider);
-      expect(await grams(), 500);
-    });
-
     test('the month window reaches back 30 days', () async {
       await seed(today, 300);
       await seed(daysAgo(8), 999);
       await seed(daysAgo(29), 50);
       await seed(daysAgo(30), 1);
 
-      final data = await container().read(
-        co2TrendDataProvider(TimePeriod.thisMonth).future,
+      final data = await loaded(
+        container(),
+        co2TrendDataProvider(TimePeriod.thisMonth),
       );
 
       expect(data.points.map((p) => p.grams), [50, 999, 300]);
     });
 
     test('an empty window has no points and a zero average', () async {
-      final data = await container().read(
-        co2TrendDataProvider(TimePeriod.today).future,
+      final data = await loaded(
+        container(),
+        co2TrendDataProvider(TimePeriod.today),
       );
 
       expect(data.points, isEmpty);
@@ -251,8 +246,9 @@ void main() {
     test('a single day is not plottable', () async {
       await seed(today, 300);
 
-      final data = await container().read(
-        co2TrendDataProvider(TimePeriod.today).future,
+      final data = await loaded(
+        container(),
+        co2TrendDataProvider(TimePeriod.today),
       );
 
       expect(data.points, hasLength(1));
@@ -264,8 +260,9 @@ void main() {
       await seed(daysAgo(1), 75, const {'transport': 50, 'food': 25});
       await seed(daysAgo(8), 500, const {'energy': 500});
 
-      final data = await container().read(
-        co2CategoryDataProvider(TimePeriod.thisWeek).future,
+      final data = await loaded(
+        container(),
+        co2CategoryDataProvider(TimePeriod.thisWeek),
       );
 
       expect(data.totalGrams, 175);
@@ -282,17 +279,14 @@ void main() {
         overrides: [
           _clock,
           userIdProvider.overrideWithValue(null),
-          progressRepositoryProvider.overrideWith(
-            (_) => ProgressRepository(firestore, clock: () => _now),
-          ),
+          firestoreProvider.overrideWithValue(firestore),
+          summaryOverlayProvider.overrideWithValue((days, _, _) => days),
         ],
       );
       addTearDown(c.dispose);
 
-      final trend = await c.read(co2TrendDataProvider(TimePeriod.today).future);
-      final donut = await c.read(
-        co2CategoryDataProvider(TimePeriod.today).future,
-      );
+      final trend = await loaded(c, co2TrendDataProvider(TimePeriod.today));
+      final donut = await loaded(c, co2CategoryDataProvider(TimePeriod.today));
 
       expect(trend.points, isEmpty);
       expect(donut.isPlottable, isFalse);
