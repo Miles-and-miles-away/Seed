@@ -19,6 +19,7 @@ import 'package:seed_app/features/garden/presentation/drawn/plants/strawberry.da
 import 'package:seed_app/features/garden/presentation/drawn/plants/sunflower.dart';
 import 'package:seed_app/features/garden/presentation/drawn/plants/trumpet.dart';
 import 'package:seed_app/features/garden/presentation/drawn/plants/twin_vine.dart';
+import 'package:seed_app/features/garden/presentation/drawn/still_images.dart';
 
 /// The colours of the ground that a plant stands in: under its [foot], the
 /// [mound] and [hollow] round a seed, and the [bump] over a sleeping sprout.
@@ -74,7 +75,13 @@ Offset plantTop(PlantKind? kind, PlantHealth health) => health.dormant
     ? const Offset(0, -dormantHeight)
     : health.stage == 0
     ? const Offset(0, -_sownHeight)
-    : droopedTop(plantArt(kind).heights[health.stage - 1], health.witherStep);
+    : droopedTop(plantArt(kind).heights[health.stage - 1], _wither(health));
+
+/// How dry a plant looks. The last wither step of a stage looks like the
+/// first one of the stage below.
+int _wither(PlantHealth health) => health.witherStep == 0 || health.stage == 0
+    ? health.witherStep
+    : plantStageCount - health.stage + health.witherStep;
 
 /// How far a plant reaches to each side, in design units.
 double plantReach(PlantKind? kind, PlantHealth health) => health.dormant
@@ -87,6 +94,9 @@ final Map<(PlantKind?, int, int, bool), Picture> _stills = {};
 final Map<(PlantKind?, int, bool, PlantSoil), Picture> _sown = {};
 final Map<(bool, PlantSoil), Picture> _dormants = {};
 
+/// Room for the line round a plant, and for what hangs over its reach.
+const double _stillMargin = 14;
+
 Picture _record(void Function(Canvas canvas) paint) {
   final recorder = PictureRecorder();
   paint(Canvas(recorder));
@@ -94,7 +104,8 @@ Picture _record(void Function(Canvas canvas) paint) {
 }
 
 /// Paints one plant with the origin where it leaves the soil, in the
-/// design units of the drawn mascots.
+/// design units of the drawn mascots. Its still parts come from [images], if
+/// any, for a screen with [density] pixels per unit.
 void paintPlant(
   Canvas canvas,
   PlantKind? kind,
@@ -102,16 +113,22 @@ void paintPlant(
   PlantSoil soil = plantEarth,
   Color wet = const Color(0x00000000),
   PlantMoment moment = _still,
+  StillImages? images,
+  double density = 1,
 }) {
   final dark = moment.dark;
   final light = dark ? plantMoonlight : null;
   final (:stage, :witherStep, :dormant, wateringsToGrow: _) = health;
-  final brush = PlantBrush(canvas, witherStep: witherStep, light: light);
+  final wither = _wither(health);
+  final brush = PlantBrush(canvas, wither: wither, light: light);
   if (soil.foot.a > 0) {
-    brush.oval(const Offset(0, 1), 24, 9, Color.alphaBlend(wet, soil.foot));
+    PlantBrush(
+      canvas,
+      light: light,
+    ).oval(const Offset(0, 1), 24, 9, Color.alphaBlend(wet, soil.foot));
   }
   Picture recorded(void Function(PlantBrush brush) paint) => _record(
-    (canvas) => paint(PlantBrush(canvas, witherStep: witherStep, light: light)),
+    (canvas) => paint(PlantBrush(canvas, wither: wither, light: light)),
   );
   if (dormant) {
     canvas.drawPicture(
@@ -134,11 +151,26 @@ void paintPlant(
   canvas.save();
   brush.droop();
   if (health.fullGrown) art.paintBehind(brush, moment);
-  canvas.drawPicture(
-    _stills[(kind, stage, witherStep, dark)] ??= recorded(
-      (brush) => art.paint(brush, stage),
-    ),
-  );
+  final key = (kind, stage, witherStep, dark);
+  final still = _stills[key] ??= recorded((brush) => art.paint(brush, stage));
+  if (images == null) {
+    canvas.drawPicture(still);
+  } else {
+    final reach = art.reaches[stage - 1] + _stillMargin;
+    final area = Rect.fromLTRB(
+      -reach,
+      -art.heights[stage - 1] - _stillMargin,
+      reach,
+      _stillMargin,
+    );
+    images.draw(
+      canvas,
+      key,
+      area,
+      density,
+      (canvas) => canvas.drawPicture(still),
+    );
+  }
   if (health.fullGrown) art.paintFront(brush, moment);
   canvas.restore();
 }

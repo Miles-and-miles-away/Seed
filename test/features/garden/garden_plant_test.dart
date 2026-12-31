@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:seed_app/core/utils/date_helpers.dart';
@@ -86,29 +84,11 @@ void main() {
     expect(_plant(9).healthOn(_on('2030-01-01')).dormant, isTrue);
   });
 
-  test('dry days count from the last water or the last action', () {
-    final plant = _plant(6);
-    for (final (action, step) in [('', 2), (_day(1), 1), (_day(3), 0)]) {
+  test('dry days count from the last water, whatever the last action', () {
+    for (final action in ['', _day(1), _day(5)]) {
       final today = _on(_day(5), lastAction: action);
-      expect(plant.healthOn(today).witherStep, step, reason: action);
+      expect(_plant(6).healthOn(today).witherStep, 2, reason: action);
     }
-    final watered = _plant(6, _day(4));
-    final earlier = _on(_day(8), lastAction: _day(1));
-    expect(watered.healthOn(earlier).witherStep, 1);
-    expect(watered.healthOn(earlier).fullGrown, isTrue);
-  });
-
-  test('an action of today keeps a dry plant fresh, and no other plant', () {
-    final today = _on(_day(3), lastAction: _day(3));
-    expect(_plant(6).keptFreshOn(today), isTrue);
-    expect(_plant(6, _day(2)).keptFreshOn(today), isFalse);
-    expect(_plant(0, '').keptFreshOn(today), isFalse);
-    expect(mysteryPlant.keptFreshOn(today), isFalse);
-    expect(
-      _plant(6).keptFreshOn(_on(_day(4), lastAction: _day(3))),
-      isFalse,
-      reason: 'the action was yesterday',
-    );
   });
 
   test('a plant that lost a stage knows it until its water', () {
@@ -119,9 +99,23 @@ void main() {
     expect(smaller, isNotEmpty);
     final dry = _on(_day(smaller.first));
     expect(_plant(6).healthOn(dry).stage, plantStageCount - 1);
+    expect(_plant(6).wateredOn(dry), _plant(4, dry.date));
     expect(_plant(6).wateredOn(dry).lostGrowthOn(dry), isFalse);
     expect(_plant(6).lostGrowthOn(_on(_day(40))), isFalse);
     expect(mysteryPlant.lostGrowthOn(dry), isFalse);
+  });
+
+  test('a plant loses growth soon on the last days before each loss', () {
+    List<int> warned(GardenPlant plant) => [
+      for (var day = 0; day <= 40; day++)
+        if (plantsLosingGrowth({(x: 1, y: 1): plant}, date: _day(day)) > 0) day,
+    ];
+    expect(warned(_plant(6)), [5, 6, 12, 13, 19, 20]);
+    expect(warned(_plant(4)), [5, 6, 12, 13]);
+    expect(warned(_plant(2)), [5, 6]);
+    expect(warned(_plant(1)), isEmpty);
+    expect(warned(_plant(0, '')), isEmpty);
+    expect(warned(mysteryPlant), isEmpty);
   });
 
   test('a plant of an unknown kind promises no growth and wants nothing', () {
@@ -132,17 +126,11 @@ void main() {
     }
   });
 
-  test('actions alone keep a plant awake, and its next water grows it', () {
+  test('actions alone do not keep a plant awake', () {
     final today = _on(_day(40), lastAction: _day(40));
-    expect(_plant(4).healthOn(today).stage, 3);
-    expect(_plant(4).healthOn(today).wateringsToGrow, 2);
+    expect(_plant(4).healthOn(today).dormant, isTrue);
     expect(_plant(4).thirstyOn(today), isTrue);
-    expect(_plant(4).wateredOn(today), _plant(5, _day(40)));
-  });
-
-  test('an action on a later day than today counts as today', () {
-    final today = _on(_planted, lastAction: _day(1));
-    expect(_plant(6).healthOn(today), fullHealth);
+    expect(_plant(4).wateredOn(today), _plant(1, _day(40)));
   });
 
   test('a full plant is thirsty only once it withers', () {
@@ -171,7 +159,7 @@ void main() {
     expect(plant.wateredOn(_on(_planted)), _plant(5));
   });
 
-  for (final gap in const [1, 7, 8, 14, 60]) {
+  for (final gap in const [1, 6]) {
     test('water every $gap days grows a seed to a full plant', () {
       var plant = _plant(0, '');
       final stages = <int>[];
@@ -185,22 +173,31 @@ void main() {
     });
   }
 
+  test('water once a week never grows a plant', () {
+    var plant = _plant(2);
+    for (var week = 1; week <= 3; week++) {
+      plant = plant.wateredOn(_on(_day(week * daysPerStageLost)));
+      expect(plant.waterings, 1, reason: 'week $week');
+    }
+  });
+
   for (final days in const [7, 14, 21, 28, 60]) {
-    test('after $days dry days, one water restores and grows', () {
+    test('after $days dry days, water keeps only the stage that shows', () {
       final dry = _on(_day(days));
-      final logged = _on(_day(days), lastAction: _day(days));
       for (var waterings = 1; waterings <= 6; waterings++) {
         final plant = _plant(waterings);
-        final waterFirst = plant.wateredOn(dry);
-        expect(waterFirst, _plant(math.min(waterings + 1, 6), _day(days)));
-        expect(plant.wateredOn(logged), waterFirst);
-        final health = waterFirst.healthOn(dry);
-        expect((health.witherStep, health.dormant), (0, false));
+        final shown = plant.healthOn(dry).stage;
+        final watered = plant.wateredOn(dry);
+        expect(watered, _plant(plantStageWaterings[shown], _day(days)));
         expect(
-          health.stage,
-          greaterThanOrEqualTo(plant.healthOn(_on(_planted)).stage),
+          plant.wateredOn(_on(_day(days), lastAction: _day(days))),
+          watered,
         );
-        expect(waterFirst.healthOn(logged), health);
+        final health = watered.healthOn(dry);
+        expect(
+          (health.stage, health.witherStep, health.dormant),
+          (shown, 0, false),
+        );
       }
     });
   }
@@ -210,7 +207,7 @@ void main() {
       for (final (days, action, gap) in [
         for (var day = 0; day <= 60; day++)
           for (final action in ['', _day(day)])
-            for (final gap in const [1, 6, 7, 8, 14, 60]) (day, action, gap),
+            for (final gap in const [1, 6]) (day, action, gap),
       ]) {
         var plant = _plant(waterings, waterings == 0 ? '' : _planted);
         var today = _on(_day(days), lastAction: action);
@@ -234,12 +231,12 @@ void main() {
   test('one watering wakes a sleeping plant and lets it grow', () {
     final asleep = _plant(1).healthOn(_on(_day(7)));
     expect((asleep.dormant, asleep.stage, asleep.witherStep), (true, 1, 0));
-    expect(asleep.wateringsToGrow, 1);
+    expect(asleep.wateringsToGrow, 2);
 
     final awake = _plant(1).wateredOn(_on(_day(7)));
-    expect(awake, _plant(2, _day(7)));
+    expect(awake, _plant(1, _day(7)));
     expect(awake.healthOn(_on(_day(7))).dormant, isFalse);
-    expect(awake.healthOn(_on(_day(7))).stage, 2);
+    expect(awake.wateredOn(_on(_day(8))).healthOn(_on(_day(8))).stage, 2);
   });
 
   test('a stored day ahead of today counts as today', () {
@@ -306,6 +303,31 @@ void main() {
         middle,
       ),
       (
+        'is the closest by the growth that shows',
+        {
+          near: plant(PlantKind.pinwheel, 3),
+          middle: (
+            kind: PlantKind.pinwheel,
+            waterings: 6,
+            lastWatered: _day(-8),
+          ),
+          far: plant(PlantKind.pinwheel, 4),
+        },
+        near,
+      ),
+      (
+        'is a full-grown one that lost a stage',
+        {
+          near: plant(PlantKind.pinwheel, 6),
+          middle: (
+            kind: PlantKind.pinwheel,
+            waterings: 6,
+            lastWatered: _day(-8),
+          ),
+        },
+        middle,
+      ),
+      (
         'is the first bed of two that are equal',
         {far: plant(PlantKind.pinwheel, 3), near: plant(PlantKind.pinwheel, 5)},
         near,
@@ -354,7 +376,7 @@ void main() {
     });
   });
 
-  test('a golden drop needs its own plant, which still grows', () {
+  test('a magic drop needs its own plant, which still grows', () {
     const bed = (x: 1, y: 1);
     const drop = (day: '2026-01-31', bed: bed, kind: PlantKind.pinwheel);
     for (final (garden, found) in <(Garden, GardenTile?)>[
@@ -363,9 +385,23 @@ void main() {
       ({bed: _plantOf(PlantKind.gourd, 1)}, null),
       ({(x: 3, y: 1): _plantOf(PlantKind.pinwheel, 1)}, null),
     ]) {
-      expect(goldenBedOf(drop, garden), found);
+      expect(magicBedOf(drop, garden, today: _on(_planted)), found);
     }
-    expect(goldenBedOf(null, {bed: _plantOf(PlantKind.pinwheel, 1)}), isNull);
+    expect(
+      magicBedOf(null, {
+        bed: _plantOf(PlantKind.pinwheel, 1),
+      }, today: _on(_planted)),
+      isNull,
+    );
+  });
+
+  test('a magic drop stays on a full plant that lost a stage', () {
+    const bed = (x: 1, y: 1);
+    const drop = (day: '2026-01-31', bed: bed, kind: PlantKind.pinwheel);
+    final garden = {bed: _plantOf(PlantKind.pinwheel, 6)};
+    GardenTile? on(int day) => magicBedOf(drop, garden, today: _on(_day(day)));
+    expect(on(daysPerStageLost - 1), isNull);
+    expect(on(daysPerStageLost), bed);
   });
 }
 

@@ -139,7 +139,7 @@ final class WateringsProvider extends $NotifierProvider<Waterings, Garden> {
   }
 }
 
-String _$wateringsHash() => r'ae12dfe2eadb90720fc06aa4e6c5a85b64b42eaf';
+String _$wateringsHash() => r'72fede337af2c2ed080969bc2ff58514f93e65e4';
 
 /// Plants that just had water, until [gardenDoc] shows them. A round of taps
 /// becomes one write.
@@ -208,6 +208,58 @@ final class GardenDayProvider
 
 String _$gardenDayHash() => r'a11423b8cb2c24b275210191dd37f5eee0dd3700';
 
+/// The garden without the taps that wait for their save.
+
+@ProviderFor(savedGarden)
+final savedGardenProvider = SavedGardenProvider._();
+
+/// The garden without the taps that wait for their save.
+
+final class SavedGardenProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Garden>,
+          AsyncValue<Garden>,
+          AsyncValue<Garden>
+        >
+    with $Provider<AsyncValue<Garden>> {
+  /// The garden without the taps that wait for their save.
+  SavedGardenProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'savedGardenProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$savedGardenHash();
+
+  @$internal
+  @override
+  $ProviderElement<AsyncValue<Garden>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  AsyncValue<Garden> create(Ref ref) {
+    return savedGarden(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<Garden> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<Garden>>(value),
+    );
+  }
+}
+
+String _$savedGardenHash() => r'7c9d22dcb0698b67e9ede634926860f75595f44f';
+
 /// The planted beds of the user's [gardenWorld], with the water of the last
 /// moments.
 
@@ -261,32 +313,32 @@ final class GardenProvider
   }
 }
 
-String _$gardenHash() => r'684dfbc15fd5b44d884b9878812811ec2984a9a2';
+String _$gardenHash() => r'52b2a63e167d850fb16b9727b93ab6118d43528a';
 
-/// The bed where a golden drop waits, or null.
+/// The bed where a magic drop waits, or null.
 
-@ProviderFor(goldenBed)
-final goldenBedProvider = GoldenBedProvider._();
+@ProviderFor(magicBed)
+final magicBedProvider = MagicBedProvider._();
 
-/// The bed where a golden drop waits, or null.
+/// The bed where a magic drop waits, or null.
 
-final class GoldenBedProvider
+final class MagicBedProvider
     extends $FunctionalProvider<GardenTile?, GardenTile?, GardenTile?>
     with $Provider<GardenTile?> {
-  /// The bed where a golden drop waits, or null.
-  GoldenBedProvider._()
+  /// The bed where a magic drop waits, or null.
+  MagicBedProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'goldenBedProvider',
+        name: r'magicBedProvider',
         isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$goldenBedHash();
+  String debugGetCreateSourceHash() => _$magicBedHash();
 
   @$internal
   @override
@@ -295,7 +347,7 @@ final class GoldenBedProvider
 
   @override
   GardenTile? create(Ref ref) {
-    return goldenBed(ref);
+    return magicBed(ref);
   }
 
   /// {@macro riverpod.override_with_value}
@@ -307,7 +359,7 @@ final class GoldenBedProvider
   }
 }
 
-String _$goldenBedHash() => r'bf650c341a8fa3b75f6fb01efa27eb8393f4304f';
+String _$magicBedHash() => r'37112ade86ff3d3e8c5141db7a9e5aac5bd4f860';
 
 /// The user's balance, seed bag and biomes. Null without a user document.
 /// Counts only points that the server has.
@@ -545,100 +597,6 @@ final class BirthdaySeedsProvider extends $FunctionalProvider<int, int, int>
 }
 
 String _$birthdaySeedsHash() => r'17fc715e58a62cce1162d5ec55ddde461521ee8e';
-
-/// Whether it is night on the clock of the device.
-
-@ProviderFor(gardenNight)
-final gardenNightProvider = GardenNightProvider._();
-
-/// Whether it is night on the clock of the device.
-
-final class GardenNightProvider extends $FunctionalProvider<bool, bool, bool>
-    with $Provider<bool> {
-  /// Whether it is night on the clock of the device.
-  GardenNightProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'gardenNightProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$gardenNightHash();
-
-  @$internal
-  @override
-  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
-
-  @override
-  bool create(Ref ref) {
-    return gardenNight(ref);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(bool value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<bool>(value),
-    );
-  }
-}
-
-String _$gardenNightHash() => r'cda48fdb249c81f955fb870d1efc18b5b81a62ec';
-
-/// Whether the mascot is asleep, or null while the garden loads. The
-/// walkthrough and a birthday present keep it awake.
-
-@ProviderFor(mascotAsleep)
-final mascotAsleepProvider = MascotAsleepProvider._();
-
-/// Whether the mascot is asleep, or null while the garden loads. The
-/// walkthrough and a birthday present keep it awake.
-
-final class MascotAsleepProvider
-    extends $FunctionalProvider<bool?, bool?, bool?>
-    with $Provider<bool?> {
-  /// Whether the mascot is asleep, or null while the garden loads. The
-  /// walkthrough and a birthday present keep it awake.
-  MascotAsleepProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'mascotAsleepProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$mascotAsleepHash();
-
-  @$internal
-  @override
-  $ProviderElement<bool?> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
-
-  @override
-  bool? create(Ref ref) {
-    return mascotAsleep(ref);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(bool? value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<bool?>(value),
-    );
-  }
-}
-
-String _$mascotAsleepHash() => r'ea67208dfc59d181f2400c64e040dbc7fcd86d83';
 
 /// Who brings the golden lavender seeds, or null when that is not clear.
 

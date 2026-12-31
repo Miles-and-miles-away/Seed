@@ -338,12 +338,10 @@ class _ChallengeTemplateCard extends ConsumerWidget {
   ) {
     final error = ref.read(multiDayChallengeProvider).error;
     if (error == null) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          isOfflineError(error) ? l10n.errorNetwork : l10n.errorGeneric,
-        ),
-      ),
+    showMessage(
+      ScaffoldMessenger.of(context),
+      isOfflineError(error) ? l10n.errorNetwork : l10n.errorGeneric,
+      problem: true,
     );
   }
 }

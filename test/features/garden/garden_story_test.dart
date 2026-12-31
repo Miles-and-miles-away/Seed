@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -9,8 +11,8 @@ import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/domain/garden_shop.dart';
 import 'package:seed_app/features/garden/domain/gardener.dart';
 import 'package:seed_app/features/garden/garden.dart';
-import 'package:seed_app/features/garden/presentation/drawn/garden_ground_painter.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_hut.dart';
+import 'package:seed_app/features/garden/presentation/drawn/garden_life_painter.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_view.dart';
 import 'package:seed_app/features/garden/presentation/drawn/plant_painter.dart';
 import 'package:seed_app/features/garden/presentation/garden_camera.dart';
@@ -168,6 +170,64 @@ void main() {
   GardenCamera cameraOf(WidgetTester tester) =>
       tester.widget<GardenScene>(find.byType(GardenScene)).camera;
 
+  testWidgets('plants get images for this screen, gone with the garden', (
+    tester,
+  ) async {
+    await garden.haveGarden(_full);
+    await garden.pump(tester);
+    GardenLifePainter painter() => tester
+        .widgetList<CustomPaint>(
+          find.descendant(
+            of: find.byType(GardenScene),
+            matching: find.byType(CustomPaint),
+          ),
+        )
+        .map((paint) => paint.painter)
+        .whereType<GardenLifePainter>()
+        .single;
+    expect(painter().pixelRatio, tester.view.devicePixelRatio);
+    tester.view.devicePixelRatio = 2;
+    await tester.pump();
+    expect(painter().pixelRatio, 2);
+    final canvas = TestRecordingCanvas();
+    painter().images!.draw(canvas, 'dot', Offset.zero & const Size(9, 9), 1, (
+      canvas,
+    ) {
+      canvas.drawCircle(const Offset(4, 4), 4, Paint());
+    });
+    final image =
+        canvas.invocations.single.invocation.positionalArguments.first
+            as ui.Image;
+    expect(image.debugDisposed, isFalse);
+    await closeGarden(tester);
+    expect(image.debugDisposed, isTrue);
+  });
+
+  testWidgets('a drag and a walk hardly need new images', (tester) async {
+    await garden.haveGarden({..._large, ..._full});
+    await garden.pump(tester);
+    await settle(tester);
+    const frame = Duration(milliseconds: 16);
+    final drag = await tester.startGesture(
+      tester.getCenter(find.byType(GardenScene)),
+    );
+    final cameras = <Rect>{};
+    final count = await newImages(() async {
+      for (var i = 0; i < 120; i++) {
+        await drag.moveBy(Offset(i < 60 ? -2.3 : 2.3, 0));
+        await tester.pump(frame);
+        cameras.add(cameraOf(tester).value);
+      }
+      await drag.up();
+      for (var i = 0; i < 120; i++) {
+        await tester.pump(frame);
+      }
+    });
+    expect(cameras.length, greaterThan(50));
+    expect(count, lessThan(20));
+    await closeGarden(tester);
+  });
+
   group('the camera', () {
     testWidgets('a drag shows the follow button, which brings it back', (
       tester,
@@ -220,42 +280,6 @@ void main() {
       await tester.pageBack();
       await settle(tester, 10);
       expect(cameraOf(tester).following.value, isTrue);
-      await closeGarden(tester);
-    });
-
-    testWidgets('it moves without a new picture of the ground', (tester) async {
-      await garden.haveGarden(_large);
-      await garden.pump(tester);
-      final ground = tester.renderObject<RenderRepaintBoundary>(
-        find
-            .ancestor(
-              of: find.byWidgetPredicate(
-                (widget) =>
-                    widget is CustomPaint &&
-                    widget.painter is GardenGroundPainter,
-              ),
-              matching: find.byType(RepaintBoundary),
-            )
-            .first,
-      );
-      Object? picture() =>
-          (ground.debugLayer!.firstChild! as PictureLayer).picture;
-      final before = picture();
-      expect(before, isNotNull);
-
-      final from = cameraOf(tester).value;
-      final gesture = await tester.startGesture(
-        tester.getCenter(find.byType(GardenScene)),
-      );
-      for (var i = 0; i < 20; i++) {
-        await gesture.moveBy(const Offset(-8, -5));
-        await tester.pump(const Duration(milliseconds: 16));
-      }
-      await gesture.up();
-      expect(cameraOf(tester).value, isNot(from));
-      cameraOf(tester).follow();
-      await settle(tester, 30);
-      expect(identical(picture(), before), isTrue);
       await closeGarden(tester);
     });
 
@@ -703,23 +727,37 @@ void main() {
 
   for (final (waterings, lastWatered, after, before) in const [
     (0, '', 'It sprouted! Hello, little one.', 'Water it and it sprouts.'),
+    (6, '2025-12-30', 'Fresh again!', 'It is a little thirsty.'),
     (
-      6,
+      1,
       '2025-12-30',
-      'Fresh again, with all its growth!',
-      'It is a little thirsty.',
+      'Fresh again!',
+      'It is very dry. A watering perks it up.',
     ),
+    (
+      2,
+      '2025-12-30',
+      'Fresh again!',
+      'It is very dry. Water it soon to keep its growth.',
+    ),
+    (4, '2025-12-30', 'Fresh again!', 'It is a little thirsty.'),
     (
       6,
       '2025-12-28',
-      'Fresh again, with all its growth!',
-      'It is very dry. A watering perks it up.',
+      'Fresh again!',
+      'It is very dry. Water it soon to keep its growth.',
+    ),
+    (
+      6,
+      '2025-12-21',
+      'Fresh again!',
+      'It is very dry. Water it soon to keep its growth.',
     ),
     (
       6,
       '2025-12-24',
-      'Fresh again, with all its growth!',
-      'It lost some growth while dry. One watering brings it all back.',
+      'Fresh again!',
+      'It lost some growth while dry. Water it, and it can grow again.',
     ),
     (
       6,
@@ -728,9 +766,8 @@ void main() {
       'It is having a rest. One watering wakes it up.',
     ),
   ]) {
-    testWidgets('a tap says "$after", and after a refused save "$before"', (
-      tester,
-    ) async {
+    testWidgets('$waterings waterings and none since "$lastWatered": '
+        '"$before", then "$after"', (tester) async {
       await garden.haveBed(
         'home_1_1',
         'gourd',
@@ -746,7 +783,7 @@ void main() {
       await settle(tester);
       expect(find.text(after), findsNothing);
       expect(find.text(before), findsOneWidget);
-      await settle(tester, 60);
+      await settle(tester, 100);
       expect(find.byType(SnackBar), findsNothing);
       await tester.tap(find.text('Water'));
       await settle(tester);

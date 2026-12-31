@@ -47,19 +47,37 @@ class GardenAnimator extends ChangeNotifier {
   static const Map<MascotGesture, int> _restGestures = {
     MascotGesture.lookAround: 3,
     MascotGesture.hum: 2,
-    MascotGesture.yawn: 1,
+    MascotGesture.smile: 1,
     MascotGesture.giggle: 2,
     MascotGesture.rustle: 3,
     MascotGesture.fishDart: 3,
     MascotGesture.sporePuff: 3,
   };
+  static final Map<MascotGesture, int> _drowsyGestures = {
+    ..._restGestures,
+    MascotGesture.yawn: 20,
+  };
   static const Map<MascotGesture, int> _fullGrownGestures = {
     MascotGesture.proud: 1,
     MascotGesture.sparkle: 1,
+    MascotGesture.smile: 1,
   };
+
+  /// One for each species, once it is old enough.
+  static const List<MascotGesture> _returnGestures = [
+    MascotGesture.perch,
+    MascotGesture.kiss,
+    MascotGesture.hatTip,
+  ];
 
   /// Seconds into the sleep at which the "Zzz" shows.
   static const double _asleepSeconds = 3.6;
+
+  /// The arms of a sleeper lie close to its body.
+  static const double _tuckedArm = -1.3;
+
+  /// Seconds of the hop into the hammock or out of it.
+  static const double _hopSeconds = 0.5;
 
   final math.Random _random;
   late final Gardener gardener;
@@ -75,15 +93,21 @@ class GardenAnimator extends ChangeNotifier {
   final Map<GardenTile, List<GardenPlant>> _ungrown = {};
   final Map<GardenTile, ({double at, bool sparkles})> _changes = {};
   Garden _stored = const {};
-  GardenTile? _goldenBed;
+  GardenTile? _magicBed;
   GardenDay _today = (date: '', lastAction: '');
   bool _reduceMotion = false;
 
   /// The species of the mascot. Without one it makes no gestures.
   String? speciesId;
 
-  /// The bed under a golden drop, if any.
-  GardenTile? get goldenBed => _goldenBed;
+  /// It is bed time, so a mascot that is up yawns a lot.
+  bool drowsy = false;
+
+  /// How far the mascot is into its hammock, from 0 to 1.
+  double inHammock = 0;
+
+  /// The bed under a magic drop, if any.
+  GardenTile? get magicBed => _magicBed;
 
   /// Seconds of motion so far.
   double seconds = 0;
@@ -128,6 +152,7 @@ class GardenAnimator extends ChangeNotifier {
   double _gestureAt = 0;
   MascotGesture? _lastGesture;
   double? _rainAt;
+  bool _owesWelcome = false;
   Timer? _smile;
 
   void setReduceMotion({required bool enabled}) {
@@ -136,10 +161,19 @@ class GardenAnimator extends ChangeNotifier {
     if (enabled) _settle();
   }
 
-  /// Sends the mascot to sleep or wakes it, [atOnce] or after a walk.
+  /// Sends the mascot to bed after a walk, or wakes it with a yawn and a
+  /// wave. [atOnce] and without motion it is there already.
   void setNight({required bool enabled, bool atOnce = false}) {
+    final wakes = gardener.night && !enabled;
     gardener.night = enabled;
-    if (atOnce || _reduceMotion) _settle();
+    if (atOnce || _reduceMotion) return _settle();
+    if (!wakes) return;
+    if (_activity == GardenerActivity.sleep) {
+      _startBlend();
+      _play(MascotGesture.yawn);
+    } else {
+      greet();
+    }
   }
 
   /// The garden as stored, which may be ahead of the picture. Every bed of
@@ -148,10 +182,10 @@ class GardenAnimator extends ChangeNotifier {
     Garden garden, {
     required GardenWorld world,
     required GardenDay today,
-    GardenTile? goldenBed,
+    GardenTile? magicBed,
   }) {
     gardener.world = world;
-    _goldenBed = goldenBed;
+    _magicBed = magicBed;
     _today = today;
     _stored = garden;
     _refresh();
@@ -214,20 +248,40 @@ class GardenAnimator extends ChangeNotifier {
     return t >= 1 ? null : t;
   }
 
-  /// A wave, or a sleepy yawn from a mascot that sleeps on. Without motion,
-  /// a mascot that is awake smiles for a moment.
+  /// A wave, or without motion a smile for a moment, from a mascot that is
+  /// out of bed.
   void greet() {
+    if (_activity == GardenerActivity.sleep) return;
     if (_reduceMotion) return _smileAtRest();
-    final greeting = _activity == GardenerActivity.sleep
-        ? MascotGesture.yawn
-        : MascotGesture.wave;
-    if (_gesture == greeting) return;
+    if (_gesture == MascotGesture.wave) return;
     if (_gesture != null) _startBlend();
-    _play(greeting);
+    _play(MascotGesture.wave);
+  }
+
+  /// Greets a user who was away, at the next stop. A task comes first, and
+  /// without motion the words on the panel do it alone.
+  void welcomeBack() => _owesWelcome = !_reduceMotion;
+
+  void _payWelcome() {
+    if (!_owesWelcome) return;
+    if (gardener.task != null) {
+      _owesWelcome = false;
+      return;
+    }
+    if (_activity == GardenerActivity.walk) return;
+    _owesWelcome = false;
+    if (_activity == GardenerActivity.sleep) return;
+    final id = speciesId;
+    final gesture = _returnGestures.firstWhere(
+      (gesture) => id != null && gesture.fits(id, gardener.mascotStage),
+      orElse: () => MascotGesture.wave,
+    );
+    _startBlend();
+    _play(gesture);
+    gardener.restAtLeast(gardener.seconds + gesture.seconds);
   }
 
   void _smileAtRest() {
-    if (_activity == GardenerActivity.sleep) return;
     pose = pose.copyWith(smile: 1);
     notifyListeners();
     _smile?.cancel();
@@ -248,6 +302,10 @@ class GardenAnimator extends ChangeNotifier {
 
   /// Ends what the last activity brought, and maybe begins a gesture.
   void _changeActivity() {
+    final wokeUp =
+        _activity == GardenerActivity.sleep &&
+        !gardener.night &&
+        gardener.task == null;
     _activity = gardener.activity;
     _startBlend();
     walkSeconds = 0;
@@ -260,6 +318,7 @@ class GardenAnimator extends ChangeNotifier {
     if (_gesture != MascotGesture.wave || _activity == GardenerActivity.sleep) {
       _gesture = null;
     }
+    if (wokeUp) return _play(MascotGesture.wave);
     final gesture = _pickGesture();
     if (gesture == null) return;
     _lastGesture = gesture;
@@ -273,8 +332,8 @@ class GardenAnimator extends ChangeNotifier {
     if (gardener.night || gardener.task != null) return null;
     final weights = {
       ...switch (_activity) {
-        GardenerActivity.rest => _restGestures,
-        GardenerActivity.walk => const {MascotGesture.hum: 1},
+        GardenerActivity.rest => drowsy ? _drowsyGestures : _restGestures,
+        GardenerActivity.walk when !drowsy => const {MascotGesture.hum: 1},
         GardenerActivity.admire
             when picture.value.health[gardener.focus]?.fullGrown ?? false =>
           _fullGrownGestures,
@@ -315,6 +374,7 @@ class GardenAnimator extends ChangeNotifier {
     _activity = gardener.activity;
     _changes.clear();
     _rainAt = null;
+    _owesWelcome = false;
     _gesture = null;
     _blendAt = -_blendSeconds;
     turn = gardener.facingLeft ? -1 : 1;
@@ -324,9 +384,10 @@ class GardenAnimator extends ChangeNotifier {
     _toBed = 0;
     _toolSide = turn;
     pose = MascotPose(mirrored: turn < 0);
+    inHammock = _hammockGoal;
     if (_activity == GardenerActivity.sleep) {
       gardener.seconds = math.max(gardener.seconds, _asleepSeconds);
-      pose = sleep(pose, gardener.seconds);
+      pose = _sleepFaceUp(pose, gardener.seconds);
     }
     notifyListeners();
   }
@@ -350,7 +411,7 @@ class GardenAnimator extends ChangeNotifier {
       ..planted = garden.keys.toSet()
       ..thirsty = {
         for (final MapEntry(key: bed, value: plant) in garden.entries)
-          if (bed == _goldenBed || plant.thirstyOn(_today)) bed,
+          if (bed == _magicBed || plant.thirstyOn(_today)) bed,
       };
     picture.value = (
       garden: garden,
@@ -386,12 +447,28 @@ class GardenAnimator extends ChangeNotifier {
     return timing == null ? null : gardener.seconds / timing.seconds;
   }
 
+  static MascotPose _sleepFaceUp(MascotPose pose, double seconds) => sleep(
+    pose,
+    seconds,
+  ).copyWith(gaze: const Offset(-0.5, -1), armL: _tuckedArm, armR: _tuckedArm);
+
+  double get _hammockGoal =>
+      gardener.activity == GardenerActivity.sleep ? 1 : 0;
+
+  /// The yawn of a mascot that wakes up comes before it gets out.
+  bool get _wakes =>
+      _activity == GardenerActivity.sleep &&
+      !gardener.night &&
+      _gesture == MascotGesture.yawn;
+
   void tick(double frameSeconds) {
     if (_reduceMotion) return;
     final dt = math.min(frameSeconds, _maxFrameSeconds);
     seconds += dt;
     final atWork = taskTimings.containsKey(gardener.activity);
-    if (!_spinsRound || !atWork) gardener.update(dt);
+    if (!_wakes && (!_spinsRound || !atWork)) gardener.update(dt);
+    final hop = dt / _hopSeconds;
+    inHammock += (_hammockGoal - inHammock).clamp(-hop, hop);
     _turn(dt);
     _faceBed(dt);
     final step = dt / _handOverSeconds * 2;
@@ -405,6 +482,7 @@ class GardenAnimator extends ChangeNotifier {
       }
       if (gardener.activity == GardenerActivity.walk) _walk(dt);
     }
+    _payWelcome();
     final blend = (seconds - _blendAt) / _blendSeconds;
     final next = _poseNow();
     pose = blend >= 1 ? next : MascotPose.lerp(_blendFrom, next, blend);
@@ -504,7 +582,8 @@ class GardenAnimator extends ChangeNotifier {
       GardenerActivity.water => pour(rest, taskProgress!),
       GardenerActivity.cheer => cheer(rest, into),
       GardenerActivity.rest => breathe(rest, seconds),
-      GardenerActivity.sleep => sleep(rest, into),
+      GardenerActivity.sleep when gardener.night => _sleepFaceUp(rest, into),
+      GardenerActivity.sleep => breathe(rest, seconds),
     };
     final gesture = _gesture;
     if (gesture == null) return next;

@@ -11,6 +11,7 @@ import 'package:seed_app/features/settings/presentation/providers/settings_provi
 import 'package:seed_app/features/settings/presentation/widgets/streak_milestone_dialog.dart';
 
 import '../core/constants/ui_constants.dart';
+import '../features/garden/garden.dart';
 import '../features/mascot/mascot.dart';
 import '../shared/providers/analytics_providers.dart';
 import '../shared/providers/day_change_provider.dart';
@@ -56,9 +57,18 @@ class _MainShellState extends ConsumerState<MainShell> {
       // Bootstrap day-change tracking (keepAlive, so one read suffices
       // to keep the midnight/resume refresh running for the app lifetime)
       ..read(dayChangeProvider)
+      // It counts the touches on every page.
+      ..read(mascotAsleepProvider)
       // Warm the action library so the first Add-action tap does not
       // pay a cold server-first fetch inside the transition
-      ..read(actionLibraryProvider)
+      // Again on each new day and sign-in, as sign-out clears its cache
+      ..listenManual(
+        dayChangeProvider,
+        (_, _) => ref
+          ..invalidate(actionLibraryProvider)
+          ..read(actionLibraryProvider),
+        fireImmediately: true,
+      )
       ..listenManual(
         pendingStreakMilestoneProvider,
         (_, _) => _scheduleCelebrations(),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/utils/auth_error_mapper.dart';
+import 'package:seed_app/shared/widgets/messages.dart';
 import '../providers/auth_providers.dart';
 
 /// Listens to [authProvider] from a screen's `build` and reports failures
@@ -31,14 +32,10 @@ void listenAuthResult(
           return;
         }
         onError?.call();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              mapAuthErrorToMessage(error, l10n),
-              style: TextStyle(color: Theme.of(context).colorScheme.onError),
-            ),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
+        showMessage(
+          ScaffoldMessenger.of(context),
+          mapAuthErrorToMessage(error, l10n),
+          problem: true,
         );
       },
     );

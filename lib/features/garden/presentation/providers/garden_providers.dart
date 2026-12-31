@@ -16,9 +16,7 @@ import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/domain/garden_shop.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
-import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
-import 'package:seed_app/shared/providers/clock_provider.dart';
 import 'package:seed_app/shared/providers/day_change_provider.dart';
 import 'package:seed_app/shared/services/streak_service.dart';
 
@@ -79,8 +77,9 @@ class Waterings extends _$Waterings {
     final garden = gardenOf(doc);
     final saved = {
       for (final MapEntry(key: bed, value: plant) in _unsaved.entries)
-        if (plant.isNewerThan(garden[bed])) bed: plant,
+        if (plant.isNewerThan(garden[bed])) bed: plant.onTopOf(garden[bed]!),
     };
+    final tapped = _unsaved;
     _unsaved = {};
     if (saved.isEmpty) return;
     final uid = ref.read(userIdProvider);
@@ -91,7 +90,7 @@ class Waterings extends _$Waterings {
           .read(gardenRepositoryProvider)
           .water(uid, saved, lastDay: wateredOnOf(doc))
           .catchError((Object error) {
-            if (ref.mounted) _keep((bed, plant) => saved[bed] != plant);
+            if (ref.mounted) _keep((bed, plant) => tapped[bed] != plant);
             _onError?.call(error);
           }),
     );
@@ -115,14 +114,18 @@ extension on GardenPlant {
   /// Whether this is [stored] after more water.
   bool isNewerThan(GardenPlant? stored) =>
       stored != null && stored.kind == kind && !stored.hadWaterOn(lastWatered);
+
+  /// This water on [stored], which another device may have changed since.
+  GardenPlant onTopOf(GardenPlant stored) =>
+      stored.wateredOn((date: lastWatered, lastAction: ''));
 }
 
-/// How long the news of an action waits to hear of a golden drop.
-const Duration goldenDropPatience = Duration(seconds: 1);
+/// How long the news of an action waits to hear of a magic drop.
+const Duration magicDropPatience = Duration(seconds: 1);
 
-/// Lets the first eco action of [day] bring a golden drop, and tells whether
+/// Lets the first eco action of [day] bring a magic drop, and tells whether
 /// it does. Never fails, since the action itself is safe already.
-Future<bool> offerGoldenDrop(
+Future<bool> offerMagicDrop(
   Ref ref,
   String uid,
   ActionCategory? category, {
@@ -131,10 +134,10 @@ Future<bool> offerGoldenDrop(
   try {
     return await ref
         .read(gardenRepositoryProvider)
-        .offerGoldenDrop(uid, category, day: day)
-        .timeout(goldenDropPatience, onTimeout: () => false);
+        .offerMagicDrop(uid, category, day: day)
+        .timeout(magicDropPatience, onTimeout: () => false);
   } on Object catch (e) {
-    appLogger.warning('Golden drop not offered: $e');
+    appLogger.warning('Magic drop not offered: $e');
     return false;
   }
 }
@@ -160,26 +163,38 @@ GardenDay gardenDay(Ref ref) {
   return (date: ref.watch(dayChangeProvider), lastAction: lastAction);
 }
 
+/// The garden without the taps that wait for their save.
+@riverpod
+AsyncValue<Garden> savedGarden(Ref ref) {
+  final world = ref.watch(gardenWorldProvider);
+  return ref
+      .watch(gardenDocProvider)
+      .whenData(
+        (doc) => gardenOf(doc)..removeWhere((bed, _) => !world.isBed(bed)),
+      );
+}
+
 /// The planted beds of the user's [gardenWorld], with the water of the last
 /// moments.
 @riverpod
 AsyncValue<Garden> garden(Ref ref) {
   final waterings = ref.watch(wateringsProvider);
-  final world = ref.watch(gardenWorldProvider);
-  return ref.watch(gardenDocProvider).whenData((doc) {
-    final garden = gardenOf(doc)..removeWhere((bed, _) => !world.isBed(bed));
+  return ref.watch(savedGardenProvider).whenData((saved) {
+    final garden = {...saved};
     for (final MapEntry(key: bed, value: watered) in waterings.entries) {
-      if (watered.isNewerThan(garden[bed])) garden[bed] = watered;
+      final stored = garden[bed];
+      if (watered.isNewerThan(stored)) garden[bed] = watered.onTopOf(stored!);
     }
     return garden;
   });
 }
 
-/// The bed where a golden drop waits, or null.
+/// The bed where a magic drop waits, or null.
 @riverpod
-GardenTile? goldenBed(Ref ref) => goldenBedOf(
-  goldenDropOf(ref.watch(gardenDocProvider).value ?? const {}),
+GardenTile? magicBed(Ref ref) => magicBedOf(
+  magicDropOf(ref.watch(gardenDocProvider).value ?? const {}),
   ref.watch(gardenProvider).value ?? const {},
+  today: ref.watch(gardenDayProvider),
 );
 
 /// The user's balance, seed bag and biomes. Null without a user document.
@@ -260,51 +275,11 @@ int birthdaySeeds(Ref ref) {
   );
 }
 
-const int _nightStartHour = 21;
-const int _nightEndHour = 6;
-
-/// Whether it is night on the clock of the device.
-@riverpod
-bool gardenNight(Ref ref) {
-  final now = ref.watch(clockProvider)();
-  final isLate = now.hour >= _nightStartHour;
-  final night = isLate || now.hour < _nightEndHour;
-  final edge = DateTime(
-    now.year,
-    now.month,
-    isLate ? now.day + 1 : now.day,
-    night ? _nightEndHour : _nightStartHour,
-  );
-  final timer = Timer(
-    // A timer that fires a moment early would read the old hour.
-    edge.difference(now) + const Duration(seconds: 1),
-    ref.invalidateSelf,
-  );
-  final listener = AppLifecycleListener(onResume: ref.invalidateSelf);
-  ref.onDispose(() {
-    timer.cancel();
-    listener.dispose();
-  });
-  return night;
-}
-
 /// Whether the walkthrough of the garden needs nothing more.
 bool hasPassedGardenTour(Set<String>? found) =>
     found != null &&
     (found.contains(WalkthroughItem.garden.name) ||
         found.contains(walkthroughSkipped));
-
-/// Whether the mascot is asleep, or null while the garden loads. The
-/// walkthrough and a birthday present keep it awake.
-@riverpod
-bool? mascotAsleep(Ref ref) {
-  final found = ref.watch(walkthroughFoundProvider);
-  final loaded = ref.watch(gardenAccountProvider.select((it) => it.hasValue));
-  if (found == null || !loaded) return null;
-  return ref.watch(gardenNightProvider) &&
-      hasPassedGardenTour(found) &&
-      ref.watch(birthdaySeedsProvider) == 0;
-}
 
 /// Who brings the golden lavender seeds, or null when that is not clear.
 @riverpod

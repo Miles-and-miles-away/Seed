@@ -22,7 +22,7 @@ Future<GardenTile?> showGardenMap(
   required GardenWorld world,
   required Garden garden,
   required GardenDay today,
-  required GardenTile? goldenBed,
+  required GardenTile? magicBed,
   required Set<GardenTile> liveBeds,
   required String mascotPath,
   required Offset mascotAt,
@@ -65,7 +65,7 @@ Future<GardenTile?> showGardenMap(
               world: world,
               garden: garden,
               today: today,
-              goldenBed: goldenBed,
+              magicBed: magicBed,
               liveBeds: liveBeds,
               mascotPath: mascotPath,
               mascotAt: mascotAt,
@@ -95,7 +95,7 @@ class GardenMap extends StatefulWidget {
     required this.world,
     required this.garden,
     required this.today,
-    required this.goldenBed,
+    required this.magicBed,
     required this.liveBeds,
     required this.mascotPath,
     required this.mascotAt,
@@ -106,7 +106,7 @@ class GardenMap extends StatefulWidget {
   final GardenWorld world;
   final Garden garden;
   final GardenDay today;
-  final GardenTile? goldenBed;
+  final GardenTile? magicBed;
   final Set<GardenTile> liveBeds;
   final String mascotPath;
 
@@ -266,7 +266,7 @@ class _GardenMapState extends State<GardenMap> {
               terrain: terrainOf(widget.world.biomeOf(bed), dark: dark),
               dark: dark,
               today: widget.today,
-              golden: bed == widget.goldenBed,
+              magic: bed == widget.magicBed,
               onTap: widget.liveBeds.contains(bed)
                   ? () => widget.onBed(bed)
                   : null,
@@ -312,11 +312,7 @@ class _GardenMapState extends State<GardenMap> {
       (bed.x.abs() + 1) ~/ 2,
       plant == null
           ? l10n.gardenMapBedFree
-          : l10n.plantLabel(
-              plant,
-              widget.today,
-              golden: bed == widget.goldenBed,
-            ),
+          : l10n.plantLabel(plant, widget.today, magic: bed == widget.magicBed),
     );
   }
 }
@@ -328,7 +324,7 @@ class _MapBed extends StatelessWidget {
     required this.terrain,
     required this.dark,
     required this.today,
-    required this.golden,
+    required this.magic,
     required this.onTap,
   });
 
@@ -339,7 +335,7 @@ class _MapBed extends StatelessWidget {
   final Terrain terrain;
   final bool dark;
   final GardenDay today;
-  final bool golden;
+  final bool magic;
   final VoidCallback? onTap;
 
   @override
@@ -380,8 +376,8 @@ class _MapBed extends StatelessWidget {
                         plant.healthOn(today),
                         terrain.plantSoil,
                       ),
-                      child: golden || plant.thirstyOn(today)
-                          ? ThirstSign(golden: golden)
+                      child: magic || plant.thirstyOn(today)
+                          ? ThirstSign(magic: magic)
                           : null,
                     )
                   : free
@@ -395,11 +391,11 @@ class _MapBed extends StatelessWidget {
   }
 }
 
-/// The drop on a plant that can have water, or a [golden] one.
+/// The drop on a plant that can have water, or a [magic] one.
 class ThirstSign extends StatelessWidget {
-  const ThirstSign({required this.golden, super.key});
+  const ThirstSign({required this.magic, super.key});
 
-  final bool golden;
+  final bool magic;
 
   static const double _share = 0.42;
 
@@ -409,24 +405,24 @@ class ThirstSign extends StatelessWidget {
     child: FractionallySizedBox(
       widthFactor: _share,
       heightFactor: _share,
-      child: CustomPaint(painter: _DropPainter(golden: golden)),
+      child: CustomPaint(painter: _DropPainter(magic: magic)),
     ),
   );
 }
 
 class _DropPainter extends CustomPainter {
-  const _DropPainter({required this.golden});
+  const _DropPainter({required this.magic});
 
-  final bool golden;
+  final bool magic;
 
   @override
   void paint(Canvas canvas, Size size) => paintWaterDrop(
     canvas,
     size.center(Offset.zero),
     size.shortestSide / waterDropHeight,
-    golden: golden,
+    magic: magic,
   );
 
   @override
-  bool shouldRepaint(_DropPainter old) => golden != old.golden;
+  bool shouldRepaint(_DropPainter old) => magic != old.magic;
 }

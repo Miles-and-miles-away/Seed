@@ -103,7 +103,7 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay> {
         WalkthroughItem.checklist.every((i) => found.contains(i.name)) &&
         !_joinedLater;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) widget.onPage?.call(0);
+      if (mounted) _show(0);
     });
   }
 
@@ -301,10 +301,16 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay> {
   void _skipToEnd(int last) =>
       _completes ? _show(last) : _advance(isLast: true);
 
+  /// The surface may scroll for the page, so its rect counts a frame later.
   void _show(int page) {
-    setState(() => _page = page);
-    if (_scroll.hasClients) _scroll.jumpTo(0);
     widget.onPage?.call(page);
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (!mounted) return;
+        setState(() => _page = page);
+        if (_scroll.hasClients) _scroll.jumpTo(0);
+      })
+      ..ensureVisualUpdate();
   }
 
   void _advance({required bool isLast}) {

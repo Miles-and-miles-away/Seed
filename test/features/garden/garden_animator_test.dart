@@ -578,7 +578,7 @@ void main() {
       expect(played.toSet(), {
         MascotGesture.lookAround,
         MascotGesture.hum,
-        MascotGesture.yawn,
+        MascotGesture.smile,
         MascotGesture.giggle,
         MascotGesture.rustle,
       });
@@ -684,6 +684,66 @@ void main() {
     });
   });
 
+  group('after a break', () {
+    MascotGesture? welcome(String species, int stage) {
+      animator
+        ..speciesId = species
+        ..gardener.mascotStage = stage
+        ..welcomeBack()
+        ..tick(1 / 60);
+      return animator.gesture;
+    }
+
+    for (final (species, stage, gesture) in const [
+      ('seed', 3, MascotGesture.wave),
+      ('seed', 4, MascotGesture.perch),
+      ('coral', 2, MascotGesture.wave),
+      ('coral', 3, MascotGesture.kiss),
+      ('fungi', 1, MascotGesture.wave),
+      ('fungi', 2, MascotGesture.hatTip),
+    ]) {
+      test('$species at stage $stage greets with ${gesture.name}', () {
+        expect(welcome(species, stage), gesture);
+        final end = animator.seconds + gesture.seconds - 0.1;
+        while (animator.seconds < end) {
+          animator.tick(1 / 60);
+          expect(animator.gardener.activity, GardenerActivity.rest);
+          expect(animator.gesture, gesture);
+        }
+        runUntil(() => animator.gesture != gesture);
+      });
+    }
+
+    test('a mascot on a walk greets when it stops', () {
+      runUntil(() => animator.gardener.activity == GardenerActivity.walk);
+      expect(welcome('fungi', 2), isNot(MascotGesture.hatTip));
+      runUntil(() => animator.gardener.activity != GardenerActivity.walk);
+      expect(animator.gesture, MascotGesture.hatTip);
+    });
+
+    test('a task takes the place of the greeting', () {
+      animator
+        ..sync({_bed: _seedling}, world: _world, today: _day)
+        ..water(_bed);
+      expect(welcome('fungi', 2), isNull);
+      runUntil(() {
+        expect(animator.gesture, isNot(MascotGesture.hatTip));
+        return animator.gardener.activity == GardenerActivity.cheer;
+      });
+    });
+
+    test('a sleeper sleeps on without a greeting', () {
+      animator.setNight(enabled: true, atOnce: true);
+      expect(welcome('fungi', 2), isNull);
+      expect(animator.gardener.activity, GardenerActivity.sleep);
+    });
+
+    test('without motion it stays still', () {
+      animator.setReduceMotion(enabled: true);
+      expect(welcome('fungi', 2), isNull);
+    });
+  });
+
   group('at night', () {
     GardenerActivity activity() => animator.gardener.activity;
     Offset spot() => sleepSpotOf(_world);
@@ -744,14 +804,58 @@ void main() {
       runUntil(() => activity() == GardenerActivity.sleep);
     });
 
-    test('a tap brings a yawn and no waking', () {
+    test('it wakes with a yawn in its hammock, then gets out and waves', () {
       open();
+      expect(animator.inHammock, 1);
       animator
-        ..greet()
+        ..setNight(enabled: false)
         ..tick(1 / 60);
       expect(animator.gesture, MascotGesture.yawn);
-      runUntil(() => animator.gesture == null);
-      expect(activity(), GardenerActivity.sleep);
+      runUntil(() {
+        if (animator.gesture != MascotGesture.yawn) return true;
+        expect(animator.gardener.position, spot());
+        expect(animator.inHammock, 1);
+        return false;
+      });
+      runUntil(() => animator.gesture == MascotGesture.wave);
+      runUntil(() => animator.inHammock == 0);
+      expect(activity(), isNot(GardenerActivity.sleep));
+    });
+
+    test('a wake on its way to bed brings only a wave', () {
+      open(atOnce: false);
+      animator
+        ..tick(1 / 60)
+        ..setNight(enabled: false)
+        ..tick(1 / 60);
+      expect(animator.gesture, MascotGesture.wave);
+    });
+
+    test('up at bed time, it yawns more than anything else', () {
+      Map<MascotGesture, int> gestures({required bool drowsy}) {
+        final up = GardenAnimator(random: math.Random(3))
+          ..speciesId = 'seed'
+          ..gardener.mascotStage = 4
+          ..drowsy = drowsy
+          ..sync({_bed: _seedling}, world: _world, today: _day);
+        addTearDown(up.dispose);
+        final counts = <MascotGesture, int>{};
+        MascotGesture? last;
+        for (var frame = 0; frame < 60 * 60 * 20; frame++) {
+          up.tick(1 / 60);
+          final now = up.gesture;
+          if (now != null && now != last) {
+            counts.update(now, (n) => n + 1, ifAbsent: () => 1);
+          }
+          last = now;
+        }
+        return counts;
+      }
+
+      final drowsy = gestures(drowsy: true);
+      final yawns = drowsy.remove(MascotGesture.yawn)!;
+      expect(drowsy.values, everyElement(lessThan(yawns)));
+      expect(gestures(drowsy: false)[MascotGesture.yawn] ?? 0, lessThan(yawns));
     });
 
     test('a tap by day brings a wave', () {

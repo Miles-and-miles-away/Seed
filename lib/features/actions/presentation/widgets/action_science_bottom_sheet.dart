@@ -6,6 +6,7 @@ import 'package:seed_app/core/theme/app_colors.dart';
 import 'package:seed_app/core/utils/external_link.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
+import 'package:seed_app/shared/widgets/messages.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
 
 /// Bottom sheet displaying the scientific long description
@@ -31,8 +32,12 @@ class ActionScienceBottomSheet extends StatelessWidget {
       isScrollControlled: true,
       showDragHandle: true,
       shape: sheetShape,
-      builder: (context) =>
-          ActionScienceBottomSheet(action: action, languageCode: languageCode),
+      builder: (_) => SheetMessages(
+        child: ActionScienceBottomSheet(
+          action: action,
+          languageCode: languageCode,
+        ),
+      ),
     );
   }
 

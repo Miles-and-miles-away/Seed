@@ -13,6 +13,8 @@ void main() {
   testWidgets('the chips follow the character, and each one plays', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(2400, 4800);
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       const ProviderScope(
         child: MaterialApp(
@@ -58,18 +60,19 @@ void main() {
     const always = [
       ...['idle', 'dance', 'cheer', 'sleep', 'yawn'],
       ...['look around', 'nuzzle', 'nod', 'proud', 'sparkle'],
+      ...['sleepy eyes', 'smile once'],
       ...['smile', 'greet', 'first log', 'jump'],
       ...['stroll', 'sow', 'pour', 'turn'],
     ];
     const second = ['evolve', 'giggle', 'hum'];
-    const third = [...second, 'wink'];
+    const third = [...second, 'wink', 'point and wink'];
     for (final (species, stage, extra) in [
       (0, 1, ['hatch', 'leaf rustle']),
-      (0, 4, [...third, 'leaf rustle']),
+      (0, 4, [...third, 'leaf rustle', 'perch']),
       (1, 2, second),
-      (1, 3, [...third, 'fish dart']),
+      (1, 3, [...third, 'fish dart', 'kiss']),
       (2, 1, ['hatch']),
-      (2, 2, [...second, 'spore puff']),
+      (2, 2, [...second, 'spore puff', 'hat tip']),
     ]) {
       await select(species, stage);
       expect(

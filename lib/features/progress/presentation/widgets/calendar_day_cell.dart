@@ -77,6 +77,7 @@ class CalendarDayCell extends StatelessWidget {
 
     return Text(
       '${data.date.day}',
+      textAlign: TextAlign.center,
       style: theme.textTheme.bodySmall?.copyWith(
         fontWeight: data.isToday ? FontWeight.bold : null,
         color: isDisabled

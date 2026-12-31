@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -36,13 +38,13 @@ import '../../helpers/test_helpers.dart';
 const gardenTestUid = 'u1';
 const threeSeeds = {'sunflower': 1, 'lavender': 1, 'strawberry': 1};
 
-/// The garden field of a golden drop that waits in [bed].
-Map<String, Object> goldenDropOn(
+/// The garden field of a magic drop that waits in [bed].
+Map<String, Object> magicDropOn(
   String bed,
   String kind, {
   String day = '2026-01-02',
 }) => {
-  'goldenDrop': {'day': day, 'bed': bed, 'kind': kind},
+  'magicDrop': {'day': day, 'bed': bed, 'kind': kind},
 };
 
 class RecordingAnalytics implements AnalyticsService {
@@ -122,6 +124,7 @@ class GardenHarness {
     int onDevice = 0,
     List<String> discovered = const [],
     DateTime? birth,
+    (String, int) drawn = ('seed', 2),
     Stream<Map<String, dynamic>?> Function()? userData,
     List<Override> overrides = const [],
   }) async {
@@ -229,7 +232,7 @@ class GardenHarness {
           shouldShowEggDiscoveryProvider.overrideWithValue(false),
           activeMascotProvider.overrideWith((_) => Stream.value(mascot)),
           activeMascotAssetPathProvider.overrideWithValue(
-            drawnMascotPath('seed', 2),
+            drawnMascotPath(drawn.$1, drawn.$2),
           ),
           todayActionsProvider.overrideWith(
             (_) => Stream.value([
@@ -253,6 +256,7 @@ class GardenHarness {
           supportedLocales: AppLocalizations.supportedLocales,
           locale: locale,
           theme: appTheme(brightness),
+          darkTheme: appTheme(Brightness.dark),
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context).copyWith(
               disableAnimations:
@@ -284,6 +288,15 @@ Future<void> letMascotWork(WidgetTester tester) => settle(tester, 200);
 Future<void> closeGarden(WidgetTester tester) async {
   await tester.pumpWidget(const SizedBox.shrink());
   await tester.pump(const Duration(seconds: 5));
+}
+
+/// How many images [run] makes.
+Future<int> newImages(Future<void> Function() run) async {
+  final before = ui.Image.onCreate;
+  var count = 0;
+  ui.Image.onCreate = (_) => count++;
+  await run().whenComplete(() => ui.Image.onCreate = before);
+  return count;
 }
 
 /// Where the camera shows [point] of the scene.

@@ -17,9 +17,6 @@ part of 'co2_stats_provider.dart';
 /// For [TimePeriod.allTime] we read `user.totalCo2Grams` directly
 /// (already aggregated on the user doc) and treat the previous period
 /// as zero-width so the comparison badge stays hidden.
-/// Keyed on the user id (not the whole user doc) so logging an action
-/// does not implicitly re-run the queries; ActionLogNotifier and
-/// dayChangeProvider invalidate this explicitly when the data moves.
 
 @ProviderFor(co2Stats)
 final co2StatsProvider = Co2StatsFamily._();
@@ -33,14 +30,15 @@ final co2StatsProvider = Co2StatsFamily._();
 /// For [TimePeriod.allTime] we read `user.totalCo2Grams` directly
 /// (already aggregated on the user doc) and treat the previous period
 /// as zero-width so the comparison badge stays hidden.
-/// Keyed on the user id (not the whole user doc) so logging an action
-/// does not implicitly re-run the queries; ActionLogNotifier and
-/// dayChangeProvider invalidate this explicitly when the data moves.
 
 final class Co2StatsProvider
     extends
-        $FunctionalProvider<AsyncValue<Co2Stats>, Co2Stats, FutureOr<Co2Stats>>
-    with $FutureModifier<Co2Stats>, $FutureProvider<Co2Stats> {
+        $FunctionalProvider<
+          AsyncValue<Co2Stats>,
+          AsyncValue<Co2Stats>,
+          AsyncValue<Co2Stats>
+        >
+    with $Provider<AsyncValue<Co2Stats>> {
   /// Aggregated CO2 totals for the Impact dashboard.
   ///
   /// Computes the sum of `totalCo2Grams` across daily summaries in the
@@ -50,9 +48,6 @@ final class Co2StatsProvider
   /// For [TimePeriod.allTime] we read `user.totalCo2Grams` directly
   /// (already aggregated on the user doc) and treat the previous period
   /// as zero-width so the comparison badge stays hidden.
-  /// Keyed on the user id (not the whole user doc) so logging an action
-  /// does not implicitly re-run the queries; ActionLogNotifier and
-  /// dayChangeProvider invalidate this explicitly when the data moves.
   Co2StatsProvider._({
     required Co2StatsFamily super.from,
     required TimePeriod super.argument,
@@ -76,13 +71,22 @@ final class Co2StatsProvider
 
   @$internal
   @override
-  $FutureProviderElement<Co2Stats> $createElement($ProviderPointer pointer) =>
-      $FutureProviderElement(pointer);
+  $ProviderElement<AsyncValue<Co2Stats>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
 
   @override
-  FutureOr<Co2Stats> create(Ref ref) {
+  AsyncValue<Co2Stats> create(Ref ref) {
     final argument = this.argument as TimePeriod;
     return co2Stats(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<Co2Stats> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<Co2Stats>>(value),
+    );
   }
 
   @override
@@ -96,7 +100,7 @@ final class Co2StatsProvider
   }
 }
 
-String _$co2StatsHash() => r'87f4b97211dc87f3c54c2a39ce92af9cf67e7225';
+String _$co2StatsHash() => r'2d6b060a45fc64113f10c1f640e861d3cf7b05ce';
 
 /// Aggregated CO2 totals for the Impact dashboard.
 ///
@@ -107,12 +111,9 @@ String _$co2StatsHash() => r'87f4b97211dc87f3c54c2a39ce92af9cf67e7225';
 /// For [TimePeriod.allTime] we read `user.totalCo2Grams` directly
 /// (already aggregated on the user doc) and treat the previous period
 /// as zero-width so the comparison badge stays hidden.
-/// Keyed on the user id (not the whole user doc) so logging an action
-/// does not implicitly re-run the queries; ActionLogNotifier and
-/// dayChangeProvider invalidate this explicitly when the data moves.
 
 final class Co2StatsFamily extends $Family
-    with $FunctionalFamilyOverride<FutureOr<Co2Stats>, TimePeriod> {
+    with $FunctionalFamilyOverride<AsyncValue<Co2Stats>, TimePeriod> {
   Co2StatsFamily._()
     : super(
         retry: null,
@@ -131,9 +132,6 @@ final class Co2StatsFamily extends $Family
   /// For [TimePeriod.allTime] we read `user.totalCo2Grams` directly
   /// (already aggregated on the user doc) and treat the previous period
   /// as zero-width so the comparison badge stays hidden.
-  /// Keyed on the user id (not the whole user doc) so logging an action
-  /// does not implicitly re-run the queries; ActionLogNotifier and
-  /// dayChangeProvider invalidate this explicitly when the data moves.
 
   Co2StatsProvider call(TimePeriod period) =>
       Co2StatsProvider._(argument: period, from: this);

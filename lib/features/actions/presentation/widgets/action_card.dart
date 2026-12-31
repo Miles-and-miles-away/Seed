@@ -25,6 +25,14 @@ const actionTileTitleWidth =
         actionGridColumns -
     2 * (cardMargin + spacingLg);
 
+const double _accentBarHeight = 4;
+const double _bellIconSize = 20;
+
+/// Space above the symbol that puts its top level with the bell's, which
+/// is centred in its tap target.
+const _symbolTopPadding =
+    (kMinInteractiveDimension - _bellIconSize) / 2 - _accentBarHeight;
+
 /// The shared grid-tile look for anything logged from the Action log:
 /// accent bar, icon, title and a small badge. Kept generic so entries
 /// that are not library actions (the carbon calculators) match exactly.
@@ -91,15 +99,22 @@ class ActionTile extends StatelessWidget {
                 children: [
                   // The ring paints over the card's edge, so drop the bar below it.
                   if (highlighted) const SizedBox(height: ringWidth),
-                  Container(height: 4, color: accentColor),
+                  Container(height: _accentBarHeight, color: accentColor),
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.all(spacingLg),
+                      padding: const EdgeInsets.fromLTRB(
+                        spacingLg,
+                        _symbolTopPadding,
+                        spacingLg,
+                        spacingSm,
+                      ),
                       child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Icon(icon, size: 36, color: contentColor),
                           const SizedBox(height: spacingSm),
+                          // A short title shares its spare line above and
+                          // below, and the symbol stays level with the bell.
+                          const Spacer(),
                           PhraseText(
                             title,
                             locale: titleLocale,
@@ -158,6 +173,7 @@ class ActionTile extends StatelessWidget {
                             const SizedBox(height: 6),
                             footer!,
                           ],
+                          const Spacer(),
                         ],
                       ),
                     ),
@@ -258,7 +274,7 @@ class _ReminderBell extends ConsumerWidget {
       ),
     );
     return IconButton(
-      iconSize: 20,
+      iconSize: _bellIconSize,
       tooltip: switch ((isSet, on)) {
         _ when blocked => l10n.notifBlockedTitle,
         (false, _) => l10n.reminderSetTooltip,

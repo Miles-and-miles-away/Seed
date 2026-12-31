@@ -9,6 +9,7 @@ import 'package:seed_app/core/utils/app_logger.dart';
 import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/settings/data/models/action_reminder_model.dart';
+import 'package:seed_app/features/settings/data/models/bed_time.dart';
 import 'package:seed_app/features/settings/data/models/user_settings_model.dart';
 import 'package:seed_app/features/settings/data/repositories/settings_repository.dart';
 import 'package:seed_app/shared/providers/analytics_providers.dart';
@@ -87,6 +88,16 @@ TimeOfDay reminderTime(Ref ref) => _setting(
     minute: AppConstants.defaultReminderMinute,
   ),
 );
+
+/// When the mascot sleeps.
+@riverpod
+BedTime bedTime(Ref ref) {
+  final (start, end) = _setting(ref, (s) => (s.bedTimeStart, s.bedTimeEnd), (
+    AppConstants.defaultBedTimeStart,
+    AppConstants.defaultBedTimeEnd,
+  ));
+  return (start: timeOfMinute(start), end: timeOfMinute(end));
+}
 
 /// Whether action reminders are switched on.
 @riverpod
@@ -316,6 +327,10 @@ class SettingsNotifier extends _$SettingsNotifier {
   /// Sets the daily reminder time.
   Future<void> updateReminderTime(TimeOfDay time) =>
       _write((uid, repo) => repo.setReminderTime(uid, time));
+
+  /// Updates when the mascot goes to bed and gets up.
+  Future<void> updateBedTime(BedTime bedTime) =>
+      _write((uid, repo) => repo.setBedTime(uid, bedTime));
 
   /// Marks a streak milestone as seen.
   Future<void> markMilestoneSeen(int weekNumber) =>

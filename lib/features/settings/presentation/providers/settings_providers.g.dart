@@ -266,6 +266,52 @@ final class ReminderTimeProvider
 
 String _$reminderTimeHash() => r'1204364f02e926fc02a56ecd1922126d1571fdaa';
 
+/// When the mascot sleeps.
+
+@ProviderFor(bedTime)
+final bedTimeProvider = BedTimeProvider._();
+
+/// When the mascot sleeps.
+
+final class BedTimeProvider
+    extends $FunctionalProvider<BedTime, BedTime, BedTime>
+    with $Provider<BedTime> {
+  /// When the mascot sleeps.
+  BedTimeProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'bedTimeProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$bedTimeHash();
+
+  @$internal
+  @override
+  $ProviderElement<BedTime> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  BedTime create(Ref ref) {
+    return bedTime(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(BedTime value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<BedTime>(value),
+    );
+  }
+}
+
+String _$bedTimeHash() => r'49da888eecc181148d9390ad02a7d31bcea844eb';
+
 /// Whether action reminders are switched on.
 
 @ProviderFor(actionRemindersEnabled)
@@ -647,7 +693,7 @@ final class SettingsNotifierProvider
   }
 }
 
-String _$settingsNotifierHash() => r'3f559f8487ac9cd22db81856a6059f1ecbf90002';
+String _$settingsNotifierHash() => r'3dccc463f77f21eda8295e4a5ebde07cfdac652a';
 
 /// Notifier that handles settings mutations.
 /// Uses AsyncValue to track loading and error states.

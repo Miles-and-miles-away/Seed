@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
+import 'package:seed_app/shared/widgets/messages.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
 import '../providers/progress_providers.dart';
 
@@ -53,11 +54,10 @@ class _DailyTargetPickerState extends ConsumerState<DailyTargetPicker> {
 
     final state = ref.read(dailyTargetProvider);
     if (state.hasError) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context).errorGeneric),
-          backgroundColor: Theme.of(context).colorScheme.error,
-        ),
+      showMessage(
+        ScaffoldMessenger.of(context),
+        AppLocalizations.of(context).errorGeneric,
+        problem: true,
       );
       return;
     }

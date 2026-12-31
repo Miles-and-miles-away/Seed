@@ -9,12 +9,16 @@ import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/domain/gardener.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_ground_painter.dart';
+import 'package:seed_app/features/garden/presentation/drawn/garden_hammock.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_hut.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_ink.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_rain.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_tools.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_view.dart';
 import 'package:seed_app/features/garden/presentation/drawn/plant_painter.dart';
+import 'package:seed_app/features/garden/presentation/drawn/plants/plant_brush.dart'
+    show plantMoonlight;
+import 'package:seed_app/features/garden/presentation/drawn/still_images.dart';
 import 'package:seed_app/features/garden/presentation/garden_animator.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot_painter.dart';
@@ -48,6 +52,8 @@ class GardenLifePainter extends CustomPainter {
     required this.dark,
     this.butterflies = 0,
     this.visible,
+    this.images,
+    this.pixelRatio = 1,
   }) : super(repaint: Listenable.merge([animator, visible]));
 
   final GardenView view;
@@ -69,6 +75,18 @@ class GardenLifePainter extends CustomPainter {
   /// The part of the scene on screen, or null when the whole scene shows.
   final ValueListenable<Rect>? visible;
 
+  /// Holds the still parts for the next frames. Null draws all as shapes.
+  final StillImages? images;
+  final double pixelRatio;
+
+  static const Rect _dropArea = Rect.fromLTRB(-16, -16, 16, 16);
+
+  /// Pixels per unit of the scene, under the camera.
+  double get _density => switch (visible?.value.width) {
+    null || 0 => pixelRatio,
+    final width => pixelRatio * view.size.width / width,
+  };
+
   static const double _bedRaise = 0.07;
   static const double _windLean = 0.035;
   static const double _windPeriod = 4.2;
@@ -79,7 +97,7 @@ class GardenLifePainter extends CustomPainter {
   static const double _dropGap = 15;
   static const double _dropGlow = 2.5;
 
-  /// A golden drop with its rim against the plain drop.
+  /// A magic drop with its rim against the plain drop.
   static const double _rimScale = 1.35;
   static const double _dropRadius = 9 * _dropScale;
   static const Offset _dropAside = Offset(10, 12);
@@ -93,6 +111,15 @@ class GardenLifePainter extends CustomPainter {
 
   static const double _walkBounce = 2.6;
   static const double _hopBounce = 7;
+  static const double _hammockHop = 14;
+
+  /// How far a chin shows above the cloth. Legs fold in sleep and lower the
+  /// body, so a mascot with no legs starts lower.
+  static const double _chinOverRim = 9;
+  static const double _leglessChinOverRim = 5;
+
+  /// How far a sleeper rolls onto its side.
+  static const double _hammockRoll = 0.3;
 
   /// Room round the soil for the largest plant with all that it lets fly.
   static const double _plantClearance = 75;
@@ -117,6 +144,7 @@ class GardenLifePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    images?.startFrame();
     final gardener = animator.gardener;
     final (:garden, :health, pending: _) = animator.picture.value;
     final raining = animator.raining;
@@ -124,19 +152,26 @@ class GardenLifePainter extends CustomPainter {
       if (_isWet(garden[bed])) _paintWetSoil(canvas, bed);
       if (bed == selected) _paintRing(canvas, bed);
     }
-    final depth = gardener.position.dx + gardener.position.dy;
+    double depthOf(Offset tile) => tile.dx + tile.dy;
+    final depth = depthOf(gardener.position);
+    final hammockDepth = depthOf(sleepSpotOf(view.world));
+    final due = [
+      (depth: hammockDepth, paint: _paintHammock),
+      if (!_inHammock) (depth: depth, paint: _paintMascot),
+    ];
+    if (depth < hammockDepth) due.sort((a, b) => a.depth.compareTo(b.depth));
     final beds = garden.keys.where(_shows).toList()
       ..sort((a, b) => (a.x + a.y).compareTo(b.x + b.y));
     openBeds.where(_shows).forEach((bed) => _paintOpen(canvas, bed));
-    var mascotDue = true;
     for (final bed in beds) {
-      if (mascotDue && bed.x + bed.y > depth) {
-        _paintMascot(canvas);
-        mascotDue = false;
+      while (due.isNotEmpty && bed.x + bed.y > due.first.depth) {
+        due.removeAt(0).paint(canvas);
       }
       _paintBedPlant(canvas, bed, garden[bed]!, health[bed]!);
     }
-    if (mascotDue) _paintMascot(canvas);
+    for (final (depth: _, :paint) in due) {
+      paint(canvas);
+    }
     beds.where(_showsDrop).forEach((bed) => _paintThirst(canvas, bed));
     _paintPour(canvas);
     for (final bed in beds) {
@@ -147,7 +182,15 @@ class GardenLifePainter extends CustomPainter {
       _paintButterfly(canvas, i);
     }
     if (raining != null) {
-      paintRain(canvas, view, visible?.value ?? Offset.zero & size, raining);
+      final body =
+          DrawnMascotPainter.designSize * view.designScale * _mascotScale;
+      paintRain(
+        canvas,
+        view,
+        visible?.value ?? Offset.zero & size,
+        _standing(view.project(gardener.position), body * 0.4, body * 0.85),
+        raining,
+      );
     }
   }
 
@@ -172,10 +215,36 @@ class GardenLifePainter extends CustomPainter {
     foot.dy,
   );
 
+  bool get _inHammock => animator.inHammock >= 0.5;
+
+  /// The feet, which hang low enough in the hammock to leave the face above
+  /// the cloth.
+  Offset get _mascotFoot {
+    final foot = view.project(animator.gardener.position);
+    final share = animator.inHammock;
+    if (share == 0) return foot;
+    final mascot = drawnMascotPainter(speciesId, stage);
+    final chin = _feet.dy - mascot.chin;
+    final legless = mascot.body.bottom >= _feet.dy;
+    final shown = legless ? _leglessChinOverRim : _chinOverRim;
+    final hung = hammockRim - shown + chin * _mascotScale;
+    final hop = _hammockHop * math.sin(share * math.pi);
+    return foot + Offset(0, (hung * share - hop) * view.designScale);
+  }
+
+  void _paintHammock(Canvas canvas) => paintHammock(
+    canvas,
+    view,
+    seconds: animator.seconds,
+    light: dark ? plantMoonlight : null,
+    paintSleeper: _inHammock ? () => _paintMascot(canvas) : null,
+  );
+
   Rect get _mascotRect {
+    if (_inHammock) return hammockRect(view);
     final scale = view.designScale * _mascotScale;
     return _standing(
-      view.project(animator.gardener.position),
+      _mascotFoot,
       _mascotReach * scale,
       _mascotHeights[stage - 1] * scale,
     );
@@ -185,7 +254,7 @@ class GardenLifePainter extends CustomPainter {
   Rect get _faceRect {
     final mascot = drawnMascotPainter(speciesId, stage);
     final scale = view.designScale * _mascotScale;
-    final foot = view.project(animator.gardener.position);
+    final foot = _mascotFoot;
     return Rect.fromLTRB(
       foot.dx - mascot.body.halfWidth * scale,
       foot.dy + (mascot.eyeBounds.first.top - _hopBounce - _feet.dy) * scale,
@@ -227,6 +296,10 @@ class GardenLifePainter extends CustomPainter {
 
   static final Map<Color, LinearGradient> _sweeps = {};
 
+  static const LinearGradient _rainbowSweep = LinearGradient(
+    colors: rainbowGlintColors,
+  );
+
   static LinearGradient _sweepOf(Color light) =>
       _sweeps[light] ??= LinearGradient(
         colors: [
@@ -243,8 +316,13 @@ class GardenLifePainter extends CustomPainter {
     _paintSweep(canvas, soil, terrain.sweep);
   }
 
-  /// The walkthrough's sweep of [light] across [shape].
-  void _paintSweep(Canvas canvas, Path shape, Color light) {
+  /// The walkthrough's sweep of [light] across [shape], or of a [rainbow].
+  void _paintSweep(
+    Canvas canvas,
+    Path shape,
+    Color light, {
+    bool rainbow = false,
+  }) {
     if (animator.reduceMotion) return;
     final sweep = shimmerSweepDuration.inMilliseconds / 1000;
     final rest = shimmerSweepGap.inMilliseconds / 1000;
@@ -256,9 +334,9 @@ class GardenLifePainter extends CustomPainter {
     canvas.drawPath(
       shape,
       Paint()
-        ..shader = _sweepOf(
-          light,
-        ).createShader(Rect.fromLTWH(left, bounds.top, band, bounds.height)),
+        ..shader = (rainbow ? _rainbowSweep : _sweepOf(light)).createShader(
+          Rect.fromLTWH(left, bounds.top, band, bounds.height),
+        ),
     );
   }
 
@@ -302,15 +380,22 @@ class GardenLifePainter extends CustomPainter {
         dark: dark,
         mascotSide: (aside / (view.tileWidth * _sideTiles)).clamp(-1.0, 1.0),
       ),
+      images: images,
+      density: _density * unit,
     );
     canvas.restore();
   }
 
   @visibleForTesting
   DrawnMascotPainter get mascot {
-    final painter = drawnMascotPainter(speciesId, stage, animator.pose);
+    final painter = drawnMascotPainter(
+      speciesId,
+      stage,
+      animator.pose,
+      !_inHammock,
+    );
     return _armless(painter)
-        ? drawnMascotPainter(speciesId, stage, animator.mouthPose)
+        ? drawnMascotPainter(speciesId, stage, animator.mouthPose, !_inHammock)
         : painter;
   }
 
@@ -357,13 +442,20 @@ class GardenLifePainter extends CustomPainter {
     final lift = walking
         ? strollBounce(animator.walkSeconds) * bounce * animator.stride
         : 0.0;
-    final ground = view.project(gardener.position);
+    final ground = _mascotFoot;
     final scale = view.designScale * _mascotScale;
     canvas
       ..save()
       ..translate(ground.dx, ground.dy - lift * scale)
       ..scale(scale * animator.turn, scale)
       ..translate(-_feet.dx, -_feet.dy);
+    if (animator.inHammock > 0) {
+      final face = painter.rig.face;
+      canvas
+        ..translate(face.dx, face.dy)
+        ..rotate(_hammockRoll * animator.inHammock)
+        ..translate(-face.dx, -face.dy);
+    }
     const size = Size.square(DrawnMascotPainter.designSize);
     final away = animator.pose.away;
     final inFront = _armless(painter)
@@ -527,17 +619,38 @@ class GardenLifePainter extends CustomPainter {
     final unit = view.designScale * _dropScale;
     final bob = 1.5 * math.sin(animator.seconds * 2.6 + bed.x);
     final at = dropCentre(bed) - Offset(0, bob * unit);
-    final golden = bed == animator.goldenBed;
+    final magic = bed == animator.magicBed;
+    if (images case final images? when !magic) {
+      canvas
+        ..save()
+        ..translate(at.dx, at.dy)
+        ..scale(unit);
+      images.draw(
+        canvas,
+        #drop,
+        _dropArea,
+        _density * unit,
+        (canvas) => paintWaterDrop(canvas, Offset.zero, 1),
+        opacity: opacity,
+      );
+      canvas.restore();
+      return;
+    }
     if (opacity < 1) {
       canvas.saveLayer(
         _dropRect(at).inflate(waterDropHeight / 2 * unit),
         Paint()..color = Color.fromRGBO(0, 0, 0, opacity),
       );
     }
-    paintWaterDrop(canvas, at, unit, golden: golden);
-    // Gold light would turn the blue water yellow.
-    if (golden) {
-      _paintSweep(canvas, waterDropPath(at, unit * _rimScale), goldGlintColor);
+    paintWaterDrop(canvas, at, unit, magic: magic);
+    // Light on the water itself would tint the blue.
+    if (magic) {
+      _paintSweep(
+        canvas,
+        waterDropPath(at, unit * _rimScale),
+        goldGlintColor,
+        rainbow: true,
+      );
     }
     if (opacity < 1) canvas.restore();
   }

@@ -17,6 +17,7 @@ import 'package:seed_app/features/garden/presentation/providers/garden_purchase.
 import 'package:seed_app/features/garden/presentation/widgets/garden_celebration.dart';
 import 'package:seed_app/features/garden/presentation/widgets/shop_land.dart';
 import 'package:seed_app/shared/widgets/confirm_dialog.dart';
+import 'package:seed_app/shared/widgets/messages.dart';
 
 /// The way from a price to a purchase, for each screen that sells.
 mixin ShopCheckout<T extends ConsumerStatefulWidget> on ConsumerState<T> {
@@ -66,11 +67,14 @@ mixin ShopCheckout<T extends ConsumerStatefulWidget> on ConsumerState<T> {
               return;
             }
             late = outcome == PurchaseOutcome.late;
-            messenger
-              ..hideCurrentSnackBar()
-              ..showSnackBar(
-                SnackBar(content: Text(_messageOf(outcome, item, l10n))),
-              );
+            messenger.hideCurrentSnackBar();
+            showMessage(
+              messenger,
+              _messageOf(outcome, item, l10n),
+              problem:
+                  outcome != PurchaseOutcome.bought &&
+                  outcome != PurchaseOutcome.late,
+            );
           },
         );
   }

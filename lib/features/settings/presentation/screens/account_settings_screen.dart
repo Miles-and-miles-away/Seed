@@ -208,16 +208,18 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
     // Optimistic: the Firestore write lands in the local cache immediately,
     // so the tile updates without blanking the screen on a slow/offline save.
     String message;
+    var problem = false;
     try {
       await ref.read(authProvider.notifier).updateDisplayName(displayName);
       message = l10n.accountSettingsDisplayNameUpdated;
     } on Exception catch (e) {
       appLogger.error('Account: display name update failed', error: e);
       message = mapAuthErrorToMessage(e, l10n);
+      problem = true;
     }
 
     if (!mounted) return;
-    messenger.showSnackBar(SnackBar(content: Text(message)));
+    showMessage(messenger, message, problem: problem);
   }
 
   Future<void> _showGoalPicker() async {
@@ -229,15 +231,17 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
     final messenger = ScaffoldMessenger.of(context);
 
     String message;
+    var problem = false;
     try {
       await ref.read(authProvider.notifier).updatePersonalGoal(goal);
       message = l10n.myGoalUpdated;
     } on Exception {
       message = l10n.errorGeneric;
+      problem = true;
     }
 
     if (!mounted) return;
-    messenger.showSnackBar(SnackBar(content: Text(message)));
+    showMessage(messenger, message, problem: problem);
   }
 
   Future<void> _exportData() async {
@@ -270,7 +274,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
       );
     } on Object catch (e) {
       appLogger.error('Account: data export failed', error: e);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.errorGeneric)));
+      showMessage(messenger, l10n.errorGeneric, problem: true);
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -335,9 +339,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
 
       if (mounted) {
         if (successMessage != null) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(successMessage)));
+          showMessage(ScaffoldMessenger.of(context), successMessage);
         }
         onSuccess?.call();
       }
@@ -346,9 +348,11 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
       if (e is AuthException && e.code == authCodeSignInCancelled) return true;
       appLogger.error(logLabel, error: e);
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(mapAuthErrorToMessage(e, l10n))));
+        showMessage(
+          ScaffoldMessenger.of(context),
+          mapAuthErrorToMessage(e, l10n),
+          problem: true,
+        );
       }
       return false;
     } finally {

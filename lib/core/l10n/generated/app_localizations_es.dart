@@ -97,19 +97,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get actionSearchHint => 'Buscar acciones...';
 
   @override
-  String actionLogged(int points) {
-    final intl.NumberFormat pointsNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String pointsString = pointsNumberFormat.format(points);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      points,
-      locale: localeName,
-      other: '¡Acción registrada! Has ganado $pointsString puntos',
-      one: '¡Acción registrada! Has ganado 1 punto',
-    );
-    return '$_temp0';
-  }
+  String get actionLogged => '¡Acción registrada!';
 
   @override
   String get actionLogging => 'Registrando tu acción...';
@@ -3378,6 +3366,15 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String offlineSyncRejectedMore(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'y $countString más';
+  }
+
+  @override
   String offlineSyncReasonExpired(int days) {
     return 'ha esperado más de $days días';
   }
@@ -3840,12 +3837,16 @@ class AppLocalizationsEs extends AppLocalizations {
       'Toca una planta con una gota de agua para regarla';
 
   @override
-  String get gardenGoldenNews =>
-      '¡Tu acción ha traído una gota dorada a tu jardín!';
+  String get gardenMagicNews =>
+      '¡Tu acción ha traído una gota mágica a tu jardín!';
 
   @override
-  String get gardenGoldenAbout =>
-      'La gota dorada le ha dado un riego extra a esta planta.';
+  String get gardenMagicAbout =>
+      'La gota mágica le ha dado un riego extra a esta planta.';
+
+  @override
+  String get gardenLuckyRain =>
+      '¡Es tu día de suerte! La gota mágica ha traído un chaparrón.';
 
   @override
   String get gardenAllWatered => 'Todo está regado por hoy.';
@@ -3987,13 +3988,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String gardenPlantGolden(String plant) {
-    return '$plant. Gota dorada: puede crecer un paso más';
+  String gardenPlantMagic(String plant) {
+    return '$plant. Gota mágica: puede crecer un paso más';
   }
-
-  @override
-  String get gardenFreshByAction =>
-      'Tu acción de hoy mantiene fresco el jardín.';
 
   @override
   String get gardenHappy => 'Feliz y sana.';
@@ -4007,7 +4004,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get gardenDryHint =>
-      'Registra una acción y reanimarás todas las plantas secas.';
+      'Riega una planta seca para que vuelva a estar fresca.';
 
   @override
   String get gardenThirstyAbout => 'Tiene un poco de sed.';
@@ -4016,8 +4013,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String get gardenDryAbout => 'Está muy seca. Un riego la reanima.';
 
   @override
+  String get gardenDryWarningAbout =>
+      'Está muy seca. Riégala pronto para que no pierda crecimiento.';
+
+  @override
+  String gardenDryWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count plantas de tu jardín están muy secas. Riégalas pronto para que no pierdan crecimiento.',
+      one:
+          '1 planta de tu jardín está muy seca. Riégala pronto para que no pierda crecimiento.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get gardenLostGrowthAbout =>
-      'Ha perdido parte de su crecimiento por falta de agua. Con un riego lo recupera todo.';
+      'Ha perdido parte de su crecimiento por falta de agua. Riégala y podrá volver a crecer.';
 
   @override
   String gardenLoggedActions(int count, String category) {
@@ -4187,7 +4201,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get gardenSproutedAbout => '¡Ha brotado! Hola, pequeña.';
 
   @override
-  String get gardenRevivedAbout => '¡Fresca de nuevo, con todo su crecimiento!';
+  String get gardenRevivedAbout => '¡Fresca de nuevo!';
 
   @override
   String get gardenWokeAbout => '¡Se ha despertado y se alegra de verte!';
@@ -4266,7 +4280,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String gardenShopGrowthBonus(String category) {
-    return 'Si tu primera acción del día es de la categoría $category, puede dar una gota dorada a una planta de este tipo que esté creciendo: un riego extra.';
+    return 'Si tu primera acción del día es de la categoría $category, puede dar una gota mágica a una planta de este tipo que esté creciendo: un riego extra.';
   }
 
   @override
@@ -4377,5 +4391,34 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String gardenBedPlanted(int number, String content) {
     return 'Parterre $number: $content';
+  }
+
+  @override
+  String get settingsBedTime => 'Hora de dormir de tu mascota';
+
+  @override
+  String settingsBedTimeRange(String start, String end) {
+    return 'De $start a $end';
+  }
+
+  @override
+  String get settingsBedTimeNever => 'Tu mascota nunca se va a dormir';
+
+  @override
+  String get settingsBedTimeStart => 'A qué hora se va a dormir tu mascota';
+
+  @override
+  String get settingsBedTimeEnd =>
+      'A qué hora se levanta tu mascota. Elige la misma hora y nunca se irá a dormir.';
+
+  @override
+  String get homeMascotAsleep => 'Durmiendo en el jardín';
+
+  @override
+  String get homeWelcomeBack => '¡Hola de nuevo!';
+
+  @override
+  String gardenWakeMascot(String name) {
+    return 'Despertar a $name';
   }
 }

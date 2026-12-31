@@ -1,8 +1,6 @@
 // ignore_for_file: subtype_of_sealed_class, avoid_implementing_value_types
 
 import 'dart:async';
-import 'dart:math' as math;
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -464,7 +462,7 @@ void main() {
       expect(await garden(), {
         _bed: _plant(2, _today),
         _otherBed: _plant(2, _today),
-        (x: 1, y: 1): _plant(6, _today),
+        (x: 1, y: 1): _plant(4, _today),
       });
       expect((await account()).balance, 0);
       expect(await stored(), containsPair('wateredOn', _today));
@@ -501,7 +499,7 @@ void main() {
               {
                 for (final bed in before.keys)
                   bed: _plant(
-                    math.min(before[bed]!.waterings + 1, 6),
+                    plantStageWaterings[before[bed]!.healthOn(_day).stage],
                     _today,
                   ).healthOn(day),
               },
@@ -707,9 +705,12 @@ void main() {
         await tester.pump(const Duration(seconds: 1));
       }
       await expectWrites(0, 0);
+      Garden saved() => container.read(savedGardenProvider).requireValue;
+      expect(saved().values, everyElement(_plant(1)));
       await tester.pump(Waterings.saveDelay);
       await expectWrites(1, 0);
       expect((await garden()).values, everyElement(_plant(2, _today)));
+      expect(saved().values, everyElement(_plant(2, _today)));
 
       await repository.buyRain(_uid, await account(), await garden(), (
         date: '2026-02-01',
@@ -811,6 +812,46 @@ void main() {
         (x: 1, y: 1): _plant(2, _today),
         _bed: _plant(3),
       });
+      container.dispose();
+    });
+
+    testWidgets('keeps the growth that another device stored meanwhile', (
+      tester,
+    ) async {
+      await have({}, bedsOf({_bed: _plant(6, '2026-01-10')}));
+      await open(tester);
+      water(_bed);
+      expect(container.read(wateringsProvider)[_bed]!.waterings, 1);
+      await tester.pump(const Duration(milliseconds: 100));
+      await gardenDoc().set(bedsOf({_bed: _plant(6)}));
+      await settle(tester);
+      expect(
+        container.read(gardenProvider).requireValue[_bed],
+        _plant(6, _today),
+      );
+      await tester.pump(Waterings.saveDelay);
+      await settle(tester);
+      expect((await garden())[_bed], _plant(6, _today));
+      container.dispose();
+    });
+
+    testWidgets('a refused save goes back to that growth too', (tester) async {
+      final mock = _MockGardenRepository();
+      final docs = StreamController<Map<String, dynamic>>();
+      addTearDown(docs.close);
+      when(() => mock.watch(_uid)).thenAnswer((_) => docs.stream);
+      when(
+        () => mock.water(_uid, {_bed: _plant(6, _today)}, lastDay: ''),
+      ).thenAnswer((_) async => throw StateError('refused'));
+      docs.add(bedsOf({_bed: _plant(6, '2026-01-10')}));
+      await open(tester, mock);
+      water(_bed);
+      docs.add(bedsOf({_bed: _plant(6)}));
+      await settle(tester);
+      await tester.pump(Waterings.saveDelay);
+      await settle(tester);
+      expect(errors, hasLength(1));
+      expect(container.read(gardenProvider).requireValue, {_bed: _plant(6)});
       container.dispose();
     });
 
@@ -952,7 +993,7 @@ void main() {
     });
   });
 
-  group('the golden drop of an eco action', () {
+  group('the magic drop of an eco action', () {
     const next = '2026-02-01';
     GardenPlant pinwheel(int waterings, [String lastWatered = _yesterday]) => (
       kind: PlantKind.pinwheel,
@@ -960,16 +1001,17 @@ void main() {
       lastWatered: lastWatered,
     );
     Future<bool> act(String day) =>
-        repository.offerGoldenDrop(_uid, ActionCategory.recycling, day: day);
+        repository.offerMagicDrop(_uid, ActionCategory.recycling, day: day);
     Future<void> claim(String day, Garden garden, {String lastDay = ''}) =>
-        repository.claimGoldenDrop(
+        repository.claimMagicDrop(
           _uid,
           (day: day, bed: _bed, kind: PlantKind.pinwheel),
           garden,
           lastDay: lastDay,
+          today: (date: day, lastAction: day),
         );
     Future<Map<Object?, Object?>> marker() async =>
-        (await stored())['goldenDrop'] as Map<Object?, Object?>;
+        (await stored())['magicDrop'] as Map<Object?, Object?>;
     Map<String, String> waitsIn(GardenTile bed, String day) => {
       'day': day,
       'bed': bedId(bed),
@@ -981,7 +1023,7 @@ void main() {
       await have({}, bedsOf(plants));
       expect(await act(_today), isTrue);
       expect(await marker(), waitsIn(_bed, _today));
-      expect(goldenDropOf(await stored()), (
+      expect(magicDropOf(await stored()), (
         day: _today,
         bed: _bed,
         kind: PlantKind.pinwheel,
@@ -990,7 +1032,7 @@ void main() {
 
       await claim(_today, plants);
       expect(await act(_today), isFalse);
-      expect(goldenDropOf(await stored()), isNull);
+      expect(magicDropOf(await stored()), isNull);
       await act(next);
       expect(await marker(), waitsIn(_bed, next));
     });
@@ -1006,16 +1048,37 @@ void main() {
       expect(await marker(), waitsIn(_bed, _today));
     });
 
-    test('gives one step once and leaves the plant thirsty', () async {
+    test('waters a thirsty plant and gives one more step, once', () async {
       await have({}, bedsOf({_bed: pinwheel(2)}));
       await act(_today);
       for (var tap = 0; tap < 2; tap++) {
         await claim(_today, {_bed: pinwheel(2)});
       }
-      expect(await garden(), {_bed: pinwheel(3)});
-      expect((await garden())[_bed]!.thirstyOn(_day), isTrue);
+      expect(await garden(), {_bed: pinwheel(4, _today)});
+      expect((await garden())[_bed]!.thirstyOn(_day), isFalse);
       expect(await marker(), {...waitsIn(_bed, _today), 'bed': ''});
     });
+
+    test(
+      'a plant that lost growth gets its step from the stage it shows',
+      () async {
+        final dry = pinwheel(plantStageWaterings[3], '2026-01-01');
+        final today = (date: '2026-01-09', lastAction: '');
+        expect(dry.healthOn(today).stage, 2);
+        await have({}, bedsOf({_bed: dry}));
+        await repository.claimMagicDrop(
+          _uid,
+          (day: today.date, bed: _bed, kind: PlantKind.pinwheel),
+          {_bed: dry},
+          lastDay: dry.lastWatered,
+          today: today,
+        );
+        expect(await garden(), {
+          _bed: pinwheel(plantStageWaterings[2] + 1, today.date),
+        });
+        expect((await stored())['wateredOn'], today.date);
+      },
+    );
 
     // The rules compare both days with the stored ones.
     for (final (why, garden, lastDay, sent) in [
@@ -1027,13 +1090,12 @@ void main() {
         _today,
       ),
       ('stored water', {_bed: pinwheel(2)}, _today, _today),
-      ('no water', {_bed: pinwheel(2, '')}, '', ''),
     ]) {
       test('a claim carries the day of the drop and of $why', () async {
         await claim(_yesterday, garden, lastDay: lastDay);
         final doc = await stored();
         expect(doc['wateredOn'], sent);
-        expect(doc['goldenDrop'], {'day': _yesterday, 'bed': ''});
+        expect(doc['magicDrop'], {'day': _yesterday, 'bed': ''});
         expect(doc['beds'], {
           bedId(_bed): {'waterings': 3},
         });
@@ -1045,7 +1107,7 @@ void main() {
       await act(_today);
       await gardenDoc().set(bedsOf({_otherBed: pinwheel(5)}));
       await gardenDoc().set({
-        'goldenDrop': waitsIn(_bed, _today),
+        'magicDrop': waitsIn(_bed, _today),
       }, SetOptions(merge: true));
       await act(next);
       expect(await marker(), waitsIn(_otherBed, next));
@@ -1058,6 +1120,16 @@ void main() {
       await repository.buyRain(_uid, await account(), before, _day);
       expect(await garden(), {_bed: pinwheel(3, _today)});
       expect(await marker(), waitsIn(_bed, _today));
+    });
+
+    test('comes to a full plant that lost a stage, and waits', () async {
+      final shrunk = pinwheel(6, '2026-01-23');
+      await have({}, bedsOf({_bed: shrunk}));
+      expect(await act(_today), isTrue);
+      expect(await marker(), waitsIn(_bed, _today));
+      expect(await act(next), isFalse);
+      await claim(_today, {_bed: shrunk});
+      expect(await garden(), {_bed: pinwheel(5, _today)});
     });
 
     test('comes to a plant that sleeps', () async {
@@ -1084,7 +1156,7 @@ void main() {
         {'day': _today, 'bed': 3, 'kind': 'pinwheel'},
         {'day': _today, 'bed': bedId(_bed), 'kind': 'moonflower'},
       ]) {
-        expect(goldenDropOf({'goldenDrop': broken}), isNull);
+        expect(magicDropOf({'magicDrop': broken}), isNull);
       }
     });
   });

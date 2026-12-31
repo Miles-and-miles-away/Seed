@@ -971,7 +971,7 @@ class GardenGroundPainter extends StillPainter {
   }
 
   void _paintLawn(Canvas canvas, List<_Land> lands) {
-    const radius = 0.7;
+    const radius = GardenView.lawnRadius;
     final grounds = [
       for (final (:place, :rect) in view.grounds)
         (place: place, rect: rect.inflate(GardenView.lawnMargin)),

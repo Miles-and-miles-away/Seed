@@ -9,14 +9,18 @@ import 'package:go_router/go_router.dart';
 import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/theme/app_theme.dart';
+import 'package:seed_app/features/actions/data/models/action_model.dart';
+import 'package:seed_app/features/actions/presentation/providers/outbox_providers.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/challenge/challenge.dart';
 import 'package:seed_app/features/eco_dex/data/models/eco_dex_condition_model.dart';
 import 'package:seed_app/features/eco_dex/domain/models/eco_dex_entry_state.dart';
 import 'package:seed_app/features/eco_dex/presentation/providers/eco_dex_providers.dart';
 import 'package:seed_app/features/eco_fact/presentation/widgets/mail_icon_button.dart';
+import 'package:seed_app/features/garden/garden.dart';
 import 'package:seed_app/features/home/presentation/providers/home_providers.dart';
 import 'package:seed_app/features/home/presentation/screens/home_screen.dart';
+import 'package:seed_app/features/home/presentation/widgets/mascot_sign.dart';
 import 'package:seed_app/features/home/presentation/widgets/sync_icon_button.dart';
 import 'package:seed_app/features/mascot/data/models/mascot_model.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
@@ -37,6 +41,47 @@ import '../../../eco_dex/eco_dex_fixtures.dart';
 /// router, which requires a Firebase app).
 const _mascotStub = 'mascot-stub';
 
+class _Asleep extends MascotAsleep {
+  _Asleep(this.first);
+
+  final bool? first;
+
+  @override
+  bool? build() => first;
+
+  @override
+  void wake() => state = false;
+}
+
+class _RefusedOutbox extends ActionOutbox {
+  static final _action = ActionModel(
+    id: 'walk',
+    nameEn: 'Walk ' * 100,
+    nameEs: 'Caminar ' * 60,
+    nameJa: '歩く' * 250,
+    category: 'transport',
+    points: 20,
+    co2Grams: 500,
+  );
+
+  @override
+  OutboxState build() => OutboxState(
+    contents: OutboxContents(
+      rejected: [
+        for (final reason in ['expired', 'mismatch', 'other'])
+          OutboxEntry(
+            logId: reason,
+            action: _action,
+            languageCode: 'en',
+            loggedAtMs: 0,
+            utcOffsetMinutes: 0,
+            reason: reason,
+          ),
+      ],
+    ),
+  );
+}
+
 class _StubHomeVisitSignal extends HomeVisitSignal {
   @override
   int build() => 0;
@@ -54,12 +99,13 @@ void main() {
       Locale? locale,
       TextScaler textScaler = TextScaler.noScaling,
       Stream<List<MascotModel>>? mascots,
+      bool hasMascot = false,
       List<Override> overrides = const [],
     }) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            hasMascotProvider.overrideWithValue(false),
+            hasMascotProvider.overrideWithValue(hasMascot),
             allMascotsProvider.overrideWith(
               (_) => mascots ?? Stream.value(const <MascotModel>[]),
             ),
@@ -133,6 +179,75 @@ void main() {
       await disposeAndFlush(tester);
     });
 
+    for (final (language, title, close) in const [
+      ('en', '3 actions could not be synced.', 'Close'),
+      ('es', 'No se han podido sincronizar 3 acciones.', 'Cerrar'),
+      ('ja', 'アクション3件を同期できませんでした。', '閉じる'),
+    ]) {
+      testWidgets('refused actions stay in sight in $language', (tester) async {
+        sizeViewport(tester, size: const Size(320, 568));
+        await pumpHomeScreen(
+          tester,
+          locale: Locale(language),
+          textScaler: const TextScaler.linear(2),
+          overrides: [actionOutboxProvider.overrideWith(_RefusedOutbox.new)],
+        );
+        expect(find.text(title), findsOneWidget);
+
+        await tester.dragFrom(const Offset(160, 540), const Offset(0, -500));
+        await tester.pump();
+        expect(tester.getTopLeft(find.text(title)).dy, inInclusiveRange(0, 60));
+        expect(tester.getBottomLeft(find.text(close)).dy, lessThan(568));
+        expect(tester.takeException(), isNull);
+        await disposeAndFlush(tester);
+      });
+    }
+
+    for (final (language, warning) in const [
+      (
+        'en',
+        '1 plant in your garden is very dry. '
+            'Water it soon to keep its growth.',
+      ),
+      (
+        'es',
+        '1 planta de tu jardín está muy seca. '
+            'Riégala pronto para que no pierda crecimiento.',
+      ),
+      ('ja', 'ガーデンの植物1株がからからに乾いています。小さくなる前に、水をあげましょう。'),
+    ]) {
+      testWidgets('warns of a plant that loses growth soon in $language', (
+        tester,
+      ) async {
+        sizeViewport(tester, size: const Size(320, 2000));
+        await pumpHomeScreen(
+          tester,
+          locale: Locale(language),
+          textScaler: const TextScaler.linear(2),
+          overrides: [
+            dayChangeProvider.overrideWithValue('2026-01-06'),
+            gardenProvider.overrideWithValue(
+              const AsyncData({
+                (x: 1, y: 1): (
+                  kind: PlantKind.gourd,
+                  waterings: 6,
+                  lastWatered: '2026-01-01',
+                ),
+                (x: 2, y: 1): (
+                  kind: PlantKind.lantern,
+                  waterings: 6,
+                  lastWatered: '2026-01-02',
+                ),
+              }),
+            ),
+          ],
+        );
+        expect(find.text(warning), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await disposeAndFlush(tester);
+      });
+    }
+
     testWidgets('renders app title and logo', (tester) async {
       await pumpHomeScreen(tester);
 
@@ -166,6 +281,117 @@ void main() {
       await disposeAndFlush(tester);
     });
 
+    group('a mascot in bed', () {
+      Future<void> pumpAsleep(
+        WidgetTester tester, {
+        required bool? asleep,
+        bool back = false,
+        TextScaler textScaler = TextScaler.noScaling,
+      }) => pumpHomeScreen(
+        tester,
+        textScaler: textScaler,
+        hasMascot: true,
+        overrides: [
+          activeMascotProvider.overrideWith(
+            (_) => Stream.value(
+              const MascotModel(id: 'm', speciesId: 'seed', name: 'Pip'),
+            ),
+          ),
+          activeMascotAssetPathProvider.overrideWith((_) => _mascotStub),
+          mascotAsleepProvider.overrideWith(() => _Asleep(asleep)),
+          dailyGreetingDueProvider.overrideWithValue(true),
+          returningAfterBreakProvider.overrideWithValue(back),
+        ],
+      );
+
+      testWidgets('leaves one sign, and is back once it wakes', (tester) async {
+        await pumpAsleep(tester, asleep: true);
+
+        expect(find.text('Asleep in the garden'), findsOneWidget);
+        expect(find.text('Welcome back!'), findsNothing);
+        expect(find.byType(MascotDisplay), findsNothing);
+
+        ProviderScope.containerOf(
+          tester.element(find.byType(HomeScreen)),
+        ).read(mascotAsleepProvider.notifier).wake();
+        await tester.pump();
+        expect(find.byType(MascotSign), findsNothing);
+        expect(find.byType(MascotDisplay), findsOneWidget);
+
+        await disposeAndFlush(tester);
+      });
+
+      testWidgets('leaves two signs after a break', (tester) async {
+        await pumpAsleep(
+          tester,
+          asleep: true,
+          back: true,
+          textScaler: const TextScaler.linear(2),
+        );
+
+        expect(find.text('Asleep in the garden'), findsOneWidget);
+        expect(find.text('Welcome back!'), findsOneWidget);
+
+        await disposeAndFlush(tester);
+      });
+
+      testWidgets('shows neither it nor a sign while loading', (tester) async {
+        await pumpAsleep(tester, asleep: null, back: true);
+
+        expect(find.byType(MascotSign), findsNothing);
+        expect(find.byType(MascotDisplay), findsNothing);
+
+        await disposeAndFlush(tester);
+      });
+    });
+
+    testWidgets('the warning comes with the day and opens the garden', (
+      tester,
+    ) async {
+      final router = GoRouter(
+        initialLocation: appRoutes.home,
+        routes: [
+          GoRoute(
+            path: appRoutes.home,
+            builder: (_, _) => const Scaffold(body: DryPlantsCard()),
+          ),
+          GoRoute(
+            path: appRoutes.garden,
+            builder: (_, _) => const Text('the garden'),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      Future<void> pumpOn(String day) => tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            dayChangeProvider.overrideWithValue(day),
+            gardenProvider.overrideWithValue(
+              const AsyncData({
+                (x: 1, y: 1): (
+                  kind: PlantKind.gourd,
+                  waterings: 6,
+                  lastWatered: '2026-01-01',
+                ),
+              }),
+            ),
+          ],
+          child: MaterialApp.router(
+            routerConfig: router,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
+        ),
+      );
+      await pumpOn('2026-01-05');
+      expect(find.byType(Card), findsNothing);
+      await pumpOn('2026-01-06');
+      await tester.pump();
+      await tester.tap(find.byType(DryPlantsCard));
+      await tester.pumpAndSettle();
+      expect(find.text('the garden'), findsOneWidget);
+    });
+
     testWidgets('the mascot opens as a labelled button', (tester) async {
       final semantics = tester.ensureSemantics();
       final router = GoRouter(
@@ -190,6 +416,7 @@ void main() {
             languageStoreOverride(),
             homeVisitSignalProvider.overrideWith(_StubHomeVisitSignal.new),
             hasMascotProvider.overrideWithValue(true),
+            mascotAsleepProvider.overrideWith(() => _Asleep(false)),
             activeMascotProvider.overrideWith(
               (_) => Stream.value(
                 const MascotModel(id: 'm', speciesId: 'seed', name: 'Pip'),
@@ -321,7 +548,7 @@ void main() {
             ),
           ),
           ecoDexEntriesProvider.overrideWith(
-            (_) async => [
+            (_) => [
               for (final (id, count) in [('far', 100), ('near', 10)])
                 EcoDexEntryState(
                   entry: ecoDexEntry(
@@ -406,11 +633,16 @@ void main() {
     testWidgets('scrolls content properly', (tester) async {
       await pumpHomeScreen(tester);
 
-      // Verify CustomScrollView is present and can scroll
-      expect(find.byType(CustomScrollView), findsOneWidget);
+      // The SDG carousel is a horizontal CustomScrollView once it loads.
+      final page = find.byWidgetPredicate(
+        (widget) =>
+            widget is CustomScrollView &&
+            widget.scrollDirection == Axis.vertical,
+      );
+      expect(page, findsOneWidget);
 
       // Perform a scroll gesture
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, -200));
+      await tester.drag(page, const Offset(0, -200));
       // Use pump instead of pumpAndSettle to avoid infinite animation timeout
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));

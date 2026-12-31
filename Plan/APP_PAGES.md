@@ -112,6 +112,8 @@ One-time species pick and naming after sign-up.
 Main hub with mascot summary, challenges, and SDG carousel.
 - Links:
   - `/home/mascot` (tap mascot display, a button labelled "Your mascot")
+  - `/explore/garden` (sign in the place of a mascot that sleeps, or the
+    dry plant card; Back returns to Home)
   - `/mascot-selection` (if no mascot)
   - `/home/sdg/:goalNumber` (SDG carousel tap)
   - `/home/daily-fact` (mail icon in app bar)
@@ -133,6 +135,9 @@ Main hub with mascot summary, challenges, and SDG carousel.
   multi-day challenge card, infinite SDG carousel under a "Discover the SDGs" header
   (official UN goal icons bundled per app language, EN/JA/ES),
   "Learn more at UN.org" external link.
+- Dry plant card: above the daily challenge card on the last two days
+  before a garden plant loses a stage. It gives the number of plants. A
+  tap opens the garden. It goes away once they have water.
 - Sync button: a sync icon with a red dot, first in the app bar, while
   actions wait on this device or the last sync failed. A tap retries
   the sync now and a snackbar gives the result: synced, still waiting
@@ -140,8 +145,19 @@ Main hub with mascot summary, challenges, and SDG carousel.
   tooltip (long press, also the semantic label) gives the state, one
   at a time, highest first: a sync in progress, actions within 3 days
   of the 30-day limit, "Sync failed. Tap to retry.", or the count that
-  waits. Refused or expired actions show once in a snackbar ("{n}
-  offline actions could not be synced.") and are then marked as seen.
+  waits.
+- Refused actions: a banner under the app bar ("{n} actions could not be
+  synced.") names two of the offline actions that expired or that the
+  server refused, with the reason. It stays in sight on Home until the
+  user closes it, and then marks them as seen. Other messages still show.
+- Bed time (22:00 to 07:00, set in Settings): the mascot sleeps in the
+  garden and a wooden sign "Asleep in the garden" takes its place. A user
+  whose last log was three or more days ago also sees a second sign,
+  "Welcome back!". A tap on the mascot in the garden or any logged action
+  brings the mascot back to Home, where it mostly yawns. With no touch it
+  naps after 1 minute and is back in bed after 2 minutes. The mascot
+  stays up until the welcome tour is done and while a birthday gift
+  waits. While the user data loads, the space stays empty.
 - Daily greeting: on the first Home visit of a day with no log yet,
   the mascot waves (a smile under reduced motion) and hops down to the
   bottom left of its card. A comic speech bubble shows beside its head
@@ -156,7 +172,7 @@ Main hub with mascot summary, challenges, and SDG carousel.
   says "I remember your goal: “{goal}”" for 6 s instead, if a personal
   goal is set and the user is not back after a break. It
   plays as soon as the mascot is loaded and on screen (not while
-  covered, on another tab, during the walkthrough intro or while an
+  covered, on another tab, asleep, during the walkthrough intro or while an
   evolution or egg celebration is pending). The check runs again when
   the day changes. Once a day: the greeted day is stored in
   `settings.greetedDate`, so a cold start the same day does not greet
@@ -234,13 +250,23 @@ available / blocked).
 
 Rainbow sun daily-goal tracker plus three segmented views: Calendar,
 Impact, and Eco-Dex.
-- Links: none (see Action History below)
+- Links: `/log-action` ("Log an Action" under the sun). See also Action
+  History below
 - Functionality: segmented control (Calendar / Impact / Eco-Dex; text
   labels only, no icons, scaled together when a translation is too long
   for its segment), calendar grid. The daily target is 3 until the user sets
-  one. After the first log of a day, "Set Your Daily Goal" under the sun
-  opens the target picker (full-screen dialog, no route), and the button
-  goes away once a target is set. Supports a
+  one. Until then, a button under the sun shows "Log an Action" before the
+  first log of a day. After that log, "Set Your Daily Goal" takes the same
+  place and opens the target picker (full-screen dialog, no route). The
+  button goes away once a target is set. The button and the "Daily goal
+  reached!" badge keep their places while hidden, so the calendar does not
+  move. The
+  sun and the calendar read one live month: a log shows at once, offline
+  too, and the day numbers show while the month loads. After one second
+  with no data the sun area shows a spinner and the days are dim. If the
+  listener fails later, the days it has read stay. At midnight the
+  calendar keeps the month on screen, except when a new month starts: then
+  it goes to that month. Supports a
   `?tab=` query parameter (`calendar` / `impact` / `ecodex`) so other
   screens can deep-link to a specific segment. While no action is
   logged today, the calendar shows a small sun, and on one visit in
@@ -260,6 +286,12 @@ burgers), and trend / category charts of the same window.
   daily-trend scatter chart with dashed mean line; category donut
   (Top 5 + Other) with center kg total and color-dot legend. Charts
   hide themselves when the window has insufficient data.
+- Live data: numbers and charts use the same live months as the
+  calendar, so a log counts at once, also while it waits offline. The
+  total card and the equivalency cards keep their place while the
+  months load, then the total and the charts show together. After one
+  second with no data the card shows a spinner. On a change of period
+  the last total stays, and it is dim after one second.
 
 ### Eco-Dex (embedded in Progress)
 Encyclopedia of planet facts organized by category, with a progress
@@ -304,10 +336,11 @@ unambiguous exit. Browse and log actions.
 - Tile height: the grid sizes a cell to the tile's content
   (`ActionLogScreen.tileHeightFor`) rather than to a fraction of its
   width. A 0.9 aspect ratio made a 179pt cell 199pt tall for a tile that
-  draws 180, which read as dead space above and below every card. Only
+  drew 180, which read as dead space above and below every card. Only
   the text block scales with the user's text scale, so the chrome does
   not inflate with it; tests pin that the tallest tile still fits at
-  scale 1.0, 1.3 and 2.0 (2026-09-02).
+  scale 0.8, 1.0, 1.3 and 2.0. The top of the symbol is level with the
+  top of the bell, whatever the title length.
 - Query params: `category` pre-selects the matching category tab on open
   (unknown values fall back to "All"); `sdg` pre-selects that goal's
   filter chip (SDG Detail opens it with `appRoutes.actionLogForSdg`); an
@@ -333,9 +366,9 @@ unambiguous exit. Browse and log actions.
   by default; Shuffle gives a new order each visit; a chosen sort is kept
   until the app is closed or the account changes), SDG filter chips that
   scroll away with the list, a "Clear filters" button while a category,
-  goal, search or pinned action is on, up to 4 "Recent Actions" above
-  the full list while none of them is on, action cards with
-  log confirmation (the science sheet opens from the info glyph on the
+  goal, search or pinned action is on, a "Recent Actions" title above
+  the full list while none of them is on (for a user with at least one
+  log), action cards with log confirmation (the science sheet opens from the info glyph on the
   dialog's description panel); and one custom-action tile in the
   transport and food category views -- "Log a Custom Transport action"
   and "Log a Custom Food action". The energy category has no such tile:
@@ -343,6 +376,10 @@ unambiguous exit. Browse and log actions.
   loggable actions promises a log it cannot deliver, so the energy
   calculator is reached from the Explore tab only. An empty filter
   result shows the "No actions found" state with no tile at all.
+- Recent Actions: closed on each visit, so the list does not move when
+  the page opens. The first tap reads the latest 10 logs and shows up to
+  4 library actions from them. Later openings in the same visit read
+  nothing, and a log does not move the open tiles.
 - Search matches the EN/JA/ES name and description of every action,
   ignoring case, accents and surrounding spaces ("carton" finds
   "Reciclar cartón").
@@ -354,12 +391,16 @@ unambiguous exit. Browse and log actions.
   under reduced motion). It reacts only to the first of these that
   applies:
   - a streak milestone: nothing, as it has its own celebration
-  - a new mascot level: proud, saying "Level {n}"
-  - a longest streak on a full week: proud, saying "{n} days: your
-    longest streak yet!"
+  - a new mascot level: proud, saying "Level {n}". A level that brings a
+    new mascot stage shows a gesture that opens at that stage, if there
+    is one
+  - a longest streak on a full week: a gesture from the rare pool, saying
+    "{n} days: your longest streak yet!". Without a code-drawn mascot:
+    proud
   - the day's first log: hops to the left and dances, saying "Streak
     started!" or "{n}-day streak!", with the days left to hatch an egg
-    while the user has one
+    while the user has one. In 20% of these logs, a gesture from the rare
+    pool replaces the dance
   - the daily challenge completed: a nod
   - today's count exactly at the daily goal (the user's target, else 3):
     the jump cheer
@@ -406,11 +447,9 @@ one-line description. Every tile pushes its full-screen route.
     `/fact-recall` (Fact recall)
 - Garden card: a still picture of the garden with one line of text. The
   text is the first that applies: a birthday gift, the first seed
-  that waits, a golden drop, the number of thirsty plants, or a
+  that waits, a magic drop, the number of thirsty plants, or a
   subtitle. The card
-  shimmers until the garden is found. It is hidden without a mascot,
-  while the settings load and while the calculators walkthrough is
-  pending.
+  shimmers until the garden is found. It is hidden without a mascot.
 - Functionality: two sections of `ExploreTile`s, each a tinted disc
   (category colour, icon in its readable tone; the quiz takes the
   scheme's primary, Fact pairs `categoryLearning` blue grey, Fact recall
@@ -467,9 +506,11 @@ watering and moving that the user asks for.
   number and the direction, and moves the camera there.
   The garden map also shows the drop, and its screen reader labels give
   the same state as the garden.
-- Golden drop: the first logged action of a day can bring a blue drop with
-  a gold rim to a growing plant of the same category. It waits until the
-  user taps it, and adds one growth step on top of the daily watering.
+- Magic drop: the first logged action of a day can bring a blue drop with
+  a gold rim and a rainbow shimmer to a growing plant of the same
+  category. It waits until the user taps it, and adds one growth step on
+  top of the daily watering. In 10% of the cases, the tap also starts a
+  lucky rain that waters every other thirsty plant.
   The message after the log says that a drop came, and the panel explains
   the drop while it waits.
 - Plant details: a tap on any plant shows its stage, the waterings to the
@@ -506,16 +547,19 @@ watering and moving that the user asks for.
   when the user can pay for a seed, else a Log Action button.
 - Withering: a plant without water loses colour, then shows a lower
   stage, and at last is dormant. It never dies, and a seed never withers.
-  The loss is temporary. One watering or one logged action brings back
-  the full stage. PLAN_PHASE_5.md section 5.4 has the timing.
+  Only water stops it. One watering makes the plant fresh at the stage
+  it shows, and the lost stages do not come back. PLAN_PHASE_5.md section 5.4 has the timing.
 - After a purchase the garden shows it: rain with a rainbow, or the
   camera on the new land.
 - A watering shows at once and saves a few seconds after the last tap.
   Under reduced motion the mascot's work is done at once and the camera
   jumps. With a screen reader the camera shows the whole garden.
 - Tapping the mascot makes it wave.
-- From 21:00 to 06:00 the mascot sleeps beside the shop hut when it has
-  nothing to do.
+- At bed time the mascot sleeps in its hammock beside the shop hut. A tap
+  wakes it: it yawns, gets out and waves, and is then also on Home. A
+  screen reader hears a button "Wake {name}". After 2 minutes with no
+  touch it goes back to bed. It gets up for a task and goes back after
+  it.
 - A load over 5 seconds shows an offline message with a retry. A failed
   load shows an error with a retry. A failed save shows a snackbar.
 
@@ -1098,7 +1142,8 @@ Settings hub.
 - Functionality: Manage reminders tile (see below), language selector, theme picker, "Replay
   walkthrough" tile under Support (confirm dialog, then clears the
   user's `settings.walkthroughFound` and opens Home so the intro pops
-  straight away), haptics switch, analytics toggle, section tiles.
+  straight away), "Your mascot's bed time" row (asks for the start, then the end; the same
+  time twice means that the mascot never goes to bed), haptics switch, analytics toggle, section tiles.
 - Notifications section, at the top, two fixed tiles:
   - Manage reminders: opens Reminders. Its subtitle reads "Notifications
     are blocked" while a reminder switch is on but the OS blocks them
@@ -1117,7 +1162,8 @@ Settings hub.
     tile (system time picker, default 18:00, disabled while the toggle
     is off). One local notification a day nudges the user to complete
     the daily challenge that unlocks the eco-fact; its body is the
-    teaser question of that day's fact. Once today's challenge is
+    teaser question of that day's fact. A second line warns of garden
+    plants that lose a stage within two days. Once today's challenge is
     done, today's reminder is dropped. The app asks the OS for
     notification permission after a completed daily challenge, unless
     the OS already has an answer. A refusal there leaves the toggle on,

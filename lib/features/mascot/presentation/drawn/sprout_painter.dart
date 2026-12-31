@@ -135,6 +135,14 @@ class SproutPainter extends DrawnMascotPainter {
   static const double _birdCycle = 12;
   static const double _birdFlight = 2.2;
   static const double _birdArc = 7;
+  // Where the bird sits from the hand, and how it hops with a chirp.
+  static const Offset _birdSeatAt = Offset(-3.5, -4.6);
+  static const double _birdTurnAt = 0.75;
+  static const double _chirpLong = 0.24;
+  static const double _chirpHop = 2.2;
+  static const double _songSeconds = 1.35;
+  static const Offset _songFrom = Offset(-6, -4);
+  static const Offset _songRise = Offset(-9, -15);
   static const double _birdFlap = 28;
   static const double _wingLine = 0.45;
   static const Color _birdDeep = Color(0xFF5E9FDB);
@@ -332,6 +340,9 @@ class SproutPainter extends DrawnMascotPainter {
     );
 
   @override
+  Color get limb => _limb;
+
+  @override
   MascotRig get rig => _rigs[stage - 1];
 
   @override
@@ -412,7 +423,9 @@ class SproutPainter extends DrawnMascotPainter {
   // Only the tree lets petals go: a small sprout would seem to lose leaves.
   @override
   void paintFront(Canvas canvas) {
-    if (stage < 4 || pose.quirk == 0) return;
+    if (stage < 4) return;
+    if (_birdSeat > 0) _paintVisit(canvas);
+    if (pose.quirk == 0) return;
     final canopy = _turnedCanopy;
     paintPieces(
       canvas,
@@ -517,8 +530,9 @@ class SproutPainter extends DrawnMascotPainter {
   }
 
   void _paintCanopy(Canvas canvas) {
+    final visiting = _birdSeat > 0;
     final flying = _birdFlying;
-    if (!flying) _paintBird(canvas);
+    if (!flying && !visiting) _paintBird(canvas);
     final canopy = _turnedCanopy;
     final shade = pose.slide == 0 ? _canopyShade : _canopyShadeOf(canopy);
     weigh(canvas, canopy);
@@ -533,7 +547,7 @@ class SproutPainter extends DrawnMascotPainter {
       part(canvas, _flower.transform(turned.storage), _petal);
       canvas.drawOval(oval(spot, 2.2 * narrow, 2.2), fill(_pollen));
     }
-    if (flying) _paintBird(canvas);
+    if (flying && !visiting) _paintBird(canvas);
   }
 
   // How far the bird is across the canopy in this cycle; under 0 it sits.
@@ -544,26 +558,77 @@ class SproutPainter extends DrawnMascotPainter {
   double get _birdUp =>
       math.max(math.min(pose.hide, 2 - pose.hide), pose.slide.abs());
 
-  bool get _birdFlying => _birdCross > 0 || _birdUp > 0;
+  // How far the bird has come from the canopy to the arm for a perch.
+  double get _birdSeat {
+    if (pose.visit <= 0 || pose.visit >= 1) return 0;
+    final t = pose.visit * perchSeconds;
+    double ease(double from, double to) =>
+        Curves.easeInOut.transform(((t - from) / (to - from)).clamp(0.0, 1.0));
+    return ease(perchOff, perchOn) * (1 - ease(perchUp, perchHome));
+  }
 
-  // The grown tree is a home: a small bird sits at one side of the canopy,
-  // then crosses to the other side. A turn of the tree does not move it.
-  void _paintBird(Canvas canvas) {
+  bool get _birdFlying =>
+      _birdCross > 0 || _birdUp > 0 || (_birdSeat > 0 && _birdSeat < 1);
+
+  // The bird on its way to the arm, on it and back, over the whole tree.
+  void _paintVisit(Canvas canvas) {
+    final seat = _birdSeat;
+    final t = pose.visit * perchSeconds;
+    final hop = perchChirps.fold<double>(
+      0,
+      (hop, at) =>
+          hop + math.sin(math.pi * ((t - at) / _chirpLong).clamp(0.0, 1.0)),
+    );
+    final (:spot, :from) = _birdHome;
+    final top = rig.top;
+    final sway = Matrix4.translationValues(top.dx, top.dy, 0)
+      ..rotateZ(pose.topSway)
+      ..translateByDouble(-top.dx, -top.dy, 0, 1);
+    final home = MatrixUtils.transformPoint(
+      bodyTransform.multiplied(sway),
+      spot,
+    );
+    final arm = joints.handR + _birdSeatAt;
+    final at =
+        Offset.lerp(home, arm, seat)! -
+        Offset(0, _birdArc * math.sin(math.pi * seat) + _chirpHop * hop);
+    final turn = ((seat - _birdTurnAt) / (1 - _birdTurnAt)).clamp(0.0, 1.0);
+    _paintBird(canvas, at: at, facing: from + (1 - from) * turn);
+    paintNotes(
+      canvas,
+      (t - perchChirps.first) / _songSeconds,
+      (_, rise) => at + _songFrom + _songRise * rise,
+    );
+  }
+
+  // Where the bird is on the canopy, and the side that it came from.
+  ({Offset spot, double from}) get _birdHome {
     final from =
         ((pose.swim / _birdCycle).floor().isEven ? 1.0 : -1.0) * mirror;
     final cross = Curves.easeInOut.transform(_birdCross.clamp(0.0, 1.0));
     final side = from * (1 - 2 * cross);
     final bob = _birdFlying ? 0 : math.sin(pose.swim * 2.4).abs() * 0.9;
-    canvas
-      ..save()
-      ..translate(
+    return (
+      spot: Offset(
         50 + (_perch.dx - 50) * side + _birdLift.dx * side.sign * _birdUp,
         _perch.dy -
             bob -
             _birdArc * math.sin(math.pi * cross) +
             _birdLift.dy * _birdUp,
-      )
-      ..scale(from, 1);
+      ),
+      from: from,
+    );
+  }
+
+  // The grown tree is a home: a small bird sits at one side of the canopy,
+  // then crosses to the other side. A turn of the tree does not move it.
+  void _paintBird(Canvas canvas, {Offset? at, double? facing}) {
+    final (:spot, :from) = _birdHome;
+    final place = at ?? spot;
+    canvas
+      ..save()
+      ..translate(place.dx, place.dy)
+      ..scale(facing ?? from, 1);
     const fine = DrawnMascotPainter.fineWidth;
     final flying = _birdFlying;
     final beat = (1 + math.sin(pose.swim * _birdFlap)) / 2;

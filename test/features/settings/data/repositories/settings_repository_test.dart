@@ -257,6 +257,20 @@ void main() {
       });
     });
 
+    test('setBedTime stores both ends', () async {
+      await seedUserWithSettings(testUid, settingsJson());
+      const bedTime = (
+        start: TimeOfDay(hour: 23, minute: 30),
+        end: TimeOfDay(hour: 6, minute: 15),
+      );
+
+      await repository.setBedTime(testUid, bedTime);
+
+      final settings = await repository.watchSettings(testUid).first;
+      expect(settings.bedTimeStart, 23 * 60 + 30);
+      expect(settings.bedTimeEnd, 6 * 60 + 15);
+    });
+
     group('action reminders', () {
       const reminder = ActionReminder(
         hour: 7,

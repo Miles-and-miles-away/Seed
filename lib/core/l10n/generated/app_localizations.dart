@@ -271,8 +271,8 @@ abstract class AppLocalizations {
   /// No description provided for @actionLogged.
   ///
   /// In en, this message translates to:
-  /// **'{points, plural, one{Action logged! 1 point earned} other{Action logged! {points} points earned}}'**
-  String actionLogged(int points);
+  /// **'Action logged!'**
+  String get actionLogged;
 
   /// No description provided for @actionLogging.
   ///
@@ -4877,6 +4877,12 @@ abstract class AppLocalizations {
   /// **'{action}: {reason}'**
   String offlineSyncRejectedItem(String action, String reason);
 
+  /// No description provided for @offlineSyncRejectedMore.
+  ///
+  /// In en, this message translates to:
+  /// **'and {count} more'**
+  String offlineSyncRejectedMore(int count);
+
   /// No description provided for @offlineSyncReasonExpired.
   ///
   /// In en, this message translates to:
@@ -5351,17 +5357,23 @@ abstract class AppLocalizations {
   /// **'Tap a plant with a water drop to water it'**
   String get gardenTapThirsty;
 
-  /// No description provided for @gardenGoldenNews.
+  /// No description provided for @gardenMagicNews.
   ///
   /// In en, this message translates to:
-  /// **'Your action brought your garden a golden drop!'**
-  String get gardenGoldenNews;
+  /// **'Your action brought your garden a magic drop!'**
+  String get gardenMagicNews;
 
-  /// No description provided for @gardenGoldenAbout.
+  /// No description provided for @gardenMagicAbout.
   ///
   /// In en, this message translates to:
-  /// **'The golden drop gave this plant one extra watering.'**
-  String get gardenGoldenAbout;
+  /// **'The magic drop gave this plant one extra watering.'**
+  String get gardenMagicAbout;
+
+  /// No description provided for @gardenLuckyRain.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s your lucky day! The magic drop started a rain shower.'**
+  String get gardenLuckyRain;
 
   /// No description provided for @gardenAllWatered.
   ///
@@ -5561,17 +5573,11 @@ abstract class AppLocalizations {
   /// **'{plant}. Ready for water'**
   String gardenPlantThirsty(String plant);
 
-  /// No description provided for @gardenPlantGolden.
+  /// No description provided for @gardenPlantMagic.
   ///
   /// In en, this message translates to:
-  /// **'{plant}. Golden drop: a growth boost is ready'**
-  String gardenPlantGolden(String plant);
-
-  /// No description provided for @gardenFreshByAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Your action today keeps the garden fresh.'**
-  String get gardenFreshByAction;
+  /// **'{plant}. Magic drop: a growth boost is ready'**
+  String gardenPlantMagic(String plant);
 
   /// No description provided for @gardenHappy.
   ///
@@ -5594,7 +5600,7 @@ abstract class AppLocalizations {
   /// No description provided for @gardenDryHint.
   ///
   /// In en, this message translates to:
-  /// **'Log one action to freshen every dry plant.'**
+  /// **'Water a dry plant to make it fresh again.'**
   String get gardenDryHint;
 
   /// No description provided for @gardenThirstyAbout.
@@ -5609,10 +5615,22 @@ abstract class AppLocalizations {
   /// **'It is very dry. A watering perks it up.'**
   String get gardenDryAbout;
 
+  /// No description provided for @gardenDryWarningAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'It is very dry. Water it soon to keep its growth.'**
+  String get gardenDryWarningAbout;
+
+  /// No description provided for @gardenDryWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 plant in your garden is very dry. Water it soon to keep its growth.} other{{count} plants in your garden are very dry. Water them soon to keep their growth.}}'**
+  String gardenDryWarning(int count);
+
   /// No description provided for @gardenLostGrowthAbout.
   ///
   /// In en, this message translates to:
-  /// **'It lost some growth while dry. One watering brings it all back.'**
+  /// **'It lost some growth while dry. Water it, and it can grow again.'**
   String get gardenLostGrowthAbout;
 
   /// No description provided for @gardenLoggedActions.
@@ -5648,7 +5666,7 @@ abstract class AppLocalizations {
   /// No description provided for @gardenRevivedAbout.
   ///
   /// In en, this message translates to:
-  /// **'Fresh again, with all its growth!'**
+  /// **'Fresh again!'**
   String get gardenRevivedAbout;
 
   /// No description provided for @gardenWokeAbout.
@@ -5708,7 +5726,7 @@ abstract class AppLocalizations {
   /// No description provided for @gardenShopGrowthBonus.
   ///
   /// In en, this message translates to:
-  /// **'If your first action of the day is in {category}, it can bring one growing plant of this kind a golden drop: one extra watering.'**
+  /// **'If your first action of the day is in {category}, it can bring one growing plant of this kind a magic drop: one extra watering.'**
   String gardenShopGrowthBonus(String category);
 
   /// No description provided for @gardenShopWhatCounts.
@@ -5878,6 +5896,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Flowerbed {number}: {content}'**
   String gardenBedPlanted(int number, String content);
+
+  /// No description provided for @settingsBedTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Your mascot\'s bed time'**
+  String get settingsBedTime;
+
+  /// No description provided for @settingsBedTimeRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} to {end}'**
+  String settingsBedTimeRange(String start, String end);
+
+  /// No description provided for @settingsBedTimeNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Your mascot never goes to bed'**
+  String get settingsBedTimeNever;
+
+  /// No description provided for @settingsBedTimeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'When your mascot goes to bed'**
+  String get settingsBedTimeStart;
+
+  /// No description provided for @settingsBedTimeEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'When your mascot gets up. Pick the same time and it never goes to bed.'**
+  String get settingsBedTimeEnd;
+
+  /// No description provided for @homeMascotAsleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Asleep in the garden'**
+  String get homeMascotAsleep;
+
+  /// No description provided for @homeWelcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back!'**
+  String get homeWelcomeBack;
+
+  /// No description provided for @gardenWakeMascot.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake {name}'**
+  String gardenWakeMascot(String name);
 }
 
 class _AppLocalizationsDelegate

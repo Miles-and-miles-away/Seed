@@ -36,15 +36,7 @@
   "homeNoActions": "Aún no hay acciones registradas. ¡Empieza tu aventura!",
   "actionLogTitle": "Registrar acción",
   "actionSearchHint": "Buscar acciones...",
-  "actionLogged": "{points, plural, one{¡Acción registrada! Has ganado 1 punto} other{¡Acción registrada! Has ganado {points} puntos}}",
-  "@actionLogged": {
-    "placeholders": {
-      "points": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
+  "actionLogged": "¡Acción registrada!",
   "actionLogging": "Registrando tu acción...",
   "noActionsFound": "No se han encontrado acciones",
   "clearFilters": "Borrar filtros",
@@ -1381,6 +1373,15 @@
     }
   },
   "offlineSyncRejectedItem": "{action}: {reason}",
+  "offlineSyncRejectedMore": "y {count} más",
+  "@offlineSyncRejectedMore": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "offlineSyncReasonExpired": "ha esperado más de {days} días",
   "offlineSyncReasonMismatch": "la acción ha cambiado o ya no existe",
   "offlineSyncReasonLimit": "supera el límite de un día",
@@ -1491,8 +1492,9 @@
     }
   },
   "gardenTapThirsty": "Toca una planta con una gota de agua para regarla",
-  "gardenGoldenNews": "¡Tu acción ha traído una gota dorada a tu jardín!",
-  "gardenGoldenAbout": "La gota dorada le ha dado un riego extra a esta planta.",
+  "gardenMagicNews": "¡Tu acción ha traído una gota mágica a tu jardín!",
+  "gardenMagicAbout": "La gota mágica le ha dado un riego extra a esta planta.",
+  "gardenLuckyRain": "¡Es tu día de suerte! La gota mágica ha traído un chaparrón.",
   "gardenAllWatered": "Todo está regado por hoy.",
   "gardenGrowsTomorrow": "¡Tu {plant} crecerá con el próximo riego!",
   "@gardenGrowsTomorrow": {
@@ -1563,26 +1565,27 @@
       "plant": {"type": "String"}
     }
   },
-  "gardenPlantGolden": "{plant}. Gota dorada: puede crecer un paso más",
-  "@gardenPlantGolden": {
+  "gardenPlantMagic": "{plant}. Gota mágica: puede crecer un paso más",
+  "@gardenPlantMagic": {
     "placeholders": {
       "plant": {"type": "String"}
     }
   },
-  "gardenFreshByAction": "Tu acción de hoy mantiene fresco el jardín.",
   "gardenHappy": "Feliz y sana.",
   "gardenNoWaterToday": "Hoy nada necesita agua.",
   "gardenWelcomeBack": "¡Qué alegría verte! Con un riego, cada planta se reanima.",
-  "gardenDryHint": "Registra una acción y reanimarás todas las plantas secas.",
+  "gardenDryHint": "Riega una planta seca para que vuelva a estar fresca.",
   "gardenThirstyAbout": "Tiene un poco de sed.",
   "gardenDryAbout": "Está muy seca. Un riego la reanima.",
-  "gardenLostGrowthAbout": "Ha perdido parte de su crecimiento por falta de agua. Con un riego lo recupera todo.",
+  "gardenDryWarningAbout": "Está muy seca. Riégala pronto para que no pierda crecimiento.",
+  "gardenDryWarning": "{count, plural, one{1 planta de tu jardín está muy seca. Riégala pronto para que no pierda crecimiento.} other{{count} plantas de tu jardín están muy secas. Riégalas pronto para que no pierdan crecimiento.}}",
+  "gardenLostGrowthAbout": "Ha perdido parte de su crecimiento por falta de agua. Riégala y podrá volver a crecer.",
   "gardenLoggedActions": "Has registrado {category, select, recycling{{count, plural, one{1 acción de reciclaje} other{{count} acciones de reciclaje}}} transport{{count, plural, one{1 acción de transporte} other{{count} acciones de transporte}}} food{{count, plural, one{1 acción de alimentación} other{{count} acciones de alimentación}}} energy{{count, plural, one{1 acción de energía} other{{count} acciones de energía}}} consumption{{count, plural, one{1 acción de consumo} other{{count} acciones de consumo}}} water{{count, plural, one{1 acción relacionada con el agua} other{{count} acciones relacionadas con el agua}}} community{{count, plural, one{1 acción comunitaria} other{{count} acciones comunitarias}}} advocacy{{count, plural, one{1 acción de activismo} other{{count} acciones de activismo}}} learning{{count, plural, one{1 acción de aprendizaje} other{{count} acciones de aprendizaje}}} other{{count, plural, one{1 acción de esta categoría} other{{count} acciones de esta categoría}}}}.",
   "gardenNearestUnlock": "{category, select, recycling{{count, plural, one{Te falta 1 acción de reciclaje} other{Te faltan {count} acciones de reciclaje}}} transport{{count, plural, one{Te falta 1 acción de transporte} other{Te faltan {count} acciones de transporte}}} food{{count, plural, one{Te falta 1 acción de alimentación} other{Te faltan {count} acciones de alimentación}}} energy{{count, plural, one{Te falta 1 acción de energía} other{Te faltan {count} acciones de energía}}} consumption{{count, plural, one{Te falta 1 acción de consumo} other{Te faltan {count} acciones de consumo}}} water{{count, plural, one{Te falta 1 acción relacionada con el agua} other{Te faltan {count} acciones relacionadas con el agua}}} community{{count, plural, one{Te falta 1 acción comunitaria} other{Te faltan {count} acciones comunitarias}}} advocacy{{count, plural, one{Te falta 1 acción de activismo} other{Te faltan {count} acciones de activismo}}} learning{{count, plural, one{Te falta 1 acción de aprendizaje} other{Te faltan {count} acciones de aprendizaje}}} other{{count, plural, one{Te falta 1 acción de esta categoría} other{Te faltan {count} acciones de esta categoría}}}} para desbloquear en la tienda la semilla de {plant}.",
   "gardenStageSeed": "Semilla",
   "gardenSeedAbout": "Riégala y brotará.",
   "gardenSproutedAbout": "¡Ha brotado! Hola, pequeña.",
-  "gardenRevivedAbout": "¡Fresca de nuevo, con todo su crecimiento!",
+  "gardenRevivedAbout": "¡Fresca de nuevo!",
   "gardenWokeAbout": "¡Se ha despertado y se alegra de verte!",
   "gardenShopBuyFor": "{price, plural, one{Comprar por 1 punto} other{Comprar por {price} puntos}}",
   "gardenShopBuyAnother": "{price, plural, one{Comprar otra por 1 punto} other{Comprar otra por {price} puntos}}",
@@ -1592,7 +1595,7 @@
   "gardenShopBirthday": "Regalo de cumpleaños",
   "gardenShopGrowth": "Cómo crece",
   "gardenShopGrowthEffort": "{count, plural, one{La planta será adulta tras 1 riego, uno al día.} other{La planta será adulta tras {count} riegos, uno al día.}}",
-  "gardenShopGrowthBonus": "Si tu primera acción del día es de la categoría {category}, puede dar una gota dorada a una planta de este tipo que esté creciendo: un riego extra.",
+  "gardenShopGrowthBonus": "Si tu primera acción del día es de la categoría {category}, puede dar una gota mágica a una planta de este tipo que esté creciendo: un riego extra.",
   "gardenShopWhatCounts": "Cuenta cualquier acción de la categoría {category}.",
   "gardenYourMascot": "Tu mascota",
   "gardenStorySunflower": "Con él empieza cada jardín. Los girasoles jóvenes giran para seguir al sol.",
@@ -1625,6 +1628,25 @@
     "placeholders": {
       "number": {"type": "int"},
       "content": {"type": "String"}
+    }
+  },
+  "settingsBedTime": "Hora de dormir de tu mascota",
+  "settingsBedTimeRange": "De {start} a {end}",
+  "@settingsBedTimeRange": {
+    "placeholders": {
+      "start": {"type": "String"},
+      "end": {"type": "String"}
+    }
+  },
+  "settingsBedTimeNever": "Tu mascota nunca se va a dormir",
+  "settingsBedTimeStart": "A qué hora se va a dormir tu mascota",
+  "settingsBedTimeEnd": "A qué hora se levanta tu mascota. Elige la misma hora y nunca se irá a dormir.",
+  "homeMascotAsleep": "Durmiendo en el jardín",
+  "homeWelcomeBack": "¡Hola de nuevo!",
+  "gardenWakeMascot": "Despertar a {name}",
+  "@gardenWakeMascot": {
+    "placeholders": {
+      "name": {"type": "String"}
     }
   }
 }

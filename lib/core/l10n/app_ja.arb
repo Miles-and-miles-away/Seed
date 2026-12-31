@@ -36,15 +36,7 @@
   "homeNoActions": "まだアクションがありません。始めましょう！",
   "actionLogTitle": "アクションを記録",
   "actionSearchHint": "アクションを検索…",
-  "actionLogged": "記録しました！ {points}ポイント獲得",
-  "@actionLogged": {
-    "placeholders": {
-      "points": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
+  "actionLogged": "記録しました！",
   "actionLogging": "記録中…",
   "noActionsFound": "アクションが見つかりません",
   "clearFilters": "絞り込みを解除",
@@ -1381,6 +1373,15 @@
     }
   },
   "offlineSyncRejectedItem": "{action}：{reason}",
+  "offlineSyncRejectedMore": "他に{count}件",
+  "@offlineSyncRejectedMore": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "offlineSyncReasonExpired": "{days}日を超えて待機していました",
   "offlineSyncReasonMismatch": "アクションが変更されたか、存在しなくなりました",
   "offlineSyncReasonLimit": "1日の上限を超えています",
@@ -1491,8 +1492,9 @@
     }
   },
   "gardenTapThirsty": "しずくマークの植物をタップして水をあげましょう",
-  "gardenGoldenNews": "アクションのおかげで、ガーデンに金のしずくが現れました！",
-  "gardenGoldenAbout": "金のしずくのおかげで、水やり1回分多く育ちました。",
+  "gardenMagicNews": "アクションのおかげで、ガーデンに魔法のしずくが現れました！",
+  "gardenMagicAbout": "魔法のしずくのおかげで、水やり1回分多く育ちました。",
+  "gardenLuckyRain": "今日はラッキーデー！魔法のしずくが雨を降らせました。",
   "gardenAllWatered": "今日の水やりは全部終わりました。",
   "gardenGrowsTomorrow": "{plant}は次の水やりで成長します！",
   "@gardenGrowsTomorrow": {
@@ -1563,26 +1565,27 @@
       "plant": {"type": "String"}
     }
   },
-  "gardenPlantGolden": "{plant}。金のしずくで成長を早められます",
-  "@gardenPlantGolden": {
+  "gardenPlantMagic": "{plant}。魔法のしずくで成長を早められます",
+  "@gardenPlantMagic": {
     "placeholders": {
       "plant": {"type": "String"}
     }
   },
-  "gardenFreshByAction": "今日のアクションのおかげで、ガーデンは元気です。",
   "gardenHappy": "元気いっぱいです。",
   "gardenNoWaterToday": "今日は水やりをお休みできます。",
   "gardenWelcomeBack": "おかえりなさい。水をあげた植物から元気になります。",
-  "gardenDryHint": "アクションを1回記録すると、乾いた植物がみんな元気になります。",
+  "gardenDryHint": "乾いた植物に水をあげると、また元気になります。",
   "gardenThirstyAbout": "少しのどが渇いています。",
   "gardenDryAbout": "からからに乾いています。水をあげると元気になります。",
-  "gardenLostGrowthAbout": "水が足りず、少し小さくなりました。一度の水やりで、元の大きさに戻ります。",
+  "gardenDryWarningAbout": "からからに乾いています。小さくなる前に、水をあげましょう。",
+  "gardenDryWarning": "{count, plural, other{ガーデンの植物{count}株がからからに乾いています。小さくなる前に、水をあげましょう。}}",
+  "gardenLostGrowthAbout": "水が足りず、少し小さくなりました。水をあげると、また育ちます。",
   "gardenLoggedActions": "{category, select, recycling{「リサイクル」} transport{「移動」} food{「食事」} energy{「エネルギー」} consumption{「消費」} water{「水」} community{「コミュニティ」} advocacy{「働きかけ」} learning{「学習」} other{「このカテゴリ」}}のアクションを、これまでに{count}回記録しました。",
   "gardenNearestUnlock": "{category, select, recycling{「リサイクル」} transport{「移動」} food{「食事」} energy{「エネルギー」} consumption{「消費」} water{「水」} community{「コミュニティ」} advocacy{「働きかけ」} learning{「学習」} other{「このカテゴリ」}}のアクションをあと{count}回記録すると、{plant}の種と交換できるようになります。",
   "gardenStageSeed": "たね",
   "gardenSeedAbout": "水をあげると芽が出ます。",
   "gardenSproutedAbout": "芽が出ました！こんにちは、小さな芽さん。",
-  "gardenRevivedAbout": "また元気になりました！育った分も、元どおりです。",
+  "gardenRevivedAbout": "また元気になりました！",
   "gardenWokeAbout": "目を覚ましました！会えてうれしそうです。",
   "gardenShopBuyFor": "{price}ポイントで交換",
   "gardenShopBuyAnother": "もう1つ、{price}ポイントで交換",
@@ -1592,7 +1595,7 @@
   "gardenShopBirthday": "誕生日プレゼント",
   "gardenShopGrowth": "育ち方",
   "gardenShopGrowthEffort": "{count, plural, other{水やり{count}回で大人の株になります。水やりは1日1回です。}}",
-  "gardenShopGrowthBonus": "その日最初のアクションが「{category}」なら、この種類の育っている株の一つに、水やり1回分の金のしずくが現れることがあります。",
+  "gardenShopGrowthBonus": "その日最初のアクションが「{category}」なら、この種類の育っている株の一つに、水やり1回分の魔法のしずくが現れることがあります。",
   "gardenShopWhatCounts": "「{category}」カテゴリのアクションなら、どれでも回数に入ります。",
   "gardenYourMascot": "マスコット",
   "gardenStorySunflower": "どのガーデンも、この花から始まります。若いひまわりは、太陽を追って向きを変えます。",
@@ -1625,6 +1628,25 @@
     "placeholders": {
       "number": {"type": "int"},
       "content": {"type": "String"}
+    }
+  },
+  "settingsBedTime": "マスコットのおやすみ時間",
+  "settingsBedTimeRange": "{start}〜{end}",
+  "@settingsBedTimeRange": {
+    "placeholders": {
+      "start": {"type": "String"},
+      "end": {"type": "String"}
+    }
+  },
+  "settingsBedTimeNever": "マスコットはずっと起きています",
+  "settingsBedTimeStart": "マスコットが寝る時刻",
+  "settingsBedTimeEnd": "マスコットが起きる時刻。同じ時刻を選ぶと、ずっと起きています。",
+  "homeMascotAsleep": "ガーデンで寝ています",
+  "homeWelcomeBack": "おかえりなさい！",
+  "gardenWakeMascot": "{name}を起こす",
+  "@gardenWakeMascot": {
+    "placeholders": {
+      "name": {"type": "String"}
     }
   }
 }

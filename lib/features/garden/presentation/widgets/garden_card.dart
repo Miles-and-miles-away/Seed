@@ -13,6 +13,7 @@ import 'package:seed_app/features/garden/presentation/drawn/garden_sky_painter.d
 import 'package:seed_app/features/garden/presentation/drawn/garden_view.dart';
 import 'package:seed_app/features/garden/presentation/garden_animator.dart';
 import 'package:seed_app/features/garden/presentation/providers/garden_providers.dart';
+import 'package:seed_app/features/garden/presentation/providers/mascot_sleep.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
 
@@ -31,7 +32,7 @@ class GardenCard extends ConsumerWidget {
     final today = ref.watch(gardenDayProvider);
     final stored = ref.watch(gardenProvider);
     final garden = stored.value ?? const <GardenTile, GardenPlant>{};
-    final goldenBed = ref.watch(goldenBedProvider);
+    final magicBed = ref.watch(magicBedProvider);
     final thirsty = garden.entries
         .where((it) => it.value.thirstyOn(today))
         .length;
@@ -53,7 +54,7 @@ class GardenCard extends ConsumerWidget {
                 world: ref.watch(gardenWorldProvider),
                 garden: garden,
                 today: today,
-                goldenBed: goldenBed,
+                magicBed: magicBed,
                 asleep: ref.watch(mascotAsleepProvider) ?? false,
               ),
               Padding(
@@ -76,7 +77,7 @@ class GardenCard extends ConsumerWidget {
                                 l10n.gardenGiftWaits,
                               _ when welcomed == false =>
                                 l10n.gardenCardWelcome,
-                              _ when goldenBed != null => l10n.gardenGoldenNews,
+                              _ when magicBed != null => l10n.gardenMagicNews,
                               _ when thirsty > 0 => l10n.gardenCardThirsty(
                                 thirsty,
                               ),
@@ -110,7 +111,7 @@ class _GardenPicture extends StatefulWidget {
     required this.world,
     required this.garden,
     required this.today,
-    required this.goldenBed,
+    required this.magicBed,
     required this.asleep,
   });
 
@@ -118,7 +119,7 @@ class _GardenPicture extends StatefulWidget {
   final GardenWorld world;
   final Garden garden;
   final GardenDay today;
-  final GardenTile? goldenBed;
+  final GardenTile? magicBed;
   final bool asleep;
 
   @override
@@ -130,20 +131,27 @@ class _GardenPictureState extends State<_GardenPicture> {
 
   final GardenAnimator _animator = GardenAnimator();
 
+  /// The picture is still, so the GPU copies one image of it on each frame.
+  final SnapshotController _snapshot = SnapshotController(
+    allowSnapshotting: true,
+  );
+
   @override
   void dispose() {
     _animator.dispose();
+    _snapshot.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final _GardenPicture(:mascot, :world, :garden, :today, :goldenBed) = widget;
+    final _GardenPicture(:mascot, :world, :garden, :today, :magicBed) = widget;
     final dark = Theme.of(context).brightness == Brightness.dark;
     _animator
       ..gardener.mascotStage = mascot.stage
-      ..sync(garden, world: world, today: today, goldenBed: goldenBed)
+      ..sync(garden, world: world, today: today, magicBed: magicBed)
       ..setNight(enabled: widget.asleep, atOnce: true);
+    _snapshot.clear();
     return ExcludeSemantics(
       child: SizedBox(
         height: _height,
@@ -152,7 +160,9 @@ class _GardenPictureState extends State<_GardenPicture> {
             final size = constraints.biggest;
             final view = GardenView.fit(size, world);
             return ClipRect(
-              child: RepaintBoundary(
+              child: SnapshotWidget(
+                controller: _snapshot,
+                autoresize: true,
                 child: Stack(
                   children: [
                     for (final painter in <CustomPainter>[

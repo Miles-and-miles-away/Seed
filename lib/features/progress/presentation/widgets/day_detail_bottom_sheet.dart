@@ -23,6 +23,7 @@ import 'package:seed_app/features/eco_fact/presentation/widgets/eco_fact_card.da
 import 'package:seed_app/shared/providers/clock_provider.dart';
 import 'package:seed_app/shared/widgets/confirm_dialog.dart';
 import 'package:seed_app/shared/widgets/error_display.dart';
+import 'package:seed_app/shared/widgets/messages.dart';
 
 const double _kSheetMaxChildSize = 0.9;
 const double _kSheetInitialChildSize = 0.7;
@@ -41,7 +42,7 @@ class DayDetailBottomSheet extends ConsumerStatefulWidget {
       isScrollControlled: true,
       showDragHandle: true,
       shape: sheetShape,
-      builder: (_) => DayDetailBottomSheet(date: date),
+      builder: (_) => SheetMessages(child: DayDetailBottomSheet(date: date)),
     );
   }
 
@@ -251,14 +252,12 @@ class _DayDetailBottomSheetState extends ConsumerState<DayDetailBottomSheet> {
     final logState = ref.read(actionLogProvider);
     // Null with no error: the same log is already in flight.
     if (result == null && (logState.isLoading || !logState.hasError)) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          result != null
-              ? l10n.actionReproducedMessage
-              : logErrorMessage(context, logState.error),
-        ),
-      ),
+    showMessage(
+      ScaffoldMessenger.of(context),
+      result != null
+          ? l10n.actionReproducedMessage
+          : logErrorMessage(context, logState.error),
+      problem: result == null,
     );
   }
 }

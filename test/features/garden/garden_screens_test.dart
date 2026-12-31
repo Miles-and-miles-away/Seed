@@ -191,7 +191,7 @@ void main() {
         await closeGarden(tester);
       });
 
-      testWidgets('a golden drop, ${brightness.name}', (tester) async {
+      testWidgets('a magic drop, ${brightness.name}', (tester) async {
         for (final (bed, kind) in const [
           ('home_0_1', 'strawberry'),
           ('home_1_1', 'pinwheel'),
@@ -199,17 +199,17 @@ void main() {
         ]) {
           await garden.haveBed(bed, kind, waterings: 3);
         }
-        await garden.haveGarden(goldenDropOn('home_1_1', 'pinwheel'));
+        await garden.haveGarden(magicDropOn('home_1_1', 'pinwheel'));
         await garden.pump(
           tester,
           still: true,
           brightness: brightness,
           bag: const {'welcomed': true},
         );
-        await _expectScreen('golden_drop_${brightness.name}');
+        await _expectScreen('magic_drop_${brightness.name}');
         await tester.tap(find.byTooltip('Garden map'));
         await settle(tester);
-        await _expectScreen('golden_drop_map_${brightness.name}');
+        await _expectScreen('magic_drop_map_${brightness.name}');
         await closeGarden(tester);
       });
 

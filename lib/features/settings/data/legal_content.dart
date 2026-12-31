@@ -37,7 +37,7 @@ class LegalDocument {
   }
 }
 
-const _lastUpdated = '2026-11-21';
+const _lastUpdated = '2026-12-31';
 const _contactEmail = 'support@seedahabit.com';
 
 /// Privacy policy content per locale.
@@ -161,7 +161,9 @@ const _privacyEn = [
         'We keep your data only as long as we need it:\n\n'
         '- Account data: until you delete your account. '
         'Firebase Authentication removes sign-in records '
-        'from its backups within 180 days of deletion\n'
+        'from its backups within 180 days of deletion. '
+        'Copies of deleted data can stay in our database '
+        'backups for up to 7 days\n'
         '- Accounts with an unverified email address: '
         'deleted automatically after 7 days\n'
         '- Crash reports: 90 days\n'
@@ -230,7 +232,9 @@ const _privacyEn = [
         'When you delete your account, all your data '
         'including action history, mascot progress, and '
         'profile information is permanently removed from '
-        'our servers. Analytics, crash, and performance '
+        'our servers. Backup copies are deleted on the '
+        'schedule in Data Retention. '
+        'Analytics, crash, and performance '
         'data are not linked to your account and are '
         'deleted on the schedule in Data Retention.',
   ),
@@ -353,7 +357,9 @@ const _privacyJa = [
         '当社はデータを必要な期間だけ保存します：\n\n'
         '- アカウントデータ：アカウントを削除するまで。'
         'Firebase Authenticationは削除から180日以内に'
-        'バックアップからサインイン記録を削除します\n'
+        'バックアップからサインイン記録を削除します。'
+        '削除されたデータの複製は、データベースの'
+        'バックアップに最長7日間残る場合があります\n'
         '- メールアドレスが未確認のアカウント：'
         '7日後に自動的に削除されます\n'
         '- クラッシュレポート：90日\n'
@@ -419,6 +425,8 @@ const _privacyJa = [
         'アカウントを削除すると、アクション履歴、'
         'マスコットの進捗、プロフィール情報を含む'
         'すべてのデータがサーバーから完全に削除されます。'
+        'バックアップの複製は、「データの保存期間」に'
+        '記載の期間で削除されます。'
         '分析、クラッシュ、パフォーマンスのデータは'
         'アカウントに紐付けられておらず、「データの'
         '保存期間」に記載の期間で削除されます。',
@@ -565,7 +573,10 @@ const _privacyEs = [
         '- Datos de la cuenta: hasta que elimine su '
         'cuenta. Firebase Authentication elimina los '
         'registros de inicio de sesión de sus copias de '
-        'seguridad en un plazo de 180 días\n'
+        'seguridad en un plazo de 180 días. Las copias de '
+        'los datos eliminados pueden permanecer en las '
+        'copias de seguridad de nuestra base de datos '
+        'hasta 7 días\n'
         '- Cuentas con el correo electrónico sin '
         'verificar: se eliminan automáticamente a los '
         '7 días\n'
@@ -645,6 +656,8 @@ const _privacyEs = [
         'incluidos el historial de acciones, el progreso '
         'de la mascota y la información del perfil, se '
         'eliminan permanentemente de nuestros servidores. '
+        'Las copias de seguridad se eliminan según los '
+        'plazos de «Conservación de los datos». '
         'Los datos analíticos, de errores y de rendimiento '
         'no están vinculados a su cuenta y se eliminan '
         'según los plazos de «Conservación de los datos».',

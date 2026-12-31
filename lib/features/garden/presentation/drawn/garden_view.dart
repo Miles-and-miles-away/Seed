@@ -80,6 +80,7 @@ class GardenView {
   );
 
   static const double lawnMargin = 0.85;
+  static const double lawnRadius = 0.7;
   static const double bedHalf = 0.66;
   static const double _flatness = 0.66;
   static const double _sideMargin = 0.12;

@@ -7,14 +7,17 @@ import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_ground_painter.dart';
+import 'package:seed_app/features/garden/presentation/drawn/garden_hammock.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_hut.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_life_painter.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_rain.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_sky_painter.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_view.dart';
+import 'package:seed_app/features/garden/presentation/drawn/still_images.dart';
 import 'package:seed_app/features/garden/presentation/garden_animator.dart';
 import 'package:seed_app/features/garden/presentation/garden_camera.dart';
 import 'package:seed_app/features/garden/presentation/garden_labels.dart';
+import 'package:seed_app/features/garden/presentation/widgets/garden_ground_view.dart';
 
 /// The garden itself, with the mascot at work and beds to tap, as the
 /// camera shows it.
@@ -32,6 +35,7 @@ class GardenScene extends StatefulWidget {
     required this.onBed,
     required this.onShop,
     required this.butterflies,
+    this.sleeper,
     super.key,
   });
 
@@ -57,6 +61,9 @@ class GardenScene extends StatefulWidget {
   final VoidCallback onShop;
   final int butterflies;
 
+  /// The mascot in its bed with what wakes it, or null when it is up.
+  final ({String name, VoidCallback onWake})? sleeper;
+
   @override
   State<GardenScene> createState() => _GardenSceneState();
 }
@@ -64,6 +71,7 @@ class GardenScene extends StatefulWidget {
 class _GardenSceneState extends State<GardenScene> {
   late double _seconds = widget.animator.seconds;
   final GlobalKey _flow = GlobalKey();
+  final StillImages _images = StillImages();
   double _pinch = 1;
 
   @override
@@ -77,6 +85,7 @@ class _GardenSceneState extends State<GardenScene> {
   void dispose() {
     widget.animator.removeListener(_follow);
     widget.camera.removeListener(_moveLabels);
+    _images.dispose();
     super.dispose();
   }
 
@@ -114,6 +123,8 @@ class _GardenSceneState extends State<GardenScene> {
           butterflies: widget.butterflies,
           dark: dark,
           visible: camera,
+          images: _images,
+          pixelRatio: MediaQuery.devicePixelRatioOf(context),
         );
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -150,13 +161,16 @@ class _GardenSceneState extends State<GardenScene> {
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
-                            for (final painter in <CustomPainter>[
-                              GardenGroundPainter(view: view, dark: dark),
-                              life,
-                            ])
-                              RepaintBoundary(
-                                child: CustomPaint(painter: painter),
+                            RepaintBoundary(
+                              child: GardenGroundView(
+                                painter: GardenGroundPainter(
+                                  view: view,
+                                  dark: dark,
+                                ),
+                                camera: camera,
                               ),
+                            ),
+                            RepaintBoundary(child: CustomPaint(painter: life)),
                             ..._labels(view),
                           ],
                         ),
@@ -196,6 +210,16 @@ class _GardenSceneState extends State<GardenScene> {
           onTap: widget.onShop,
         ),
       ),
+      if (widget.sleeper case (:final name, :final onWake))
+        Positioned.fromRect(
+          rect: _touchRect(hammockRect(view)),
+          child: Semantics(
+            sortKey: OrdinalSortKey(world.beds.length + 1),
+            button: true,
+            label: AppLocalizations.of(context).gardenWakeMascot(name),
+            onTap: onWake,
+          ),
+        ),
     ];
   }
 
@@ -204,7 +228,7 @@ class _GardenSceneState extends State<GardenScene> {
     final hit = life.hits(point, zoom: widget.camera.zoom);
     final soil = view.nearestBed(point, liveBeds, reach: GardenView.soilReach);
     if (hit != null && hit.mascot && soil == null) {
-      widget.animator.greet();
+      (widget.sleeper?.onWake ?? widget.animator.greet)();
     } else if (hit == null &&
         soil == null &&
         _touchRect(shopHutRect(view)).contains(point)) {
@@ -235,7 +259,7 @@ class _GardenSceneState extends State<GardenScene> {
             l10n.plantLabel(
               plant,
               widget.today,
-              golden: bed == widget.animator.goldenBed,
+              magic: bed == widget.animator.magicBed,
             ),
           );
   }

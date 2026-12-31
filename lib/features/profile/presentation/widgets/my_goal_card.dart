@@ -106,7 +106,7 @@ class MyGoalCard extends ConsumerWidget {
       // only surface a message if the write actually fails.
       await ref.read(authProvider.notifier).updatePersonalGoal(goal);
     } on Exception {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.errorGeneric)));
+      showMessage(messenger, l10n.errorGeneric, problem: true);
     }
   }
 }

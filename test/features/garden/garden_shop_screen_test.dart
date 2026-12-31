@@ -20,6 +20,7 @@ import 'package:seed_app/features/garden/presentation/widgets/shop_land.dart';
 import 'package:seed_app/features/garden/presentation/widgets/shop_offer.dart';
 import 'package:seed_app/features/garden/presentation/widgets/shop_seeds.dart';
 
+import '../../helpers/test_helpers.dart';
 import 'garden_test_support.dart';
 
 const _recycler = {'recycling': 10};
@@ -303,19 +304,19 @@ void main() {
     (PlantKind.pinwheel, true),
     (PlantKind.sunflower, false),
   ]) {
-    testWidgets('a golden drop for a ${kind.name}: $helped', (tester) async {
+    testWidgets('a magic drop for a ${kind.name}: $helped', (tester) async {
       await openShop(tester);
       await openSeed(tester, kind);
       expect(
         find.text(
           'If your first action of the day is in Recycling, it can '
-          'bring one growing plant of this kind a golden drop: '
+          'bring one growing plant of this kind a magic drop: '
           'one extra watering.',
         ),
         helped ? findsOneWidget : findsNothing,
       );
       expect(
-        find.textContaining('golden drop'),
+        find.textContaining('magic drop'),
         helped ? findsOneWidget : findsNothing,
       );
       await closeGarden(tester);
@@ -472,15 +473,15 @@ void main() {
   ) async {
     final repository = await buyLate(tester);
     expect(find.textContaining('takes longer than usual'), findsOneWidget);
+    final news = tester.widget<SnackBar>(find.byType(SnackBar));
+    final theme = Theme.of(tester.element(find.byType(SnackBar)));
+    expect(news.backgroundColor, theme.colorScheme.primary);
     expect(find.text('Waiting for a connection'), findsOneWidget);
     expect(enabled(tester, _buySeed), isFalse);
 
     repository.answer.complete();
     await settle(tester);
-    expect(
-      find.descendant(of: find.byType(SnackBar), matching: find.text(_bought)),
-      findsOneWidget,
-    );
+    expect(findMessage(_bought), findsOneWidget);
     expect(find.text('Waiting for a connection'), findsNothing);
     expect(enabled(tester, _sale(75)), isTrue);
     expect(await garden.spent(), 75);
@@ -544,7 +545,7 @@ void main() {
     await settle(tester);
     repository.answer.complete();
     await settle(tester);
-    expect(find.text(_bought), findsOneWidget);
+    expect(findMessage(_bought), findsOneWidget);
     expect(find.text('Plant it now'), findsNothing);
     await closeGarden(tester);
   });

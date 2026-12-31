@@ -18,6 +18,7 @@ import 'package:seed_app/features/challenge/challenge.dart';
 import 'package:seed_app/features/eco_fact/data/eco_facts_data.dart';
 import 'package:seed_app/features/eco_fact/data/models/eco_fact_model.dart';
 import 'package:seed_app/features/eco_fact/presentation/providers/eco_fact_providers.dart';
+import 'package:seed_app/features/garden/garden.dart';
 import 'package:seed_app/features/settings/settings.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
 import '../services/services.dart';
@@ -91,6 +92,17 @@ List<DateTime> actionReminderTimes(
       .toList();
 }
 
+/// Whether Home has had time to settle after the app started.
+@Riverpod(keepAlive: true)
+class StartupSettled extends _$StartupSettled {
+  @override
+  bool build() {
+    final timer = Timer(const Duration(seconds: 3), () => state = true);
+    ref.onDispose(timer.cancel);
+    return false;
+  }
+}
+
 /// Keeps the pending reminders in step with the settings, today's
 /// challenge and logs, and the app language. Kept alive from SeedApp,
 /// and rebuilt on resume in case the time zone changed.
@@ -117,6 +129,9 @@ Future<void> reminderScheduler(Ref ref) async {
           ),
     );
   });
+  // Queueing is one native call per reminder on the UI thread. Until then
+  // the queue of the last run stands.
+  if (!ref.watch(startupSettledProvider)) return;
   // Until auth loads, the settings are the defaults of a signed-out user.
   if (ref.watch(authStateChangesProvider.select((auth) => auth.isLoading))) {
     return;
@@ -137,6 +152,14 @@ Future<void> reminderScheduler(Ref ref) async {
       ref.watch(currentUserProvider.select((user) => user.isLoading))) {
     return;
   }
+  // Queueing before the facts load would queue again once they do.
+  if (challengeOn &&
+      ref.watch(ecoFactsProvider.select((f) => f.isLoading && !f.hasError))) {
+    return;
+  }
+  // Never waits: offline, a user without a garden document loads for ever.
+  final plants =
+      (challengeOn ? ref.watch(savedGardenProvider).value : null) ?? const {};
   // A failed asset load falls back to the fixed body.
   final facts = challengeOn
       ? ref.watch(ecoFactsProvider).value ?? const <EcoFact>[]
@@ -156,7 +179,12 @@ Future<void> reminderScheduler(Ref ref) async {
         (
           time: time,
           title: l10n.notifReminderTitle,
-          body: teasers[dayOfYear(time)] ?? l10n.notifReminderBody,
+          body: [
+            teasers[dayOfYear(time)] ?? l10n.notifReminderBody,
+            if (plantsLosingGrowth(plants, date: formatDateKey(time))
+                case final dry when dry > 0)
+              l10n.gardenDryWarning(dry),
+          ].join('\n'),
           channelId: NotificationService.challengeChannelId,
           payload: appRoutes.dailyFact,
         ),

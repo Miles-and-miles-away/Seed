@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
-import 'dart:ui' show PictureRecorder;
+import 'dart:ui' show Image, PictureRecorder;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Image;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:seed_app/core/theme/app_colors.dart';
@@ -10,6 +10,7 @@ import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
 import 'package:seed_app/features/garden/domain/gardener.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_ground_painter.dart';
+import 'package:seed_app/features/garden/presentation/drawn/garden_hammock.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_hut.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_life_painter.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_rain.dart';
@@ -17,6 +18,7 @@ import 'package:seed_app/features/garden/presentation/drawn/garden_sky_painter.d
 import 'package:seed_app/features/garden/presentation/drawn/garden_tools.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_view.dart';
 import 'package:seed_app/features/garden/presentation/drawn/plant_painter.dart';
+import 'package:seed_app/features/garden/presentation/drawn/still_images.dart';
 import 'package:seed_app/features/garden/presentation/garden_animator.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/mascot_pose.dart';
@@ -94,6 +96,11 @@ List<Offset> _spots(Uint8List bytes, Color color, double width) {
           bytes[i + 3] == 0xFF)
         Offset(i ~/ 4 % width, (i ~/ 4 ~/ width).toDouble()),
   ];
+}
+
+class _ImageCanvas extends TestRecordingCanvas {
+  @override
+  Float64List getTransform() => Matrix4.identity().storage;
 }
 
 void main() {
@@ -181,6 +188,8 @@ void main() {
     Rect? visible,
     bool dark = false,
     Set<GardenTile> openBeds = const {},
+    StillImages? images,
+    double pixelRatio = 1,
   }) => GardenLifePainter(
     view: view,
     animator: animator,
@@ -191,7 +200,88 @@ void main() {
     selected: null,
     dark: dark,
     visible: visible == null ? null : AlwaysStoppedAnimation(visible),
+    images: images,
+    pixelRatio: pixelRatio,
   );
+
+  List<Image> imagesOf(GardenLifePainter painter) {
+    final canvas = _ImageCanvas();
+    painter.paint(canvas, view.size);
+    return [
+      for (final call in canvas.invocations)
+        if (call.invocation.memberName == #drawImageRect)
+          call.invocation.positionalArguments.first as Image,
+    ];
+  }
+
+  test('plants and drops keep their images for the next frames', () {
+    animator.sync(
+      {_back: _thirsty, _front: _sunflower},
+      world: _world,
+      today: _day,
+    );
+    final images = StillImages();
+    addTearDown(images.dispose);
+    final first = imagesOf(fullPainter(view, images: images));
+    expect(first, hasLength(3));
+    animator.tick(1 / 60);
+    expect(imagesOf(fullPainter(view, images: images)), first);
+  });
+
+  test('a finer screen and a closer view get finer images', () {
+    animator.sync({_front: _sunflower}, world: _world, today: _day);
+    final images = StillImages();
+    addTearDown(images.dispose);
+    final close = Rect.fromCenter(
+      center: view.bedCentre(_front),
+      width: view.size.width / 3,
+      height: view.size.height / 3,
+    );
+    final plain = imagesOf(fullPainter(view, images: images)).single;
+    for (final (ratio, visible, finer) in [
+      (3.0, null, 3),
+      (1.0, close, 3),
+      (3.0, close, 9),
+    ]) {
+      final painter = fullPainter(
+        view,
+        images: images,
+        pixelRatio: ratio,
+        visible: visible,
+      );
+      final fine = imagesOf(painter).single;
+      expect(fine.width / plain.width, closeTo(finer, finer * 0.2));
+    }
+  });
+
+  test('images of the last view give way to those of a new one', () {
+    animator.sync({_front: _sunflower}, world: _world, today: _day);
+    final images = StillImages();
+    addTearDown(images.dispose);
+    final seen = <Image>{};
+    for (var ratio = 8.0; ratio < 40; ratio *= 1.2) {
+      final painter = fullPainter(view, images: images, pixelRatio: ratio);
+      final now = imagesOf(painter);
+      if (now.isEmpty) break;
+      seen.addAll(now);
+    }
+    final bytes = seen.fold(0, (sum, it) => sum + it.width * it.height * 4);
+    expect(bytes, greaterThan(StillImages.mostBytes));
+    expect(seen.first.debugDisposed, isTrue);
+    expect(seen.last.debugDisposed, isFalse);
+  });
+
+  test('a magic drop stays live, since it glows', () {
+    animator.sync(
+      {_front: _thirsty},
+      world: _world,
+      today: _day,
+      magicBed: _front,
+    );
+    final images = StillImages();
+    addTearDown(images.dispose);
+    expect(imagesOf(fullPainter(view, images: images)), hasLength(1));
+  });
 
   test('taps find every kind and its drop in a world of three biomes', () {
     final view = GardenView.fit(const Size(1200, 1200), _fullWorld);
@@ -445,9 +535,9 @@ void main() {
     expect(crown, isTrue);
   });
 
-  test('a faded drop is pale and a hidden drop is not drawn', () async {
+  Future<void> expectFades(StillImages? images) async {
     animator.sync({_mascotBed: _thirsty}, world: _world, today: _day);
-    final painter = fullPainter(view);
+    final painter = fullPainter(view, images: images);
     Future<Uint8List> when(bool Function(double opacity) shows) {
       for (var i = 0; i < 60 * 300; i++) {
         if (shows(painter.dropOpacity(_mascotBed))) break;
@@ -469,6 +559,16 @@ void main() {
     final pale = await when((opacity) => opacity > 0.3 && opacity < 0.7);
     expect((drop(pale), trace(pale)), (false, true));
     expect(drop(await when((opacity) => opacity == 0)), isFalse);
+  }
+
+  test('a faded drop is pale and a hidden drop is not drawn', () async {
+    await expectFades(null);
+  });
+
+  test('a faded drop from an image is as pale', () async {
+    final images = StillImages();
+    await expectFades(images);
+    images.dispose();
   });
 
   test('a drop in front of the mascot wins the tap', () {
@@ -512,7 +612,11 @@ void main() {
 
   test('a plant shows while any of its ink is in view', () async {
     animator.sync(const {}, world: _world, today: _day);
-    final bare = await _pixels(fullPainter(view), view.size);
+    final bare = <Uint8List>[];
+    for (var second = 0; second < 12; second += 2) {
+      animator.seconds = second.toDouble();
+      bare.add(await _pixels(fullPainter(view), view.size));
+    }
     int inkOf(Rect? visible) {
       final recorder = PictureRecorder();
       fullPainter(view, visible: visible).paint(Canvas(recorder), view.size);
@@ -532,7 +636,7 @@ void main() {
           height: 0,
         );
         for (var i = 0; i < pixels.length; i += 4) {
-          if (pixels[i + 3] == bare[i + 3]) continue;
+          if (pixels[i + 3] == bare[second ~/ 2][i + 3]) continue;
           final at = Offset(i ~/ 4 % width + 0.5, i ~/ 4 ~/ width + 0.5);
           ink = ink.expandToInclude(at & Size.zero);
         }
@@ -607,37 +711,37 @@ void main() {
     expect(await drops('2026-01-01'), greaterThan(0));
   });
 
-  test('the sweep crosses a golden drop and no other', () async {
+  test('the sweep crosses a magic drop and no other', () async {
     animator.setReduceMotion(enabled: false);
-    Future<int> blueAt(double seconds, {required bool golden}) async {
+    Future<int> blueAt(double seconds, {required bool magic}) async {
       animator
         ..sync(
           {_front: _thirsty},
           world: _world,
           today: _day,
-          goldenBed: golden ? _front : null,
+          magicBed: magic ? _front : null,
         )
         ..seconds = seconds;
       return _count(await _pixels(fullPainter(view), view.size), _dropBlue);
     }
 
-    for (final (golden, swept) in const [(true, true), (false, false)]) {
-      final during = await blueAt(0.5, golden: golden);
-      final between = await blueAt(1.5, golden: golden);
-      expect(during < between * 0.8, swept, reason: 'golden: $golden');
+    for (final (magic, swept) in const [(true, true), (false, false)]) {
+      final during = await blueAt(0.5, magic: magic);
+      final between = await blueAt(1.5, magic: magic);
+      expect(during < between * 0.8, swept, reason: 'magic: $magic');
     }
     animator.setReduceMotion(enabled: true);
     expect(
-      await blueAt(0.5, golden: true),
-      closeTo(await blueAt(1.5, golden: true), 10),
+      await blueAt(0.5, magic: true),
+      closeTo(await blueAt(1.5, magic: true), 10),
     );
   });
 
-  test('a golden drop shows on a plant that had water', () {
+  test('a magic drop shows on a plant that had water', () {
     const plant = (kind: PlantKind.pinwheel, waterings: 2, lastWatered: _today);
     animator.sync({_back: plant}, world: _world, today: _day);
     expect(fullPainter(view).thirstyBeds, isEmpty);
-    animator.sync({_back: plant}, world: _world, today: _day, goldenBed: _back);
+    animator.sync({_back: plant}, world: _world, today: _day, magicBed: _back);
     expect(fullPainter(view).thirstyBeds, [_back]);
     expect(animator.gardener.thirsty, {_back});
   });
@@ -773,6 +877,14 @@ void main() {
 
   test('plants beyond the visible part cost nothing', () {
     final view = GardenView.fit(const Size(1200, 1200), _fullWorld);
+    int bytesOf(Rect? visible) {
+      final recorder = PictureRecorder();
+      fullPainter(view, visible: visible).paint(Canvas(recorder), view.size);
+      return recorder.endRecording().approximateBytesUsed;
+    }
+
+    animator.sync(const {}, world: _fullWorld, today: _day);
+    final bare = bytesOf(null);
     animator.sync(
       {
         for (final bed in _fullWorld.beds)
@@ -781,19 +893,13 @@ void main() {
       world: _fullWorld,
       today: _day,
     );
-    int bytesOf(Rect? visible) {
-      final recorder = PictureRecorder();
-      fullPainter(view, visible: visible).paint(Canvas(recorder), view.size);
-      return recorder.endRecording().approximateBytesUsed;
-    }
-
     final all = bytesOf(null);
     expect(bytesOf(Offset.zero & view.size), all);
     final corner = Rect.fromCircle(
       center: view.bedCentre(_fullWorld.beds.first),
       radius: view.tileWidth,
     );
-    expect(bytesOf(corner), lessThan(all / 4));
+    expect(bytesOf(corner) - bare, lessThan((all - bare) / 4));
   });
 
   test('the shop hut stands on the clearing and off the beds', () {
@@ -855,6 +961,19 @@ void main() {
               )
               ..setNight(enabled: true, atOnce: true);
             final spot = view.project(sleepSpotOf(world));
+            final posts = hammockRect(view).inflate(4 * view.designScale);
+            for (final post in [posts.bottomLeft, posts.bottomRight]) {
+              expect(
+                view.grounds.any(
+                  (ground) => RRect.fromRectAndRadius(
+                    ground.rect.inflate(GardenView.lawnMargin),
+                    const Radius.circular(GardenView.lawnRadius),
+                  ).contains(view.unproject(post)),
+                ),
+                isTrue,
+                reason: '$reason a post floats',
+              );
+            }
             expect(animator.gardener.position, sleepSpotOf(world));
             for (final stage in [1, 4]) {
               final life = GardenLifePainter(

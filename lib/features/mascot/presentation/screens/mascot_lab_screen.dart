@@ -62,15 +62,21 @@ class _MascotLabScreenState extends State<MascotLabScreen> {
   static const Map<String, MascotGesture> _gestures = {
     'wink': MascotGesture.wink,
     'yawn': MascotGesture.yawn,
+    'smile once': MascotGesture.smile,
     'giggle': MascotGesture.giggle,
     'look around': MascotGesture.lookAround,
     'hum': MascotGesture.hum,
     'nod': MascotGesture.nod,
     'proud': MascotGesture.proud,
     'sparkle': MascotGesture.sparkle,
+    'sleepy eyes': MascotGesture.sleepyEyes,
     'leaf rustle': MascotGesture.rustle,
     'fish dart': MascotGesture.fishDart,
     'spore puff': MascotGesture.sporePuff,
+    'point and wink': MascotGesture.pointWink,
+    'perch': MascotGesture.perch,
+    'kiss': MascotGesture.kiss,
+    'hat tip': MascotGesture.hatTip,
   };
   static final Map<String, MascotRoutine?> _routines = {
     'idle': null,

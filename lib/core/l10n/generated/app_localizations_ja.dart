@@ -95,13 +95,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get actionSearchHint => 'アクションを検索…';
 
   @override
-  String actionLogged(int points) {
-    final intl.NumberFormat pointsNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String pointsString = pointsNumberFormat.format(points);
-
-    return '記録しました！ $pointsStringポイント獲得';
-  }
+  String get actionLogged => '記録しました！';
 
   @override
   String get actionLogging => '記録中…';
@@ -3163,6 +3157,15 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String offlineSyncRejectedMore(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '他に$countString件';
+  }
+
+  @override
   String offlineSyncReasonExpired(int days) {
     return '$days日を超えて待機していました';
   }
@@ -3521,10 +3524,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gardenTapThirsty => 'しずくマークの植物をタップして水をあげましょう';
 
   @override
-  String get gardenGoldenNews => 'アクションのおかげで、ガーデンに金のしずくが現れました！';
+  String get gardenMagicNews => 'アクションのおかげで、ガーデンに魔法のしずくが現れました！';
 
   @override
-  String get gardenGoldenAbout => '金のしずくのおかげで、水やり1回分多く育ちました。';
+  String get gardenMagicAbout => '魔法のしずくのおかげで、水やり1回分多く育ちました。';
+
+  @override
+  String get gardenLuckyRain => '今日はラッキーデー！魔法のしずくが雨を降らせました。';
 
   @override
   String get gardenAllWatered => '今日の水やりは全部終わりました。';
@@ -3659,12 +3665,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String gardenPlantGolden(String plant) {
-    return '$plant。金のしずくで成長を早められます';
+  String gardenPlantMagic(String plant) {
+    return '$plant。魔法のしずくで成長を早められます';
   }
-
-  @override
-  String get gardenFreshByAction => '今日のアクションのおかげで、ガーデンは元気です。';
 
   @override
   String get gardenHappy => '元気いっぱいです。';
@@ -3676,7 +3679,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gardenWelcomeBack => 'おかえりなさい。水をあげた植物から元気になります。';
 
   @override
-  String get gardenDryHint => 'アクションを1回記録すると、乾いた植物がみんな元気になります。';
+  String get gardenDryHint => '乾いた植物に水をあげると、また元気になります。';
 
   @override
   String get gardenThirstyAbout => '少しのどが渇いています。';
@@ -3685,7 +3688,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gardenDryAbout => 'からからに乾いています。水をあげると元気になります。';
 
   @override
-  String get gardenLostGrowthAbout => '水が足りず、少し小さくなりました。一度の水やりで、元の大きさに戻ります。';
+  String get gardenDryWarningAbout => 'からからに乾いています。小さくなる前に、水をあげましょう。';
+
+  @override
+  String gardenDryWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ガーデンの植物$count株がからからに乾いています。小さくなる前に、水をあげましょう。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gardenLostGrowthAbout => '水が足りず、少し小さくなりました。水をあげると、また育ちます。';
 
   @override
   String gardenLoggedActions(int count, String category) {
@@ -3735,7 +3751,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gardenSproutedAbout => '芽が出ました！こんにちは、小さな芽さん。';
 
   @override
-  String get gardenRevivedAbout => 'また元気になりました！育った分も、元どおりです。';
+  String get gardenRevivedAbout => 'また元気になりました！';
 
   @override
   String get gardenWokeAbout => '目を覚ましました！会えてうれしそうです。';
@@ -3795,7 +3811,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String gardenShopGrowthBonus(String category) {
-    return 'その日最初のアクションが「$category」なら、この種類の育っている株の一つに、水やり1回分の金のしずくが現れることがあります。';
+    return 'その日最初のアクションが「$category」なら、この種類の育っている株の一つに、水やり1回分の魔法のしずくが現れることがあります。';
   }
 
   @override
@@ -3887,5 +3903,33 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String gardenBedPlanted(int number, String content) {
     return '花壇$number：$content';
+  }
+
+  @override
+  String get settingsBedTime => 'マスコットのおやすみ時間';
+
+  @override
+  String settingsBedTimeRange(String start, String end) {
+    return '$start〜$end';
+  }
+
+  @override
+  String get settingsBedTimeNever => 'マスコットはずっと起きています';
+
+  @override
+  String get settingsBedTimeStart => 'マスコットが寝る時刻';
+
+  @override
+  String get settingsBedTimeEnd => 'マスコットが起きる時刻。同じ時刻を選ぶと、ずっと起きています。';
+
+  @override
+  String get homeMascotAsleep => 'ガーデンで寝ています';
+
+  @override
+  String get homeWelcomeBack => 'おかえりなさい！';
+
+  @override
+  String gardenWakeMascot(String name) {
+    return '$nameを起こす';
   }
 }

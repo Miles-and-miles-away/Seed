@@ -9,6 +9,7 @@ import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/shared/providers/notification_providers.dart';
 import 'package:seed_app/shared/providers/package_info_provider.dart';
 import 'package:seed_app/shared/widgets/widgets.dart';
+import '../../data/models/bed_time.dart';
 import '../../data/models/user_settings_model.dart';
 import '../providers/settings_providers.dart';
 import '../widgets/language_tile.dart';
@@ -77,6 +78,7 @@ class SettingsScreen extends ConsumerWidget {
                           .updateThemeMode(mode),
                     ),
                   ),
+                  const _BedTimeTile(),
                   SettingsSwitchTile(
                     title: l10n.settingsHaptics,
                     subtitle: l10n.settingsHapticsSubtitle,
@@ -234,6 +236,48 @@ class _ThemeModeSelector extends StatelessWidget {
       ],
       selected: {value},
       onSelectionChanged: (selection) => onChanged(selection.first),
+    );
+  }
+}
+
+/// The bed time of the mascot. A tap asks for the start, then the end.
+class _BedTimeTile extends ConsumerWidget {
+  const _BedTimeTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final bedTime = ref.watch(bedTimeProvider);
+    return SettingsTile(
+      title: l10n.settingsBedTime,
+      subtitle: bedTime.isNever
+          ? l10n.settingsBedTimeNever
+          : l10n.settingsBedTimeRange(
+              bedTime.start.format(context),
+              bedTime.end.format(context),
+            ),
+      leading: const Icon(Icons.bedtime_outlined),
+      showChevron: false,
+      onTap: () async {
+        final start = await showTimePicker(
+          context: context,
+          initialTime: bedTime.start,
+          helpText: l10n.settingsBedTimeStart,
+        );
+        if (start == null || !context.mounted) return;
+        final end = await showTimePicker(
+          context: context,
+          initialTime: bedTime.end,
+          helpText: l10n.settingsBedTimeEnd,
+        );
+        if (end == null || !context.mounted) return;
+        unawaited(
+          ref.read(settingsProvider.notifier).updateBedTime((
+            start: start,
+            end: end,
+          )),
+        );
+      },
     );
   }
 }

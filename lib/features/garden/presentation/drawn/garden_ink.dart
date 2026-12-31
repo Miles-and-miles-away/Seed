@@ -12,6 +12,17 @@ const Color waterLitColor = Color(0xFFC9EDFB);
 const Color goldColor = Color(0xFFF6B91C);
 const Color goldLitColor = Color(0xFFFFEE9C);
 const Color goldGlintColor = Color(0xFFFFFDEB);
+
+/// The light that sweeps a magic drop: clear at both ends.
+const List<Color> rainbowGlintColors = [
+  Color(0x00FF6B6B),
+  Color(0x99FF6B6B),
+  Color(0x99FFD93D),
+  Color(0x996BCB77),
+  Color(0x994D96FF),
+  Color(0x99B983FF),
+  Color(0x00B983FF),
+];
 const Color glowColor = Color(0xFFFFF6C9);
 
 /// Flat fills with one thin dark outline, the look of the drawn mascots.

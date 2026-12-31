@@ -88,7 +88,8 @@ void _paintRainbow(Canvas canvas, GardenView view, double t) {
 }
 
 /// Happy clouds over [area] that rain on the whole garden. [t] runs 0..1.
-void paintRain(Canvas canvas, GardenView view, Rect area, double t) {
+/// No drop lands in [dry], where the mascot stands.
+void paintRain(Canvas canvas, GardenView view, Rect area, Rect dry, double t) {
   final ground = view.groundBounds.intersect(area);
   if (ground.isEmpty) return;
   final hutTop = shopHutRect(view).top;
@@ -102,14 +103,21 @@ void paintRain(Canvas canvas, GardenView view, Rect area, double t) {
       area.top + radius * 1.1,
     ),
   );
-  _paintDrops(canvas, view, [
-    for (final (away, size) in _clouds)
-      (
-        foot:
-            sky + Offset(away * ground.width, _cloudFoot * size * radius / 10),
-        half: _cloudHalf * size * radius / 10,
-      ),
-  ], t);
+  _paintDrops(
+    canvas,
+    view,
+    [
+      for (final (away, size) in _clouds)
+        (
+          foot:
+              sky +
+              Offset(away * ground.width, _cloudFoot * size * radius / 10),
+          half: _cloudHalf * size * radius / 10,
+        ),
+    ],
+    dry,
+    t,
+  );
   final arrive = 1 - Curves.easeOut.transform(_share(t, 0, _cloudIn));
   final leave = Curves.easeIn.transform(_share(t, _cloudOut, 1));
   final drift = (leave - arrive) * (area.width / 2 + radius * 9);
@@ -158,6 +166,7 @@ void _paintDrops(
   Canvas canvas,
   GardenView view,
   List<({Offset foot, double half})> clouds,
+  Rect dry,
   double t,
 ) {
   final world = view.world;
@@ -175,6 +184,7 @@ void _paintDrops(
     final land = view.project(
       Offset(tile.x + (i % 5 - 2) * 0.14, tile.y + (i % 3 - 1) * 0.2),
     );
+    if (dry.contains(land)) continue;
     if (fall < _landing) {
       final share = fall / _landing;
       final cloud = clouds.reduce(

@@ -7,6 +7,7 @@ import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/utils/external_link.dart';
 import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/shared/models/emission_source_model.dart';
+import 'package:seed_app/shared/widgets/messages.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
 
 /// The markdown source list every science sheet ends with: a bullet
@@ -128,11 +129,13 @@ class ScienceSheet extends StatelessWidget {
       isScrollControlled: true,
       showDragHandle: true,
       shape: sheetShape,
-      builder: (_) => ScienceSheet(
-        title: title,
-        markdown: markdown,
-        sourcesAnchor: sourcesAnchor,
-        hasQuote: hasQuote,
+      builder: (_) => SheetMessages(
+        child: ScienceSheet(
+          title: title,
+          markdown: markdown,
+          sourcesAnchor: sourcesAnchor,
+          hasQuote: hasQuote,
+        ),
       ),
     );
   }

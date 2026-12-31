@@ -88,16 +88,13 @@ extension GardenLabels on AppLocalizations {
   String plantStateName(PlantHealth health) {
     if (health.dormant) return gardenStageDormant;
     final stage = stageName(health.stage);
-    return switch (health.witherStep) {
-      0 => stage,
-      1 => gardenStageWilting(stage),
-      _ => gardenStageDry(stage),
-    };
+    if (health.veryDry) return gardenStageDry(stage);
+    return health.dry ? gardenStageWilting(stage) : stage;
   }
 
-  /// The plant and how it is on [today], for a screen reader. [golden] when a
-  /// golden drop waits on it.
-  String plantLabel(GardenPlant plant, GardenDay today, {bool golden = false}) {
+  /// The plant and how it is on [today], for a screen reader. [magic] when a
+  /// magic drop waits on it.
+  String plantLabel(GardenPlant plant, GardenDay today, {bool magic = false}) {
     final label = gardenPlantWithState(
       plantName(plant.kind),
       plant.kind == null
@@ -105,7 +102,7 @@ extension GardenLabels on AppLocalizations {
           : plantStateName(plant.healthOn(today)),
     );
     final open = label.replaceFirst(_fullStop, '');
-    if (golden) return gardenPlantGolden(open);
+    if (magic) return gardenPlantMagic(open);
     return plant.thirstyOn(today) ? gardenPlantThirsty(open) : label;
   }
 
