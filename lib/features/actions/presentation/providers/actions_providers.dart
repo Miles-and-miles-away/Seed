@@ -113,7 +113,8 @@ Stream<List<ActionLogModel>> userActionLogs(Ref ref) async* {
       .map((logs) => mergeWaitingLogs(logs, waiting));
 }
 
-const _recentLogsRead = 30;
+/// Logs repeat, so this reads more than it shows. Each one is billed.
+const _recentLogsRead = 10;
 const _maxRecentActions = 4;
 
 /// The library actions behind the latest logs, newest first. Read once per

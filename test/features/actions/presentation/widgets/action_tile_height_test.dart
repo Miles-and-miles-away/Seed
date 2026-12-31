@@ -11,7 +11,10 @@ import '../../../../helpers/test_helpers.dart';
 /// the test font.
 const _slack = 4.0;
 
-/// A tile in the box the grid gives it less [_slack], at the width of one
+/// Small text has small lines, so a phone's smallest setting needs less.
+const _smallTextSlack = 1.0;
+
+/// A tile in the box the grid gives it less the slack, at the width of one
 /// cell on a 402pt phone.
 Widget _cell(double scale, {bool highlighted = false}) {
   final scaler = TextScaler.linear(scale);
@@ -22,7 +25,9 @@ Widget _cell(double scale, {bool highlighted = false}) {
         body: Center(
           child: SizedBox(
             width: 179,
-            height: ActionLogScreen.tileHeightFor(scaler) - _slack,
+            height:
+                ActionLogScreen.tileHeightFor(scaler) -
+                (scale < 1 ? _smallTextSlack : _slack),
             child: ActionTile(
               accentColor: Colors.amber,
               contentColor: Colors.amber,
@@ -44,7 +49,7 @@ Widget _cell(double scale, {bool highlighted = false}) {
 
 void main() {
   group('action tile height', () {
-    for (final scale in [1.0, 1.3, 2.0]) {
+    for (final scale in [0.8, 1.0, 1.3, 2.0]) {
       for (final highlighted in [false, true]) {
         testWidgets('the tallest tile fits its cell at text scale $scale'
             '${highlighted ? ', ringed' : ''}', (tester) async {
