@@ -40,7 +40,10 @@ part 'actions_providers.g.dart';
 
 @riverpod
 ActionLibraryRemoteDataSource actionLibraryDataSource(Ref ref) {
-  return ActionLibraryRemoteDataSource(firestore: ref.watch(firestoreProvider));
+  return ActionLibraryRemoteDataSource(
+    firestore: ref.watch(firestoreProvider),
+    clock: ref.watch(clockProvider),
+  );
 }
 
 @riverpod
@@ -80,7 +83,8 @@ const actionHistoryPageSize = 50;
 ///
 /// keepAlive + one-shot get: the library is read-only reference data,
 /// so a persistent snapshots() listener adds overhead for no benefit.
-/// Cache first: a reseed shows on the start after the one that fetches it.
+/// Cache first, with one server read a day: a reseed shows on the start or
+/// day after the one that fetches it.
 @Riverpod(keepAlive: true)
 Future<List<ActionModel>> actionLibrary(Ref ref) {
   return ref.watch(actionLibraryDataSourceProvider).getActions();
