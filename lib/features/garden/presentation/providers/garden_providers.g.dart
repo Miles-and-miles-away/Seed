@@ -208,6 +208,58 @@ final class GardenDayProvider
 
 String _$gardenDayHash() => r'a11423b8cb2c24b275210191dd37f5eee0dd3700';
 
+/// The garden without the taps that wait for their save.
+
+@ProviderFor(savedGarden)
+final savedGardenProvider = SavedGardenProvider._();
+
+/// The garden without the taps that wait for their save.
+
+final class SavedGardenProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Garden>,
+          AsyncValue<Garden>,
+          AsyncValue<Garden>
+        >
+    with $Provider<AsyncValue<Garden>> {
+  /// The garden without the taps that wait for their save.
+  SavedGardenProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'savedGardenProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$savedGardenHash();
+
+  @$internal
+  @override
+  $ProviderElement<AsyncValue<Garden>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  AsyncValue<Garden> create(Ref ref) {
+    return savedGarden(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<Garden> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<Garden>>(value),
+    );
+  }
+}
+
+String _$savedGardenHash() => r'7c9d22dcb0698b67e9ede634926860f75595f44f';
+
 /// The planted beds of the user's [gardenWorld], with the water of the last
 /// moments.
 
@@ -261,7 +313,7 @@ final class GardenProvider
   }
 }
 
-String _$gardenHash() => r'dbcfc43d3fa8cc9dc3cfda484302a1a9580c9dc5';
+String _$gardenHash() => r'52b2a63e167d850fb16b9727b93ab6118d43528a';
 
 /// The bed where a magic drop waits, or null.
 

@@ -18,6 +18,7 @@ import 'package:seed_app/features/garden/presentation/drawn/garden_view.dart';
 import 'package:seed_app/features/garden/presentation/drawn/plant_painter.dart';
 import 'package:seed_app/features/garden/presentation/drawn/plants/plant_brush.dart'
     show plantMoonlight;
+import 'package:seed_app/features/garden/presentation/drawn/still_images.dart';
 import 'package:seed_app/features/garden/presentation/garden_animator.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot_painter.dart';
@@ -51,6 +52,8 @@ class GardenLifePainter extends CustomPainter {
     required this.dark,
     this.butterflies = 0,
     this.visible,
+    this.images,
+    this.pixelRatio = 1,
   }) : super(repaint: Listenable.merge([animator, visible]));
 
   final GardenView view;
@@ -71,6 +74,18 @@ class GardenLifePainter extends CustomPainter {
 
   /// The part of the scene on screen, or null when the whole scene shows.
   final ValueListenable<Rect>? visible;
+
+  /// Holds the still parts for the next frames. Null draws all as shapes.
+  final StillImages? images;
+  final double pixelRatio;
+
+  static const Rect _dropArea = Rect.fromLTRB(-16, -16, 16, 16);
+
+  /// Pixels per unit of the scene, under the camera.
+  double get _density => switch (visible?.value.width) {
+    null || 0 => pixelRatio,
+    final width => pixelRatio * view.size.width / width,
+  };
 
   static const double _bedRaise = 0.07;
   static const double _windLean = 0.035;
@@ -129,6 +144,7 @@ class GardenLifePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    images?.startFrame();
     final gardener = animator.gardener;
     final (:garden, :health, pending: _) = animator.picture.value;
     final raining = animator.raining;
@@ -364,6 +380,8 @@ class GardenLifePainter extends CustomPainter {
         dark: dark,
         mascotSide: (aside / (view.tileWidth * _sideTiles)).clamp(-1.0, 1.0),
       ),
+      images: images,
+      density: _density * unit,
     );
     canvas.restore();
   }
@@ -602,6 +620,22 @@ class GardenLifePainter extends CustomPainter {
     final bob = 1.5 * math.sin(animator.seconds * 2.6 + bed.x);
     final at = dropCentre(bed) - Offset(0, bob * unit);
     final magic = bed == animator.magicBed;
+    if (images case final images? when !magic) {
+      canvas
+        ..save()
+        ..translate(at.dx, at.dy)
+        ..scale(unit);
+      images.draw(
+        canvas,
+        #drop,
+        _dropArea,
+        _density * unit,
+        (canvas) => paintWaterDrop(canvas, Offset.zero, 1),
+        opacity: opacity,
+      );
+      canvas.restore();
+      return;
+    }
     if (opacity < 1) {
       canvas.saveLayer(
         _dropRect(at).inflate(waterDropHeight / 2 * unit),

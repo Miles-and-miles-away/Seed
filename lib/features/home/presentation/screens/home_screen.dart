@@ -95,6 +95,7 @@ class HomeScreen extends ConsumerWidget {
                       const SizedBox(height: spacingMd),
                     ],
 
+                    const DryPlantsCard(),
                     const WalkthroughShimmer(
                       item: WalkthroughItem.dailyChallenge,
                       child: DailyChallengeCard(),

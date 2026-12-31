@@ -105,6 +105,19 @@ void main() {
     expect(mysteryPlant.lostGrowthOn(dry), isFalse);
   });
 
+  test('a plant loses growth soon on the last days before each loss', () {
+    List<int> warned(GardenPlant plant) => [
+      for (var day = 0; day <= 40; day++)
+        if (plantsLosingGrowth({(x: 1, y: 1): plant}, date: _day(day)) > 0) day,
+    ];
+    expect(warned(_plant(6)), [5, 6, 12, 13, 19, 20]);
+    expect(warned(_plant(4)), [5, 6, 12, 13]);
+    expect(warned(_plant(2)), [5, 6]);
+    expect(warned(_plant(1)), isEmpty);
+    expect(warned(_plant(0, '')), isEmpty);
+    expect(warned(mysteryPlant), isEmpty);
+  });
+
   test('a plant of an unknown kind promises no growth and wants nothing', () {
     for (var day = 0; day <= 40; day++) {
       final today = _on(_day(day));
