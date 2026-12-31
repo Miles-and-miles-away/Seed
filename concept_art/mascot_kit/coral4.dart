@@ -197,14 +197,15 @@ void drawCoral4(Canvas canvas, Pose p) {
   final o = s.outline();
   _drawFishes(canvas, p, 'coral4', b, front: false);
   _showGrass(canvas, p, _far, front: false);
+  if (groundFirst(p)) _showGrass(canvas, p, _near, front: true);
   drawArms(canvas, root, p, k, b, _body, _shade, o.path, front: false);
   drawFeet(canvas, root, p, k, b, _body, _shade);
   _drawGarden(canvas, s, p);
   _drawBody(canvas, s, o.path, crescent(o.path, 15), -20, _face4);
   rim(canvas, o.path);
   _face4.draw(canvas, s, p);
+  if (!groundFirst(p)) _showGrass(canvas, p, _near, front: true);
   drawArms(canvas, root, p, k, b, _body, _shade, o.path, front: true);
-  _showGrass(canvas, p, _near, front: true);
   _drawFishes(canvas, p, 'coral4', b, front: true);
   canvas.restore();
 }

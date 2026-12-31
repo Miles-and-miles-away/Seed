@@ -511,8 +511,12 @@ One method makes all three stages. `gaits` holds the values that change:
   body hides the far hand and the can. Stage 1 turns more, because the mouth
   must reach past the body.
 - `Walker.wait` gives time for the work between the two trips.
-- `work` sinks the ground parts in the first 0.55 s and grows them in the last
-  0.55 s. If not, the baby mushrooms cover the drops and the seeds.
+- The ground parts stay up for garden work and sink only for the walk (owner
+  decision). They grow when the mascot arrives, before the work starts.
+- The arms and the tool go in front of the ground parts (`groundFirst`). Beyond
+  36 degrees the near parts touch the body in the view, so they go after it.
+- `Walker.at` takes the `clock` of the rest. If not, the walk starts at breath 0
+  and the body steps by up to about 3 px.
 - `makeWay` brings the companions home in the first 0.5 s of a walk or of the
   work, and back in the last 0.5 s. If not, a fish jumps up to 174 units in one
   frame. It reads `idle` in each frame, so `idle` needs no restart after it.

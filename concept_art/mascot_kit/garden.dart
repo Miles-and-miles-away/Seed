@@ -58,8 +58,7 @@ const double _up = 1.17;
   );
 }
 
-/// The pose of [act] at [progress] over the carrying pose at [t]. The parts on
-/// the ground sink for it, so that none covers the tool.
+/// The pose of [act] at [progress] over the carrying pose at [t].
 ///
 /// [over] is the pose that shows now, from `idle`, for the companions.
 (Pose, ({double x, double z})) work(
@@ -73,18 +72,7 @@ const double _up = 1.17;
 }) {
   final (rest, body) = carry(w, t, tool, last: last);
   final since = progress.clamp(0, 1) * act.seconds;
-  Pose clear(Pose p) => makeWay(
-    w,
-    over ?? rest,
-    p.copy(
-      ground: [
-        for (var i = 0; i < w.parts; i++)
-          rest.grown(i) * w.cleared(since, act.seconds, i),
-      ],
-    ),
-    since,
-    act.seconds,
-  );
+  Pose clear(Pose p) => makeWay(w, over ?? rest, p, since, act.seconds);
   if (progress <= 0 || progress >= 1) return (clear(rest), body);
   final p = act._move(rest, progress, rest.held!.hand, w.ball);
   final (pose, by) = fitMove(w, rest, p);

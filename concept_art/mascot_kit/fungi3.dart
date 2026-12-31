@@ -280,6 +280,7 @@ void _drawWide(
   beginBody(canvas, k.sizeOf(p), _line, p);
   final o = s.outline();
   if (behind != null) onGround(canvas, p, behind);
+  if (before != null && groundFirst(p)) onGround(canvas, p, before);
   drawArms(canvas, root, p, k, b, _stem, _shade, o.path, front: false);
   drawFeet(canvas, root, p, k, b, _stem, _shade);
   _drawGills(canvas, cap);
@@ -287,6 +288,7 @@ void _drawWide(
   castShade(canvas, o.path, cap.outline().path, 14, _shade);
   face.draw(canvas, s, p);
   rim(canvas, o.path);
+  if (before != null && !groundFirst(p)) onGround(canvas, p, before);
   void near() => drawArms(
     canvas,
     root,
@@ -302,6 +304,5 @@ void _drawWide(
   if (p.ahead == null) near();
   _drawHat(canvas, p, k, s, cap, spots);
   if (p.ahead != null) near();
-  if (before != null) onGround(canvas, p, before);
   canvas.restore();
 }
