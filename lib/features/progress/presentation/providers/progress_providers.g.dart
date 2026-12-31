@@ -110,33 +110,229 @@ final class ImpactEquivalenciesDataProvider
 String _$impactEquivalenciesDataHash() =>
     r'cb3716f2bff898e31491b195a97a1f6b868f8a99';
 
-/// Stream of today's summary for the Rainbow Sun visualization.
+/// The server's summaries of one month, live.
 ///
-/// Keyed on the user id so the Firestore listener survives user-doc
-/// writes; dayChangeProvider invalidates it at midnight.
+/// Built without the waiting logs, so a log does not restart the listener.
+/// Keyed by account, so no account sees the days of another.
+
+@ProviderFor(serverMonthSummaries)
+final serverMonthSummariesProvider = ServerMonthSummariesFamily._();
+
+/// The server's summaries of one month, live.
+///
+/// Built without the waiting logs, so a log does not restart the listener.
+/// Keyed by account, so no account sees the days of another.
+
+final class ServerMonthSummariesProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<DailySummaryModel>>,
+          List<DailySummaryModel>,
+          Stream<List<DailySummaryModel>>
+        >
+    with
+        $FutureModifier<List<DailySummaryModel>>,
+        $StreamProvider<List<DailySummaryModel>> {
+  /// The server's summaries of one month, live.
+  ///
+  /// Built without the waiting logs, so a log does not restart the listener.
+  /// Keyed by account, so no account sees the days of another.
+  ServerMonthSummariesProvider._({
+    required ServerMonthSummariesFamily super.from,
+    required (String, DateTime) super.argument,
+  }) : super(
+         retry: null,
+         name: r'serverMonthSummariesProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$serverMonthSummariesHash();
+
+  @override
+  String toString() {
+    return r'serverMonthSummariesProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<DailySummaryModel>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<DailySummaryModel>> create(Ref ref) {
+    final argument = this.argument as (String, DateTime);
+    return serverMonthSummaries(ref, argument.$1, argument.$2);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ServerMonthSummariesProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$serverMonthSummariesHash() =>
+    r'58df238a6367b88c99043d09ada018b038e60d66';
+
+/// The server's summaries of one month, live.
+///
+/// Built without the waiting logs, so a log does not restart the listener.
+/// Keyed by account, so no account sees the days of another.
+
+final class ServerMonthSummariesFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          Stream<List<DailySummaryModel>>,
+          (String, DateTime)
+        > {
+  ServerMonthSummariesFamily._()
+    : super(
+        retry: null,
+        name: r'serverMonthSummariesProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The server's summaries of one month, live.
+  ///
+  /// Built without the waiting logs, so a log does not restart the listener.
+  /// Keyed by account, so no account sees the days of another.
+
+  ServerMonthSummariesProvider call(String userId, DateTime month) =>
+      ServerMonthSummariesProvider._(argument: (userId, month), from: this);
+
+  @override
+  String toString() => r'serverMonthSummariesProvider';
+}
+
+/// The summaries of one month, with the logs that wait on this device.
+
+@ProviderFor(monthSummaries)
+final monthSummariesProvider = MonthSummariesFamily._();
+
+/// The summaries of one month, with the logs that wait on this device.
+
+final class MonthSummariesProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<DailySummaryModel>>,
+          AsyncValue<List<DailySummaryModel>>,
+          AsyncValue<List<DailySummaryModel>>
+        >
+    with $Provider<AsyncValue<List<DailySummaryModel>>> {
+  /// The summaries of one month, with the logs that wait on this device.
+  MonthSummariesProvider._({
+    required MonthSummariesFamily super.from,
+    required DateTime super.argument,
+  }) : super(
+         retry: null,
+         name: r'monthSummariesProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$monthSummariesHash();
+
+  @override
+  String toString() {
+    return r'monthSummariesProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<AsyncValue<List<DailySummaryModel>>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  AsyncValue<List<DailySummaryModel>> create(Ref ref) {
+    final argument = this.argument as DateTime;
+    return monthSummaries(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<List<DailySummaryModel>> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<List<DailySummaryModel>>>(
+        value,
+      ),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is MonthSummariesProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$monthSummariesHash() => r'5fd9ed1487df762a6be601234bbd0d70de07e350';
+
+/// The summaries of one month, with the logs that wait on this device.
+
+final class MonthSummariesFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          AsyncValue<List<DailySummaryModel>>,
+          DateTime
+        > {
+  MonthSummariesFamily._()
+    : super(
+        retry: null,
+        name: r'monthSummariesProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The summaries of one month, with the logs that wait on this device.
+
+  MonthSummariesProvider call(DateTime month) =>
+      MonthSummariesProvider._(argument: month, from: this);
+
+  @override
+  String toString() => r'monthSummariesProvider';
+}
+
+/// Today's summary for the Rainbow Sun visualization, out of the same
+/// month as the calendar; dayChangeProvider invalidates it at midnight.
 
 @ProviderFor(todaySummary)
 final todaySummaryProvider = TodaySummaryProvider._();
 
-/// Stream of today's summary for the Rainbow Sun visualization.
-///
-/// Keyed on the user id so the Firestore listener survives user-doc
-/// writes; dayChangeProvider invalidates it at midnight.
+/// Today's summary for the Rainbow Sun visualization, out of the same
+/// month as the calendar; dayChangeProvider invalidates it at midnight.
 
 final class TodaySummaryProvider
     extends
         $FunctionalProvider<
           AsyncValue<DailySummaryModel?>,
-          DailySummaryModel?,
-          Stream<DailySummaryModel?>
+          AsyncValue<DailySummaryModel?>,
+          AsyncValue<DailySummaryModel?>
         >
-    with
-        $FutureModifier<DailySummaryModel?>,
-        $StreamProvider<DailySummaryModel?> {
-  /// Stream of today's summary for the Rainbow Sun visualization.
-  ///
-  /// Keyed on the user id so the Firestore listener survives user-doc
-  /// writes; dayChangeProvider invalidates it at midnight.
+    with $Provider<AsyncValue<DailySummaryModel?>> {
+  /// Today's summary for the Rainbow Sun visualization, out of the same
+  /// month as the calendar; dayChangeProvider invalidates it at midnight.
   TodaySummaryProvider._()
     : super(
         from: null,
@@ -153,17 +349,27 @@ final class TodaySummaryProvider
 
   @$internal
   @override
-  $StreamProviderElement<DailySummaryModel?> $createElement(
+  $ProviderElement<AsyncValue<DailySummaryModel?>> $createElement(
     $ProviderPointer pointer,
-  ) => $StreamProviderElement(pointer);
+  ) => $ProviderElement(pointer);
 
   @override
-  Stream<DailySummaryModel?> create(Ref ref) {
+  AsyncValue<DailySummaryModel?> create(Ref ref) {
     return todaySummary(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<DailySummaryModel?> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<DailySummaryModel?>>(
+        value,
+      ),
+    );
   }
 }
 
-String _$todaySummaryHash() => r'3b0e8e06868a051c4f75fc407ea646c9c0e01bc4';
+String _$todaySummaryHash() => r'3d7a9352d00cd513e1cb1f058573421e75af4422';
 
 /// User's daily goal target from their profile.
 
@@ -363,24 +569,25 @@ abstract class _$SelectedMonth extends $Notifier<DateTime> {
   }
 }
 
-/// Calendar data for the selected month.
+/// Calendar data for the selected month; dayChangeProvider invalidates it
+/// at midnight.
 
 @ProviderFor(monthCalendarData)
 final monthCalendarDataProvider = MonthCalendarDataProvider._();
 
-/// Calendar data for the selected month.
+/// Calendar data for the selected month; dayChangeProvider invalidates it
+/// at midnight.
 
 final class MonthCalendarDataProvider
     extends
         $FunctionalProvider<
           AsyncValue<List<CalendarDayData>>,
-          List<CalendarDayData>,
-          FutureOr<List<CalendarDayData>>
+          AsyncValue<List<CalendarDayData>>,
+          AsyncValue<List<CalendarDayData>>
         >
-    with
-        $FutureModifier<List<CalendarDayData>>,
-        $FutureProvider<List<CalendarDayData>> {
-  /// Calendar data for the selected month.
+    with $Provider<AsyncValue<List<CalendarDayData>>> {
+  /// Calendar data for the selected month; dayChangeProvider invalidates it
+  /// at midnight.
   MonthCalendarDataProvider._()
     : super(
         from: null,
@@ -397,118 +604,27 @@ final class MonthCalendarDataProvider
 
   @$internal
   @override
-  $FutureProviderElement<List<CalendarDayData>> $createElement(
+  $ProviderElement<AsyncValue<List<CalendarDayData>>> $createElement(
     $ProviderPointer pointer,
-  ) => $FutureProviderElement(pointer);
+  ) => $ProviderElement(pointer);
 
   @override
-  FutureOr<List<CalendarDayData>> create(Ref ref) {
+  AsyncValue<List<CalendarDayData>> create(Ref ref) {
     return monthCalendarData(ref);
   }
-}
 
-String _$monthCalendarDataHash() => r'a0cca4c4c2bed3d6d04f879c6704fcee6e6bddd4';
-
-/// Calendar data for one month.
-///
-/// Keyed on the user id; refreshed explicitly after logging an action
-/// and at day change instead of on every user-doc write.
-
-@ProviderFor(calendarMonth)
-final calendarMonthProvider = CalendarMonthFamily._();
-
-/// Calendar data for one month.
-///
-/// Keyed on the user id; refreshed explicitly after logging an action
-/// and at day change instead of on every user-doc write.
-
-final class CalendarMonthProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<List<CalendarDayData>>,
-          List<CalendarDayData>,
-          FutureOr<List<CalendarDayData>>
-        >
-    with
-        $FutureModifier<List<CalendarDayData>>,
-        $FutureProvider<List<CalendarDayData>> {
-  /// Calendar data for one month.
-  ///
-  /// Keyed on the user id; refreshed explicitly after logging an action
-  /// and at day change instead of on every user-doc write.
-  CalendarMonthProvider._({
-    required CalendarMonthFamily super.from,
-    required DateTime super.argument,
-  }) : super(
-         retry: null,
-         name: r'calendarMonthProvider',
-         isAutoDispose: true,
-         dependencies: null,
-         $allTransitiveDependencies: null,
-       );
-
-  @override
-  String debugGetCreateSourceHash() => _$calendarMonthHash();
-
-  @override
-  String toString() {
-    return r'calendarMonthProvider'
-        ''
-        '($argument)';
-  }
-
-  @$internal
-  @override
-  $FutureProviderElement<List<CalendarDayData>> $createElement(
-    $ProviderPointer pointer,
-  ) => $FutureProviderElement(pointer);
-
-  @override
-  FutureOr<List<CalendarDayData>> create(Ref ref) {
-    final argument = this.argument as DateTime;
-    return calendarMonth(ref, argument);
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return other is CalendarMonthProvider && other.argument == argument;
-  }
-
-  @override
-  int get hashCode {
-    return argument.hashCode;
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<List<CalendarDayData>> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<List<CalendarDayData>>>(
+        value,
+      ),
+    );
   }
 }
 
-String _$calendarMonthHash() => r'6dabc6179e18c2a7871def1160a24443c6d6ad05';
-
-/// Calendar data for one month.
-///
-/// Keyed on the user id; refreshed explicitly after logging an action
-/// and at day change instead of on every user-doc write.
-
-final class CalendarMonthFamily extends $Family
-    with $FunctionalFamilyOverride<FutureOr<List<CalendarDayData>>, DateTime> {
-  CalendarMonthFamily._()
-    : super(
-        retry: null,
-        name: r'calendarMonthProvider',
-        dependencies: null,
-        $allTransitiveDependencies: null,
-        isAutoDispose: true,
-      );
-
-  /// Calendar data for one month.
-  ///
-  /// Keyed on the user id; refreshed explicitly after logging an action
-  /// and at day change instead of on every user-doc write.
-
-  CalendarMonthProvider call(DateTime month) =>
-      CalendarMonthProvider._(argument: month, from: this);
-
-  @override
-  String toString() => r'calendarMonthProvider';
-}
+String _$monthCalendarDataHash() => r'a795d3a3003657e94d3bdd2353614055ef18a341';
 
 /// Notifier to save the daily goal target.
 

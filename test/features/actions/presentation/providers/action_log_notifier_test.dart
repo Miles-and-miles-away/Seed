@@ -16,7 +16,6 @@ import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
 import 'package:seed_app/features/progress/data/models/daily_summary_model.dart';
 import 'package:seed_app/features/progress/data/repositories/progress_repository.dart';
-import 'package:seed_app/features/progress/domain/entities/calendar_day_data.dart';
 import 'package:seed_app/features/progress/domain/entities/co2_chart_data.dart';
 import 'package:seed_app/features/progress/domain/entities/co2_stats.dart';
 import 'package:seed_app/features/progress/domain/entities/time_period.dart';
@@ -205,7 +204,7 @@ void main() {
       ).called(1);
     });
 
-    test('counts the goal from the repository, not a paused screen', () async {
+    test('counts the goal with no read of the whole month', () async {
       final progress = _MockProgress();
       when(() => progress.watchTodaySummary('u1')).thenAnswer(
         (_) => Stream.value(
@@ -216,7 +215,6 @@ void main() {
       final c = await container(
         extra: [
           progressRepositoryProvider.overrideWithValue(progress),
-          todaySummaryProvider.overrideWith((_) => const Stream.empty()),
           actionOutboxProvider.overrideWith(() => outbox),
         ],
       );
@@ -224,6 +222,7 @@ void main() {
       await c.read(actionLogProvider.notifier).logAction(_action);
 
       expect(outbox.goalCountBefore, 4);
+      expect(c.read(todaySummaryProvider.exists), isFalse);
     });
 
     test('a queued log keeps the mascot that was active', () async {
@@ -288,31 +287,20 @@ void main() {
             built('category');
             return const Co2CategoryData(slices: [], totalGrams: 0);
           }),
-          monthCalendarDataProvider.overrideWith((ref) async {
-            built('calendar');
-            return const <CalendarDayData>[];
-          }),
         ],
       );
       c
         ..listen(co2StatsProvider(TimePeriod.today), (_, _) {})
         ..listen(trendWindowSummariesProvider(TimePeriod.today), (_, _) {})
         ..listen(co2TrendDataProvider(TimePeriod.today), (_, _) {})
-        ..listen(co2CategoryDataProvider(TimePeriod.today), (_, _) {})
-        ..listen(monthCalendarDataProvider, (_, _) {});
+        ..listen(co2CategoryDataProvider(TimePeriod.today), (_, _) {});
       await Future<void>.delayed(Duration.zero);
       expect(builds.values, everyElement(1));
 
       await c.read(actionLogProvider.notifier).logAction(_action);
       await Future<void>.delayed(Duration.zero);
 
-      expect(builds, {
-        'stats': 2,
-        'summaries': 2,
-        'trend': 2,
-        'category': 2,
-        'calendar': 2,
-      });
+      expect(builds, {'stats': 2, 'summaries': 2, 'trend': 2, 'category': 2});
     });
 
     test('reports the action and a crossed milestone to analytics', () async {

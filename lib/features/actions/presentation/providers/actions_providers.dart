@@ -547,9 +547,7 @@ class ActionLogNotifier extends _$ActionLogNotifier {
           ..invalidate(co2StatsProvider)
           ..invalidate(trendWindowSummariesProvider)
           ..invalidate(co2TrendDataProvider)
-          ..invalidate(co2CategoryDataProvider)
-          ..invalidate(calendarMonthProvider)
-          ..invalidate(monthCalendarDataProvider);
+          ..invalidate(co2CategoryDataProvider);
         if (result.value?.eggStreakReset ?? false) {
           ref.read(eggStreakResetSignalProvider.notifier).fire();
         }
@@ -569,7 +567,10 @@ class ActionLogNotifier extends _$ActionLogNotifier {
   /// Reads the summary itself: [todaySummaryProvider] pauses while no
   /// visible screen shows it.
   Future<int> _goalCountToday(String userId) async {
-    final shown = ref.read(todaySummaryProvider).value?.goalCount ?? 0;
+    // A read of the unopened provider would load the whole month.
+    final shown = ref.read(todaySummaryProvider.exists)
+        ? ref.read(todaySummaryProvider).value?.goalCount ?? 0
+        : 0;
     try {
       final summary = await ref
           .read(progressRepositoryProvider)
