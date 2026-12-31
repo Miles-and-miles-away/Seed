@@ -550,6 +550,7 @@ class _GardenScreenState extends ConsumerState<GardenScreen>
     final hasGift = ref.watch(birthdaySeedsProvider) > 0;
     final passedTour = hasPassedGardenTour(ref.watch(walkthroughFoundProvider));
     _animator.speciesId = mascot?.speciesId;
+    _animator.growth = ref.watch(activeMascotGrowthProvider);
     if (mascot != null) _animator.gardener.mascotStage = mascot.stage;
     if (loaded && mascot != null) _welcomeBack(today);
     return Scaffold(

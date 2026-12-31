@@ -269,6 +269,7 @@ class _MascotCheerState extends ConsumerState<MascotCheer>
       child: MascotWithBubble(
         assetPath: asset,
         size: _jumpMascotSize,
+        growth: ref.watch(activeMascotGrowthProvider),
         mascot: mascot,
         bubble: _speaking
             ? (tail) => SpeechBubble(text: words, tail: tail)

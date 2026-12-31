@@ -122,6 +122,9 @@ class GardenAnimator extends ChangeNotifier {
   /// the hurry, so it grows less than the speed.
   double stride = 1;
 
+  /// The drawn size of the mascot, as a share of its full size.
+  double growth = 1;
+
   /// 1 faces right and -1 left.
   double turn = 1;
 
@@ -489,9 +492,9 @@ class GardenAnimator extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// A faster mascot takes both longer and quicker steps.
+  /// A faster or smaller mascot takes both longer and quicker steps.
   void _walk(double dt) {
-    final hurry = gardener.speed / gardenerTilesPerSecond.first;
+    final hurry = gardener.speed / gardenerTilesPerSecond.first / growth;
     final cadence = math.min(math.sqrt(hurry), _maxCadence);
     walkSeconds += dt * cadence;
     stride = math.min(hurry / cadence, _maxStride);

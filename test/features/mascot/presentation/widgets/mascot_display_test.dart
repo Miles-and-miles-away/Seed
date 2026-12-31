@@ -88,6 +88,30 @@ void main() {
       return (paint.painter! as DrawnMascotPainter).pose;
     }
 
+    testWidgets('a young hero is smaller and still near the centre', (
+      tester,
+    ) async {
+      for (final id in drawnMascotCentres.keys) {
+        await tester.pumpWidget(
+          _wrap(
+            const MascotDisplay(size: 100),
+            assetPath: drawnMascotPath(id, 1),
+            overrides: [activeMascotGrowthProvider.overrideWithValue(0.7)],
+          ),
+        );
+        await tester.pump(durationSlow);
+        final figure = find.byType(DrawnMascot);
+        final top = tester.getTopLeft(figure);
+        final bottom = tester.getBottomRight(figure);
+        expect(bottom.dy - top.dy, closeTo(96 * 0.7, 0.01));
+        final centre =
+            top.dy + (bottom.dy - top.dy) * drawnMascotCentres[id]!.first;
+        final box = tester.getCenter(find.byType(MascotDisplay)).dy;
+        expect(centre - box, closeTo(100 * mascotMaxCentreDrop, 1), reason: id);
+        await tearDownTree(tester);
+      }
+    });
+
     testWidgets('a code-drawn hero animates without the float and waves on '
         'its own tap', (tester) async {
       await tester.pumpWidget(

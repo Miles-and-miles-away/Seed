@@ -51,6 +51,7 @@ class GardenCard extends ConsumerWidget {
             children: [
               _GardenPicture(
                 mascot: mascot,
+                growth: ref.watch(activeMascotGrowthProvider),
                 world: ref.watch(gardenWorldProvider),
                 garden: garden,
                 today: today,
@@ -108,6 +109,7 @@ class GardenCard extends ConsumerWidget {
 class _GardenPicture extends StatefulWidget {
   const _GardenPicture({
     required this.mascot,
+    required this.growth,
     required this.world,
     required this.garden,
     required this.today,
@@ -116,6 +118,7 @@ class _GardenPicture extends StatefulWidget {
   });
 
   final ({String speciesId, int stage}) mascot;
+  final double growth;
   final GardenWorld world;
   final Garden garden;
   final GardenDay today;
@@ -149,6 +152,7 @@ class _GardenPictureState extends State<_GardenPicture> {
     final dark = Theme.of(context).brightness == Brightness.dark;
     _animator
       ..gardener.mascotStage = mascot.stage
+      ..growth = widget.growth
       ..sync(garden, world: world, today: today, magicBed: magicBed)
       ..setNight(enabled: widget.asleep, atOnce: true);
     _snapshot.clear();

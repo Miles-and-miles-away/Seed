@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/core/theme/app_theme.dart';
+import 'package:seed_app/features/mascot/data/mascot_species_loader.dart';
+import 'package:seed_app/features/mascot/data/models/mascot_species_model.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/coral_painter.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot_painter.dart';
@@ -505,6 +507,25 @@ void main() {
   });
 
   for (final speciesId in drawnSpeciesIds) {
+    test('the $speciesId body never shrinks on a new level', () async {
+      final species = getSpeciesById(speciesId, await loadMascotSpecies())!;
+      var last = Size.zero;
+      for (var level = 1; level <= 50; level++) {
+        final stage = species.getStageIndexForLevel(level);
+        final body = drawnMascotPainter(speciesId, stage).body;
+        final size =
+            Size(body.halfWidth * 2, body.bottom - body.top) *
+            species.getGrowthForLevel(level);
+        expect(size.width, greaterThanOrEqualTo(last.width), reason: '$level');
+        expect(
+          size.height,
+          greaterThanOrEqualTo(last.height),
+          reason: '$level',
+        );
+        last = size;
+      }
+    });
+
     test('the $speciesId body grows wider and taller at every stage', () {
       final bodies = [
         for (final stage in _stages) drawnMascotPainter(speciesId, stage).body,
