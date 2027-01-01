@@ -67,6 +67,7 @@ class _MascotLabScreenState extends State<MascotLabScreen> {
     'look around': MascotGesture.lookAround,
     'hum': MascotGesture.hum,
     'nod': MascotGesture.nod,
+    'grow': MascotGesture.grow,
     'proud': MascotGesture.proud,
     'sparkle': MascotGesture.sparkle,
     'sleepy eyes': MascotGesture.sleepyEyes,

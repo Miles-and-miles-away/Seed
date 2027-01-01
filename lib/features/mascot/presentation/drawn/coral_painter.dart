@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/animation.dart';
 import 'package:flutter/rendering.dart';
 
+import 'package:seed_app/core/theme/app_colors.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot_painter.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/face_painter.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/mascot_gestures.dart';
@@ -332,6 +333,9 @@ class CoralPainter extends DrawnMascotPainter {
 
   @override
   Color get outline => const Color(0xFF262058);
+
+  @override
+  Color get glowColor => AppColors.speciesThemeSeeds['coral']!;
 
   @override
   FacePalette get facePalette => _facePalette;

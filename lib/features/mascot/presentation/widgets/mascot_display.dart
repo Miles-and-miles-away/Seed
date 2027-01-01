@@ -23,6 +23,9 @@ const int _morningEndHour = 9;
 const double _ground =
     DrawnMascotPainter.groundY / DrawnMascotPainter.designSize;
 
+/// Where the feet stand in the mascot box, for a change of size.
+const Alignment mascotFeet = Alignment(0, 2 * _ground - 1);
+
 /// The upward shift, as a fraction of the mascot box, that keeps the
 /// figure at [assetPath], at its [growth], within [mascotMaxCentreDrop] of
 /// the centre.
@@ -241,7 +244,7 @@ class _MascotDisplayState extends ConsumerState<MascotDisplay> {
     final growth = ref.watch(activeMascotGrowthProvider);
     mascot = AnimatedScale(
       scale: growth,
-      alignment: const Alignment(0, 2 * _ground - 1),
+      alignment: mascotFeet,
       duration: reduceMotion ? Duration.zero : durationSlow,
       curve: Curves.easeInOut,
       child: mascot,

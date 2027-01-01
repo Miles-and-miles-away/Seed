@@ -81,6 +81,7 @@ const _oneShots = <String, MascotRoutine>{
   'look around': lookAround,
   'hum': hum,
   'nod': nod,
+  'grow': grow,
   'proud': proud,
   'sparkle': sparkle,
   'rustle': rustle,
@@ -619,7 +620,10 @@ void main() {
           for (final entry in _geometryPoses(speciesId).entries) {
             final painter = drawnMascotPainter(speciesId, stage, entry.value);
             final raster = await _rasterise(tester, painter);
-            expect(raster.touchesBorder, isFalse, reason: entry.key);
+            // Only the cheer plays the growth, and nothing clips it there.
+            if (!entry.key.startsWith('grow')) {
+              expect(raster.touchesBorder, isFalse, reason: entry.key);
+            }
 
             final joints = painter.joints;
             for (final joint in [
@@ -932,6 +936,23 @@ void main() {
         expect((pose.smile - last.smile).abs(), lessThan(0.2), reason: '$i');
         last = pose;
       }
+    }
+  });
+
+  testWidgets('the proud light takes the colour of the species', (
+    tester,
+  ) async {
+    for (final (species, hue) in [('seed', 1), ('coral', 2), ('fungi', 0)]) {
+      final raster = await _rasterise(
+        tester,
+        drawnMascotPainter(species, 1, const MascotPose(glow: 0.5)),
+      );
+      final colour = raster.colourAt(const Offset(50, 8));
+      final rgb = [
+        for (final shift in [24, 16, 8]) colour >> shift & 0xFF,
+      ];
+      expect(rgb[hue], rgb.reduce(math.max), reason: species);
+      expect(rgb.toSet().length, greaterThan(1), reason: species);
     }
   });
 

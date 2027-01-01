@@ -391,8 +391,10 @@ unambiguous exit. Browse and log actions.
   under reduced motion). It reacts only to the first of these that
   applies:
   - a streak milestone: nothing, as it has its own celebration
-  - a new mascot level: proud, saying "Level {n}". A level that brings a
-    new mascot stage shows a gesture that opens at that stage, if there
+  - a new mascot level: proud in a light of its species colour, saying
+    "Level {n}". At a level that makes the mascot larger, it first crouches
+    at its old size and springs up to the new one. A level that brings a new
+    mascot stage shows a gesture that opens at that stage, if there
     is one
   - a longest streak on a full week: a gesture from the rare pool, saying
     "{n} days: your longest streak yet!". Without a code-drawn mascot:
