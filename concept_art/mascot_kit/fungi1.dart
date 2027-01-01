@@ -78,12 +78,16 @@ void drawFungi1(Canvas canvas, Pose p) {
     _stem,
     shade: crescent(o.path, 13),
     shadeColor: _rimShade,
-    marks: () =>
-        drawMarks(canvas, s, backMarksOn(s, _face1.mouthY, fungiBack), _shade),
+    marks: () {
+      if (skin == Skin.cut) carve(canvas, s, _face1);
+      if (skin == Skin.brush) return;
+      drawMarks(canvas, s, backMarksOn(s, _face1.mouthY, fungiBack), _shade);
+    },
   );
-  s.sheen(canvas, _light);
-  rim(canvas, o.path);
+  if (skin != Skin.cut) s.sheen(canvas, _light);
+  if (!bold) rim(canvas, o.path);
   _face1.draw(canvas, s, p);
+  if (bold) rim(canvas, o.path);
   holdInMouth(canvas, p, s, _face1, fungi1Size, front: true);
   canvas.restore();
 }

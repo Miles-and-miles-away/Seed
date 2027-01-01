@@ -129,12 +129,13 @@ void _drawBaby(Canvas canvas, Offset foot, double k, double yaw) {
     capBot: 2 * k,
   );
   final dome = cap.outline().path;
+  if (skin == Skin.brush) inkUnder(canvas, stem, k * 0.8);
   tone(canvas, stem, _stem, shade: s.shade(), shadeColor: _shade);
   castShade(canvas, stem, dome, k, _shade);
   drawMarks(canvas, s, [
     for (final a in const [-26.0, 26.0]) (a, 3.4 * k, _babyEye, _babyEye),
-  ], ink);
-  rim(canvas, stem, scale: 0.8);
+  ], dusky ? paper : ink);
+  if (skin != Skin.brush) rim(canvas, stem, scale: 0.8);
   _drawCap(
     canvas,
     cap,
@@ -144,7 +145,7 @@ void _drawBaby(Canvas canvas, Offset foot, double k, double yaw) {
       for (final [a, y, w, h] in _babySpots) [a, y * k, w * k, h * k],
     ],
     band: 1.2 * k,
-    line: 0.8,
+    line: skin == Skin.brush ? 0.55 : 0.8,
   );
 }
 

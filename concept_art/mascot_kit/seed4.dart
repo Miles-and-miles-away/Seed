@@ -153,11 +153,13 @@ void _drawBlossom(Canvas canvas, (Offset, Offset, Offset, double) at) {
   final pollen = Path()
     ..addOval(Rect.fromCircle(center: Offset.zero, radius: 2.6));
   canvas.saveLayer(null, Paint()..color = ink.withValues(alpha: alpha));
+  if (skin == Skin.brush) inkUnder(canvas, flower, 2.6);
   tone(canvas, flower, _petal, shade: crescent(flower, 2.2 * wide));
-  rim(canvas, flower, scale: 0.6 * smoothstep(0, 0.5, wide));
-  canvas
-    ..drawPath(pollen.transform(flat), Paint()..color = _pollen)
-    ..restore();
+  if (skin != Skin.brush) {
+    rim(canvas, flower, scale: 0.6 * smoothstep(0, 0.5, wide));
+  }
+  mark(canvas, pollen.transform(flat), _pollen);
+  canvas.restore();
 }
 
 /// The bird on the point [seat]. It looks to the right at each yaw, and [turn]
@@ -197,9 +199,10 @@ void _drawBird(
     );
   }
   part(body, _bird);
-  canvas.drawPath(
+  mark(
+    canvas,
     Path.combine(PathOperation.intersect, body, oval(1.8, 2.8, 3, 2.7)),
-    Paint()..color = _birdPale,
+    _birdPale,
   );
   for (final (x, share) in eyesAt(1.8, 2.6, turn)) {
     canvas.drawOval(
@@ -260,7 +263,7 @@ Path canopy4Path(Form s, Pose p) => puff(lobes4(s, p));
 void _drawCanopy(Canvas canvas, Form s, Pose p, Path body) {
   final lobes = lobes4(s, p),
       canopy = canopy4Path(s, p),
-      lit = Paint()..color = _leaf;
+      lit = Paint()..color = tint(_leaf);
   castShade(canvas, body, canopy, 9, _shade);
   final free = p.free?.first, turn = p.drift?.first.turn ?? 0;
   if (free == null) {
@@ -278,14 +281,51 @@ void _drawCanopy(Canvas canvas, Form s, Pose p, Path body) {
   } else if (!free.before(p.yaw)) {
     _drawFree(canvas, p, free);
   }
+  if (skin == Skin.brush) {
+    wetCrown(canvas, canopy, lobes);
+    rim(canvas, canopy);
+    for (final b in blossoms4) {
+      _drawBlossom(canvas, blossomAt(s, p, b));
+    }
+    return;
+  }
   tone(
     canvas,
     canopy,
-    _leafShade,
+    skin == Skin.pencil ? _leaf : _leafShade,
     marks: () {
       for (final (i, (at, r)) in lobes.indexed) {
+        if (skin == Skin.pencil) {
+          final ball = Path()..addOval(Rect.fromCircle(center: at, radius: r));
+          shadePart(canvas, ball, _leaf, dark: i < _high ? 0.35 : 0);
+          continue;
+        }
+        if (soft) {
+          final box = Rect.fromCircle(center: at, radius: r);
+          final dark = skin == Skin.grove && i < _high ? 0.4 : 0.0;
+          canvas.drawCircle(at, r, fillOf(_leaf, box, toLight, dark: dark));
+          continue;
+        }
         canvas.drawCircle(at + toLight * 14, r, lit);
         if (i >= _high) canvas.drawCircle(at, r, lit);
+      }
+      if (skin == Skin.cut || skin == Skin.flat) {
+        final mid = canopy.getBounds().center;
+        for (final (i, (at, r)) in lobes.indexed.skip(_low)) {
+          final V3(:x, :z) = _lobes[i].$1;
+          final front =
+              (z * cosD(p.yaw) - x * sinD(p.yaw)) / V3(x, 0, z).length;
+          final big =
+              r *
+              0.85 *
+              (skin == Skin.cut
+                  ? smoothstep(-0.2, 0.3, front)
+                  : smoothstep(0.05, 0.6, front));
+          if (big == 0) continue;
+          skin == Skin.cut
+              ? tuft(canvas, at, big, ink, (at.dx - mid.dx) / 95)
+              : dabs(canvas, at, big);
+        }
       }
       for (final b in blossoms4) {
         _drawBlossom(canvas, blossomAt(s, p, b));
@@ -358,6 +398,17 @@ void drawSeed4(Canvas canvas, Pose p) {
     front: front,
     grow: (i, arm) => _leafOnTwig(canvas, p, b, i, arm),
   );
+  void petals({required bool front}) {
+    if (skin != Skin.brush) return;
+    final calm = Pose(yaw: p.yaw), crown = canopy4Path(seed4Form(calm), calm);
+    onGround(
+      canvas,
+      p,
+      () => fallingPetals(canvas, crown.getBounds(), front: front),
+    );
+  }
+
+  petals(front: false);
   arms(front: false);
   drawFeet(canvas, root, p, k, b, _body, _shade);
   tone(
@@ -376,6 +427,7 @@ void drawSeed4(Canvas canvas, Pose p) {
     _drawFree(canvas, p, free);
   }
   onGround(canvas, p, () => _drawPetals(canvas, p));
+  petals(front: true);
   canvas.restore();
 }
 

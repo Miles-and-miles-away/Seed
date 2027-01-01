@@ -5,7 +5,11 @@ import 'dart:ui';
 
 import 'effects.dart';
 import 'kit.dart';
+import 'pencil.dart';
+import 'skin.dart';
+import 'strokes.dart';
 import 'tools.dart';
+import 'wet.dart';
 
 part 'seed1.dart';
 part 'seed3.dart';
@@ -67,7 +71,13 @@ final Map<String, Pose> seedPoses = castPoses(
 // A leaf that points to the light within this sine has less shade.
 const double _leafLit = 0.4;
 
-void _leafAt(Canvas canvas, Offset b, Offset d, double w) {
+void _leafAt(
+  Canvas canvas,
+  Offset b,
+  Offset d,
+  double w, [
+  double line = 0.75,
+]) {
   final len = d.distance, u = unit(d), side = dot(normal(u), toLight);
   final n = normal(u) * (side < 0 ? 1.0 : -1.0);
   final lit = 1 - math.min(side.abs() / _leafLit, 1.0);
@@ -93,7 +103,7 @@ void _leafAt(Canvas canvas, Offset b, Offset d, double w) {
     shade: smooth([b, ...low, tip + n * 4, tip]).shift(n * (w * 1.25 * lit)),
     shadeColor: _leafShade,
   );
-  rim(canvas, c.path, scale: 0.75);
+  rim(canvas, c.path, scale: line);
 }
 
 // A leaf: its way from the stem in body space, and its width.
@@ -116,9 +126,16 @@ void _sprout(Canvas canvas, Form s, Pose p, double high, List<_Leaf> leaves) {
   final n = rot(const Offset(1, 0), turn);
   final stem = Path()
     ..addPolygon([b - n * 4.6, t - n * 3, t + n * 3, b + n * 4.6], true);
-  canvas.drawPath(stem, Paint()..color = _leafShade);
-  penPts(canvas, [b - n * 4.6, t - n * 3], const [1.6, 1.4]);
-  penPts(canvas, [b + n * 4.6, t + n * 3], const [2.6, 2.2]);
+  if (skin == Skin.brush) {
+    inkUnder(canvas, stem, 2);
+    tone(canvas, stem, _leafShade);
+  } else {
+    mark(canvas, stem, _leafShade);
+  }
+  final drawn = skin == Skin.pencil;
+  final lead = drawn ? lineFor(_leafShade) : null, k = drawn ? 0.5 : 1.0;
+  penPts(canvas, [b - n * 4.6, t - n * 3], [1.6 * k, 1.4 * k], color: lead);
+  penPts(canvas, [b + n * 4.6, t + n * 3], [2.6 * k, 2.2 * k], color: lead);
   final c = cosD(p.yaw), sn = sinD(p.yaw);
   // A leaf that points at the viewer keeps most of its length.
   final lone = leaves.length == 1;
@@ -132,6 +149,7 @@ void _sprout(Canvas canvas, Form s, Pose p, double high, List<_Leaf> leaves) {
       t + (lone ? rot(Offset(-0.15 * d.dx, 4), way) : n * x.sign),
       rot(d.distance < len ? unit(d) * len : d, way),
       w,
+      skin == Skin.brush ? 0.55 : 0.75,
     );
   }
 
@@ -147,12 +165,14 @@ const List<(double, double, double)> backMarks = [
 const double _markWide = 3.6;
 
 void _drawBack(Canvas canvas, Form s, Face face) {
+  if (skin == Skin.cut) grain(canvas, s, face);
+  if (skin == Skin.brush) return;
   final unit = s.sec(face.mouthY).rx;
   for (final (a, up, len) in backMarks) {
     final y = face.mouthY + up * unit;
     final (path, wide) = s.disc(a, y, _markWide, len * unit);
     final alpha = smoothstep(0.1, 0.5, wide / _markWide);
-    canvas.drawPath(path, Paint()..color = _shade.withValues(alpha: alpha));
+    mark(canvas, path, _shade, alpha);
   }
 }
 
@@ -187,8 +207,9 @@ void drawSeed(Canvas canvas, Pose p) {
     marks: () => _drawBack(canvas, s, _face),
   );
   s.sheen(canvas, _light);
-  rim(canvas, o.path);
+  if (!bold) rim(canvas, o.path);
   _face.draw(canvas, s, p);
+  if (bold) rim(canvas, o.path);
   drawArms(canvas, root, p, seedSkel, b, _body, _shade, o.path, front: true);
   canvas.restore();
 }

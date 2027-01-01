@@ -96,7 +96,7 @@ void _drawStalk(Canvas canvas, List<_Prong> stalk, _At at, ArmSpec twig) {
     shadeOf(_coral),
   );
   for (final v in stalk) {
-    canvas.drawCircle(at(v.$3), 2.6, Paint()..color = _coralTip);
+    speck(canvas, at(v.$3), 2.6, _coralTip);
   }
 }
 
@@ -191,8 +191,9 @@ void drawCoral3(Canvas canvas, Pose p) {
   drawFeet(canvas, root, p, k, b, _body, _shade);
   _drawReef(canvas, s, p);
   _drawBody(canvas, s, o.path, crescent(o.path, 14), -18, _face3);
-  rim(canvas, o.path);
+  if (!bold) rim(canvas, o.path);
   _face3.draw(canvas, s, p);
+  if (bold) rim(canvas, o.path);
   drawArms(canvas, root, p, k, b, _body, _shade, o.path, front: true);
   _drawFishes(canvas, p, 'coral3', b, front: true);
   canvas.restore();

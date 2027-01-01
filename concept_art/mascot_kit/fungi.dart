@@ -4,7 +4,9 @@ import 'dart:ui';
 
 import 'effects.dart';
 import 'kit.dart';
+import 'skin.dart';
 import 'tools.dart';
+import 'wet.dart';
 
 part 'fungi1.dart';
 part 'fungi3.dart';
@@ -133,30 +135,34 @@ void _drawCap(
     dome,
     _cap,
     marks: () {
+      if (skin == Skin.brush) {
+        for (final [a, y, w, h] in spots) {
+          final (path, wide) = cap.disc(a, y, w, h);
+          final alpha = smoothstep(_thin, _thin * 2, wide);
+          if (alpha > 0) wetSpot(canvas, path, alpha);
+        }
+        return;
+      }
       final l = cap.aLeft(4) - 14, r = cap.aRight(4) + 14;
       final hi = <List<double>>[], lo = <List<double>>[];
       for (var i = 0; i <= 20; i++) {
         hi.add([mix(l, r, i / 20), band]);
         lo.add([mix(l, r, i / 20), 0]);
       }
-      canvas.drawPath(
-        cap.patch([...hi, ...lo.reversed]),
-        Paint()..color = _capShade,
-      );
-      canvas.drawPath(shade, Paint()..color = _capShade);
+      mark(canvas, cap.patch([...hi, ...lo.reversed]), _capShade);
+      if (skin == Skin.cut) capCuts(canvas, cap, band);
+      if (!soft && skin != Skin.cut) mark(canvas, shade, _capShade);
       final marks = [for (final [a, y, w, h] in spots) cap.disc(a, y, w, h)];
       void draw(Color color) {
         for (final (path, wide) in marks) {
           final alpha = smoothstep(_thin, _thin * 2, wide);
           if (alpha == 0) continue;
-          canvas.drawPath(
-            path,
-            Paint()..color = color.withValues(alpha: alpha),
-          );
+          mark(canvas, path, color, alpha);
         }
       }
 
       draw(_spot);
+      if (soft || skin == Skin.cut) return;
       canvas.clipPath(shade);
       draw(_spotShade);
     },
@@ -170,8 +176,11 @@ void _drawStem(Canvas canvas, Form s, Path body, Face face) => tone(
   _stem,
   shade: s.shade(),
   shadeColor: _shade,
-  marks: () =>
-      drawMarks(canvas, s, backMarksOn(s, face.mouthY, fungiBack), _shade),
+  marks: () {
+    if (skin == Skin.cut) carve(canvas, s, face);
+    if (skin == Skin.brush) return;
+    drawMarks(canvas, s, backMarksOn(s, face.mouthY, fungiBack), _shade);
+  },
 );
 
 // The spores of the app: the end of each one from the middle of the rim, and its
