@@ -9,6 +9,7 @@ import 'package:seed_app/features/mascot/presentation/widgets/mascot_cheer.dart'
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_display.dart';
 
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_image.dart';
+import 'package:seed_app/features/mascot/presentation/widgets/mascot_speech_bubble.dart';
 import 'package:seed_app/shared/widgets/celebration_overlay.dart';
 
 import '../../../../helpers/test_helpers.dart';
@@ -27,6 +28,7 @@ void main() {
             activeMascotAssetPathProvider.overrideWith((_) => asset),
             activeStageDataProvider.overrideWith((_) => null),
             mascotCelebrationPendingProvider.overrideWith((_) => false),
+            activeMascotGrowthProvider.overrideWithValue(0.7),
           ],
           child: const SizedBox.shrink(),
         ),
@@ -161,6 +163,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
       expect(sizeOf(tester), 1);
       expect(find.text('Level 4'), findsNothing);
+      expect(
+        tester.widget<MascotWithBubble>(find.byType(MascotWithBubble)).growth,
+        0.7,
+      );
 
       await tester.pump(const Duration(milliseconds: 700));
       await tester.pump();

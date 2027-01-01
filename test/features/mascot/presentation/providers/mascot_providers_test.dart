@@ -314,6 +314,16 @@ void main() {
       expect(c.read(activeMascotAssetPathProvider), 'a/3.png');
     });
 
+    test('activeMascotGrowth follows the level of the active mascot', () async {
+      for (final (level, growth) in const [(1, 0.7), (10, 0.8)]) {
+        final c = await _container(
+          active: MascotModel(id: 'm1', speciesId: 'seed', mascotLevel: level),
+          species: species,
+        );
+        expect(c.read(activeMascotGrowthProvider), growth);
+      }
+    });
+
     test('activeNextStageData returns the upcoming stage or null', () async {
       final midway = await _container(
         active: const MascotModel(id: 'm1', speciesId: 'seed', mascotLevel: 8),

@@ -263,13 +263,17 @@ void main() {
       final before = animator.walkSeconds;
       animator.tick(1 / 60);
       final cadence = (animator.walkSeconds - before) * 60;
-      expect(cadence * animator.stride, closeTo(hurry, 0.01));
+      expect(cadence * animator.stride * animator.growth, closeTo(hurry, 0.01));
       return animator.stride;
     }
 
     final alone = strideOver(1);
     runUntil(() => animator.gardener.task == null);
     expect(strideOver(9), greaterThan(alone));
+
+    runUntil(() => animator.gardener.task == null);
+    animator.growth = 0.7;
+    expect(strideOver(1), greaterThan(alone));
   });
 
   test('rain wets every plant at once without a visit', () {

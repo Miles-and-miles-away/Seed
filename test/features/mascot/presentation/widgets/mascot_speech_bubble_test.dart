@@ -111,6 +111,11 @@ void main() {
         const Offset(0, lift * _size);
     expect(tip.dx, closeTo(mouth.dx, 0.01));
     expect(tip.dy, closeTo(mouth.dy, 0.01));
+    final head = drawnMascotPainter('seed', 1).headRight / 100 * _size;
+    final gap =
+        tester.getRect(find.byType(SpeechBubble)).left -
+        (box.left + feet.dx + (head - feet.dx) * growth);
+    expect(gap, closeTo(spacingXs, 0.01));
   });
 
   for (final language in _goals.keys) {

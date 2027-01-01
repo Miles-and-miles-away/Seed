@@ -155,6 +155,15 @@ void main() {
     ));
   });
 
+  test('a small mascot is as easy to tap as a large one', () {
+    final foot = view.project(animator.gardener.position);
+    final head = foot - Offset(0, 54 * view.designScale);
+    for (final growth in [1.0, 0.7]) {
+      animator.growth = growth;
+      expect(hit(const {}, head), (mascot: true, bed: null));
+    }
+  });
+
   test('a tap on the mascot makes it wave', () {
     animator
       ..tick(0.05)
