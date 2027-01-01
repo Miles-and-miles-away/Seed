@@ -312,6 +312,23 @@ void main() {
     }
   });
 
+  test('in a large turn the parts on the ground cover the body', () async {
+    const home = (x: 0.0, z: 0.0);
+    final blank = await _film((_) {});
+    for (final who in const ['coral4', 'fungi4']) {
+      final w = await _still(who);
+      final none = List<double>.filled(w.parts, 0);
+      for (final yaw in const <double>[-90, -50, 90]) {
+        final p = w.at(2).$1.at(yaw);
+        final up = await _shot(w, (p, home));
+        final bare = await _shot(w, (p.copy(ground: none), home));
+        final body = _changedAt(blank, bare);
+        final covered = body.intersection(_changedAt(up, bare));
+        expect(covered.length, greaterThan(40), reason: '$who $yaw');
+      }
+    }
+  });
+
   test('a walk goes on with the breath and the blinks of the rest', () async {
     const clocks = [0.6, 1.3, 2.7, 3.5, 14.5, 20.2];
     for (final who in sheets.keys) {
@@ -474,6 +491,21 @@ void main() {
         w.paintPose(c, p, body);
       });
       expect(_changed(both, child), greaterThan(300), reason: who);
+    }
+  });
+
+  test('the bird flies over the canopy on its way home', () async {
+    final w = await _still('seed4');
+    final rest = w.at(2).$1;
+    for (final from in _moments) {
+      final over = idle(w, from);
+      if (over.free == null) continue;
+      Offset bird(double since) =>
+          _companions(w, makeWay(w, over, rest, since, 10)).single;
+      final (start, mid, end) = (bird(0), bird(0.25), bird(0.5));
+      final straight = Offset.lerp(start, end, 0.5)!;
+      final high = math.min((end - start).distance * 0.2, 20);
+      expect(mid.dy, lessThan(straight.dy - high), reason: '$from');
     }
   });
 
