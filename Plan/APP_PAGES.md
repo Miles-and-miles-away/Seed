@@ -990,7 +990,7 @@ drag up the one you think produces more carbon.
 ## Fact Pairs (`/fact-pairs`)
 
 Pushed full-screen route. A memory game over facts from across the app:
-turn two cards at a time to match each fact's clue (what the figure
+turn one card at a time to match each fact's clue (what the figure
 measures, such as "Share of world CO2 from aviation") to its key figure.
 Decisions in `PDR_FACT_GAMES.md`.
 - Reached from: the Explore tab (Fact pairs tile, `style`).
@@ -1004,7 +1004,8 @@ Decisions in `PDR_FACT_GAMES.md`.
 - Board: 6 pairs (3 x 4) from 6 distinct figures, 3 pairs (3 x 2) from 3
   to 5. Never two equal figures on one board, compared on `keyFigureEn`
   because JA and ES can write one value two ways. Three columns at text
-  scale 1.0, two taller ones above it. Faces keep the user's text size
+  scale 1.0, two taller ones above it. Cards are a little taller than
+  wide, so the free number row does not shrink the text. Faces keep the user's text size
   and wrap between words, never inside one: a word or JA figure run
   wider than the face scales that face down instead. JA figures break
   only after 万/億/兆 before a digit, at a space, or before a unit word

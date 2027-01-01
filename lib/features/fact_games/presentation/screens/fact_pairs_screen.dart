@@ -184,7 +184,7 @@ class _FactPairsScreenState extends ConsumerState<FactPairsScreen> {
             crossAxisCount: wide ? factCardWideColumns : factCardColumns,
             mainAxisSpacing: spacingSm,
             crossAxisSpacing: spacingSm,
-            childAspectRatio: wide ? factCardWideAspect : 1,
+            childAspectRatio: wide ? factCardWideAspect : factCardAspect,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             children: [

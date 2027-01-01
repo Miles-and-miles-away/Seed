@@ -16,7 +16,8 @@ const _perspective = 0.001;
 /// [factCardWideColumns] taller faces so titles keep the user's size.
 const factCardColumns = 3;
 const factCardWideColumns = 2;
-const factCardWideAspect = 0.75;
+const factCardAspect = 0.92;
+const factCardWideAspect = 0.66;
 
 enum FactCardState { faceDown, faceUp, matched }
 
