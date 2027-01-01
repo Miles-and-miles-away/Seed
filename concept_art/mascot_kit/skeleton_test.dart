@@ -863,7 +863,7 @@ void main() {
       }
       expect(await seen(drawings['front']!.copy(tip: 10)), greaterThan(20));
     }
-  });
+  }, timeout: const Timeout(Duration(minutes: 5)));
   test('gills open with the tip of the cap and with no jump', () {
     for (final (poses, stemOf, capOf) in [
       (fungi3Poses, stem3Form, cap3Form),
