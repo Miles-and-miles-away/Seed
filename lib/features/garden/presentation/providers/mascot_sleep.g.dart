@@ -53,20 +53,20 @@ final class IsBedTimeProvider extends $FunctionalProvider<bool, bool, bool>
 
 String _$isBedTimeHash() => r'3edc49009f000d10a7025fbb27e14d073b98cdab';
 
-/// Whether the welcome tour or a birthday present keeps the mascot up, or
-/// null while that is not known.
+/// Whether the hello to a new user or a birthday present keeps the mascot up,
+/// or null while that is not known.
 
 @ProviderFor(mascotKeptUp)
 final mascotKeptUpProvider = MascotKeptUpProvider._();
 
-/// Whether the welcome tour or a birthday present keeps the mascot up, or
-/// null while that is not known.
+/// Whether the hello to a new user or a birthday present keeps the mascot up,
+/// or null while that is not known.
 
 final class MascotKeptUpProvider
     extends $FunctionalProvider<bool?, bool?, bool?>
     with $Provider<bool?> {
-  /// Whether the welcome tour or a birthday present keeps the mascot up, or
-  /// null while that is not known.
+  /// Whether the hello to a new user or a birthday present keeps the mascot up,
+  /// or null while that is not known.
   MascotKeptUpProvider._()
     : super(
         from: null,
@@ -100,7 +100,7 @@ final class MascotKeptUpProvider
   }
 }
 
-String _$mascotKeptUpHash() => r'71154042797e7c8039ed63532af33f92e256e3d7';
+String _$mascotKeptUpHash() => r'ef6b7c7a63bbb94de0eda9e20690d5f9b980bfa2';
 
 /// Whether the mascot is in its hammock, or null while that is not known.
 ///

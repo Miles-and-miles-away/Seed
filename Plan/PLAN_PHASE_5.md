@@ -958,7 +958,7 @@ three screens.
   mascot is with the user, and a sign on Home says when it is asleep. A
   tap on the mascot or a logged action wakes it. It goes back to bed
   after 2 minutes with no touch. A task gets it up only for the task. The
-  welcome tour and a birthday gift keep it awake.
+  hello to a new user and a birthday gift keep it awake. The hunt does not.
 - **Growth.** A planted seed stays a seed in the soil until its first
   watering. The four plant stages start at 1, 2, 4 and 6 waterings
   (`plantStageWaterings`). Planting does not count as a watering. One
@@ -1296,7 +1296,7 @@ user cannot water or move it, and the panel asks for an app update.
 
 ##### Walkthrough
 
-The tour for new users names the garden in its Explore step. Users who
+The garden is one of the four things that a new user looks for. Users who
 already had the tour, or skipped it, see one card about the garden on Home
 after the update. The card opens the garden or goes away for good.
 

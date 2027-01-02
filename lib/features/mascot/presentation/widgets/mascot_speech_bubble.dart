@@ -46,7 +46,7 @@ const _goalOdds = 3;
 String withEggDays(AppLocalizations l10n, String speech, int? daysLeft) =>
     daysLeft == null ? speech : '$speech\n${l10n.eggHatchesIn(daysLeft)}';
 
-/// The mascot's speech: a comic oval with a [tail] at its lower left.
+/// The mascot's speech: a comic oval with a [tail], if any, at its lower left.
 class SpeechBubble extends StatelessWidget {
   const SpeechBubble({
     required this.text,
@@ -63,7 +63,7 @@ class SpeechBubble extends StatelessWidget {
   final double? maxTextHeight;
 
   /// Where the tail ends, from the bottom left corner of the oval.
-  final Offset tail;
+  final Offset? tail;
 
   @override
   Widget build(BuildContext context) {
@@ -128,7 +128,7 @@ class _BubblePainter extends CustomPainter {
 
   final Color color;
   final Color outline;
-  final Offset tail;
+  final Offset? tail;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -170,18 +170,14 @@ class _BubblePainter extends CustomPainter {
         oval.top,
       )
       ..close();
-    // The tail falls from the oval, then bends to end level with the mouth.
-    final tip = size.bottomLeft(tail);
-    final root = Offset(
-      oval.left + math.min(size.height * 0.4, size.width * 0.3),
-      centre.dy,
-    );
-    final pointer = Path()
-      ..moveTo(root.dx, root.dy)
-      ..quadraticBezierTo(root.dx - 6, tip.dy - 10, tip.dx, tip.dy)
-      ..quadraticBezierTo(root.dx + 14, tip.dy + 1, root.dx + 30, root.dy)
-      ..close();
-    final bubble = Path.combine(PathOperation.union, body, pointer);
+    final tail = this.tail;
+    final bubble = tail == null
+        ? body
+        : Path.combine(
+            PathOperation.union,
+            body,
+            _pointer(size, oval, size.bottomLeft(tail)),
+          );
     canvas
       ..drawPath(bubble, Paint()..color = color)
       ..drawPath(
@@ -192,6 +188,19 @@ class _BubblePainter extends CustomPainter {
           ..strokeJoin = StrokeJoin.round
           ..color = outline,
       );
+  }
+
+  /// The tail falls from the oval, then bends to end level with the mouth.
+  Path _pointer(Size size, Rect oval, Offset tip) {
+    final root = Offset(
+      oval.left + math.min(size.height * 0.4, size.width * 0.3),
+      oval.center.dy,
+    );
+    return Path()
+      ..moveTo(root.dx, root.dy)
+      ..quadraticBezierTo(root.dx - 6, tip.dy - 10, tip.dx, tip.dy)
+      ..quadraticBezierTo(root.dx + 14, tip.dy + 1, root.dx + 30, root.dy)
+      ..close();
   }
 
   @override
@@ -344,6 +353,7 @@ class MascotGreetingBubble extends ConsumerStatefulWidget {
     required this.child,
     this.details,
     this.clue,
+    this.asleep = false,
     this.random,
     super.key,
   });
@@ -353,6 +363,9 @@ class MascotGreetingBubble extends ConsumerStatefulWidget {
   final Widget child;
   final Widget? details;
   final String? clue;
+
+  /// Whether a sign stands in for the mascot, so the [clue] has no speaker.
+  final bool asleep;
   final math.Random? random;
 
   @override
@@ -420,7 +433,7 @@ class _MascotGreetingBubbleState extends ConsumerState<MascotGreetingBubble> {
       bubble: switch (widget.clue) {
         final clue? => (tail) => SpeechBubble(
           key: ValueKey(clue),
-          tail: tail,
+          tail: widget.asleep ? null : tail,
           text: clue,
         ),
         null => _showing ? _bubble : null,

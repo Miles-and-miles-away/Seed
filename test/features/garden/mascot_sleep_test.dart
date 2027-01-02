@@ -218,15 +218,20 @@ void main() {
     expect(asleep(), isTrue);
   });
 
-  sleepTest('the welcome tour keeps it up, a skip does not', (tester) async {
-    await openAt(tester, 23);
-    set(const UserSettingsModel());
-    expect(asleep(), isFalse);
-    set(const UserSettingsModel(walkthroughFound: [walkthroughSkipped]));
-    expect(asleep(), isFalse);
-    await tester.pump(const Duration(minutes: 2));
-    expect(asleep(), isTrue);
-  });
+  for (final done in [walkthroughWelcomed, walkthroughSkipped]) {
+    sleepTest('the hello keeps it up, then 2 minutes more: $done', (
+      tester,
+    ) async {
+      await openAt(tester, 23);
+      set(const UserSettingsModel());
+      await tester.pump(const Duration(minutes: 5));
+      expect(asleep(), isFalse);
+      set(UserSettingsModel(walkthroughFound: [done]));
+      expect(asleep(), isFalse);
+      await tester.pump(const Duration(minutes: 2));
+      expect(asleep(), isTrue);
+    });
+  }
 
   sleepTest('a new bed time counts at once', (tester) async {
     await openAt(tester, 23);

@@ -503,6 +503,39 @@ void main() {
       expect(navTaps, 1);
     });
 
+    testWidgets('two quick taps open one card', (tester) async {
+      await store([walkthroughWelcomed]);
+      await pumpHome(tester);
+      final part = tester.widget<GestureDetector>(
+        find
+            .descendant(
+              of: find.widgetWithIcon(WalkthroughFind, Icons.explore_outlined),
+              matching: find.byType(GestureDetector),
+            )
+            .first,
+      );
+      // Both taps in one frame, before the first card covers the part.
+      part.onTap!();
+      part.onTap!();
+      await tester.pumpAndSettle();
+      await tap(tester, 'Got it');
+      expect(overlay, findsNothing);
+      expect(analytics.events, ['found:explore']);
+    });
+
+    testWidgets('finds nothing when something else closes the card', (
+      tester,
+    ) async {
+      await store([walkthroughWelcomed]);
+      await pumpHome(tester);
+      await open(tester, WalkthroughItem.explore);
+      Navigator.of(tester.element(overlay)).pop();
+      await tester.pumpAndSettle();
+      await settleWrites(tester);
+      expect(await stored(), [walkthroughWelcomed]);
+      expect(analytics.events, isEmpty);
+    });
+
     testWidgets('goes on where it was after a restart', (tester) async {
       await store([walkthroughWelcomed, 'action']);
       await pumpHome(tester);

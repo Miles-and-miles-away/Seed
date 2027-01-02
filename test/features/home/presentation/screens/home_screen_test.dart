@@ -26,6 +26,7 @@ import 'package:seed_app/features/home/presentation/widgets/sync_icon_button.dar
 import 'package:seed_app/features/mascot/data/models/mascot_model.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_display.dart';
+import 'package:seed_app/features/mascot/presentation/widgets/mascot_speech_bubble.dart';
 import 'package:seed_app/features/sdg/presentation/widgets/sdg_carousel.dart';
 import 'package:seed_app/features/settings/settings.dart';
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
@@ -209,6 +210,24 @@ void main() {
       });
     }
 
+    testWidgets('the mascot gives a clue and no greeting in the hunt', (
+      tester,
+    ) async {
+      sizeViewport(tester);
+      await pumpHomeScreen(
+        tester,
+        hasMascot: true,
+        overrides: [
+          nextWalkthroughItemProvider.overrideWithValue(null),
+          walkthroughHuntProvider.overrideWithValue([WalkthroughItem.garden]),
+        ],
+      );
+      final mascot = find.byType(MascotDisplay);
+      expect(tester.widget<MascotDisplay>(mascot).greets, isFalse);
+      expect(find.textContaining('Our garden glows'), findsOneWidget);
+      await disposeAndFlush(tester);
+    });
+
     for (final (language, title, close) in const [
       ('en', '3 actions could not be synced.', 'Close'),
       ('es', 'No se han podido sincronizar 3 acciones.', 'Cerrar'),
@@ -293,6 +312,7 @@ void main() {
         WidgetTester tester, {
         required bool? asleep,
         bool back = false,
+        bool hunts = false,
         TextScaler textScaler = TextScaler.noScaling,
       }) => pumpHomeScreen(
         tester,
@@ -308,8 +328,23 @@ void main() {
           mascotAsleepProvider.overrideWith(() => _Asleep(asleep)),
           dailyGreetingDueProvider.overrideWithValue(true),
           returningAfterBreakProvider.overrideWithValue(back),
+          walkthroughHuntProvider.overrideWithValue(
+            hunts ? [WalkthroughItem.garden] : null,
+          ),
         ],
       );
+
+      for (final asleep in [true, false]) {
+        testWidgets('its clue has a tail only awake: asleep $asleep', (
+          tester,
+        ) async {
+          await pumpAsleep(tester, asleep: asleep, hunts: true);
+          final bubble = tester.widget<SpeechBubble>(find.byType(SpeechBubble));
+          expect(bubble.text, contains('Our garden glows'));
+          expect(bubble.tail, asleep ? isNull : isNotNull);
+          await disposeAndFlush(tester);
+        });
+      }
 
       testWidgets('leaves one sign, and is back once it wakes', (tester) async {
         await pumpAsleep(tester, asleep: true);

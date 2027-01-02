@@ -168,8 +168,10 @@ Main hub with mascot summary, challenges, and SDG carousel.
   "Welcome back!". A tap on the mascot in the garden or any logged action
   brings the mascot back to Home, where it mostly yawns. With no touch it
   naps after 1 minute and is back in bed after 2 minutes. The mascot
-  stays up until the welcome tour is done and while a birthday gift
-  waits. While the user data loads, the space stays empty.
+  stays up until it has said hello to a new user and while a birthday
+  gift waits. During the hunt, the clue for the next thing to find is in
+  a bubble with no tail, because the sign does not speak. While the user
+  data loads, the space stays empty.
 - Daily greeting: on the first Home visit of a day with no log yet,
   the mascot waves (a smile under reduced motion) and hops down to the
   bottom left of its card. A comic speech bubble shows beside its head

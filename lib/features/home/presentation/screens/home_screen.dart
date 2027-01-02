@@ -183,11 +183,13 @@ class HomeScreen extends ConsumerWidget {
     ref.watch(dayChangeProvider);
     final introduces = ref.watch(nextWalkthroughItemProvider) != null;
     final clue = ref.watch(walkthroughHuntProvider)?.firstOrNull?.clue(l10n);
+    final asleep = ref.watch(mascotAsleepProvider);
 
     return MascotHousing(
       child: MascotGreetingBubble(
         size: _mascotSize,
         clue: clue,
+        asleep: asleep ?? false,
         details: Padding(
           padding: const EdgeInsets.only(top: spacingMd),
           child: Column(
@@ -248,7 +250,7 @@ class HomeScreen extends ConsumerWidget {
         ),
         child: KeyedSubtree(
           key: WalkthroughTarget.mascot.key,
-          child: switch (ref.watch(mascotAsleepProvider)) {
+          child: switch (asleep) {
             null => const SizedBox.square(dimension: _mascotSize),
             true => MascotSign(
               size: _mascotSize,

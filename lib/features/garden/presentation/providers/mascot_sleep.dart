@@ -35,14 +35,14 @@ bool isBedTime(Ref ref) {
   return bedTime.contains(now);
 }
 
-/// Whether the welcome tour or a birthday present keeps the mascot up, or
-/// null while that is not known.
+/// Whether the hello to a new user or a birthday present keeps the mascot up,
+/// or null while that is not known.
 @riverpod
 bool? mascotKeptUp(Ref ref) {
   final settings = ref.watch(userSettingsProvider);
   if (settings.isLoading && !settings.hasValue) return null;
-  final found = settings.value?.walkthroughFound ?? const [];
-  return !WalkthroughItem.hasToured(found) ||
+  final found = {...?settings.value?.walkthroughFound};
+  return WalkthroughItem.next(found) == WalkthroughItem.tour ||
       ref.watch(birthdaySeedsProvider) > 0;
 }
 
