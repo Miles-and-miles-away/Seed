@@ -107,7 +107,6 @@ footer { background: var(--navy); color: #d6e9f5; padding: 2.5rem 0; }
 footer a { color: #fff; font-weight: 700; white-space: nowrap; }
 
 @media (max-width: 820px) {
-  .nav nav a:not(.pill) { display: none; }
   .foot { flex-direction: column; text-align: center; }
   .foot nav { justify-content: center; }
 }

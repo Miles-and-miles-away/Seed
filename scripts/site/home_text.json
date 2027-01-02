@@ -14,10 +14,20 @@
     "ja": "マスコット",
     "es": "Mascotas"
   },
-  "nav_beta": {
-    "en": "Join the beta",
-    "ja": "テストに参加",
-    "es": "Únete a la prueba"
+  "nav_install": {
+    "en": "Install Seed",
+    "ja": "インストール",
+    "es": "Instalar Seed"
+  },
+  "install_ios": {
+    "en": "Install on iOS",
+    "ja": "iOS版をインストール",
+    "es": "Instalar en iOS"
+  },
+  "install_android": {
+    "en": "Install on Android",
+    "ja": "Android版をインストール",
+    "es": "Instalar en Android"
   },
   "kicker": {
     "en": "A free habit tracker for the planet",
@@ -30,9 +40,9 @@
     "es": "Registra lo que ya haces en tu día a día. Suma puntos por el CO2 que ahorras. Mira cómo tu mascota crece contigo."
   },
   "platforms": {
-    "en": "iOS and Android. English, 日本語, Español.",
-    "ja": "iOS・Android対応。English、日本語、Español。",
-    "es": "iOS y Android. English, 日本語, Español."
+    "en": "Android is in testing. English, 日本語, Español.",
+    "ja": "Android版はテスト中です。English、日本語、Español。",
+    "es": "Android está en pruebas. English, 日本語, Español."
   },
   "tap": {
     "en": "Tap me!",
