@@ -117,6 +117,89 @@ void main() {
     expect(held, greaterThan(released + 0.02));
   });
 
+  testWidgets('a held sleeper gets up before it nuzzles', (tester) async {
+    await pumpHero(tester, idles: true, drowsy: true);
+    final side =
+        tester.getCenter(find.byType(DrawnMascot)) + const Offset(40, 0);
+    // The sleeper answers a finger at random, so each answer gets its turn.
+    for (var i = 0; i < 8; i++) {
+      await run(tester, 70);
+      expect(await peak(tester, 10, (pose) => pose.sink), greaterThan(0.75));
+
+      final finger = await tester.startGesture(side);
+      var sink = pose(tester).sink;
+      var jump = 0.0;
+      for (var frame = 0; frame < 120; frame++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        final now = pose(tester).sink;
+        jump = max(jump, (now - sink).abs());
+        sink = now;
+      }
+      expect(jump, lessThan(0.1));
+      expect(
+        await peak(tester, 1, (pose) => pose.lean.abs()),
+        greaterThan(0.02),
+      );
+      await finger.up();
+    }
+  });
+
+  testWidgets('a second finger takes neither the gaze nor the nuzzle', (
+    tester,
+  ) async {
+    await pumpHero(tester);
+    await run(tester, 0.2);
+    final center = tester.getCenter(find.byType(DrawnMascot));
+    final first = await tester.startGesture(
+      center + const Offset(40, 0),
+      pointer: 1,
+    );
+    await run(tester, 2);
+    final gaze = pose(tester).gaze;
+    expect(gaze.dx, greaterThan(0));
+
+    final second = await tester.startGesture(const Offset(5, 5), pointer: 2);
+    await run(tester, 1);
+    expect(pose(tester).gaze.dx, closeTo(gaze.dx, 0.01));
+    await second.up();
+    await run(tester, 1);
+    expect(pose(tester).gaze.dx, closeTo(gaze.dx, 0.01));
+    final held = await peak(tester, 1, (pose) => pose.lean.abs());
+    await first.up();
+    await run(tester, 2);
+    expect(held, greaterThan(pose(tester).lean.abs() + 0.02));
+    expect(pose(tester).gaze.distance, lessThan(0.01));
+  });
+
+  testWidgets('taps still smile when reduce motion comes on mid gesture', (
+    tester,
+  ) async {
+    await pumpHero(tester);
+    await run(tester, 0.2);
+    await tester.tap(find.byType(DrawnMascot));
+    await run(tester, 0.3);
+    await pumpHero(tester, reduce: true);
+    await run(tester, 5);
+    await tester.tap(find.byType(DrawnMascot));
+    expect(await peak(tester, 1, (pose) => pose.smile), greaterThan(0.8));
+  });
+
+  testWidgets('taps still smile when reduce motion comes on in a sleep', (
+    tester,
+  ) async {
+    await pumpHero(tester, idles: true, drowsy: true);
+    await run(tester, 70);
+    expect(await peak(tester, 10, (pose) => pose.sink), greaterThan(0.75));
+
+    await pumpHero(tester, idles: true, drowsy: true, reduce: true);
+    // The sleeper answers a finger at random, so each answer gets its turn.
+    for (var i = 0; i < 8; i++) {
+      await run(tester, 5);
+      await tester.tap(find.byType(DrawnMascot));
+      expect(await peak(tester, 1, (pose) => pose.smile), greaterThan(0.8));
+    }
+  });
+
   for (final (taps, giggles) in [(2, false), (3, true)]) {
     testWidgets('$taps quick taps ${giggles ? '' : 'do not '}tickle it', (
       tester,
