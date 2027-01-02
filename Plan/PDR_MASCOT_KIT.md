@@ -2,12 +2,12 @@
 
 **Created:** 2026-12-28
 **Status:** Design study, not in the app. The stills of all 12
-characters (3 species, stages 1 to 4) are drawn. The owner approved
-the stage 2 stills and has not yet approved stages 1, 3 and 4.
+characters (3 species, stages 1 to 4) are drawn, and the owner
+approved the kit.
 Animation is in progress on the smooth method (K31). `Walker` in
 `smooth.dart` computes the walk, wave, jump and dance of stages 2 to 4.
 It also computes the hop, greeting, jump and dance of stage 1. The kit
-also has a skip, 17 gestures, a sleep, routines (hatch, evolve, idle and
+also has a skip, 18 gestures, a sleep, routines (hatch, evolve, idle and
 follow), drawn effects and garden work with held tools (section 4). The
 port has not started. Open faults are in section 5.1.
 **Purpose:** Post-design review (DOCUMENT_TYPES 4a). The standing
@@ -147,10 +147,10 @@ gaps.
   slides on the body and never waddles, and it follows a walk late. The
   bird leaves before the first step and lands before the wave.
 - **K39. Ground parts belong to a place.** They are the sea grass, the
-  baby mushrooms and the threads. They show only at rest. They sink into
-  the ground before the first move, and the mascot starts when they are
-  gone. They grow again, one after the other, when the mascot is at rest
-  (`Pose.ground`, owner decision).
+  baby mushrooms and the threads. They sink into the
+  ground before a walk, and the mascot starts when they are gone. They grow
+  again, one after the other, when the mascot is at rest (`Pose.ground`, owner
+  decision). They stay up when the mascot stays on its spot (K48).
 
 ### Motion
 
@@ -265,9 +265,10 @@ K30), K22 (now K21), K26 (now K23), K40 and K41 (now K19), K28 (now K46).
 
 ## 4. How to work with the kit
 
-Run each command from the repo root. CI runs `skeleton_test.dart` and
-`smooth_test.dart`. The commands that write a film or a picture with labels
-need macOS: `harness.dart` uses a system font and the Homebrew `ffmpeg`.
+Run each command from the repo root. CI runs `skeleton_test.dart`,
+`smooth_test.dart` and `joins_test.dart`. The commands that write a film or a
+picture with labels need macOS: `harness.dart` uses a system font and the
+Homebrew `ffmpeg`.
 
 - Look at one character and play its gestures on a phone or a simulator:
   `flutter run -t concept_art/mascot_kit/lab.dart`
@@ -281,6 +282,9 @@ need macOS: `harness.dart` uses a system font and the Homebrew `ffmpeg`.
   garden work:
   `flutter test --no-pub concept_art/mascot_kit/smooth_test.dart`.
   Add `--dart-define=OUT=<folder>` to write the frames as images.
+- Check that nothing jumps where one motion joins the next, from any turn and
+  with the companions away:
+  `flutter test --no-pub concept_art/mascot_kit/joins_test.dart`
 - Render the films of the held drawings in `actions.dart`:
   `flutter test --no-pub concept_art/mascot_kit/film_test.dart`.
   It writes `film_stage1.mp4` to `film_stage4.mp4`. The smooth method
@@ -328,12 +332,16 @@ sheets are `sheet.png` (11 poses), `rotation.png` (rest at 8 yaws) and
 | `kiss` | coral | 3 | 4 |
 | `hatTip` | fungi | 2 | 3 |
 | `pointWink` | all | 3 | 3 |
+| `wave` | all | 1 | 2.4 |
 
 `perch`, `kiss`, `hatTip` and `pointWink` are the owner's own ideas. The app
 has them too.
 
 The `nod` is mostly a tilt: down, back, then down again, with only a small
 squash (owner decision).
+
+The `wave` turns the body to the viewer and swings one hand. Stage 1 has no
+hand, so it rocks.
 
 The sleep is not a `Gesture`. `playSleep` has a way in, a loop and a way out:
 
@@ -526,7 +534,8 @@ This is the one live list for this workstream.
   hands, part of the can shows between the feet for a few frames.
 - **W37.** Skip: one foot hides the other at the first landing and near the
   last step. The rear fish of coral stage 4 trails.
-- **W38.** The gestures are checked only from the rest view.
+- **W38.** From other turns than the rest view, the tests check only the joins
+  of a gesture and the order of the arms.
 - **W39.** A fish seen from the front or the back is very narrow for a few
   frames. In `hum` a note passes over a coral fish.
 - **W40.** Each ground part has its own ground line.
@@ -568,8 +577,7 @@ near the eye. The turn repairs and the motion lessons are in
 
 1. **Repair the open faults:** W19, W20, W22, W26 to W28, W31 to W35
    and W37 to W43.
-2. **Owner review** of the motion at speed, with W2, W24, W25 and W29, and of
-   the stills of stages 1, 3 and 4.
+2. **Owner review** of the motion at speed, with W2, W24, W25 and W29.
 3. **Persona panel** on the present kit. It gives opinions, not a verdict
    (K19).
 4. **Port to the app,** on top of the home biome work. Q1 comes first.
@@ -578,7 +586,10 @@ near the eye. The turn repairs and the motion lessons are in
    - The app must call `playGesture`, not `move` alone. If not, the arms, the
      top and the feet do not fit the character.
    - `playGesture` reads its rest pose from a `Walker`, or from `over`. The app
-     must pass the pose that shows now, so that a tap does not jump.
+     must pass the pose that shows now, so that a tap does not jump. This pose
+     must come from `idle` or `follow`, not from a gesture that still plays.
+   - A tap in a gesture needs the queue of the app. A gesture that the app cuts
+     needs a fade, as `MascotPose.lerp` gives now. The kit has no such fade.
    - `follow` and `playSleep` take the same `over`. Pass the pose of `idle`, so
      that the fish and the bird start from where they are (owner decision).
    - `follow` also returns a body place. If its pose is the `over` of a gesture or
@@ -592,14 +603,18 @@ near the eye. The turn repairs and the motion lessons are in
    - The way to bed is `toBed`. The hop starts at 0.9 seconds, so the animator
      must hold the mascot in its place for the yawn before it. The way out has
      its own yawn, so do not play the `yawn` gesture too.
-   - The app has the gestures `smile` and `sleepyEyes`. The kit does not.
+   - The app has the gestures `smile`, `sleepyEyes` and `grow` (the level-up
+     in `mascot_cheer.dart`). The kit does not.
+   - The app draws a mascot with no ground under it (`grounded: false` in
+     `mascot_peek.dart`). In the kit, zeros in `Pose.ground` hide the ground
+     parts.
    - The app supports reduced motion. The kit has no rule for it yet.
    - `lookAround`, `yawn` and `rustle` are longer in the kit than in the app.
    - Stage 1 needs the body place that `playGesture` returns. Without it the
      body slides when it rolls.
    - `cheer` is a gesture in the kit. In the app it is a routine that runs on
-     seconds. The wave is a gesture in the app and an action of `Walker` in
-     the kit.
+     seconds. The wave of the app is the gesture `wave`, not the wave of
+     `Walker`, which is for the walk film.
    - A tap must wake the sleeping mascot (section 4.1). In the kit, only a
      timer does this.
    - The app places the mascot in the hammock, so it must do 4 things there:
@@ -607,8 +622,10 @@ near the eye. The turn repairs and the motion lessons are in
      painter at 0.3, use the chin of the kit times `bedSize` in its
      `_mascotFoot`, and draw `crowns[who]` after the rope with the place, tilt
      and pose of the sleeper.
-   - The paint cost on a device is not measured. Compare it with the app
-     painters.
+   - Measure the paint cost on a phone first. On a Mac with Metal the kit
+     takes about 3 to 6 times the UI thread time of the app painters (5 of the
+     12 characters measured). The highest value is 1.03 ms for each frame (seed,
+     stage 4), against 0.17 ms.
 
 ### 5.3 Open questions for the owner
 
@@ -622,7 +639,7 @@ near the eye. The turn repairs and the motion lessons are in
   the front view (`_birdYaw`).
 - **Q4.** After the 12 stage drawings, do we draw other characters
   from the earlier story board in this kit?
-- **Q5.** Settled: the ground parts sink before a move and grow again
+- **Q5.** Settled: the ground parts sink before a walk and grow again
   at rest (K39). The owner has not judged the motion at speed yet.
 - **Q6.** Which outline weight? The test images show 1.0, 1.1 and 1.2.
   The owner said that the current line is nice, maybe a little thicker,
