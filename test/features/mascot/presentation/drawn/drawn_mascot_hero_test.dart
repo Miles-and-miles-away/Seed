@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:ui' show SemanticsAction;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -117,6 +118,38 @@ void main() {
     expect(held, greaterThan(released + 0.02));
   });
 
+  testWidgets('a cancelled touch ends the nuzzle', (tester) async {
+    await pumpHero(tester);
+    await run(tester, 0.2);
+    final finger = await tester.startGesture(
+      tester.getCenter(find.byType(DrawnMascot)) + const Offset(40, 0),
+    );
+    await run(tester, 2);
+    final held = await peak(tester, 1, (pose) => pose.lean.abs());
+    await finger.cancel();
+    final elsewhere = await tester.startGesture(const Offset(5, 5), pointer: 2);
+    await run(tester, 1);
+    final released = await peak(tester, 1, (pose) => pose.lean.abs());
+    expect(held, greaterThan(released + 0.02));
+    await elsewhere.up();
+  });
+
+  testWidgets('a long press from a screen reader gives one nuzzle', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpHero(tester);
+    await run(tester, 0.2);
+    tester.semantics.longPress(
+      find.semantics.byAction(SemanticsAction.longPress),
+    );
+    final leant = await peak(tester, 3, (pose) => pose.lean.abs());
+    await run(tester, 1);
+    final after = await peak(tester, 3, (pose) => pose.lean.abs());
+    expect(leant, greaterThan(after + 0.02));
+    semantics.dispose();
+  });
+
   testWidgets('a held sleeper gets up before it nuzzles', (tester) async {
     await pumpHero(tester, idles: true, drowsy: true);
     final side =
@@ -136,6 +169,7 @@ void main() {
         sink = now;
       }
       expect(jump, lessThan(0.1));
+      expect(sink, lessThan(0.1));
       expect(
         await peak(tester, 1, (pose) => pose.lean.abs()),
         greaterThan(0.02),
@@ -169,6 +203,91 @@ void main() {
     await run(tester, 2);
     expect(held, greaterThan(pose(tester).lean.abs() + 0.02));
     expect(pose(tester).gaze.distance, lessThan(0.01));
+  });
+
+  testWidgets('the cancel of a second finger leaves the nuzzle', (
+    tester,
+  ) async {
+    await pumpHero(tester);
+    await run(tester, 0.2);
+    final center = tester.getCenter(find.byType(DrawnMascot));
+    final first = await tester.startGesture(
+      center + const Offset(40, 0),
+      pointer: 1,
+    );
+    await run(tester, 2);
+    for (final place in [const Offset(5, 5), center]) {
+      final second = await tester.startGesture(place, pointer: 2);
+      await run(tester, 1);
+      await second.cancel();
+      await run(tester, 1);
+      expect(
+        await peak(tester, 1, (pose) => pose.lean.abs()),
+        greaterThan(0.02),
+        reason: '$place',
+      );
+    }
+    await first.up();
+    await run(tester, 1);
+    expect(await peak(tester, 1, (pose) => pose.lean.abs()), lessThan(0.02));
+  });
+
+  testWidgets('with a finger elsewhere, the one on it ends the nuzzle', (
+    tester,
+  ) async {
+    await pumpHero(tester);
+    await run(tester, 0.2);
+    final elsewhere = await tester.startGesture(const Offset(5, 5), pointer: 1);
+    final touch = await tester.startGesture(
+      tester.getCenter(find.byType(DrawnMascot)),
+      pointer: 2,
+    );
+    await run(tester, 2);
+    final held = await peak(tester, 1, (pose) => pose.lean.abs());
+    await touch.cancel();
+    await run(tester, 1);
+    final released = await peak(tester, 1, (pose) => pose.lean.abs());
+    expect(held, greaterThan(released + 0.02));
+    await elsewhere.up();
+  });
+
+  testWidgets('a new visit follows a new finger', (tester) async {
+    await pumpHero(tester);
+    await run(tester, 0.2);
+    final center = tester.getCenter(find.byType(DrawnMascot));
+    final lost = await tester.startGesture(
+      center + const Offset(150, 0),
+      pointer: 1,
+    );
+    await run(tester, 1);
+    expect(pose(tester).gaze.dx, greaterThan(0.1));
+
+    await tester.pump(const Duration(seconds: 2));
+    final next = await tester.startGesture(
+      center - const Offset(150, 0),
+      pointer: 2,
+    );
+    await run(tester, 1);
+    expect(pose(tester).gaze.dx, lessThan(-0.1));
+    await next.up();
+    await lost.up();
+  });
+
+  testWidgets('on a new visit a tap ends the nuzzle of a lost finger', (
+    tester,
+  ) async {
+    await pumpHero(tester);
+    await run(tester, 0.2);
+    final center = tester.getCenter(find.byType(DrawnMascot));
+    final lost = await tester.startGesture(center, pointer: 1);
+    await run(tester, 2);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.tapAt(center, pointer: 2);
+    final elsewhere = await tester.startGesture(const Offset(5, 5), pointer: 3);
+    await run(tester, 5);
+    expect(await peak(tester, 1, (pose) => pose.lean.abs()), lessThan(0.02));
+    await elsewhere.up();
+    await lost.up();
   });
 
   testWidgets('taps still smile when reduce motion comes on mid gesture', (

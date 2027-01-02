@@ -238,7 +238,7 @@ nav stays visible and the tab it was opened from stays selected.
   a back arrow.
 - A tap makes the mascot wave, and later taps play any of its tap
   gestures. Three quick taps tickle it, and it leans into a finger that
-  holds it.
+  holds it. A long press from a screen reader makes it lean once.
 
 ### Mascot Lab (`/home/mascot/lab`, debug builds only)
 Preview of the code-drawn (v3) mascots and their celebration routines

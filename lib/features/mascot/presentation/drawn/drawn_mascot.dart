@@ -149,6 +149,9 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
   bool _loopHeld = false;
   bool _held = false;
   int? _finger;
+
+  /// The finger on the mascot, which [_finger] need not be.
+  int? _touch;
   double _awakeUntil = _awakeSeconds;
   int _idlesLeft = _idlesPerVisit;
   double _idleAt = _firstIdleSeconds;
@@ -227,8 +230,19 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
   }
 
   void _onRelease() {
+    // A screen reader holds and lets go at once, before the nuzzle begins.
+    final missed = _held && _loop != _nuzzleFinger;
+    if (missed && _gesture == null && _queue.isEmpty) {
+      _enqueue(const [MascotGesture.nuzzle]);
+    }
     _held = false;
     if (!_asleep) _loopHeld = false;
+  }
+
+  void _onTouchEnd(PointerEvent event) {
+    if (_touch != null && event.pointer != _touch) return;
+    _touch = null;
+    _onRelease();
   }
 
   // The finger is on the mascot, so its gaze alone is too small to lean to.
@@ -266,6 +280,7 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
   void _beginVisit() {
     _tappedThisVisit = false;
     _finger = null;
+    _touch = null;
     _awakeUntil = _seconds + _awakeSeconds;
     _idlesLeft = _idlesPerVisit;
     _idleAt =
@@ -338,7 +353,6 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
       }
     }
     if (!_asleep) _awakeUntil = _seconds + _awakeSeconds;
-    if (event is PointerCancelEvent) _onRelease();
     // The first finger leads, so a second one does not take the gaze.
     if (event is PointerDownEvent) _finger ??= event.pointer;
     if (_finger != null && event.pointer != _finger) return;
@@ -436,11 +450,16 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
       ),
     );
     if (!widget.animate || !widget.wavesOnTap) return mascot;
-    return GestureDetector(
-      onTap: _onTap,
-      onLongPress: _onHold,
-      onLongPressUp: _onRelease,
-      child: mascot,
+    return Listener(
+      onPointerDown: (event) => _touch ??= event.pointer,
+      onPointerUp: _onTouchEnd,
+      onPointerCancel: _onTouchEnd,
+      child: GestureDetector(
+        onTap: _onTap,
+        onLongPress: _onHold,
+        onLongPressUp: _onRelease,
+        child: mascot,
+      ),
     );
   }
 }
