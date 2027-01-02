@@ -43,7 +43,8 @@ Form seed1Form(Pose p) => Form(
 
 void drawSeed1(Canvas canvas, Pose p) {
   beginBody(canvas, seed1Size, _line, p);
-  final s = seed1Form(p), o = s.outline();
+  final s = seed1Form(p);
+  final o = s.outline();
   holdInMouth(canvas, p, s, _face1, seed1Size, front: false);
   _sprout(canvas, s, p, _nub, _bud);
   tone(

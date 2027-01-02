@@ -1,3 +1,4 @@
+// ignore_for_file: do_not_use_environment
 // The turn check. Run from the repo root, with OUT as an absolute path:
 // flutter test --no-pub --plain-name strip --dart-define=OUT=/tmp/a.png \
 //   --dart-define=SHOW=seed:rest --dart-define=FROM=30 --dart-define=TO=60 \
@@ -7,7 +8,6 @@
 // frames of STAGE.
 import 'dart:io';
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
@@ -29,7 +29,9 @@ const _cell = int.fromEnvironment('CELL', defaultValue: 400);
 const _top = int.fromEnvironment('TOP');
 const _high = int.fromEnvironment('HIGH', defaultValue: 400);
 
-const int _film = 640, _frames = 240, _seen = 48;
+const int _film = 640;
+const int _frames = 240;
+const int _seen = 48;
 
 Future<ByteData> _frame(String who, Pose pose) async {
   final recorder = PictureRecorder();
@@ -44,11 +46,12 @@ Future<ByteData> _frame(String who, Pose pose) async {
 }
 
 int _changed(ByteData a, ByteData b) {
-  final p = a.buffer.asUint8List(), q = b.buffer.asUint8List();
+  final p = a.buffer.asUint8List();
+  final q = b.buffer.asUint8List();
   var n = 0;
   const row = _film * 4;
-  const from = _top * _film ~/ 400 * row,
-      to = from + _high * _film ~/ 400 * row;
+  const from = _top * _film ~/ 400 * row;
+  const to = from + _high * _film ~/ 400 * row;
   for (var i = from; i < math.min(to, p.length); i += 4) {
     final d = [for (var j = i; j < i + 3; j++) (p[j] - q[j]).abs()];
     if (d[0] > _seen || d[1] > _seen || d[2] > _seen) n++;
@@ -122,7 +125,8 @@ void main() {
     () async {
       final text = StringBuffer('who,frame,action,from,to,yaw,changed\n');
       for (final who in species) {
-        final key = keyOf(who, _stage), reel = reelOf(key);
+        final key = keyOf(who, _stage);
+        final reel = reelOf(key);
         // The changes in each group: the same 2 drawings, one after the other.
         final groups = <String, List<(int, int)>>{};
         var last = await _frame(key, reel.first.$2.$2);
@@ -131,7 +135,8 @@ void main() {
           final (action, (name, pose)) = reel[f];
           if (identical(before, pose)) continue;
           final now = await _frame(key, pose);
-          final n = _changed(last, now), yaw = pose.yaw.round();
+          final n = _changed(last, now);
+          final yaw = pose.yaw.round();
           if (n == 0) continue;
           groups.putIfAbsent('$action $was-$name', () => []).add((n, f));
           text.writeln('$key,$f,$action,$was,$name,$yaw,$n');

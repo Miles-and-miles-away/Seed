@@ -32,12 +32,12 @@ const List<Sec> _secs3 = [Sec(0, 62, 58, 55), Sec(1, 62, 58, 55)];
 // The crown: a tall centre stalk with 3 forks, and 4 low stalks with 1 fork.
 // The forks go all round, so each view shows some at both sides.
 const ArmSpec _twig = ArmSpec(1, 1, 5, 4.6, 4.8);
-typedef _Prong = (V3, V3, V3);
+typedef Prong = (V3, V3, V3);
 
 V3 _reefAt(double a, double out, double y) =>
     V3(out * sinD(a), y, out * cosD(a));
 
-final List<List<_Prong>> _reef = [
+final List<List<Prong>> _reef = [
   [
     (_reefAt(0, 0, -6), _reefAt(0, 0, 26), _reefAt(0, 0, 57)),
     for (final (a, y) in const [(50.0, 17.0), (170.0, 3.0), (285.0, 9.0)])
@@ -88,7 +88,7 @@ _At _crownAt(Form s, Pose p) {
   return (v) => b + rot(project(v, p.yaw, Offset.zero).$1, p.topTilt);
 }
 
-void _drawStalk(Canvas canvas, List<_Prong> stalk, _At at, ArmSpec twig) {
+void _drawStalk(Canvas canvas, List<Prong> stalk, _At at, ArmSpec twig) {
   drawLimbs(
     canvas,
     [for (final v in stalk) ArmView(at(v.$1), at(v.$2), at(v.$3), twig, 0)],
@@ -101,7 +101,7 @@ void _drawStalk(Canvas canvas, List<_Prong> stalk, _At at, ArmSpec twig) {
 }
 
 void _drawReef(Canvas canvas, Form s, Pose p) {
-  double depth(List<_Prong> v) => project(v.first.$3, p.yaw, stand).$2;
+  double depth(List<Prong> v) => project(v.first.$3, p.yaw, stand).$2;
   final near = [..._reef]..sort((a, b) => depth(a).compareTo(depth(b)));
   for (final stalk in near) {
     _drawStalk(canvas, stalk, _crownAt(s, p), _twig);
@@ -185,7 +185,8 @@ void drawCoral3(Canvas canvas, Pose p) {
   const k = coral3Skel;
   final b = solve(k, p);
   beginBody(canvas, k.sizeOf(p), _line, p);
-  final s = coral3Form(p), o = s.outline();
+  final s = coral3Form(p);
+  final o = s.outline();
   _drawFishes(canvas, p, 'coral3', b, front: false);
   drawArms(canvas, root, p, k, b, _body, _shade, o.path, front: false);
   drawFeet(canvas, root, p, k, b, _body, _shade);

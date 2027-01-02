@@ -77,10 +77,14 @@ Future<void> _sheet(
 class _Actor {
   _Actor(this.walker) : _last = (walker.jumpAt * fps).floor() {
     const fine = 4;
-    var x = walker.at(0).$2.x, run = 0.0, tip = 0.0, push = 0.0;
+    var x = walker.at(0).$2.x;
+    var run = 0.0;
+    var tip = 0.0;
+    var push = 0.0;
     for (var i = 0; i <= _last * fine; i++) {
       final (pose, body) = walker.at(i / (fps * fine));
-      final speed = (body.x - x) * fps * fine, before = run;
+      final speed = (body.x - x) * fps * fine;
+      final before = run;
       x = body.x;
       _top = math.max(_top, speed.abs());
       run += (speed - run) / fps;
@@ -101,13 +105,16 @@ class _Actor {
 
   final Walker walker;
   final int _last;
-  final List<double> _flows = [], _tips = [];
-  double _top = 0, _most = 0;
+  final List<double> _flows = [];
+  final List<double> _tips = [];
+  double _top = 0;
+  double _most = 0;
 
   double get seconds => (_last + 1) / fps;
 
   void draw(Canvas canvas, double t, Skin style) {
-    final f = math.min((t * fps).round(), _last), now = f / fps;
+    final f = math.min((t * fps).round(), _last);
+    final now = f / fps;
     final body = walker.at(now).$2;
     flow = _flows[f] / _top;
     slosh = _tips[f] / _most;

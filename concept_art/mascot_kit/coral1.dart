@@ -44,7 +44,8 @@ void _drawCrown(Canvas canvas, Form s, Pose p) {
   final arms = [for (final v in _crown) project(v, p.yaw, Offset.zero)]
     ..sort((a, b) => a.$2.compareTo(b.$2));
   for (final (d, _) in arms) {
-    final at = b + rot(d * 0.3, p.topTilt), tip = b + rot(d, p.topTilt);
+    final at = b + rot(d * 0.3, p.topTilt);
+    final tip = b + rot(d, p.topTilt);
     ArmView(
       at,
       Offset.lerp(at, tip, 0.5)!,
@@ -58,7 +59,8 @@ void _drawCrown(Canvas canvas, Form s, Pose p) {
 
 void drawCoral1(Canvas canvas, Pose p) {
   beginBody(canvas, coral1Size, _line, p);
-  final s = coral1Form(p), o = s.outline();
+  final s = coral1Form(p);
+  final o = s.outline();
   holdInMouth(canvas, p, s, _face1, coral1Size, front: false);
   _drawCrown(canvas, s, p);
   _drawBody(canvas, s, o.path, crescent(o.path, 16), -25, _face1);

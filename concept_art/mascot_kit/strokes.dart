@@ -26,7 +26,8 @@ class Solid {
     ) {
       if (a0 == a1) return;
       final dir = a1 > a0 ? 1 : -1;
-      final lo = math.min(a0, a1), hi = math.max(a0, a1);
+      final lo = math.min(a0, a1);
+      final hi = math.max(a0, a1);
       for (var i = (lo / step - 0.5).ceil(); (i + 0.5) * step < hi; i++) {
         if (i < 0 || i >= into.length) continue;
         final t = ((i + 0.5) * step - a0) / (a1 - a0);
@@ -52,12 +53,14 @@ class Solid {
 
   final double step;
   final Rect box;
-  late final List<List<(double, double)>> _rows, _cols;
+  late final List<List<(double, double)>> _rows;
+  late final List<List<(double, double)>> _cols;
 
   static List<(double, double)> _spans(List<(double, int)> hits) {
     hits.sort((a, b) => a.$1.compareTo(b.$1));
     final out = <(double, double)>[];
-    var wind = 0, from = 0.0;
+    var wind = 0;
+    var from = 0.0;
     for (final (x, dir) in hits) {
       if (wind == 0) from = x;
       wind += dir;
@@ -86,24 +89,29 @@ class Solid {
 
 const List<double> _lengths = [5, 9, 16, 27];
 const int _kinds = 8;
-const double _px = 4, _cellW = 32, _cellH = 5;
+const double _px = 4;
+const double _cellW = 32;
+const double _cellH = 5;
 
 /// Single strokes: a quick start, a long release, the tooth of the paper.
 final Image _marks = () {
-  final random = math.Random(5), recorder = PictureRecorder();
+  final random = math.Random(5);
+  final recorder = PictureRecorder();
   final canvas = Canvas(recorder)..scale(_px);
   double some(double a, double b) => a + (b - a) * random.nextDouble();
   for (final (i, len) in _lengths.indexed) {
     for (var k = 0; k < _kinds; k++) {
-      final top = (i * _kinds + k) * _cellH, mid = top + _cellH / 2;
-      final bow = some(-0.7, 0.7) * len / 27, hard = some(0.75, 1);
+      final top = (i * _kinds + k) * _cellH;
+      final mid = top + _cellH / 2;
+      final bow = some(-0.7, 0.7) * len / 27;
+      final hard = some(0.75, 1);
       const n = 36;
       canvas
         ..save()
         ..clipRect(Rect.fromLTWH(0, top, _cellW, _cellH));
       for (var s = 0; s < n; s++) {
         final t = (s + 0.5) / n;
-        final p = math.min(1.0, t * 8) * math.min(1.0, (1 - t) * 4);
+        final p = math.min(1, t * 8) * math.min(1.0, (1 - t) * 4);
         final x = (_cellW - len) / 2 + t * len;
         final y = mid + bow * (1 - math.pow(2 * t - 1, 2)) - bow / 2;
         canvas.drawOval(
@@ -150,7 +158,7 @@ Path? inside;
 /// How dark the surface is at [u]: 0 in the light, 1 in the core of the shade.
 /// Light from the paper makes the last part before the edge lighter again.
 double toneAt(Offset u, double dark) {
-  final r = math.min(1.0, u.distance);
+  final r = math.min(1, u.distance);
   final n = r == 0
       ? Offset.zero
       : u / u.distance * math.pow(r, 1.05).toDouble();
@@ -172,15 +180,20 @@ void scribble(
   double loose = 1,
   double Function(Offset u)? tone,
 }) {
-  final on = form ?? solid, mid = on.box.center, box = solid.box;
+  final on = form ?? solid;
+  final mid = on.box.center;
+  final box = solid.box;
   for (final (pass, (color, turn, gap, from, full, most)) in leads.indexed) {
     final way = Offset.fromDirection(-math.pi / 3.2 + turn);
-    final side = Offset(-way.dy, way.dx), g = gap * k;
+    final side = Offset(-way.dy, way.dx);
+    final g = gap * k;
     final reach = box.size.bottomRight(Offset.zero).distance / 2;
     final shift = box.center - mid;
     final row0 = shift.dx * side.dx + shift.dy * side.dy;
     final x0 = shift.dx * way.dx + shift.dy * way.dy;
-    final send = <double>[], cut = <double>[], tint = <int>[];
+    final send = <double>[];
+    final cut = <double>[];
+    final tint = <int>[];
 
     void stroke(Offset at, double len, double see, int i, int j) {
       var size = 0;
@@ -190,8 +203,10 @@ void scribble(
       final big = (len / _lengths[size]).clamp(k * 0.7, k * 1.3);
       final kind = (_hash(i, j, pass + 20) * _kinds).floor();
       final angle = way.direction + (_hash(i, j, pass + 30) - 0.5) * 0.12;
-      final c = math.cos(angle) * big / _px, s = math.sin(angle) * big / _px;
-      const ax = _cellW * _px / 2, ay = _cellH * _px / 2;
+      final c = math.cos(angle) * big / _px;
+      final s = math.sin(angle) * big / _px;
+      const ax = _cellW * _px / 2;
+      const ay = _cellH * _px / 2;
       send.addAll([
         c, s, at.dx - c * ax + s * ay, at.dy - s * ax - c * ay, //
       ]);
@@ -206,7 +221,8 @@ void scribble(
       final first = ((x0 - reach) / solid.step).floor();
       final last = ((x0 + reach) / solid.step).ceil();
       for (var s = first; s <= last; s++) {
-        final t = s * solid.step, is_ = solid.at(line + way * t) != null;
+        final t = s * solid.step;
+        final is_ = solid.at(line + way * t) != null;
         if (is_ && start == null) start = t;
         if ((!is_ || s == last) && start != null) {
           final stray = loose * k;
@@ -250,7 +266,8 @@ double _size(Path path) =>
 
 /// The pencils for the colour [c], from the lightest.
 List<Lead> _set(Color c) {
-  final turn = wayOf(c), pale = HSL.of(c).l > 0.8;
+  final turn = wayOf(c);
+  final pale = HSL.of(c).l > 0.8;
   final h = HSL.of(c).h;
   if (pale && h > 15 && h < 60) {
     return [
@@ -290,13 +307,15 @@ void shadePart(
   void Function()? marks,
 }) {
   if (path.getBounds().isEmpty) return;
-  final k = _size(path), solid = Solid(path, 1.3 * math.max(k, 0.6));
+  final k = _size(path);
+  final solid = Solid(path, 1.3 * math.max(k, 0.6));
   final lit = under == null ? path : path.shift(toLight * 7 * k);
   _bare(canvas, lit, c, k);
   rub(canvas, lit, c, k);
   scribble(canvas, solid, _set(c), k, dark: dark);
   if (marks == null) return;
-  final form = under, part = inside;
+  final form = under;
+  final part = inside;
   under = solid;
   inside = path;
   canvas.save();
@@ -312,6 +331,7 @@ Path _within(Path path) {
   if (on == null) return path;
   try {
     return Path.combine(PathOperation.intersect, path, on);
+    // ignore: avoid_catching_errors
   } on StateError {
     // The engine cannot combine some thin shapes: they stay whole.
     return path;
@@ -322,7 +342,8 @@ Path _within(Path path) {
 void shadeMark(Canvas canvas, Path path, Color c) {
   final all = _within(path);
   if (all.getBounds().isEmpty) return;
-  final k = _size(all), solid = Solid(all, 1.1 * math.max(k, 0.6));
+  final k = _size(all);
+  final solid = Solid(all, 1.1 * math.max(k, 0.6));
   final light = c.computeLuminance();
   if ((light > 0.45 || light < 0.1) && all.getBounds().longestSide < 14) {
     return canvas.drawPath(
@@ -375,7 +396,8 @@ void shadeAgain(Canvas canvas, Path path, Color c, [double k = 1]) {
 
 /// Single strokes of one pencil that are put where they are needed.
 class Strokes {
-  final _send = <double>[], _cut = <double>[];
+  final _send = <double>[];
+  final _cut = <double>[];
   final _tint = <int>[];
 
   /// A stroke of [len] at [at] in the direction [angle], [thick] wide.
@@ -387,8 +409,10 @@ class Strokes {
     }
     final big = len / _lengths[size];
     final kind = (_hash(i, 7, 20) * _kinds).floor();
-    final x = math.cos(angle) * big / _px, y = math.sin(angle) * big / _px;
-    const ax = _cellW * _px / 2, ay = _cellH * _px / 2;
+    final x = math.cos(angle) * big / _px;
+    final y = math.sin(angle) * big / _px;
+    const ax = _cellW * _px / 2;
+    const ay = _cellH * _px / 2;
     _send.addAll([x, y, at.dx - x * ax + y * ay, at.dy - y * ax - x * ay]);
     final top = (size * _kinds + kind) * _cellH * _px;
     _cut.addAll([0, top, _cellW * _px, top + _cellH * _px]);
@@ -432,7 +456,8 @@ void sketch(
         if (at == null) continue;
         final p = press?.call(t) ?? 1;
         if (p < 0.05) continue;
-        final v = at.vector, out = Offset(-v.dy, v.dx);
+        final v = at.vector;
+        final out = Offset(-v.dy, v.dx);
         final off = (_hash(i, pass, 52) - 0.5) * (w - thick) * p;
         final len = math.min(thick * (5 + 4 * _hash(i, pass, 53)), m.length);
         all.add(
@@ -461,7 +486,9 @@ void strokeEye(
   Offset look,
   double star,
 ) {
-  final c = all.center, rx = all.width / 2, ry = all.height / 2;
+  final c = all.center;
+  final rx = all.width / 2;
+  final ry = all.height / 2;
   final oval = Path()..addOval(all);
   final dark = Color.lerp(bead, line, 0.5)!;
   final iris = Color.lerp(bead, glow, 0.5)!;
@@ -472,7 +499,8 @@ void strokeEye(
       ..color = Color.lerp(const Color(0xFFFFFDF8), pale, 0.22)!
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
   );
-  const k = 6.4, deep = 0.62;
+  const k = 6.4;
+  const deep = 0.62;
   scribble(
     canvas,
     Solid(oval, 3),

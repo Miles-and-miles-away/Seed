@@ -1,3 +1,4 @@
+// ignore_for_file: do_not_use_environment
 // Writes the frames of the smooth walks to --dart-define=OUT=<folder>.
 import 'dart:io';
 import 'dart:math' as math;
@@ -94,7 +95,8 @@ Future<Walker> _skipper(String who) async {
 (Offset, Offset) _endsOf(Walker w, (Pose, ({double x, double z})) at) {
   final (p, body) = at;
   final foot = Offset(body.x, body.z * pitch - p.up);
-  final tilt = p.topTilt, high = w.high * p.stretch;
+  final tilt = p.topTilt;
+  final high = w.high * p.stretch;
   final top = foot + Offset(high * sinD(tilt), -high * cosD(tilt));
   return (foot * w.unit, top * w.unit);
 }
@@ -102,13 +104,16 @@ Future<Walker> _skipper(String who) async {
 /// The share of each foot in [p] that no body and no nearer foot covers.
 List<double> _feetSeen(Walker w, Pose p) {
   const parts = 24;
-  final body = _bodies[w.who]!(p), feet = feetOf(stand, p, w.k, solve(w.k, p));
+  final body = _bodies[w.who]!(p);
+  final feet = feetOf(stand, p, w.k, solve(w.k, p));
   return [
     for (final i in const [0, 1])
       () {
         final (_, depth, path) = feet[i];
-        final other = feet[1 - i], box = path.getBounds();
-        var all = 0, seen = 0;
+        final other = feet[1 - i];
+        final box = path.getBounds();
+        var all = 0;
+        var seen = 0;
         for (var j = 0; j < parts * parts; j++) {
           final q =
               box.topLeft +
@@ -129,7 +134,8 @@ List<double> _feetSeen(Walker w, Pose p) {
 /// The share of the middle line of arm [i] that shows in [p].
 double _seen(Walker w, Pose p, int i) {
   const parts = 200;
-  final body = _bodies[w.who]!(p), b = solve(w.k, p);
+  final body = _bodies[w.who]!(p);
+  final b = solve(w.k, p);
   final cap = _caps[w.who]?.call(p) ?? Path();
   Offset at(V3 v) => project(v, p.yaw, stand).$1;
   final arm = ArmView(
@@ -139,7 +145,8 @@ double _seen(Walker w, Pose p, int i) {
     w.k.arm,
     0,
   );
-  final out = armOut(p, i), from = out > 0 ? arm.partFrom(body, out) : 2;
+  final out = armOut(p, i);
+  final from = out > 0 ? arm.partFrom(body, out) : 2;
   var n = 0;
   for (var j = 0; j <= parts; j++) {
     final q = arm.at(j / parts);
@@ -333,8 +340,10 @@ double _jobSeconds(Walker w, Tool tool) =>
     w.tripEnd + (tool == _jobs.last.$1 ? GardenAct.admire.seconds + _gap : 0);
 
 String _jobName(Walker w, Tool tool, double t) {
-  final act = _jobs.firstWhere((j) => j.$1 == tool).$2, to = w.before!;
-  final go = w.ball ? 'hop' : 'walk', back = w.ball ? 'hop' : 'skip';
+  final act = _jobs.firstWhere((j) => j.$1 == tool).$2;
+  final to = w.before!;
+  final go = w.ball ? 'hop' : 'walk';
+  final back = w.ball ? 'hop' : 'skip';
   if (t < to.start) return 'rest, ${tool.name}';
   if (t < to.end) return '$go, ${tool.name}';
   if (t >= to.tripEnd && t < to.tripEnd + act.seconds) return act.name;
@@ -371,7 +380,8 @@ Future<List<Offset>> _toolPixels(
     return data!;
   }
 
-  final held = await shot(p), free = await shot(_noTool(rest, p));
+  final held = await shot(p);
+  final free = await shot(_noTool(rest, p));
   return [
     for (var y = 0; y < cellHigh; y += _grid)
       for (var x = 0; x < cellWide; x += _grid)
@@ -441,15 +451,20 @@ _Steps _stepsOf(
   double from,
   double to,
 ) {
-  var px = 0.0, face = 0.0, top = 0.0, slide = 0.0;
+  var px = 0.0;
+  var face = 0.0;
+  var top = 0.0;
+  var slide = 0.0;
   final calm = Walker.still(w.who, w.high * w.unit / w.scale);
   final rest = _jointsOf(w, at(from));
   for (var t = from; t + 1 / fps <= to; t += 1 / fps) {
-    final a = at(t), b = at(t + 1 / fps);
+    final a = at(t);
+    final b = at(t + 1 / fps);
     final (p, q) = (a.$1, b.$1);
     final (low, high) = _endsOf(w, a);
     final (low2, high2) = _endsOf(w, b);
-    final now = _jointsOf(w, a), then = _jointsOf(w, b);
+    final now = _jointsOf(w, a);
+    final then = _jointsOf(w, b);
     for (final (x, y) in [
       (low, low2),
       (high, high2),
@@ -587,7 +602,8 @@ void main() {
     final bad = <String>[];
     for (final who in _cast) {
       final w = Walker(who, await _heightOf(who));
-      var slide = 0.0, pivot = 0.0;
+      var slide = 0.0;
+      var pivot = 0.0;
       for (var n = 0; n < steps; n++) {
         final i = w.support(n);
         final spots = <(Offset, double)>[];
@@ -619,7 +635,10 @@ void main() {
     for (final who in _cast) {
       final w = Walker(who, await _heightOf(who));
       final gaps = <int>[];
-      var least = double.infinity, worst = 0.0, at = 0.0, where = 0.0;
+      var least = double.infinity;
+      var worst = 0.0;
+      var at = 0.0;
+      var where = 0.0;
       for (var j = 0; j <= steps * 20; j++) {
         final u = j / 20;
         final p = w.at(restSeconds + u / w.gait.cadence).$1;
@@ -763,7 +782,8 @@ void main() {
 
   test('the skip rests as the walk does', () async {
     for (final who in _cast) {
-      final w = await _skipper(who), walk = w.before!;
+      final w = await _skipper(who);
+      final walk = w.before!;
       final (p, at) = w.at(w.end + 0.6);
       final (q, stop) = walk.at(walk.end + 0.6);
       // The breath is not at the same place, so its parts may differ.
@@ -807,7 +827,8 @@ void main() {
   });
 
   test('the near arm changes its order with no jump', () async {
-    const step = 0.5, middle = steps / 2;
+    const step = 0.5;
+    const middle = steps / 2;
     for (final who in _cast) {
       final w = Walker(who, await _heightOf(who));
       // The parts of the walk where the yaw of an arm goes through the change.
@@ -817,8 +838,11 @@ void main() {
         ('out', 1, middle, middle + 1.7),
         ('end', 1, steps - 1.8, steps - 0.0),
       ]) {
-        var least = 1.0, jump = 0.0, yaws = 0;
-        double? yaw, last;
+        var least = 1.0;
+        var jump = 0.0;
+        var yaws = 0;
+        double? yaw;
+        double? last;
         var then = from;
         for (var u = from; u <= to; u += 0.001) {
           final p = w.at(restSeconds + u / w.gait.cadence).$1;
@@ -850,7 +874,8 @@ void main() {
         ].reduce(math.max);
       }
 
-      var jump = 0.0, dance = 0.0;
+      var jump = 0.0;
+      var dance = 0.0;
       for (final i in const [0, 1]) {
         jump = [
           jump,
@@ -894,7 +919,8 @@ void main() {
   test('the squash keeps the volume', () async {
     for (final who in _all) {
       final w = await _actor(who);
-      var low = 1.0, tall = 1.0;
+      var low = 1.0;
+      var tall = 1.0;
       for (var f = 0; f < w.frames; f++) {
         final p = w.at(f / fps).$1;
         final canvas = Canvas(PictureRecorder());
@@ -918,14 +944,16 @@ void main() {
     for (final who in _all) {
       final w = await _actor(who);
       double move(double t, double step) {
-        final a = _joints(w, t), b = _joints(w, t + step);
+        final a = _joints(w, t);
+        final b = _joints(w, t + step);
         return [
           for (var i = 0; i < a.length; i++) (a[i] - b[i]).distance,
         ].reduce(math.max);
       }
 
       // The walk and its wave have their own tests.
-      var cut = 0.0, cutAt = 0.0;
+      var cut = 0.0;
+      var cutAt = 0.0;
       for (var j = (w.waveEnd * fps * fine).ceil(); j < w.frames * fine; j++) {
         final m = move(j / fps / fine, 1 / fps / fine);
         if (m > cut) (cut, cutAt) = (m, j / fine);
@@ -951,12 +979,14 @@ void main() {
   test('the dance ends where it starts', () async {
     for (final who in _all) {
       final w = await _actor(who);
-      final a = _joints(w, w.danceAt), b = _joints(w, w.danceEnd);
+      final a = _joints(w, w.danceAt);
+      final b = _joints(w, w.danceEnd);
       // The breath goes on, so the wrists are not at one place.
       for (var i = 0; i < a.length; i++) {
         expect((a[i] - b[i]).distance, lessThan(i < 2 ? 0.5 : 5), reason: who);
       }
-      final p = w.at(w.danceAt).$1, q = w.at(w.danceEnd).$1;
+      final p = w.at(w.danceAt).$1;
+      final q = w.at(w.danceEnd).$1;
       expect(q.yaw, closeTo(p.yaw, 0.01), reason: who);
       expect(q.roll, closeTo(p.roll, 0.01), reason: who);
       expect(q.smile, closeTo(p.smile, 0.01), reason: who);
@@ -1095,13 +1125,18 @@ void main() {
         }
 
         final rest = _jointsOf(w, at(0));
-        var step = 0.0, face = 0.0, slide = 0.0, swing = 0.0;
+        var step = 0.0;
+        var face = 0.0;
+        var slide = 0.0;
+        var swing = 0.0;
         for (var f = 0; f < g.seconds * fps; f++) {
-          final a = places(f / fps), b = places((f + 1) / fps);
+          final a = places(f / fps);
+          final b = places((f + 1) / fps);
           for (var i = 0; i < a.length; i++) {
             step = math.max(step, (a[i] - b[i]).distance);
           }
-          final p = at(f / fps).$1, q = at((f + 1) / fps).$1;
+          final p = at(f / fps).$1;
+          final q = at((f + 1) / fps).$1;
           for (final (x, y) in [
             (p.smile, q.smile),
             (p.glad, q.glad),
@@ -1192,8 +1227,10 @@ void main() {
       for (final g in _gesturesOf(n)) {
         // The middle of the nod is between its 2 dips.
         final at = g == Gesture.nod ? 0.25 : 0.5;
-        final rest = w.at(2).$1, p = playGesture(w, g, 2, at).$1;
-        final a = await shot(rest), b = await shot(p);
+        final rest = w.at(2).$1;
+        final p = playGesture(w, g, 2, at).$1;
+        final a = await shot(rest);
+        final b = await shot(p);
         var changed = 0;
         for (var i = 0; i < a.length; i += 4) {
           if (a[i] != b[i] || a[i + 1] != b[i + 1]) changed++;
@@ -1250,7 +1287,8 @@ void main() {
         ('seed4', Gesture.perch),
         ('seed4', Gesture.rustle),
       ]) {
-        final w = await _still(who), bird = who == 'seed4';
+        final w = await _still(who);
+        final bird = who == 'seed4';
         Pose at(double t) => playGesture(w, g, t, t / g.seconds).$1;
         List<Offset> homes(Pose p) => [
           if (bird)
@@ -1268,11 +1306,16 @@ void main() {
             expect(cosD(f.turn), closeTo(1, 1e-3), reason: '$who ${g.name}');
           }
         }
-        var step = 0.0, far = 0.0, swaps = 0;
+        var step = 0.0;
+        var far = 0.0;
+        var swaps = 0;
         for (var n = 1; n < g.seconds * fps - 1; n++) {
-          final p = at(n / fps), q = at((n + 1) / fps);
+          final p = at(n / fps);
+          final q = at((n + 1) / fps);
           for (final (i, f) in p.free!.indexed) {
-            final next = q.free![i], a = f.on(p.yaw), b = next.on(q.yaw);
+            final next = q.free![i];
+            final a = f.on(p.yaw);
+            final b = next.on(q.yaw);
             step = math.max(step, (a - b).distance * w.scale);
             far = math.max(far, (a - homes(p)[i]).distance);
             if (bird) expect(cosD(f.turn).abs(), greaterThan(0.76));
@@ -1325,13 +1368,14 @@ void main() {
       for (final who in const ['fungi', 'fungi3', 'fungi4']) {
         final w = await _still(who);
         Offset arm(double t) {
-          final p = playGesture(w, Gesture.hatTip, 0, t / 3).$1,
-              b = solve(w.k, p);
+          final p = playGesture(w, Gesture.hatTip, 0, t / 3).$1;
+          final b = solve(w.k, p);
           Offset on(V3 v) => project(v, p.yaw, Offset.zero).$1;
           return on(b.wrist[1]) - on(b.shoulder[1]);
         }
 
-        final up = arm(0.75), bow = arm(1.5);
+        final up = arm(0.75);
+        final bow = arm(1.5);
         expect(bow.dx, greaterThan(up.dx), reason: who);
         expect(bow.distance, lessThan(up.distance * 1.1), reason: who);
       }
@@ -1382,7 +1426,8 @@ void main() {
         for (var i = 1; i < 12; i++) {
           final since = seconds * i / 12;
           final b = await shot(w, _play(w, n, g, since, since));
-          const wide = cellWide ~/ 1, high = cellHigh ~/ 1;
+          const wide = cellWide ~/ 1;
+          const high = cellHigh ~/ 1;
           var edge = 0;
           for (var x = 0; x < wide; x++) {
             edge = [
@@ -1404,7 +1449,7 @@ void main() {
     }
   });
 
-  test('only the body and its crown lie in the hammock', () async {
+  test('no leg, companion or ground part lies in the hammock', () async {
     Future<List<int>> draw(String who, Pose p) async {
       final recorder = PictureRecorder();
       sheets[who]!.draw(Canvas(recorder), p);
@@ -1418,17 +1463,16 @@ void main() {
       expect(await draw(who, inHammock(p, 0)), await draw(who, p), reason: who);
       expect(w.parts, lessThanOrEqualTo(inHammock(p, 1).ground!.length));
       for (final share in [0.5, 1.0]) {
-        final bed = inHammock(p, share), seen = await draw(who, bed);
-        const other = ArmPose(lift: 90);
+        final bed = inHammock(p, share);
+        final seen = await draw(who, bed);
         final moved = bed.copy(
-          armR: other,
-          armL: other,
           wing: 1,
           free: const [Free(V3(0, 90, 60)), Free(V3(40, 90, 60))],
         );
         expect(await draw(who, moved), seen, reason: '$who $share');
         // One turned leg moves the body, but both sides move it alike.
-        const calm = LegPose(), turned = LegPose(turn: 40);
+        const calm = LegPose();
+        const turned = LegPose(turn: 40);
         expect(
           await draw(who, bed.copy(legR: turned, legL: calm)),
           await draw(who, bed.copy(legR: calm, legL: turned)),
@@ -1441,7 +1485,8 @@ void main() {
   test('a sleeper turns to the viewer on its way into the hammock', () {
     const p = Pose(yaw: 40, ground: [1, 0.8]);
     for (final share in const [0.25, 0.5, 1.0]) {
-      final bed = inHammock(p, share), far = 40 * (1 - share);
+      final bed = inHammock(p, share);
+      final far = 40 * (1 - share);
       expect([bed.yaw, bed.groundYaw], [far, far]);
       expect(bed.faceUp, greaterThan(inHammock(p, share / 2).faceUp));
       expect([bed.mirror.inBed, bed.inBed], [share, share]);
@@ -1484,7 +1529,8 @@ void main() {
     const asleep = 2 * sleepLoop;
     final end = sleepSeconds(asleep);
     for (final who in _all) {
-      final w = await _still(who), rest = w.at(2).$1;
+      final w = await _still(who);
+      final rest = w.at(2).$1;
       for (final since in [0.0, 1e-6, end - 1e-6, end]) {
         final p = playSleep(w, 2, since, asleep).$1;
         for (final (i, v) in _values(p).indexed) {
@@ -1520,11 +1566,14 @@ void main() {
           reason: who,
         );
       }
-      var step = 0.0, low = 0.0, swing = 0.0;
+      var step = 0.0;
+      var low = 0.0;
+      var swing = 0.0;
       for (var f = 0; f < end * fps; f++) {
         final p = playSleep(w, f / fps, f / fps, asleep);
         final q = playSleep(w, (f + 1) / fps, (f + 1) / fps, asleep);
-        final here = _jointsOf(w, p), next = _jointsOf(w, q);
+        final here = _jointsOf(w, p);
+        final next = _jointsOf(w, q);
         for (var i = 0; i < here.length; i++) {
           step = math.max(step, (here[i] - next[i]).distance);
         }
@@ -1546,7 +1595,10 @@ void main() {
 
   test('storyboards of the gestures', () async {
     await loadLabelFont();
-    const wide = 330.0, high = 330.0, left = 130.0, head = 40.0;
+    const wide = 330.0;
+    const high = 330.0;
+    const left = 130.0;
+    const head = 40.0;
     for (var stage = 1; stage <= stages; stage++) {
       final cast = [for (final who in species) await _still(keyOf(who, stage))];
       final reel = _reel(stage);
@@ -1590,7 +1642,8 @@ void main() {
     () async {
       await loadLabelFont();
       for (final (n, who) in _all.indexed) {
-        final w = await _still(who), stage = n ~/ species.length + 1;
+        final w = await _still(who);
+        final stage = n ~/ species.length + 1;
         final reel = _reel(stage);
         final (last, from) = reel.last;
         final frames = ((from + last.seconds + _gap) * fps).ceil();
@@ -1621,7 +1674,10 @@ void main() {
 
   test('storyboards of the second gestures', () async {
     await loadLabelFont();
-    const wide = 330.0, high = 330.0, left = 130.0, head = 40.0;
+    const wide = 330.0;
+    const high = 330.0;
+    const left = 130.0;
+    const head = 40.0;
     for (var stage = 1; stage <= stages; stage++) {
       final from = (stage - 1) * species.length;
       final cast = [for (final who in species) await _still(keyOf(who, stage))];
@@ -1650,7 +1706,8 @@ void main() {
                   )
                   ..save()
                   ..translate(x + (wide - cellWide) / 2, top + 300 - groundY);
-                final t = at * seconds, p = _play(w, from + i, g, t, t);
+                final t = at * seconds;
+                final p = _play(w, from + i, g, t, t);
                 w.paintPose(c, p.$1, p.$2);
                 c.restore();
               }
@@ -1666,7 +1723,8 @@ void main() {
     () async {
       await loadLabelFont();
       for (final (n, who) in _all.indexed) {
-        final w = await _still(who), reel = _reel2(n ~/ species.length + 1);
+        final w = await _still(who);
+        final reel = _reel2(n ~/ species.length + 1);
         final (_, from, seconds, _) = reel.last;
         final frames = ((from + seconds + _gap) * fps).ceil();
         // ignore: avoid_print
@@ -1695,7 +1753,9 @@ void main() {
 
   test('storyboards of the third gestures', () async {
     await loadLabelFont();
-    const wide = 440.0, high = 440.0, zoom = 1.3;
+    const wide = 440.0;
+    const high = 440.0;
+    const zoom = 1.3;
     const moments = {
       Gesture.fishDart: [0.12, 0.3, 0.42, 0.55, 0.7, 0.88],
       Gesture.perch: [0.2, 0.28, 0.447, 0.527, 0.75, 0.84],
@@ -1717,7 +1777,8 @@ void main() {
         (c) {
           for (final (row, w) in cast.indexed) {
             for (final (i, at) in at.indexed) {
-              final x = i * wide, y = row * high;
+              final x = i * wide;
+              final y = row * high;
               final name = '${w.who} ${(at * g.seconds).toStringAsFixed(2)} s';
               c
                 ..drawParagraph(
@@ -1744,7 +1805,8 @@ void main() {
     () async {
       await loadLabelFont();
       for (final (n, who) in _all.indexed) {
-        final stage = n ~/ species.length + 1, reel = _reel3(stage);
+        final stage = n ~/ species.length + 1;
+        final reel = _reel3(stage);
         if (reel.isEmpty) continue;
         final w = await _still(who);
         final (last, from) = reel.last;
@@ -1776,7 +1838,9 @@ void main() {
   );
 
   test('strip of the skip', () async {
-    const cols = 8, wide = 300.0, high = 320.0;
+    const cols = 8;
+    const wide = 300.0;
+    const high = 320.0;
     final recorder = PictureRecorder();
     final canvas = Canvas(recorder)
       ..drawColor(const Color(0xFFFFFFFF), BlendMode.src);
@@ -1807,7 +1871,8 @@ void main() {
     'frames of the skip',
     () async {
       for (final (n, who) in _cast.indexed) {
-        final w = await _skipper(who), cell = n % species.length;
+        final w = await _skipper(who);
+        final cell = n % species.length;
         // A fish goes on into the next cell. The 40 px keep the bird in view.
         final row = [
           for (final kind in species)
@@ -1895,7 +1960,8 @@ void main() {
       }
       final w = await _still(who);
       expect(w.at(0).$1.held, isNull);
-      final p = carry(w, 0, Tool.can).$1, free = _noTool(w.at(0).$1, p);
+      final p = carry(w, 0, Tool.can).$1;
+      final free = _noTool(w.at(0).$1, p);
       expect(free.held, isNull);
       expect(_values(free), _values(p));
     }
@@ -1925,12 +1991,18 @@ void main() {
   test('the work in the garden has no jerk', () async {
     for (final who in _all) {
       for (final (tool, act) in _jobs) {
-        final w = await _gardener(who, act), to = w.before!;
+        final w = await _gardener(who, act);
+        final to = w.before!;
         final frames = (_jobSeconds(w, tool) * fps).floor();
-        var grip = 0.0, tip = 0.0, slide = 0.0, swing = 0.0, face = 0.0;
+        var grip = 0.0;
+        var tip = 0.0;
+        var slide = 0.0;
+        var swing = 0.0;
+        var face = 0.0;
         for (var f = 0; f < frames; f++) {
           final t = f / fps;
-          final a = _garden(w, tool, t), b = _garden(w, tool, t + 1 / fps);
+          final a = _garden(w, tool, t);
+          final b = _garden(w, tool, t + 1 / fps);
           final (p, q) = (a.$1, b.$1);
           final by = _endsOf(w, b).$1 - _endsOf(w, a).$1;
           final free = (t < w.since ? to : w).at(t).$1;
@@ -1968,9 +2040,11 @@ void main() {
     'the arm with the tool does not swing in the walk and the skip',
     () async {
       for (final who in _cast) {
-        final w = await _gardener(who, GardenAct.water), to = w.before!;
+        final w = await _gardener(who, GardenAct.water);
+        final to = w.before!;
         for (final (trip, left) in [(to, true), (w, false)]) {
-          final lifts = <double>{}, swings = <double>{};
+          final lifts = <double>{};
+          final swings = <double>{};
           for (var t = trip.start; t < trip.end; t += 1 / fps) {
             final p = carry(trip, t, Tool.can).$1;
             final arm = left ? p.armL : p.armR;
@@ -1988,9 +2062,12 @@ void main() {
     for (final who in _cast) {
       for (final (tool, act) in _jobs) {
         final w = await _gardener(who, act);
-        var worst = 0.0, least = 1 << 30, passing = 0;
+        var worst = 0.0;
+        var least = 1 << 30;
+        var passing = 0;
         for (var t = 0.0; t < _jobSeconds(w, tool); t += 3 / fps) {
-          final at = _garden(w, tool, t), held = at.$1.held!;
+          final at = _garden(w, tool, t);
+          final held = at.$1.held!;
           final free = (t < w.since ? w.before! : w).at(t).$1;
           final seen = await _toolPixels(w, at, free);
           if (held.hand.abs() < 0.5) {
@@ -2021,7 +2098,8 @@ void main() {
 
   test('sheets of the tools', () async {
     await loadLabelFont();
-    const cell = 330.0, head = 40.0;
+    const cell = 330.0;
+    const head = 40.0;
     Future<void> sheet(String file, List<List<(String, String, Pose)>> rows) =>
         _write(
           '$_out/$file',
@@ -2070,7 +2148,10 @@ void main() {
 
   test('storyboards of the garden', () async {
     await loadLabelFont();
-    const wide = 330.0, high = 330.0, left = 130.0, head = 40.0;
+    const wide = 330.0;
+    const high = 330.0;
+    const left = 130.0;
+    const head = 40.0;
     for (var stage = 1; stage <= stages; stage++) {
       final cast = [for (final who in species) await _still(keyOf(who, stage))];
       await _write(
@@ -2153,7 +2234,8 @@ void main() {
 
   test('the hatch has no jerk and ends at rest', () async {
     for (final who in _all.take(species.length)) {
-      final calm = await _still(who), w = hatching(who, await _heightOf(who));
+      final calm = await _still(who);
+      final w = hatching(who, await _heightOf(who));
       final end = w.danceEnd;
       _expectSoft(
         'hatch $who',
@@ -2180,7 +2262,8 @@ void main() {
     for (final kind in species) {
       for (final (:old, :now, :from, :to) in await _changes(kind)) {
         final name = '${old.who} to ${now.who}';
-        final swap = from + swapSeconds, end = evolvedAt(now);
+        final swap = from + swapSeconds;
+        final end = evolvedAt(now);
         final calm = await _still(now.who);
         for (final (t, w) in [(from, old), (end, calm), (to, calm)]) {
           final (who, (p, body)) = playEvolve(old, now, t);
@@ -2286,7 +2369,9 @@ void main() {
   test('the companions at rest go across and come home', () async {
     for (final who in const ['seed4', 'coral3', 'coral4']) {
       final w = await _still(who);
-      var step = 0.0, far = 0.0, turn = 0.0;
+      var step = 0.0;
+      var far = 0.0;
+      var turn = 0.0;
       for (final t in [0.0, idleLoop, 2 * idleLoop]) {
         final home = _friendsOf(w, w.at(t).$1);
         expect(idle(w, t).free, isNull, reason: who);
@@ -2297,9 +2382,11 @@ void main() {
         }
       }
       for (var t = 0.0; t < idleLoop; t += 1 / fps) {
-        final p = idle(w, t), q = idle(w, t + 1 / fps);
+        final p = idle(w, t);
+        final q = idle(w, t + 1 / fps);
         expect(_values(p), _values(w.at(t).$1), reason: who);
-        final a = _friendsOf(w, p), b = _friendsOf(w, q);
+        final a = _friendsOf(w, p);
+        final b = _friendsOf(w, q);
         for (var i = 0; i < a.length; i++) {
           step = math.max(step, (a[i] - b[i]).distance * w.unit);
           far = math.min(far, (a[i].dx - stand.dx) * (i == 0 ? 1 : -1));
@@ -2384,7 +2471,8 @@ void main() {
                 (
                   w.who,
                   (c) {
-                    final at = faceIn(w) + q, look = lookTo(w, at);
+                    final at = faceIn(w) + q;
+                    final look = lookTo(w, at);
                     final (p, body) = follow(w, 0, (eyes: look, body: look));
                     _dot(c, at);
                     w.paintPose(c, p, body);

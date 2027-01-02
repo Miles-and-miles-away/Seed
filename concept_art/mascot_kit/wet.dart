@@ -6,9 +6,12 @@ import 'dart:ui';
 import 'kit.dart';
 import 'skin.dart';
 
-const _violet = Color(0xFF7A5CD8), pbrushInk = Color(0xFFDC5FAE);
-const _blue = Color(0xFF3F74D6), _teal = Color(0xFF1FA9B0);
-const _coral = Color(0xFFEE5B45), _gold = Color(0xFFF0A62A);
+const _violet = Color(0xFF7A5CD8);
+const pbrushInk = Color(0xFFDC5FAE);
+const _blue = Color(0xFF3F74D6);
+const _teal = Color(0xFF1FA9B0);
+const _coral = Color(0xFFEE5B45);
+const _gold = Color(0xFFF0A62A);
 
 double hashAt(num n) {
   final v = math.sin(n * 91.7 + 4.3) * 24634.6345;
@@ -19,7 +22,8 @@ Color deepOf(Color c) => Color.lerp(c, const Color(0xFF2A1250), 0.38)!;
 
 /// The grain of the paper: specks that take pigment away.
 final Shader paperGrain = () {
-  final r = PictureRecorder(), c = Canvas(r);
+  final r = PictureRecorder();
+  final c = Canvas(r);
   for (var i = 0; i < 9000; i++) {
     c.drawCircle(
       Offset(hashAt(i) * 256, hashAt(i + 0.37) * 256),
@@ -43,6 +47,7 @@ Path oneShape(Path path) {
     final part = m.extractPath(0, m.length)..close();
     try {
       all = Path.combine(PathOperation.union, all, part);
+      // ignore: avoid_catching_errors
     } on StateError {
       all.addPath(part, Offset.zero);
     }
@@ -77,7 +82,9 @@ Path byHand(Path path, double amp, num seed, {double grow = 0}) {
 
 /// How the wet paint moves: [flow] is the walk speed (1 = right), [slosh] is the
 /// swing of the water, and [wet] is the time of the slow drift. 0 = dry.
-double flow = 0, slosh = 0, wet = 0;
+double flow = 0;
+double slosh = 0;
+double wet = 0;
 
 /// -1 for a contour that goes clockwise on the screen, or 1.
 double windOf(PathMetric m) {
@@ -98,10 +105,12 @@ double wobble(Offset q) =>
 
 /// Like [byHand], but the wobble stays at its place when the part moves.
 Path heldHand(Path path, double amp, {double fine = 1, double grow = 0}) {
-  final all = Path(), mid = path.getBounds().center;
+  final all = Path();
+  final mid = path.getBounds().center;
   for (final m in path.computeMetrics()) {
     if (m.length < 6) continue;
-    final n = (m.length / 5).round().clamp(10, 120), side = windOf(m);
+    final n = (m.length / 5).round().clamp(10, 120);
+    final side = windOf(m);
     all.addPath(
       smooth([
         for (var i = 0; i < n; i++)
@@ -162,8 +171,8 @@ void pool(
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5
         ..color = deepOf(c).withValues(alpha: edge * 0.75),
-    );
-  canvas.restore();
+    )
+    ..restore();
   if (bare != null) {
     canvas.drawPath(bare, Paint()..blendMode = BlendMode.dstOut);
   }
@@ -175,8 +184,8 @@ void pool(
         ..color = Color.fromRGBO(0, 0, 0, grain),
     )
     ..drawRect(box, Paint()..shader = paperGrain)
+    ..restore()
     ..restore();
-  canvas.restore();
 }
 
 /// Back marks that water lifts out of the paint.
@@ -198,7 +207,8 @@ typedef Run = (double, double, double, Color, double);
 /// The paint of a body: the first wash, its strength and what runs into it.
 typedef Mix = ({Color base, double alpha, List<Run> runs, bool shine});
 
-const Color _white = Color(0xFFFFFFFF), _peach = Color(0xFFF58A6A);
+const Color _white = Color(0xFFFFFFFF);
+const Color _peach = Color(0xFFF58A6A);
 const Map<int, Mix> _mixes = {
   0xFFB3A4F5: (
     base: Color(0xFF9A84EC),
@@ -277,7 +287,9 @@ const Map<int, Color> _seconds = {
 
 /// The paint of each part, small or large.
 void wetPart(Canvas canvas, Path raw, Color fill, {bool loose = false}) {
-  final path = oneShape(raw), box = path.getBounds(), size = box.shortestSide;
+  final path = oneShape(raw);
+  final box = path.getBounds();
+  final size = box.shortestSide;
   if (size < 1) return;
   final body = _mixes[fill.toARGB32()];
   if (fill.toARGB32() == 0xFF6FD6DC) {
@@ -317,13 +329,14 @@ void wetPart(Canvas canvas, Path raw, Color fill, {bool loose = false}) {
 }
 
 void _wetBody(Canvas canvas, Path wash, Rect box, Mix body) {
-  final w = box.width, h = box.height;
+  final w = box.width;
+  final h = box.height;
   Offset at(double x, double y) => box.topLeft + Offset(w * x, h * y);
   final shine = smooth([
     for (var i = 0; i < 10; i++)
       at(0.2, 0.24) +
           rot(
-            Offset.fromDirection(i * math.pi / 5, 1).scale(
+            Offset.fromDirection(i * math.pi / 5).scale(
               w * 0.075 * (0.85 + 0.3 * hashAt(i)),
               h * 0.05 * (0.85 + 0.3 * hashAt(i + 5)),
             ),
@@ -361,9 +374,11 @@ void inkUnder(Canvas canvas, Path path, double reach) =>
 
 /// The white spots of a cap: bare paper with a little pigment at the edge.
 void wetSpot(Canvas canvas, Path path, double alpha) {
-  final box = path.getBounds(), size = box.longestSide;
-  canvas.saveLayer(null, Paint()..color = brushInk.withValues(alpha: alpha));
-  canvas.drawPath(path, Paint()..color = _white);
+  final box = path.getBounds();
+  final size = box.longestSide;
+  canvas
+    ..saveLayer(null, Paint()..color = brushInk.withValues(alpha: alpha))
+    ..drawPath(path, Paint()..color = _white);
   pool(
     canvas,
     path,
@@ -380,7 +395,9 @@ void wetSpot(Canvas canvas, Path path, double alpha) {
 /// The crown of the tree: the colours mix inside the edge, and a few thin
 /// washes still run past it.
 void wetCrown(Canvas canvas, Path crown, List<(Offset, double)> lobes) {
-  final box = crown.getBounds(), mid = box.center, w = box.width;
+  final box = crown.getBounds();
+  final mid = box.center;
+  final w = box.width;
   const rose = Color(0xFFE8607F);
   Offset at(double x, double y) => box.topLeft + Offset(w * x, box.height * y);
   for (final (i, (c, r)) in lobes.indexed) {
@@ -418,7 +435,8 @@ void wetCrown(Canvas canvas, Path crown, List<(Offset, double)> lobes) {
     ],
   );
   for (final (i, (c, r)) in lobes.indexed) {
-    final out = c - mid, low = -(out.dx * toLight.dx + out.dy * toLight.dy);
+    final out = c - mid;
+    final low = -(out.dx * toLight.dx + out.dy * toLight.dy);
     glaze(
       canvas,
       c - out * 0.05,

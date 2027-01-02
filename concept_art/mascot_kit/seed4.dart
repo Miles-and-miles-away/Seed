@@ -57,7 +57,8 @@ final List<(V3, double)> _lobes = [
   for (var a = 30.0; a < 360; a += 60) (_ringAt(a, 46, -3), 30),
   for (var a = 18.0; a < 360; a += 72) (_ringAt(a, 29, 26), 26),
 ];
-const int _low = 1, _high = 7;
+const int _low = 1;
+const int _high = 7;
 
 /// The blossoms: the lobe under each, and the rise of its place on that lobe.
 /// Each is on the outer side of its lobe, so it goes round at full width.
@@ -68,7 +69,8 @@ const List<(int, double)> blossoms4 = [
 ];
 // The bird sits on the top line here, to the right on the screen at each yaw.
 const double _perch = 33;
-const double _birdSize = 2.3, _beakOpen = 2.4;
+const double _birdSize = 2.3;
+const double _beakOpen = 2.4;
 // The place of the bird in the air, from the ground point.
 const Offset _birdAir = Offset(32, -201);
 // Its place beside the canopy, where a jump does not reach it.
@@ -125,8 +127,10 @@ Offset _canopyPt(Form s, Pose p, V3 v) =>
 /// The place of a blossom, its side and up ways on the surface of the canopy,
 /// and its width share. The share is below 0 on the far side.
 (Offset, Offset, Offset, double) blossomAt(Form s, Pose p, (int, double) b) {
-  final lobe = _ruffled(p, b.$1), r = _lobes[b.$1].$2;
-  final a = deg(math.atan2(lobe.x, lobe.z)), rise = b.$2;
+  final lobe = _ruffled(p, b.$1);
+  final r = _lobes[b.$1].$2;
+  final a = deg(math.atan2(lobe.x, lobe.z));
+  final rise = b.$2;
   Offset flat(V3 d) => rot(project(d, p.yaw, Offset.zero).$1, p.topTilt);
   final u = flat(_ringAt(a + 90, 1, 0));
   final v = flat(_ringAt(a, sinD(rise), -cosD(rise)));
@@ -152,7 +156,10 @@ void _drawBlossom(Canvas canvas, (Offset, Offset, Offset, double) at) {
   final flower = _flower.transform(flat);
   final pollen = Path()
     ..addOval(Rect.fromCircle(center: Offset.zero, radius: 2.6));
-  canvas.saveLayer(null, Paint()..color = ink.withValues(alpha: alpha));
+  // Most skins blend inside the blossom, so they need their own layer.
+  alpha == 1 && skin == Skin.ink
+      ? canvas.save()
+      : canvas.saveLayer(null, Paint()..color = ink.withValues(alpha: alpha));
   if (skin == Skin.brush) inkUnder(canvas, flower, 2.6);
   tone(canvas, flower, _petal, shade: crescent(flower, 2.2 * wide));
   if (skin != Skin.brush) {
@@ -261,11 +268,12 @@ List<(Offset, double)> lobes4(Form s, Pose p) => [
 Path canopy4Path(Form s, Pose p) => puff(lobes4(s, p));
 
 void _drawCanopy(Canvas canvas, Form s, Pose p, Path body) {
-  final lobes = lobes4(s, p),
-      canopy = canopy4Path(s, p),
-      lit = Paint()..color = tint(_leaf);
+  final lobes = lobes4(s, p);
+  final canopy = canopy4Path(s, p);
+  final lit = Paint()..color = tint(_leaf);
   castShade(canvas, body, canopy, 9, _shade);
-  final free = p.free?.first, turn = p.drift?.first.turn ?? 0;
+  final free = p.free?.first;
+  final turn = p.drift?.first.turn ?? 0;
   if (free == null) {
     final bird = bird4(s, p, canopy);
     onGround(
@@ -352,7 +360,8 @@ const double _petalSwing = 5;
 
 /// One petal for each blossom. They leave the tree at rest, not its shake.
 void _drawPetals(Canvas canvas, Pose p) {
-  final calm = Pose(yaw: p.yaw), s = seed4Form(calm);
+  final calm = Pose(yaw: p.yaw);
+  final s = seed4Form(calm);
   const k = design / 1.58;
   drawPieces(
     canvas,
@@ -385,7 +394,8 @@ void drawSeed4(Canvas canvas, Pose p) {
   const k = seed4Skel;
   final b = solve(k, p);
   beginBody(canvas, k.sizeOf(p), _line, p);
-  final s = seed4Form(p), o = trunk4Path(s, p);
+  final s = seed4Form(p);
+  final o = trunk4Path(s, p);
   void arms({required bool front}) => drawArms(
     canvas,
     root,
@@ -400,7 +410,8 @@ void drawSeed4(Canvas canvas, Pose p) {
   );
   void petals({required bool front}) {
     if (skin != Skin.brush) return;
-    final calm = Pose(yaw: p.yaw), crown = canopy4Path(seed4Form(calm), calm);
+    final calm = Pose(yaw: p.yaw);
+    final crown = canopy4Path(seed4Form(calm), calm);
     onGround(
       canvas,
       p,

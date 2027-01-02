@@ -109,7 +109,9 @@ void drawFungi3Crown(Canvas canvas, Pose p) => _drawWideCrown(
 
 // The lip as a share of the half width, the middle angle between 2 gills and
 // the half angle of one.
-const double _lip = 0.937, _gillStep = 12, _gillHalf = 0.9;
+const double _lip = 0.937;
+const double _gillStep = 12;
+const double _gillHalf = 0.9;
 
 double _halfWide(Form cap) {
   final y = cap.secs.first.y;
@@ -125,7 +127,9 @@ double _front(double r, double x) => r * (1 - math.pow(x.abs() / r, 3));
 /// It is a shallow bowl inside the lip. The level camera looks along its front
 /// edge, so the view opens from 0 when the cap tips back.
 Offset _under(Form cap, double x, double z) {
-  final w = _halfWide(cap), r = w * _lip, front = _front(r, x);
+  final w = _halfWide(cap);
+  final r = w * _lip;
+  final front = _front(r, x);
   final side = math.sqrt(math.max(1 - x * x / (w * w), 0));
   final edge = cap.capBot * side - cap.secs.first.y;
   final bowl = pitch * (front * front - z * z) / (2 * r);
@@ -170,7 +174,8 @@ const double _edge = 2;
 
 /// The half width of the seen underside and its far edge at each place.
 (double, double Function(double)) _seen(Form cap, double? stem) {
-  final r = _halfWide(cap) * _lip, far = r * cap.k / pitch;
+  final r = _halfWide(cap) * _lip;
+  final far = r * cap.k / pitch;
   final wide = far > 0 ? r * math.pow(1 - far / r, 1 / 3) : r;
   if (stem == null) return (wide, (x) => math.max(far, -_front(r, x)));
   return (
@@ -181,7 +186,8 @@ const double _edge = 2;
 
 /// One gill from the lip in, as far as the viewer sees it.
 Path _gill(Form cap, double angle) {
-  final r = _halfWide(cap) * _lip, far = r * cap.k / pitch;
+  final r = _halfWide(cap) * _lip;
+  final far = r * cap.k / pitch;
   List<Offset> line(double a) {
     final c = cosD(a);
     final from = far > 0 ? (c > 0 ? math.min(far / c, r) : r) : 0.0;
@@ -273,6 +279,7 @@ void _drawWide(
   beginBody(canvas, k.sizeOf(p), _line, p);
   final o = s.outline();
   if (behind != null) onGround(canvas, p, behind);
+  if (before != null && groundFirst(p)) onGround(canvas, p, before);
   drawArms(canvas, root, p, k, b, _stem, _shade, o.path, front: false);
   drawFeet(canvas, root, p, k, b, _stem, _shade);
   _drawGills(canvas, cap);
@@ -280,6 +287,7 @@ void _drawWide(
   castShade(canvas, o.path, cap.outline().path, 14, _shade);
   face.draw(canvas, s, p);
   rim(canvas, o.path);
+  if (before != null && !groundFirst(p)) onGround(canvas, p, before);
   void near() => drawArms(
     canvas,
     root,
@@ -295,6 +303,5 @@ void _drawWide(
   if (p.ahead == null) near();
   _drawHat(canvas, p, k, s, cap, spots);
   if (p.ahead != null) near();
-  if (before != null) onGround(canvas, p, before);
   canvas.restore();
 }

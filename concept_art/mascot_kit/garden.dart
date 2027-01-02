@@ -24,7 +24,9 @@ const ArmPose _carrying = ArmPose(swing: 40, lift: 58, bend: 8);
 const ArmPose _behind = ArmPose(swing: -swingBack, bend: 20);
 // The shares of the rest before the way: the hand is down, then the tool is in
 // the other hand, then that hand is up.
-const double _down = 0.26, _over = 0.87, _up = 1.17;
+const double _down = 0.26;
+const double _over = 0.87;
+const double _up = 1.17;
 
 /// The pose of [w] at [t] with a [tool], and the place of the body.
 ///
@@ -38,7 +40,8 @@ const double _down = 0.26, _over = 0.87, _up = 1.17;
   Tool? last,
 }) {
   final (p, body) = w.at(t);
-  final back = w.before != null, first = back ? 1.0 : -1.0;
+  final back = w.before != null;
+  final first = back ? 1.0 : -1.0;
   final x = back || last != null ? (t - w.since) / restSeconds : _up;
   final hand = first * (1 - 2 * smoothstep(_down, _over, x));
   final passed = x >= (_down + _over) / 2;
@@ -56,6 +59,8 @@ const double _down = 0.26, _over = 0.87, _up = 1.17;
 }
 
 /// The pose of [act] at [progress] over the carrying pose at [t].
+///
+/// [over] is the pose that shows now, from `idle`, for the companions.
 (Pose, ({double x, double z})) work(
   Walker w,
   GardenAct act,
@@ -63,12 +68,15 @@ const double _down = 0.26, _over = 0.87, _up = 1.17;
   double t,
   double progress, {
   Tool? last,
+  Pose? over,
 }) {
   final (rest, body) = carry(w, t, tool, last: last);
-  if (progress <= 0 || progress >= 1) return (rest, body);
+  final since = progress.clamp(0, 1) * act.seconds;
+  Pose clear(Pose p) => makeWay(w, over ?? rest, p, since, act.seconds);
+  if (progress <= 0 || progress >= 1) return (clear(rest), body);
   final p = act._move(rest, progress, rest.held!.hand, w.ball);
   final (pose, by) = fitMove(w, rest, p);
-  return (pose, (x: body.x + by.x, z: body.z + by.z));
+  return (clear(pose), (x: body.x + by.x, z: body.z + by.z));
 }
 
 double _swell(double t, double from, double to, double edge) =>
@@ -91,9 +99,13 @@ const double _edge = 0.2;
 const ArmPose _pouring = ArmPose(swing: 45, lift: 88);
 // The body hides a far hand in a large turn, and a mouth needs a large one.
 const double _mouthTurn = 36;
-const double _pourTurn = 12, _pourLean = 6, _pourSquash = 0.03;
-const double _pourSwing = 3, _otherPour = 24;
-const double _pourFrom = 0.2, _pourTo = 0.86;
+const double _pourTurn = 12;
+const double _pourLean = 6;
+const double _pourSquash = 0.03;
+const double _pourSwing = 3;
+const double _otherPour = 24;
+const double _pourFrom = 0.2;
+const double _pourTo = 0.86;
 
 /// Reaches over the bed and tips the can. The eyes follow the water down.
 Pose _water(Pose p, double progress, double side, bool ball) {
@@ -120,9 +132,14 @@ Pose _water(Pose p, double progress, double side, bool ball) {
 }
 
 const ArmPose _sowing = ArmPose(swing: 50, lift: 72);
-const double _sowLean = 8, _sowSquash = 0.08, _sowShakes = 5;
-const double _shakeArm = 7, _shakeTip = 0.08, _otherSow = 17;
-const double _sowFrom = 0.26, _sowTo = 0.72;
+const double _sowLean = 8;
+const double _sowSquash = 0.08;
+const double _sowShakes = 5;
+const double _shakeArm = 7;
+const double _shakeTip = 0.08;
+const double _otherSow = 17;
+const double _sowFrom = 0.26;
+const double _sowTo = 0.72;
 
 /// Turns the pouch over the bed and shakes the seeds out.
 Pose _plant(Pose p, double progress, double side, bool ball) {
@@ -150,7 +167,9 @@ Pose _plant(Pose p, double progress, double side, bool ball) {
   );
 }
 
-const double _admireTurn = 24, _admireTilt = 3, _admireLean = 3;
+const double _admireTurn = 24;
+const double _admireTilt = 3;
+const double _admireLean = 3;
 
 /// Turns to the bed, looks at it with open eyes, then smiles.
 Pose _admire(Pose p, double progress, double side, bool ball) {

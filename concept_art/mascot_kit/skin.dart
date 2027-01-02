@@ -237,18 +237,21 @@ class HSL {
   HSL(this.h, this.s, this.l);
   factory HSL.of(Color c) {
     final hi = math.max(c.r, math.max(c.g, c.b));
-    final lo = math.min(c.r, math.min(c.g, c.b)),
-        d = hi - lo,
-        l = (hi + lo) / 2;
+    final lo = math.min(c.r, math.min(c.g, c.b));
+    final d = hi - lo;
+    final l = (hi + lo) / 2;
     if (d == 0) return HSL(0, 0, l);
     final h = hi == c.r
         ? ((c.g - c.b) / d) % 6
         : (hi == c.g ? (c.b - c.r) / d + 2 : (c.r - c.g) / d + 4);
     return HSL(h * 60, d / (1 - (2 * l - 1).abs()), l);
   }
-  final double h, s, l;
+  final double h;
+  final double s;
+  final double l;
   Color moved(double turn, double up) {
-    final q = (l + up).clamp(0.0, 1.0), a = s * math.min(q, 1 - q);
+    final q = (l + up).clamp(0.0, 1.0);
+    final a = s * math.min(q, 1 - q);
     double f(double n) {
       final k = (n + (h + turn) / 30) % 12;
       return q - a * math.max(-1, math.min(math.min(k - 3, 9 - k), 1));
@@ -337,7 +340,8 @@ const Map<int, Color> _pressed = {
 
 /// A mark in its own pencil. A shade is the pencil of its part again.
 void crayon(Canvas canvas, Path path, Color color, double alpha) {
-  final box = path.getBounds(), same = _pressed[color.toARGB32()];
+  final box = path.getBounds();
+  final same = _pressed[color.toARGB32()];
   if (box.isEmpty) return;
   alpha < 1
       ? canvas.saveLayer(box, Paint()..color = Color.fromRGBO(0, 0, 0, alpha))
@@ -357,7 +361,8 @@ void rouge(Canvas canvas, Path path, double red) {
 /// The light and the dark dabs of the flat style on the lobe at [at].
 void dabs(Canvas canvas, Offset at, double r) {
   void dab(double x, double y, double w, Color c) {
-    final a = at + Offset(x, y) * r, k = w * r;
+    final a = at + Offset(x, y) * r;
+    final k = w * r;
     canvas.drawPath(
       Path()
         ..moveTo(a.dx - k, a.dy + k * 0.4)
@@ -372,7 +377,8 @@ void dabs(Canvas canvas, Offset at, double r) {
     );
   }
 
-  const pale = Color(0xFFFBC0C9), deep = Color(0xFFC4527A);
+  const pale = Color(0xFFFBC0C9);
+  const deep = Color(0xFFC4527A);
   dab(-0.32, -0.5, 0.26, pale);
   dab(0.2, -0.62, 0.18, pale);
   dab(-0.5, 0.02, 0.16, pale);
@@ -393,11 +399,14 @@ double knife(double w, Offset q) => w * 2.35 * (1 + 0.28 * _wave(q * 1.4, 0.8));
 /// One cut of the knife through [at]: a point at each end.
 void _cut(Canvas canvas, List<Offset> at, double wide, Color c) {
   if (wide < 0.15) return;
-  final n = at.length - 1, l = <Offset>[], r = <Offset>[];
+  final n = at.length - 1;
+  final l = <Offset>[];
+  final r = <Offset>[];
   for (var i = 0; i <= n; i++) {
     final way = at[math.min(i + 1, n)] - at[math.max(i - 1, 0)];
     if (way.distance == 0) return;
-    final t = i / n, w = wide / 2 * math.sin(math.pi * math.pow(t, 0.75));
+    final t = i / n;
+    final w = wide / 2 * math.sin(math.pi * math.pow(t, 0.75));
     final out = Offset(-way.dy, way.dx) / way.distance * w;
     l.add(at[i] + out);
     r.add(at[i] - out);
@@ -414,13 +423,17 @@ double _lightAt(double rel) => lightDir.x * sinD(rel) + lightDir.z * cosD(rel);
 /// on the surface, so they turn with it. The face stays clear.
 void grain(Canvas canvas, Form f, Face face) {
   final wide = f.secs.map((s) => s.rx).reduce(math.max);
-  final n = (wide * 0.95).round(), high = f.top - f.bottom;
+  final n = (wide * 0.95).round();
+  final high = f.top - f.bottom;
   final brow = face.eyeAt.$2 + face.eye * 0.95;
   final chin = face.mouthY - face.eye * 0.75;
   for (var i = 0; i < n; i++) {
-    final a = 360 * (i + 0.5 * _hash(i)) / n, rel = f.rel(a);
+    final a = 360 * (i + 0.5 * _hash(i)) / n;
+    final rel = f.rel(a);
     if (rel.abs() > 100) continue;
-    final light = _lightAt(rel), h = _hash(i + 40), g = _hash(i + 90);
+    final light = _lightAt(rel);
+    final h = _hash(i + 40);
+    final g = _hash(i + 90);
     final dark = 3.3 * (1 - smoothstep(-0.32, 0.36, light));
     final pale = 2.6 * smoothstep(0.42, 0.66, light);
     void line(double y0, double y1, double ink0) {
@@ -450,10 +463,13 @@ void grain(Canvas canvas, Form f, Face face) {
 /// The few cuts that make a smooth form round: ink wedges from the edge into the
 /// low shade side, and one or two gouges at the edge in the light.
 void carve(Canvas canvas, Form f, Face face) {
-  final high = f.top - f.bottom, low = f.bottom + high * 0.1;
+  final high = f.top - f.bottom;
+  final low = f.bottom + high * 0.1;
   final chin = face.mouthY - face.eye * 1.35;
   for (var i = 0; i < 5; i++) {
-    final t = i / 4, y = mix(low, chin, t), edge = f.aRight(y);
+    final t = i / 4;
+    final y = mix(low, chin, t);
+    final edge = f.aRight(y);
     final len = mix(62, 44, t) * (0.85 + 0.3 * _hash(i + 3));
     _wedge(
       canvas,
@@ -483,7 +499,9 @@ void carve(Canvas canvas, Form f, Face face) {
 
 /// A cut that is wide at its first point and ends in a sharp tip.
 void _wedge(Canvas canvas, List<Offset> at, double wide, Color c) {
-  final n = at.length - 1, l = <Offset>[], r = <Offset>[];
+  final n = at.length - 1;
+  final l = <Offset>[];
+  final r = <Offset>[];
   for (var i = 0; i <= n; i++) {
     final way = at[math.min(i + 1, n)] - at[math.max(i - 1, 0)];
     if (way.distance == 0) return;
@@ -501,10 +519,12 @@ void _wedge(Canvas canvas, List<Offset> at, double wide, Color c) {
 /// The cap: wedges that rise from the dark rim, long in the shade and gone in
 /// the light, and three gouges at the edge in the light.
 void capCuts(Canvas canvas, Form cap, double band) {
-  final high = cap.top, wide = cap.secs.first.rx;
+  final high = cap.top;
+  final wide = cap.secs.first.rx;
   final n = (wide * 0.17).clamp(5, 11).round();
   for (var i = 0; i < n; i++) {
-    final rel = mix(84, 2, i / (n - 1)), a = rel - cap.yaw;
+    final rel = mix(84, 2, i / (n - 1));
+    final a = rel - cap.yaw;
     final len =
         high * mix(0.62, 0.1, i / (n - 1)) * (0.8 + 0.4 * _hash(i + 17));
     _wedge(
@@ -548,7 +568,8 @@ void wavePads(Canvas canvas, Form f, double y) {
         Paint()..color = ink,
       );
       for (var i = -2; i <= 2; i++) {
-        final foot = -1.5 - 0.5 * i * i, tip = 7 - 1.1 * i * i;
+        final foot = -1.5 - 0.5 * i * i;
+        final tip = 7 - 1.1 * i * i;
         final at = [
           for (var k = 0; k <= 4; k++)
             on(i * (5.0 + k * 0.45), mix(foot, tip, k / 4)),
@@ -566,16 +587,16 @@ void tuft(Canvas canvas, Offset at, double r, Color dark, double lean) {
     ..save()
     ..translate(at.dx, at.dy)
     ..rotate(lean * 0.6)
-    ..scale(r);
-  canvas.drawPath(
-    Path()
-      ..moveTo(-0.98, 0.42)
-      ..cubicTo(-0.94, -0.1, -0.5, -0.4, 0, -0.4)
-      ..cubicTo(0.5, -0.4, 0.94, -0.1, 0.98, 0.42)
-      ..cubicTo(0.7, 0.3, 0.35, 0.44, 0, 0.44)
-      ..cubicTo(-0.35, 0.44, -0.7, 0.3, -0.98, 0.42),
-    Paint()..color = dark,
-  );
+    ..scale(r)
+    ..drawPath(
+      Path()
+        ..moveTo(-0.98, 0.42)
+        ..cubicTo(-0.94, -0.1, -0.5, -0.4, 0, -0.4)
+        ..cubicTo(0.5, -0.4, 0.94, -0.1, 0.98, 0.42)
+        ..cubicTo(0.7, 0.3, 0.35, 0.44, 0, 0.44)
+        ..cubicTo(-0.35, 0.44, -0.7, 0.3, -0.98, 0.42),
+      Paint()..color = dark,
+    );
   for (var i = -2; i <= 2; i++) {
     final way = Offset.fromDirection(-math.pi / 2 + i * 0.36);
     final foot = Offset(i * 0.27, 0.24 + i * i * 0.012);
@@ -655,12 +676,13 @@ Path _blob(Offset at, double r, double turn) => smooth([
                 pass * 0.5 + 0.9,
               )
               case final n)
-            pass == 0
-                ? unit * 4.6 * smoothstep(0.4, 1, s) * (0.85 + 0.5 * n)
-                : unit *
-                      (1.5 - pass * 0.25) *
-                      smoothstep(0.55, 0.95, s) *
-                      smoothstep(0.1 + pass * 0.08, 0.6, n),
+            if (pass == 0)
+              unit * 4.6 * smoothstep(0.4, 1, s) * (0.85 + 0.5 * n)
+            else
+              unit *
+                  (1.5 - pass * 0.25) *
+                  smoothstep(0.55, 0.95, s) *
+                  smoothstep(0.1 + pass * 0.08, 0.6, n),
     ],
   );
 }
@@ -673,7 +695,8 @@ Path _petalPath(double r) => Path()
   ..cubicTo(r, r * 1.3, -r, r * 1.2, -r * 1.4, 0);
 
 const int _petals = 8;
-const double _loosen = 0.6, _lie = 0.9;
+const double _loosen = 0.6;
+const double _lie = 0.9;
 
 /// The petals that fall from [crown] to the ground, one by one. Each fall has
 /// its own start, side, speed and swing. A loose petal does not walk along.
@@ -682,14 +705,16 @@ void fallingPetals(Canvas canvas, Rect crown, {required bool front}) {
   for (var i = 0; i < _petals; i++) {
     final period = 6.6 + 2.2 * _hash(i + 0.3);
     final turns = clock / period + (i + 0.7 * _hash(i + 0.6)) / _petals;
-    final n = turns.floor(), id = i * 7.3 + n * 3.1;
+    final n = turns.floor();
+    final id = i * 7.3 + n * 3.1;
     double any(num k) => _hash(id + k * 0.37);
     if ((any(1) < 0.6) != front) continue;
     final age = (turns - n) * period - 0.8 * any(2);
     final fall = 3.8 + 1.4 * any(3);
     if (age <= 0 || age >= _loosen + fall + _lie) continue;
     final t = ((age - _loosen) / fall).clamp(0.0, 1.0);
-    final side = any(4) < 0.5 ? -1.0 : 1.0, out = 0.5 + 0.45 * any(5);
+    final side = any(4) < 0.5 ? -1.0 : 1.0;
+    final out = 0.5 + 0.45 * any(5);
     final x = crown.center.dx + side * out * crown.width / 2;
     final y = crown.top + crown.height * (0.42 + 0.33 * any(6));
     final ground = stand.dy + (front ? 5 + 9 * any(7) : -4 - 9 * any(7));

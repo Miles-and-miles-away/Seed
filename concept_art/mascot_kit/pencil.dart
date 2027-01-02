@@ -5,10 +5,12 @@ import 'dart:ui';
 import 'kit.dart';
 import 'skin.dart';
 
-const double _tile = 128, _fine = 4;
+const double _tile = 128;
+const double _fine = 4;
 
 Image _sheet(int seed, int count, double len, double wide, double tooth) {
-  final random = math.Random(seed), recorder = PictureRecorder();
+  final random = math.Random(seed);
+  final recorder = PictureRecorder();
   final canvas = Canvas(recorder)..scale(_fine);
   double some(double a, double b) => a + (b - a) * random.nextDouble();
   void wrapped(Offset at, double r, void Function(Offset) draw) {
@@ -36,7 +38,8 @@ Image _sheet(int seed, int count, double len, double wide, double tooth) {
       ..strokeWidth = some(0.55, 1) * wide
       ..strokeCap = StrokeCap.round;
     wrapped(Offset(some(0, _tile), some(0, _tile)), len, (at) {
-      final mid = at + way / 2 + bow, end = at + way;
+      final mid = at + way / 2 + bow;
+      final end = at + way;
       canvas.drawPath(
         Path()
           ..moveTo(at.dx, at.dy)
@@ -85,7 +88,8 @@ Paint _lay(Image tile, Color c, Offset at, [double turn = 0, double big = 1]) {
 
 /// Turns the hue of [c] at most [by] degrees to [goal].
 Color _toward(Color c, double goal, double by, double up) {
-  final hsl = HSL.of(c), way = (goal - hsl.h + 540) % 360 - 180;
+  final hsl = HSL.of(c);
+  final way = (goal - hsl.h + 540) % 360 - 180;
   return hsl.moved(way.clamp(-by, by), up);
 }
 

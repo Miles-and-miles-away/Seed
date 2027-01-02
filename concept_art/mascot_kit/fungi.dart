@@ -143,8 +143,10 @@ void _drawCap(
         }
         return;
       }
-      final l = cap.aLeft(4) - 14, r = cap.aRight(4) + 14;
-      final hi = <List<double>>[], lo = <List<double>>[];
+      final l = cap.aLeft(4) - 14;
+      final r = cap.aRight(4) + 14;
+      final hi = <List<double>>[];
+      final lo = <List<double>>[];
       for (var i = 0; i <= 20; i++) {
         hi.add([mix(l, r, i / 20), band]);
         lo.add([mix(l, r, i / 20), 0]);
@@ -190,7 +192,10 @@ const List<(double, double, double)> _spores = [
   (-42, -11, 3.1), (42, 3, 2.5), (-34, 17, 2), (33, -25, 2.3),
   (-27, 10, 2.8), (28, 8, 2.2),
 ];
-const double _sporeCap = 30, _sporeLife = 0.8, _sporeFrom = 0.45, _sporeLip = 4;
+const double _sporeCap = 30;
+const double _sporeLife = 0.8;
+const double _sporeFrom = 0.45;
+const double _sporeLip = 4;
 
 /// The part of `quirk` at which the cap lets the spores go.
 const double sporePuffAt = 0.24;
@@ -198,7 +203,8 @@ const double sporePuffAt = 0.24;
 /// The cloud leaves from under the rim, fast at first, then it floats.
 void _drawSpores(Canvas canvas, Pose p, Skel k, Form s, Form cap) {
   final rim0 = stand - Offset(0, k.base + (cap.origin - s.origin).distance);
-  final wide = cap.secs.first.rx, unit = design / k.size;
+  final wide = cap.secs.first.rx;
+  final unit = design / k.size;
   onGround(
     canvas,
     p,

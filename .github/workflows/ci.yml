@@ -4,7 +4,7 @@ on:
   push:
     branches: [development, main]
   pull_request:
-    branches: [development, main]
+    branches: [development, main, "feature/**"]
 
 permissions:
   contents: read
@@ -74,7 +74,8 @@ jobs:
       - name: Test the mascot kit
         run: |
           flutter test concept_art/mascot_kit/skeleton_test.dart \
-            concept_art/mascot_kit/smooth_test.dart
+            concept_art/mascot_kit/smooth_test.dart \
+            concept_art/mascot_kit/joins_test.dart
 
   generators:
     name: Generator Self-Checks

@@ -78,7 +78,9 @@ void _leafAt(
   double w, [
   double line = 0.75,
 ]) {
-  final len = d.distance, u = unit(d), side = dot(normal(u), toLight);
+  final len = d.distance;
+  final u = unit(d);
+  final side = dot(normal(u), toLight);
   final n = normal(u) * (side < 0 ? 1.0 : -1.0);
   final lit = 1 - math.min(side.abs() / _leafLit, 1.0);
   final low = [
@@ -110,7 +112,8 @@ void _leafAt(
 typedef _Leaf = (V3, double);
 const List<_Leaf> _pair = [(V3(40, 26, -12), 15.5), (V3(-38, 22, 12), 14.5)];
 
-const double _shakes = 5, _flutter = 17;
+const double _shakes = 5;
+const double _flutter = 17;
 
 /// How far leaf [i] is from its rest, -1 to 1. Neighbours go opposite ways.
 double _shiver(Pose p, int i) =>
@@ -133,10 +136,12 @@ void _sprout(Canvas canvas, Form s, Pose p, double high, List<_Leaf> leaves) {
     mark(canvas, stem, _leafShade);
   }
   final drawn = skin == Skin.pencil;
-  final lead = drawn ? lineFor(_leafShade) : null, k = drawn ? 0.5 : 1.0;
+  final lead = drawn ? lineFor(_leafShade) : null;
+  final k = drawn ? 0.5 : 1.0;
   penPts(canvas, [b - n * 4.6, t - n * 3], [1.6 * k, 1.4 * k], color: lead);
   penPts(canvas, [b + n * 4.6, t + n * 3], [2.6 * k, 2.2 * k], color: lead);
-  final c = cosD(p.yaw), sn = sinD(p.yaw);
+  final c = cosD(p.yaw);
+  final sn = sinD(p.yaw);
   // A leaf that points at the viewer keeps most of its length.
   final lone = leaves.length == 1;
   void leaf(_Leaf l) {
