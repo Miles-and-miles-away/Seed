@@ -570,7 +570,7 @@ describe('handleSyncOfflineLogs', () => {
       expect(err.code).toBe('resource-exhausted');
       await expect(handleSyncOfflineLogs(
         db as unknown as FirebaseFirestore.Firestore,
-        AUTH as { uid: string; token: Data },
+        AUTH,
         next,
         NOW + MIN_SYNC_GAP_MS,
       )).resolves.toEqual({ ok: true });
