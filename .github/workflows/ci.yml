@@ -73,7 +73,8 @@ jobs:
 
       - name: Test the mascot kit
         run: |
-          flutter test concept_art/mascot_kit/skeleton_test.dart \
+          flutter test --concurrency=4 \
+            concept_art/mascot_kit/skeleton_test.dart \
             concept_art/mascot_kit/smooth_test.dart \
             concept_art/mascot_kit/joins_test.dart
 
