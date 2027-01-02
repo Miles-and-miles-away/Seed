@@ -990,7 +990,7 @@ drag up the one you think produces more carbon.
 ## Fact Pairs (`/fact-pairs`)
 
 Pushed full-screen route. A memory game over facts from across the app:
-turn two cards at a time to match each fact's clue (what the figure
+turn one card at a time to match each fact's clue (what the figure
 measures, such as "Share of world CO2 from aviation") to its key figure.
 Decisions in `PDR_FACT_GAMES.md`.
 - Reached from: the Explore tab (Fact pairs tile, `style`).
@@ -1004,17 +1004,24 @@ Decisions in `PDR_FACT_GAMES.md`.
 - Board: 6 pairs (3 x 4) from 6 distinct figures, 3 pairs (3 x 2) from 3
   to 5. Never two equal figures on one board, compared on `keyFigureEn`
   because JA and ES can write one value two ways. Three columns at text
-  scale 1.0, two taller ones above it. Faces keep the user's text size
+  scale 1.0, two taller ones above it. Cards are a little taller than
+  wide, so the free number row does not shrink the text. Faces keep the user's text size
   and wrap between words, never inside one: a word or JA figure run
   wider than the face scales that face down instead. JA figures break
   only after 万/億/兆 before a digit, at a space, or before a unit word
   of two or more characters (1万 / 5,400 / リットル).
 - Layout: the rule line, a wrapping status row (pairs found, moves),
-  the grid, and the no-points footnote. Face down shows an eco glyph on
-  `primaryContainer`, face up the text on `surfaceContainerHigh`
-  (figures in bold primary), matched `tertiaryContainer` with a check.
-- Interaction: tap to turn (a 3D flip, none under reduced motion). A
-  miss stays up for 1.2 s, and taps meanwhile are ignored. A match
+  the grid, and the no-points footnote. A face-down back tells the two
+  kinds apart: a clue shows `?` on `primary`, a figure `!` on `tertiary`.
+  A card turned before fades to that colour's container. Face up shows
+  the text on `surfaceContainerHigh` (figures in bold tertiary).
+  Matched is `outline` text on `surfaceContainerLow`, with the pair's
+  number in solving order in the corner. The text always leaves the
+  corner's row free.
+- Interaction: tap to turn (a 3D flip, none under reduced motion). One
+  unmatched card shows at a time: each new card is compared with it, and
+  a miss covers the old card and leaves the new one up for the next tap.
+  Every comparison counts as a move. A match
   opens the fact in full over the board, so it never depends on
   scrolling: an eco-fact's text and source, an SDG goal's whole
   description (both in the info sheet), an action's info sheet
@@ -1027,7 +1034,8 @@ Decisions in `PDR_FACT_GAMES.md`.
   no confetti or slide under reduced motion). Screen readers
   hear each turned card, then "Pair found" or "Not a pair", in one
   announcement, plus the finish line on the last match and the new
-  board's pair count after Play again.
+  board's pair count after Play again. A face-down card's label says
+  whether it is a question or an answer, and whether it was already seen.
 - Locked until 5 Eco-Dex entries are discovered: a centred lock, a
   line saying the game opens once enough Eco-Dex entries are
   discovered, the progress count and an "Open the Eco-Dex" button

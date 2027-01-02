@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -44,7 +43,6 @@ class _FactPairsScreenState extends ConsumerState<FactPairsScreen> {
   /// locale it was dealt in.
   FactPairsBoard? _board;
   String? _boardLocale;
-  Timer? _missTimer;
   final _finishKey = GlobalKey();
 
   @override
@@ -53,14 +51,7 @@ class _FactPairsScreenState extends ConsumerState<FactPairsScreen> {
     ref.read(analyticsServiceProvider).logFactPairsOpened();
   }
 
-  @override
-  void dispose() {
-    _missTimer?.cancel();
-    super.dispose();
-  }
-
   void _deal(List<GameFact> pool, String locale) {
-    _missTimer?.cancel();
     _boardLocale = locale;
     _board = distinctFigureCount(pool.where(pairable)) < factGamesMinFacts
         ? null
@@ -109,9 +100,6 @@ class _FactPairsScreenState extends ConsumerState<FactPairsScreen> {
         }
         showFactSheet(context, card.fact);
       case FlipResult.miss:
-        _missTimer = Timer(durationCelebration, () {
-          if (mounted) setState(board.hideMiss);
-        });
       case FlipResult.first:
       case FlipResult.ignored:
         break;
@@ -196,7 +184,7 @@ class _FactPairsScreenState extends ConsumerState<FactPairsScreen> {
             crossAxisCount: wide ? factCardWideColumns : factCardColumns,
             mainAxisSpacing: spacingSm,
             crossAxisSpacing: spacingSm,
-            childAspectRatio: wide ? factCardWideAspect : 1,
+            childAspectRatio: wide ? factCardWideAspect : factCardAspect,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             children: [
@@ -205,14 +193,16 @@ class _FactPairsScreenState extends ConsumerState<FactPairsScreen> {
                   card: card,
                   index: i,
                   total: board.cards.length,
+                  seen: board.seen.contains(i),
+                  pairNumber: board.pairNumber(i),
                   state: board.matched.contains(i)
                       ? FactCardState.matched
-                      : board.faceUp.contains(i)
+                      : board.faceUp == i
                       ? FactCardState.faceUp
                       : FactCardState.faceDown,
                   onTap: board.matched.contains(i)
                       ? () => showFactSheet(context, card.fact)
-                      : board.faceUp.contains(i)
+                      : board.faceUp == i
                       ? null
                       : () => _flip(board, i),
                 ),

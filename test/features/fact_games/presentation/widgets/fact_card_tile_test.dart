@@ -14,6 +14,7 @@ import 'package:seed_app/features/fact_games/domain/fact_pairs_board.dart';
 import 'package:seed_app/features/fact_games/domain/game_fact.dart';
 import 'package:seed_app/features/fact_games/presentation/widgets/fact_card_tile.dart';
 import 'package:seed_app/features/sdg/data/sdg_data.dart';
+import 'package:seed_app/shared/widgets/no_word_break.dart';
 
 import '../../../../helpers/test_helpers.dart';
 
@@ -102,7 +103,7 @@ void main() {
             tester,
           ) async {
             final columns = scale > 1 ? factCardWideColumns : factCardColumns;
-            final aspect = scale > 1 ? factCardWideAspect : 1.0;
+            final aspect = scale > 1 ? factCardWideAspect : factCardAspect;
             final faceWidth =
                 (width - 2 * spacingXxl - (columns - 1) * spacingSm) / columns;
             final cards = [
@@ -193,5 +194,86 @@ void main() {
         }
       }
     }
+  });
+
+  group('a face', () {
+    Future<ColorScheme> pumpFace(
+      WidgetTester tester,
+      FactCardState state, {
+      FactFace face = FactFace.clue,
+      bool seen = false,
+    }) async {
+      final fact = ecoGameFacts(playable, 'en').firstWhere(pairable);
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Center(
+            child: SizedBox.square(
+              dimension: 120,
+              child: FactCardTile(
+                card: FactCard(fact: fact, face: face, text: fact.figure),
+                state: state,
+                seen: seen,
+                pairNumber: state == FactCardState.matched ? 1 : null,
+                index: 0,
+                total: 12,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return Theme.of(tester.element(find.byType(Card))).colorScheme;
+    }
+
+    Color? colour(WidgetTester tester) =>
+        tester.widget<Card>(find.byType(Card)).color;
+
+    testWidgets('fades its back once seen, in the colour of its kind', (
+      tester,
+    ) async {
+      for (final (face, fresh, seen) in [
+        (
+          FactFace.clue,
+          (ColorScheme s) => s.primary,
+          (ColorScheme s) => s.primaryContainer,
+        ),
+        (
+          FactFace.figure,
+          (ColorScheme s) => s.tertiary,
+          (ColorScheme s) => s.tertiaryContainer,
+        ),
+      ]) {
+        const down = FactCardState.faceDown;
+        var scheme = await pumpFace(tester, down, face: face);
+        expect(colour(tester), fresh(scheme));
+        scheme = await pumpFace(tester, down, face: face, seen: true);
+        expect(colour(tester), seen(scheme));
+      }
+    });
+
+    testWidgets('goes quiet once solved', (tester) async {
+      var scheme = await pumpFace(tester, FactCardState.faceUp);
+      expect(colour(tester), scheme.surfaceContainerHigh);
+      scheme = await pumpFace(tester, FactCardState.matched);
+      expect(colour(tester), scheme.surfaceContainerLow);
+      expect(tester.widget<Text>(find.text('1')).style?.color, scheme.outline);
+    });
+
+    testWidgets('keeps the text in place under the number', (tester) async {
+      await pumpFace(tester, FactCardState.faceUp);
+      final open = tester.getRect(find.byType(NoWordBreak));
+      await pumpFace(tester, FactCardState.matched);
+      expect(tester.getRect(find.byType(NoWordBreak)), open);
+      final area = find.ancestor(
+        of: find.byType(NoWordBreak),
+        matching: find.byType(LayoutBuilder),
+      );
+      expect(
+        tester.getRect(area.first).top,
+        greaterThanOrEqualTo(tester.getRect(find.text('1')).bottom),
+      );
+    });
   });
 }
