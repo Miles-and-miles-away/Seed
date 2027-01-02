@@ -3,7 +3,9 @@ import 'dart:ui';
 
 import 'effects.dart';
 import 'kit.dart';
+import 'skin.dart';
 import 'tools.dart';
+import 'wet.dart';
 
 part 'coral1.dart';
 part 'coral3.dart';
@@ -102,6 +104,7 @@ void _drawTuft(Canvas canvas, Form s, Pose p) {
     [for (final q in _tuft) at(q)],
     corners: const {5, 9},
   ).path;
+  if (skin == Skin.brush) inkUnder(canvas, path, 3);
   tone(
     canvas,
     path,
@@ -109,11 +112,11 @@ void _drawTuft(Canvas canvas, Form s, Pose p) {
     shade: crescent(path, 3),
     marks: () {
       for (final q in _tips) {
-        canvas.drawCircle(at(q), 2.8, Paint()..color = _coralTip);
+        speck(canvas, at(q), 2.8, _coralTip);
       }
     },
   );
-  rim(canvas, path, scale: 0.8);
+  if (skin != Skin.brush) rim(canvas, path, scale: 0.8);
 }
 
 /// The body of the pose.
@@ -153,12 +156,17 @@ void _drawBody(
     shade: shade,
     shadeColor: _shade,
     marks: () {
-      s.sheen(canvas, _light);
-      drawMarks(canvas, s, backMarksOn(s, face.mouthY, coralBack), _shade);
-      canvas
-        ..drawPath(band, Paint()..color = _band)
-        ..clipPath(band)
-        ..drawPath(shade, Paint()..color = _bandShade);
+      final dots = backMarksOn(s, face.mouthY, coralBack);
+      if (skin == Skin.brush) return wetMarks(canvas, s, dots);
+      skin == Skin.cut ? carve(canvas, s, face) : s.sheen(canvas, _light);
+      drawMarks(canvas, s, dots, _shade);
+      if (skin == Skin.pencil) return mark(canvas, band, _band);
+      final low = band.getBounds().intersect(body.getBounds());
+      canvas.drawPath(band, fillOf(_band, low, toLight));
+      if (skin == Skin.cut) return wavePads(canvas, s, y);
+      if (soft) return;
+      canvas.clipPath(band);
+      mark(canvas, shade, _bandShade);
     },
   );
 }
@@ -173,8 +181,9 @@ void drawCoral(Canvas canvas, Pose p) {
   drawFeet(canvas, root, p, coralSkel, b, _body, _shade);
   _drawTuft(canvas, s, p);
   _drawBody(canvas, s, o.path, s.shade(), -14, _face);
-  rim(canvas, o.path);
+  if (!bold) rim(canvas, o.path);
   _face.draw(canvas, s, p);
+  if (bold) rim(canvas, o.path);
   drawArms(canvas, root, p, coralSkel, b, _body, _shade, o.path, front: true);
   canvas.restore();
 }

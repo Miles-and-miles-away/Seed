@@ -110,17 +110,20 @@ void _drawTube(Canvas canvas, _At at, Pose p, V3 from, V3 to, double w) {
   canvas
     ..save()
     ..translate(top.dx, top.dy)
-    ..rotate((b - a).direction)
-    ..drawOval(
-      Rect.fromCenter(
-        center: Offset.zero,
-        width: w * 1.2 * open.clamp(0, 0.4),
-        height: w * 1.2,
-      ),
-      Paint()
-        ..color = _fishShade.withValues(alpha: smoothstep(0.04, 0.16, open)),
-    )
-    ..restore();
+    ..rotate((b - a).direction);
+  final hole = Rect.fromCenter(
+    center: Offset.zero,
+    width: w * 1.2 * open.clamp(0, 0.4),
+    height: w * 1.2,
+  );
+  final alpha = smoothstep(0.04, 0.16, open);
+  skin == Skin.pencil
+      ? crayon(canvas, Path()..addOval(hole), _fishShade, alpha)
+      : canvas.drawOval(
+          hole,
+          Paint()..color = tint(_fishShade).withValues(alpha: alpha),
+        );
+  canvas.restore();
 }
 
 /// The garden, the far parts first. The body covers each root.
@@ -129,7 +132,7 @@ void _drawGarden(Canvas canvas, Form s, Pose p) {
   void bubbles() {
     final path = puff([for (final (v, r) in _bubbles) (at(v), r)]);
     tone(canvas, path, _band, shade: crescent(path, 6), shadeColor: _bandShade);
-    rim(canvas, path);
+    if (skin != Skin.brush) rim(canvas, path);
   }
 
   double depth(V3 v) => project(v, p.yaw, stand).$2;
@@ -201,9 +204,15 @@ void drawCoral4(Canvas canvas, Pose p) {
   drawArms(canvas, root, p, k, b, _body, _shade, o.path, front: false);
   drawFeet(canvas, root, p, k, b, _body, _shade);
   _drawGarden(canvas, s, p);
-  _drawBody(canvas, s, o.path, crescent(o.path, 15), -20, _face4);
-  rim(canvas, o.path);
+  if (skin == Skin.brush) {
+    wetPart(canvas, o.path, _body, loose: true);
+    wetMarks(canvas, s, backMarksOn(s, _face4.mouthY, coralBack));
+  } else {
+    _drawBody(canvas, s, o.path, crescent(o.path, 15), -20, _face4);
+  }
+  if (!bold) rim(canvas, o.path);
   _face4.draw(canvas, s, p);
+  if (bold) rim(canvas, o.path);
   if (!groundFirst(p)) _showGrass(canvas, p, _near, front: true);
   drawArms(canvas, root, p, k, b, _body, _shade, o.path, front: true);
   _drawFishes(canvas, p, 'coral4', b, front: true);

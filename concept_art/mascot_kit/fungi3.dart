@@ -213,9 +213,8 @@ void _drawGills(Canvas canvas, Form cap, {double? stem}) {
     under,
     _spot,
     marks: () {
-      final paint = Paint()..color = _shade;
       for (var a = 0.0; a < 360; a += _gillStep) {
-        canvas.drawPath(_gill(cap, a), paint);
+        mark(canvas, _gill(cap, a), _shade);
       }
     },
   );

@@ -534,6 +534,43 @@ One method makes all three stages. `gaits` holds the values that change:
 - `idle`: a loop of 12 s. The bird crosses the canopy and comes back. The fish
   swim behind the crown to the other side and back.
 
+## Skins (`skin.dart`)
+
+**Status: prototype, not for release.** A skin changes only the paint. The
+skeleton, the poses and the motion stay the same, so each skin works for all 12
+characters. `sheet_skins.png` shows stage 4 in each skin, in the order of this
+table.
+
+| No. | Style | `Skin` | Look |
+|---|---|---|---|
+| 1 | Cartoon outline | `ink` | The present look. It does not change. |
+| 2 | Candy gradient | `gradient` | No line, a bright gradient in each part |
+| 3 | Coloured pencil | `pencil` | Only strokes: no line and no fill |
+| 4 | Midnight flat | `flat` | A dark body, a cream line on the face |
+| 5 | Linocut print | `cut` | A wide cut border, knife cuts in the light |
+| 6 | Ink and watercolour | `brush` | Mixed wet colours, a brown brush line |
+| 7 | Earthy gradient | `grove` | No line, quiet colours, one accent hand |
+
+- Set the global `skin` before a draw. `kit.dart` asks it for each paint.
+- `pencil.dart` and `strokes.dart` hold the paint of style 3. `wet.dart` holds
+  the paint of style 6. The other styles need only `skin.dart`.
+- A style can go to the app alone. The map in `skin.dart` with the colours of
+  that style, its branches and its paint file go with it.
+- `boil` is the drawing number of the pencil strokes. A new number moves them.
+- `flow`, `slosh` and `wet` move the watercolour with the walk. `clock` and
+  `moved` let the petals of the tree fall in style 6.
+
+```bash
+flutter test concept_art/mascot_kit/skins_test.dart --plain-name 'line-up'
+flutter test concept_art/mascot_kit/skins_test.dart --plain-name 'cast brush'
+flutter test concept_art/mascot_kit/skins_test.dart --plain-name 'film brush'
+```
+
+The pictures and the films go to `skins/`, which git ignores.
+
+Open: the drawing speed on a phone, the look of the jump and the dance at
+speed, the tools and the garden in each skin, and how users unlock a skin.
+
 ## Animation lessons
 
 Frame numbers count from 0 in `film_stage1.mp4` to `film_stage4.mp4`.

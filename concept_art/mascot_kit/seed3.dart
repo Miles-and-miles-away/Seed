@@ -115,8 +115,9 @@ void drawSeed3(Canvas canvas, Pose p) {
     marks: () => _drawBack(canvas, s, _face3),
   );
   s.sheen(canvas, _light);
-  rim(canvas, o.path);
+  if (!bold) rim(canvas, o.path);
   _face3.draw(canvas, s, p);
+  if (bold) rim(canvas, o.path);
   arms(front: true);
   canvas.restore();
 }

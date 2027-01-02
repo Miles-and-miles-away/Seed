@@ -5,7 +5,10 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart' show listEquals;
 
+import 'skin.dart';
+import 'strokes.dart';
 import 'tools.dart';
+import 'wet.dart';
 
 /// The line colour of the character in work. Each draw function sets it.
 Color ink = const Color(0xFF2C2233);
@@ -57,17 +60,39 @@ Path crescent(Path part, double w) => Path()
   ..addPath(part, toLight * w);
 
 /// The hard shade that [part] puts on [on], [reach] units from the light.
-void castShade(Canvas canvas, Path on, Path part, double reach, Color shade) =>
+void castShade(Canvas canvas, Path on, Path part, double reach, Color shade) {
+  if (dusky || skin == Skin.cut) return;
+  if (skin == Skin.pencil) {
+    inside = on;
+    mark(canvas, part.shift(toLight * -reach), shade);
+    inside = null;
+    return;
+  }
+  if (skin == Skin.brush) {
     canvas
       ..save()
       ..clipPath(on)
       ..drawPath(
-        part.shift(toLight * -reach),
+        part.shift(toLight * -reach * 0.9),
         Paint()
-          ..color = shade
-          ..blendMode = BlendMode.darken,
+          ..color = const Color(0x5C8A4A9A)
+          ..blendMode = BlendMode.multiply
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.2),
       )
       ..restore();
+    return;
+  }
+  canvas
+    ..save()
+    ..clipPath(on)
+    ..drawPath(
+      part.shift(toLight * -reach),
+      Paint()
+        ..color = skin == Skin.ink ? shade : tint(shade).withValues(alpha: 0.55)
+        ..blendMode = BlendMode.darken,
+    )
+    ..restore();
+}
 
 /// 0 = a limb is in the light, 1 = the body keeps the light from it. [x] and
 /// [d] are the side and the depth of its root, on a circle of radius 1.
@@ -190,6 +215,9 @@ List<(double, Offset, Offset)> _trace(PathMetric m, int least) {
 ///
 /// The artist sets [w] for each stroke. A 0 opens the line or tapers an end.
 void pen(Canvas canvas, Path path, List<double> w, {Color? color}) {
+  if ((soft || skin == Skin.flat || skin == Skin.brush) && color == null) {
+    return;
+  }
   final paint = Paint()..color = color ?? ink;
   for (final m in path.computeMetrics()) {
     if (m.length < 0.5) continue;
@@ -243,6 +271,8 @@ void _strips(
 
 /// The line round a closed [path]: thin in the light, heavy away from it.
 void rim(Canvas canvas, Path path, {double scale = 1}) {
+  if (soft || skin == Skin.flat || skin == Skin.pencil) return;
+  final mid = path.getBounds().center;
   for (final m in path.computeMetrics()) {
     if (m.length < 0.5) continue;
     final at = _trace(m, 60);
@@ -266,7 +296,18 @@ void rim(Canvas canvas, Path path, {double scale = 1}) {
               ),
             ),
     ];
-    _strips(canvas, Paint()..color = ink, at, w);
+    if (skin == Skin.brush) {
+      final wet = Paint()..color = ink;
+      for (var pass = 0; pass < 4; pass++) {
+        final line = brushLine(at, w, mid, pass, scale * _lineScale);
+        _strips(canvas, wet, line.$1, line.$2);
+      }
+      continue;
+    }
+    _strips(canvas, Paint()..color = ink, at, [
+      for (final (i, v) in w.indexed)
+        if (skin == Skin.cut) knife(v, at[i].$2 - mid) else v,
+    ]);
   }
 }
 
@@ -284,6 +325,27 @@ void penPts(
   color: color,
 );
 
+/// A mark on a part. In pencil it gets its own strokes in its own colour.
+void mark(Canvas canvas, Path path, Color color, [double? alpha]) {
+  if (skin == Skin.pencil) return crayon(canvas, path, color, alpha ?? 1);
+  final c = tint(color);
+  canvas.drawPath(
+    path,
+    Paint()..color = alpha == null ? c : c.withValues(alpha: alpha),
+  );
+}
+
+/// A round [mark].
+void speck(Canvas canvas, Offset at, double r, Color color) =>
+    skin == Skin.pencil
+    ? crayon(
+        canvas,
+        Path()..addOval(Rect.fromCircle(center: at, radius: r)),
+        color,
+        1,
+      )
+    : canvas.drawCircle(at, r, Paint()..color = tint(color));
+
 /// Fills [path] and paints [shade] and [marks] inside it. It draws no line.
 void tone(
   Canvas canvas,
@@ -293,6 +355,9 @@ void tone(
   Color? shadeColor,
   void Function()? marks,
 }) {
+  if (skin != Skin.ink) {
+    return _wornTone(canvas, path, fill, shade, shadeColor, marks);
+  }
   canvas.drawPath(path, Paint()..color = fill);
   if (shade == null && marks == null) return;
   canvas
@@ -302,6 +367,49 @@ void tone(
     canvas.drawPath(shade, Paint()..color = shadeColor ?? shadeOf(fill));
   }
   marks?.call();
+  canvas.restore();
+}
+
+/// A [tone] in each skin but the ink one.
+void _wornTone(
+  Canvas canvas,
+  Path path,
+  Color fill,
+  Path? shade,
+  Color? shadeColor,
+  void Function()? marks,
+) {
+  if (skin == Skin.pencil) {
+    return shadePart(canvas, path, strong(fill), marks: marks);
+  }
+  final box = path.getBounds();
+  skin == Skin.brush
+      ? wetPart(canvas, path, fill)
+      : canvas.drawPath(path, fillOf(fill, box, toLight));
+  canvas
+    ..save()
+    ..clipPath(path);
+  final under = shadeColor ?? shadeOf(tint(fill));
+  if (shade != null && (skin == Skin.flat || skin == Skin.grove)) {
+    canvas.drawPath(
+      shade,
+      Paint()
+        ..color = shadeColor == null
+            ? under
+            : tint(shadeColor).withValues(alpha: soft ? 0.7 : 1),
+    );
+  } else if (shade != null && skin == Skin.cut && !isBody(fill)) {
+    canvas.drawPath(shade, Paint()..color = ink);
+  }
+  canvas.save();
+  marks?.call();
+  canvas.restore();
+  if (skin == Skin.gradient) {
+    canvas.drawPath(
+      crescent(path, -math.min<double>(box.shortestSide * 0.035, 3)),
+      rimLight(fill),
+    );
+  }
   canvas.restore();
 }
 
@@ -545,13 +653,22 @@ class Form {
 
   /// The one sheen, if the form is [rounded].
   void sheen(Canvas canvas, Color color) {
-    if (!rounded) return;
+    if (!rounded || skin == Skin.pencil) return;
     final len = secs.map((s) => s.rx).reduce(math.max) * 0.36;
     canvas
       ..save()
       ..translate(gleam.dx, gleam.dy)
-      ..rotate(toLight.direction + math.pi / 2)
-      ..drawOval(_oval(0, 0, len / 2, len / 4), Paint()..color = color)
+      ..rotate(toLight.direction + math.pi / 2);
+    final oval = _oval(0, 0, len / 2, len / 4);
+    canvas
+      ..drawOval(
+        oval,
+        Paint()
+          ..color = tint(color)
+          ..maskFilter = skin == Skin.brush
+              ? const MaskFilter.blur(BlurStyle.normal, 2.5)
+              : null,
+      )
       ..restore();
   }
 
@@ -636,7 +753,7 @@ void drawMarks(Canvas canvas, Form f, List<Mark> marks, Color color) {
     final (path, wide) = f.disc(a, y, w, h);
     final alpha = smoothstep(0.1, 0.5, wide / math.min(w, h));
     if (alpha == 0) continue;
-    canvas.drawPath(path, Paint()..color = color.withValues(alpha: alpha));
+    mark(canvas, path, color, alpha);
   }
 }
 
@@ -891,6 +1008,55 @@ class ArmView {
       drawLimbs(canvas, [this], lit, shade);
 }
 
+void _duskyLimbs(
+  Canvas canvas,
+  List<ArmView> limbs,
+  Path fill,
+  Path Function({bool line}) all,
+  Color lit,
+  double dark,
+) {
+  final body = isBody(lit);
+  final c = tint(lit);
+  if (skin == Skin.brush) {
+    final thread = lit.toARGB32() == 0xFFFFF3DC;
+    if (!thread) {
+      final low = fill.shift(toLight * -limbs.first.spec.w1 * 0.24);
+      canvas
+        ..drawPath(low, Paint()..color = ink)
+        ..drawPath(fill, Paint()..color = const Color(0xFFFFFFFF));
+    }
+    final wash = thread ? const Color(0xFFC79A78) : lit;
+    return wetPart(canvas, fill, wash);
+  }
+  if (skin == Skin.cut) {
+    canvas
+      ..drawPath(all(line: true), Paint()..color = ink)
+      ..drawPath(
+        fill.shift(toLight * -limbs.first.spec.w1 * 0.28),
+        Paint()..color = ink,
+      );
+  }
+  final paint = Paint()
+    ..color = skin == Skin.flat && body
+        ? Color.lerp(c, const Color(0xFFB79AC0), 0.28)!
+        : c;
+  canvas
+    ..drawPath(fill, paint)
+    ..save()
+    ..clipPath(fill);
+  if (skin == Skin.cut) {
+    canvas
+      ..drawPath(fill, Paint()..color = ink)
+      ..drawPath(fill.shift(toLight * (limbs.first.spec.w1 * 0.4)), paint);
+  } else if (!body) {
+    canvas
+      ..drawPath(fill, Paint()..color = shadeOf(c))
+      ..drawPath(fill.shift(toLight * (limbs.first.spec.w1 * 0.7)), paint);
+  }
+  canvas.restore();
+}
+
 /// The line, the fill and one hard shade of [limbs] that grow together.
 void drawLimbs(Canvas canvas, List<ArmView> limbs, Color lit, Color shade) {
   Path all({bool line = false}) {
@@ -903,6 +1069,28 @@ void drawLimbs(Canvas canvas, List<ArmView> limbs, Color lit, Color shade) {
   }
 
   final fill = all();
+  if (skin != Skin.ink) {
+    final box = fill.getBounds();
+    final dark = limbs.first.dark;
+    if (dusky || skin == Skin.cut || skin == Skin.brush) {
+      return _duskyLimbs(canvas, limbs, fill, all, lit, dark);
+    }
+    if (skin == Skin.pencil) {
+      return shadePart(canvas, fill, strong(lit), dark: dark);
+    }
+    canvas
+      ..saveLayer(null, Paint())
+      ..drawPath(fill, limbOf(lit, box, toLight, math.max(dark, 0.45)))
+      ..clipPath(fill);
+    final hand = handOf(lit);
+    if (hand != null) {
+      final limb = limbs.first;
+      final r = limb.spec.width(1);
+      canvas.drawCircle(limb.at(1), r * 1.7, Paint()..color = hand);
+    }
+    canvas.restore();
+    return;
+  }
   final light = toLight * mix(limbs.first.spec.w1 * 0.7, 50, limbs.first.dark);
   // One layer, so that a clip leaves no trace of the line.
   canvas
@@ -944,7 +1132,7 @@ void _drawFoot(
 }
 
 Paint _line(double w) => Paint()
-  ..color = ink
+  ..color = dusky ? paper : ink
   ..style = PaintingStyle.stroke
   ..strokeWidth = w
   ..strokeCap = StrokeCap.round
@@ -1020,8 +1208,37 @@ void drawEye(
         ..rotate(rad(-90 * side * laugh))
         ..translate(-100, -122);
     }
-    canvas.drawPath(line, _line(32));
+    skin == Skin.pencil
+        ? sketch(canvas, line, ink, 26)
+        : canvas.drawPath(line, _line(32));
   } else {
+    if (skin != Skin.pencil && skin != Skin.ink) {
+      final look = gaze / math.max(gaze.distance, 1) * _gazeReach;
+      canvas
+        ..translate(0, 122)
+        ..scale(1, open)
+        ..translate(0, -122)
+        ..drawOval(
+          skin == Skin.grove
+              ? _oval(100, 122, 46, 80)
+              : _oval(100, 122, dusky ? 74 : 62, dusky ? 90 : 84),
+          Paint()..color = dusky ? paper : ink,
+        );
+      if (dusky) {
+        canvas.drawOval(
+          _oval(100 + look.dx, 126 + look.dy, 46, 62),
+          Paint()..color = ink,
+        );
+      }
+      if (skin != Skin.grove || star > 0) {
+        canvas.drawPath(
+          glint(Offset(118, dusky ? 100 : 84) + look, dusky ? 19 : 25, star),
+          Paint()..color = eyeWhite,
+        );
+      }
+      canvas.restore();
+      return;
+    }
     final opening = _oval(100, 122, 82, 88);
     final look = gaze / math.max(gaze.distance, 1) * _gazeReach;
     final white = Paint()..color = eyeWhite;
@@ -1030,6 +1247,10 @@ void drawEye(
         ..translate(0, 122)
         ..scale(1, open)
         ..translate(0, -122);
+    }
+    if (skin == Skin.pencil) {
+      strokeEye(canvas, opening, bead, glow, ink, side, lash, look, star);
+      return canvas.restore();
     }
     canvas
       ..drawOval(opening, white)
@@ -1085,6 +1306,9 @@ void drawBlush(
   double red = 0,
 }) {
   if (f.rel(a).abs() > 120) return;
+  if (skin == Skin.pencil) {
+    return rouge(canvas, f.patch(f.spot(a, y, w, h)), red);
+  }
   canvas.drawPath(
     f.patch(f.spot(a, y, w, h)),
     Paint()..color = Color.lerp(_blush, _redBlush, red)!,
@@ -1722,7 +1946,7 @@ const Offset stand = Offset(200, 350);
 
 /// Starts a character: its line colour, its scale and its hop from [stand].
 void beginBody(Canvas canvas, double size, Color line, Pose p) {
-  ink = line;
+  ink = lineOf(line);
   _lineScale = lineWeight * _castSize / size;
   canvas
     ..save()
@@ -1753,7 +1977,7 @@ bool groundFirst(Pose p) => (p.groundYaw ?? p.yaw).abs() <= _apart;
 /// The last drawing of parts that change only with a turn, such as the plants
 /// on the ground. The body breathes on each frame, but they do not.
 class Kept {
-  (double, List<double>?)? _of;
+  (double, List<double>?, Skin, int)? _of;
   Picture? _picture;
 
   /// Draws with [draw], or once more the picture of the same [yaw] and [grown].
@@ -1765,12 +1989,16 @@ class Kept {
   ) {
     if (grown != null && grown.every((g) => g <= 0)) return;
     final of = _of;
-    if (of == null || of.$1 != yaw || !listEquals(of.$2, grown)) {
+    if (of == null ||
+        of.$1 != yaw ||
+        !listEquals(of.$2, grown) ||
+        of.$3 != skin ||
+        of.$4 != boil) {
       final recorder = PictureRecorder();
       draw(Canvas(recorder));
       _picture?.dispose();
       _picture = recorder.endRecording();
-      _of = (yaw, grown);
+      _of = (yaw, grown, skin, boil);
     }
     canvas.drawPicture(_picture!);
   }
@@ -2373,8 +2601,11 @@ void drawMouth(
     ..translate(c.dx, c.dy)
     ..rotate(rad(f.tilt))
     ..scale(k * wide, k)
-    ..translate(-130, -60)
-    ..drawPath(cavity, Paint()..color = inside);
+    ..translate(-130, -60);
+  final drawn = skin == Skin.pencil;
+  drawn
+      ? strokeMouth(canvas, cavity, inside, ink)
+      : canvas.drawPath(cavity, Paint()..color = inside);
   if (open > _tongueFrom || yawn > _tongueFrom) {
     canvas
       ..save()
@@ -2391,7 +2622,6 @@ void drawMouth(
       )
       ..restore();
   }
-  canvas
-    ..drawPath(cavity, _line(32))
-    ..restore();
+  if (!drawn) canvas.drawPath(cavity, _line(32));
+  canvas.restore();
 }

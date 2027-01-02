@@ -53,7 +53,7 @@ void _drawCrown(Canvas canvas, Form s, Pose p) {
       _tentacle,
       0,
     ).draw(canvas, _coral, shadeOf(_coral));
-    canvas.drawCircle(tip, 2.8, Paint()..color = _coralTip);
+    speck(canvas, tip, 2.8, _coralTip);
   }
 }
 
@@ -64,8 +64,9 @@ void drawCoral1(Canvas canvas, Pose p) {
   holdInMouth(canvas, p, s, _face1, coral1Size, front: false);
   _drawCrown(canvas, s, p);
   _drawBody(canvas, s, o.path, crescent(o.path, 16), -25, _face1);
-  rim(canvas, o.path);
+  if (!bold) rim(canvas, o.path);
   _face1.draw(canvas, s, p);
+  if (bold) rim(canvas, o.path);
   holdInMouth(canvas, p, s, _face1, coral1Size, front: true);
   canvas.restore();
 }

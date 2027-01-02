@@ -56,8 +56,9 @@ void drawSeed1(Canvas canvas, Pose p) {
     marks: () => _drawBack(canvas, s, _face1),
   );
   s.sheen(canvas, _light);
-  rim(canvas, o.path);
+  if (!bold) rim(canvas, o.path);
   _face1.draw(canvas, s, p);
+  if (bold) rim(canvas, o.path);
   holdInMouth(canvas, p, s, _face1, seed1Size, front: true);
   canvas.restore();
 }
