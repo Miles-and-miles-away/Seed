@@ -226,20 +226,23 @@ ValueNotifier<int> _countOn(NavigatorState navigator) =>
 ///
 /// Celebrations on one root navigator show one at a time, in call order.
 /// The future completes when this one closes, or at once when [context]
-/// is gone by its turn. [haptic] is off for overlays that only explain.
+/// is gone by its turn. [onClosed] runs when this one closes, before
+/// [celebrationsDone] completes. [haptic] is off for overlays that only
+/// explain.
 Future<void> showCelebrationOverlay(
   BuildContext context,
   Widget Function(VoidCallback onDismiss) builder, {
   bool haptic = true,
+  VoidCallback? onClosed,
 }) {
   final navigator = Navigator.of(context, rootNavigator: true);
   final previous = _celebrationQueues[navigator] ?? Future<void>.value();
   final count = _countOn(navigator)..value += 1;
-  final shown = previous.then((_) {
-    if (!context.mounted) return null;
+  final shown = previous.then((_) async {
+    if (!context.mounted) return;
     var dismissed = false;
     if (haptic) hapticMedium();
-    return showGeneralDialog<void>(
+    await showGeneralDialog<void>(
       context: context,
       barrierColor: Colors.transparent,
       transitionDuration: Duration.zero,
@@ -251,6 +254,7 @@ Future<void> showCelebrationOverlay(
         route.isCurrent ? navigator.pop() : navigator.removeRoute(route);
       }),
     );
+    onClosed?.call();
   });
   _celebrationQueues[navigator] = shown
       .catchError((Object _) {})

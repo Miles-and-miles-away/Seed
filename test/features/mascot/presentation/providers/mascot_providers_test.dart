@@ -548,6 +548,23 @@ void main() {
       expect(analytics.events, isEmpty);
     });
 
+    test('a seen stage stays seen when the write fails', () async {
+      final c = await notifierContainer(
+        signedIn: user.copyWith(activeMascotId: 'm1'),
+        overrides: [
+          mascotRepositoryProvider.overrideWithValue(_FailingRepository()),
+        ],
+      );
+      expect(c.read(hasNewEvolutionProvider), isTrue);
+
+      await c.read(mascotProvider.notifier).markEvolutionSeen();
+      expect(c.read(hasNewEvolutionProvider), isFalse);
+
+      c.read(seenStagesProvider.notifier).see('m2', 4);
+      expect(c.read(hasNewEvolutionProvider), isFalse);
+      expect(c.read(seenStagesProvider), {'m1': 2, 'm2': 4});
+    });
+
     test(
       'acknowledgeEggDiscovery creates the egg and clears the flag',
       () async {
@@ -598,6 +615,21 @@ void main() {
 
       await Future<void>.delayed(durationInstant * 2);
       expect(seen, [false, true, false]);
+    });
+
+    testWidgets('an earlier smile does not end a later one', (tester) async {
+      final c = ProviderContainer();
+      addTearDown(c.dispose);
+      c.listen(mascotSmileTriggerProvider, (_, _) {});
+      final smile = c.read(mascotSmileTriggerProvider.notifier)
+        ..triggerSmile(hold: const Duration(seconds: 1));
+
+      await tester.pump(const Duration(milliseconds: 500));
+      smile.triggerSmile(hold: const Duration(seconds: 1));
+      await tester.pump(const Duration(milliseconds: 800));
+      expect(c.read(mascotSmileTriggerProvider), isTrue);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(c.read(mascotSmileTriggerProvider), isFalse);
     });
   });
 
