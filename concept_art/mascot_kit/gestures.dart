@@ -40,7 +40,8 @@ enum Gesture {
   perch(_perch, 4.4, firstStage: 4, kind: 'seed', finish: _perchWay),
   kiss(_kiss, 4, firstStage: 3, kind: 'coral', finish: _kissWay),
   hatTip(_hatTip, 3, firstStage: 2, kind: 'fungi', finish: _hatHand),
-  pointWink(_wink, _winkSeconds, firstStage: 3, finish: _pointHand);
+  pointWink(_wink, _winkSeconds, firstStage: 3, finish: _pointHand),
+  wave(_wave, 2.4);
 
   const Gesture(
     this.move,
@@ -537,6 +538,30 @@ Pose _cheer(Pose p, double progress) {
     armL: _arm(p.armL, lift, bend: 15 * beat),
     legR: leg(p.legR, 1),
     legL: leg(p.legL, -1),
+  );
+}
+
+const double _waveEdge = 0.45;
+const double _waveTurn = 0.9;
+const double _waveSwings = 3;
+const double _waveOther = 14;
+const double _waveHand = 15;
+const double _waveTilt = 3;
+const double _waveTop = 4;
+
+/// The body turns to the viewer and one hand waves. Stage 1 has no hand, so it
+/// rocks.
+Pose _wave(Pose p, double progress) {
+  final end = Gesture.wave.seconds;
+  final amount = swell(progress * end, 0, end, _waveEdge);
+  final swing = amount * _sin(progress * _waveSwings);
+  return p.copy(
+    smile: amount,
+    yaw: mix(p.yaw, frontYaw, swell(progress * end, 0, end, _waveTurn)),
+    roll: p.roll - _waveTilt * swing,
+    flop: p.flop + _waveTop * swing,
+    armR: _arm(p.armR, _waveOther * amount),
+    armL: _arm(p.armL, _armWay * amount, bend: _waveHand * (amount + swing)),
   );
 }
 

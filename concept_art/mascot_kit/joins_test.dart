@@ -14,6 +14,7 @@ import 'effects.dart';
 import 'garden.dart';
 import 'gestures.dart';
 import 'kit.dart';
+import 'lab.dart';
 import 'seed.dart';
 import 'smooth.dart';
 
@@ -262,6 +263,61 @@ void main() {
             expect((now - end[i]).distance, lessThan(1), reason: '$who $name');
           }
         }
+      }
+    }
+  });
+
+  test('the bird beats its wings on its way home', () async {
+    final w = await _still('seed4');
+    final rest = w.at(2).$1;
+    for (final from in _moments) {
+      final over = idle(w, from);
+      if (over.free == null) continue;
+      final wings = [
+        for (var since = 0.0; since < 0.49; since += _frame)
+          makeWay(w, over, rest, since, 10).free!.single.wing,
+      ];
+      final beat = wings.reduce(math.max) - wings.reduce(math.min);
+      // With no beat it only opens, by 70 degrees at most.
+      expect(beat, greaterThan(75), reason: '$from');
+    }
+  });
+
+  test('the biggest coral is no wider in the hammock than stage 3', () async {
+    Future<int> wide(String who) async {
+      final w = await _still(who);
+      final sleeper = playSleep(w, 3, 3, double.infinity).$1;
+      final bed = inHammock(sleeper, 1);
+      final shot = await _film((c) => sheets[who]!.draw(c, bed));
+      final white = Uint8List(shot.length)..fillRange(0, shot.length, 255);
+      final xs = [for (final i in _changedAt(shot, white)) i ~/ 4 % _wide];
+      return xs.reduce(math.max) - xs.reduce(math.min);
+    }
+
+    expect(await wide('coral4'), lessThanOrEqualTo(await wide('coral3')));
+  });
+
+  test('the lab plays the moves on the spot with no jump', () async {
+    await loadHeights();
+    for (final who in sheets.keys) {
+      final w = await _still(who);
+      final clips = clipsOf(_kindOf(who), w.stage);
+      void Function(Canvas) at(String name, double t, double now) =>
+          (c) => clips[name]!.paint(c, t, now, noLook);
+      for (final name in const ['wave', 'jump', 'dance']) {
+        final long = clips[name]!.seconds;
+        // The companions are at home at both ends.
+        final now = idleLoop - long + 1;
+        final start = _changed(
+          await _film(at('idle', 0, now)),
+          await _film(at(name, _frame, now + _frame)),
+        );
+        final end = _changed(
+          await _film(at(name, long - _frame, now + long - _frame)),
+          await _film(at('idle', 0, now + long)),
+        );
+        expect(start, lessThan(450), reason: '$who $name');
+        expect(end, lessThan(450), reason: '$who $name');
       }
     }
   });
