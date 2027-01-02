@@ -1,6 +1,5 @@
 // A lab for the kit characters: pick one and a gesture, or play them all.
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -30,22 +29,11 @@ const _still = (x: 0.0, z: 0.0);
 
 late final Map<String, double> _heights;
 
-Future<double> _heightOf(String who) async {
-  final recorder = ui.PictureRecorder();
-  sheets[who]!.draw(Canvas(recorder), sheets[who]!.drawings['rest']!);
-  final image = await recorder.endRecording().toImage(_cell, _cell);
-  final data = (await image.toByteData())!;
-  for (var i = 3; i < data.lengthInBytes; i += 4) {
-    if (data.getUint8(i) > 128) return stand.dy - i ~/ (4 * _cell);
-  }
-  throw StateError(who);
-}
-
 Future<void> loadHeights() async {
   _heights = {
     for (final kind in species)
       for (var n = 1; n <= _stages; n++)
-        keyOf(kind, n): await _heightOf(keyOf(kind, n)),
+        keyOf(kind, n): await heightOf(keyOf(kind, n)),
   };
 }
 

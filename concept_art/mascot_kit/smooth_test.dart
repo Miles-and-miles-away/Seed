@@ -24,17 +24,6 @@ const int _cell = 400;
 // A foot shows when at least this share of it is in view.
 const double _shows = 0.2;
 
-Future<double> _heightOf(String who) async {
-  final recorder = PictureRecorder();
-  sheets[who]!.draw(Canvas(recorder), sheets[who]!.drawings['rest']!);
-  final image = await recorder.endRecording().toImage(_cell, _cell);
-  final data = (await image.toByteData())!;
-  for (var i = 3; i < data.lengthInBytes; i += 4) {
-    if (data.getUint8(i) > 128) return stand.dy - i ~/ (4 * _cell);
-  }
-  throw StateError(who);
-}
-
 final Map<String, Path Function(Pose)> _bodies = {
   'seed': (p) => seedForm(p).outline().path,
   'coral': (p) => coralForm(p).outline().path,
@@ -62,7 +51,7 @@ final List<String> _cast = [
 final List<String> _all = [for (final who in species) keyOf(who, 1), ..._cast];
 
 Future<Walker> _actor(String who) async =>
-    Walker(who, await _heightOf(who), acts: true);
+    Walker(who, await heightOf(who), acts: true);
 
 /// The drawn places in film pixels at [t]: the feet and the wrists, or the
 /// lowest point of a body with none.
@@ -84,7 +73,7 @@ List<Offset> _jointsOf(Walker w, (Pose, ({double x, double z})) at) {
 
 /// The trip to the right with the walk, then the trip back with skips.
 Future<Walker> _skipper(String who) async {
-  final height = await _heightOf(who);
+  final height = await heightOf(who);
   final walk = Walker(who, height, trip: true);
   return Walker(who, height, trip: true, skips: true, before: walk);
 }
@@ -174,7 +163,7 @@ List<double> _values(Pose p) => [
 ];
 
 Future<Walker> _still(String who) async =>
-    Walker.still(who, await _heightOf(who));
+    Walker.still(who, await heightOf(who));
 
 const List<Gesture> _firstReel = [
   Gesture.nod, Gesture.lookAround, Gesture.giggle, Gesture.wink, //
@@ -307,7 +296,7 @@ const double _gardenScale = 0.84;
 /// The way to a bed, room for [act] there, and the way back. Stage 1 hops, and
 /// the others walk to the bed and skip back.
 Future<Walker> _gardener(String who, GardenAct act) async {
-  final height = await _heightOf(who);
+  final height = await heightOf(who);
   final to = Walker(who, height, trip: true);
   return Walker(
     who,
@@ -416,7 +405,7 @@ Future<List<({Walker old, Walker now, double from, double to})>> _changes(
     for (final who in species)
       [
         for (var n = 1; n <= stages; n++)
-          (keyOf(who, n), await _heightOf(keyOf(who, n))),
+          (keyOf(who, n), await heightOf(keyOf(who, n))),
       ],
   ];
   final row = species.indexOf(kind);
@@ -564,7 +553,7 @@ Future<void> _board(
 void main() {
   test('the support foot does not slide', () async {
     for (final who in _cast) {
-      final height = await _heightOf(who);
+      final height = await heightOf(who);
       for (final front in const [false, true]) {
         final w = Walker(who, height, front: front);
         var worst = 0.0;
@@ -601,7 +590,7 @@ void main() {
   test('the drawn support foot does not slide or pivot', () async {
     final bad = <String>[];
     for (final who in _cast) {
-      final w = Walker(who, await _heightOf(who));
+      final w = Walker(who, await heightOf(who));
       var slide = 0.0;
       var pivot = 0.0;
       for (var n = 0; n < steps; n++) {
@@ -633,7 +622,7 @@ void main() {
   test('the feet do not overlap at a contact', () async {
     final bad = <String>[];
     for (final who in _cast) {
-      final w = Walker(who, await _heightOf(who));
+      final w = Walker(who, await heightOf(who));
       final gaps = <int>[];
       var least = double.infinity;
       var worst = 0.0;
@@ -681,7 +670,7 @@ void main() {
   test('both feet show in the walk view', () async {
     final bad = <String>[];
     for (final who in _cast) {
-      final w = Walker(who, await _heightOf(who));
+      final w = Walker(who, await heightOf(who));
       // Two steps on the way out and two on the way back.
       final seen = [
         for (final from in const [3, 10])
@@ -808,7 +797,7 @@ void main() {
   });
 
   test('the bird never faces the viewer', () async {
-    final w = Walker('seed4', await _heightOf('seed4'));
+    final w = Walker('seed4', await heightOf('seed4'));
     for (var f = 0; f < filmFrames; f++) {
       final turn = w.at(f / fps).$1.drift!.first.turn;
       expect(cosD(turn).abs(), greaterThan(0.75), reason: 'frame $f');
@@ -817,7 +806,7 @@ void main() {
 
   test('the front walk goes as far as the three-quarter walk', () async {
     for (final who in _cast) {
-      final w = Walker(who, await _heightOf(who), front: true);
+      final w = Walker(who, await heightOf(who), front: true);
       final xs = [
         for (var f = 0; f < filmFrames; f++) w.at(f / fps).$2.x * w.unit,
       ];
@@ -830,7 +819,7 @@ void main() {
     const step = 0.5;
     const middle = steps / 2;
     for (final who in _cast) {
-      final w = Walker(who, await _heightOf(who));
+      final w = Walker(who, await heightOf(who));
       // The parts of the walk where the yaw of an arm goes through the change.
       for (final (name, i, from, to) in const [
         ('start', 0, 0.6, 1.9),
@@ -1102,7 +1091,7 @@ void main() {
   test('a character at rest only breathes and blinks', () async {
     for (final who in _all) {
       final w = await _still(who);
-      final walk = Walker(who, await _heightOf(who), trip: true);
+      final walk = Walker(who, await heightOf(who), trip: true);
       expect(_values(w.at(0).$1), _values(walk.at(0).$1), reason: who);
       for (var t = 0.0; t < 25; t += 0.1) {
         final p = w.at(t).$1;
@@ -1933,7 +1922,7 @@ void main() {
     'frames',
     () async {
       for (final who in _cast) {
-        final height = await _heightOf(who);
+        final height = await heightOf(who);
         final walkers = {
           'kit': Walker(who, height),
           'front': Walker(who, height, front: true),
@@ -2235,7 +2224,7 @@ void main() {
   test('the hatch has no jerk and ends at rest', () async {
     for (final who in _all.take(species.length)) {
       final calm = await _still(who);
-      final w = hatching(who, await _heightOf(who));
+      final w = hatching(who, await heightOf(who));
       final end = w.danceEnd;
       _expectSoft(
         'hatch $who',
@@ -2410,7 +2399,7 @@ void main() {
     await loadLabelFont();
     final eggs = [
       for (final who in _all.take(species.length))
-        hatching(who, await _heightOf(who)),
+        hatching(who, await heightOf(who)),
     ];
     await _board('hatch.png', [
       for (final w in eggs)
@@ -2525,7 +2514,7 @@ void main() {
       const still = (x: 0.0, z: 0.0);
       for (final (i, kind) in species.indexed) {
         final cell = 'abc'[i];
-        final egg = hatching(keyOf(kind, 1), await _heightOf(keyOf(kind, 1)));
+        final egg = hatching(keyOf(kind, 1), await heightOf(keyOf(kind, 1)));
         await film(
           'hatch',
           cell,

@@ -79,9 +79,6 @@ const double _up = 1.17;
   return (clear(pose), (x: body.x + by.x, z: body.z + by.z));
 }
 
-double _swell(double t, double from, double to, double edge) =>
-    smoothstep(0, edge, math.min(t - from, to - t));
-
 const double _mostTurn = 26;
 
 /// The body turns by [amount] to look at [to] degrees on [side].
@@ -109,12 +106,12 @@ const double _pourTo = 0.86;
 
 /// Reaches over the bed and tips the can. The eyes follow the water down.
 Pose _water(Pose p, double progress, double side, bool ball) {
-  final amount = _swell(progress, 0, 1, _edge);
+  final amount = swell(progress, 0, 1, _edge);
   final sway = amount * math.sin(progress * 4 * math.pi);
   final held = Held(
     p.held!.tool,
     hand: side,
-    tip: _swell(progress, 0.08, 0.92, _edge),
+    tip: swell(progress, 0.08, 0.92, _edge),
     flow: (progress - _pourFrom) / (_pourTo - _pourFrom),
   );
   final pour = ArmPose(
@@ -143,14 +140,14 @@ const double _sowTo = 0.72;
 
 /// Turns the pouch over the bed and shakes the seeds out.
 Pose _plant(Pose p, double progress, double side, bool ball) {
-  final amount = _swell(progress, 0, 1, _edge);
+  final amount = swell(progress, 0, 1, _edge);
   final shake =
-      _swell(progress, 0.2, 0.8, 0.12) *
+      swell(progress, 0.2, 0.8, 0.12) *
       math.sin(progress * _sowShakes * 2 * math.pi);
   final held = Held(
     p.held!.tool,
     hand: side,
-    tip: _swell(progress, 0.04, 0.96, 0.22) + _shakeTip * shake,
+    tip: swell(progress, 0.04, 0.96, 0.22) + _shakeTip * shake,
     flow: (progress - _sowFrom) / (_sowTo - _sowFrom),
   );
   final sow = ArmPose(
@@ -173,8 +170,8 @@ const double _admireLean = 3;
 
 /// Turns to the bed, looks at it with open eyes, then smiles.
 Pose _admire(Pose p, double progress, double side, bool ball) {
-  final amount = _swell(progress, 0, 1, _edge);
-  final smile = _swell(progress, 0.42, 0.94, 0.12);
+  final amount = swell(progress, 0, 1, _edge);
+  final smile = swell(progress, 0.42, 0.94, 0.12);
   return p.copy(
     yaw: _turn(p, side, _admireTurn, amount),
     lean: p.lean + _admireLean * amount,

@@ -86,7 +86,7 @@ const double _armWay = 80;
   final finish = fits ? g.finish : null;
   final since = progress * g.seconds;
   final done = finish?.call(w, pose, since) ?? pose;
-  final share = _swell(since, 0, g.seconds, _joinLong);
+  final share = swell(since, 0, g.seconds, _joinLong);
   return (_joinWay(w, pose, done, since, share), body);
 }
 
@@ -145,7 +145,7 @@ List<Free> _atHome(Walker w, Pose p) {
 /// companions go home from their places in [over] as it starts, the fish behind
 /// the body and the bird over the canopy. At its end they go back.
 Pose makeWay(Walker w, Pose over, Pose p, double since, double seconds) {
-  final share = _swell(since, 0, seconds, _joinLong);
+  final share = swell(since, 0, seconds, _joinLong);
   if (over.free == null || share >= 1) return p;
   return _joinWay(w, over, p.copy(free: _atHome(w, p)), since, share);
 }
@@ -315,7 +315,7 @@ const double bedSleepAt = _bedHop;
 }
 
 /// 1 between [from] and [to], with soft ends of [edge] inside that time.
-double _swell(double t, double from, double to, double edge) =>
+double swell(double t, double from, double to, double edge) =>
     smoothstep(0, edge, math.min(t - from, to - t));
 
 double _sin(double turns) => math.sin(turns % 1 * 2 * math.pi);
@@ -334,7 +334,7 @@ const double _awakeEdge = 0.3;
 
 /// The rest blink of [p], held back while gesture [g] shows the eyes.
 double _awake(Pose p, Gesture g, double progress) =>
-    p.blink * (1 - _swell(progress * g.seconds, 0, g.seconds, _awakeEdge));
+    p.blink * (1 - swell(progress * g.seconds, 0, g.seconds, _awakeEdge));
 
 const double _nodSquash = 0.035;
 const double _nodLean = 15;
@@ -346,7 +346,7 @@ const double _nodBack = 0.45;
 /// Two tilts of the face and the body down, with a tilt back between them.
 Pose _nod(Pose p, double progress) {
   final dip = math.pow(_sin(progress), 2) * 1.0;
-  final back = _swell(progress, 0, 1, 0.5) * (1 - dip);
+  final back = swell(progress, 0, 1, 0.5) * (1 - dip);
   final tilt = dip - _nodBack * back;
   return _kneel(p, _nodKnee * dip).copy(
     blink: _awake(p, Gesture.nod, progress),
@@ -366,10 +366,10 @@ const double _lookTop = 4;
 /// The eyes go left, right and up, and the body follows them.
 Pose _lookAround(Pose p, double progress) {
   final t = progress * Gesture.lookAround.seconds;
-  double side(double t) => _swell(t, 1.4, 2.7, 0.3) - _swell(t, 0.1, 1.4, 0.3);
-  double up(double t) => _swell(t, 2.7, 4, 0.3);
+  double side(double t) => swell(t, 1.4, 2.7, 0.3) - swell(t, 0.1, 1.4, 0.3);
+  double up(double t) => swell(t, 2.7, 4, 0.3);
   final late = t - _lookLate;
-  final own = 1 - _swell(t, 0, Gesture.lookAround.seconds, 0.3);
+  final own = 1 - swell(t, 0, Gesture.lookAround.seconds, 0.3);
   return p.copy(
     blink: _awake(p, Gesture.lookAround, progress),
     gaze: p.gaze * own + Offset(side(t), -up(t)) * _lookReach,
@@ -395,14 +395,14 @@ const double _giggleSmile = 0.3;
 Pose _giggle(Pose p, double progress) {
   final end = Gesture.giggle.seconds;
   final t = progress * end;
-  final amount = _swell(t, 0, end, 0.35);
+  final amount = swell(t, 0, end, 0.35);
   final tilt = _sin(progress);
   final bob =
       amount *
       math.pow(_sin(progress * _giggleBobs / 2), 2) *
       (1 - _giggleFade * progress);
-  final smile = _swell(t, 0, end, _giggleSmile);
-  final eyes = _swell(t, _giggleSmile, end - _giggleSmile, _giggleSnap);
+  final smile = swell(t, 0, end, _giggleSmile);
+  final eyes = swell(t, _giggleSmile, end - _giggleSmile, _giggleSnap);
   ArmPose arm(ArmPose a) => _arm(
     a,
     _giggleLift * amount * (1 - bob / 3),
@@ -435,16 +435,16 @@ Pose _wink(Pose p, double progress) {
   const end = _winkSeconds;
   final t = progress * end;
   final near = _nearHand(p);
-  final facing = _swell(t, 0, end, 0.5);
-  final tilt = near * _swell(t, _winkFrom - 0.3, _winkTo + 0.5, 0.35);
+  final facing = swell(t, 0, end, 0.5);
+  final tilt = near * swell(t, _winkFrom - 0.3, _winkTo + 0.5, 0.35);
   return p.copy(
     yaw: p.yaw + near * _winkTurn * facing,
     roll: p.roll - _winkTilt * tilt,
     flop: p.flop + _winkTop * tilt,
     blink: p.blink * (1 - facing),
-    wink: near * _swell(t, _winkFrom, _winkTo, _winkLid),
+    wink: near * swell(t, _winkFrom, _winkTo, _winkLid),
     smile:
-        _winkSmile * _swell(t, _winkFrom + _winkLid, _winkTo - _winkLid, 0.15),
+        _winkSmile * swell(t, _winkFrom + _winkLid, _winkTo - _winkLid, 0.15),
   );
 }
 
@@ -459,11 +459,11 @@ const double _yawnTop = 5;
 /// A dip, a long stretch with closed eyes, and a small settle.
 Pose _yawn(Pose p, double progress) {
   final t = progress * _yawnSeconds;
-  final dip = _swell(t, 0, 0.9, 0.45);
-  final reach = _swell(t, 0.5, 2.5, 0.55);
-  final settle = _swell(t, 2.1, _yawnSeconds, 0.4);
+  final dip = swell(t, 0, 0.9, 0.45);
+  final reach = swell(t, 0.5, 2.5, 0.55);
+  final settle = swell(t, 2.1, _yawnSeconds, 0.4);
   return p.copy(
-    blink: math.max(p.blink, _swell(t, 0.2, 2.75, 0.25)),
+    blink: math.max(p.blink, swell(t, 0.2, 2.75, 0.25)),
     wow: reach,
     yawn: reach,
     lean: p.lean - _yawnBack * reach,
@@ -487,7 +487,7 @@ const double _nuzzleKnee = 10;
 /// Leans to the side of the viewer with happy closed eyes and rubs softly.
 Pose _nuzzle(Pose p, double progress) {
   final end = Gesture.nuzzle.seconds;
-  final amount = _swell(progress * end, 0, end, 0.5);
+  final amount = swell(progress * end, 0, end, 0.5);
   final near = _nearHand(p);
   final rub = _sin(progress * _nuzzleRubs);
   final tilt = near * amount * (_nuzzleTilt + _nuzzleRub * rub);
@@ -517,7 +517,7 @@ double _nearHand(Pose p) => (p.groundYaw ?? p.yaw) < 0 ? 1 : -1;
 /// Both arms pump, and the feet stamp one after the other.
 Pose _cheer(Pose p, double progress) {
   final end = Gesture.cheer.seconds;
-  final amount = _swell(progress * end, 0, end, _cheerEdge);
+  final amount = swell(progress * end, 0, end, _cheerEdge);
   final side = amount * _sin(progress * _cheerStamps);
   final beat = side * side;
   LegPose leg(LegPose l, double way) => LegPose(
@@ -550,7 +550,7 @@ const double _humDip = 0.03;
 Pose _hum(Pose p, double progress) {
   final end = Gesture.hum.seconds;
   final t = progress * end;
-  final amount = _swell(t, 0, end, 0.5);
+  final amount = swell(t, 0, end, 0.5);
   final sway = amount * _sin(progress * _humSways);
   return p.copy(
     glad: amount,
@@ -574,8 +574,8 @@ const double _proudBend = 45;
 Pose _proud(Pose p, double progress) {
   final end = Gesture.proud.seconds;
   final t = progress * end;
-  final breath = _swell(t, 0, 0.8, 0.4);
-  final chest = _swell(t, 0.4, end, 0.35);
+  final breath = swell(t, 0, 0.8, 0.4);
+  final chest = swell(t, 0.4, end, 0.35);
   ArmPose arm(ArmPose a) =>
       _arm(a, _proudLift * chest, bend: _proudBend * chest);
   return p.copy(
@@ -601,13 +601,13 @@ const double _sparkleBobs = 2;
 Pose _sparkle(Pose p, double progress) {
   final end = Gesture.sparkle.seconds;
   final t = progress * end;
-  final amount = _swell(t, 0, end, 0.3);
-  final star = _swell(t, 0, end, 0.2);
+  final amount = swell(t, 0, end, 0.3);
+  final star = swell(t, 0, end, 0.2);
   final bob = math.pow(_sin(progress * _sparkleBobs), 2) * amount;
   return p.copy(
     blink: p.blink * (1 - star),
     sparkle: star,
-    smile: _swell(t, 0.2, end - 0.2, 0.25),
+    smile: swell(t, 0.2, end - 0.2, 0.25),
     stars: progress,
     stretch: p.stretch + _sparkleTall * amount - _sparkleDip * bob,
     armR: _arm(p.armR, _sparkleLift * amount),
@@ -625,10 +625,10 @@ const double _rustleKnee = 10;
 /// Shakes its leaves with a smile. The leaves flutter by [Pose.quirk].
 Pose _rustle(Pose p, double progress) {
   final end = Gesture.rustle.seconds;
-  final amount = _swell(progress, 0, 1, 0.25);
+  final amount = swell(progress, 0, 1, 0.25);
   final shake = amount * _sin(progress * _rustleShakes);
   return _kneel(p, _rustleKnee * amount).copy(
-    smile: _swell(progress * end, 0, end, 0.3),
+    smile: swell(progress * end, 0, end, 0.3),
     quirk: progress,
     roll: p.roll - _rustleTilt * shake,
     flop: p.flop - _rustleTop * shake,
@@ -657,7 +657,7 @@ Pose _rustleWay(Walker w, Pose p, double t) {
       Free(
         unproject(Offset(x, y), p.yaw, depth),
         turn: birdTurn(turned),
-        wing: mix(p.wing, wingAt(t), _swell(t, 0, end, 0.12)),
+        wing: mix(p.wing, wingAt(t), swell(t, 0, end, 0.12)),
       ),
     ],
   );
@@ -670,9 +670,9 @@ const double _puffLift = 40;
 
 /// A squeeze with closed eyes, then a spring that lets the spores go.
 Pose _sporePuff(Pose p, double progress) {
-  final squeeze = _swell(progress, 0, sporePuffAt + 0.06, 0.12);
-  final spring = _swell(progress, sporePuffAt, 0.55, 0.1);
-  final happy = _swell(progress, sporePuffAt, 0.9, 0.08);
+  final squeeze = swell(progress, 0, sporePuffAt + 0.06, 0.12);
+  final spring = swell(progress, sporePuffAt, 0.55, 0.1);
+  final happy = swell(progress, sporePuffAt, 0.9, 0.08);
   return _kneel(p, _puffKnee * squeeze).copy(
     blink: math.max(p.blink * (1 - happy), squeeze),
     smile: happy,
@@ -733,12 +733,12 @@ const double _dartWow = 0.45;
 
 /// Looks up with a small "oh" at the fish, then laughs with them.
 Pose _fishDart(Pose p, double progress) {
-  final look = _swell(progress, 0, 0.75, 0.1);
+  final look = swell(progress, 0, 0.75, 0.1);
   return p.copy(
     blink: _awake(p, Gesture.fishDart, progress),
     gaze: Offset.lerp(p.gaze, const Offset(0, -0.8), look),
     wow: _dartWow * look,
-    smile: _swell(progress, 0.68, 1, 0.08),
+    smile: swell(progress, 0.68, 1, 0.08),
     armR: _arm(p.armR, _dartLift * look),
     armL: _arm(p.armL, _dartLift * look),
   );
@@ -753,7 +753,7 @@ const double _dartTurn = 0.15;
 Pose _dartWay(Walker w, Pose p, double t) {
   final s = smoothstep(0, Gesture.fishDart.seconds, t);
   final dip = _dartDip * math.pow(math.sin(s * _dartDips * math.pi), 2);
-  final turned = 90 * _swell(s, 0, 1, _dartTurn);
+  final turned = 90 * swell(s, 0, 1, _dartTurn);
   return p.copy(
     free: [
       for (var i = 0; i < shoals[w.who]!.length; i++)
@@ -795,10 +795,10 @@ const Offset _beakAt = Offset(-16, -24);
 Pose _perch(Pose p, double progress) {
   final end = Gesture.perch.seconds;
   final t = progress * end;
-  final amount = _swell(t, 0, end, 0.6);
+  final amount = swell(t, 0, end, 0.6);
   return p.copy(
     blink: _awake(p, Gesture.perch, progress),
-    grin: _swell(t, _birdOn, _birdUp + 0.3, 0.25),
+    grin: swell(t, _birdOn, _birdUp + 0.3, 0.25),
     yaw: p.yaw - _perchTurn * amount,
   );
 }
@@ -806,10 +806,10 @@ Pose _perch(Pose p, double progress) {
 /// The bird flies from the canopy to the level arm, chirps and flies back.
 Pose _perchWay(Walker w, Pose rest, double t) {
   final end = Gesture.perch.seconds;
-  final hold = _swell(t, 0.1, end - 0.1, 0.7);
+  final hold = swell(t, 0.1, end - 0.1, 0.7);
   final weight =
-      _perchDip * _swell(t, _birdOn - 0.05, _birdOn + 0.4, 0.15) -
-      _perchDip * 0.6 * _swell(t, _birdUp, _birdUp + 0.4, 0.15);
+      _perchDip * swell(t, _birdOn - 0.05, _birdOn + 0.4, 0.15) -
+      _perchDip * 0.6 * swell(t, _birdUp, _birdUp + 0.4, 0.15);
   final arm = mixArm(rest.armL, _level, hold);
   final p = rest.copy(
     armL: ArmPose(swing: arm.swing, lift: arm.lift - weight, bend: arm.bend),
@@ -845,8 +845,8 @@ Pose _perchWay(Walker w, Pose rest, double t) {
       math.pow(math.sin(((t - at) / _chirpLong).clamp(0, 1) * math.pi), 2),
   ].fold<double>(0, (a, b) => a + b);
   final fly =
-      _swell(t, _birdOff - 0.1, _birdOn, 0.12) +
-      _swell(t, _birdUp - 0.1, _birdHome, 0.12);
+      swell(t, _birdOff - 0.1, _birdOn, 0.12) +
+      swell(t, _birdUp - 0.1, _birdHome, 0.12);
   V3 at(Offset q) => unproject(q, p.yaw, depth);
   final place = Offset(x, y);
   return _watch(w, p, stand + place, hold).copy(
@@ -878,8 +878,8 @@ const double _kissDeep = -5;
 Pose _kiss(Pose p, double progress) {
   final end = Gesture.kiss.seconds;
   final t = progress * end;
-  final amount = _swell(t, 0, end, 0.6);
-  final glad = _swell(t, _kissAt.first, 3.3, 0.25);
+  final amount = swell(t, 0, end, 0.6);
+  final glad = swell(t, _kissAt.first, 3.3, 0.25);
   return p.copy(
     blink: _awake(p, Gesture.kiss, progress),
     glad: glad,
@@ -936,8 +936,8 @@ Pose _kissWay(Walker w, Pose p, double t) {
   final free = [fish(0), if (two) fish(1)];
   final near = two && t > _kissSwap ? 1 : 0;
   final look = near == 0
-      ? _swell(t, 0.15, two ? _kissSwap : 3.4, 0.25)
-      : _swell(t, _kissSwap, 3.6, 0.25);
+      ? swell(t, 0.15, two ? _kissSwap : 3.4, 0.25)
+      : swell(t, _kissSwap, 3.6, 0.25);
   return _watch(
     w,
     p,
@@ -963,12 +963,12 @@ const double _rimShown = 0.2;
 Pose _hatTip(Pose p, double progress) {
   final end = Gesture.hatTip.seconds;
   final t = progress * end;
-  final amount = _swell(t, 0, end, 0.5);
-  final bow = _swell(t, _hatFrom, _hatTo, 0.5);
+  final amount = swell(t, 0, end, 0.5);
+  final bow = swell(t, _hatFrom, _hatTo, 0.5);
   return p.copy(
     blink: math.max(
       _awake(p, Gesture.hatTip, progress),
-      _swell(t, _hatFrom + 0.3, _hatTo - 0.3, 0.12),
+      swell(t, _hatFrom + 0.3, _hatTo - 0.3, 0.12),
     ),
     grin: amount,
     yaw: p.yaw - _hatTurn * amount,
@@ -982,11 +982,11 @@ Pose _hatTip(Pose p, double progress) {
 /// The far hand goes up to the rim and stays there in the bow.
 Pose _hatHand(Walker w, Pose p, double t) {
   final end = Gesture.hatTip.seconds;
-  final bow = _swell(t, _hatFrom, _hatTo, 0.5);
+  final bow = swell(t, _hatFrom, _hatTo, 0.5);
   final rim = mixArm(_toRim, _atRim, bow);
   return p.copy(
-    armL: mixArm(p.armL, rim, _swell(t, 0, end, 0.55)),
-    ahead: Ahead(1, _swell(t, 0.3, end - 0.3, 0.2) * mix(1, _rimShown, bow)),
+    armL: mixArm(p.armL, rim, swell(t, 0, end, 0.55)),
+    ahead: Ahead(1, swell(t, 0.3, end - 0.3, 0.2) * mix(1, _rimShown, bow)),
   );
 }
 
@@ -996,15 +996,15 @@ const ArmPose _toViewer = ArmPose(swing: 60, lift: 24);
 Pose _pointHand(Walker w, Pose p, double t) {
   const end = _winkSeconds;
   final near = _nearHand(p);
-  final amount = _swell(t, 0.1, end - 0.1, 0.55);
+  final amount = swell(t, 0.1, end - 0.1, 0.55);
   final arm = mixArm(near < 0 ? p.armR : p.armL, _toViewer, amount);
   return p.copy(
     armR: near < 0 ? arm : null,
     armL: near < 0 ? null : arm,
     ahead: Ahead(
       near,
-      _swell(t, 0.1, end - 0.1, 0.3),
-      point: _swell(t, 0.35, end - 0.35, 0.35),
+      swell(t, 0.1, end - 0.1, 0.3),
+      point: swell(t, 0.35, end - 0.35, 0.35),
       glint: (t - _winkFrom) / (_winkTo - _winkFrom + 0.2),
     ),
   );
@@ -1057,7 +1057,7 @@ double sleepSeconds(double asleep) => sleepIn + asleep + sleepOut;
   if (since <= 0 || since >= end) return (rest, (x: 0, z: 0));
   final settle =
       smoothstep(0, sleepIn, since) * smoothstep(0, sleepOut, end - since);
-  final shut = _swell(since, 0, end, _sleepShut);
+  final shut = swell(since, 0, end, _sleepShut);
   final breath = _sleepDeep * _sin(since / sleepBreath);
   final still = w.at(0).$1;
   double to(double from, double asleep) => mix(from, asleep, settle);

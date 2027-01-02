@@ -413,6 +413,20 @@ LegPose legTo(Skel k, int i, double x, double z, double h, double turn) {
   );
 }
 
+const int _cell = 400;
+
+/// The height of [who] at rest, from the ground to the top of its drawing.
+Future<double> heightOf(String who) async {
+  final recorder = PictureRecorder();
+  sheets[who]!.draw(Canvas(recorder), sheets[who]!.drawings['rest']!);
+  final image = await recorder.endRecording().toImage(_cell, _cell);
+  final data = (await image.toByteData())!;
+  for (var i = 3; i < data.lengthInBytes; i += 4) {
+    if (data.getUint8(i) > 128) return stand.dy - i ~/ (4 * _cell);
+  }
+  throw StateError(who);
+}
+
 /// One character that walks its path, in the walk view or with its [front] to
 /// the viewer. With [acts] it also jumps and dances after the wave.
 ///
