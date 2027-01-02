@@ -135,6 +135,9 @@ Main hub with mascot summary, challenges, and SDG carousel.
   multi-day challenge card, infinite SDG carousel under a "Discover the SDGs" header
   (official UN goal icons bundled per app language, EN/JA/ES),
   "Learn more at UN.org" external link.
+- Mascot size: the mascot starts at 70% of its full size and grows with
+  its level, once or twice inside each stage. It has its full size from
+  level 38.
 - Dry plant card: above the daily challenge card on the last two days
   before a garden plant loses a stage. It gives the number of plants. A
   tap opens the garden. It goes away once they have water.
@@ -391,8 +394,10 @@ unambiguous exit. Browse and log actions.
   under reduced motion). It reacts only to the first of these that
   applies:
   - a streak milestone: nothing, as it has its own celebration
-  - a new mascot level: proud, saying "Level {n}". A level that brings a
-    new mascot stage shows a gesture that opens at that stage, if there
+  - a new mascot level: proud in a light of its species colour, saying
+    "Level {n}". At a level that makes the mascot larger, it first crouches
+    at its old size and springs up to the new one. A level that brings a new
+    mascot stage shows a gesture that opens at that stage, if there
     is one
   - a longest streak on a full week: a gesture from the rare pool, saying
     "{n} days: your longest streak yet!". Without a code-drawn mascot:
@@ -554,7 +559,8 @@ watering and moving that the user asks for.
 - A watering shows at once and saves a few seconds after the last tap.
   Under reduced motion the mascot's work is done at once and the camera
   jumps. With a screen reader the camera shows the whole garden.
-- Tapping the mascot makes it wave.
+- Tapping the mascot makes it wave. It has the same size for its level as
+  on Home.
 - At bed time the mascot sleeps in its hammock beside the shop hut. A tap
   wakes it: it yawns, gets out and waves, and is then also on Home. A
   screen reader hears a button "Wake {name}". After 2 minutes with no

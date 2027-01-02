@@ -90,7 +90,7 @@ class GardenLifePainter extends CustomPainter {
   static const double _bedRaise = 0.07;
   static const double _windLean = 0.035;
   static const double _windPeriod = 4.2;
-  static const double _mascotScale = 0.85;
+  static const double _fullMascotScale = 0.85;
   static const double _mascotReach = 24;
   static const List<double> _mascotHeights = [44, 66, 78, 88];
   static const double _dropScale = 1.25;
@@ -215,6 +215,8 @@ class GardenLifePainter extends CustomPainter {
     foot.dy,
   );
 
+  double get _mascotScale => _fullMascotScale * animator.growth;
+
   bool get _inHammock => animator.inHammock >= 0.5;
 
   /// The feet, which hang low enough in the hammock to leave the face above
@@ -240,9 +242,10 @@ class GardenLifePainter extends CustomPainter {
     paintSleeper: _inHammock ? () => _paintMascot(canvas) : null,
   );
 
+  /// The room for a tap, which a small mascot does not shrink.
   Rect get _mascotRect {
     if (_inHammock) return hammockRect(view);
-    final scale = view.designScale * _mascotScale;
+    final scale = view.designScale * _fullMascotScale;
     return _standing(
       _mascotFoot,
       _mascotReach * scale,

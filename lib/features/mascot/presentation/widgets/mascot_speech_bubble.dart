@@ -12,6 +12,7 @@ import 'package:seed_app/features/auth/presentation/providers/auth_providers.dar
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot_painter.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
+import 'package:seed_app/features/mascot/presentation/widgets/mascot_display.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_image.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
 import 'package:seed_app/shared/services/streak_service.dart';
@@ -208,10 +209,18 @@ class MascotWithBubble extends StatelessWidget {
     required this.mascot,
     this.details,
     this.bubble,
+    this.growth = 1,
+    this.lift = 0,
     super.key,
   });
 
   final String? assetPath;
+
+  /// The drawn size of the figure, as a share of its full size.
+  final double growth;
+
+  /// How far [mascot] raises the figure, as a fraction of [size].
+  final double lift;
 
   /// The side of the square box that [mascot] fills.
   final double size;
@@ -226,10 +235,15 @@ class MascotWithBubble extends StatelessWidget {
     final drawn = path == null ? null : drawnMascotStage(path);
     if (drawn == null) return (speech: Offset(size, size) / 2, head: size);
     final painter = drawnMascotPainter(drawn.speciesId, drawn.stage);
+    const feet = Offset(
+      DrawnMascotPainter.designSize / 2,
+      DrawnMascotPainter.groundY,
+    );
     final scale = size / DrawnMascotPainter.designSize;
+    final speech = feet + (painter.speechPoint - feet) * growth;
     return (
-      speech: painter.speechPoint * scale,
-      head: painter.headRight * scale,
+      speech: speech * scale - Offset(0, lift * size),
+      head: (feet.dx + (painter.headRight - feet.dx) * growth) * scale,
     );
   }
 
@@ -409,9 +423,13 @@ class _MascotGreetingBubbleState extends ConsumerState<MascotGreetingBubble> {
     ref.listen(dailyGreetedProvider, (_, day) {
       if (day != null) _show();
     });
+    final assetPath = ref.watch(activeMascotAssetPathProvider);
+    final growth = ref.watch(activeMascotGrowthProvider);
     return MascotWithBubble(
-      assetPath: ref.watch(activeMascotAssetPathProvider),
+      assetPath: assetPath,
       size: widget.size,
+      growth: growth,
+      lift: assetPath == null ? 0 : mascotCentreLift(assetPath, growth: growth),
       mascot: widget.child,
       details: widget.details,
       bubble: _showing ? _bubble : null,

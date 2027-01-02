@@ -5,6 +5,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/utils/reduce_motion.dart';
+import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot_painter.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/mascot_gesture.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/mascot_pose.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
@@ -19,14 +20,22 @@ const double mascotMaxCentreDrop = 0.15;
 
 const int _morningEndHour = 9;
 
+const double _ground =
+    DrawnMascotPainter.groundY / DrawnMascotPainter.designSize;
+
+/// Where the feet stand in the mascot box, for a change of size.
+const Alignment mascotFeet = Alignment(0, 2 * _ground - 1);
+
 /// The upward shift, as a fraction of the mascot box, that keeps the
-/// figure at [assetPath] within [mascotMaxCentreDrop] of the centre.
-double mascotCentreLift(String assetPath) {
+/// figure at [assetPath], at its [growth], within [mascotMaxCentreDrop] of
+/// the centre.
+double mascotCentreLift(String assetPath, {double growth = 1}) {
   final drawn = drawnMascotStage(assetPath);
   if (drawn == null) return 0;
   final centre = drawnMascotCentres[drawn.speciesId]?[drawn.stage - 1];
   if (centre == null) return 0;
-  return math.max(0, centre - 0.5 - mascotMaxCentreDrop);
+  final grown = _ground - (_ground - centre) * growth;
+  return math.max(0, grown - 0.5 - mascotMaxCentreDrop);
 }
 
 /// Displays the user's mascot as the hero: idle motion, pointer gaze and
@@ -232,9 +241,18 @@ class _MascotDisplayState extends ConsumerState<MascotDisplay> {
       );
     }
 
+    final growth = ref.watch(activeMascotGrowthProvider);
+    mascot = AnimatedScale(
+      scale: growth,
+      alignment: mascotFeet,
+      duration: reduceMotion ? Duration.zero : durationSlow,
+      curve: Curves.easeInOut,
+      child: mascot,
+    );
+
     if (!widget.showGlow) return mascot;
     return AnimatedSlide(
-      offset: Offset(0, -mascotCentreLift(assetPath)),
+      offset: Offset(0, -mascotCentreLift(assetPath, growth: growth)),
       duration: reduceMotion ? Duration.zero : durationSlow,
       curve: Curves.easeInOut,
       child: mascot,

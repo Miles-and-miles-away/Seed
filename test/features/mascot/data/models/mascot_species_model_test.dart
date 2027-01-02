@@ -111,6 +111,24 @@ void main() {
   });
 
   group('MascotSpeciesModelX extension', () {
+    test('getGrowthForLevel steps up inside each stage', () {
+      const sizes = {
+        1: 0.7,
+        4: 0.78,
+        7: 0.86,
+        10: 0.8,
+        15: 0.87,
+        20: 0.94,
+        25: 0.92,
+        38: 1.0,
+      };
+      var size = 0.0;
+      for (var level = 1; level <= 60; level++) {
+        size = sizes[level] ?? size;
+        expect(testSpecies.getGrowthForLevel(level), size, reason: '$level');
+      }
+    });
+
     group('name', () {
       test('returns English name for en locale', () {
         expect(testSpecies.name('en'), 'Seed');

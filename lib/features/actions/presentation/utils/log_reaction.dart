@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/utils/app_logger.dart';
+import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/features/actions/data/repositories/action_log_repository.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/features/progress/presentation/providers/progress_providers.dart';
@@ -56,6 +57,26 @@ class LastLogReaction extends _$LastLogReaction {
   }
 }
 
+/// The size of the mascot before [result] as a share of its size now, or null
+/// when the log did not make it grow inside its stage.
+double? _grownFrom(WidgetRef ref, ActionLogResult result) {
+  final species = ref.read(activeSpeciesProvider);
+  final mascot = ref.read(activeMascotProvider).value;
+  final level = result.newMascotLevel;
+  if (species == null || mascot == null || mascot.mascotLevel != level) {
+    return null;
+  }
+  final before = calculateLevel(mascot.mascotPoints - result.actionLog.points);
+  if (species.getStageIndexForLevel(before) !=
+      species.getStageIndexForLevel(mascot.mascotLevel)) {
+    return null;
+  }
+  final share =
+      species.getGrowthForLevel(before) /
+      species.getGrowthForLevel(mascot.mascotLevel);
+  return share < 1 ? share : null;
+}
+
 /// Shows how the mascot reacts to one log, for its biggest event only.
 ///
 /// Nothing shows for a milestone, which has its own celebration. An ordinary
@@ -69,12 +90,18 @@ void showLogReaction(
   double bottomClearance = 0,
 }) {
   final last = ref.read(lastLogReactionProvider.notifier);
-  void show({MascotGesture? gesture, String? text, int? streakDays}) {
+  void show({
+    MascotGesture? gesture,
+    String? text,
+    int? streakDays,
+    double? growFrom,
+  }) {
     final shown = MascotCheer.show(
       context,
       bottomClearance: bottomClearance,
       gesture: gesture,
       text: text,
+      growFrom: growFrom,
       streakDays: streakDays,
       hatched: result.hatchedMascotId != null,
     );
@@ -110,6 +137,7 @@ void showLogReaction(
     return show(
       gesture: opened ?? MascotGesture.proud,
       text: l10n.levelLabel(level),
+      growFrom: _grownFrom(ref, result),
     );
   }
   if (firstLogStreakDays != null &&
