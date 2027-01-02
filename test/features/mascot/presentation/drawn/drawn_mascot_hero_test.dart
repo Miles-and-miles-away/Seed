@@ -290,6 +290,40 @@ void main() {
     await lost.up();
   });
 
+  testWidgets('on its page a drowsy mascot yawns', (tester) async {
+    await pumpHero(tester, drowsy: true);
+    // The gesture is random, so it gets some visits to come.
+    var mouth = 0.0;
+    for (var visit = 0; visit < 20 && mouth < 0.5; visit++) {
+      await tester.pump(const Duration(seconds: 2));
+      mouth = await peak(tester, 20, (pose) => pose.wow);
+    }
+    expect(mouth, greaterThan(0.5));
+  });
+
+  testWidgets('on its page a drowsy mascot naps, and a tap wakes it', (
+    tester,
+  ) async {
+    await pumpHero(tester, drowsy: true);
+    // The sleeper answers a finger at random, so each answer gets its turn.
+    for (var i = 0; i < 8; i++) {
+      await run(tester, 75);
+      expect(await peak(tester, 2, (pose) => pose.eyeOpen), lessThan(0.2));
+      await tester.tap(find.byType(DrawnMascot));
+      await run(tester, 5);
+      expect(await peak(tester, 3, (pose) => pose.eyeOpen), greaterThan(0.8));
+    }
+  });
+
+  testWidgets('a sleeper gets up when bed time ends', (tester) async {
+    await pumpHero(tester, drowsy: true);
+    await run(tester, 75);
+    expect(await peak(tester, 2, (pose) => pose.eyeOpen), lessThan(0.2));
+    await pumpHero(tester);
+    await run(tester, 2);
+    expect(await peak(tester, 3, (pose) => pose.eyeOpen), greaterThan(0.8));
+  });
+
   testWidgets('taps still smile when reduce motion comes on mid gesture', (
     tester,
   ) async {

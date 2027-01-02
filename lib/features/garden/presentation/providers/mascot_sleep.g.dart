@@ -102,6 +102,51 @@ final class MascotKeptUpProvider
 
 String _$mascotKeptUpHash() => r'030e605ea7389828ca1ce983e41ef05a4694917a';
 
+/// Whether an awake mascot yawns and naps: at bed time, but not for a new user.
+
+@ProviderFor(mascotDrowsy)
+final mascotDrowsyProvider = MascotDrowsyProvider._();
+
+/// Whether an awake mascot yawns and naps: at bed time, but not for a new user.
+
+final class MascotDrowsyProvider extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// Whether an awake mascot yawns and naps: at bed time, but not for a new user.
+  MascotDrowsyProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'mascotDrowsyProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$mascotDrowsyHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return mascotDrowsy(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$mascotDrowsyHash() => r'63a9d54ccd548ec851b043bdcba83d28a662a4e6';
+
 /// Whether the mascot is in its hammock, or null while that is not known.
 ///
 /// At bed time it stays up only while the user is active. This lives in

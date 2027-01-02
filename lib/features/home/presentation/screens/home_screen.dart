@@ -280,9 +280,7 @@ class HomeScreen extends ConsumerWidget {
                   child: MascotDisplay(
                     size: _mascotSize,
                     idles: true,
-                    drowsy:
-                        ref.watch(isBedTimeProvider) &&
-                        ref.watch(mascotKeptUpProvider) == false,
+                    drowsy: ref.watch(mascotDrowsyProvider),
                     greets: !introduces && clue == null,
                   ),
                 ),

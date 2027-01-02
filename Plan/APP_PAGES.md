@@ -239,6 +239,9 @@ nav stays visible and the tab it was opened from stays selected.
 - A tap makes the mascot wave, and later taps play any of its tap
   gestures. Three quick taps tickle it, and it leans into a finger that
   holds it. A long press from a screen reader makes it lean once.
+- Bed time: the mascot stays on this page, but it mostly yawns. With no
+  touch it naps after 1 minute, and a tap on it wakes it. By day it makes
+  no gesture by itself here. It stays awake for a new user.
 
 ### Mascot Lab (`/home/mascot/lab`, debug builds only)
 Preview of the code-drawn (v3) mascots and their celebration routines

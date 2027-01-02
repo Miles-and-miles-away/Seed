@@ -38,8 +38,8 @@ DrawnMascotPainter drawnMascotPainter(
 /// With [animate] it is the hero: it breathes, blinks, follows the
 /// pointer and smiles on [mascotSmileTriggerProvider]. With [wavesOnTap]
 /// it also answers taps with a gesture and leans into a finger that holds
-/// it. With [idles] it moves by itself now and then, and with [drowsy] too it
-/// yawns a lot and naps when nobody touches the screen.
+/// it. With [idles] it moves by itself now and then. With [drowsy] it does so
+/// too, but yawns a lot and naps when nobody touches the screen.
 /// With [hopOnLoad] it hops once when it first appears, and with [routine]
 /// it moves to that routine in place of breathing. Under reduce motion the
 /// hop, the gestures and the routine become a smile, and it stays awake.
@@ -210,6 +210,7 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
   );
 
   void _onTap() {
+    _awakeUntil = _seconds + _awakeSeconds;
     _quickTaps = _seconds - _tapAt < _quickTapSeconds ? _quickTaps + 1 : 1;
     _tapAt = _seconds;
     if (_quickTaps == _tickleTaps) {
@@ -295,13 +296,13 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
   }
 
   void _updateGestures() {
-    if (widget.idles) _updateSleep();
+    _updateSleep();
     // The nuzzle starts upright, so a sleeper gets up first.
     if (_held && _loop == null) _beginLoop(_nuzzleFinger, _seconds);
     if (_gesture == null && _loop == null && _queue.isNotEmpty) {
       _start(_queue.removeAt(0));
     }
-    if (widget.idles &&
+    if ((widget.idles || widget.drowsy) &&
         _free &&
         _idlesLeft > 0 &&
         _seconds >= _idleAt &&

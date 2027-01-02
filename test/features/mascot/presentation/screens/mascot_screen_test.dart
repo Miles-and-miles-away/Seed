@@ -19,6 +19,9 @@ import 'package:seed_app/features/mascot/presentation/widgets/evolution_timeline
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_collection_section.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_display.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_stats_card.dart';
+import 'package:seed_app/features/settings/settings.dart';
+import 'package:seed_app/features/walkthrough/walkthrough.dart';
+import 'package:seed_app/shared/providers/clock_provider.dart';
 
 import '../../../../helpers/test_helpers.dart';
 
@@ -50,6 +53,8 @@ void main() {
     WidgetTester tester, {
     AppUserModel user = _testUser,
     List<MascotModel>? mascots,
+    DateTime? now,
+    UserSettingsModel? settings,
   }) async {
     final all = mascots ?? [_testMascot];
     sizeViewport(tester);
@@ -60,6 +65,9 @@ void main() {
           userOverride(user),
           activeMascotProvider.overrideWith((_) => Stream.value(all.first)),
           allMascotsProvider.overrideWith((_) => Stream.value(all)),
+          if (now != null) clockProvider.overrideWithValue(() => now),
+          if (settings != null)
+            userSettingsProvider.overrideWith((_) => Stream.value(settings)),
         ],
         child: const MascotScreen(),
       ),
@@ -144,6 +152,31 @@ void main() {
         expect(
           find.textContaining(hint),
           shows ? findsOneWidget : findsNothing,
+        );
+        await disposeAndFlush(tester);
+      }
+    });
+
+    testWidgets('at bed time the mascot is drowsy, but not for a new user', (
+      tester,
+    ) async {
+      final toured = [WalkthroughItem.tour.name];
+      for (final (found, hour, drowsy) in [
+        (toured, 23, true),
+        (toured, 12, false),
+        (const <String>[], 23, false),
+      ]) {
+        await pumpMascotScreen(
+          tester,
+          now: DateTime(2026, 6, 17, hour),
+          settings: UserSettingsModel(walkthroughFound: found),
+        );
+        await tester.pump();
+        final hero = find.byType(MascotDisplay);
+        expect(
+          tester.widget<MascotDisplay>(hero).drowsy,
+          drowsy,
+          reason: '$hour',
         );
         await disposeAndFlush(tester);
       }

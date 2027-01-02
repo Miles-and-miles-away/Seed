@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
+import 'package:seed_app/features/garden/garden.dart';
 import 'package:seed_app/shared/widgets/error_display.dart';
 import '../../data/mascot_species_loader.dart';
 import '../../data/models/mascot_model.dart';
@@ -83,7 +84,11 @@ class MascotScreen extends ConsumerWidget {
                   MascotHousing(
                     child: Column(
                       children: [
-                        const MascotDisplay(size: 220, wavesOnTap: true),
+                        MascotDisplay(
+                          size: 220,
+                          wavesOnTap: true,
+                          drowsy: ref.watch(mascotDrowsyProvider),
+                        ),
                         const SizedBox(height: spacingLg),
                         MascotHeader(
                           key: ValueKey(mascot.id),

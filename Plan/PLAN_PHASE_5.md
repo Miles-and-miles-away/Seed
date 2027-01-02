@@ -959,6 +959,8 @@ three screens.
   tap on the mascot or a logged action wakes it. It goes back to bed
   after 2 minutes with no touch. A task gets it up only for the task. The
   hello to a new user keeps it awake. The hunt and a birthday gift do not.
+  The mascot page always shows the mascot. There it yawns and naps at bed
+  time, and a tap wakes it.
 - **Growth.** A planted seed stays a seed in the soil until its first
   watering. The four plant stages start at 1, 2, 4 and 6 waterings
   (`plantStageWaterings`). Planting does not count as a watering. One
