@@ -86,6 +86,7 @@ class MascotScreen extends ConsumerWidget {
                         const MascotDisplay(size: 220, wavesOnTap: true),
                         const SizedBox(height: spacingLg),
                         MascotHeader(
+                          key: ValueKey(mascot.id),
                           name: mascot.name,
                           stageName:
                               stageName ?? l10n.stageFallback(currentStage),

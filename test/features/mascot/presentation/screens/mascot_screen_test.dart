@@ -1,9 +1,12 @@
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/core/theme/app_theme.dart';
 import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
+import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/mascot/data/mascot_species_loader.dart';
 import 'package:seed_app/features/mascot/data/models/egg_model.dart';
 import 'package:seed_app/features/mascot/data/models/mascot_model.dart';
@@ -271,6 +274,59 @@ void main() {
 
       await disposeAndFlush(tester);
     });
+
+    testWidgets('a switch to another mascot closes the rename field', (
+      tester,
+    ) async {
+      sizeViewport(tester, size: const Size(400, 2400));
+      await warmSpeciesBundle(tester);
+      final firestore = FakeFirebaseFirestore();
+      final doc = firestore
+          .collection(AppConstants.collectionUsers)
+          .doc(_testUser.uid);
+      await doc.set({
+        ..._testUser.toJson(),
+        AppConstants.fieldActiveMascotId: 'm1',
+        AppConstants.fieldMascots: [
+          for (final (id, name) in [('m1', 'Sprouty'), ('m2', 'Bud')])
+            _testMascot.copyWith(id: id, name: name).toJson(),
+        ],
+      });
+      await tester.pumpWidget(
+        createTestWidget(
+          firestore: firestore,
+          overrides: [
+            currentUserProvider.overrideWith(
+              (_) =>
+                  doc.snapshots().map((s) => AppUserModel.fromJson(s.data()!)),
+            ),
+          ],
+          child: const MascotScreen(),
+        ),
+      );
+      await pumpUntilFound(tester, find.text('Our Journey'));
+      await tester.tap(find.byIcon(Icons.edit));
+      await tester.pump();
+      await tester.enterText(find.byType(TextField), 'Rose');
+
+      await tester.tap(find.text('Bud'));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(FilledButton),
+        ),
+      );
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+
+      expect((await doc.get()).data()![AppConstants.fieldActiveMascotId], 'm2');
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('Rose'), findsNothing);
+      expect(find.text('Bud'), findsNWidgets(2));
+      await disposeAndFlush(tester);
+    });
   });
 
   group('the collection', () {
@@ -303,7 +359,7 @@ void main() {
               child: MascotCollectionSection(
                 mascots: [
                   _testMascot,
-                  _testMascot.copyWith(id: 'm2', name: 'Bud'),
+                  _testMascot.copyWith(id: 'm2', name: 'Bud', mascotLevel: 100),
                 ],
                 activeMascotId: 'm1',
                 hasEgg: true,
