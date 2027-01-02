@@ -617,6 +617,13 @@ void main() {
       expect(seen, [false, true, false]);
     });
 
+    testWidgets('a smile leaves no timer behind', (tester) async {
+      final c = ProviderContainer()
+        ..listen(mascotSmileTriggerProvider, (_, _) {});
+      c.read(mascotSmileTriggerProvider.notifier).triggerSmile();
+      c.dispose();
+    });
+
     testWidgets('an earlier smile does not end a later one', (tester) async {
       final c = ProviderContainer();
       addTearDown(c.dispose);

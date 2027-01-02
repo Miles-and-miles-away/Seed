@@ -311,9 +311,10 @@ void main() {
       Future<void> pumpAsleep(
         WidgetTester tester, {
         required bool? asleep,
-        bool back = false,
+        bool? back = false,
         bool hunts = false,
         TextScaler textScaler = TextScaler.noScaling,
+        List<Override> overrides = const [],
       }) => pumpHomeScreen(
         tester,
         textScaler: textScaler,
@@ -327,10 +328,11 @@ void main() {
           activeMascotAssetPathProvider.overrideWith((_) => _mascotStub),
           mascotAsleepProvider.overrideWith(() => _Asleep(asleep)),
           dailyGreetingDueProvider.overrideWithValue(true),
-          returningAfterBreakProvider.overrideWithValue(back),
+          if (back != null) returningAfterBreakProvider.overrideWithValue(back),
           walkthroughHuntProvider.overrideWithValue(
             hunts ? [WalkthroughItem.garden] : null,
           ),
+          ...overrides,
         ],
       );
 
@@ -372,6 +374,38 @@ void main() {
         );
 
         expect(find.text('Asleep in the garden'), findsOneWidget);
+        expect(find.text('Welcome back!'), findsOneWidget);
+
+        await disposeAndFlush(tester);
+      });
+
+      testWidgets('leaves the second sign when midnight makes it a break', (
+        tester,
+      ) async {
+        var now = DateTime(2026, 6, 17, 23, 50);
+        await pumpAsleep(
+          tester,
+          asleep: true,
+          back: null,
+          overrides: [
+            clockProvider.overrideWithValue(() => now),
+            userOverride(
+              AppUserModel(
+                uid: 'u',
+                email: 'e',
+                lastActionDate: DateTime(2026, 6, 15, 12),
+              ),
+            ),
+          ],
+        );
+        await tester.pump();
+        expect(find.byType(MascotSign), findsOneWidget);
+
+        now = DateTime(2026, 6, 18, 0, 0, 2);
+        ProviderScope.containerOf(
+          tester.element(find.byType(HomeScreen)),
+        ).read(dayChangeProvider.notifier).checkDayChanged();
+        await tester.pump();
         expect(find.text('Welcome back!'), findsOneWidget);
 
         await disposeAndFlush(tester);

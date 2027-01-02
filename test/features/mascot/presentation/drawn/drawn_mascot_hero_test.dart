@@ -324,6 +324,17 @@ void main() {
     expect(await peak(tester, 3, (pose) => pose.eyeOpen), greaterThan(0.8));
   });
 
+  testWidgets('a gesture becomes a smile when reduce motion comes on', (
+    tester,
+  ) async {
+    await pumpHero(tester);
+    await run(tester, 0.2);
+    await tester.tap(find.byType(DrawnMascot));
+    await run(tester, 0.3);
+    await pumpHero(tester, reduce: true);
+    expect(await peak(tester, 1, (pose) => pose.smile), greaterThan(0.8));
+  });
+
   testWidgets('taps still smile when reduce motion comes on mid gesture', (
     tester,
   ) async {
