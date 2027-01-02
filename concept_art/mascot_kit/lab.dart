@@ -1,6 +1,5 @@
 // A lab for the kit characters: pick one and a gesture, or play them all.
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -19,6 +18,9 @@ typedef Clip = ({
 });
 
 const double _gap = 1.2;
+
+/// The picture takes no more than this share of the height of the screen.
+const double _pictureShare = 0.5;
 const double _asleep = 12;
 const double _idleSeconds = 6;
 const double _followSeconds = 8;
@@ -28,24 +30,13 @@ const int _cell = 400;
 const int _stages = 4;
 const _still = (x: 0.0, z: 0.0);
 
-late final Map<String, double> _heights;
-
-Future<double> _heightOf(String who) async {
-  final recorder = ui.PictureRecorder();
-  sheets[who]!.draw(Canvas(recorder), sheets[who]!.drawings['rest']!);
-  final image = await recorder.endRecording().toImage(_cell, _cell);
-  final data = (await image.toByteData())!;
-  for (var i = 3; i < data.lengthInBytes; i += 4) {
-    if (data.getUint8(i) > 128) return stand.dy - i ~/ (4 * _cell);
-  }
-  throw StateError(who);
-}
+late Map<String, double> _heights;
 
 Future<void> loadHeights() async {
   _heights = {
     for (final kind in species)
       for (var n = 1; n <= _stages; n++)
-        keyOf(kind, n): await _heightOf(keyOf(kind, n)),
+        keyOf(kind, n): await heightOf(keyOf(kind, n)),
   };
 }
 
@@ -87,14 +78,19 @@ Map<String, Clip> clipsOf(String kind, int stage) {
     w.paintPose(c, p, (x: body.x + by.x, z: body.z + by.z));
   }
 
-  Clip part(Walker walk, double from, double to) {
+  // The ground parts sink for a walk and stay up for a move on the spot.
+  Clip part(Walker walk, double from, double to, {bool stays = false}) {
     final at = walk.at(from).$2;
     return (
       seconds: to - from,
       paint: (c, t, now, _) {
         final (pose, body) = walk.at(from + t, clock: now);
-        final p = makeWay(w, idle(w, now), pose, t, to - from);
-        walk.paintPose(c, p, (x: body.x - at.x, z: body.z - at.z));
+        final rest = idle(w, now);
+        final p = makeWay(w, rest, pose, t, to - from);
+        walk.paintPose(c, stays ? p.copy(ground: rest.ground) : p, (
+          x: body.x - at.x,
+          z: body.z - at.z,
+        ));
       },
     );
   }
@@ -138,9 +134,8 @@ Map<String, Clip> clipsOf(String kind, int stage) {
       }),
     ),
     'walk': part(all, 0, all.waveAt),
-    'wave': part(all, all.waveAt, all.waveEnd),
-    'jump': part(all, all.jumpAt, all.landing + all.gait.settle),
-    'dance': part(all, all.danceAt, all.danceEnd),
+    'jump': part(all, all.jumpAt, all.landing + all.gait.settle, stays: true),
+    'dance': part(all, all.danceAt, all.danceEnd, stays: true),
     if (stage > 1) 'skip': part(skip, 0, skip.tripEnd),
     for (final act in GardenAct.values)
       act.name: (
@@ -258,7 +253,11 @@ class _KitLabState extends State<KitLab> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final wide = MediaQuery.sizeOf(context).width;
+    final room = MediaQuery.sizeOf(context);
+    final wide = math.min(
+      room.width,
+      room.height * _pictureShare * cellWide / cellHigh,
+    );
     void point(Offset at) => _finger = at * (cellWide / wide);
     return Scaffold(
       appBar: AppBar(

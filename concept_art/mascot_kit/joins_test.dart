@@ -14,10 +14,10 @@ import 'effects.dart';
 import 'garden.dart';
 import 'gestures.dart';
 import 'kit.dart';
+import 'lab.dart';
 import 'seed.dart';
 import 'smooth.dart';
 
-const int _cell = 400;
 const int _wide = cellWide ~/ 2;
 const int _high = cellHigh ~/ 2;
 const double _frame = 1 / 60;
@@ -25,19 +25,8 @@ const double _frame = 1 / 60;
 // Moments of the idle loop: at home, on the way, on the other side.
 const _moments = [1.0, 2.0, 3.5, 4.5, 5.5, 6.5, 9.0, 11.0];
 
-Future<double> _heightOf(String who) async {
-  final recorder = PictureRecorder();
-  sheets[who]!.draw(Canvas(recorder), sheets[who]!.drawings['rest']!);
-  final image = await recorder.endRecording().toImage(_cell, _cell);
-  final data = (await image.toByteData())!;
-  for (var i = 3; i < data.lengthInBytes; i += 4) {
-    if (data.getUint8(i) > 128) return stand.dy - i ~/ (4 * _cell);
-  }
-  throw StateError(who);
-}
-
 Future<Walker> _still(String who) async =>
-    Walker.still(who, await _heightOf(who));
+    Walker.still(who, await heightOf(who));
 
 String _kindOf(String who) => who.replaceAll(RegExp(r'\d'), '');
 
@@ -227,7 +216,7 @@ void main() {
   test('the companions make way for a walk and for garden work', () async {
     for (final who in const ['seed4', 'coral3', 'coral4']) {
       final w = await _still(who);
-      final walk = Walker(who, await _heightOf(who), trip: true);
+      final walk = Walker(who, await heightOf(who), trip: true);
       final moves = <String, (double, Pose Function(double, double))>{
         'walk': (
           walk.tripEnd,
@@ -278,6 +267,61 @@ void main() {
     }
   });
 
+  test('the bird beats its wings on its way home', () async {
+    final w = await _still('seed4');
+    final rest = w.at(2).$1;
+    for (final from in _moments) {
+      final over = idle(w, from);
+      if (over.free == null) continue;
+      final wings = [
+        for (var since = 0.0; since < 0.49; since += _frame)
+          makeWay(w, over, rest, since, 10).free!.single.wing,
+      ];
+      final beat = wings.reduce(math.max) - wings.reduce(math.min);
+      // With no beat it only opens, by 70 degrees at most.
+      expect(beat, greaterThan(75), reason: '$from');
+    }
+  });
+
+  test('the biggest coral is no wider in the hammock than stage 3', () async {
+    Future<int> wide(String who) async {
+      final w = await _still(who);
+      final sleeper = playSleep(w, 3, 3, double.infinity).$1;
+      final bed = inHammock(sleeper, 1);
+      final shot = await _film((c) => sheets[who]!.draw(c, bed));
+      final white = Uint8List(shot.length)..fillRange(0, shot.length, 255);
+      final xs = [for (final i in _changedAt(shot, white)) i ~/ 4 % _wide];
+      return xs.reduce(math.max) - xs.reduce(math.min);
+    }
+
+    expect(await wide('coral4'), lessThanOrEqualTo(await wide('coral3')));
+  });
+
+  test('the lab plays the moves on the spot with no jump', () async {
+    await loadHeights();
+    for (final who in sheets.keys) {
+      final w = await _still(who);
+      final clips = clipsOf(_kindOf(who), w.stage);
+      void Function(Canvas) at(String name, double t, double now) =>
+          (c) => clips[name]!.paint(c, t, now, noLook);
+      for (final name in const ['wave', 'jump', 'dance']) {
+        final long = clips[name]!.seconds;
+        // The companions are at home at both ends.
+        final now = idleLoop - long + 1;
+        final start = _changed(
+          await _film(at('idle', 0, now)),
+          await _film(at(name, _frame, now + _frame)),
+        );
+        final end = _changed(
+          await _film(at(name, long - _frame, now + long - _frame)),
+          await _film(at('idle', 0, now + long)),
+        );
+        expect(start, lessThan(450), reason: '$who $name');
+        expect(end, lessThan(450), reason: '$who $name');
+      }
+    }
+  });
+
   test('the parts on the ground stay up for garden work', () async {
     for (final who in const ['coral4', 'fungi4']) {
       final w = await _still(who);
@@ -294,7 +338,7 @@ void main() {
   test('a tool covers the parts on the ground', () async {
     const home = (x: 0.0, z: 0.0);
     for (final who in const ['coral4', 'fungi4']) {
-      final w = Walker(who, await _heightOf(who), trip: true);
+      final w = Walker(who, await heightOf(who), trip: true);
       final none = List<double>.filled(w.parts, 0);
       final t = w.growAt + 1;
       for (final yaw in const <double>[-120, -30, 0, 10]) {
@@ -333,7 +377,7 @@ void main() {
     const clocks = [0.6, 1.3, 2.7, 3.5, 14.5, 20.2];
     for (final who in sheets.keys) {
       final w = await _still(who);
-      final high = await _heightOf(who);
+      final high = await heightOf(who);
       final trip = Walker(who, high, trip: true);
       final all = Walker(who, high, acts: true);
       const home = (x: 0.0, z: 0.0);
@@ -466,7 +510,7 @@ void main() {
       ('fungi3', 'fungi4'),
     ]) {
       final old = await _still(from);
-      final now = evolving(to, await _heightOf(to), 1);
+      final now = evolving(to, await heightOf(to), 1);
       var glow = 0.0;
       for (var t = 0.0; t < evolvedAt(now); t += _frame) {
         glow = math.max(glow, playEvolve(old, now, t).$2.$1.glow);
@@ -478,7 +522,7 @@ void main() {
   test('the hatch shows the egg and then the child', () async {
     final blank = await _film((_) {});
     for (final who in const ['seed1', 'coral1', 'fungi1']) {
-      final w = hatching(who, await _heightOf(who));
+      final w = hatching(who, await heightOf(who));
       Future<int> seen(double t) async =>
           _changed(blank, await _film((c) => paintHatch(c, w, t)));
       expect(await seen(eggSeconds / 2), greaterThan(1000), reason: who);

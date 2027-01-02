@@ -51,7 +51,7 @@ Placed playHatch(Walker w, double t) {
   );
   final settle = ((s - _popSeconds) / _popSettle).clamp(0.0, 1.0);
   final shut = 1 - _easeOut((s - _wakeAt) / (_lookAt - _wakeAt));
-  final gasp = _swell(s, _gaspAt, _hatchDance, _gaspIn);
+  final gasp = swell(s, _gaspAt, _hatchDance, _gaspIn);
   final p = s < _gaspAt
       ? rest
       : _gasp(rest, s - _gaspAt, _hatchDance - _gaspAt);
@@ -159,7 +159,7 @@ double _swapAt(Walker now) => now.danceAt - _newLook - _newCrouch;
     );
     return (w, fitMove(w, rest, p));
   }
-  final wow = _swell(s, 0, _newLook, _gaspIn);
+  final wow = swell(s, 0, _newLook, _gaspIn);
   final down = math.sin(math.pi * (s / _newLook).clamp(0, 1));
   final dip = math.sin(math.pi * ((s - _newLook) / _newCrouch).clamp(0, 1));
   final p = _kneel(_gasp(rest, s, _newLook + _newCrouch), _newKnee * dip);
@@ -365,7 +365,7 @@ List<Free>? _birdIdle(Pose p, double c) {
     Free(
       unproject(at, p.yaw, -20),
       turn: birdTurn(first ? turn : 1 - turn),
-      wing: wingAt(c) * _swell(u, 0, 1, 0.08),
+      wing: wingAt(c) * swell(u, 0, 1, 0.08),
     ),
   ];
 }
