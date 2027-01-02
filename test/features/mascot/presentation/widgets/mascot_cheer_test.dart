@@ -2,9 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:seed_app/core/constants/ui_constants.dart';
+import 'package:seed_app/features/mascot/presentation/drawn/mascot_gesture.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_cheer.dart';
+import 'package:seed_app/features/mascot/presentation/widgets/mascot_display.dart';
 
+import 'package:seed_app/features/mascot/presentation/widgets/mascot_image.dart';
+import 'package:seed_app/features/mascot/presentation/widgets/mascot_speech_bubble.dart';
 import 'package:seed_app/shared/widgets/celebration_overlay.dart';
 
 import '../../../../helpers/test_helpers.dart';
@@ -23,6 +28,7 @@ void main() {
             activeMascotAssetPathProvider.overrideWith((_) => asset),
             activeStageDataProvider.overrideWith((_) => null),
             mascotCelebrationPendingProvider.overrideWith((_) => false),
+            activeMascotGrowthProvider.overrideWithValue(0.7),
           ],
           child: const SizedBox.shrink(),
         ),
@@ -117,6 +123,74 @@ void main() {
 
       await tester.pump(const Duration(seconds: 1));
       expect(words, findsOneWidget);
+      await runOut(tester);
+    });
+
+    double sizeOf(WidgetTester tester) => tester
+        .widget<ScaleTransition>(
+          find
+              .ancestor(
+                of: find.byType(MascotDisplay),
+                matching: find.byType(ScaleTransition),
+              )
+              .first,
+        )
+        .scale
+        .value;
+
+    Future<void> showGrowth(WidgetTester tester) async {
+      final context = await pumpHost(tester, asset: drawnMascotPath('seed', 1));
+      unawaited(
+        MascotCheer.show(
+          context,
+          gesture: MascotGesture.proud,
+          text: 'Level 4',
+          growFrom: 0.9,
+        ),
+      );
+      await tester.pump();
+    }
+
+    testWidgets('grows from its old size, then speaks and is proud', (
+      tester,
+    ) async {
+      await showGrowth(tester);
+      expect(sizeOf(tester), 0.9);
+      await tester.pump(durationSlower + const Duration(milliseconds: 1));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(sizeOf(tester), 0.9);
+
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(sizeOf(tester), 1);
+      expect(find.text('Level 4'), findsNothing);
+      expect(
+        tester.widget<MascotWithBubble>(find.byType(MascotWithBubble)).growth,
+        0.7,
+      );
+
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pump();
+      expect(find.text('Level 4'), findsOneWidget);
+      await tester.pump(MascotGesture.proud.duration);
+      expect(find.text('Level 4'), findsOneWidget);
+      await runOut(tester);
+      expect(find.byType(MascotCheer), findsNothing);
+    });
+
+    testWidgets('reduced motion shows the new size and words at once', (
+      tester,
+    ) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await showGrowth(tester);
+      expect(sizeOf(tester), 1);
+      await tester.pump();
+      await tester.pump();
+      expect(sizeOf(tester), 1);
+      expect(find.text('Level 4'), findsOneWidget);
       await runOut(tester);
     });
 

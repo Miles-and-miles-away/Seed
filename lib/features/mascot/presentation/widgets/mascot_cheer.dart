@@ -8,6 +8,8 @@ import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/utils/reduce_motion.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/mascot_gesture.dart';
+import 'package:seed_app/features/mascot/presentation/drawn/mascot_gestures.dart'
+    show growthCurve;
 import 'package:seed_app/features/mascot/presentation/drawn/mascot_pose.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_display.dart';
@@ -55,6 +57,7 @@ class MascotCheer extends ConsumerStatefulWidget {
       _bottomClearance = 0,
       _streakDays = null,
       _text = null,
+      growFrom = null,
       _hatched = false;
 
   const MascotCheer._jump({
@@ -64,6 +67,7 @@ class MascotCheer extends ConsumerStatefulWidget {
     required bool hatched,
     required this.gesture,
     required String? text,
+    required this.growFrom,
   }) : _onDone = onDone,
        _bottomClearance = bottomClearance,
        _streakDays = streakDays,
@@ -71,6 +75,9 @@ class MascotCheer extends ConsumerStatefulWidget {
        _text = text;
 
   final MascotGesture? gesture;
+
+  /// The old size as a share of the new one, for a mascot that grows.
+  final double? growFrom;
   final VoidCallback? _onDone;
   final double _bottomClearance;
   final int? _streakDays;
@@ -85,8 +92,9 @@ class MascotCheer extends ConsumerStatefulWidget {
   /// bottom safe area (the bottom nav's height on screens that have it).
   /// With [streakDays] the mascot dances and says the streak instead, and
   /// the days left for an egg unless this log [hatched] it. With [gesture]
-  /// it plays that and says [text]. The result completes when the mascot is
-  /// gone.
+  /// it plays that and says [text]. With [growFrom], its old size as a share
+  /// of its new one, it grows before the gesture. The result completes when
+  /// the mascot is gone.
   ///
   /// Returns null and shows nothing while one is showing, while a
   /// celebration is pending, showing or queued, or without a mascot asset.
@@ -97,6 +105,7 @@ class MascotCheer extends ConsumerStatefulWidget {
     bool hatched = false,
     MascotGesture? gesture,
     String? text,
+    double? growFrom,
   }) {
     if (_showing) return null;
     final container = ProviderScope.containerOf(context, listen: false);
@@ -125,6 +134,7 @@ class MascotCheer extends ConsumerStatefulWidget {
         hatched: hatched,
         gesture: gesture,
         text: text,
+        growFrom: growFrom,
       ),
     );
     Overlay.of(context, rootOverlay: true).insert(entry);
@@ -142,6 +152,17 @@ class _MascotCheerState extends ConsumerState<MascotCheer>
   late final _hop = AnimationController(
     vsync: this,
     duration: mascotHopDuration,
+  );
+  late final _growth = AnimationController(
+    vsync: this,
+    duration: MascotGesture.grow.duration,
+  );
+  late final double? _growFrom = _reduceMotion ? null : widget.growFrom;
+  late final _size = _growth.drive(
+    Tween<double>(
+      begin: _growFrom ?? 1,
+      end: 1,
+    ).chain(CurveTween(curve: growthCurve)),
   );
   late bool _reduceMotion;
   bool _speaking = false;
@@ -183,11 +204,20 @@ class _MascotCheerState extends ConsumerState<MascotCheer>
           .read(mascotSmileTriggerProvider.notifier)
           .triggerSmile(hold: durationCelebration);
     }
+    final grows = _growFrom != null;
     setState(() {
-      _speaking = true;
-      if (gesture != null) _play = [gesture];
+      _speaking = !grows;
+      if (gesture != null) _play = [if (grows) MascotGesture.grow, gesture];
     });
-    final stay = gesture == null ? _stay : gesture.duration + _gestureRest;
+    // The words make the mascot hop aside, so they wait for the growth.
+    if (grows) {
+      _growth.forward().then((_) {
+        if (mounted) setState(() => _speaking = true);
+      });
+    }
+    final stay =
+        (gesture == null ? _stay : gesture.duration + _gestureRest) +
+        (grows ? MascotGesture.grow.duration : Duration.zero);
     _stayTimer = Timer(stay, () {
       if (!mounted) return;
       setState(() => _speaking = false);
@@ -204,6 +234,7 @@ class _MascotCheerState extends ConsumerState<MascotCheer>
     _celebrations?.removeListener(_standAside);
     _curve.dispose();
     _hop.dispose();
+    _growth.dispose();
     _rise!.dispose();
     widget._onDone?.call();
     super.dispose();
@@ -224,13 +255,18 @@ class _MascotCheerState extends ConsumerState<MascotCheer>
       });
       return const SizedBox.shrink();
     }
-    final mascot = MascotDisplay(
+    final display = MascotDisplay(
       size: jump ? _jumpMascotSize : _mascotSize,
       showGlow: false,
       jumpOnLoad: jump && streakDays == null && widget.gesture == null,
       onJump: _hop.forward,
       play: _play,
       routine: streakDays == null || widget.gesture != null ? null : dance,
+    );
+    final mascot = ScaleTransition(
+      scale: _size,
+      alignment: mascotFeet,
+      child: display,
     );
     return IgnorePointer(
       child: Stack(
@@ -269,6 +305,7 @@ class _MascotCheerState extends ConsumerState<MascotCheer>
       child: MascotWithBubble(
         assetPath: asset,
         size: _jumpMascotSize,
+        growth: ref.watch(activeMascotGrowthProvider),
         mascot: mascot,
         bubble: _speaking
             ? (tail) => SpeechBubble(text: words, tail: tail)

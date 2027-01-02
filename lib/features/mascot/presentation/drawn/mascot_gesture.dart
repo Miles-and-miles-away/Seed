@@ -15,6 +15,7 @@ enum MascotGesture {
   yawn(gestures.yawn, gestures.yawnSeconds),
   hum(gestures.hum, gestures.humSeconds, firstStage: 2),
   nuzzle(gestures.nuzzleOnce, gestures.nuzzleOnceSeconds),
+  grow(gestures.grow, gestures.growSeconds),
   proud(gestures.proud, gestures.proudSeconds),
   sparkle(gestures.sparkle, gestures.sparkleSeconds),
   smile(gestures.smile, gestures.smileSeconds),

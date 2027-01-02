@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/core/theme/app_theme.dart';
+import 'package:seed_app/features/mascot/data/mascot_species_loader.dart';
+import 'package:seed_app/features/mascot/data/models/mascot_species_model.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/coral_painter.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot_painter.dart';
@@ -79,6 +81,7 @@ const _oneShots = <String, MascotRoutine>{
   'look around': lookAround,
   'hum': hum,
   'nod': nod,
+  'grow': grow,
   'proud': proud,
   'sparkle': sparkle,
   'rustle': rustle,
@@ -505,6 +508,25 @@ void main() {
   });
 
   for (final speciesId in drawnSpeciesIds) {
+    test('the $speciesId body never shrinks on a new level', () async {
+      final species = getSpeciesById(speciesId, await loadMascotSpecies())!;
+      var last = Size.zero;
+      for (var level = 1; level <= 50; level++) {
+        final stage = species.getStageIndexForLevel(level);
+        final body = drawnMascotPainter(speciesId, stage).body;
+        final size =
+            Size(body.halfWidth * 2, body.bottom - body.top) *
+            species.getGrowthForLevel(level);
+        expect(size.width, greaterThanOrEqualTo(last.width), reason: '$level');
+        expect(
+          size.height,
+          greaterThanOrEqualTo(last.height),
+          reason: '$level',
+        );
+        last = size;
+      }
+    });
+
     test('the $speciesId body grows wider and taller at every stage', () {
       final bodies = [
         for (final stage in _stages) drawnMascotPainter(speciesId, stage).body,
@@ -598,7 +620,10 @@ void main() {
           for (final entry in _geometryPoses(speciesId).entries) {
             final painter = drawnMascotPainter(speciesId, stage, entry.value);
             final raster = await _rasterise(tester, painter);
-            expect(raster.touchesBorder, isFalse, reason: entry.key);
+            // Only the cheer plays the growth, and nothing clips it there.
+            if (!entry.key.startsWith('grow')) {
+              expect(raster.touchesBorder, isFalse, reason: entry.key);
+            }
 
             final joints = painter.joints;
             for (final joint in [
@@ -911,6 +936,23 @@ void main() {
         expect((pose.smile - last.smile).abs(), lessThan(0.2), reason: '$i');
         last = pose;
       }
+    }
+  });
+
+  testWidgets('the proud light takes the colour of the species', (
+    tester,
+  ) async {
+    for (final (species, hue) in [('seed', 1), ('coral', 2), ('fungi', 0)]) {
+      final raster = await _rasterise(
+        tester,
+        drawnMascotPainter(species, 1, const MascotPose(glow: 0.5)),
+      );
+      final colour = raster.colourAt(const Offset(50, 8));
+      final rgb = [
+        for (final shift in [24, 16, 8]) colour >> shift & 0xFF,
+      ];
+      expect(rgb[hue], rgb.reduce(math.max), reason: species);
+      expect(rgb.toSet().length, greaterThan(1), reason: species);
     }
   });
 

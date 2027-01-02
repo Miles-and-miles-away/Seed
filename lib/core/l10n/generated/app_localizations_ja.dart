@@ -2764,7 +2764,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get factPairsSubtitle => 'ファクトと数字をペアにしよう';
 
   @override
-  String get factPairsRules => 'カードを2枚ずつめくって、ファクトとその数字を見つけよう。';
+  String get factPairsRules =>
+      '質問（?）とその答え（!）を続けてめくって、ペアにしよう。次のカードをめくると、前のカードは裏に戻ります。一度見たカードは色が薄くなります。';
 
   @override
   String factPairsFound(int found, int total) {
@@ -2808,7 +2809,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String factPairsCardHidden(int index, int total) {
+  String factPairsCardHidden(int index, int total, String face, String seen) {
     final intl.NumberFormat indexNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
     final String indexString = indexNumberFormat.format(index);
@@ -2816,12 +2817,18 @@ class AppLocalizationsJa extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String totalString = totalNumberFormat.format(total);
 
-    return '$totalString枚中$indexString枚目、裏向き';
+    String _temp0 = intl.Intl.selectLogic(face, {'clue': '質問', 'other': '答え'});
+    String _temp1 = intl.Intl.selectLogic(seen, {'true': '、確認済み', 'other': ''});
+    return '$totalString枚中$indexString枚目、$_temp0のカード、裏向き$_temp1';
   }
 
   @override
-  String factPairsCardMatched(String text) {
-    return '$text、ペア成立';
+  String factPairsCardMatched(String text, int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return '$text、ペア成立、$numberString組目';
   }
 
   @override

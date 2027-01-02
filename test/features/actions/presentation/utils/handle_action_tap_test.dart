@@ -13,6 +13,7 @@ import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
+import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/core/utils/log_error_message.dart';
 import 'package:seed_app/features/actions/data/models/action_log_model.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
@@ -27,6 +28,8 @@ import 'package:seed_app/features/eco_dex/presentation/providers/eco_dex_provide
 import 'package:seed_app/features/eco_dex/presentation/screens/eco_dex_celebration_screen.dart';
 import 'package:seed_app/features/mascot/data/models/egg_model.dart';
 import 'package:seed_app/features/mascot/data/models/evolution_stage_model.dart';
+import 'package:seed_app/features/mascot/data/models/mascot_model.dart';
+import 'package:seed_app/features/mascot/data/models/mascot_species_model.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/mascot_gesture.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_cheer.dart';
@@ -136,6 +139,18 @@ const _learn = ActionModel(
   isLearnOnly: true,
 );
 
+final _species = MascotSpeciesModel(
+  id: 'seed',
+  nameEn: '',
+  nameJa: '',
+  descriptionEn: '',
+  descriptionJa: '',
+  evolutionStages: [
+    for (final level in [1, 10, 25, 50])
+      EvolutionStageModel(level: level, assetPath: '', nameEn: '', nameJa: ''),
+  ],
+);
+
 ActionLogResult _result({
   int? milestoneWeek,
   bool challengeCompleted = false,
@@ -148,13 +163,14 @@ ActionLogResult _result({
   bool isLongestStreak = false,
   int? newLevel,
   String? hatchedMascotId,
+  int points = 20,
 }) => ActionLogResult(
   actionLog: ActionLogModel(
     id: 'log-1',
     actionId: 'walk',
     actionName: 'Walk instead of drive',
     category: 'transport',
-    points: 20,
+    points: points,
     co2Grams: 500,
     loggedAt: DateTime(2026, 6),
   ),
@@ -221,6 +237,7 @@ void main() {
     String? mascotAsset,
     int? stageLevel,
     bool celebrationPending = false,
+    MascotModel? mascot,
   }) async {
     final router = GoRouter(
       routes: [
@@ -275,6 +292,8 @@ void main() {
           mascotCelebrationPendingProvider.overrideWith(
             (_) => celebrationPending,
           ),
+          activeMascotProvider.overrideWith((_) => Stream.value(mascot)),
+          activeSpeciesProvider.overrideWith((_) => _species),
           sdgGoalsDataProvider.overrideWith(
             (_) async => const SdgGoalsData(goals: [], goalMap: {}),
           ),
@@ -289,6 +308,7 @@ void main() {
     // The shell and SeedApp keep these alive; mirror that here.
     ProviderScope.containerOf(tester.element(find.byType(ElevatedButton)))
       ..listen(currentUserProvider, (_, _) {})
+      ..listen(activeMascotProvider, (_, _) {})
       ..listen(userSettingsProvider, (_, _) {});
   }
 
@@ -666,6 +686,7 @@ void main() {
       bool celebrationPending = false,
       String mascotAsset = _svg,
       int? stageLevel,
+      MascotModel? mascot,
     }) async {
       log.result = result;
       await pumpHost(
@@ -674,6 +695,7 @@ void main() {
         mascotAsset: mascotAsset,
         stageLevel: stageLevel,
         celebrationPending: celebrationPending,
+        mascot: mascot,
       );
       await tapAndConfirm(tester, until: find.text('Action logged!'));
       await tester.pump();
@@ -743,6 +765,29 @@ void main() {
       expect(cheer(tester).gesture, MascotGesture.proud);
       await drain(tester);
     });
+
+    for (final (level, points, growFrom) in const [
+      (4, 20, 0.70 / 0.78),
+      (5, 20, null),
+      (5, 40, 0.70 / 0.78),
+      (10, 200, null),
+    ]) {
+      testWidgets('reaching level $level with $points points grows '
+          '${growFrom == null ? 'nothing' : 'the mascot'}', (tester) async {
+        await logWith(
+          tester,
+          _result(newMascotLevel: level, points: points),
+          mascot: MascotModel(
+            id: 'm',
+            speciesId: 'seed',
+            mascotLevel: level,
+            mascotPoints: calculatePointsForLevel(level),
+          ),
+        );
+        expect(cheer(tester).growFrom, growFrom);
+        await drain(tester);
+      });
+    }
 
     testWidgets('a lucky first log swaps the dance for a rare gesture', (
       tester,

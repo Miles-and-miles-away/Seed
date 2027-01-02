@@ -147,7 +147,7 @@ class MascotPose {
   /// none.
   final double stars;
 
-  /// Progress of the gold light behind the mascot; 0 and 1 show none.
+  /// Progress of the light behind the mascot; 0 and 1 show none.
   final double glow;
 
   /// Progress of the gesture that only this species has, such as the fish

@@ -359,6 +359,9 @@ class SproutPainter extends DrawnMascotPainter {
   Color get outline => const Color(0xFF3A1408);
 
   @override
+  Color get glowColor => const Color(0xFF81C784);
+
+  @override
   FacePalette get facePalette => _facePalette;
 
   @override
