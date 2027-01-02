@@ -1023,6 +1023,54 @@ void main() {
     expect(drops, greaterThan(0));
   });
 
+  test('a wide crown covers the rope end, the body stays behind it', () async {
+    const size = Size(900, 1170);
+    const rope = Color(0xFFF3E3C0);
+    // With land only on the right, the sleeper lies the other way round.
+    final worlds = [
+      (_world, 1),
+      (GardenWorld({GardenPlace.right: _largest}), -1),
+    ];
+    for (final (world, head) in worlds) {
+      final view = GardenView.fit(size, world);
+      final foot = view.project(sleepSpotOf(world));
+      animator
+        ..sync(const {}, world: world, today: _day)
+        ..setNight(enabled: true, atOnce: true);
+      for (final speciesId in drawnSpeciesIds) {
+        Future<({int end, int middle})> ropeAt(int stage) async {
+          final life = GardenLifePainter(
+            view: view,
+            animator: animator,
+            speciesId: speciesId,
+            stage: stage,
+            today: _day,
+            openBeds: const {},
+            selected: null,
+            dark: false,
+          );
+          final spots = _spots(
+            await _pixels(life, size),
+            rope,
+            size.width,
+          ).map((spot) => (spot.dx - foot.dx) * head / view.designScale);
+          return (
+            end: spots.where((x) => x > 20 && x < 30).length,
+            middle: spots.where((x) => x.abs() < 12).length,
+          );
+        }
+
+        final small = await ropeAt(1);
+        final grown = await ropeAt(4);
+        final reason = '$speciesId, head $head';
+        printOnFailure('$reason: $small, $grown');
+        expect(small.middle, greaterThan(0), reason: reason);
+        expect(grown.middle, small.middle, reason: reason);
+        expect(grown.end, lessThan(small.end * 0.5), reason: reason);
+      }
+    }
+  });
+
   test('a can in the hand goes behind the body in a turn', () async {
     final view = GardenView.fit(const Size(900, 1170), _world);
     const bed = (x: 1, y: 1);

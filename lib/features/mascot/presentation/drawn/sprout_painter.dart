@@ -352,6 +352,13 @@ class SproutPainter extends DrawnMascotPainter {
   Path get bodyOutline => _bodyPaths[stage - 1];
 
   @override
+  Path? get crownArea => stage < 4
+      ? null
+      : DrawnMascotPainter.withLine(
+          _turnedCanopy,
+        ).transform(topTransform().storage);
+
+  @override
   double get headRight =>
       stage == 4 ? _perch.dx + _birdTail.getBounds().right : super.headRight;
 

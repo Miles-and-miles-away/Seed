@@ -199,6 +199,34 @@ abstract class DrawnMascotPainter extends CustomPainter {
 
   MascotBody get body;
   Path get bodyOutline;
+
+  /// The crown that can hang over what holds the body, with its line.
+  Path? get crownArea => null;
+
+  /// [piece] with the room that the line around it takes.
+  static Path withLine(Path piece) {
+    final Rect(:center, :width, :height) = piece.getBounds();
+    final line = outlineWidth + inkShift.distance * 2;
+    final grown = Matrix4.translationValues(center.dx, center.dy, 0)
+      ..scaleByDouble(1 + line / width, 1 + line / height, 1, 1)
+      ..translateByDouble(-center.dx, -center.dy, 0, 1);
+    return piece.transform(grown.storage);
+  }
+
+  /// Leaves only [crown], without the part that the body hides.
+  void clipToCrown(Canvas canvas, Path crown) {
+    final place = bodyTransform.storage;
+    final area = crown.transform(place);
+    final outside = Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRect(area.getBounds())
+      ..addPath(bodyOutline, Offset.zero, matrix4: place);
+    // A soft edge would show as a seam where the crown meets itself.
+    canvas
+      ..clipPath(area, doAntiAlias: false)
+      ..clipPath(outside, doAntiAlias: false);
+  }
+
   Color get outline;
 
   /// The light theme colour of the species, for [paintGlow].
@@ -534,16 +562,21 @@ abstract class DrawnMascotPainter extends CustomPainter {
     Offset? root,
     double share = 1,
   }) {
-    final pivot = root ?? rig.top;
     canvas
       ..save()
-      ..translate(pivot.dx, pivot.dy)
-      ..rotate(pose.topSway * share)
-      ..translate(0, _tipDrop * pose.tip)
-      ..scale(1, 1 - _tipFlat * pose.tip)
-      ..translate(-pivot.dx, -pivot.dy);
+      ..transform(topTransform(root: root, share: share).storage);
     draw();
     canvas.restore();
+  }
+
+  /// How [paintTop] places what it draws.
+  Matrix4 topTransform({Offset? root, double share = 1}) {
+    final pivot = root ?? rig.top;
+    return Matrix4.translationValues(pivot.dx, pivot.dy, 0)
+      ..rotateZ(pose.topSway * share)
+      ..translateByDouble(0, _tipDrop * pose.tip, 0, 1)
+      ..scaleByDouble(1, 1 - _tipFlat * pose.tip, 1, 1)
+      ..translateByDouble(-pivot.dx, -pivot.dy, 0, 1);
   }
 
   @override

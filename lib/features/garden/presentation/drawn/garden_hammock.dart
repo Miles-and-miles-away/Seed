@@ -46,6 +46,7 @@ Rect hammockRect(GardenView view) {
 
 /// A cloth between two posts. [paintSleeper] draws in screen units, behind
 /// the front of the cloth, with its head to the left if [mirrored].
+/// [paintCrown] draws on top of it all.
 void paintHammock(
   Canvas canvas,
   GardenView view, {
@@ -53,6 +54,7 @@ void paintHammock(
   required Color? light,
   bool mirrored = false,
   void Function()? paintSleeper,
+  void Function()? paintCrown,
 }) {
   final foot = view.project(sleepSpotOf(view.world));
   final unit = view.designScale;
@@ -114,6 +116,12 @@ void paintHammock(
     ..restore()
     ..stroke(_front, plantOutline, gardenOutlineWidth);
   brush.inkedStroke(_curve(_sag), _rope, 2.2);
+  if (paintCrown != null) {
+    canvas
+      ..scale(1 / unit)
+      ..translate(-foot.dx, -foot.dy);
+    paintCrown();
+  }
   canvas.restore();
 }
 
@@ -134,7 +142,7 @@ final Path _front = _curve(_sag)
   )
   ..close();
 
-/// Leaves room on the right, where a wide crown can hang over the post.
+/// Leaves room on the right, where the head lies.
 final Path _aboveRim = _curve(_sag)
   ..lineTo(_clothX, _clothTop + _overhang)
   ..lineTo(200, _clothTop + _overhang)

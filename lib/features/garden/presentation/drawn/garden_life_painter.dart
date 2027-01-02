@@ -243,6 +243,7 @@ class GardenLifePainter extends CustomPainter {
     light: dark ? plantMoonlight : null,
     mirrored: animator.turn < 0,
     paintSleeper: _inHammock ? () => _paintMascot(canvas) : null,
+    paintCrown: _inHammock ? () => _paintMascot(canvas, crownOnly: true) : null,
   );
 
   /// The room for a tap, which a small mascot does not shrink.
@@ -439,10 +440,12 @@ class GardenLifePainter extends CustomPainter {
   static bool _armless(DrawnMascotPainter painter) =>
       painter.rig.armLength == 0;
 
-  void _paintMascot(Canvas canvas) {
+  void _paintMascot(Canvas canvas, {bool crownOnly = false}) {
     final gardener = animator.gardener;
     final walking = gardener.activity == GardenerActivity.walk;
     final painter = mascot;
+    final crown = crownOnly ? painter.crownArea : null;
+    if (crownOnly && crown == null) return;
     final bounce = _armless(painter) ? _hopBounce : _walkBounce;
     final lift = walking
         ? strollBounce(animator.walkSeconds) * bounce * animator.stride
@@ -461,6 +464,7 @@ class GardenLifePainter extends CustomPainter {
         ..rotate(_hammockRoll * animator.inHammock)
         ..translate(-face.dx, -face.dy);
     }
+    if (crown != null) painter.clipToCrown(canvas, crown);
     const size = Size.square(DrawnMascotPainter.designSize);
     final away = animator.pose.away;
     final inFront = _armless(painter)
