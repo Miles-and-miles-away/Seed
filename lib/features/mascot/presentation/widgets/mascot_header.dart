@@ -66,36 +66,39 @@ class _MascotHeaderState extends ConsumerState<MascotHeader>
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SizedBox(
-            width: 150,
-            child: Form(
-              key: _renameFormKey,
-              child: TextFormField(
-                controller: _renameController,
-                autofocus: true,
-                textAlign: TextAlign.center,
-                maxLength: AppConstants.maxMascotNameLength,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-                decoration: InputDecoration(
-                  isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: spacingMd,
-                    vertical: spacingSm,
+          Flexible(
+            child: SizedBox(
+              width: 150,
+              child: Form(
+                key: _renameFormKey,
+                child: TextFormField(
+                  controller: _renameController,
+                  autofocus: true,
+                  textAlign: TextAlign.center,
+                  maxLength: AppConstants.maxMascotNameLength,
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
                   ),
-                  border: OutlineInputBorder(borderRadius: borderRadiusSm),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: spacingMd,
+                      vertical: spacingSm,
+                    ),
+                    border: OutlineInputBorder(borderRadius: borderRadiusSm),
+                  ),
+                  validator: (value) {
+                    final l10n = AppLocalizations.of(context);
+                    if (value == null || value.trim().isEmpty) {
+                      return l10n.mascotNameRequired;
+                    }
+                    if (value.trim().length >
+                        AppConstants.maxMascotNameLength) {
+                      return l10n.mascotNameTooLong;
+                    }
+                    return null;
+                  },
                 ),
-                validator: (value) {
-                  final l10n = AppLocalizations.of(context);
-                  if (value == null || value.trim().isEmpty) {
-                    return l10n.mascotNameRequired;
-                  }
-                  if (value.trim().length > AppConstants.maxMascotNameLength) {
-                    return l10n.mascotNameTooLong;
-                  }
-                  return null;
-                },
               ),
             ),
           ),

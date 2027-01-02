@@ -745,22 +745,37 @@ void main() {
     group('the quick stats', () {
       setUpAll(loadTestFonts);
 
-      for (final language in ['en', 'ja', 'es']) {
-        testWidgets('fit large text in $language', (tester) async {
-          sizeViewport(tester, size: const Size(360, 2000));
+      for (final (language, width, scale) in [
+        for (final language in ['en', 'ja', 'es']) ...[
+          (language, 360.0, 2.0),
+          (language, 360.0, 3.0),
+          (language, 320.0, 3.0),
+        ],
+      ]) {
+        testWidgets('fit text of ${scale}x at ${width}pt in $language', (
+          tester,
+        ) async {
+          sizeViewport(tester, size: Size(width, 3000));
           await pumpHomeScreen(
             tester,
             hasMascot: true,
             locale: Locale(language),
-            textScaler: const TextScaler.linear(2),
+            textScaler: TextScaler.linear(scale),
             overrides: [
               userOverride(
-                const AppUserModel(uid: 'u', email: 'e', points: 12345),
+                const AppUserModel(uid: 'u', email: 'e', points: 1234567),
               ),
             ],
           );
           await tester.pump();
-          expect(find.textContaining('345'), findsOneWidget);
+          final points = find.textContaining('567');
+          final room = find
+              .ancestor(of: points, matching: find.byType(Flexible))
+              .first;
+          expect(
+            tester.getSize(room).width,
+            greaterThanOrEqualTo(tester.getRect(points).width - 0.01),
+          );
           expect(tester.takeException(), isNull);
           await disposeAndFlush(tester);
         });
