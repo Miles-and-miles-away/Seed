@@ -4376,7 +4376,7 @@ abstract class AppLocalizations {
   /// No description provided for @factPairsRules.
   ///
   /// In en, this message translates to:
-  /// **'Turn over two cards at a time. Find each fact\'s number.'**
+  /// **'Match each question (?) to its answer (!). Each new card covers the one before. Cards you have seen fade.'**
   String get factPairsRules;
 
   /// No description provided for @factPairsFound.
@@ -4412,14 +4412,14 @@ abstract class AppLocalizations {
   /// No description provided for @factPairsCardHidden.
   ///
   /// In en, this message translates to:
-  /// **'Card {index} of {total}, face down'**
-  String factPairsCardHidden(int index, int total);
+  /// **'{face, select, clue{Question card} other{Answer card}} {index} of {total}, face down{seen, select, true{, already seen} other{}}'**
+  String factPairsCardHidden(int index, int total, String face, String seen);
 
   /// No description provided for @factPairsCardMatched.
   ///
   /// In en, this message translates to:
-  /// **'{text}, matched'**
-  String factPairsCardMatched(String text);
+  /// **'{text}, matched, pair {number}'**
+  String factPairsCardMatched(String text, int number);
 
   /// No description provided for @factGamesPlayAgain.
   ///

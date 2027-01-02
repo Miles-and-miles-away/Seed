@@ -262,7 +262,9 @@ void main() {
       expect(find.text('Moves: 1'), findsOneWidget);
     });
 
-    testWidgets('a miss turns back after 1200ms', (tester) async {
+    testWidgets('each new card covers and fades the one before', (
+      tester,
+    ) async {
       sizeViewport(tester);
       final pool = playableFacts(6);
       final board = firstDeal(pool);
@@ -270,29 +272,65 @@ void main() {
       await tester.pumpAndSettle();
 
       final (a, b) = _miss(board);
-      await tester.tap(_cardAt(a));
-      await tester.pump();
-      await tester.tap(_cardAt(b));
-      await tester.pump();
-      expect(_stateOf(tester, a), FactCardState.faceUp);
+      await _tapCard(tester, a);
+      await _tapCard(tester, b);
+      await tester.pump(const Duration(seconds: 30));
+      expect(_stateOf(tester, a), FactCardState.faceDown);
       expect(_stateOf(tester, b), FactCardState.faceUp);
       expect(find.byType(InfoSheet), findsNothing);
-
-      // Taps during the hold are ignored.
-      final third = List.generate(
-        12,
-        (i) => i,
-      ).firstWhere((i) => i != a && i != b);
-      await tester.tap(_cardAt(third));
-      await tester.pump(durationCelebration - const Duration(milliseconds: 1));
-      expect(_stateOf(tester, a), FactCardState.faceUp);
-      expect(_stateOf(tester, third), FactCardState.faceDown);
-
-      await tester.pump(const Duration(milliseconds: 1));
-      expect(_stateOf(tester, a), FactCardState.faceDown);
-      expect(_stateOf(tester, b), FactCardState.faceDown);
       expect(find.text('Moves: 1'), findsOneWidget);
+      expect([
+        for (final (i, tile)
+            in tester
+                .widgetList<FactCardTile>(find.byType(FactCardTile))
+                .indexed)
+          if (tile.seen) i,
+      ], unorderedEquals([a, b]));
+
+      final partner = _pairs(board)
+          .map((p) => p.$1 == b ? p.$2 : (p.$2 == b ? p.$1 : null))
+          .nonNulls
+          .single;
+      await _tapCard(tester, partner);
+      expect(_stateOf(tester, b), FactCardState.matched);
+      expect(find.text('Moves: 2'), findsOneWidget);
+    });
+
+    testWidgets('solved cards show their pair number in solving order', (
+      tester,
+    ) async {
+      sizeViewport(tester);
+      final pool = playableFacts(6);
+      final pairs = _pairs(firstDeal(pool)).reversed.take(2).toList();
+      await tester.pumpWidget(buildScreen(pool: pool));
       await tester.pumpAndSettle();
+      for (final (i, (a, b)) in pairs.indexed) {
+        await _tapCard(tester, a);
+        await _tapCard(tester, b);
+        await _closeSheet(tester);
+        for (final card in [a, b]) {
+          expect(
+            find.descendant(of: _cardAt(card), matching: find.text('${i + 1}')),
+            findsOneWidget,
+          );
+        }
+      }
+    });
+
+    testWidgets('face-down backs tell questions from answers', (tester) async {
+      sizeViewport(tester);
+      final board = firstDeal(playableFacts(6));
+      await tester.pumpWidget(buildScreen());
+      await tester.pumpAndSettle();
+      for (final (i, card) in board.cards.indexed) {
+        expect(
+          find.descendant(
+            of: _cardAt(i),
+            matching: find.text(card.face == FactFace.clue ? '?' : '!'),
+          ),
+          findsOneWidget,
+        );
+      }
     });
 
     testWidgets('a finished board celebrates, reopens facts and deals again', (
@@ -311,13 +349,11 @@ void main() {
       final (missA, missB) = _miss(board);
       await _tapCard(tester, missA);
       await _tapCard(tester, missB);
-      await tester.pump(durationCelebration);
-      await tester.pumpAndSettle();
       await _matchAll(tester, board);
 
       expect(find.text('Pairs: 6 of 6'), findsOneWidget);
-      expect(find.text('All pairs found in 7 moves'), findsOneWidget);
-      expect(analytics.events, ['opened', 'finished:6:7']);
+      expect(find.text('All pairs found in 8 moves'), findsOneWidget);
+      expect(analytics.events, ['opened', 'finished:6:8']);
 
       expect(find.byType(InfoSheet), findsNothing);
       expect(find.byType(MascotCheer), findsOneWidget);
@@ -339,7 +375,7 @@ void main() {
       expect(find.text('Moves: 0'), findsOneWidget);
       expect(find.text('Play again'), findsNothing);
       expect(_cardTexts(tester), [for (final c in next.cards) c.text]);
-      expect(analytics.events, ['opened', 'finished:6:7']);
+      expect(analytics.events, ['opened', 'finished:6:8']);
     });
 
     testWidgets('a finished board brings its panel into view and says so', (
@@ -397,11 +433,13 @@ void main() {
       final board = firstDeal(pool);
       await tester.pumpWidget(buildScreen(pool: pool));
       await tester.pumpAndSettle();
-
+      final kind = board.cards.first.face == FactFace.clue
+          ? 'Question'
+          : 'Answer';
       expect(
         tester.getSemantics(_cardAt(0)),
         matchesSemantics(
-          label: 'Card 1 of 12, face down',
+          label: '$kind card 1 of 12, face down',
           isButton: true,
           hasEnabledState: true,
           isEnabled: true,
@@ -416,12 +454,21 @@ void main() {
       expect(
         tester.getSemantics(_cardAt(a)),
         matchesSemantics(
-          label: '${board.cards[a].text}, matched',
+          label: '${board.cards[a].text}, matched, pair 1',
           isButton: true,
           hasEnabledState: true,
           isEnabled: true,
           hasTapAction: true,
         ),
+      );
+      final (missA, missB) = _pairs(board)[1];
+      final other = _pairs(board)[2].$1;
+      await _tapCard(tester, missA);
+      await _tapCard(tester, other);
+      await _tapCard(tester, missB);
+      expect(
+        tester.getSemantics(_cardAt(missA)).label,
+        endsWith('card ${missA + 1} of 12, face down, already seen'),
       );
       semantics.dispose();
     });
@@ -433,7 +480,9 @@ void main() {
       sizeViewport(tester);
       await tester.pumpWidget(buildScreen(locale: const Locale('ja')));
       await tester.pumpAndSettle();
-      expect(tester.getSemantics(_cardAt(0)).label, '12枚中1枚目、裏向き');
+      final first = firstDeal(playableFacts(6), 'ja').cards.first;
+      final kind = first.face == FactFace.clue ? '質問' : '答え';
+      expect(tester.getSemantics(_cardAt(0)).label, '12枚中1枚目、$kindのカード、裏向き');
       semantics.dispose();
     });
 
@@ -456,12 +505,10 @@ void main() {
       expect(said(), [board.cards[missA].text]);
       await _tapCard(tester, missB);
       expect(said(), ['${board.cards[missB].text}\nNot a pair']);
-      await tester.pump(durationCelebration);
-      await tester.pumpAndSettle();
 
       final (a, b) = _pairs(board).first;
       await _tapCard(tester, a);
-      expect(said(), [board.cards[a].text]);
+      expect(said(), ['${board.cards[a].text}\nNot a pair']);
       await _tapCard(tester, b);
       expect(said(), ['${board.cards[b].text}\nPair found']);
       await _closeSheet(tester);

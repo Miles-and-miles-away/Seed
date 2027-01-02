@@ -6,6 +6,14 @@ import 'evolution_stage_model.dart';
 part 'mascot_species_model.freezed.dart';
 part 'mascot_species_model.g.dart';
 
+/// The drawn sizes that each stage grows through, as shares of the full
+/// size. The levels of a stage are split evenly between its sizes.
+const List<List<double>> _growthSizes = [
+  [0.7, 0.78, 0.86],
+  [0.8, 0.87, 0.94],
+  [0.92, 1],
+];
+
 /// Represents a mascot species definition.
 ///
 /// This is the "template" for mascots. Each species has a name, description,
@@ -75,6 +83,18 @@ extension MascotSpeciesModelX on MascotSpeciesModel {
       }
     }
     return index;
+  }
+
+  /// Gets the drawn size at a given level, as a share of the full size.
+  double getGrowthForLevel(int level) {
+    final stage = getStageIndexForLevel(level);
+    if (stage >= evolutionStages.length || stage > _growthSizes.length) {
+      return 1;
+    }
+    final sizes = _growthSizes[stage - 1];
+    final first = evolutionStages[stage - 1].level;
+    final levels = evolutionStages[stage].level - first;
+    return sizes[(level - first) * sizes.length ~/ levels];
   }
 
   /// Gets the next evolution stage, or null if at max.

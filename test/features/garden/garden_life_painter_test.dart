@@ -155,6 +155,15 @@ void main() {
     ));
   });
 
+  test('a small mascot is as easy to tap as a large one', () {
+    final foot = view.project(animator.gardener.position);
+    final head = foot - Offset(0, 54 * view.designScale);
+    for (final growth in [1.0, 0.7]) {
+      animator.growth = growth;
+      expect(hit(const {}, head), (mascot: true, bed: null));
+    }
+  });
+
   test('a tap on the mascot makes it wave', () {
     animator
       ..tick(0.05)
@@ -1088,203 +1097,225 @@ void main() {
     expect(spins, greaterThanOrEqualTo(5));
   });
 
-  group('a mascot with no arms', () {
-    final view = GardenView.fit(const Size(900, 1170), _world);
-    final unit = view.designScale * 0.85;
+  for (final (growth, size) in const [
+    (0.7, Size(1260, 1638)),
+    (1.0, Size(900, 1170)),
+  ]) {
+    group('a mascot with no arms at size $growth', () {
+      final view = GardenView.fit(size, _world);
+      final full = view.designScale * 0.85;
+      final unit = full * growth;
 
-    GardenLifePainter painterOf(String speciesId) => GardenLifePainter(
-      view: view,
-      animator: animator,
-      speciesId: speciesId,
-      stage: 1,
-      today: _day,
-      openBeds: const {},
-      selected: null,
-      dark: false,
-    );
+      setUp(() => animator.growth = growth);
 
-    void start(GardenTile bed, {required bool can}) {
-      final thirsty = {bed: _thirsty};
-      final sown = {
-        bed: (kind: PlantKind.pinwheel, waterings: 0, lastWatered: ''),
-      };
-      animator.sync(can ? thirsty : const {}, world: _world, today: _day);
-      can ? animator.water(bed) : animator.plant(bed);
-      animator.sync(
-        can ? {bed: _thirsty.wateredOn(_day)} : sown,
-        world: _world,
+      GardenLifePainter painterOf(String speciesId) => GardenLifePainter(
+        view: view,
+        animator: animator,
+        speciesId: speciesId,
+        stage: 1,
         today: _day,
+        openBeds: const {},
+        selected: null,
+        dark: false,
       );
-    }
 
-    bool holding() => switch (animator.gardener.task?.activity) {
-      GardenerActivity.water || GardenerActivity.plant => true,
-      _ => false,
-    };
+      void start(GardenTile bed, {required bool can}) {
+        final thirsty = {bed: _thirsty};
+        final sown = {
+          bed: (kind: PlantKind.pinwheel, waterings: 0, lastWatered: ''),
+        };
+        animator.sync(can ? thirsty : const {}, world: _world, today: _day);
+        can ? animator.water(bed) : animator.plant(bed);
+        animator.sync(
+          can ? {bed: _thirsty.wateredOn(_day)} : sown,
+          world: _world,
+          today: _day,
+        );
+      }
 
-    test('keeps each tool at its mouth and above the ground', () async {
-      var hops = 0;
-      for (final id in drawnSpeciesIds) {
-        for (final (can, bed, color) in const [
-          (true, _front, _canBlue),
-          (false, _back, _paper),
+      bool holding() => switch (animator.gardener.task?.activity) {
+        GardenerActivity.water || GardenerActivity.plant => true,
+        _ => false,
+      };
+
+      test('keeps each tool at its mouth and above the ground', () async {
+        var hops = 0;
+        for (final id in drawnSpeciesIds) {
+          for (final (can, bed, color) in const [
+            (true, _front, _canBlue),
+            (false, _back, _paper),
+          ]) {
+            start(bed, can: can);
+            var seen = 0;
+            for (var frame = 0; holding(); frame++) {
+              animator.tick(1 / 60);
+              if (!holding() || animator.pose.away || frame % 6 != 0) continue;
+              final reason = '$id can $can $frame';
+              final life = painterOf(id);
+              final mascot = life.mascot;
+              final walking =
+                  animator.gardener.activity == GardenerActivity.walk;
+              final lift = walking
+                  ? strollBounce(animator.walkSeconds) * _hop * animator.stride
+                  : 0.0;
+              final ground = view.project(animator.gardener.position);
+              final foot = ground - Offset(0, lift * unit);
+              final mouth = MatrixUtils.transformPoint(
+                mascot.bodyTransform,
+                Offset(
+                  50 + mascot.pose.slide * mascot.body.halfWidth,
+                  mascot.mouthLine,
+                ),
+              );
+              final at =
+                  foot +
+                  (mouth - const Offset(50, 96)).scale(
+                    unit * animator.turn,
+                    unit,
+                  );
+              final tool = _spots(
+                await _pixels(life, view.size),
+                color,
+                size.width,
+              );
+              final gap = tool
+                  .map((spot) => (spot - at).distance)
+                  .reduce(math.min);
+              expect(gap / unit, lessThan(3), reason: reason);
+              final middle =
+                  tool.reduce((a, b) => a + b) / tool.length.toDouble();
+              expect(
+                (middle - at).distance / unit,
+                lessThan(10),
+                reason: reason,
+              );
+              final low = tool.map((spot) => spot.dy).reduce(math.max);
+              expect(low, lessThanOrEqualTo(ground.dy), reason: reason);
+              seen++;
+              if (!can || !walking) continue;
+              final place = GardenLifePainter.inMouth(
+                mascot,
+                0,
+                can: true,
+                lift: lift,
+              );
+              final base =
+                  MatrixUtils.transformRect(place, canBody).bottom - 96;
+              expect(
+                (low - foot.dy) / unit - base,
+                closeTo(-1.8, 0.8),
+                reason: reason,
+              );
+              hops++;
+            }
+            expect(seen, greaterThan(10));
+          }
+        }
+        expect(hops, greaterThan(10));
+      });
+
+      test('hides the can behind its back', () async {
+        start(_mascotBed, can: true);
+        while (!animator.pose.away || animator.pose.slide != 0) {
+          animator.tick(1 / 60);
+        }
+        expect(holding(), isTrue);
+        for (final id in drawnSpeciesIds) {
+          final bytes = await _pixels(painterOf(id), view.size);
+          expect(_count(bytes, _canBlue), 0, reason: id);
+          expect(_count(bytes, _roseBlue), 0, reason: id);
+        }
+      });
+
+      test('lets water and seeds out of the tool on both sides', () async {
+        for (final (can, progress, opening, falling) in const [
+          (true, 0.5, Offset(17, 2), _dropBlue),
+          (false, 0.25, Offset(0, -10), _grain),
+        ]) {
+          final turns = <double>{};
+          for (final bed in _world.beds) {
+            start(bed, can: can);
+            while ((animator.taskProgress ?? 0) < progress) {
+              animator.tick(1 / 60);
+            }
+            final turn = animator.turn;
+            turns.add(turn);
+            final life = painterOf('coral');
+            final out = MatrixUtils.transformPoint(
+              GardenLifePainter.inMouth(
+                life.mascot,
+                pourTilt(animator.taskProgress!),
+                can: can,
+              ),
+              opening,
+            );
+            final from =
+                view.project(animator.gardener.position) +
+                (out - const Offset(50, 96)).scale(unit * turn, unit);
+            final fall = _spots(
+              await _pixels(life, view.size),
+              falling,
+              size.width,
+            );
+            final gap = fall.map((spot) => (spot - from).distance);
+            expect(gap.reduce(math.min) / full, lessThan(4), reason: '$bed');
+            for (final spot in fall) {
+              expect((spot.dx - from.dx) * turn / full, greaterThan(-4));
+            }
+            while (holding()) {
+              animator.tick(1 / 60);
+            }
+          }
+          expect(turns, {1, -1});
+        }
+      });
+
+      test('turns its face to the bed and back without a jump', () {
+        final life = painterOf('coral');
+        double toolSide() {
+          final mascot = life.mascot;
+          final hold = MatrixUtils.transformPoint(
+            GardenLifePainter.inMouth(mascot, 0, can: true),
+            Offset.zero,
+          );
+          return (hold.dx - 50) / mascot.body.halfWidth * animator.turn;
+        }
+
+        var turnedBack = 0;
+        for (final (can, bed) in const [
+          (true, _mascotBed),
+          (false, (x: 1, y: 5)),
+          (true, _front),
         ]) {
           start(bed, can: can);
-          var seen = 0;
-          for (var frame = 0; holding(); frame++) {
+          var last = toolSide();
+          var most = 0.0;
+          var idle = 0;
+          for (var frame = 0; frame < 20 * 60; frame++) {
             animator.tick(1 / 60);
-            if (!holding() || animator.pose.away || frame % 6 != 0) continue;
-            final reason = '$id can $can $frame';
-            final life = painterOf(id);
-            final mascot = life.mascot;
-            final walking = animator.gardener.activity == GardenerActivity.walk;
-            final lift = walking
-                ? strollBounce(animator.walkSeconds) * _hop * animator.stride
-                : 0.0;
-            final ground = view.project(animator.gardener.position);
-            final foot = ground - Offset(0, lift * unit);
-            final mouth = MatrixUtils.transformPoint(
-              mascot.bodyTransform,
-              Offset(
-                50 + mascot.pose.slide * mascot.body.halfWidth,
-                mascot.mouthLine,
-              ),
-            );
-            final at =
-                foot +
-                (mouth - const Offset(50, 96)).scale(
-                  unit * animator.turn,
-                  unit,
-                );
-            final tool = _spots(await _pixels(life, view.size), color, 900);
-            final gap = tool
-                .map((spot) => (spot - at).distance)
-                .reduce(math.min);
-            expect(gap / unit, lessThan(3), reason: reason);
-            final middle =
-                tool.reduce((a, b) => a + b) / tool.length.toDouble();
-            expect((middle - at).distance / unit, lessThan(10), reason: reason);
-            final low = tool.map((spot) => spot.dy).reduce(math.max);
-            expect(low, lessThanOrEqualTo(ground.dy), reason: reason);
-            seen++;
-            if (!can || !walking) continue;
-            final place = GardenLifePainter.inMouth(
-              mascot,
-              0,
-              can: true,
-              lift: lift,
-            );
-            final base = MatrixUtils.transformRect(place, canBody).bottom - 96;
-            expect(
-              (low - foot.dy) / unit - base,
-              closeTo(-1.8, 0.8),
-              reason: reason,
-            );
-            hops++;
+            final reason = '$bed $frame';
+            expect(toolSide(), closeTo(last, 0.5), reason: reason);
+            last = toolSide();
+            idle = holding() ? 0 : idle + 1;
+            if (animator.pose.away || animator.pose.slide != 0) continue;
+            final MascotPose(:slide, :gaze) = life.mascot.pose;
+            if (idle > 20) expect(slide, 0, reason: reason);
+            if (animator.taskProgress != null) most = math.max(most, slide);
+            if (slide >= 0) continue;
+            expect(gaze.dx, lessThan(animator.pose.gaze.dx), reason: reason);
+            turnedBack++;
           }
-          expect(seen, greaterThan(10));
+          expect(most, greaterThan(0.4), reason: '$bed');
         }
-      }
-      expect(hops, greaterThan(10));
-    });
-
-    test('hides the can behind its back', () async {
-      start(_mascotBed, can: true);
-      while (!animator.pose.away || animator.pose.slide != 0) {
-        animator.tick(1 / 60);
-      }
-      expect(holding(), isTrue);
-      for (final id in drawnSpeciesIds) {
-        final bytes = await _pixels(painterOf(id), view.size);
-        expect(_count(bytes, _canBlue), 0, reason: id);
-        expect(_count(bytes, _roseBlue), 0, reason: id);
-      }
-    });
-
-    test('lets water and seeds out of the tool on both sides', () async {
-      for (final (can, progress, opening, falling) in const [
-        (true, 0.5, Offset(17, 2), _dropBlue),
-        (false, 0.25, Offset(0, -10), _grain),
-      ]) {
-        final turns = <double>{};
-        for (final bed in _world.beds) {
-          start(bed, can: can);
-          while ((animator.taskProgress ?? 0) < progress) {
-            animator.tick(1 / 60);
-          }
-          final turn = animator.turn;
-          turns.add(turn);
-          final life = painterOf('coral');
-          final out = MatrixUtils.transformPoint(
-            GardenLifePainter.inMouth(
-              life.mascot,
-              pourTilt(animator.taskProgress!),
-              can: can,
-            ),
-            opening,
-          );
-          final from =
-              view.project(animator.gardener.position) +
-              (out - const Offset(50, 96)).scale(unit * turn, unit);
-          final fall = _spots(await _pixels(life, view.size), falling, 900);
-          final gap = fall.map((spot) => (spot - from).distance);
-          expect(gap.reduce(math.min) / unit, lessThan(4), reason: '$bed');
-          for (final spot in fall) {
-            expect((spot.dx - from.dx) * turn / unit, greaterThan(-4));
-          }
-          while (holding()) {
-            animator.tick(1 / 60);
-          }
-        }
-        expect(turns, {1, -1});
-      }
-    });
-
-    test('turns its face to the bed and back without a jump', () {
-      final life = painterOf('coral');
-      double toolSide() {
-        final mascot = life.mascot;
-        final hold = MatrixUtils.transformPoint(
-          GardenLifePainter.inMouth(mascot, 0, can: true),
-          Offset.zero,
-        );
-        return (hold.dx - 50) / mascot.body.halfWidth * animator.turn;
-      }
-
-      var turnedBack = 0;
-      for (final (can, bed) in const [
-        (true, _mascotBed),
-        (false, (x: 1, y: 5)),
-        (true, _front),
-      ]) {
-        start(bed, can: can);
-        var last = toolSide();
-        var most = 0.0;
-        var idle = 0;
-        for (var frame = 0; frame < 20 * 60; frame++) {
+        expect(turnedBack, greaterThan(0));
+        start(_front, can: true);
+        while (animator.mouthPose.slide < 0.5) {
           animator.tick(1 / 60);
-          final reason = '$bed $frame';
-          expect(toolSide(), closeTo(last, 0.5), reason: reason);
-          last = toolSide();
-          idle = holding() ? 0 : idle + 1;
-          if (animator.pose.away || animator.pose.slide != 0) continue;
-          final MascotPose(:slide, :gaze) = life.mascot.pose;
-          if (idle > 20) expect(slide, 0, reason: reason);
-          if (animator.taskProgress != null) most = math.max(most, slide);
-          if (slide >= 0) continue;
-          expect(gaze.dx, lessThan(animator.pose.gaze.dx), reason: reason);
-          turnedBack++;
         }
-        expect(most, greaterThan(0.4), reason: '$bed');
-      }
-      expect(turnedBack, greaterThan(0));
-      start(_front, can: true);
-      while (animator.mouthPose.slide < 0.5) {
-        animator.tick(1 / 60);
-      }
-      animator.setReduceMotion(enabled: true);
-      expect(animator.mouthPose.slide, 0);
-      expect(animator.mouthPose.gaze, Offset.zero);
+        animator.setReduceMotion(enabled: true);
+        expect(animator.mouthPose.slide, 0);
+        expect(animator.mouthPose.gaze, Offset.zero);
+      });
     });
-  });
+  }
 }

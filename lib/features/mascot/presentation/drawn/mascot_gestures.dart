@@ -404,6 +404,47 @@ MascotPose nod(MascotPose pose, double progress) {
   );
 }
 
+const double growSeconds = 1.25;
+const double _growAt = 0.42;
+const double _growCrouch = -0.17;
+const double _growSpring = 0.17;
+const double _growArms = 1.1;
+
+// 0 to 1 between [from] and [to], easing in and out.
+double _ease(double t, double from, double to) =>
+    Curves.easeInOut.transform(((t - from) / (to - from)).clamp(0.0, 1.0));
+
+/// How much of a new size shows during [grow], from 0 to 1.
+const Curve growthCurve = Interval(
+  _growAt / growSeconds,
+  (_growAt + 0.16) / growSeconds,
+  curve: Curves.easeOut,
+);
+
+/// A deep crouch with the eyes shut, then a spring up with the arms high
+/// that wobbles to rest; [progress] runs 0..1.
+MascotPose grow(MascotPose pose, double progress) {
+  final t = progress.clamp(0.0, 1.0) * growSeconds;
+  final since = math.max<double>(0, t - _growAt);
+  final rest = 1 - _ease(t, 0.9, growSeconds);
+  final crouch =
+      _ease(t, 0, 0.3) * (1 - _ease(t, _growAt - 0.04, _growAt + 0.08));
+  final shut = _ease(t, 0.05, 0.2) * (1 - _ease(t, _growAt, _growAt + 0.08));
+  final up = _ease(t, _growAt, _growAt + 0.15) * rest;
+  final wobble =
+      math.exp(-4.6 * since) *
+      math.sin(2 * math.pi * 2.3 * since + 0.5) *
+      _ease(since, 0, 0.06) *
+      rest;
+  return pose.copyWith(
+    squash: pose.squash + _growCrouch * crouch + _growSpring * wobble,
+    eyeOpen: math.min(pose.eyeOpen, 1 - shut),
+    smile: math.max(pose.smile, up),
+    armL: pose.armL + _growArms * up,
+    armR: pose.armR + _growArms * up,
+  );
+}
+
 const double proudSeconds = 3.6;
 const double _proudBreath = -0.1;
 const double _proudLean = -0.045;
@@ -413,7 +454,7 @@ const double _proudSmile = 0.7;
 const double _proudPuff = -0.035;
 
 /// A deep breath, then the chest out, the chin up and the arms wide in a
-/// gold light; [progress] runs 0..1.
+/// light; [progress] runs 0..1.
 MascotPose proud(MascotPose pose, double progress) {
   final p = progress.clamp(0.0, 1.0);
   final t = p * proudSeconds;

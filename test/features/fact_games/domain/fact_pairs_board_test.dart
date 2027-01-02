@@ -128,34 +128,40 @@ void main() {
     test('first, then match for the partner', () {
       final board = deal(6);
       expect(board.flip(0), FlipResult.first);
-      expect(board.faceUp, {0});
+      expect(board.faceUp, 0);
       expect(board.moves, 0);
       final partner = partnerOf(board, 0);
       expect(board.flip(partner), FlipResult.match);
       expect(board.matched, {0, partner});
-      expect(board.faceUp, isEmpty);
+      expect(board.faceUp, isNull);
       expect(board.moves, 1);
       expect(board.matchedPairs, 1);
+      expect(board.pairNumber(nonPartnerOf(board, 0)), isNull);
     });
 
-    test('a miss holds both up, ignores a third flip, and hides', () {
+    test('a miss covers the previous card and keeps the new one', () {
       final board = deal(6);
       final other = nonPartnerOf(board, 0);
       board.flip(0);
       expect(board.flip(other), FlipResult.miss);
-      expect(board.faceUp, {0, other});
+      expect(board.faceUp, other);
+      expect(board.seen, {0, other});
       expect(board.moves, 1);
-
-      final third = List.generate(
-        12,
-        (i) => i,
-      ).firstWhere((i) => i != 0 && i != other);
-      expect(board.flip(third), FlipResult.ignored);
-      expect(board.moves, 1);
-
-      board.hideMiss();
-      expect(board.faceUp, isEmpty);
       expect(board.matched, isEmpty);
+
+      expect(board.flip(partnerOf(board, other)), FlipResult.match);
+      expect(board.matched, {other, partnerOf(board, other)});
+      expect(board.moves, 2);
+    });
+
+    test('a covered card can be turned again', () {
+      final board = deal(6);
+      board
+        ..flip(0)
+        ..flip(nonPartnerOf(board, 0));
+      expect(board.flip(0), FlipResult.miss);
+      expect(board.flip(partnerOf(board, 0)), FlipResult.match);
+      expect(board.moves, 3);
     });
 
     test('a face-up or matched card ignores flips', () {
@@ -181,6 +187,7 @@ void main() {
           ..flip(pair.first)
           ..flip(pair.last);
         expect(board.matchedPairs, i + 1);
+        expect(pair.map(board.pairNumber), [i + 1, i + 1]);
       }
       expect(board.finished, isTrue);
       expect(board.moves, 3);

@@ -157,8 +157,8 @@ abstract class DrawnMascotPainter extends CustomPainter {
   static const double _glowEdge = 0.18;
   static const double _glowTurn = 0.7;
   static const int _rayCount = 12;
-  static const Color _glowInner = Color(0xE6FFE98F);
-  static const Color _rayInner = Color(0xFFFFCF3D);
+  static const double _glowAlpha = 0.9;
+  static const double _glowTint = 0.5;
   static const List<double> _glowStops = [0.3, 1];
 
   static final Path _rays = () {
@@ -200,6 +200,9 @@ abstract class DrawnMascotPainter extends CustomPainter {
   MascotBody get body;
   Path get bodyOutline;
   Color get outline;
+
+  /// The light theme colour of the species, for [paintGlow].
+  Color get glowColor;
   FacePalette get facePalette;
   MascotBack get back;
 
@@ -553,7 +556,7 @@ abstract class DrawnMascotPainter extends CustomPainter {
         (size.height - designSize * scale) / 2,
       )
       ..scale(scale);
-    _paintGlow(canvas);
+    paintGlow(canvas, pose.glow, glowColor);
     if (grounded) paintGround(canvas);
     canvas
       ..save()
@@ -685,27 +688,28 @@ abstract class DrawnMascotPainter extends CustomPainter {
     canvas.restore();
   }
 
-  // A soft gold disc with slow rays; it fades and grows in, then out.
-  void _paintGlow(Canvas canvas) {
-    final t = pose.glow;
-    if (t <= 0 || t >= 1) return;
-    final amount = math.min(math.min(t, 1 - t) / _glowEdge, 1);
+  /// A soft disc with slow rays in [color]; it fades and grows in, then out,
+  /// as [progress] runs 0..1.
+  static void paintGlow(Canvas canvas, double progress, Color color) {
+    if (progress <= 0 || progress >= 1) return;
+    final amount = math.min(math.min(progress, 1 - progress) / _glowEdge, 1);
     final bounds = Rect.fromCircle(center: Offset.zero, radius: _glowReach);
-    Paint light(Color color) => Paint()
+    Paint light(Color color, double alpha) => Paint()
       ..shader = RadialGradient(
         colors: [
-          color.withValues(alpha: color.a * amount),
+          color.withValues(alpha: alpha * amount),
           color.withValues(alpha: 0),
         ],
         stops: _glowStops,
       ).createShader(bounds);
+    final pale = Color.lerp(const Color(0xFFFFFFFF), color, _glowTint)!;
     canvas
       ..save()
       ..translate(_glowCentre.dx, _glowCentre.dy)
       ..scale(0.7 + 0.3 * amount)
-      ..rotate(_glowTurn * t)
-      ..drawOval(bounds, light(_glowInner))
-      ..drawPath(_rays, light(_rayInner))
+      ..rotate(_glowTurn * progress)
+      ..drawOval(bounds, light(pale, _glowAlpha))
+      ..drawPath(_rays, light(color, 1))
       ..restore();
   }
 

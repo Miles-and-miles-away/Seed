@@ -502,6 +502,53 @@ final class ActiveMascotAssetPathProvider
 String _$activeMascotAssetPathHash() =>
     r'e29b607208175becf39eaeab8a9172405c4ec77b';
 
+/// Drawn size of the active mascot, as a share of its full size.
+
+@ProviderFor(activeMascotGrowth)
+final activeMascotGrowthProvider = ActiveMascotGrowthProvider._();
+
+/// Drawn size of the active mascot, as a share of its full size.
+
+final class ActiveMascotGrowthProvider
+    extends $FunctionalProvider<double, double, double>
+    with $Provider<double> {
+  /// Drawn size of the active mascot, as a share of its full size.
+  ActiveMascotGrowthProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'activeMascotGrowthProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$activeMascotGrowthHash();
+
+  @$internal
+  @override
+  $ProviderElement<double> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  double create(Ref ref) {
+    return activeMascotGrowth(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(double value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<double>(value),
+    );
+  }
+}
+
+String _$activeMascotGrowthHash() =>
+    r'31361b421f22e9e9597acc66e5dcaf3cb51f750f';
+
 /// Next evolution stage for the active mascot, or null.
 
 @ProviderFor(activeNextStageData)

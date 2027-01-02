@@ -27,8 +27,9 @@ membership the comparisons reuse).
 
 Two games in `lib/features/fact_games/`, reached from the Explore tab:
 
-- **Fact pairs** turns two cards at a time to match a fact's clue to
-  its key figure.
+- **Fact pairs** turns one card at a time to match a fact's clue to
+  its key figure. One card stays open, and each new card is compared
+  with it.
 - **Fact recall** blanks a fact's key figure and offers it with two
   decoys.
 

@@ -1936,7 +1936,7 @@
   "quizNoPointsNote": "Just for fun. No points, and nothing is logged.",
   "factPairsTitle": "Fact pairs",
   "factPairsSubtitle": "Match each fact to its number",
-  "factPairsRules": "Turn over two cards at a time. Find each fact's number.",
+  "factPairsRules": "Match each question (?) to its answer (!). Each new card covers the one before. Cards you have seen fade.",
   "factPairsFound": "Pairs: {found} of {total}",
   "@factPairsFound": {
     "placeholders": {
@@ -1970,7 +1970,7 @@
       }
     }
   },
-  "factPairsCardHidden": "Card {index} of {total}, face down",
+  "factPairsCardHidden": "{face, select, clue{Question card} other{Answer card}} {index} of {total}, face down{seen, select, true{, already seen} other{}}",
   "@factPairsCardHidden": {
     "placeholders": {
       "index": {
@@ -1980,14 +1980,24 @@
       "total": {
         "type": "int",
         "format": "decimalPattern"
+      },
+      "face": {
+        "type": "String"
+      },
+      "seen": {
+        "type": "String"
       }
     }
   },
-  "factPairsCardMatched": "{text}, matched",
+  "factPairsCardMatched": "{text}, matched, pair {number}",
   "@factPairsCardMatched": {
     "placeholders": {
       "text": {
         "type": "String"
+      },
+      "number": {
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },

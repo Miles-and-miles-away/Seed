@@ -116,6 +116,15 @@ EvolutionStageModel? activeStageData(Ref ref) {
 String? activeMascotAssetPath(Ref ref) =>
     ref.watch(activeStageDataProvider)?.assetPath;
 
+/// Drawn size of the active mascot, as a share of its full size.
+@riverpod
+double activeMascotGrowth(Ref ref) {
+  final species = ref.watch(activeSpeciesProvider);
+  final mascot = ref.watch(activeMascotProvider).value;
+  if (species == null || mascot == null) return 1;
+  return species.getGrowthForLevel(mascot.mascotLevel);
+}
+
 /// Next evolution stage for the active mascot, or null.
 @riverpod
 EvolutionStageModel? activeNextStageData(Ref ref) {

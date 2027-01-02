@@ -652,6 +652,18 @@ void main() {
     });
   });
 
+  testWidgets('the mascot walks the garden at the size of its level', (
+    tester,
+  ) async {
+    await garden.pump(
+      tester,
+      overrides: [activeMascotGrowthProvider.overrideWithValue(0.7)],
+    );
+    final GardenScene(:animator) = tester.widget(find.byType(GardenScene));
+    expect(animator.growth, 0.7);
+    await closeGarden(tester);
+  });
+
   testWidgets('a flowerbed under the mascot wins over its greeting', (
     tester,
   ) async {
