@@ -742,6 +742,31 @@ void main() {
       await disposeAndFlush(tester);
     });
 
+    group('the quick stats', () {
+      setUpAll(loadTestFonts);
+
+      for (final language in ['en', 'ja', 'es']) {
+        testWidgets('fit large text in $language', (tester) async {
+          sizeViewport(tester, size: const Size(360, 2000));
+          await pumpHomeScreen(
+            tester,
+            hasMascot: true,
+            locale: Locale(language),
+            textScaler: const TextScaler.linear(2),
+            overrides: [
+              userOverride(
+                const AppUserModel(uid: 'u', email: 'e', points: 12345),
+              ),
+            ],
+          );
+          await tester.pump();
+          expect(find.textContaining('345'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+          await disposeAndFlush(tester);
+        });
+      }
+    });
+
     group('app bar title with two actions', () {
       setUpAll(loadTestFonts);
 

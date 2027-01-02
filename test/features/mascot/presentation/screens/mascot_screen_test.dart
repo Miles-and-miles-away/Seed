@@ -15,8 +15,10 @@ import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot_painter
 import 'package:seed_app/features/mascot/presentation/drawn/reveal_effects.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
 import 'package:seed_app/features/mascot/presentation/screens/mascot_screen.dart';
+import 'package:seed_app/features/mascot/presentation/widgets/evolution_timeline.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_collection_section.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_display.dart';
+import 'package:seed_app/features/mascot/presentation/widgets/mascot_stats_card.dart';
 
 import '../../../../helpers/test_helpers.dart';
 
@@ -326,6 +328,50 @@ void main() {
       expect(find.text('Rose'), findsNothing);
       expect(find.text('Bud'), findsNWidgets(2));
       await disposeAndFlush(tester);
+    });
+
+    group('at a large text size', () {
+      setUpAll(loadTestFonts);
+
+      for (final locale in ['en', 'ja', 'es']) {
+        for (final scale in [1.0, 1.5, 2.0, 3.0]) {
+          testWidgets('fits in $locale at $scale', (tester) async {
+            sizeViewport(tester, size: const Size(360, 8000));
+            tester.platformDispatcher.textScaleFactorTestValue = scale;
+            addTearDown(
+              tester.platformDispatcher.clearTextScaleFactorTestValue,
+            );
+            await warmSpeciesBundle(tester);
+            final mascot = _testMascot.copyWith(
+              speciesId: 'coral',
+              mascotLevel: 12,
+            );
+            await tester.pumpWidget(
+              createTestWidget(
+                locale: Locale(locale),
+                theme: appTheme(Brightness.light),
+                overrides: [
+                  userOverride(_testUser),
+                  activeMascotProvider.overrideWith(
+                    (_) => Stream.value(mascot),
+                  ),
+                  allMascotsProvider.overrideWith(
+                    (_) => Stream.value([
+                      mascot,
+                      mascot.copyWith(id: 'm2', mascotLevel: 100),
+                    ]),
+                  ),
+                ],
+                child: const MascotScreen(),
+              ),
+            );
+            await pumpUntilFound(tester, find.byType(MascotStatsCard));
+            expect(find.byType(EvolutionTimeline), findsOneWidget);
+            expect(tester.takeException(), isNull);
+            await disposeAndFlush(tester);
+          });
+        }
+      }
     });
   });
 

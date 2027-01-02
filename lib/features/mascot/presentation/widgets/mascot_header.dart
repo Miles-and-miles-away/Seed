@@ -190,11 +190,13 @@ class _MascotHeaderState extends ConsumerState<MascotHeader>
         children: [
           Icon(Icons.star, size: 18, color: colorScheme.primary),
           const SizedBox(width: 6),
-          Text(
-            l10n.stageWithLevel(widget.stageName, widget.mascotLevel),
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: colorScheme.onPrimaryContainer,
-              fontWeight: FontWeight.w600,
+          Flexible(
+            child: Text(
+              l10n.stageWithLevel(widget.stageName, widget.mascotLevel),
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: colorScheme.onPrimaryContainer,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
