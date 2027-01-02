@@ -311,9 +311,10 @@ void main() {
       Future<void> pumpAsleep(
         WidgetTester tester, {
         required bool? asleep,
-        bool back = false,
+        bool? back = false,
         bool hunts = false,
         TextScaler textScaler = TextScaler.noScaling,
+        List<Override> overrides = const [],
       }) => pumpHomeScreen(
         tester,
         textScaler: textScaler,
@@ -327,10 +328,11 @@ void main() {
           activeMascotAssetPathProvider.overrideWith((_) => _mascotStub),
           mascotAsleepProvider.overrideWith(() => _Asleep(asleep)),
           dailyGreetingDueProvider.overrideWithValue(true),
-          returningAfterBreakProvider.overrideWithValue(back),
+          if (back != null) returningAfterBreakProvider.overrideWithValue(back),
           walkthroughHuntProvider.overrideWithValue(
             hunts ? [WalkthroughItem.garden] : null,
           ),
+          ...overrides,
         ],
       );
 
@@ -372,6 +374,38 @@ void main() {
         );
 
         expect(find.text('Asleep in the garden'), findsOneWidget);
+        expect(find.text('Welcome back!'), findsOneWidget);
+
+        await disposeAndFlush(tester);
+      });
+
+      testWidgets('leaves the second sign when midnight makes it a break', (
+        tester,
+      ) async {
+        var now = DateTime(2026, 6, 17, 23, 50);
+        await pumpAsleep(
+          tester,
+          asleep: true,
+          back: null,
+          overrides: [
+            clockProvider.overrideWithValue(() => now),
+            userOverride(
+              AppUserModel(
+                uid: 'u',
+                email: 'e',
+                lastActionDate: DateTime(2026, 6, 15, 12),
+              ),
+            ),
+          ],
+        );
+        await tester.pump();
+        expect(find.byType(MascotSign), findsOneWidget);
+
+        now = DateTime(2026, 6, 18, 0, 0, 2);
+        ProviderScope.containerOf(
+          tester.element(find.byType(HomeScreen)),
+        ).read(dayChangeProvider.notifier).checkDayChanged();
+        await tester.pump();
         expect(find.text('Welcome back!'), findsOneWidget);
 
         await disposeAndFlush(tester);
@@ -740,6 +774,46 @@ void main() {
 
       semantics.dispose();
       await disposeAndFlush(tester);
+    });
+
+    group('the quick stats', () {
+      setUpAll(loadTestFonts);
+
+      for (final (language, width, scale) in [
+        for (final language in ['en', 'ja', 'es']) ...[
+          (language, 360.0, 2.0),
+          (language, 360.0, 3.0),
+          (language, 320.0, 3.0),
+        ],
+      ]) {
+        testWidgets('fit text of ${scale}x at ${width}pt in $language', (
+          tester,
+        ) async {
+          sizeViewport(tester, size: Size(width, 3000));
+          await pumpHomeScreen(
+            tester,
+            hasMascot: true,
+            locale: Locale(language),
+            textScaler: TextScaler.linear(scale),
+            overrides: [
+              userOverride(
+                const AppUserModel(uid: 'u', email: 'e', points: 1234567),
+              ),
+            ],
+          );
+          await tester.pump();
+          final points = find.textContaining('567');
+          final room = find
+              .ancestor(of: points, matching: find.byType(Flexible))
+              .first;
+          expect(
+            tester.getSize(room).width,
+            greaterThanOrEqualTo(tester.getRect(points).width - 0.01),
+          );
+          expect(tester.takeException(), isNull);
+          await disposeAndFlush(tester);
+        });
+      }
     });
 
     group('app bar title with two actions', () {

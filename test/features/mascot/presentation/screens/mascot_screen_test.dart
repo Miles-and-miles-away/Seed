@@ -1,9 +1,12 @@
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/core/theme/app_theme.dart';
 import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
+import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/mascot/data/mascot_species_loader.dart';
 import 'package:seed_app/features/mascot/data/models/egg_model.dart';
 import 'package:seed_app/features/mascot/data/models/mascot_model.dart';
@@ -12,8 +15,13 @@ import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot_painter
 import 'package:seed_app/features/mascot/presentation/drawn/reveal_effects.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
 import 'package:seed_app/features/mascot/presentation/screens/mascot_screen.dart';
+import 'package:seed_app/features/mascot/presentation/widgets/evolution_timeline.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_collection_section.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_display.dart';
+import 'package:seed_app/features/mascot/presentation/widgets/mascot_stats_card.dart';
+import 'package:seed_app/features/settings/settings.dart';
+import 'package:seed_app/features/walkthrough/walkthrough.dart';
+import 'package:seed_app/shared/providers/clock_provider.dart';
 
 import '../../../../helpers/test_helpers.dart';
 
@@ -45,6 +53,8 @@ void main() {
     WidgetTester tester, {
     AppUserModel user = _testUser,
     List<MascotModel>? mascots,
+    DateTime? now,
+    UserSettingsModel? settings,
   }) async {
     final all = mascots ?? [_testMascot];
     sizeViewport(tester);
@@ -55,6 +65,9 @@ void main() {
           userOverride(user),
           activeMascotProvider.overrideWith((_) => Stream.value(all.first)),
           allMascotsProvider.overrideWith((_) => Stream.value(all)),
+          if (now != null) clockProvider.overrideWithValue(() => now),
+          if (settings != null)
+            userSettingsProvider.overrideWith((_) => Stream.value(settings)),
         ],
         child: const MascotScreen(),
       ),
@@ -139,6 +152,31 @@ void main() {
         expect(
           find.textContaining(hint),
           shows ? findsOneWidget : findsNothing,
+        );
+        await disposeAndFlush(tester);
+      }
+    });
+
+    testWidgets('at bed time the mascot is drowsy, but not for a new user', (
+      tester,
+    ) async {
+      final toured = [WalkthroughItem.tour.name];
+      for (final (found, hour, drowsy) in [
+        (toured, 23, true),
+        (toured, 12, false),
+        (const <String>[], 23, false),
+      ]) {
+        await pumpMascotScreen(
+          tester,
+          now: DateTime(2026, 6, 17, hour),
+          settings: UserSettingsModel(walkthroughFound: found),
+        );
+        await tester.pump();
+        final hero = find.byType(MascotDisplay);
+        expect(
+          tester.widget<MascotDisplay>(hero).drowsy,
+          drowsy,
+          reason: '$hour',
         );
         await disposeAndFlush(tester);
       }
@@ -271,6 +309,103 @@ void main() {
 
       await disposeAndFlush(tester);
     });
+
+    testWidgets('a switch to another mascot closes the rename field', (
+      tester,
+    ) async {
+      sizeViewport(tester, size: const Size(400, 2400));
+      await warmSpeciesBundle(tester);
+      final firestore = FakeFirebaseFirestore();
+      final doc = firestore
+          .collection(AppConstants.collectionUsers)
+          .doc(_testUser.uid);
+      await doc.set({
+        ..._testUser.toJson(),
+        AppConstants.fieldActiveMascotId: 'm1',
+        AppConstants.fieldMascots: [
+          for (final (id, name) in [('m1', 'Sprouty'), ('m2', 'Bud')])
+            _testMascot.copyWith(id: id, name: name).toJson(),
+        ],
+      });
+      await tester.pumpWidget(
+        createTestWidget(
+          firestore: firestore,
+          overrides: [
+            currentUserProvider.overrideWith(
+              (_) =>
+                  doc.snapshots().map((s) => AppUserModel.fromJson(s.data()!)),
+            ),
+          ],
+          child: const MascotScreen(),
+        ),
+      );
+      await pumpUntilFound(tester, find.text('Our Journey'));
+      await tester.tap(find.byIcon(Icons.edit));
+      await tester.pump();
+      await tester.enterText(find.byType(TextField), 'Rose');
+
+      await tester.tap(find.text('Bud'));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(FilledButton),
+        ),
+      );
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+
+      expect((await doc.get()).data()![AppConstants.fieldActiveMascotId], 'm2');
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('Rose'), findsNothing);
+      expect(find.text('Bud'), findsNWidgets(2));
+      await disposeAndFlush(tester);
+    });
+
+    group('at a large text size', () {
+      setUpAll(loadTestFonts);
+
+      for (final locale in ['en', 'ja', 'es']) {
+        for (final scale in [1.0, 1.5, 2.0, 3.0]) {
+          testWidgets('fits in $locale at $scale', (tester) async {
+            sizeViewport(tester, size: const Size(360, 8000));
+            tester.platformDispatcher.textScaleFactorTestValue = scale;
+            addTearDown(
+              tester.platformDispatcher.clearTextScaleFactorTestValue,
+            );
+            await warmSpeciesBundle(tester);
+            final mascot = _testMascot.copyWith(
+              speciesId: 'coral',
+              mascotLevel: 12,
+            );
+            await tester.pumpWidget(
+              createTestWidget(
+                locale: Locale(locale),
+                theme: appTheme(Brightness.light),
+                overrides: [
+                  userOverride(_testUser),
+                  activeMascotProvider.overrideWith(
+                    (_) => Stream.value(mascot),
+                  ),
+                  allMascotsProvider.overrideWith(
+                    (_) => Stream.value([
+                      mascot,
+                      mascot.copyWith(id: 'm2', mascotLevel: 100),
+                    ]),
+                  ),
+                ],
+                child: const MascotScreen(),
+              ),
+            );
+            await pumpUntilFound(tester, find.byType(MascotStatsCard));
+            expect(find.byType(EvolutionTimeline), findsOneWidget);
+            expect(tester.takeException(), isNull);
+            await disposeAndFlush(tester);
+          });
+        }
+      }
+    });
   });
 
   group('the collection', () {
@@ -303,7 +438,7 @@ void main() {
               child: MascotCollectionSection(
                 mascots: [
                   _testMascot,
-                  _testMascot.copyWith(id: 'm2', name: 'Bud'),
+                  _testMascot.copyWith(id: 'm2', name: 'Bud', mascotLevel: 100),
                 ],
                 activeMascotId: 'm1',
                 hasEgg: true,

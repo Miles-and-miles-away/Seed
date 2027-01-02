@@ -44,6 +44,29 @@ void main() {
     });
   }
 
+  testWidgets('the rename field fits in the card of a narrow phone', (
+    tester,
+  ) async {
+    sizeViewport(tester, size: const Size(320, 800));
+    await tester.pumpWidget(
+      createTestWidget(
+        scaffold: true,
+        child: const Padding(
+          padding: EdgeInsets.all(44),
+          child: MascotHeader(
+            name: 'Reefy',
+            stageName: 'Polyp',
+            mascotLevel: 1,
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byIcon(Icons.edit));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextFormField), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('every icon button is labelled', (tester) async {
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(

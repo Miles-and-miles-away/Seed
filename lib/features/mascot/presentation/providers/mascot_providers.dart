@@ -134,13 +134,24 @@ EvolutionStageModel? activeNextStageData(Ref ref) {
   return species.getNextStage(mascot.mascotLevel);
 }
 
+/// The stage of each mascot whose evolution was seen in this session. It
+/// counts before the stored stage arrives, which offline it never does.
+@Riverpod(keepAlive: true)
+class SeenStages extends _$SeenStages {
+  @override
+  Map<String, int> build() => const {};
+
+  void see(String mascotId, int stage) => state = {...state, mascotId: stage};
+}
+
 /// Whether the active mascot has a new unseen evolution.
 @riverpod
 bool hasNewEvolution(Ref ref) {
   final mascot = ref.watch(activeMascotProvider).value;
   final currentStage = ref.watch(activeMascotStageProvider);
   if (mascot == null) return false;
-  return currentStage > mascot.lastSeenStage;
+  final seen = ref.watch(seenStagesProvider)[mascot.id] ?? 0;
+  return currentStage > math.max(mascot.lastSeenStage, seen);
 }
 
 // =============================================================
@@ -288,6 +299,7 @@ class MascotNotifier extends _$MascotNotifier {
     final mascot = ref.read(activeMascotProvider).value;
     final stage = ref.read(activeMascotStageProvider);
     if (mascot == null) return;
+    ref.read(seenStagesProvider.notifier).see(mascot.id, stage);
     await _run((repo, user) async {
       await repo.updateLastSeenStage(user.uid, mascot.id, stage);
       _track(
@@ -433,16 +445,18 @@ bool dailyGreetingDue(Ref ref) {
 /// ignore it.
 @riverpod
 class MascotSmileTrigger extends _$MascotSmileTrigger {
+  Timer? _end;
+
   @override
-  bool build() => false;
+  bool build() {
+    ref.onDispose(() => _end?.cancel());
+    return false;
+  }
 
   void triggerSmile({Duration hold = durationInstant}) {
+    _end?.cancel();
     state = true;
-    Future.delayed(hold, () {
-      // The autoDispose notifier may be gone before the delay
-      // elapses; touching state then throws.
-      if (ref.mounted && state) state = false;
-    });
+    _end = Timer(hold, () => state = false);
   }
 }
 

@@ -229,14 +229,11 @@ class _EvolutionCelebrationState extends ConsumerState<EvolutionCelebration>
 /// Shows the evolution celebration, then marks the stage seen however
 /// the overlay closed. The transaction is not awaited: offline it fails
 /// and the celebration simply returns on the next launch.
-Future<void> showEvolutionCelebration(
-  BuildContext context,
-  WidgetRef ref,
-) async {
+Future<void> showEvolutionCelebration(BuildContext context, WidgetRef ref) {
   final mascots = ref.read(mascotProvider.notifier);
-  await showCelebrationOverlay(
+  return showCelebrationOverlay(
     context,
     (onDismiss) => EvolutionCelebration(onDismiss: onDismiss),
+    onClosed: () => unawaited(mascots.markEvolutionSeen()),
   );
-  unawaited(mascots.markEvolutionSeen());
 }

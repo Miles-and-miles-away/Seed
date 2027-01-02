@@ -472,7 +472,6 @@ typedef _Edge = ({
   double to,
 });
 
-/// Paints what never moves, so keep it under a repaint boundary.
 /// A drawn thing in its place, or a loose leaf when it has no [decor].
 typedef GroundItem = ({
   Decor? decor,
@@ -809,6 +808,7 @@ class _Litter {
 }
 
 /// The ground and what stands on it, with nothing behind.
+/// Nothing on it moves, so keep it under a repaint boundary.
 class GardenGroundPainter extends StillPainter {
   const GardenGroundPainter({required super.view, required super.dark});
 

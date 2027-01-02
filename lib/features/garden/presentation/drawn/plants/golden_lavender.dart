@@ -45,7 +45,7 @@ class GoldenLavender extends PlantArt {
   void paint(PlantBrush brush, int stage) {
     final full = stage == 4;
     if (stage > 2) {
-      final stems = full ? _fullStems : 5;
+      const stems = _fullStems;
       // The outer stems first, so that the middle one stands in front.
       final order = [for (var i = 0; i < stems; i++) i - stems ~/ 2]
         ..sort((a, b) => b.abs().compareTo(a.abs()));

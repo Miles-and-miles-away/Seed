@@ -44,6 +44,11 @@ bool? mascotKeptUp(Ref ref) {
   return WalkthroughItem.next(found) == WalkthroughItem.tour;
 }
 
+/// Whether an awake mascot yawns and naps: at bed time, but not for a new user.
+@riverpod
+bool mascotDrowsy(Ref ref) =>
+    ref.watch(isBedTimeProvider) && ref.watch(mascotKeptUpProvider) == false;
+
 /// Whether the mascot is in its hammock, or null while that is not known.
 ///
 /// At bed time it stays up only while the user is active. This lives in

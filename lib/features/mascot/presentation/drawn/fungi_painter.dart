@@ -244,6 +244,17 @@ class FungiPainter extends DrawnMascotPainter {
   Path get bodyOutline => _bodyOutlines[stage - 1];
 
   @override
+  Path? get crownArea {
+    final cap = _caps[stage - 1];
+    if (cap == null) return null;
+    final area = Path();
+    for (final piece in [_capPaths[stage - 1]!, _gills(cap)]) {
+      area.addPath(DrawnMascotPainter.withLine(piece), Offset.zero);
+    }
+    return area.transform(topTransform().storage);
+  }
+
+  @override
   double get headRight =>
       _capPaths[stage - 1]?.getBounds().right ?? super.headRight;
 
@@ -359,10 +370,16 @@ class FungiPainter extends DrawnMascotPainter {
     );
   }
 
+  Offset _gillCentre(_Cap cap) => Offset(_x, cap.rim + cap.lip / 2);
+
+  Path _gills(_Cap cap) => Path()
+    ..addOval(
+      oval(_gillCentre(cap), (cap.halfWidth - _gillInset) * 2, cap.gills * 2),
+    );
+
   void _paintGills(Canvas canvas, _Cap cap) {
-    final centre = Offset(_x, cap.rim + cap.lip / 2);
-    final gills = Path()
-      ..addOval(oval(centre, (cap.halfWidth - _gillInset) * 2, cap.gills * 2));
+    final centre = _gillCentre(cap);
+    final gills = _gills(cap);
     weigh(canvas, gills);
     canvas
       ..drawPath(gills, fill(_pale))

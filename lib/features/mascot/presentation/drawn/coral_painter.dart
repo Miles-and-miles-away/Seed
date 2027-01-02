@@ -260,19 +260,20 @@ class CoralPainter extends DrawnMascotPainter {
     (centre: Offset(77.5, 33), depth: 6, radius: 5.5),
   ];
 
-  ({Path shape, Path shade}) get _bubbles {
-    final shape = _bubbleLobes.fold(
-      Path(),
-      (path, lobe) => Path.combine(
-        PathOperation.union,
-        path,
-        Path()..addOval(
-          Rect.fromCircle(
-            center: turned(lobe.centre, lobe.depth),
-            radius: lobe.radius,
-          ),
+  Iterable<Path> get _bubbleCircles => _bubbleLobes.map(
+    (lobe) => Path()
+      ..addOval(
+        Rect.fromCircle(
+          center: turned(lobe.centre, lobe.depth),
+          radius: lobe.radius,
         ),
       ),
+  );
+
+  ({Path shape, Path shade}) get _bubbles {
+    final shape = _bubbleCircles.fold(
+      Path(),
+      (path, circle) => Path.combine(PathOperation.union, path, circle),
     );
     return (shape: shape, shade: shadeOf(shape, Offset(-3.5 * mirror, -5)));
   }
@@ -323,6 +324,29 @@ class CoralPainter extends DrawnMascotPainter {
 
   @override
   Path get bodyOutline => _bodyPaths[stage - 1];
+
+  @override
+  Path? get crownArea {
+    if (stage < 4) return null;
+    final area = Path();
+    void add(Path piece, Matrix4 place) => area.addPath(
+      DrawnMascotPainter.withLine(piece),
+      Offset.zero,
+      matrix4: place.storage,
+    );
+    for (final tube in _tubes) {
+      final root = turned(tube.root, tube.depth);
+      add(
+        _tubeShape(tube),
+        topTransform(root: root, share: _reefSway)..multiply(_tubePlace(tube)),
+      );
+    }
+    final sway = topTransform(root: turned(_bubbleRoot), share: _reefSway);
+    for (final bubble in _bubbleCircles) {
+      add(bubble, sway);
+    }
+    return area;
+  }
 
   @override
   double get headRight => _shoals[stage - 1].fold(
@@ -627,23 +651,28 @@ class CoralPainter extends DrawnMascotPainter {
     );
   }
 
+  static Path _tubeShape(_Tube tube) {
+    final Size(:width, :height) = tube.size;
+    return Path()..addRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset.zero, width: width, height: height),
+        Radius.circular(width / 2),
+      ),
+    );
+  }
+
+  Matrix4 _tubePlace(_Tube tube) {
+    final spot = turned(tube.centre, tube.depth);
+    return Matrix4.translationValues(spot.dx, spot.dy, 0)
+      ..rotateZ(tube.turn * swivel);
+  }
+
   void _paintTube(Canvas canvas, _Tube tube) {
-    final (:centre, :depth, :size, :turn, root: _) = tube;
-    final spot = turned(centre, depth);
+    final size = tube.size;
     canvas
       ..save()
-      ..translate(spot.dx, spot.dy)
-      ..rotate(turn * swivel);
-    part(
-      canvas,
-      Path()..addRRect(
-        RRect.fromRectAndRadius(
-          oval(Offset.zero, size.width, size.height),
-          Radius.circular(size.width / 2),
-        ),
-      ),
-      _sponge,
-    );
+      ..transform(_tubePlace(tube).storage);
+    part(canvas, _tubeShape(tube), _sponge);
     canvas
       ..drawOval(
         oval(

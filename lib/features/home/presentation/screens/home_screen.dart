@@ -219,31 +219,35 @@ class HomeScreen extends ConsumerWidget {
               const SizedBox(height: spacingLg),
 
               // Quick stats row
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  _buildQuickStat(
-                    context,
-                    Icons.local_fire_department,
-                    // displayedStreak shows 0 once a missed day has
-                    // already broken the streak (the stored value is
-                    // only corrected at the next log).
-                    '${displayedStreak(storedStreak: streak, lastActionDate: lastActionDate, lastActionUtcOffsetMinutes: lastOffset, lastActionDay: lastDay, now: ref.watch(clockProvider)())}',
-                    l10n.profileCurrentStreak,
-                    readableTextColor(
-                      AppColors.streak,
-                      theme.brightness,
-                      large: true,
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceEvenly,
+                  runSpacing: spacingSm,
+                  children: [
+                    _buildQuickStat(
+                      context,
+                      Icons.local_fire_department,
+                      // displayedStreak shows 0 once a missed day has
+                      // already broken the streak (the stored value is
+                      // only corrected at the next log).
+                      '${displayedStreak(storedStreak: streak, lastActionDate: lastActionDate, lastActionUtcOffsetMinutes: lastOffset, lastActionDay: lastDay, now: ref.watch(clockProvider)())}',
+                      l10n.profileCurrentStreak,
+                      readableTextColor(
+                        AppColors.streak,
+                        theme.brightness,
+                        large: true,
+                      ),
                     ),
-                  ),
-                  _buildQuickStat(
-                    context,
-                    Icons.star_outline,
-                    formatDecimal(points, locale, maxDigits: 0),
-                    l10n.homePoints,
-                    colorScheme.primary,
-                  ),
-                ],
+                    _buildQuickStat(
+                      context,
+                      Icons.star_outline,
+                      formatDecimal(points, locale, maxDigits: 0),
+                      l10n.homePoints,
+                      colorScheme.primary,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -276,9 +280,7 @@ class HomeScreen extends ConsumerWidget {
                   child: MascotDisplay(
                     size: _mascotSize,
                     idles: true,
-                    drowsy:
-                        ref.watch(isBedTimeProvider) &&
-                        ref.watch(mascotKeptUpProvider) == false,
+                    drowsy: ref.watch(mascotDrowsyProvider),
                     greets: !introduces && clue == null,
                   ),
                 ),
@@ -307,11 +309,16 @@ class HomeScreen extends ConsumerWidget {
           children: [
             Icon(icon, size: 20, color: iconColor),
             const SizedBox(width: spacingSm),
-            Text(
-              value,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: colorScheme.onPrimaryContainer,
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  value,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: colorScheme.onPrimaryContainer,
+                  ),
+                ),
               ),
             ),
           ],

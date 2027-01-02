@@ -38,8 +38,8 @@ DrawnMascotPainter drawnMascotPainter(
 /// With [animate] it is the hero: it breathes, blinks, follows the
 /// pointer and smiles on [mascotSmileTriggerProvider]. With [wavesOnTap]
 /// it also answers taps with a gesture and leans into a finger that holds
-/// it. With [idles] it moves by itself now and then, and with [drowsy] too it
-/// yawns a lot and naps when nobody touches the screen.
+/// it. With [idles] it moves by itself now and then. With [drowsy] it does so
+/// too, but yawns a lot and naps when nobody touches the screen.
 /// With [hopOnLoad] it hops once when it first appears, and with [routine]
 /// it moves to that routine in place of breathing. Under reduce motion the
 /// hop, the gestures and the routine become a smile, and it stays awake.
@@ -147,6 +147,11 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
   double _loopAt = 0;
   double _loopAmount = 0;
   bool _loopHeld = false;
+  bool _held = false;
+  int? _finger;
+
+  /// The finger on the mascot, which [_finger] need not be.
+  int? _touch;
   double _awakeUntil = _awakeSeconds;
   int _idlesLeft = _idlesPerVisit;
   double _idleAt = _firstIdleSeconds;
@@ -166,11 +171,12 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _reduceMotion = reduceMotionOf(context);
+    if (!_reduceMotion) return;
     // Local, so that other visible mascots do not smile too.
-    if (_reduceMotion && (_hopping || _queue.isNotEmpty)) {
-      _hopping = false;
-      _smileInstead();
-    }
+    if (_hopping || _gesture != null || _queue.isNotEmpty) _smileInstead();
+    _hopping = false;
+    _gesture = null;
+    _loop = null;
   }
 
   @override
@@ -204,6 +210,7 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
   );
 
   void _onTap() {
+    _awakeUntil = _seconds + _awakeSeconds;
     _quickTaps = _seconds - _tapAt < _quickTapSeconds ? _quickTaps + 1 : 1;
     _tapAt = _seconds;
     if (_quickTaps == _tickleTaps) {
@@ -219,7 +226,24 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
 
   void _onHold() {
     if (_reduceMotion) return _smileInstead();
-    _beginLoop(_nuzzleFinger, _seconds);
+    _held = true;
+    _awakeUntil = _seconds + _awakeSeconds;
+  }
+
+  void _onRelease() {
+    // A screen reader holds and lets go at once, before the nuzzle begins.
+    final missed = _held && _loop != _nuzzleFinger;
+    if (missed && _gesture == null && _queue.isEmpty) {
+      _enqueue(const [MascotGesture.nuzzle]);
+    }
+    _held = false;
+    if (!_asleep) _loopHeld = false;
+  }
+
+  void _onTouchEnd(PointerEvent event) {
+    if (_touch != null && event.pointer != _touch) return;
+    _touch = null;
+    _onRelease();
   }
 
   // The finger is on the mascot, so its gaze alone is too small to lean to.
@@ -256,6 +280,8 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
 
   void _beginVisit() {
     _tappedThisVisit = false;
+    _finger = null;
+    _touch = null;
     _awakeUntil = _seconds + _awakeSeconds;
     _idlesLeft = _idlesPerVisit;
     _idleAt =
@@ -270,11 +296,13 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
   }
 
   void _updateGestures() {
-    if (widget.idles) _updateSleep();
+    _updateSleep();
+    // The nuzzle starts upright, so a sleeper gets up first.
+    if (_held && _loop == null) _beginLoop(_nuzzleFinger, _seconds);
     if (_gesture == null && _loop == null && _queue.isNotEmpty) {
       _start(_queue.removeAt(0));
     }
-    if (widget.idles &&
+    if ((widget.idles || widget.drowsy) &&
         _free &&
         _idlesLeft > 0 &&
         _seconds >= _idleAt &&
@@ -326,9 +354,10 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
       }
     }
     if (!_asleep) _awakeUntil = _seconds + _awakeSeconds;
-    if (event is PointerUpEvent || event is PointerCancelEvent) {
-      if (!_asleep) _loopHeld = false;
-    }
+    // The first finger leads, so a second one does not take the gaze.
+    if (event is PointerDownEvent) _finger ??= event.pointer;
+    if (_finger != null && event.pointer != _finger) return;
+    if (event is PointerUpEvent || event is PointerCancelEvent) _finger = null;
     var target = Offset.zero;
     if (event is PointerDownEvent ||
         event is PointerMoveEvent ||
@@ -422,6 +451,16 @@ class _DrawnMascotState extends ConsumerState<DrawnMascot>
       ),
     );
     if (!widget.animate || !widget.wavesOnTap) return mascot;
-    return GestureDetector(onTap: _onTap, onLongPress: _onHold, child: mascot);
+    return Listener(
+      onPointerDown: (event) => _touch ??= event.pointer,
+      onPointerUp: _onTouchEnd,
+      onPointerCancel: _onTouchEnd,
+      child: GestureDetector(
+        onTap: _onTap,
+        onLongPress: _onHold,
+        onLongPressUp: _onRelease,
+        child: mascot,
+      ),
+    );
   }
 }

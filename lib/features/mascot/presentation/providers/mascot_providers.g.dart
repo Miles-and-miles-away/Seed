@@ -602,6 +602,68 @@ final class ActiveNextStageDataProvider
 String _$activeNextStageDataHash() =>
     r'edf4ec19b5dce58a66019d0f85886e4a54aa9cc3';
 
+/// The stage of each mascot whose evolution was seen in this session. It
+/// counts before the stored stage arrives, which offline it never does.
+
+@ProviderFor(SeenStages)
+final seenStagesProvider = SeenStagesProvider._();
+
+/// The stage of each mascot whose evolution was seen in this session. It
+/// counts before the stored stage arrives, which offline it never does.
+final class SeenStagesProvider
+    extends $NotifierProvider<SeenStages, Map<String, int>> {
+  /// The stage of each mascot whose evolution was seen in this session. It
+  /// counts before the stored stage arrives, which offline it never does.
+  SeenStagesProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'seenStagesProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$seenStagesHash();
+
+  @$internal
+  @override
+  SeenStages create() => SeenStages();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Map<String, int> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Map<String, int>>(value),
+    );
+  }
+}
+
+String _$seenStagesHash() => r'10de06593f807cf87e8a243041f347dd4b49d441';
+
+/// The stage of each mascot whose evolution was seen in this session. It
+/// counts before the stored stage arrives, which offline it never does.
+
+abstract class _$SeenStages extends $Notifier<Map<String, int>> {
+  Map<String, int> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<Map<String, int>, Map<String, int>>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<Map<String, int>, Map<String, int>>,
+              Map<String, int>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 /// Whether the active mascot has a new unseen evolution.
 
 @ProviderFor(hasNewEvolution)
@@ -646,7 +708,7 @@ final class HasNewEvolutionProvider
   }
 }
 
-String _$hasNewEvolutionHash() => r'52f45bafcaf7176144903155474ee3574f5c20b2';
+String _$hasNewEvolutionHash() => r'd41c5846e542af3fd0d8812a063b3834d6ecd2e9';
 
 /// The user's current egg (derived from user data).
 
@@ -1110,7 +1172,7 @@ final class MascotNotifierProvider
   }
 }
 
-String _$mascotNotifierHash() => r'a42b16ac5716551e58ed9c9c45a82d38ab379dca';
+String _$mascotNotifierHash() => r'c56c6dbd74376a3cc1e80c77c768bf80b97e85c7';
 
 abstract class _$MascotNotifier extends $Notifier<AsyncValue<void>> {
   AsyncValue<void> build();
@@ -1438,7 +1500,7 @@ final class MascotSmileTriggerProvider
 }
 
 String _$mascotSmileTriggerHash() =>
-    r'203e548f1d7dfa1cd126adda2331b94888b8f6a6';
+    r'561266b92d12ae088e7cb7f42a8bb835e54de8ee';
 
 /// Fires the mascot smile animation, e.g. before opening the action log.
 ///

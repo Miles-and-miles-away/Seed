@@ -51,6 +51,17 @@ class _FakeCrashlytics extends Fake implements FirebaseCrashlytics {
   Future<void> setCustomKey(String key, Object value) async {}
 }
 
+/// Fails like a transaction without a connection.
+class _OfflineMascots extends MascotRepository {
+  _OfflineMascots(FirebaseFirestore firestore) : super(firestore: firestore);
+
+  @override
+  Future<void> updateLastSeenStage(String userId, String mascotId, int stage) =>
+      Future.error(
+        FirebaseException(plugin: 'cloud_firestore', code: 'unavailable'),
+      );
+}
+
 class _FakeDiscovery extends EcoDexDiscoveryNotifier {
   List<String> newIds = const [];
 
@@ -145,6 +156,7 @@ Future<void> _pumpApp(
   Set<int> seenWeeks = const {},
   _FakeDiscovery? discovery,
   bool challengeLog = false,
+  bool offlineMascots = false,
   bool Function()? syncDown,
   DateTime Function()? clock,
   FirebaseAuth? auth,
@@ -180,6 +192,8 @@ Future<void> _pumpApp(
         crashlyticsProvider.overrideWithValue(_FakeCrashlytics()),
         firebaseAuthProvider.overrideWithValue(auth ?? _auth(createMockUser())),
         firestoreProvider.overrideWithValue(fs),
+        if (offlineMascots)
+          mascotRepositoryProvider.overrideWithValue(_OfflineMascots(fs)),
         analyticsServiceProvider.overrideWithValue(_Analytics()),
         mascotSpeciesDataProvider.overrideWith(
           (_) async => [_species('seed'), _species('leaf')],
@@ -277,15 +291,8 @@ class _ChallengeLog extends ActionLogNotifier {
   }
 }
 
-/// Logs [_walk] through handleActionTap on the action log route, then
-/// expects [celebration] to hold the cheer back until it closes.
-Future<void> _expectCheerWaitsFor(
-  WidgetTester tester,
-  Finder celebration,
-) async {
-  final router = _container(tester).read(routerProvider);
-  unawaited(router.push(appRoutes.actionLog));
-  await _settle(tester);
+/// Logs [_walk] through handleActionTap on the action log route.
+Future<void> _tapLog(WidgetTester tester) async {
   final screen = tester.state<ConsumerState<ActionLogScreen>>(
     find.byType(ActionLogScreen),
   );
@@ -299,6 +306,18 @@ Future<void> _expectCheerWaitsFor(
   );
   await _settle(tester, 5);
   await tester.tap(find.text('Confirm'));
+}
+
+/// Logs [_walk] on the action log route, then expects [celebration] to hold
+/// the cheer back until it closes.
+Future<void> _expectCheerWaitsFor(
+  WidgetTester tester,
+  Finder celebration,
+) async {
+  final router = _container(tester).read(routerProvider);
+  unawaited(router.push(appRoutes.actionLog));
+  await _settle(tester);
+  await _tapLog(tester);
   // Device-sized frames: at coarser steps the handler claims the Eco-Dex
   // entries before the shell does, and then waits by itself.
   for (var i = 0; i < 600; i++) {
@@ -653,6 +672,30 @@ void main() {
   });
 
   group('a challenge-completing log on the action log route', () {
+    for (final offline in [false, true]) {
+      testWidgets('cheers after the evolution celebration'
+          '${offline ? ', also offline' : ''}', (tester) async {
+        final fs = await _store(
+          _userDoc(
+            extra: {
+              AppConstants.fieldEcodexDiscovered: ['forests_01'],
+            },
+          ),
+        );
+        await _pumpApp(tester, fs, challengeLog: true, offlineMascots: offline);
+
+        await _expectCheerWaitsFor(tester, find.byType(EvolutionCelebration));
+        await _settle(tester, 100);
+        expect(find.byType(MascotCheer), findsNothing);
+
+        await _tapLog(tester);
+        await _settle(tester, 30);
+        expect(find.byType(EvolutionCelebration), findsNothing);
+        expect(find.byType(MascotCheer), findsOneWidget);
+        await _unmount(tester);
+      });
+    }
+
     testWidgets('cheers after the Eco-Dex celebration', (tester) async {
       final fs = await _store(
         _userDoc(level: 12, points: calculatePointsForLevel(12)),

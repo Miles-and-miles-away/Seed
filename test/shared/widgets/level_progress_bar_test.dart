@@ -37,6 +37,28 @@ void main() {
       expect(find.text('Level 6'), findsOneWidget);
     });
 
+    testWidgets('fits large text in Japanese on a narrow phone', (
+      tester,
+    ) async {
+      await loadTestFonts();
+      sizeViewport(tester, size: const Size(320, 800));
+      await tester.pumpWidget(
+        createTestWidget(
+          scaffold: true,
+          locale: const Locale('ja'),
+          child: const MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(3)),
+            child: Padding(
+              padding: EdgeInsets.all(16),
+              child: LevelProgressBar(progress: 0.5, currentLevel: 12),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('hides labels when showLabel is false', (tester) async {
       await tester.pumpWidget(
         wrapProgressBar(

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
+import 'package:seed_app/core/theme/app_theme.dart';
+import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/core/utils/reduce_motion.dart';
 import 'package:seed_app/features/mascot/data/models/evolution_stage_model.dart';
 import 'package:seed_app/features/mascot/data/models/mascot_species_model.dart';
@@ -20,7 +22,8 @@ class EvolutionTimeline extends StatelessWidget {
   final int currentStage;
 
   static const _stageFlex = 4;
-  static const _timelineHeight = 140.0;
+  static const _cardHeight = 92.0;
+  static const _labelHeight = 48.0;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +31,12 @@ class EvolutionTimeline extends StatelessWidget {
     final locale = Localizations.localeOf(context).languageCode;
 
     return SizedBox(
-      height: _timelineHeight,
+      height: scaledTextHeight(
+        MediaQuery.textScalerOf(context),
+        chrome: _cardHeight,
+        text: _labelHeight,
+        textSize: fontSizeSmall,
+      ),
       child: Column(
         children: [
           Expanded(

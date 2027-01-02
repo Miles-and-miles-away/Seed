@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 
 import 'package:seed_app/features/garden/domain/gardener.dart';
+import 'package:seed_app/features/garden/presentation/drawn/garden_ink.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_view.dart';
 import 'package:seed_app/features/garden/presentation/drawn/plants/plant_brush.dart';
 
@@ -44,13 +45,16 @@ Rect hammockRect(GardenView view) {
 }
 
 /// A cloth between two posts. [paintSleeper] draws in screen units, behind
-/// the front of the cloth.
+/// the front of the cloth, with its head to the left if [mirrored].
+/// [paintCrown] draws on top of it all.
 void paintHammock(
   Canvas canvas,
   GardenView view, {
   required double seconds,
   required Color? light,
+  bool mirrored = false,
   void Function()? paintSleeper,
+  void Function()? paintCrown,
 }) {
   final foot = view.project(sleepSpotOf(view.world));
   final unit = view.designScale;
@@ -85,15 +89,17 @@ void paintHammock(
     _lining,
   );
   if (paintSleeper != null) {
+    final side = mirrored ? -1.0 : 1.0;
     canvas
       ..save()
+      ..scale(side, 1)
       ..clipPath(_aboveRim)
-      ..scale(1 / unit)
+      ..scale(side / unit, 1 / unit)
       ..translate(-foot.dx, -foot.dy);
     paintSleeper();
     canvas.restore();
   }
-  brush.inked(_front, _cloth);
+  brush.fill(_front, _cloth);
   canvas
     ..save()
     ..clipPath(_front);
@@ -106,8 +112,16 @@ void paintHammock(
       _stripe,
     );
   }
-  canvas.restore();
+  canvas
+    ..restore()
+    ..stroke(_front, plantOutline, gardenOutlineWidth);
   brush.inkedStroke(_curve(_sag), _rope, 2.2);
+  if (paintCrown != null) {
+    canvas
+      ..scale(1 / unit)
+      ..translate(-foot.dx, -foot.dy);
+    paintCrown();
+  }
   canvas.restore();
 }
 
@@ -128,14 +142,14 @@ final Path _front = _curve(_sag)
   )
   ..close();
 
-/// Leaves room for a wide crown to hang over a post.
+/// Leaves room on the right, where the head lies.
 final Path _aboveRim = _curve(_sag)
   ..lineTo(_clothX, _clothTop + _overhang)
   ..lineTo(200, _clothTop + _overhang)
   ..lineTo(200, -300)
   ..lineTo(-200, -300)
-  ..lineTo(-200, _clothTop + _overhang)
-  ..lineTo(-_clothX, _clothTop + _overhang)
+  ..lineTo(-200, _postTop)
+  ..lineTo(-_postX, _postTop)
   ..close();
 
 Path _box(double left, double top, double right, double bottom) =>
