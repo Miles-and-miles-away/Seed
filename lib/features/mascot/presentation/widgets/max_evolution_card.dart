@@ -5,12 +5,11 @@ import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/theme/app_colors.dart';
 import 'package:seed_app/core/utils/reduce_motion.dart';
 
-/// Celebration card shown when the mascot has reached its final stage,
-/// with a [hint] at what to do next.
-
 // The darker gradient stop, so the ink holds across the whole card.
 final _ink = inkOnFill(AppColors.celebrationOrange);
 
+/// Celebration card shown when the mascot has reached its final stage,
+/// with a [hint] at what to do next.
 class MaxEvolutionCard extends StatelessWidget {
   const MaxEvolutionCard({required this.hint, super.key});
 
