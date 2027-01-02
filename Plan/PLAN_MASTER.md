@@ -2,11 +2,10 @@
 ## Architecture & Development Plan
 
 **Version:** 1.8
-**Last Updated:** August 2026
 **Author:** Miles
 
 ### Current Status
-✅ Project initialized (currently Flutter 3.44.1 / Dart 3.12.1)
+✅ Project initialized (currently Flutter 3.49.0-0.1.pre / Dart 3.14.0)
 ✅ Directory structure implemented
 ✅ Dependencies configured and resolved
 ✅ Localization infrastructure set up (EN/ES/JA)
@@ -18,9 +17,9 @@
 ✅ **Phase 4 complete!** (Action library expansion, UI enhancements, Cloud Functions, Analytics, Legal)
 ⏳ **Phase 5 in progress** (5.1-5.3 done; 5.4 Growing Ecosystem awaiting garden art)
 ✅ **Phase 6 complete!** (CO₂ dashboard, impact comparisons, trends, feedback)
-⏳ **Phase 7 in progress** (Coral shipped as animated Rive; shop planned)
-⏳ **Phase 8 mostly complete** (transport + food calculators shipped; energy researched, cleared to build)
-📊 **1737 tests passing** across 172 test files
+⏳ **Phase 7 in progress** (all 3 species drawn in code, species unlocking shipped; shop planned)
+✅ **Phase 8 complete!** (transport, food and home energy calculators shipped)
+📊 Test coverage: see [TEST_COVERAGE.md](./TEST_COVERAGE.md)
 
 ### App Identifiers
 | Platform | Bundle ID | Firebase App ID |
@@ -61,14 +60,14 @@
 ### Tech Stack (Implemented)
 | Layer | Technology | Version |
 |-------|------------|---------|
-| Frontend | Flutter/Dart | 3.44.1 / 3.12.1 |
+| Frontend | Flutter/Dart | 3.49.0-0.1.pre / 3.14.0 |
 | State Management | Riverpod | 3.0.x |
 | Navigation | go_router | 17.0.x |
-| Backend | Firebase | 4.x |
-| Auth | Firebase Auth + Google + Apple | 6.x |
-| Database | Cloud Firestore | 6.x |
-| Push Notifications | FCM + flutter_local_notifications | 16.x / 19.x |
-| Code Generation | Freezed + Riverpod Generator | 3.x |
+| Backend | Firebase | 5.x |
+| Auth | Firebase Auth + Google + Apple | 7.x |
+| Database | Cloud Firestore | 7.x |
+| Push Notifications | FCM + flutter_local_notifications | 17.x / 23.x |
+| Code Generation | Freezed + Riverpod Generator | 4.x |
 
 ---
 
@@ -183,7 +182,7 @@ Key terms used throughout the codebase and documentation.
 | **Action Log** | A user's recorded instance of completing an action. Stored per-user in `users/{uid}/actionLog`. Immutable once created. |
 | **Action Category** | Grouping for actions: `recycling`, `transport`, `food`, `energy`, `consumption`, `water`, `community`, `advocacy`, `learning`. |
 | **Points** | Virtual currency earned by logging actions. Drives leveling and mascot evolution. |
-| **Level** | User progression tier calculated from total points. Geometric scaling: base 100 pts, 1.5x per level. |
+| **Level** | User progression tier calculated from total points. Geometric scaling: base 21 pts, 1.025x per level. |
 | **CO2 Savings** | Environmental impact measured in grams of CO2 saved per action. Aggregated per user and per SDG. |
 | **Daily Goal** | User-defined target number of actions to log per day. |
 | **Daily Summary** | Aggregated snapshot of a single day's activity (action count, points, CO2). Stored at `users/{uid}/dailySummaries/{YYYY-MM-DD}`. |
@@ -197,7 +196,7 @@ Key terms used throughout the codebase and documentation.
 | **Mascot Species** | Template defining a type of mascot (e.g., "seed"). Each has 4 evolution stages and SVG assets. Stored in `mascotSpecies` collection. |
 | **Evolution Stage** | Visual form of a mascot at a level threshold. 4 stages: Stage 1 (L1), Stage 2 (L10), Stage 3 (L25), Stage 4 (L50). |
 | **Evolution Celebration** | Full-screen confetti overlay shown when a mascot advances to the next stage. |
-| **Egg** | Reward received when a mascot reaches max evolution (level 50). Requires 30 consecutive days of activity to hatch into a new species. |
+| **Egg** | Reward received when a mascot reaches stage 3 (level 25). Requires 7 consecutive days of activity to hatch into a new species. |
 | **Cosmetic Item** | Optional decoration equippable on mascots (hats, accessories, backgrounds). Stored in `cosmeticItems` collection. |
 
 ### Streaks & Engagement
@@ -286,7 +285,7 @@ AUTHENTICATED (Bottom Nav Tabs)
 /progress ······················ Tab 1: Progress
 │                                Calendar view, daily summary,
 │                                rainbow sun widget
-└── /progress/history ·········· Action History
+└── /progress/history ·········· Action History (debug builds only)
                                   Past logged actions by date
 
 /mascot ························ Tab 2: Mascot
@@ -344,7 +343,7 @@ DEEP LINKS (standalone routes)
 | 6 | `/home` | Home | `lib/features/sdg/.../home_screen.dart` |
 | 7 | `/home/sdg/:n` | SDG Detail | `lib/features/sdg/.../sdg_detail_screen.dart` |
 | 8 | `/progress` | Progress | `lib/features/progress/.../progress_screen.dart` |
-| 9 | `/progress/history` | Action History | `lib/features/actions/.../action_history_screen.dart` |
+| 9 | `/progress/history` | Action History (debug builds only) | `lib/features/actions/.../action_history_screen.dart` |
 | 10 | `/mascot` | Mascot | `lib/features/mascot/.../mascot_screen.dart` |
 | 11 | `/profile` | Profile | `lib/features/profile/.../profile_screen.dart` |
 | 12 | `/profile/settings` | Settings | `lib/features/settings/.../settings_screen.dart` |
@@ -432,70 +431,10 @@ DEEP LINKS (standalone routes)
 | Native (Kotlin/Swift) | Best performance, native UX | Two codebases, 2x development time | Overkill for MVP |
 | Kotlin Multiplatform | Shared business logic | UI still separate, newer/less mature | Future consideration |
 
-**Key Flutter packages (current versions in use):**
+**Flutter packages:** `pubspec.yaml` is the only list of packages and
+versions.
 
-```yaml
-dependencies:
-  # State Management (Riverpod 3.x)
-  flutter_riverpod: ^3.0.0
-  riverpod_annotation: ^3.0.0
-
-  # Navigation
-  go_router: ^17.0.1
-
-  # Firebase
-  firebase_core: ^4.3.0
-  firebase_auth: ^6.1.3
-  cloud_firestore: ^6.1.1
-  firebase_messaging: ^16.1.0
-  firebase_analytics: ^12.1.0
-
-  # Authentication
-  google_sign_in: ^7.2.0
-  sign_in_with_apple: ^7.0.1
-
-  # Subscriptions
-  purchases_flutter: ^9.10.6      # RevenueCat SDK
-
-  # Localization
-  flutter_localizations:
-    sdk: flutter
-  intl: ^0.20.2
-
-  # UI/UX
-  flutter_animate: ^4.5.0
-  rive: ^0.14.1
-  cached_network_image: ^3.3.1
-  flutter_svg: ^2.0.10
-
-  # Local Storage: Firestore (offline persistence built in), plus one small
-  # JSON file (app_language.json) for the device's language before sign-in.
-  # shared_preferences was removed (2026-06); the file needs no plugin.
-  path_provider: ^2.1.6
-
-  # Notifications
-  flutter_local_notifications: ^19.5.0
-  timezone: ^0.10.1
-
-  # Utilities
-  freezed_annotation: ^3.1.0      # Immutable data classes (Freezed 3.x)
-  json_annotation: ^4.9.0
-  uuid: ^4.4.2
-  logger: ^2.4.0
-  url_launcher: ^6.3.0
-  package_info_plus: ^9.0.0
-
-dev_dependencies:
-  build_runner: ^2.4.11
-  freezed: ^3.0.0
-  json_serializable: ^6.8.0
-  riverpod_generator: ^3.0.0
-  flutter_lints: ^6.0.0
-  mocktail: ^1.0.4
-  fake_cloud_firestore: ^4.0.1
-```
-
-**Note:** Hive was removed early on; `shared_preferences` was later removed too (2026-06) once all app state -- settings, onboarding, language, recent challenge IDs -- moved to Firestore, which provides offline persistence. Local storage is now Firestore, plus one small JSON file (`app_language.json`, written through `path_provider`) for the device's language before sign-in. Also removed (2026-06): `lottie` (`rive` is the animation target), `equatable` (Freezed gives value equality), and `connectivity_plus` (Firestore handles offline sync).
+**Note:** Hive was removed early on; `shared_preferences` was later removed too (2026-06) once all app state -- settings, onboarding, language, recent challenge IDs -- moved to Firestore, which provides offline persistence. Local storage is now Firestore, plus one small JSON file (`app_language.json`, written through `path_provider`) for the device's language before sign-in. Also removed: `lottie` and `rive` (the mascots are drawn in code), `equatable` (Freezed gives value equality), and `connectivity_plus` (Firestore handles offline sync).
 
 ### Backend: Firebase
 
@@ -663,6 +602,7 @@ users/
 │   ├── currentStreak: number
 │   ├── longestStreak: number
 │   ├── lastActionDate: timestamp          # For streak calculation (Phase 3)
+│   ├── lastActionDay: string              # Local day of the last log
 │   ├── language: "en" | "es" | "ja"
 │   ├── notificationTime: string (e.g., "09:00")
 │   ├── notificationsEnabled: boolean      # Phase 3 addition
@@ -721,28 +661,97 @@ cosmeticItems/                    # Read-only, admin-managed
 
 ### Offline Support Strategy
 
-Firestore provides offline persistence by default. Configure it explicitly:
+Firestore persistence keeps reads working offline: the user document,
+the logs and the summaries come from the cache. A Firestore
+transaction cannot run offline, so an action log does not go through
+the cache. It goes through the outbox instead.
 
-```dart
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
+**The outbox.** `ActionOutbox` (`outbox_providers.dart`) keeps the logs
+that the server does not have yet in one JSON file per user
+(`action_outbox_<uid>.json` in the app support directory, written
+through a temporary file and a rename).
+- A log goes to the outbox when the device is offline, when a live log
+  fails with an offline error, or when earlier logs still wait. The
+  last rule keeps the order of the logs.
+- With an empty outbox and a connection, a log uses the live
+  transaction and the strict rules, as before.
+- The same pure `ActionScorer.fold` scores the live transaction, the
+  projection, the sync request and the result of a queued log.
+- `currentUserProvider` folds the waiting logs over the raw user
+  document. Points, level, streak, mascot progress, the daily
+  challenge, today's summary and today's logs change at once.
+- The file stays at sign-out and is deleted at account deletion.
+- A file that is not a JSON object is renamed to `.corrupt-<ms>` and
+  the app continues with an empty outbox. An entry that the app cannot
+  read is skipped: the app copies the file to `.corrupt-<ms>` and saves
+  the other entries. The sync button does not count the lost logs.
 
-  // Enable offline persistence
-  FirebaseFirestore.instance.settings = const Settings(
-    persistenceEnabled: true,
-    cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
-  );
+**The sync.** The client sends the waiting logs, oldest first, in
+batches of `AppConstants.maxOfflineLogsPerSync`, to the
+`syncOfflineLogs` callable (`functions/src/syncOfflineLogs.ts`). It
+tries on sign-in, on app resume, after each queued log and every 30 s
+while logs wait. One sync runs at a time.
+- The request carries `baseCount` (the server `totalActionsCount` the
+  client scored from), the logs with their ids and local day keys,
+  any banked-saving templates, and the user fields after the fold.
+- The function checks every log against the action library or the
+  custom-action template, checks the totals against the sums of the
+  logs, and writes the logs, the summaries, the new templates and the
+  user in one transaction. It validates the shape of the request
+  before the transaction starts. A log category must be one of the
+  categories that the summary rules allow, and the summary totals
+  have upper bounds.
+- The function sets `lastActionDate` to the time of the newest log,
+  never later than the server time and never earlier than the stored
+  value. A client that reads only `lastActionDate` then still finds
+  the day of the last log.
+- The function keeps the time of the last sync in
+  `users/{uid}/syncState/offlineLogs`. A second sync inside 10 s gets
+  `resource-exhausted`.
+- Answers that the client handles:
+  - `existing`: the client drops those ids and sends the rest again.
+  - `stale-base`: the server count moved, so the client scores again
+    from a fresh server read, at most three times per sync.
+  - `rejected`: the client moves those logs to the rejected list,
+    which a Home snackbar reports once.
+- A banked saving made offline carries its template in the request,
+  under the stable content-hash id that `CustomActionRepository` uses.
+- An offline error, `resource-exhausted`, `unavailable`,
+  `deadline-exceeded` or `aborted` stops the sync with no state
+  change. The next trigger tries again.
+- Any other error sets the failed state. The client then waits 30 s,
+  and doubles the wait after each failure, up to 1 h. App resume, a
+  new log and a tap on the Home sync button retry at once. A new log
+  goes to the outbox while older logs wait, also when online.
 
-  runApp(const SeedApp());
-}
-```
+**The 30-day limit.** A log older than
+`AppConstants.maxOfflineLogAgeDays` (30) is not sent. The client moves
+it to the rejected list with the reason `expired`, and the function
+refuses it as well. The two values must stay equal to the constants
+in `syncOfflineLogs.ts`. The Home sync button tooltip warns 3 days before the limit.
 
-**Offline behavior:**
-- User can log actions offline → queued in local cache
-- When online, Firestore auto-syncs
-- Points update optimistically in UI
-- Action library cached locally after first fetch. Each start reads the cache first and refreshes it from the server in the background, so a reseed shows one start later
+**`lastActionDay`.** The user document stores the local day key of the
+last log (`YYYY-MM-DD`). The streak uses the later of this day and
+the local day of `lastActionDate` at its offset (`lastLogDay` in
+`streak_service.dart`). An app version that does not write
+`lastActionDay` moves only the date, so the later value is the true
+one. The function refuses a `lastActionDay` that moves backward. It
+accepts a new value only if that value is the day of a log in the
+request or the local day of the stored `lastActionDate`.
+
+**Rules.** `firestore.rules` allows `lastActionDay` as an empty
+string or a `YYYY-MM-DD` string. A client write may change it only
+inside the scoring write, the same as `lastActionUtcOffsetMinutes`,
+and the day must start less than 48 h before and less than 24 h after
+the request time. The 24 h and 48 h windows of the live log rules do
+not change: an offline log reaches the server through the function,
+not through the client rules. The rules have no match for
+`syncState`, so a client cannot read or write it.
+
+**Deploy order.** Deploy the rules and the function before a build
+that writes `lastActionDay` or calls `syncOfflineLogs` ships.
+Otherwise the old rules refuse every live log that writes the new
+field, and a queued log has no function to go to.
 
 ---
 
@@ -836,7 +845,7 @@ registration alone changes nothing. Hardened Firestore rules are the
 current barrier; App Check is the defence against scripted/off-device
 abuse.
 
-Sequence to complete (iOS steps blocked on Apple Developer enrolment):
+Sequence to complete:
 
 1. ~~Create the Android upload keystore~~ Done 2026-08-23
    (`android/seed-release.keystore` + `key.properties`, gitignored).
@@ -912,7 +921,7 @@ flutter build apk --dart-define=REVENUECAT_KEY=pk_xxxxx
 
 | Task | Description | Priority | Status |
 |------|-------------|----------|--------|
-| Level system (logic) | Points → levels with logarithmic scaling | P0 | ✅ Done |
+| Level system (logic) | Points → levels with geometric scaling | P0 | ✅ Done |
 | Evolution thresholds | 4 stages at levels 1, 10, 25, 50 | P0 | ✅ Done |
 | Mascot selection | Choose starter mascot + name on signup | P0 | ✅ Done |
 | Mascot display | Render mascot on home screen with quick stats | P0 | ✅ Done |
@@ -1094,7 +1103,7 @@ See [PLAN_PHASE_5.md](./PLAN_PHASE_5.md) for detailed implementation plan.
 |------|-------------|----------|--------|
 | Daily Eco-Fact | 365 facts, mail icon, gated behind daily challenge | P0 | Done |
 | Daily Challenges | 1 pseudorandom challenge/day + multi-day framework | P0 | Done |
-| Eco-Dex | Collection album with 108 milestone-driven entries | P0 | Done (asset gen partial: 33/108) |
+| Eco-Dex | Collection album with 108 milestone-driven entries | P0 | Done (art: 106 of 108, `gem_10` and `gem_11` missing) |
 | Growing Ecosystem | Personal garden with mascot, ~15 plants x 3 stages | P0 | Awaiting garden art |
 
 **Deliverable:** Four interlocking engagement systems with a coherent reward model (no fake points -- challenges unlock facts, milestones unlock Eco-Dex, actions grow garden).
@@ -1128,14 +1137,14 @@ See [PLAN_PHASE_7.md](./PLAN_PHASE_7.md) for detailed implementation plan.
 
 | Task | Description | Priority | Status |
 |------|-------------|----------|--------|
-| Final mascot art | 3 species × 4 stages; Coral shipped as animated Rive with interactive face | P0 | In Progress |
+| Final mascot art | 3 species × 4 stages, drawn in code with an interactive face | P0 | Done |
 | Cosmetic shop (§7.3) | Base shop infrastructure, buy with points | P0 | Planned |
-| Mascot species unlocking (§7.4) | 3 species, point-based unlocks | P0 | Planned |
+| Mascot species unlocking (§7.4) | 3 species; a mascot that reaches stage 3 unlocks the next egg | P0 | Done |
 
-**Deliverable:** Polished animated mascots plus the points-based shop
-and unlock economy. No payment required anywhere in this phase.
+**Deliverable:** Polished animated mascots, species unlocking and the
+points-based shop. No payment required anywhere in this phase.
 
-### Phase 8: Carbon Calculators - Transport, Food & Home Energy (Mostly Complete)
+### Phase 8: Carbon Calculators - Transport, Food & Home Energy (Complete)
 **Goal:** Explorable, evidence-backed emissions -- build a journey,
 a meal, or a daily energy routine, see its CO2e, compare
 alternatives side by side. Covers the "big three": move, eat, power
@@ -1153,11 +1162,11 @@ See [PLAN_PHASE_8.md](./PLAN_PHASE_8.md) for detailed implementation plan.
 | Meal builder + engine | Multi-ingredient meals (item + grams/serving), pure Dart math | P0 | Done |
 | Meal comparison | 2-3 meals side by side, delta + equivalencies | P0 | Done |
 | Food methodology & entry points | Per-item science sheets, spread + organic/local honesty, new route | P0/P1 | Done |
-| Energy behavior dataset | 32 behaviors with cited kWh + carrier factors (DEFRA, IEA), physics-derived, EN/JA/ES | P0 | Shipped (Phase 8.13-8.17, PR #19) |
-| Routine builder + engine | Behavior + quantity usages, pure Dart math, shared grid factor | P0 | Planned |
-| Routine comparison | Bath vs shower, dryer vs line, heater vs kotatsu; delta + equivalencies | P0 | Planned |
-| Energy methodology & entry points | Heat-vs-light hierarchy, carrier factors, new route | P0/P1 | Planned |
-| Logging bridge | Log the chosen greener option as real CO2 saved | P2 | Shipped v1 (transport); food/energy deferred |
+| Energy behavior dataset | 32 behaviors with cited kWh + carrier factors (DEFRA, IEA), physics-derived, EN/JA/ES | P0 | Done |
+| Routine builder + engine | Behavior + quantity usages, pure Dart math, shared grid factor | P0 | Done |
+| Routine comparison | Bath vs shower, dryer vs line, heater vs kotatsu; delta + equivalencies | P0 | Done |
+| Energy methodology & entry points | Heat-vs-light hierarchy, carrier factors, new route | P0/P1 | Done |
+| Logging bridge | Log the chosen greener option as real CO2 saved | P2 | Done (transport and food); energy cancelled |
 
 **Deliverable:** Educational transport, food, and home-energy
 calculators with fully cited emission factors. Code + data only (no
@@ -1221,11 +1230,12 @@ Phase 7 shop and unlock systems.
 
 ### Art Assets Decision
 
-Resolved: mascots ship as custom Rive animations built from
-vectorized art (see [STYLE_GUIDE.md](./STYLE_GUIDE.md)). Coral is
-live; remaining species and the garden art follow the same
-pipeline. Options considered and rejected: commissioned art
-(cost), stock asset packs (generic), and pixel art (off-brand).
+Resolved: mascots are drawn in code with `CustomPainter`, with no
+image or animation files (see
+[PDR_MASCOT_REDESIGN.md](./PDR_MASCOT_REDESIGN.md)). All 3 species
+are live. Options considered and rejected: Rive animations (built,
+then removed), commissioned art (cost), stock asset packs
+(generic), and pixel art (off-brand).
 
 ---
 
@@ -1343,7 +1353,7 @@ This keeps small actions rewarding while making big actions feel appropriately i
 7. ~~**User profile**~~ ✅ Done (stats cards, level progress, CO₂ saved)
 
 **Phase 2:**
-8. ~~**Level system logic**~~ ✅ Done (logarithmic scaling formula)
+8. ~~**Level system logic**~~ ✅ Done (geometric scaling formula)
 9. ~~**Mascot selection**~~ ✅ Done (species selection + naming)
 10. ~~**Mascot display**~~ ✅ Done (home screen + detail screen)
 11. ~~**Evolution stages**~~ ✅ Done (4 stages with SVG assets)
@@ -1398,7 +1408,7 @@ See [PLAN_PHASE_5.md](./PLAN_PHASE_5.md) for full details.
 **In progress:** Gamification & Daily Engagement
 1. ~~Daily Eco-Fact~~ -- Done (365 facts, mail icon, calendar, tests)
 2. ~~Daily Challenges~~ -- Done (data + presentation + gating + tests; multi-day Eco-Dex unlocks live via condition evaluator)
-3. ~~Eco-Dex~~ -- Done (108 entries across 9 categories after absorbing the Phase 6 achievements; condition evaluator + discovery notifier + progress tests). Remaining: art generation for 75 entries via Recraft pipeline (non-blocking; missing icons render as white placeholders).
+3. ~~Eco-Dex~~ -- Done (108 entries across 9 categories after absorbing the Phase 6 achievements; condition evaluator + discovery notifier + progress tests). Remaining: art for `gem_10` and `gem_11` via Recraft pipeline (non-blocking; missing icons render as white placeholders).
 4. Growing Ecosystem -- Awaiting garden art from designer. Code/data scaffolding planned but not started.
 
 ### Development Commands

@@ -77,12 +77,21 @@ class SettingsScreen extends ConsumerWidget {
                           .updateThemeMode(mode),
                     ),
                   ),
+                  SettingsSwitchTile(
+                    title: l10n.settingsHaptics,
+                    subtitle: l10n.settingsHapticsSubtitle,
+                    leading: const Icon(Icons.vibration),
+                    value: settings.hapticsEnabled,
+                    onChanged: (value) => ref
+                        .read(settingsProvider.notifier)
+                        .toggleHaptics(enabled: value),
+                  ),
                 ],
               ),
 
               // Privacy Section
               SettingsSection(
-                title: l10n.settingsAnalytics,
+                title: l10n.settingsPrivacySection,
                 showTopDivider: true,
                 children: [
                   SettingsSwitchTile(

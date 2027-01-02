@@ -6,6 +6,9 @@ import 'package:go_router/go_router.dart';
 import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
+import 'package:seed_app/shared/widgets/error_display.dart';
+import '../../data/mascot_species_loader.dart';
+import '../../data/models/mascot_model.dart';
 import '../providers/mascot_providers.dart';
 import '../widgets/evolution_timeline.dart';
 import '../widgets/mascot_collection_section.dart';
@@ -27,7 +30,8 @@ class MascotScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
 
-    final mascot = ref.watch(activeMascotProvider).value;
+    final mascotAsync = ref.watch(activeMascotProvider);
+    final mascot = mascotAsync.value;
     final species = ref.watch(activeSpeciesProvider);
     final currentStage = ref.watch(activeMascotStageProvider);
     final stageName = ref.watch(stageLocalizedNameProvider(locale));
@@ -38,8 +42,20 @@ class MascotScreen extends ConsumerWidget {
     if (mascot == null || species == null) {
       return Scaffold(
         appBar: AppBar(title: Text(l10n.navMascot)),
-        body: const Center(child: CircularProgressIndicator()),
+        body: Center(
+          child: mascotAsync.hasError
+              ? ErrorDisplay(
+                  onRetry: () => ref.invalidate(activeMascotProvider),
+                )
+              : const CircularProgressIndicator(),
+        ),
       );
+    }
+
+    final allSpecies = ref.watch(mascotSpeciesDataProvider).value ?? [];
+    bool canGrow(MascotModel m) {
+      final stages = getSpeciesById(m.speciesId, allSpecies)?.evolutionStages;
+      return stages != null && m.mascotLevel < stages.last.level;
     }
 
     return Scaffold(
@@ -121,9 +137,18 @@ class MascotScreen extends ConsumerWidget {
                     NextEvolutionCard(
                       nextStage: nextStageData,
                       mascotLevel: mascot.mascotLevel,
+                      mascotPoints: mascot.mascotPoints,
                     ),
                   ] else ...[
-                    MaxEvolutionCard(hasEgg: hasEgg),
+                    MaxEvolutionCard(
+                      hint: hasEgg
+                          ? l10n.maxEvolutionEggHint
+                          : allMascots.any(
+                              (m) => m.id != mascot.id && canGrow(m),
+                            )
+                          ? l10n.maxEvolutionSwitchHint
+                          : l10n.maxEvolutionSubtitle,
+                    ),
                   ],
 
                   const SizedBox(height: 100),

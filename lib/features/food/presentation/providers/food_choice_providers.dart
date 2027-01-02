@@ -1,6 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
+import 'package:seed_app/features/actions/domain/enums/action_category.dart';
+import 'package:seed_app/features/food/presentation/providers/food_providers.dart';
 import 'package:seed_app/shared/domain/bank_choice.dart';
 
 part 'food_choice_providers.g.dart';
@@ -14,36 +15,19 @@ const kFoodChoiceSdgs = ['2', '12', '13'];
 /// category-agnostic customActions collection and rules that the
 /// transport bridge (8.6) already established.
 @Riverpod(keepAlive: true)
-class FoodChoiceLogger extends _$FoodChoiceLogger {
+class FoodChoiceLogger extends _$FoodChoiceLogger with ChoiceLogger {
   @override
   AsyncValue<void> build() => const AsyncValue.data(null);
 
-  /// Banks [co2Grams] of avoided emissions under [name]. Returns the
-  /// outcome, or null when nothing was attempted (a log already in
-  /// flight, no user).
-  Future<AsyncValue<void>?> logChoice({
-    required String name,
-    required int co2Grams,
-    required Iterable<String> chosenIds,
-    required Iterable<String> baselineIds,
-  }) async {
-    if (state.isLoading) return null;
-    final userId = ref.read(userIdProvider);
-    if (userId == null) return null;
-    state = const AsyncValue.loading();
+  @override
+  ActionCategory get category => ActionCategory.food;
 
-    final result = await bankChoice(
-      ref,
-      userId: userId,
-      name: name,
-      co2Grams: co2Grams,
-      category: 'food',
-      relatedSdgs: kFoodChoiceSdgs,
-      chosenIds: chosenIds,
-      baselineIds: baselineIds,
-    );
-    if (result == null) return null;
-    state = result;
-    return result;
-  }
+  @override
+  List<String> get relatedSdgs => kFoodChoiceSdgs;
+
+  @override
+  Object readOptions() => ref.read(mealOptionsProvider);
+
+  @override
+  void clearOptions() => ref.read(mealOptionsProvider.notifier).clear();
 }

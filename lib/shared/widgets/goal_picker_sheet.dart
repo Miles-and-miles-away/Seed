@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:seed_app/core/constants/app_constants.dart';
@@ -30,12 +32,12 @@ final personalGoalPresetIds = _personalGoalPresets.keys;
 /// text the user typed instead.
 const personalGoalCustomPrefix = 'custom:';
 
-/// Max length of the free-text portion of a custom goal. The stored value is
-/// [personalGoalCustomPrefix] + this text, so the cap reserves room for the
-/// prefix within [AppConstants.maxPersonalGoalLength] (the size limit the
-/// Firestore rule enforces on the stored string).
-final maxCustomGoalTextLength =
-    AppConstants.maxPersonalGoalLength - personalGoalCustomPrefix.length;
+/// Max length of a custom goal's text, so that it fits the mascot's bubble.
+/// Japanese characters are twice as wide, so Japanese gets half.
+/// With [personalGoalCustomPrefix] it stays within
+/// [AppConstants.maxPersonalGoalLength], the cap of the Firestore rule.
+int maxCustomGoalTextLength(AppLocalizations l10n) =>
+    l10n.localeName == 'ja' ? 40 : 80;
 
 /// Resolves a stored goal value (preset ID or custom text) for display.
 String localizedPersonalGoal(String goal, AppLocalizations l10n) {
@@ -80,6 +82,9 @@ class _GoalPickerSheetState extends State<GoalPickerSheet> {
   final _customController = TextEditingController();
   String? _selected;
 
+  /// Length of the stored custom goal, which can be over the limit.
+  var _storedLength = 0;
+
   @override
   void initState() {
     super.initState();
@@ -95,6 +100,7 @@ class _GoalPickerSheetState extends State<GoalPickerSheet> {
       _selected = _customOption;
       _customController.text = goal;
     }
+    _storedLength = _customController.text.length;
   }
 
   @override
@@ -118,6 +124,7 @@ class _GoalPickerSheetState extends State<GoalPickerSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
+    final maxLength = math.max(maxCustomGoalTextLength(l10n), _storedLength);
 
     return SafeArea(
       child: Padding(
@@ -146,15 +153,9 @@ class _GoalPickerSheetState extends State<GoalPickerSheet> {
                   child: TextField(
                     controller: _customController,
                     autofocus: true,
-                    maxLength: maxCustomGoalTextLength,
-                    // Cap on UTF-16 units to match the Firestore rule's
-                    // .size(); the stored value prepends
-                    // personalGoalCustomPrefix, so the text cap reserves room
-                    // for it under the limit.
+                    maxLength: maxLength,
                     inputFormatters: [
-                      Utf16LengthLimitingTextInputFormatter(
-                        maxCustomGoalTextLength,
-                      ),
+                      Utf16LengthLimitingTextInputFormatter(maxLength),
                     ],
                     decoration: InputDecoration(
                       hintText: l10n.goalPickerCustomHint,

@@ -161,81 +161,26 @@ final class ReminderSchedulerProvider
   }
 }
 
-String _$reminderSchedulerHash() => r'0d54c7a75eee2079c7dc9b633e612ef17ab677e1';
+String _$reminderSchedulerHash() => r'b75e669d196331b689ec6e833421e90c8ecd5775';
 
-/// Provider that handles FCM token registration.
-///
-/// Watches auth state and updates FCM token when user logs in.
-
-@ProviderFor(FCMTokenManager)
-final fCMTokenManagerProvider = FCMTokenManagerProvider._();
-
-/// Provider that handles FCM token registration.
-///
-/// Watches auth state and updates FCM token when user logs in.
-final class FCMTokenManagerProvider
-    extends $AsyncNotifierProvider<FCMTokenManager, void> {
-  /// Provider that handles FCM token registration.
-  ///
-  /// Watches auth state and updates FCM token when user logs in.
-  FCMTokenManagerProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'fCMTokenManagerProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$fCMTokenManagerHash();
-
-  @$internal
-  @override
-  FCMTokenManager create() => FCMTokenManager();
-}
-
-String _$fCMTokenManagerHash() => r'd6e5fb6e2d1f087bccdee75ba6f8928f09d775ca';
-
-/// Provider that handles FCM token registration.
-///
-/// Watches auth state and updates FCM token when user logs in.
-
-abstract class _$FCMTokenManager extends $AsyncNotifier<void> {
-  FutureOr<void> build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<void>, void>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<AsyncValue<void>, void>,
-              AsyncValue<void>,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
-
-/// Whether the OS lets this app post notifications, rechecked on
-/// resume since the user changes it in the OS settings.
+/// Whether the OS lets this app post notifications, or null until it
+/// has asked the user. Rechecked on resume since the user changes it in
+/// the OS settings.
 
 @ProviderFor(notificationPermissionStatus)
 final notificationPermissionStatusProvider =
     NotificationPermissionStatusProvider._();
 
-/// Whether the OS lets this app post notifications, rechecked on
-/// resume since the user changes it in the OS settings.
+/// Whether the OS lets this app post notifications, or null until it
+/// has asked the user. Rechecked on resume since the user changes it in
+/// the OS settings.
 
 final class NotificationPermissionStatusProvider
-    extends $FunctionalProvider<AsyncValue<bool>, bool, FutureOr<bool>>
-    with $FutureModifier<bool>, $FutureProvider<bool> {
-  /// Whether the OS lets this app post notifications, rechecked on
-  /// resume since the user changes it in the OS settings.
+    extends $FunctionalProvider<AsyncValue<bool?>, bool?, FutureOr<bool?>>
+    with $FutureModifier<bool?>, $FutureProvider<bool?> {
+  /// Whether the OS lets this app post notifications, or null until it
+  /// has asked the user. Rechecked on resume since the user changes it in
+  /// the OS settings.
   NotificationPermissionStatusProvider._()
     : super(
         from: null,
@@ -252,61 +197,14 @@ final class NotificationPermissionStatusProvider
 
   @$internal
   @override
-  $FutureProviderElement<bool> $createElement($ProviderPointer pointer) =>
+  $FutureProviderElement<bool?> $createElement($ProviderPointer pointer) =>
       $FutureProviderElement(pointer);
 
   @override
-  FutureOr<bool> create(Ref ref) {
+  FutureOr<bool?> create(Ref ref) {
     return notificationPermissionStatus(ref);
   }
 }
 
 String _$notificationPermissionStatusHash() =>
-    r'5767746028b3be5b2525cf3801efe6ae69c94371';
-
-/// Provider for FCM authorization status.
-
-@ProviderFor(fcmAuthorizationStatus)
-final fcmAuthorizationStatusProvider = FcmAuthorizationStatusProvider._();
-
-/// Provider for FCM authorization status.
-
-final class FcmAuthorizationStatusProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<AuthorizationStatus>,
-          AuthorizationStatus,
-          FutureOr<AuthorizationStatus>
-        >
-    with
-        $FutureModifier<AuthorizationStatus>,
-        $FutureProvider<AuthorizationStatus> {
-  /// Provider for FCM authorization status.
-  FcmAuthorizationStatusProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'fcmAuthorizationStatusProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$fcmAuthorizationStatusHash();
-
-  @$internal
-  @override
-  $FutureProviderElement<AuthorizationStatus> $createElement(
-    $ProviderPointer pointer,
-  ) => $FutureProviderElement(pointer);
-
-  @override
-  FutureOr<AuthorizationStatus> create(Ref ref) {
-    return fcmAuthorizationStatus(ref);
-  }
-}
-
-String _$fcmAuthorizationStatusHash() =>
-    r'7de9b5640453644d977a29d211602c12624f15c4';
+    r'97297fb9be9f8883deab6daddf197302593fb8b9';

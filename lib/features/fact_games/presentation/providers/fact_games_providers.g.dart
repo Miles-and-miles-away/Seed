@@ -86,7 +86,7 @@ final class FactGamesPoolProvider
   }
 }
 
-String _$factGamesPoolHash() => r'0639bc077ae709cc849be31fafe419e92e5de708';
+String _$factGamesPoolHash() => r'049b6ff817e2ad9ea28cd7c19e65ec3a322139cb';
 
 /// Facts the fact games can deal in [locale]: the user's unlocked
 /// eco-facts (one per dayOfYear), their discovered Eco-Dex entries, and

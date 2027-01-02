@@ -45,6 +45,12 @@ class SocialSignInButton extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           backgroundColor: backgroundColor,
           foregroundColor: foregroundColor,
+          disabledForegroundColor: foregroundColor.withValues(
+            alpha: opacityModerate,
+          ),
+          textStyle: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w500,
+          ),
           side: BorderSide(
             color: isDark ? Colors.transparent : theme.colorScheme.outline,
           ),
@@ -64,12 +70,7 @@ class SocialSignInButton extends StatelessWidget {
                 children: [
                   Icon(icon, size: spacingXxl),
                   const SizedBox(width: spacingSm),
-                  Text(
-                    label,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
+                  Text(label),
                 ],
               ),
       ),

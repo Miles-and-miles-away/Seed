@@ -187,7 +187,7 @@ nowhere else, so an unverified review account is a dead end.
 
 The in-app policy text these must match lives in
 `lib/features/settings/data/legal_content.dart` and is hosted by
-`scripts/legal/build_legal_pages.py`. The Console answers are a second
+`scripts/site/build_site.py`. The Console answers are a second
 statement of the same facts, so they are the most likely place for a
 contradiction to appear.
 

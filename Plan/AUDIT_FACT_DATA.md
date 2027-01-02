@@ -26,13 +26,21 @@ and targets remain accurate, well-sourced, and consistent.
 {
   "dayOfYear": 1,
   "category": "comparison",
-  "factEn": "English fact text",
+  "teaserEn": "A question that the fact answers",
+  "teaserJa": "Japanese teaser",
+  "teaserEs": "Spanish teaser",
+  "headlineEn": "One bold sentence with the strongest claim",
+  "headlineJa": "Japanese headline",
+  "headlineEs": "Spanish headline",
+  "factEn": "English body text",
   "factJa": "Japanese fact text",
   "factEs": "Spanish fact text",
   "sourceEn": "Source name / organization",
   "sourceJa": "Source name / organization",
   "sourceEs": "Source name / organization",
   "sourceUrl": "https://...",
+  "sourceQuote": "Verbatim text from the source",
+  "sourceAccessed": "YYYY-MM-DD",
   "relatedSdgs": [2, 12, 13],
   "unWorldDay": "Veganuary",
   "nameEn": "Short title",
@@ -40,11 +48,15 @@ and targets remain accurate, well-sourced, and consistent.
   "nameEs": "Short title",
   "keyFigureEn": "124 kg",
   "keyFigureEs": "124 kg",
-  "keyFigureJa": "124 kg"
+  "keyFigureJa": "124 kg",
+  "clueEn": "What the key figure measures",
+  "clueJa": "Japanese clue",
+  "clueEs": "Spanish clue"
 }
 ```
 
-The three `keyFigure*` fields are optional (see Key Figures below).
+The `keyFigure*` and `clue*` fields are optional and come together
+(see Key Figures below).
 
 ### Field Rules
 
@@ -52,15 +64,135 @@ The three `keyFigure*` fields are optional (see Key Figures below).
 |-------|------|----------|-------------|
 | `dayOfYear` | int | yes | 1-366, unique, no gaps (leap-safe) |
 | `category` | string | yes | One of 5 categories (see below) |
-| `factEn` | string | yes | 1-2 sentences, clear and concise |
+| `teaserEn` / `teaserJa` / `teaserEs` | string | yes | One question per language; see Teaser |
+| `headlineEn` | string | yes | One sentence, at most 90 characters; see Headlines |
+| `headlineJa` / `headlineEs` | string | yes | Translations of `headlineEn` |
+| `factEn` | string | yes | The body: 1-3 sentences of context; see Headlines |
 | `factJa` / `factEs` | string | yes | Translations of `factEn` |
 | `sourceEn` | string | yes | Organization or study name |
 | `sourceJa` / `sourceEs` | string | yes | Same name, never translated |
 | `sourceUrl` | string | yes | Valid URL to the source |
 | `relatedSdgs` | int[] | yes | 1-4 SDG numbers (1-17) |
-| `unWorldDay` | string/null | yes | UN observance name or null |
+| `unWorldDay` | string/null | no | UN observance name; null or absent when there is none |
 | `nameEn` / `nameJa` / `nameEs` | string | yes | Short display title |
 | `keyFigureEn` / `keyFigureJa` / `keyFigureEs` | string | no | All three or none; see Key Figures |
+| `clueEn` / `clueJa` / `clueEs` | string | with `keyFigure*` | What the key figure measures, without the figure |
+| `sourceQuote` | string | yes | Verbatim text from the source that confirms the fact; see Source Quotes |
+| `sourceAccessed` | string | yes | `YYYY-MM-DD` date the quoted copy was retrieved |
+| `additionalSources` | object[] | no | `{name, url, quote, accessed}` per extra source; website only, the app shows `sourceEn` |
+
+### Headlines
+
+The app shows `headline*` in bold and `fact*` (the body) under it.
+The fact games read both as one text, so write them as one passage.
+
+**Headline**
+
+- One sentence that states the strongest, most striking claim of
+  the fact. At most 90 characters in EN.
+- Plain and concrete. No question, no exclamation mark, no "Did
+  you know" (the card prints it already).
+- True on its own and stated by a quote. Keep the hedge and the
+  scope that make it true ("in the EU", "up to", "an estimated",
+  "in one study").
+- One figure where possible. If the fact has a key figure, the
+  headline contains it verbatim in each language.
+- Easy for a reader who is not confident with maths. Write "X%
+  less" where the source allows it, not "X% of". Name things, not
+  counts ("devices", not "four device types"). Explain or avoid
+  jargon ("food miles").
+
+**Body**
+
+- 1 to 3 sentences that do not repeat the headline. Add the
+  mechanism, the comparison, the caveat, the year, and the source
+  name in prose.
+- Headline plus body: at most 470 characters in EN.
+- Figures appear as the quote gives them. Do not round. Do not
+  compute a ratio, sum or difference from two source figures: give
+  the two figures. The one accepted exception is the complement of
+  a percentage in a headline ("25.1% of" as "74.9% less"), with the
+  source's own figure in the body.
+- The app is metric. When the source uses other units, keep a
+  correct metric figure and give the source's figure and unit in
+  the body.
+- When a metric unit is hard to picture (hectares, cubic metres),
+  the body may add an exact conversion in brackets (square
+  kilometres, litres). Convert the unit only, and do not round.
+- Prefer sentences that flow without a comma. Avoid a fronted
+  clause ("Per kilogram of fibre, the same numbers...") where a
+  plain subject-verb sentence says the same.
+- A claim by a person or a government is reported as their claim.
+- When a study is funded by an interested party, or rests on
+  assumptions that favour one side, say so in the body and give
+  the other side if the source states it.
+- A fact may name a company that does genuine good. Report its
+  figures as the company's own claim, and check for known
+  controversy or contrary studies before you keep it. The concern
+  is research that brand money confounds, not brand names.
+- No advice sentence unless a quote states it.
+- JA and ES carry the same scope words as EN.
+
+**Title (`name*`)**
+
+- The title must fit the text. When a rewrite removes the claim
+  that the title states, change the title in all three languages.
+
+**Teaser (`teaser*`)**
+
+The body of the daily challenge reminder: a question that the fact
+answers, written to make a person on a lock screen open the app.
+
+- One question, built from the headline with one important detail
+  left out. The key figure is never in it, and no other figure lets
+  the reader compute the answer.
+- It presupposes only what the headline and body state, with their
+  scope and hedges.
+- It never refers to a study, report or programme that the reader
+  does not know. Ask the general question; the fact gives the scope.
+- The reader can form a guess. No exam tone ("What share of"), no
+  clickbait formula, no exclamation mark, no second sentence.
+- At most 75 characters in EN, 85 in ES, 38 in JA. ES begins with
+  "¿". JA ends with "？".
+- JA and ES are natural questions with the same gap and scope, not
+  word-for-word translations.
+
+### Source Quotes
+
+`public/sources.html` shows every fact with its source and its
+`sourceQuote`. The quote is the public evidence for the
+fact, so it must confirm the fact, not only relate to it.
+
+- Copy the quote verbatim from the source, in the source's own
+  language. Never translate, paraphrase or correct it.
+- Keep it to one or two sentences. Join at most 3 separate
+  excerpts with ` ... ` when no single passage covers the fact.
+- Add a quote only when it states the fact's figures and claim.
+  If the source supports only part of the fact, fix the fact or
+  the source first.
+- When one source covers only part of the fact, add a second
+  source to `additionalSources` before you narrow the fact. Each
+  entry follows the same quote rules.
+- A second `additionalSources` entry with a URL that the fact
+  already cites is allowed only for a separate claim.
+- Archive a new source with
+  `python scripts/check_fact_quotes.py --save URL`, then confirm
+  the saved file is the real document, not a bot check.
+- Save a local copy of the page in the SeedResources source
+  archive and set `sourceAccessed` to the day you retrieved it.
+- Run `python scripts/check_fact_quotes.py` (seed conda env). It
+  fails when an excerpt is not in the archived copy.
+- Run `python scripts/check_fact_quotes.py --calc` for the source
+  quotes of the transport, energy and food calculator files and
+  the impact equivalencies. A table-row excerpt passes when its
+  cells equal cells of one row of the archived copy, in the same
+  order. `scripts/test_check_fact_quotes.py` is the self-check of
+  the matching rules.
+- Run `python scripts/check_fact_quotes.py --memo` after a quote
+  changes. It writes `quote_memo.csv` in the archive: the saved
+  file path and PDF page of each excerpt. The memo is internal.
+- Prefer a paper or report to a web page as the quoted source.
+- Rebuild the page with `python3 scripts/site/build_site.py`.
 
 ### Key Figures
 
@@ -312,8 +444,8 @@ Total: 169 targets across 17 goals.
 - [ ] Exactly 366 entries (`ECO_FACT_COUNT`)
 - [ ] `dayOfYear` values are 1-366 with no duplicates
       or gaps
-- [ ] Every entry has all 14 required fields (the schema block
-      in section 2; `unWorldDay` is required but nullable)
+- [ ] Every entry has all 21 required fields (the rows marked
+      "yes" in the field rules of section 2)
 - [ ] `category` is one of the 5 valid values
 - [ ] `relatedSdgs` contains only integers 1-17
 - [ ] `relatedSdgs` has 1-4 entries per fact
@@ -324,6 +456,9 @@ Total: 169 targets across 17 goals.
 
 - [ ] Each fact is a complete, grammatically correct
       sentence
+- [ ] Every fact has `headlineEn/Ja/Es`, and each follows the
+      Headlines rules (length, strongest claim, key figure)
+- [ ] The title still fits the headline and body
 - [ ] Numbers include units and timeframes
 - [ ] No duplicate or near-duplicate facts
 - [ ] No outdated statistics (check year references)
@@ -347,6 +482,8 @@ Total: 169 targets across 17 goals.
       are acceptable)
 - [ ] `sourceEn` attribution matches the actual content
       at `sourceUrl` (not a different organization)
+- [ ] `sourceQuote` confirms the fact and
+      `scripts/check_fact_quotes.py` passes
 
 ### Key figure checks
 
@@ -386,6 +523,8 @@ Total: 169 targets across 17 goals.
 ### UN World Day checks
 
 - [ ] World days are assigned to the correct `dayOfYear`
+- [ ] The observance has a fixed date. A movable observance (for
+      example "the last Saturday of March") gets null
 - [ ] The fact content is thematically related to the
       world day
 - [ ] Official UN observance names are used (not
@@ -473,7 +612,8 @@ news articles without primary source links.
 1. **Find the claim.** Use a tier-1 source. Verify the
    specific number or statistic at the source URL.
 
-2. **Write the fact.** 1-2 sentences. Include specific
+2. **Write the fact.** One headline sentence and a body
+   of 1-3 sentences (see Headlines). Include specific
    numbers with units. Make it interesting but not
    sensational.
 
@@ -494,6 +634,10 @@ news articles without primary source links.
 
 7. **Verify the URL.** Open the `sourceUrl` and confirm
    the page loads and contains the cited claim.
+
+8. **Quote the source.** Archive the page, add
+   `sourceQuote` and `sourceAccessed`, and run the checks
+   in Source Quotes.
 
 ---
 

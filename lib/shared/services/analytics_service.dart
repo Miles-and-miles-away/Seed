@@ -132,14 +132,17 @@ class AnalyticsService {
     });
   }
 
+  /// Log when the server refuses [count] saved logs for [reason].
+  Future<void> logActionsRejected({
+    required String reason,
+    required int count,
+  }) => _log('actions_rejected', {'reason': reason, 'count': count});
+
   // ============================================================
   // Mascot Events
   // ============================================================
 
   /// Log when a mascot evolves to a new stage.
-  ///
-  /// NOTE(planned): uncalled until the Phase 6.11 analytics wiring
-  /// task lands -- keep, do not flag as dead code.
   Future<void> logMascotEvolved({
     required String species,
     required int newStage,
@@ -152,19 +155,9 @@ class AnalyticsService {
     });
   }
 
-  /// Log when a user unlocks a new mascot species.
-  ///
-  /// NOTE(planned): uncalled until the Phase 6.11 analytics wiring
-  /// task lands -- keep, do not flag as dead code. Unlocks now happen
-  /// via egg hatching, so `pointsSpent` likely changes when wired.
-  Future<void> logMascotUnlocked({
-    required String species,
-    required int pointsSpent,
-  }) {
-    return _log('mascot_unlocked', {
-      'species': species,
-      'points_spent': pointsSpent,
-    });
+  /// Log when a user names a mascot hatched from an egg.
+  Future<void> logMascotUnlocked({required String species}) {
+    return _log('mascot_unlocked', {'species': species});
   }
 
   // ============================================================
@@ -177,9 +170,6 @@ class AnalyticsService {
   }
 
   /// Log when a user's streak is broken.
-  ///
-  /// NOTE(planned): uncalled until the Phase 6.11 analytics wiring
-  /// task lands -- keep, do not flag as dead code.
   Future<void> logStreakBroken({required int previousStreak}) {
     return _log('streak_broken', {'previous_streak': previousStreak});
   }
@@ -346,9 +336,6 @@ class AnalyticsService {
   // ============================================================
 
   /// Log when a user levels up.
-  ///
-  /// NOTE(planned): uncalled until the Phase 6.11 analytics wiring
-  /// task lands -- keep, do not flag as dead code.
   Future<void> logLevelUp({
     required int newLevel,
     required int totalPoints,

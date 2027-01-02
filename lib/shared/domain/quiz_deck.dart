@@ -18,6 +18,7 @@ class QuizCard {
     required this.revealText,
     this.revealDetail = '',
     this.groupLabel = '',
+    this.about = '',
   });
 
   final String id;
@@ -35,6 +36,10 @@ class QuizCard {
 
   /// The dataset group the card belongs to, e.g. "Vegetables".
   final String groupLabel;
+
+  /// What the item is or where it comes from. Shown before the answer,
+  /// so it never hints at the figure.
+  final String about;
 }
 
 /// The two answers a player can give.
@@ -50,6 +55,7 @@ class QuizDeck {
   QuizDeck({
     required List<QuizCard> cards,
     required this.minGapPercent,
+    this.canPair,
     Random? random,
   }) : _cards = List.unmodifiable(cards),
        _random = random ?? Random() {
@@ -60,6 +66,10 @@ class QuizDeck {
   final List<QuizCard> _cards;
   final Random _random;
   final double minGapPercent;
+
+  /// A domain's own test of a pair on top of [minGapPercent]; null
+  /// accepts every pair that clears the gap.
+  final bool Function(QuizCard a, QuizCard b)? canPair;
 
   late List<QuizCard> _pile;
   QuizCard? _current;
@@ -94,7 +104,8 @@ class QuizDeck {
       (c) =>
           !tooClose(c.magnitude, from.magnitude, minGapPercent) &&
           max(c.magnitude, from.magnitude) >=
-              min(c.magnitude, from.magnitude) * minRatio,
+              min(c.magnitude, from.magnitude) * minRatio &&
+          (canPair?.call(from, c) ?? true),
     );
     return index < 0 ? null : _pile.removeAt(index);
   }

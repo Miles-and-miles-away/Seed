@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/features/settings/data/models/user_settings_model.dart';
 
 void main() {
@@ -7,7 +8,7 @@ void main() {
       test('creates model with default values', () {
         const model = UserSettingsModel();
 
-        expect(model.notificationsEnabled, isFalse);
+        expect(model.notificationsEnabled, isTrue);
         expect(model.reminderHour, 18);
         expect(model.reminderMinute, 0);
         expect(model.language, isNull);
@@ -18,6 +19,7 @@ void main() {
 
       test('creates model with all fields specified', () {
         const model = UserSettingsModel(
+          notificationsEnabled: false,
           reminderHour: 7,
           reminderMinute: 30,
           language: 'ja',
@@ -35,18 +37,18 @@ void main() {
         expect(model.streakGracePeriodUsed, isTrue);
       });
 
-      test('defaultSettings() leaves the reminder off', () {
+      test('defaultSettings() turns the reminder on', () {
         final model = UserSettingsModel.defaultSettings();
 
         expect(model.language, isNull);
-        expect(model.notificationsEnabled, isFalse);
+        expect(model.notificationsEnabled, isTrue);
       });
     });
 
     group('fromJson', () {
       test('creates model from complete JSON', () {
         final json = {
-          'notificationsEnabled': true,
+          AppConstants.fieldDailyReminderOn: false,
           'reminderHour': 20,
           'reminderMinute': 15,
           'language': 'ja',
@@ -57,7 +59,7 @@ void main() {
 
         final model = UserSettingsModel.fromJson(json);
 
-        expect(model.notificationsEnabled, isTrue);
+        expect(model.notificationsEnabled, isFalse);
         expect(model.reminderHour, 20);
         expect(model.reminderMinute, 15);
         expect(model.language, 'ja');
@@ -71,7 +73,7 @@ void main() {
 
         final model = UserSettingsModel.fromJson(json);
 
-        expect(model.notificationsEnabled, isFalse);
+        expect(model.notificationsEnabled, isTrue);
         expect(model.reminderHour, 18);
         expect(model.language, isNull);
       });
@@ -95,7 +97,7 @@ void main() {
         final model = UserSettingsModel.fromJson(json);
 
         expect(model.language, 'es');
-        expect(model.notificationsEnabled, isFalse);
+        expect(model.notificationsEnabled, isTrue);
         expect(model.seenStreakMilestones, isEmpty);
       });
     });
@@ -110,7 +112,8 @@ void main() {
 
         final json = model.toJson();
 
-        expect(json['notificationsEnabled'], isFalse);
+        expect(json[AppConstants.fieldDailyReminderOn], isTrue);
+        expect(json, isNot(contains(AppConstants.fieldNotificationsEnabled)));
         expect(json['reminderHour'], 8);
         expect(json['reminderMinute'], 0);
         expect(json['language'], 'ja');

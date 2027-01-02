@@ -169,6 +169,5 @@ habits do not move. They ship as educational content explaining how
 personal action connects to them, rather than as actions with
 invented footprints.
 
-The live mapping is `sdg_coverage` in
-`data/seed/co2_actions_database.json` and the per-action
-`related_sdgs` field.
+The live mapping is the per-action `related_sdgs` field in
+`data/seed/co2_actions_database.json`.

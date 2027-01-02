@@ -245,16 +245,29 @@ const celebrationConfettiColors = [
   AppColors.celebrationPink,
 ];
 
+/// Confetti that also carries the theme's own colours.
+List<Color> themedConfettiColors(ColorScheme scheme) => [
+  AppColors.gold,
+  scheme.primary,
+  scheme.secondary,
+  AppColors.success,
+  AppColors.celebrationPink,
+];
+
 /// A [ConfettiLayer] that fades out after a few seconds and then stops
 /// repainting.
 class TimedConfettiLayer extends StatefulWidget {
   const TimedConfettiLayer({
     this.colors = celebrationConfettiColors,
     this.runFor = _confettiRunDuration,
+    this.painter,
     super.key,
   });
 
   final List<Color> colors;
+
+  /// Paints other particles in place of the confetti.
+  final CustomPainter Function(double progress)? painter;
 
   /// How long the particles fly before they fade out.
   final Duration runFor;
@@ -300,11 +313,13 @@ class _TimedConfettiLayerState extends State<TimedConfettiLayer> {
       },
       child: ConfettiLayer(
         animating: _animating,
-        painter: (progress) => ConfettiPainter(
-          particles: _particles,
-          colors: widget.colors,
-          progress: progress,
-        ),
+        painter:
+            widget.painter ??
+            (progress) => ConfettiPainter(
+              particles: _particles,
+              colors: widget.colors,
+              progress: progress,
+            ),
       ),
     );
   }

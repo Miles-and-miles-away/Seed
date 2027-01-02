@@ -33,6 +33,9 @@ _FoodItem _$FoodItemFromJson(Map<String, dynamic> json) => _FoodItem(
           ?.map((e) => e as String)
           .toList() ??
       const [],
+  about: json['about'] as String? ?? '',
+  aboutJa: json['about_ja'] as String? ?? '',
+  aboutEs: json['about_es'] as String? ?? '',
   calculationNotes: json['calculation_notes'] as String? ?? '',
   calculationNotesJa: json['calculation_notes_ja'] as String? ?? '',
   calculationNotesEs: json['calculation_notes_es'] as String? ?? '',
@@ -47,6 +50,7 @@ _FoodItem _$FoodItemFromJson(Map<String, dynamic> json) => _FoodItem(
   sourceTier: (json['source_tier'] as num?)?.toInt() ?? 1,
   tieGroup: json['tie_group'] as String?,
   statisticRatio: (json['statistic_ratio'] as num?)?.toDouble(),
+  medianKgCo2ePerKg: (json['median_kg_co2e_per_kg'] as num?)?.toDouble(),
 );
 
 Map<String, dynamic> _$FoodItemToJson(_FoodItem instance) => <String, dynamic>{
@@ -60,6 +64,9 @@ Map<String, dynamic> _$FoodItemToJson(_FoodItem instance) => <String, dynamic>{
   'search_terms_en': instance.searchTermsEn,
   'search_terms_ja': instance.searchTermsJa,
   'search_terms_es': instance.searchTermsEs,
+  'about': instance.about,
+  'about_ja': instance.aboutJa,
+  'about_es': instance.aboutEs,
   'calculation_notes': instance.calculationNotes,
   'calculation_notes_ja': instance.calculationNotesJa,
   'calculation_notes_es': instance.calculationNotesEs,
@@ -70,4 +77,5 @@ Map<String, dynamic> _$FoodItemToJson(_FoodItem instance) => <String, dynamic>{
   'source_tier': instance.sourceTier,
   'tie_group': instance.tieGroup,
   'statistic_ratio': instance.statisticRatio,
+  'median_kg_co2e_per_kg': instance.medianKgCo2ePerKg,
 };

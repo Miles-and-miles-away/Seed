@@ -31,8 +31,8 @@ grows as you keep it up.
 
 ## How it is built
 
-Flutter 3.44 on Dart 3.8. Riverpod 3 with code generation for state,
-go_router 17 for navigation, Freezed 3 for immutable models, fl_chart for
+Flutter 3.49 (pre-release) on Dart 3.14. Riverpod 3 with code generation for state,
+go_router 17 for navigation, Freezed 4 for immutable models, fl_chart for
 charts, CustomPainter for the mascot. Firebase for Auth, Firestore, Storage,
 Messaging, Analytics, Crashlytics, Performance and App Check. Cloud
 Functions in TypeScript.
@@ -90,7 +90,7 @@ Sources and terms for all third-party content are recorded in
 - `flutter analyze --fatal-infos` over `flutter_lints` with `strict-casts`,
   `strict-inference` and `strict-raw-types`.
 - GitHub Actions. `ci.yml` runs Flutter analyze and test, Cloud Functions
-  (Node 22, ESLint, tsc, Jest), and the rules suite on a Temurin 21 JDK.
+  (Node 22, ESLint, tsc, Jest), and the rules suite on a Temurin 25 JDK.
   `build.yml` builds a release Android bundle on every pull request, and an
   iOS simulator app when a native input changes.
 - Release builds are obfuscated with split debug info.

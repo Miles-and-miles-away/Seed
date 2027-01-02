@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:markdown_widget/markdown_widget.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
+import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/theme/app_colors.dart';
 import 'package:seed_app/core/utils/external_link.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
@@ -41,6 +42,10 @@ class ActionScienceBottomSheet extends StatelessWidget {
     final category = ActionCategory.fromString(action.category);
     final categoryColor = category?.color ?? theme.colorScheme.primary;
     final linkColor = readableTextColor(categoryColor, theme.brightness);
+    final science = action.descriptionLong(languageCode);
+    final sourcesLink =
+        '[${AppLocalizations.of(context).sourcesPageLink}]'
+        '(${sourcesEntryUrl(context, 'action-${action.id}')})';
 
     return DraggableScrollableSheet(
       expand: false,
@@ -83,7 +88,7 @@ class ActionScienceBottomSheet extends StatelessWidget {
                   padding: const EdgeInsets.all(spacingXxl),
                   child: MarkdownBlock(
                     data: appendExternalLinkArrow(
-                      action.descriptionLong(languageCode),
+                      science.isEmpty ? science : '$science\n\n$sourcesLink',
                     ),
                     generator: phraseMarkdownGenerator(
                       bodyWidth: phraseNarrowestScreenWidth - 2 * spacingXxl,

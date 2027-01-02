@@ -1,18 +1,19 @@
+import 'package:flutter/foundation.dart' show protected;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/core/utils/log_error_message.dart';
+import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
+import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/shared/domain/carbon_comparison.dart';
 import 'package:seed_app/shared/models/custom_action_model.dart';
 import 'package:seed_app/shared/providers/custom_action_providers.dart';
 
-const _templateTimeout = Duration(seconds: 5);
-
 /// Banks [co2Grams] of avoided emissions under [name] as a real action
-/// (Phase 8.6 transport, 8.12 food): creates the custom-action
-/// template, then logs it through the standard action transaction
-/// (points/streak/mascot/daily summary all handled there).
+/// (Phase 8.6 transport, 8.12 food): logs it with its custom-action
+/// template through the standard action log (points/streak/mascot/daily
+/// summary all handled there). The template travels with the log.
 ///
 /// The only cap is [AppConstants.maxBankCo2Grams], the rules' per-write
 /// limit, checked before any write. Users are isolated (no
@@ -26,7 +27,6 @@ const _templateTimeout = Duration(seconds: 5);
 /// disposed mid-flight; a null return must not be written to `state`.
 Future<AsyncValue<void>?> bankChoice(
   Ref ref, {
-  required String userId,
   required String name,
   required int co2Grams,
   required String category,
@@ -38,31 +38,76 @@ Future<AsyncValue<void>?> bankChoice(
     if (co2Grams > AppConstants.maxBankCo2Grams) {
       throw const SavingTooLargeException();
     }
-    final template = await ref
-        .read(customActionRepositoryProvider)
-        .create(
-          userId,
-          CustomAction(
-            id: '',
-            name: _fitName(name),
-            co2Grams: co2Grams,
-            points: choicePoints(co2Grams),
-            category: category,
-            relatedSdgs: relatedSdgs,
-          ),
-        )
-        .timeout(_templateTimeout);
+    final repository = ref.read(customActionRepositoryProvider);
+    final draft = CustomAction(
+      id: '',
+      name: _fitName(name),
+      co2Grams: co2Grams,
+      points: choicePoints(co2Grams),
+      category: category,
+      relatedSdgs: relatedSdgs,
+    );
+    final template = draft.copyWith(id: repository.stableId(draft));
     final logged = await ref
         .read(actionLogProvider.notifier)
         .logAction(
           template.toActionModel(),
           languageCode: ref.read(userLanguageCodeProvider),
           uniqueKey: bankUniqueKey(category, chosenIds, baselineIds),
+          customAction: template,
         );
     if (logged == null) _throwLogFailure(ref.read(actionLogProvider));
   });
 
   return ref.mounted ? result : null;
+}
+
+/// A calculator's notifier that banks the option the user chose. Its
+/// provider must be keepAlive, see [bankChoice].
+mixin ChoiceLogger on AnyNotifier<AsyncValue<void>, AsyncValue<void>> {
+  @protected
+  ActionCategory get category;
+
+  /// The SDGs a lower-carbon choice contributes to.
+  @protected
+  List<String> get relatedSdgs;
+
+  /// The calculator's current options.
+  @protected
+  Object readOptions();
+
+  @protected
+  void clearOptions();
+
+  /// Banks [co2Grams] of avoided emissions under [name]. Returns the
+  /// outcome, or null when nothing was attempted (a log already in
+  /// flight, no user).
+  Future<AsyncValue<void>?> logChoice({
+    required String name,
+    required int co2Grams,
+    required Iterable<String> chosenIds,
+    required Iterable<String> baselineIds,
+  }) async {
+    if (state.isLoading) return null;
+    if (ref.read(userIdProvider) == null) return null;
+    state = const AsyncValue.loading();
+
+    final banked = readOptions();
+    final result = await bankChoice(
+      ref,
+      name: name,
+      co2Grams: co2Grams,
+      category: category.name,
+      relatedSdgs: relatedSdgs,
+      chosenIds: chosenIds,
+      baselineIds: baselineIds,
+    );
+    if (result == null) return null;
+    // Here, not on the screen: the user may have left or edited it mid-write.
+    if (!result.hasError && identical(readOptions(), banked)) clearOptions();
+    state = result;
+    return result;
+  }
 }
 
 /// [name] cut to the rules' cap with an ellipsis, keeping surrogate pairs.

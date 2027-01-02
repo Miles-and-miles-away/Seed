@@ -12,7 +12,7 @@ import '../energy_fixtures.dart';
 
 final _behaviors = [
   behavior('heater', 'space_heat', EnergyCarrier.electricity, 1.2),
-  behavior('kotatsu', 'space_heat', EnergyCarrier.electricity, 0.15),
+  behavior('kotatsu', 'space_heat', EnergyCarrier.electricity, 0.18),
   behavior('kettle', 'boil', EnergyCarrier.electricity, 0.116278),
   behavior('gas_hob', 'boil', EnergyCarrier.gas, 0.282389),
   behavior('bath_gas', 'hot_water', EnergyCarrier.gas, 7.526854),
@@ -82,7 +82,10 @@ void main() {
 
       expect(find.text('Option A'), findsOneWidget);
       expect(find.text('Option B'), findsOneWidget);
-      expect(find.text('Build both options to compare them'), findsOneWidget);
+      expect(
+        find.textContaining('Build both options to compare them'),
+        findsOneWidget,
+      );
       expect(
         find.text('Add something you do at home to build this routine'),
         findsNWidgets(2),
@@ -98,16 +101,18 @@ void main() {
       await addUsage(tester, behaviorName: 'heater');
       await addUsage(tester, behaviorName: 'kotatsu', column: 1);
 
-      // 1.2 / 0.15 kWh: the multiple leads, the gram saving and the
+      // 1.2 / 0.18 kWh: the multiple leads, the gram saving and the
       // phone-charge equivalency follow, the basis notes close.
       expect(
-        find.text('Option A costs 8.0x as much CO2e as Option B'),
+        find.text(
+          'Option A (heater) emits 6.7x as much CO2e as Option B (kotatsu)',
+        ),
         findsOneWidget,
       );
-      // (1.2 - 0.15) kWh x 458 = 481 g; / 0.015271 kWh = 69 charges.
+      // (1.2 - 0.18) kWh x 458 = 467 g; / 0.015271 kWh = 67 charges.
       expect(
         find.text(
-          "That's 481${unitSpace}g saved, about 69 phone charges of electricity",
+          "That's 467${unitSpace}g less, about 67 phone charges of electricity",
         ),
         findsOneWidget,
       );
@@ -143,7 +148,7 @@ void main() {
       // charges" until the count got an ICU plural.
       expect(
         find.text(
-          "That's 7${unitSpace}g saved, about 1 phone charge of electricity",
+          "That's 7${unitSpace}g less, about 1 phone charge of electricity",
         ),
         findsOneWidget,
       );
@@ -160,11 +165,13 @@ void main() {
       // 7.526854 / 3.28036 kWh = 2.29x. A gas kWh is fuel input, so
       // the delta is never converted to phone charges (rule 27).
       expect(
-        find.text('Option A costs 2.3x as much CO2e as Option B'),
+        find.text(
+          'Option A (bath_gas) emits 2.3x as much CO2e as Option B (shower_gas)',
+        ),
         findsOneWidget,
       );
       expect(find.textContaining('phone charges'), findsNothing);
-      expect(find.textContaining('saved'), findsOneWidget);
+      expect(find.textContaining('g less'), findsOneWidget);
     });
 
     testWidgets('a zero-kWh winner falls back to the gram delta', (
@@ -179,7 +186,7 @@ void main() {
       // sentence, and the phone-charge line still applies (4.5 kWh).
       expect(find.textContaining('x as much CO2e'), findsNothing);
       expect(
-        find.textContaining('less than Option B (100% lower)'),
+        find.textContaining('less than Option B (dryer) (100% lower)'),
         findsOneWidget,
       );
       expect(
@@ -284,7 +291,9 @@ void main() {
       expect(
         tester
             .widget<Text>(
-              find.text('Option A costs 8.0x as much CO2e as Option B'),
+              find.text(
+                'Option A (heater) emits 6.7x as much CO2e as Option B (kotatsu)',
+              ),
             )
             .style!
             .color,

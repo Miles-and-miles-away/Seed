@@ -10,15 +10,15 @@ import 'package:seed_app/shared/widgets/widgets.dart';
 const _flagIconSize = 32.0;
 const _editIconSize = 20.0;
 
-/// Goal text width at 320pt: Home padding, card chrome, both icons and gaps.
+/// Goal text width at 320pt: Profile and card padding, both icons and gaps.
 const _goalMinLineWidth =
     phraseNarrowestScreenWidth -
-    2 * (spacingXxl + cardMargin + spacingLg) -
+    4 * spacingLg -
     _flagIconSize -
     _editIconSize -
     2 * spacingMd;
 
-/// Card showing the user's personal sustainability goal on the home
+/// Card showing the user's personal sustainability goal on the Profile
 /// screen, prompting them to set one when none exists yet.
 class MyGoalCard extends ConsumerWidget {
   const MyGoalCard({super.key});
@@ -28,13 +28,17 @@ class MyGoalCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final l10n = AppLocalizations.of(context);
-    final userAsync = ref.watch(currentUserProvider);
-    final goal = userAsync.value?.personalGoal;
+    final (loaded, goal) = ref.watch(
+      currentUserProvider.select((u) => (u.hasValue, u.value?.personalGoal)),
+    );
     // Until the user stream emits its first value, show a placeholder so an
     // existing goal doesn't flash the empty prompt on cold load.
-    final loading = !userAsync.hasValue;
+    final loading = !loaded;
 
     return Card(
+      margin: EdgeInsets.zero,
+      color: colorScheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(borderRadius: borderRadiusXl),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: loading ? null : () => _editGoal(context, ref, goal),

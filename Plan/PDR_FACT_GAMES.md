@@ -245,7 +245,12 @@ comparison figures pinned.
 
 ## 9. Open items
 
-None. Decoy steps stay at a quarter, a half, double and four times by
+**Fact teasers in Fact pairs (to do).** Each eco fact has a
+`teaserEn/Ja/Es` question (rules in `AUDIT_FACT_DATA.md`). The daily
+challenge reminder shows it as the notification body. Fact pairs
+can show the teaser as the clue side of a pair; this is not built.
+
+Decoys: no open item. Decoy steps stay at a quarter, a half, double and four times by
 owner decision; a tenth, ten times and shifted ranges were considered and
 not taken. Comparisons add the 1.5x steps of FG-D11, also by owner
 decision, so that ruling out multiples under 2x does not pin answers

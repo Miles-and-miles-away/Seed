@@ -85,6 +85,13 @@ void main() {
 
       expect(find.byIcon(Icons.arrow_downward), findsOneWidget);
       expect(find.text('30% vs. last week'), findsOneWidget);
+      final scheme = Theme.of(
+        tester.element(find.byType(PeriodComparisonBadge)),
+      ).colorScheme;
+      expect(
+        tester.widget<Icon>(find.byIcon(Icons.arrow_downward)).color,
+        scheme.onSurfaceVariant,
+      );
     });
 
     testWidgets('uses period-specific reference label for thisMonth', (
@@ -106,6 +113,25 @@ void main() {
 
       expect(find.text('50% vs. last month'), findsOneWidget);
     });
+  });
+
+  testWidgets('says nothing while today is behind yesterday', (tester) async {
+    await tester.pumpWidget(
+      createTestWidget(
+        scaffold: true,
+        child: const PeriodComparisonBadge(
+          stats: Co2Stats(
+            totalGrams: 0,
+            previousTotalGrams: 1000,
+            percentChange: -100,
+            period: TimePeriod.today,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byIcon(Icons.arrow_downward), findsNothing);
+    expect(find.textContaining('yesterday'), findsNothing);
   });
 
   testWidgets('a zero change still shows the up arrow', (tester) async {

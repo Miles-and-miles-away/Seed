@@ -50,7 +50,7 @@ final class FoodChoiceLoggerProvider
   }
 }
 
-String _$foodChoiceLoggerHash() => r'0f3cd95796e7bd5016d61a5ac2cbba32f8457032';
+String _$foodChoiceLoggerHash() => r'8cd7e513f9075537b053020239cf80507b939496';
 
 /// Banks a chosen meal as a real action (Phase 8.12). Reuses the
 /// category-agnostic customActions collection and rules that the

@@ -87,6 +87,24 @@ void main() {
       expect(stats.totalGrams, 1500);
     });
 
+    test('a period is kept until it is invalidated', () async {
+      final firestore = FakeFirebaseFirestore();
+      await _seedSummary(firestore, _now, 1500);
+      final c = await pumpedContainer(
+        _overrides(firestore, const AppUserModel(uid: _userId, email: 'e')),
+      );
+      Future<int> grams() async =>
+          (await c.read(co2StatsProvider(TimePeriod.today).future)).totalGrams;
+      expect(await grams(), 1500);
+
+      await _seedSummary(firestore, _now, 2000);
+      await pumpEventQueue();
+      expect(await grams(), 1500);
+
+      c.invalidate(co2StatsProvider);
+      expect(await grams(), 2000);
+    });
+
     test("today comparison reads yesterday's total", () async {
       final firestore = FakeFirebaseFirestore();
       final now = _now;

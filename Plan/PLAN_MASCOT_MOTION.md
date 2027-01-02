@@ -1,9 +1,12 @@
 # Plan: Mascot idle motion v2
 
 **Created:** 2026-11-07
-**Status:** Planned. Implementation runs in `SeedResources/Rive/Mascots/`
-(outside this repo); nothing in `assets/animations/` changes until the
-owner approves the v2 captures.
+**Status:** Superseded, kept as history. The app no longer uses Rive.
+The mascots are drawn in code (see
+[PDR_MASCOT_REDESIGN.md](./PDR_MASCOT_REDESIGN.md)). Sections 1 to 10
+describe the removed Rive files, and their open items are closed as
+superseded. Section 11, when the app plays the expressions, still
+applies, and only its open items are live.
 **Purpose:** Feature plan for the second pass over the mascot idle
 animations: Sprout at every stage, Coral at stages 3 and 4. Says what
 is built, in what order, and how it is verified.
@@ -115,17 +118,17 @@ Every check is a command, so it runs after every edit.
 
 ## 7. Open items
 
-One live list for this workstream; the PDR points here.
+Closed. The live open items are in section 11.6.
 
-- [ ] Owner review of the v2 captures and GIFs; amplitudes and loop
+- Superseded: Owner review of the v2 captures and GIFs; amplitudes and loop
       periods are tuned from that review.
 - [x] Coral rest height: decided, PDR D12 (centre the loop's extent;
       stages 1 and 2 unchanged).
 - [x] Stage 4 room, both species: decided, PDR D11 (shrink the root
       scale until the full spec motion clears every edge by 3 px).
-- [ ] Decide whether Coral stages 1 and 2 get the same arm and leg
+- Superseded: Decide whether Coral stages 1 and 2 get the same arm and leg
       treatment for consistency (out of scope for this pass).
-- [ ] Decide whether Sprout stage 1 keeps the small rock the PDR
+- Superseded: Decide whether Sprout stage 1 keeps the small rock the PDR
       specifies or stays still.
 
 ---
@@ -189,14 +192,14 @@ order and the checks.
 - [x] Owner review of rounds 1 to 3: longer crouch, stage 4 shrink,
       legs under body, launch from upright (J8), landing felt like a
       thud (J6 rebuilt, round 4).
-- [ ] Owner review of the round 4 landing; the contact squash depth
+- Superseded: Owner review of the round 4 landing; the contact squash depth
       and the 12 frame settle are the first knobs.
 - [x] Headroom, Sprout 4: root shrunk to 0.82 (D11), full spec
       crouch, wiggle and stretch, lift 36 px.
-- [ ] Headroom, Coral 4: still reduced values and no rise. Same
+- Superseded: Headroom, Coral 4: still reduced values and no rise. Same
       shrink, taller artboard, or accept; owner decision. Sprout 3
       keeps a 14 px lift at full crouch and wiggle.
-- [ ] Re-trigger: J2 only allows rest to prep on `jump`, so a fire
+- Superseded: Re-trigger: J2 only allows rest to prep on `jump`, so a fire
       during prep or air is dropped and the 8.3 re-trigger check
       cannot pass as written. Restarting mid-jump needs an AnyState to
       `jump_prep` transition, which snaps from the air pose.
@@ -228,19 +231,19 @@ Spec and decisions in `PDR_MASCOT_MOTION.md` section 7.
 - [x] Owner review of round 2: "generally look good"; lookX capped
       at 60 (T10), stalk and crown rotate without sliding (T7), Coral
       upper arms lower at rest (T9).
-- [ ] Coral T9 residual: at |turn| 0.8 to 1 the near upper arm still
+- Superseded: Coral T9 residual: at |turn| 0.8 to 1 the near upper arm still
       crosses the neck on the highest idle swing. Options: cap the
       app's turn range at 0.7, trim the near-arm outward rotation, or
       accept it.
-- [ ] Owner review of round 3; then roll out to the other six stages
+- Superseded: Owner review of round 3; then roll out to the other six stages
       or commission 3/4 body art for stages that read flat. Knobs if
       it still reads short of 45: narrower face (scaleX 0.70) for a
       larger shift, body 0.88.
-- [ ] Sign convention: at turn 1 the mascot faces screen right, its
+- Superseded: Sign convention: at turn 1 the mascot faces screen right, its
       own left. Decide which direction 1 means before app wiring.
-- [ ] App side: set `lookX` = 60 x `turn` so the pupils lead the
+- Superseded: App side: set `lookX` = 60 x `turn` so the pupils lead the
       turn, and ease `turn` itself; the rig blend is linear.
-- [ ] Coral arm PNG retouch (rounded, fringe-free shoulder ends)
+- Superseded: Coral arm PNG retouch (rounded, fringe-free shoulder ends)
       would remove the four seam shapes and possibly the caps. Owner
       art task, optional.
 
@@ -280,13 +283,13 @@ Spec and decisions in `PDR_MASCOT_MOTION.md` section 8.
 - [x] Owner review of round 5: the gaze should reach the user at
       least 1 s before and 1 s after the wink; 1.2 s lead-in and
       3.2 s front hold added (W6, W7).
-- [ ] Owner review of round 6; the knobs are the lead-in (72 frames),
+- Superseded: Owner review of round 6; the knobs are the lead-in (72 frames),
       the front hold (3.2 s), the arch height and weight and the
       per-species smirk depth.
-- [ ] App wiring must allow for the visible wink starting 1.2 s after
+- Superseded: App wiring must allow for the visible wink starting 1.2 s after
       `face/wink` fires (W6).
 - [x] When and where the app fires `face/wink`: section 11 (PDR W8).
-- [ ] Re-trigger: `wink` and `smile` drop each other while playing
+- Superseded: Re-trigger: `wink` and `smile` drop each other while playing
       (W9); same fix as the jump re-trigger if wanted.
 
 ## 11. Phase 5: when the app plays the expressions

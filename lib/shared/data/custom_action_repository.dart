@@ -34,7 +34,7 @@ class CustomActionRepository {
   /// (`allow update: if false`), so an existing one is reused as-is
   /// rather than rewritten.
   Future<CustomAction> create(String userId, CustomAction action) async {
-    final id = _stableId(action);
+    final id = stableId(action);
     final ref = _collection(userId).doc(id);
     final withId = action.copyWith(id: id);
     final existing = await ref.get();
@@ -60,7 +60,7 @@ class CustomActionRepository {
   /// Deterministic doc id from the fields that define a template's
   /// logging fingerprint (name, co2, points). Pure-Dart FNV-1a so it is
   /// stable across runs -- `String.hashCode` is not.
-  String _stableId(CustomAction action) {
+  String stableId(CustomAction action) {
     final canonical = '${action.name}|${action.co2Grams}|${action.points}';
     var hash = _kFnvOffset;
     for (final byte in utf8.encode(canonical)) {

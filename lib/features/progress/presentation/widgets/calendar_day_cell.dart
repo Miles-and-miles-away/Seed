@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'package:seed_app/core/constants/ui_constants.dart';
+import 'package:seed_app/core/theme/app_theme.dart';
+import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/features/progress/domain/entities/calendar_day_data.dart';
 
 /// A single day cell in the progress calendar.
@@ -20,6 +22,14 @@ class CalendarDayCell extends StatelessWidget {
 
   /// Maximum ball size in logical pixels
   static const double _maxBallSize = 28;
+
+  /// Height that fits the day number and the ball at [scaler].
+  static double heightFor(TextScaler scaler) => scaledTextHeight(
+    scaler,
+    chrome: spacingXxs + _maxBallSize + 4,
+    text: 16,
+    textSize: fontSizeSmall,
+  );
 
   @override
   Widget build(BuildContext context) {

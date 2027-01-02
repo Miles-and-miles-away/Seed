@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:seed_app/core/constants/ui_constants.dart';
+import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/eco_dex/domain/models/eco_dex_entry_state.dart';
 import 'package:seed_app/features/eco_dex/presentation/widgets/eco_dex_entry_image.dart';
 import 'package:seed_app/features/eco_dex/presentation/widgets/eco_dex_entry_sheet.dart';
@@ -58,68 +59,71 @@ class EcoDexEntryCard extends StatelessWidget {
     final isDiscovered = entryState.isDiscovered;
     final entry = entryState.entry;
 
-    return GestureDetector(
-      onTap: () {
-        if (isDiscovered) {
-          EcoDexEntrySheet.show(context, entry: entry, locale: locale);
-        } else {
-          EcoDexLockedSheet.show(context, entry: entry, locale: locale);
-        }
-      },
-      child: Container(
-        decoration: BoxDecoration(
-          color: isDiscovered
-              ? theme.colorScheme.primaryContainer.withValues(
-                  alpha: opacityMedium,
-                )
-              : theme.colorScheme.surfaceContainerHigh.withValues(
-                  alpha: opacityHalf,
-                ),
-          borderRadius: borderRadiusMd,
-          border: isDiscovered
-              ? Border.all(
-                  color: theme.colorScheme.primary.withValues(
-                    alpha: opacityMuted,
+    return Semantics(
+      button: true,
+      label: isDiscovered ? null : AppLocalizations.of(context).ecoDexLocked,
+      child: GestureDetector(
+        onTap: () {
+          if (isDiscovered) {
+            EcoDexEntrySheet.show(context, entry: entry, locale: locale);
+          } else {
+            EcoDexLockedSheet.show(context, entry: entry, locale: locale);
+          }
+        },
+        child: Container(
+          decoration: BoxDecoration(
+            color: isDiscovered
+                ? theme.colorScheme.primaryContainer.withValues(
+                    alpha: opacityMedium,
+                  )
+                : theme.colorScheme.surfaceContainerHigh.withValues(
+                    alpha: opacityHalf,
                   ),
-                )
-              : null,
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (isDiscovered)
-              EcoDexEntryImage(iconName: entry.iconName, size: _cardImageSize)
-            else
-              Icon(
-                Icons.lock_outline,
-                size: 24,
-                color: theme.colorScheme.onSurfaceVariant.withValues(
-                  alpha: opacityDisabled,
+            borderRadius: borderRadiusMd,
+            border: isDiscovered
+                ? Border.all(
+                    color: theme.colorScheme.primary.withValues(
+                      alpha: opacityMuted,
+                    ),
+                  )
+                : null,
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (isDiscovered)
+                EcoDexEntryImage(iconName: entry.iconName, size: _cardImageSize)
+              else
+                Icon(
+                  Icons.lock_outline,
+                  size: 24,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              const SizedBox(height: spacingXs),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: spacingXs),
+                child: ExcludeSemantics(
+                  excluding: !isDiscovered,
+                  child: PhraseText(
+                    isDiscovered ? entry.name(locale) : '???',
+                    locale: Locale(locale),
+                    minLineWidth: _nameMinLineWidth,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: isDiscovered
+                          ? theme.colorScheme.onSurface
+                          : theme.colorScheme.onSurfaceVariant,
+                      fontWeight: isDiscovered
+                          ? FontWeight.w600
+                          : FontWeight.normal,
+                    ),
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ),
-            const SizedBox(height: spacingXs),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: spacingXs),
-              child: PhraseText(
-                isDiscovered ? entry.name(locale) : '???',
-                locale: Locale(locale),
-                minLineWidth: _nameMinLineWidth,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: isDiscovered
-                      ? theme.colorScheme.onSurface
-                      : theme.colorScheme.onSurfaceVariant.withValues(
-                          alpha: opacityDisabled,
-                        ),
-                  fontWeight: isDiscovered
-                      ? FontWeight.w600
-                      : FontWeight.normal,
-                ),
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

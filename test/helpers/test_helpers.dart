@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
@@ -19,8 +20,10 @@ import 'package:seed_app/shared/data/language_store.dart';
 import 'package:seed_app/shared/providers/app_language_provider.dart';
 
 import 'memory_language_store.dart';
+import 'memory_outbox_store.dart';
 
 export 'memory_language_store.dart';
+export 'memory_outbox_store.dart';
 
 // =============================================================================
 // Mock Classes
@@ -33,6 +36,16 @@ class MockUser extends Mock implements User {}
 class MockUserCredential extends Mock implements UserCredential {}
 
 class MockUserInfo extends Mock implements UserInfo {}
+
+/// A [Random] whose [nextInt] always gives [value].
+class FixedRandom extends Fake implements Random {
+  FixedRandom(this.value);
+
+  final int value;
+
+  @override
+  int nextInt(int max) => value;
+}
 
 // =============================================================================
 // Test Wrapper Widget
@@ -48,22 +61,33 @@ Widget createTestWidget({
   Locale? locale,
   ThemeData? theme,
   LanguageStore? languageStore,
+  List<Override>? outbox,
+  GoRouter? router,
 }) {
   return ProviderScope(
     overrides: [
       languageStoreOverride(languageStore),
+      ...outbox ?? outboxOverrides(),
       if (firebaseAuth != null)
         firebaseAuthProvider.overrideWithValue(firebaseAuth),
       if (firestore != null) firestoreProvider.overrideWithValue(firestore),
       ...overrides,
     ],
-    child: MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      locale: locale,
-      theme: theme,
-      home: scaffold ? Scaffold(body: child) : child,
-    ),
+    child: router != null
+        ? MaterialApp.router(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: locale,
+            theme: theme,
+            routerConfig: router,
+          )
+        : MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: locale,
+            theme: theme,
+            home: scaffold ? Scaffold(body: child) : child,
+          ),
   );
 }
 
@@ -81,15 +105,20 @@ Override userOverride(AppUserModel? user) =>
 
 /// A container that is disposed with the test and has already let
 /// [warm] (the current user by default) emit once, so synchronous
-/// reads see settled state.
+/// reads see settled state. [outbox] replaces [outboxOverrides].
 Future<ProviderContainer> pumpedContainer(
   List<Override> overrides, {
   ProviderListenable<Object?>? warm,
   LanguageStore? languageStore,
   Duration? Function(int retryCount, Object error)? retry,
+  List<Override>? outbox,
 }) async {
   final container = ProviderContainer(
-    overrides: [languageStoreOverride(languageStore), ...overrides],
+    overrides: [
+      languageStoreOverride(languageStore),
+      ...outbox ?? outboxOverrides(),
+      ...overrides,
+    ],
     retry: retry,
   );
   addTearDown(container.dispose);
@@ -335,6 +364,25 @@ void stressWidthLayoutTests(
   }
 });
 
+/// Pumps [frames] frames, 100 ms apart, and expects [finder] in the middle
+/// of the screen's width in each frame that shows it, and in at least one.
+Future<void> expectCentred(
+  WidgetTester tester,
+  Finder finder, {
+  int frames = 1,
+}) async {
+  final view = tester.view;
+  final middle = view.physicalSize.width / view.devicePixelRatio / 2;
+  final offsets = <double>[];
+  for (var i = 0; i < frames; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+    if (finder.evaluate().isEmpty) continue;
+    offsets.add(tester.getCenter(finder).dx - middle);
+  }
+  expect(offsets, isNotEmpty, reason: 'never shown: $finder');
+  expect(offsets, everyElement(closeTo(0, 0.5)), reason: 'px off the middle');
+}
+
 /// Pump until [finder] resolves or the budget runs out. For screens with
 /// infinite idle animations that never settle; each step yields to the
 /// real event loop via runAsync so asset futures and streams can emit.
@@ -427,4 +475,20 @@ class NonlinearScaler200 extends TextScaler {
 
   @override
   double get textScaleFactor => 2;
+}
+
+/// The haptic types sent to the platform from this call until teardown.
+List<String> recordHaptics(WidgetTester tester) {
+  final types = <String>[];
+  final messenger = tester.binding.defaultBinaryMessenger
+    ..setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'HapticFeedback.vibrate') {
+        types.add('${call.arguments}');
+      }
+      return null;
+    });
+  addTearDown(
+    () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+  );
+  return types;
 }

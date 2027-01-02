@@ -1,3 +1,5 @@
+import 'package:seed_app/core/utils/localized.dart';
+
 /// Immutable model for a single daily eco-fact.
 class EcoFact {
   const EcoFact({
@@ -10,6 +12,13 @@ class EcoFact {
     this.nameEs = '',
     this.factJa = '',
     this.factEs = '',
+    this.headlineEn = '',
+    this.headlineJa = '',
+    this.headlineEs = '',
+    this.teaserEn = '',
+    this.teaserJa = '',
+    this.teaserEs = '',
+    this.sourceQuote = '',
     this.sourceJa = '',
     this.sourceEs = '',
     this.sourceUrl = '',
@@ -34,6 +43,13 @@ class EcoFact {
       sourceEn: json['sourceEn'] as String,
       factJa: json['factJa'] as String? ?? '',
       factEs: json['factEs'] as String? ?? '',
+      headlineEn: json['headlineEn'] as String? ?? '',
+      headlineJa: json['headlineJa'] as String? ?? '',
+      headlineEs: json['headlineEs'] as String? ?? '',
+      teaserEn: json['teaserEn'] as String? ?? '',
+      teaserJa: json['teaserJa'] as String? ?? '',
+      teaserEs: json['teaserEs'] as String? ?? '',
+      sourceQuote: json['sourceQuote'] as String? ?? '',
       sourceJa: json['sourceJa'] as String? ?? '',
       sourceEs: json['sourceEs'] as String? ?? '',
       sourceUrl: json['sourceUrl'] as String? ?? '',
@@ -60,6 +76,19 @@ class EcoFact {
   final String factEn;
   final String factJa;
   final String factEs;
+
+  /// One punchy sentence shown in bold before the fact; all set or all empty.
+  final String headlineEn;
+  final String headlineJa;
+  final String headlineEs;
+
+  /// A question the fact answers, for the reminder; all set or all empty.
+  final String teaserEn;
+  final String teaserJa;
+  final String teaserEs;
+
+  /// Verbatim from the source, in the source's language.
+  final String sourceQuote;
   final String sourceEn;
   final String sourceJa;
   final String sourceEs;
@@ -77,39 +106,40 @@ class EcoFact {
   final String clueJa;
   final String clueEs;
 
-  String name(String locale) => switch (locale) {
-    'ja' when nameJa.isNotEmpty => nameJa,
-    'es' when nameEs.isNotEmpty => nameEs,
-    _ => nameEn,
-  };
+  String name(String locale) =>
+      localized(locale, en: nameEn, ja: nameJa, es: nameEs);
 
-  String fact(String locale) => switch (locale) {
-    'ja' when factJa.isNotEmpty => factJa,
-    'es' when factEs.isNotEmpty => factEs,
-    _ => factEn,
-  };
+  String headline(String locale) =>
+      localized(locale, en: headlineEn, ja: headlineJa, es: headlineEs);
 
-  String source(String locale) => switch (locale) {
-    'ja' when sourceJa.isNotEmpty => sourceJa,
-    'es' when sourceEs.isNotEmpty => sourceEs,
-    _ => sourceEn,
-  };
+  String teaser(String locale) =>
+      localized(locale, en: teaserEn, ja: teaserJa, es: teaserEs);
 
-  String clue(String locale) => switch (locale) {
-    'ja' when clueJa.isNotEmpty => clueJa,
-    'es' when clueEs.isNotEmpty => clueEs,
-    _ => clueEn,
-  };
+  /// The text after the headline.
+  String body(String locale) =>
+      localized(locale, en: factEn, ja: factJa, es: factEs);
+
+  /// The whole fact: the headline, when set, then the body.
+  String fact(String locale) {
+    final headline = this.headline(locale);
+    if (headline.isEmpty) return body(locale);
+    final gap = headline.endsWith('。') ? '' : ' ';
+    return '$headline$gap${body(locale)}';
+  }
+
+  String source(String locale) =>
+      localized(locale, en: sourceEn, ja: sourceJa, es: sourceEs);
+
+  String clue(String locale) =>
+      localized(locale, en: clueEn, ja: clueJa, es: clueEs);
 
   /// A blank figure in JA or ES stays unset rather than falling back to EN.
-  String? keyFigure(String locale) {
-    final figure = switch (locale) {
-      'ja' => keyFigureJa,
-      'es' => keyFigureEs,
-      _ => keyFigureEn,
-    };
-    return figure.isEmpty ? null : figure;
-  }
+  String? keyFigure(String locale) => localizedOrNull(
+    locale,
+    en: keyFigureEn,
+    ja: keyFigureJa,
+    es: keyFigureEs,
+  );
 
   bool get isPlayable => keyFigureEn.isNotEmpty;
 }

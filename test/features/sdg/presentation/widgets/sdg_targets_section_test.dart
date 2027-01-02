@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/features/sdg/data/sdg_data.dart';
 import 'package:seed_app/features/sdg/data/sdg_targets.dart';
 import 'package:seed_app/features/sdg/presentation/providers/sdg_providers.dart';
+import 'package:seed_app/features/sdg/presentation/widgets/sdg_section_header.dart';
 import 'package:seed_app/features/sdg/presentation/widgets/sdg_targets_section.dart';
 
 import '../../../../helpers/test_helpers.dart';
@@ -51,6 +52,44 @@ void main() {
   }
 
   group('SdgTargetsSection', () {
+    testWidgets('links a goal with a key figure to its sources entry', (
+      tester,
+    ) async {
+      final launched = <Object?>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/url_launcher'),
+        (call) async {
+          launched.add((call.arguments as Map)['url']);
+          return true;
+        },
+      );
+      const goal = SdgGoal(
+        number: 1,
+        titleEn: 'No Poverty',
+        shortTitleEn: 'No Poverty',
+        descriptionEn: 'End poverty.',
+        color: Color(0xFFE5243B),
+        keyFigureEn: '800 million',
+      );
+      await tester.pumpWidget(buildTestWidget(goal: goal));
+      await tester.pump();
+      await tester.tap(
+        find.textContaining('See quote and source on our website'),
+      );
+      await tester.pump();
+      expect(
+        launched,
+        contains('https://seedahabit.com/sources?lang=en#sdg-1'),
+      );
+
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pump();
+      expect(
+        find.textContaining('See quote and source on our website'),
+        findsNothing,
+      );
+    });
+
     testWidgets('displays "About this Goal" header', (tester) async {
       await tester.pumpWidget(buildTestWidget());
       await tester.pump();
@@ -154,20 +193,6 @@ void main() {
       expect(collapsed.crossFadeState, CrossFadeState.showFirst);
     });
 
-    testWidgets('target code badges have goal color', (tester) async {
-      await tester.pumpWidget(buildTestWidget());
-      await tester.pump();
-
-      await tester.tap(find.text('About this Goal'));
-      await tester.pumpAndSettle();
-
-      final codeFinder = find.text('13.1');
-      expect(codeFinder, findsOneWidget);
-
-      final text = tester.widget<Text>(codeFinder);
-      expect(text.style?.color, testGoal.color);
-    });
-
     testWidgets('expanding flips the cross-fade and turns the chevron', (
       tester,
     ) async {
@@ -220,5 +245,29 @@ void main() {
       );
       expect(container.decoration, isNotNull);
     });
+  });
+
+  testWidgets('the header is a button that says whether it is open', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(buildTestWidget());
+    await tester.pumpAndSettle();
+    final header = find.byType(SdgSectionHeader);
+
+    expect(
+      tester.getSemantics(header),
+      isSemantics(isButton: true, hasExpandedState: true, isExpanded: false),
+    );
+    await tester.tap(header);
+    await tester.pumpAndSettle();
+    expect(tester.getSemantics(header), isSemantics(isExpanded: true));
+
+    final scheme = Theme.of(tester.element(header)).colorScheme;
+    expect(
+      tester.widget<Text>(find.text('13.1')).style?.color,
+      scheme.onSurface,
+    );
+    semantics.dispose();
   });
 }

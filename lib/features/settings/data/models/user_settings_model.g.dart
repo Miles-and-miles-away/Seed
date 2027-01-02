@@ -8,7 +8,7 @@ part of 'user_settings_model.dart';
 
 _UserSettingsModel _$UserSettingsModelFromJson(Map<String, dynamic> json) =>
     _UserSettingsModel(
-      notificationsEnabled: json['notificationsEnabled'] as bool? ?? false,
+      notificationsEnabled: json['dailyReminderOn'] as bool? ?? true,
       reminderHour:
           (json['reminderHour'] as num?)?.toInt() ??
           AppConstants.defaultReminderHour,
@@ -31,6 +31,7 @@ _UserSettingsModel _$UserSettingsModelFromJson(Map<String, dynamic> json) =>
           const {},
       streakGracePeriodUsed: json['streakGracePeriodUsed'] as bool? ?? false,
       analyticsEnabled: json['analyticsEnabled'] as bool? ?? true,
+      hapticsEnabled: json['hapticsEnabled'] as bool? ?? true,
       themeMode: json['themeMode'] as String? ?? 'system',
       walkthroughFound:
           (json['walkthroughFound'] as List<dynamic>?)
@@ -41,7 +42,7 @@ _UserSettingsModel _$UserSettingsModelFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$UserSettingsModelToJson(_UserSettingsModel instance) =>
     <String, dynamic>{
-      'notificationsEnabled': instance.notificationsEnabled,
+      'dailyReminderOn': instance.notificationsEnabled,
       'reminderHour': instance.reminderHour,
       'reminderMinute': instance.reminderMinute,
       'actionRemindersEnabled': instance.actionRemindersEnabled,
@@ -51,6 +52,7 @@ Map<String, dynamic> _$UserSettingsModelToJson(_UserSettingsModel instance) =>
       'seenStreakMilestones': instance.seenStreakMilestones,
       'streakGracePeriodUsed': instance.streakGracePeriodUsed,
       'analyticsEnabled': instance.analyticsEnabled,
+      'hapticsEnabled': instance.hapticsEnabled,
       'themeMode': instance.themeMode,
       'walkthroughFound': instance.walkthroughFound,
     };

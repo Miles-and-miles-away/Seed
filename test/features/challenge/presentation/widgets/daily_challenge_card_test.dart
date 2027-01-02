@@ -24,6 +24,9 @@ import 'package:seed_app/features/challenge/presentation/widgets/daily_challenge
 import 'package:seed_app/features/settings/data/repositories/settings_repository.dart';
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
+import 'package:seed_app/shared/providers/notification_providers.dart';
+import 'package:seed_app/shared/widgets/error_display.dart';
+import 'package:seed_app/shared/widgets/skeleton_line.dart';
 
 import '../../../../helpers/test_helpers.dart';
 import '../../../walkthrough/walkthrough_test_support.dart';
@@ -166,7 +169,7 @@ void main() {
       expect(find.byType(Card), findsNothing);
     });
 
-    testWidgets('renders nothing while the action library loads', (
+    testWidgets('holds its place while the action library loads', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -178,7 +181,46 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      expect(find.byType(Card), findsNothing);
+      expect(find.text('DAILY ACTION CHALLENGE'), findsOneWidget);
+      expect(find.byType(SkeletonLine), findsOneWidget);
+    });
+
+    testWidgets('offers a retry when the templates fail to load', (
+      tester,
+    ) async {
+      var fails = true;
+      await tester.pumpWidget(
+        ProviderScope(
+          retry: (_, _) => null,
+          overrides: [
+            languageStoreOverride(),
+            currentUserProvider.overrideWith((_) => Stream.value(_user())),
+            actionLibraryProvider.overrideWith((_) async => const [_lights]),
+            challengeTemplateDataProvider.overrideWith(
+              (_) async => fails
+                  ? throw Exception('bad asset')
+                  : const ChallengeTemplateData(
+                      daily: [_lightsTemplate],
+                      multiDay: [],
+                    ),
+            ),
+          ],
+          child: const MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(body: DailyChallengeCard()),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(ErrorDisplay), findsOneWidget);
+
+      fails = false;
+      await tester.tap(find.byType(TextButton));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ErrorDisplay), findsNothing);
+      expect(find.text('Any energy action counts'), findsOneWidget);
     });
 
     testWidgets('names the action, the reward and the category rule', (
@@ -632,7 +674,7 @@ void main() {
             ),
           ]),
         );
-        await pumpUntilFound(tester, find.text('DAILY ACTION CHALLENGE'));
+        await pumpUntilFound(tester, find.text('Any energy action counts'));
 
         await tester.tap(find.text('DAILY ACTION CHALLENGE'));
         await pumpUntilFound(tester, find.byType(WalkthroughOverlay));
@@ -680,6 +722,7 @@ void main() {
         bool on = false,
         bool completed = false,
         bool permitted = true,
+        bool? osStatus = true,
       }) async {
         final settings = _RecordingSettings(permitted: permitted);
         await tester.pumpWidget(
@@ -688,6 +731,9 @@ void main() {
             extra: [
               notificationsEnabledProvider.overrideWithValue(on),
               settingsProvider.overrideWith(() => settings),
+              notificationPermissionStatusProvider.overrideWith(
+                (_) async => osStatus,
+              ),
             ],
           ),
         );
@@ -703,6 +749,40 @@ void main() {
         await pumpBell(tester, on: true);
         expect(find.byIcon(Icons.notifications_active), findsOneWidget);
         expect(find.byTooltip('Edit reminder'), findsOneWidget);
+      });
+
+      testWidgets('keeps its look before the OS has asked', (tester) async {
+        await pumpBell(tester, on: true, osStatus: null);
+
+        expect(find.byIcon(Icons.notifications_active), findsOneWidget);
+        await tester.tap(find.byTooltip('Edit reminder'));
+        await tester.pumpAndSettle();
+        expect(find.text('Daily challenge reminder'), findsOneWidget);
+        expect(find.text('Notifications are blocked'), findsNothing);
+      });
+
+      testWidgets('says so in the bell and the sheet when the OS blocks it', (
+        tester,
+      ) async {
+        await pumpBell(tester, on: true, osStatus: false);
+
+        expect(find.byIcon(Icons.notifications_active), findsNothing);
+        await tester.tap(find.byTooltip('Notifications are blocked'));
+        await tester.pumpAndSettle();
+        expect(find.text('Daily challenge reminder'), findsOneWidget);
+        expect(find.text('Notifications are blocked'), findsOneWidget);
+      });
+
+      testWidgets('the blocked sheet scrolls at large text', (tester) async {
+        sizeViewport(tester, size: const Size(320, 568));
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pumpBell(tester, on: true, osStatus: false);
+
+        await tester.tap(find.byTooltip('Notifications are blocked'));
+        await tester.pumpAndSettle();
+        expect(find.text('Notifications are blocked'), findsOneWidget);
+        expect(tester.takeException(), isNull);
       });
 
       testWidgets('stays on the completed card', (tester) async {

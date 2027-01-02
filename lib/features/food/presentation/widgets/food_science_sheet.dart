@@ -18,6 +18,7 @@ void showFoodScienceSheet(
     context,
     title: item.name(languageCode),
     markdown: _body(l10n, item, languageCode),
+    sourcesAnchor: 'food-${item.id}',
   );
 }
 
@@ -25,6 +26,7 @@ String _body(AppLocalizations l10n, FoodItem item, String languageCode) =>
     scienceMarkdown(
       l10n,
       factorLine: foodItemFactorLabel(l10n, item),
+      basisNote: item.about.isEmpty ? null : item.aboutText(languageCode),
       notes: item.notes(languageCode),
       sources: item.sources,
     );

@@ -55,8 +55,10 @@ emissions plus the DESNZ well-to-tank term for combustion modes,
 the lifecycle grid factor for the charging energy of electric
 cars, e-bikes and e-scooters, the DESNZ factor plus its
 well-to-tank term for rail, metro and tram, and aviation with its radiative-forcing uplift on the
-direct part only. Private jet, helicopter and Shinkansen come from
-sources with no well-to-tank term and stay direct-only. Vehicle
+direct part only. Private jet adds the DESNZ aviation turbine fuel
+well-to-tank term with no uplift (TD5). Helicopter and Shinkansen
+stay direct-only, because the quoted inputs to their shipped
+figures have no well-to-tank term. Vehicle
 manufacturing and infrastructure construction are excluded
 everywhere. This matches the primary's
 passenger-transport convention and is what the in-app methodology
@@ -282,8 +284,10 @@ Factors represent **fuel and energy emissions, lifecycle basis**:
   derived modes.
 - Aviation: includes the radiative-forcing uplift on the direct
   part only (section 4), plus well-to-tank.
-- Private jet, helicopter and Shinkansen: direct-only, because
-  their sources have no well-to-tank term.
+- Helicopter and Shinkansen stay direct-only, because the quoted
+  inputs to their shipped figures have no well-to-tank term.
+  Private jet carries the DESNZ
+  aviation turbine fuel well-to-tank term (TD5).
 - **Excluded everywhere:** vehicle manufacturing and
   infrastructure construction (micro-mobility lifecycle figures are labelled
   explicitly where used).
@@ -301,9 +305,9 @@ primary). Per [AUDIT_ACTION_DATA.md](./AUDIT_ACTION_DATA.md),
 energy calculations use the house global-average grid factor
 **458 g CO2e/kWh** (raised from 386 by decision E1, 2026-08-02 --
 see [PDR_ENERGY_CALCULATOR.md](./PDR_ENERGY_CALCULATOR.md) sec 2).
-EV factor = verified real-world consumption 0.188 kWh/km
-(EV Database, "Average: 188 Wh/km") x 458 =
-**86.1 -> ship 86 g/km**. Anchor points to document in the
+EV factor = DESNZ 2026 average battery electric car consumption
+0.20358 kWh/km (UK electricity for EVs) x 458 =
+**93.24 -> ship 93 g/km**. Anchor points to document in the
 methodology sheet: UK 2025 40.5 / UK 2026 ~30 / house-global 73;
 Japan's more carbon-intensive grid sits above the house figure.
 Deviation from DEFRA documented here per the audit rule. Same
@@ -337,7 +341,7 @@ kept as history.
 | Hybrid car (full), average | 128.25 | vehicle-km | High |
 | Plug-in hybrid, average | 91.67 | vehicle-km | Medium (single source; real-world ~135 per T&E/EEA -- see note) |
 | Battery EV (UK 2025 grid) | 40.47 | vehicle-km | Medium-high |
-| Battery EV consumption | 0.188 kWh/km | vehicle-km | High (EV Database, "Average: 188 Wh/km", real-world) |
+| Battery EV consumption | 0.20358 kWh/km | vehicle-km | High (DESNZ 2026, UK electricity for EVs, average car) |
 | Motorbike, average | 113.67 | vehicle-km | High |
 | Local bus, average | 103.85 | passenger-km | High |
 | London bus | 68.75 | passenger-km | Medium (single source) |
@@ -356,6 +360,8 @@ Key sources (accessed 2026-07-17):
   ("Petrol Car: 0.16272 kgCO2e/km", "Electric Car: 0.04047 kgCO2e/km")
 - EV consumption: https://ev-database.org/cheatsheet/energy-consumption-electric-car
   ("Average: 188 Wh/km", "Data is based on real-world values.")
+  The shipped car_bev factor now uses the DESNZ figure instead:
+  0.20358 kWh/km x 458 = 93 g/km.
 - Motorbike corroboration (BEIS-based):
   https://www.climatiq.io/data/emission-factor/4ae79b15-5033-4ab9-8c3b-3b293262d44f
   ("0.11367 kgCO2e/km")
@@ -397,8 +403,10 @@ https://www.ucs.org/resources/ride-hailing-climate-risks --
 "ride-hailing trips today result in an estimated 69 percent more
 climate pollution on average than the trips they displace"; the
 report's non-pooled case is ~47% above a comparable private-car
-trip, ~239 g/km applied to our car figure). The shipped
-208.06 is therefore conservative. Dropped (R3): the TRUE
+trip, ~239 g/km applied to our car figure). The shipped 259.82
+(208.06 direct plus 51.76 well-to-tank) is therefore
+conservative. The UCS report is not in the source archive, so the
+47% figure is not in the calc note. Dropped (R3): the TRUE
 Initiative 2024 Scotland corroboration carried no citation
 anywhere in the repo and could not be live-verified, so it was
 trimmed from the calc note; restore only with a verified URL +
@@ -531,7 +539,7 @@ sheet.
 |------|------------------|-----------------------|------------|
 | Walking | 0 | operational (metabolic excluded) | High |
 | Cycling | 0 | operational (metabolic excluded) | High |
-| E-bike | 2 (derived) | electricity only: 5.3 Wh/km x 458 g/kWh house grid = 2.43 | Medium |
+| E-bike | 3 (derived, TD1) | electricity only: grid-side 5.9 Wh/km x 458 g/kWh house grid = 2.70 | Medium |
 | E-scooter (private) | 7 (derived) | electricity only: 14-15.8 Wh/km x 458 g/kWh house grid = 6.4-7.2, ships the upper end | Medium |
 
 > **Owner decision 2026-07-18 (supersedes the 2026-07-17 draft
@@ -573,14 +581,21 @@ Verified underlying figures and quotes (accessed 2026-07-17):
   component to match scope: 6.3 + ~1.5-2 = ~8 g/km (derived --
   calc note must show the component arithmetic). Electricity
   basis: BikeRadar "Travelling 94km on 500Wh works out to 5.3Wh
-  per km"; US DOE AFDC cites e-bikes "as high as 3,800 mpg
+  per km". The 94 km is a Bosch range-calculator estimate that
+  BikeRadar reports, not a measurement. At BikeRadar's assumed 90%
+  charging efficiency the grid-side figure is 5.9 Wh/km (2.70
+  g/km at 458), the shipped basis (TD1). US DOE AFDC cites e-bikes "as high as 3,800 mpg
   equivalent" (https://afdc.energy.gov/conserve/active-transportation).
 - **E-scooter (private):** Springer Environmental Sciences Europe
   2024 LCA
-  (https://link.springer.com/article/10.1186/s12302-024-00920-x):
+  (https://link.springer.com/article/10.1186/s12302-024-00920-x,
+  which blocks automated fetches; the dataset cites the same
+  article at its open-access host
+  https://enveurope.springeropen.com/articles/10.1186/s12302-024-00920-x):
   electricity "1.4 kWh/100 km" (plastic) to "1.576 kWh/100 km"
-  (aluminium) = 14-15.8 Wh/km; full lifecycle (private commuting,
-  plastic) "0.0321 kg CO2eq/km" (~32 g/km). Shipped value =
+  (aluminium) = 14-15.8 Wh/km; full lifecycle (averaged for both
+  frames at 5,400 km; used in the private-commuting case)
+  "0.0321 kg CO2eq/km" (~32 g/km). Shipped value =
   electricity only at house grid: 14-15.8 Wh/km x 458 g/kWh = 6.4-7.2 g/km
   (derived). Lifecycle ~32 goes in the mode's science note.
 - **E-scooter (shared fleets) -- NOT shipped as a v1 mode:**
@@ -711,7 +726,7 @@ the occupancy selector, 1-4). Full quotes/URLs live in sections
 |----|------|-----------|-------|------------------|------------|
 | walk | Walking | 0 | pkm | convention (sec 3.3) | High |
 | cycle | Cycling | 0 | pkm | convention (sec 3.3, owner decision 2026-07-18) | High |
-| ebike | E-bike | 2 | pkm | derived: electricity only, 5.3 Wh/km x 458 house grid = 2.43 (sec 3.3) | Medium |
+| ebike | E-bike | 3 | pkm | derived: electricity only, grid-side 5.9 Wh/km x 458 house grid = 2.70 (sec 3.3, TD1) | Medium |
 | escooter_private | E-scooter (private) | 7 | pkm | derived: 14-15.8 Wh/km x 458 (Springer 2024 consumption) = 6.4-7.2 | Medium |
 | car_petrol_small | Small petrol car | 182.72 | vkm | DESNZ 2026 + WTT | High |
 | car_petrol_medium | Medium petrol car | 223.68 | vkm | DESNZ 2026 + WTT | High |
@@ -719,23 +734,23 @@ the occupancy selector, 1-4). Full quotes/URLs live in sections
 | car_petrol_avg | Petrol car (average) | 207.51 | vkm | DESNZ 2026 + WTT | High |
 | car_diesel_avg | Diesel car (average) | 214.11 | vkm | DESNZ 2026 + WTT | High |
 | car_hybrid | Hybrid car | 162.76 | vkm | DESNZ 2026 + WTT | High |
-| car_bev | Electric car | 86 | vkm | derived: 0.188 kWh/km x 458 house grid | Medium-high |
+| car_bev | Electric car | 93 | vkm | derived: DESNZ 0.20358 kWh/km x 458 house grid | Medium-high |
 | motorbike | Motorbike (average) | 143.23 | vkm | DESNZ 2026 + WTT | High |
 | bus_city | City bus | 128.0 | pkm | DESNZ 2026 + WTT (avg local bus) | High |
 | coach | Coach (long distance) | 46.04 | pkm | DESNZ 2026 + WTT (direct 39.48) | High |
 | taxi | Taxi | 259.82 | vkm | DESNZ 2026 + WTT regular taxi (R2-D1): duty-cycle uplift, deadheading excluded per DESNZ 2026 para 5.41 | Medium-high |
 | rail_national | Local / national rail | 50.86 | pkm | derived: ORR 2024-25 traction energy, electricity x 458 house grid, diesel at DESNZ 2026 gas oil + WTT | Medium-high |
-| rail_international | International rail (Eurostar) | 39.69 | pkm | derived: DESNZ 2026 direct / UK grid 130.96 = kWh/pkm, x 458 house grid | Medium-high |
+| rail_international | International rail (Eurostar) | 36.11 | pkm | derived: DESNZ 2026 direct / (UK grid 130.96 + T&D 12.99) = kWh/pkm, x 458 house grid. Assumes the DESNZ factor includes T&D losses (not stated by DESNZ, owner decision after the tram cross-check) | Medium-high |
 | rail_shinkansen | Shinkansen (bullet train) | 20 | pkm | JR East 年度2023 Shinkansen-segment disclosure + MLIT-supervised Navitime | Medium-high |
-| metro | Metro / underground | 54.17 | pkm | derived: DESNZ 2026 London Underground direct / UK grid 130.96, x 458 house grid | Medium-high |
-| tram | Tram / light rail | 74.18 | pkm | derived: DESNZ 2026 direct / UK grid 130.96, x 458 house grid | Medium-high |
+| metro | Metro / underground | 49.28 | pkm | derived: DESNZ 2026 London Underground direct / (UK grid 130.96 + T&D 12.99), x 458 house grid. Same T&D assumption as rail_international | Medium-high |
+| tram | Tram / light rail | 67.33 | pkm | derived: DESNZ 2026 methodology Table 25 weighted average 0.147 kWh/pkm x 458 house grid = 67.326 (TD2) | Medium-high |
 | ferry_foot | Ferry (foot passenger) | 22.95 | pkm | DESNZ 2026 + WTT | High |
 | ferry_car | Ferry (car passenger) | 158.65 | pkm | DESNZ 2026 + WTT; one leg covers vehicle + passenger (D3) | High |
 | flight_domestic | Domestic flight | 262.78 | pkm | DESNZ 2026 + WTT, avg passenger, RF on direct part | High |
 | flight_shorthaul | Short-haul flight (economy) | 148.25 | pkm | DESNZ 2026 + WTT, RF on direct part | High |
 | flight_longhaul | Long-haul flight (economy) | 141.65 | pkm | DESNZ 2026 + WTT, RF on direct part | High |
-| private_jet | Private jet | 1700 | pkm | derived (sec 8.1); 1,000 combustion base x 1.7 verified RF (D2) | Medium |
-| helicopter | Helicopter | 450 | pkm | derived (sec 8.2); turbine class, 4-5 pax | Medium |
+| private_jet | Private jet | 1456 | pkm | derived (sec 8.1, TD5): Phenom 300 fuel burn, DESNZ 2026 aviation turbine fuel, RF on CO2, WTT | Medium |
+| helicopter | Helicopter | 765 | pkm | derived (sec 8.2, TD3); 450 turbine class base, 4-5 pax, x 1.7 RF | Medium |
 
 **Dropped from v1 (documented decisions):**
 - Plug-in hybrid: DEFRA 2026 direct 89.59 assumes charging discipline;
@@ -771,17 +786,17 @@ pins for the shipped DESNZ 2026 values with well-to-tank**
 (section 5), not truth claims: re-derive every pin at the next
 data pass rather than assume it survives.
 
-1. walking (0) <= cycling-family (cycle 0, ebike 2,
-   escooter_private 6) < every motorized mode's per-passenger
+1. walking (0) <= cycling-family (cycle 0, ebike 3,
+   escooter_private 7) < every motorized mode's per-passenger
    figure. Thinnest margin: ferry_foot 22.95 vs
    e-scooter 7.
 2. Retired: shinkansen vs metro/tram/national-rail. Shinkansen
    is direct CO2 only, the rail band is CO2e with well-to-tank,
    so the pair is not like for like (see non-invariants).
 3. rail band < city bus < solo average petrol car
-   (50.86-74.18 < 128.0 < 207.51)
+   (49.28-67.33 < 128.0 < 207.51)
 4. coach < solo average petrol car (46.04 < 207.51)
-5. electric car < every combustion car variant (86 < 162.76+)
+5. electric car < every combustion car variant (93 < 162.76+)
 6. long-haul < short-haul < domestic flight per km
    (141.65 < 148.25 < 262.78)
 7. full car (4 occupants) < any commercial flight per
@@ -789,8 +804,8 @@ data pass rather than assume it survives.
    large car)
 8. ferry_foot < city bus (22.95 < 128.0)
 9. helicopter > every ground mode's solo per-passenger figure
-   (450 > 341.34)
-10. private jet > every other mode (1700 > 450)
+   (765 > 341.34)
+10. private jet > every other mode (1456 > 765)
 11. Retired: rail_international vs shinkansen. Eurostar is on the
     house grid, the Shinkansen on JR East's own figure.
 12. taxi > city bus (259.82 > 128.0; duty-cycle uplift,
@@ -802,11 +817,14 @@ surprises the feature exists to surface):
 - coach vs national rail ordering flipped between DEFRA 2025 and
   2026 (27.76 vs 35.46 became 46.04 vs 39.89 with WTT, then
   46.04 vs 50.86 on the house grid).
+- metro vs national rail: 49.28 vs 50.86, less than 2 g apart.
+  The metro moved below national rail when its kWh basis took
+  the T&D assumption. Do not pin the order.
 - short-haul economy flight (148.25) is LOWER per km than a solo
   average petrol car (207.51) -- the car needs 2+ occupants to
   win. Distance still decides total impact.
 - Shinkansen (20, JR East, direct CO2 only) vs metro, tram and
-  national rail (50.86-74.18, house grid lifecycle): the
+  national rail (49.28-67.33, house grid lifecycle): the
   bases differ, so no ordering is pinned.
 
 ---
@@ -829,7 +847,7 @@ Requested addition for comparison-view education value. Verdict:
 **ship private jet and helicopter (derived factors, fully
 citable inputs); do not ship yacht as a journey mode.**
 
-### 8.1 Private jet -- SHIP at 1,700 g CO2e/pkm (1,000 derived base x 1.7 RF, decision D2)
+### 8.1 Private jet -- SHIP at 1,456 g CO2e/pkm (decision TD5)
 
 No government per-pkm factor exists; the shipped value is derived
 from citable inputs, cross-checked three ways, and deliberately
@@ -855,36 +873,62 @@ mid-band:
 - The multiplier framing, quotable: T&E "Private jets are 5 to 14
   times more polluting than commercial planes (per passenger)"
   (https://www.transportenvironment.org/articles/private-jets-can-the-super-rich-supercharge-zero-emission-aviation,
-  2021); CE Delft states the same "five to 14 times" explicitly
-  per passenger-km
-  (https://cedelft.eu/publications/co2-emissions-of-private-aviation-in-europe/,
+  2021); CE Delft cites the T&E figure per passenger-km ("five to
+  14 times more polluting, according to Transport & Environment",
+  https://cedelft.eu/publications/co2-emissions-of-private-aviation-in-europe/,
   2023). Against commercial 117-229 g/pkm (section 4), 5-14x
   spans ~0.6-3.2 kg/pkm -- real-world short hops at 2-3 pax sit
-  well above the cruise-phase floor.
+  well above the cruise-phase floor. The 117.04 and 229.28 inputs
+  are the DESNZ 2026 with-RF factors, so this band already
+  includes the 1.7 uplift. Without RF (69.26 and 135.52) the same
+  5-14x gives ~0.35-1.90 kg/pkm. Only the 0.53-0.74 cruise floor
+  is combustion-only.
 - Scale context: Gossling & Humpe 2024 (Nature Comms Earth & Env,
   https://www.nature.com/articles/s43247-024-01775-z): "Private
   aviation contributed at least 15.6 Mt CO2 in direct emissions
   in 2023, or about 3.6 t CO2 per flight." Fuel burns "182-2180 L
   per hour". CO2-only, "does not consider non-CO2 warming."
 
-**Chosen: 1,700 g CO2e/pkm (decision D2, resolved 2026-07-18).**
-The combustion-only base is 1,000 g/pkm -- the conservative lower
-band of the CE Delft-implied 0.6-3.2 kg/pkm real-world range
-(cruise-phase floor 0.53-0.74 at 4 pax; real hops at 2-3 pax sit
-well above it). The DESNZ RF multiplier was then verified at 1.7
-directly on the 2025 methodology paper (sec 4 above) and applied
-for chart consistency with the airline rows, which all embed the
-same uplift: 1,000 x 1.7 = **1,700 g/pkm**. Shipping the no-RF
-1,000 next to with-RF airline bars understated the jet-vs-airline
-gap ~1.7x in the pro-jet direction, which failed the "honest,
-not generous" rule. The in-chart footnote should say the jet bar
-includes the same high-altitude uplift as the airline bars.
-One acknowledged simplification: DESNZ (para 8.44) says the 1.7
-multiplier should be applied only to the CO2 component of direct
-emissions, while this derivation applies it to the full CO2e
-base -- immaterial, as CH4/N2O are under 1% of aviation CO2e.
+**Chosen: 1,456 g CO2e/pkm (decision TD5).** It supersedes
+1,700 (decision D2: a 1,000 g/pkm app-chosen base x 1.7). Every
+input is quoted in the `private_jet` sources:
 
-### 8.2 Helicopter -- SHIP at 450 g CO2e/pkm (derived)
+1. Fuel burn: Embraer Phenom 300 light jet, "183 gallons per
+   hour" (PrivateJetCardComparisons).
+2. 183 x 3.78541 L/gallon (Gossling, Humpe and Leitao 2024,
+   "Liters per gallon = 3.78541 [L/gallon]") = 692.73 L/h.
+3. Speed: 575 km/h, the study's average for the private flights
+   it tracked ("with an average speed of 575 km/h"). That
+   average covers all the private aircraft in the study, not
+   only light jets. 692.73 / 575 = 1.2047 L/km. The two inputs
+   have different bases: the burn is one light jet type at
+   "recommended cruise speed" "including start, taxi, and
+   take-off fuel" (PrivateJetCardComparisons), and the speed is
+   for the whole tracked fleet ("3115 turboprops" included),
+   close to 865.7 km great-circle over 90 min airborne ("not
+   including taxiing"). The per-km value may therefore be too
+   high. The source gives no Phenom 300 speed to size this.
+4. Occupancy: 4 passengers, the PrivateJetCardComparisons
+   assumption ("Calculations assume two pilots and four
+   passengers."). 1.2047 / 4 = 0.30119 L/pkm.
+5. DESNZ 2026 flat file, aviation turbine fuel per litre: CO2
+   2.51973, CH4 0.00176, N2O 0.0212 kg CO2e; WTT 0.52817 kg CO2e.
+6. RF as for the airline rows: DESNZ para 8.43 applies 1.7 to
+   the CO2 component of direct emissions only and says it "is
+   equally applicable to the CO2 component of the Scope 1 litres
+   based emission factors for aviation turbine fuel". WTT is
+   added with no uplift, as in the app's flight rows (direct
+   with RF + WTT).
+7. CO2 0.30119 x 2.51973 = 758.9 g, x 1.7 = 1,290.1 g. CH4 +
+   N2O 0.30119 x 0.02296 = 6.9 g. WTT 0.30119 x 0.52817 =
+   159.1 g. Total 1,456.1 g, shipped as 1,456 g CO2e/pkm.
+
+Cross-check: 1,456 is 5.5x the app's domestic flight (262.78)
+and 10.3x its long-haul flight (141.65), inside T&E's 5-14x per
+passenger (cited by CE Delft). Full step list:
+the `private_jet` calculation note.
+
+### 8.2 Helicopter -- SHIP at 765 g CO2e/pkm (derived, decision TD3)
 
 No government per-pkm factor exists (3AF confirms publishers
 withhold absolutes; "1 kg of jet fuel emits 3.16 kg of CO2 during
@@ -902,10 +946,31 @@ AS350B3 "180 litres of aviation fuel per hour" emitting "approximately
 700 kg of CO2" per hour incl. WTT -> ~0.69 kg/pkm at 4 guests.
 Brackets the derivations.
 
-**Chosen: 450 g CO2e/pkm**, calc note "derived: turbine
-helicopter (H125/Bell 407 class) at typical 4-5 pax; range
-210-690 by type and load". No RF uplift (low altitude; published
-methods do not apply one).
+Cruise speed behind the 690: an app assumption that is not
+recorded. It cannot be derived exactly, because both ends of the
+arithmetic are rounded. The page gives "roughly 175 kg CO2 per
+person" for one flight hour (700 / 4). 175 / 0.69 = 253.6 km/h,
+but 0.69 is rounded to two places, so any speed from 175 / 0.695
+= 251.8 to 175 / 0.685 = 255.5 km/h gives it. The H125 row's
+252 km/h is inside that range (175 / 252 = 0.694), but no record
+says that the app used it. The page's own inputs give
+180 x 3.15 x 1.24 = 703.08 kg, or 175.77 kg per guest, which
+would need 252.9 to 256.6 km/h.
+
+**Chosen: 765 g CO2e/pkm (decision TD3)** = a 450 g/pkm
+combustion base (turbine helicopter, H125/Bell 407 class, 4-5
+pax; range 210-690 by type and load) x the DESNZ 1.7 RF
+multiplier (para 8.42). It supersedes 450 with no RF. DESNZ
+2026 para 8.44 does not support a low-altitude exemption: "The multiplier is therefore recommended to be applied
+equally to all flights irrespective of distance or altitude". 3AF
+says helicopters fly low and "do not emit condensation trails".
+Only the 3.16 kg CO2/kg fuel and the AS350B3 "180 litres" inputs
+are quoted, plus the 1.7 (para 8.42). The dataset quotes no
+source for the other burn, speed, seat and density inputs, or
+for the choice of 450 inside the range, so the calc note marks
+them as app assumptions. No well-to-tank term: the quoted inputs
+to the 450 base give none. The travelandclimate.org figure behind
+the 690 end includes a 24% fuel-supply uplift.
 
 ### 8.3 Yacht -- DO NOT ship as a journey mode
 

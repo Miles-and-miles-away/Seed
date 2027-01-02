@@ -11,6 +11,7 @@ import 'package:seed_app/features/settings/data/models/action_reminder_model.dar
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/features/settings/presentation/widgets/action_reminder_sheet.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
+import 'package:seed_app/shared/providers/notification_providers.dart';
 
 import '../../../../helpers/test_helpers.dart';
 
@@ -60,6 +61,8 @@ void main() {
     bool permitted = true,
     bool remindersOn = true,
     bool loggedToday = false,
+    bool Function()? osStatus,
+    int cards = 1,
     Locale? locale,
   }) async {
     final settings = _RecordingSettings(permitted: permitted);
@@ -78,6 +81,9 @@ void main() {
           // A Saturday.
           clockProvider.overrideWithValue(() => DateTime(2026, 11, 7, 9)),
           settingsProvider.overrideWith(() => settings),
+          notificationPermissionStatusProvider.overrideWith(
+            (_) async => osStatus == null || osStatus(),
+          ),
           todayActionsProvider.overrideWith(
             (_) => Stream.value([
               if (loggedToday)
@@ -94,10 +100,19 @@ void main() {
         ],
         child: Align(
           alignment: Alignment.topCenter,
-          child: SizedBox(
-            width: 180,
-            height: 200,
-            child: ActionCard(action: action, languageCode: 'en', onTap: () {}),
+          child: Column(
+            children: [
+              for (var i = 0; i < cards; i++)
+                SizedBox(
+                  width: 180,
+                  height: 200,
+                  child: ActionCard(
+                    action: action,
+                    languageCode: 'en',
+                    onTap: () {},
+                  ),
+                ),
+            ],
           ),
         ),
       ),
@@ -133,6 +148,25 @@ void main() {
         find.byTooltip('Edit reminder (action reminders are off)'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('is outlined on every card when the OS blocks it', (
+      tester,
+    ) async {
+      var reads = 0;
+      await pumpCard(
+        tester,
+        reminders: {'bag': _reminder},
+        cards: 2,
+        osStatus: () {
+          reads++;
+          return false;
+        },
+      );
+
+      expect(find.byIcon(Icons.notifications_active), findsNothing);
+      expect(find.byTooltip('Notifications are blocked'), findsNWidgets(2));
+      expect(reads, 1);
     });
 
     testWidgets('is hidden on learn-only actions', (tester) async {

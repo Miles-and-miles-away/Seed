@@ -20,6 +20,17 @@ class EcoDexCategorySection extends ConsumerWidget {
   final EcoDexCategory category;
   final String locale;
 
+  static SliverGridDelegate gridDelegate(BuildContext context) {
+    return SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: ecoDexGridColumns,
+      mainAxisSpacing: spacingMd,
+      crossAxisSpacing: spacingMd,
+      mainAxisExtent: EcoDexEntryCard.heightFor(
+        MediaQuery.textScalerOf(context),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
@@ -58,14 +69,7 @@ class EcoDexCategorySection extends ConsumerWidget {
           ),
         ),
         SliverGrid.builder(
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: ecoDexGridColumns,
-            mainAxisSpacing: spacingMd,
-            crossAxisSpacing: spacingMd,
-            mainAxisExtent: EcoDexEntryCard.heightFor(
-              MediaQuery.textScalerOf(context),
-            ),
-          ),
+          gridDelegate: gridDelegate(context),
           itemCount: entries.length,
           itemBuilder: (context, index) {
             return EcoDexEntryCard(entryState: entries[index], locale: locale);

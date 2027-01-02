@@ -53,7 +53,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(EquivalencyCard), findsNWidgets(4));
-      expect(find.text('tree-years'), findsOneWidget);
+      expect(find.text('trees over 10 years'), findsOneWidget);
       expect(find.text('beef burgers'), findsOneWidget);
     });
 

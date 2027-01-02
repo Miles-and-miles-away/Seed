@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
@@ -38,8 +40,8 @@ void main() {
     testWidgets('a second show while one plays is ignored', (tester) async {
       final context = await pumpHost(tester);
 
-      MascotCheer.show(context);
-      MascotCheer.show(context);
+      unawaited(MascotCheer.show(context));
+      unawaited(MascotCheer.show(context));
       await tester.pump();
 
       expect(find.byType(MascotCheer), findsOneWidget);
@@ -51,23 +53,23 @@ void main() {
     ) async {
       final context = await pumpHost(tester);
 
-      MascotCheer.show(context);
+      unawaited(MascotCheer.show(context));
       await tester.pump();
       await runOut(tester);
       expect(find.byType(MascotCheer), findsNothing);
 
-      MascotCheer.show(context);
+      unawaited(MascotCheer.show(context));
       await tester.pump();
       expect(find.byType(MascotCheer), findsOneWidget);
       await runOut(tester);
     });
 
     testWidgets('an early teardown still frees the next show', (tester) async {
-      MascotCheer.show(await pumpHost(tester));
+      unawaited(MascotCheer.show(await pumpHost(tester)));
       await tester.pump();
       await tester.pumpWidget(const SizedBox.shrink());
 
-      MascotCheer.show(await pumpHost(tester));
+      unawaited(MascotCheer.show(await pumpHost(tester)));
       await tester.pump();
       expect(find.byType(MascotCheer), findsOneWidget);
       await runOut(tester);
@@ -77,7 +79,7 @@ void main() {
       tester,
     ) async {
       final context = await pumpHost(tester);
-      MascotCheer.show(context);
+      unawaited(MascotCheer.show(context));
       await tester.pump();
       expect(find.byType(MascotCheer), findsOneWidget);
 
@@ -91,14 +93,14 @@ void main() {
       expect(find.byType(Placeholder), findsOneWidget);
       expect(find.byType(MascotCheer), findsNothing);
 
-      MascotCheer.show(context);
+      unawaited(MascotCheer.show(context));
       await tester.pump();
       expect(find.byType(MascotCheer), findsNothing);
 
       dismiss();
       await closed;
       await tester.pump();
-      MascotCheer.show(context);
+      unawaited(MascotCheer.show(context));
       await tester.pump();
       expect(find.byType(MascotCheer), findsOneWidget);
       await runOut(tester);
@@ -108,21 +110,18 @@ void main() {
       tester,
     ) async {
       final context = await pumpHost(tester);
-      MascotCheer.show(context, streakDays: 1);
+      unawaited(MascotCheer.show(context, streakDays: 1));
       await tester.pump();
-      final bubble = find.ancestor(
-        of: find.text('Streak started!'),
-        matching: find.byType(AnimatedOpacity),
-      );
-      expect(tester.widget<AnimatedOpacity>(bubble).opacity, 0);
+      final words = find.text('Streak started!');
+      expect(words, findsNothing);
 
       await tester.pump(const Duration(seconds: 1));
-      expect(tester.widget<AnimatedOpacity>(bubble).opacity, 1);
+      expect(words, findsOneWidget);
       await runOut(tester);
     });
 
     testWidgets('shows nothing without a mascot asset', (tester) async {
-      MascotCheer.show(await pumpHost(tester, asset: null));
+      unawaited(MascotCheer.show(await pumpHost(tester, asset: null)));
       await tester.pump();
 
       expect(find.byType(MascotCheer), findsNothing);

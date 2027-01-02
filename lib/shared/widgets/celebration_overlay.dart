@@ -1,8 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' hide Durations;
 import 'package:flutter_animate/flutter_animate.dart';
 
 import 'package:seed_app/core/constants/ui_constants.dart';
+import 'package:seed_app/core/theme/app_colors.dart';
+import 'package:seed_app/core/utils/haptics.dart';
+import 'package:seed_app/shared/widgets/phrase_text.dart';
 
 /// Full-screen scaffold shared by every celebration overlay: a transparent
 /// [Material], a dark fade-in backdrop, and a [Stack] for the caller's
@@ -56,16 +61,25 @@ class CelebrationOverlay extends StatelessWidget {
 }
 
 /// Bold white headline that fades in and drops into place after [delay].
+/// Its text scale is limited, so that a long word fits a narrow screen.
 class CelebrationTitle extends StatelessWidget {
   const CelebrationTitle(this.text, {this.delay = Duration.zero, super.key});
+
+  static const double _maxTextScale = 1.2;
+  static const double _minLineWidth =
+      phraseNarrowestScreenWidth - 2 * spacingXxl;
 
   final String text;
   final Duration delay;
 
   @override
   Widget build(BuildContext context) {
-    return Text(
+    return PhraseText(
           text,
+          minLineWidth: _minLineWidth,
+          textScaler: MediaQuery.textScalerOf(
+            context,
+          ).clamp(maxScaleFactor: _maxTextScale),
           style: Theme.of(context).textTheme.headlineMedium?.copyWith(
             color: Colors.white,
             fontWeight: FontWeight.bold,
@@ -103,12 +117,101 @@ class CelebrationButton extends StatelessWidget {
         ),
         shape: RoundedRectangleBorder(borderRadius: borderRadiusLg),
       ),
-      child: Text(label),
+      child: Text(label, textAlign: TextAlign.center),
     ).animate(delay: delay).fadeIn(duration: 400.ms).slideY(begin: 0.3, end: 0);
   }
 }
 
-/// Full-height column for a celebration body. Free space is split evenly
+/// Gold pill with an [icon] and a [label] that pops into place after
+/// [delay]. [style] sets the label's size.
+class CelebrationBadge extends StatelessWidget {
+  const CelebrationBadge({
+    required this.icon,
+    required this.iconSize,
+    required this.label,
+    required this.style,
+    required this.delay,
+    super.key,
+  });
+
+  final IconData icon;
+  final double iconSize;
+  final String label;
+  final TextStyle? style;
+  final Duration delay;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = inkOnFill(AppColors.gold);
+    return Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: spacingXxl,
+            vertical: spacingMd,
+          ),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [AppColors.gold, AppColors.celebrationOrange],
+            ),
+            borderRadius: borderRadiusXxl,
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.gold.withValues(alpha: opacityMedium),
+                blurRadius: 16,
+                spreadRadius: 2,
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, color: ink, size: iconSize),
+              const SizedBox(width: spacingSm),
+              Flexible(
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: style?.copyWith(
+                    color: ink,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        )
+        .animate()
+        .fadeIn(delay: delay, duration: durationFast)
+        .scale(
+          begin: const Offset(0.5, 0.5),
+          end: const Offset(1, 1),
+          curve: Curves.elasticOut,
+        );
+  }
+}
+
+/// Reveals a celebration in two steps: its content after a short pause,
+/// then its dismiss button after [buttonDelay].
+mixin CelebrationEntrance<T extends StatefulWidget> on State<T> {
+  bool showContent = false;
+  bool showButton = false;
+
+  Duration get buttonDelay => durationShowcase;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_reveal());
+  }
+
+  Future<void> _reveal() async {
+    await Future<void>.delayed(durationNormal);
+    if (mounted) setState(() => showContent = true);
+    await Future<void>.delayed(buttonDelay);
+    if (mounted) setState(() => showButton = true);
+  }
+}
+
+/// Full-size column for a celebration body. Free space is split evenly
 /// between [children], as equal [Spacer]s would (a `SizedBox.shrink()`
 /// adds one more share), and the body scrolls instead of overflowing
 /// when large text does not fit.
@@ -122,7 +225,10 @@ class CelebrationScrollBody extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          constraints: BoxConstraints(
+            minWidth: constraints.maxWidth,
+            minHeight: constraints.maxHeight,
+          ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: children,
@@ -146,17 +252,19 @@ ValueNotifier<int> _countOn(NavigatorState navigator) =>
 ///
 /// Celebrations on one root navigator show one at a time, in call order.
 /// The future completes when this one closes, or at once when [context]
-/// is gone by its turn.
+/// is gone by its turn. [haptic] is off for overlays that only explain.
 Future<void> showCelebrationOverlay(
   BuildContext context,
-  Widget Function(VoidCallback onDismiss) builder,
-) {
+  Widget Function(VoidCallback onDismiss) builder, {
+  bool haptic = true,
+}) {
   final navigator = Navigator.of(context, rootNavigator: true);
   final previous = _celebrationQueues[navigator] ?? Future<void>.value();
   final count = _countOn(navigator)..value += 1;
   final shown = previous.then((_) {
     if (!context.mounted) return null;
     var dismissed = false;
+    if (haptic) hapticMedium();
     return showGeneralDialog<void>(
       context: context,
       barrierColor: Colors.transparent,

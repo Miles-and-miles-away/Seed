@@ -173,7 +173,10 @@ class _EquivalencyExplainer extends StatelessWidget {
             _SourceLinkTile(
               label: l10n.impactInfoSourceLabel,
               sourceName: metadata.sourceName,
-              onTap: () => openExternalUrl(context, metadata.sourceUrl),
+              onTap: () => openExternalUrl(
+                context,
+                sourcesEntryUrl(context, 'equiv-${metadata.type.name}'),
+              ),
             ),
             const SizedBox(height: spacingSm),
             _LabeledLine(

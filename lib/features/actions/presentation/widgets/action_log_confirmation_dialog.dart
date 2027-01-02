@@ -6,9 +6,11 @@ import 'package:seed_app/core/theme/app_colors.dart';
 import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/core/utils/utf16_length_limiting_text_input_formatter.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
+import 'package:seed_app/features/actions/domain/constants/lifetime_savings.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/actions/presentation/widgets/action_dialog_header.dart';
 import 'package:seed_app/features/actions/presentation/widgets/action_science_bottom_sheet.dart';
+import 'package:seed_app/features/actions/presentation/widgets/sdg_badge.dart';
 import 'package:seed_app/shared/widgets/info_affordance.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
 
@@ -144,7 +146,10 @@ class _ActionLogConfirmationDialogState
                 onPressed: () => Navigator.of(
                   context,
                 ).pop(const ActionLogConfirmationResult(confirmed: false)),
-                style: FilledButton.styleFrom(backgroundColor: categoryColor),
+                style: FilledButton.styleFrom(
+                  backgroundColor: categoryColor,
+                  foregroundColor: inkOnFill(categoryColor),
+                ),
                 child: Text(l10n.buttonClose),
               ),
             ]
@@ -164,7 +169,10 @@ class _ActionLogConfirmationDialogState
                         : _noteController.text.trim(),
                   ),
                 ),
-                style: FilledButton.styleFrom(backgroundColor: categoryColor),
+                style: FilledButton.styleFrom(
+                  backgroundColor: categoryColor,
+                  foregroundColor: inkOnFill(categoryColor),
+                ),
                 child: Text(l10n.buttonConfirm),
               ),
             ],
@@ -183,7 +191,9 @@ class _ActionLogConfirmationDialogState
         .descriptionLong(widget.languageCode)
         .isNotEmpty;
 
-    if (!hasDesc && !hasCo2) return const SizedBox.shrink();
+    final hasSdgs = widget.action.relatedSdgs.isNotEmpty;
+
+    if (!hasDesc && !hasCo2 && !hasSdgs) return const SizedBox.shrink();
 
     final descWidget = hasDesc
         ? PhraseText(
@@ -222,6 +232,17 @@ class _ActionLogConfirmationDialogState
         if (descWidget != null && co2Widget != null)
           const SizedBox(height: spacingSm),
         ?co2Widget,
+        if (hasCo2 && lifetimeSavingActionIds.contains(widget.action.id))
+          Text(
+            l10n.co2LifetimeNote,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        if (hasSdgs) ...[
+          if (hasDesc || hasCo2) const SizedBox(height: spacingSm),
+          SdgBadgeRow(widget.action.relatedSdgs),
+        ],
       ],
     );
 

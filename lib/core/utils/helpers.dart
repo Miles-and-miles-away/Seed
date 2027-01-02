@@ -1,8 +1,19 @@
 import 'dart:math';
 
+import 'package:flutter/painting.dart';
 import 'package:intl/intl.dart';
 
 import '../constants/app_constants.dart';
+
+/// Height of a box that holds [text] points of text set at [textSize] and
+/// [chrome] points that do not move with the text scale. Rounds up, as text
+/// layout does.
+double scaledTextHeight(
+  TextScaler scaler, {
+  required double chrome,
+  required double text,
+  required double textSize,
+}) => (chrome + text * scaler.scale(textSize) / textSize).ceilToDouble();
 
 /// Calculate level from total points
 /// Uses scaling formula: each level requires more points than the last

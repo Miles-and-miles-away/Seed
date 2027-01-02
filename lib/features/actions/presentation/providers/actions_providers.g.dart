@@ -324,7 +324,56 @@ final class UserActionLogsProvider
   }
 }
 
-String _$userActionLogsHash() => r'8e8ac3c908776816872390fe4d1523417a6675cd';
+String _$userActionLogsHash() => r'5a62cb7fd475f22ba42bcd41f5734c4189f6a2b2';
+
+/// The library actions behind the latest logs, newest first. Read once per
+/// visit, so a log does not move the tiles under the user's finger.
+
+@ProviderFor(recentActions)
+final recentActionsProvider = RecentActionsProvider._();
+
+/// The library actions behind the latest logs, newest first. Read once per
+/// visit, so a log does not move the tiles under the user's finger.
+
+final class RecentActionsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<ActionModel>>,
+          List<ActionModel>,
+          FutureOr<List<ActionModel>>
+        >
+    with
+        $FutureModifier<List<ActionModel>>,
+        $FutureProvider<List<ActionModel>> {
+  /// The library actions behind the latest logs, newest first. Read once per
+  /// visit, so a log does not move the tiles under the user's finger.
+  RecentActionsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'recentActionsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$recentActionsHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<List<ActionModel>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<ActionModel>> create(Ref ref) {
+    return recentActions(ref);
+  }
+}
+
+String _$recentActionsHash() => r'0b9fff7e5ef4dcbc7fc1c69fc8064130f30764be';
 
 /// Currently selected action category for filtering.
 /// Null means "All" categories.
@@ -579,7 +628,7 @@ final class SelectedSortOptionProvider
 }
 
 String _$selectedSortOptionHash() =>
-    r'399f2f7da0ebedda0560909c55d7f3e6ed78a219';
+    r'26c4353a0e5f5c7f80e8922f7a12480e0ac0ae9a';
 
 /// The Log Action sort for this app session, reset per signed-in user.
 
@@ -637,7 +686,7 @@ final class PinnedActionIdProvider
   }
 }
 
-String _$pinnedActionIdHash() => r'b7c3a41b142820ca0858d0131f1c86808d24201d';
+String _$pinnedActionIdHash() => r'136c91887856b239aae180a56b00d47d2140dea9';
 
 /// The daily challenge's action, shown first for this Log Action visit.
 
@@ -789,7 +838,7 @@ final class ActionsForDayProvider
   }
 }
 
-String _$actionsForDayHash() => r'3eb187bd73992a585261c3b56d62c324a6cf2445';
+String _$actionsForDayHash() => r'32e706c4c1ef52ecb419853d6bd1585301d86af4';
 
 /// One-shot fetch of the logs for a single calendar day (used by the
 /// calendar's day-detail sheet; a range query instead of streaming
@@ -873,7 +922,7 @@ final class TodayActionsProvider
   }
 }
 
-String _$todayActionsHash() => r'0d390fdbec8c078f298da747ad5141d6b44d87b6';
+String _$todayActionsHash() => r'25a6e894a696184d7b7eabda225372285a7b729e';
 
 /// Filtered actions (category, SDG, search) -- no sort.
 /// Separated so that changing sort doesn't re-filter.
@@ -1032,7 +1081,7 @@ final class ActionLogNotifierProvider
   }
 }
 
-String _$actionLogNotifierHash() => r'f4ccdcb7dba0a27bb1a4c8f6901340cedeae26d1';
+String _$actionLogNotifierHash() => r'c424b02a2fa4aa1ddb11f33861a7e3f79b1f0415';
 
 /// Notifier that handles logging actions.
 ///

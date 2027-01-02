@@ -2,9 +2,6 @@
 """Shared Spanish-diacritics table for eco-fact translations.
 
 LLM output frequently drops accents; `fix_diacritics` restores them.
-Imported by `apply_eco_fact_titles.py`. (The one-shot batch-merge body
-was removed once `data/app/eco_facts.json` reached 366/366 -- the
-`translations_es/batch_*.json` source dirs no longer exist.)
 """
 import re
 

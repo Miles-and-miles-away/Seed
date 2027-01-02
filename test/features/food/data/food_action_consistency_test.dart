@@ -91,15 +91,13 @@ void main() {
   });
 
   test('plant_milk stays honestly conservative', () {
-    // The action covers plant milks generically, so the binding
-    // conservative bound is the SMALLEST implied delta across the
-    // shipped plant milks: soy (543 g), not oat (562 g). Shipped
-    // 460 g must sit at or below it.
-    final impliedOat =
-        (factorById['milk_dairy']! - factorById['oat_milk']!) * 0.25 * 1000;
-    final impliedSoy =
-        (factorById['milk_dairy']! - factorById['soy_milk']!) * 0.25 * 1000;
-    final binding = impliedSoy < impliedOat ? impliedSoy : impliedOat;
+    // The action covers plant milks generically, so it binds to the
+    // smallest implied saving across all four: rice (492 g).
+    final binding = const ['rice_milk', 'soy_milk', 'oat_milk', 'almond_milk']
+        .map(
+          (id) => (factorById['milk_dairy']! - factorById[id]!) * 0.25 * 1000,
+        )
+        .reduce((a, b) => a < b ? a : b);
     final shipped = shippedGrams('plant_milk');
     expect(shipped, greaterThan(0));
     expect(
@@ -111,22 +109,22 @@ void main() {
     );
   });
 
-  test('decision pin: plant_milk ships exactly 460 g', () {
-    // Deliberately conservative value, kept unchanged through the
-    // 2026-07 correction pass; a silent change here is a points-
-    // economy change.
-    expect(shippedGrams('plant_milk'), 460);
+  test('decision pin: plant_milk ships exactly 490 g', () {
+    // A silent change here is a points-economy change.
+    expect(shippedGrams('plant_milk'), 490);
   });
 
-  test('skip_fish derivation stays consistent with the dataset', () {
-    // skip_fish is a seeder-only library action (not in this DB), so this
-    // pins its arithmetic: a 150 g fillet minus a 150 g beans baseline
-    // (268.5 g, rounded up to 300 g). If white_fish drifts out of the
-    // [460, 560) band the seeder value must move too.
+  test('skip_fish binds to the equal-weight fish mean', () {
+    // A 150 g fillet minus a 150 g beans baseline (268.5 g, rounded
+    // up to 300 g). 815 - 300 = 515 -> ships 510.
     const fishBaselineG = 300.0;
-    final derived = 0.15 * factorById['white_fish']! * 1000 - fishBaselineG;
-    expect(derived, greaterThanOrEqualTo(460));
-    expect(derived, lessThan(560));
+    const fish = ['salmon', 'white_fish', 'tuna', 'small_fish'];
+    final meanFactor =
+        fish.map((id) => factorById[id]!).reduce((a, b) => a + b) / fish.length;
+    final implied = 0.15 * meanFactor * 1000 - fishBaselineG;
+    final shipped = shippedGrams('skip_fish');
+    expect(shipped, lessThanOrEqualTo(implied));
+    expect(shipped / implied, greaterThan(0.9));
     // The retired value must not come back as a silent revert.
     expect(factorById.containsKey('fish_wild'), isFalse);
   });

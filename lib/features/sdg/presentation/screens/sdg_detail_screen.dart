@@ -11,6 +11,7 @@ import 'package:seed_app/features/sdg/presentation/providers/sdg_providers.dart'
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
 import 'package:seed_app/shared/services/analytics_service.dart';
+import 'package:seed_app/shared/widgets/error_display.dart';
 import 'package:seed_app/shared/widgets/phrase_text.dart';
 
 import '../widgets/sdg_actions_grid.dart';
@@ -38,9 +39,18 @@ class _SdgDetailScreenState extends ConsumerState<SdgDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final sdgData = ref.watch(sdgGoalsDataProvider).value;
+    final sdgAsync = ref.watch(sdgGoalsDataProvider);
+    final sdgData = sdgAsync.value;
     if (sdgData == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return Scaffold(
+        body: Center(
+          child: sdgAsync.hasError
+              ? ErrorDisplay(
+                  onRetry: () => ref.invalidate(sdgGoalsDataProvider),
+                )
+              : const CircularProgressIndicator(),
+        ),
+      );
     }
     final goal = sdgData.goalMap[widget.goalNumber] ?? sdgData.goals.first;
     final languageCode = ref.watch(currentLanguageProvider);
@@ -266,6 +276,7 @@ class _GoalNavButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.onSurface;
     return Material(
       color: goal.color.withValues(alpha: opacityFaint),
       borderRadius: borderRadiusMd,
@@ -281,26 +292,22 @@ class _GoalNavButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (isPrevious)
-                Icon(
-                  Icons.arrow_circle_left_rounded,
-                  color: goal.color,
-                  size: 22,
-                ),
+                Icon(Icons.arrow_circle_left_rounded, color: color, size: 22),
               if (isPrevious) const SizedBox(width: 6),
               Text(
                 '${goal.number}',
+                semanticsLabel: AppLocalizations.of(context).sdgGoalNumberTitle(
+                  goal.number,
+                  goal.shortTitle(Localizations.localeOf(context).languageCode),
+                ),
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: goal.color,
+                  color: color,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               if (!isPrevious) const SizedBox(width: 6),
               if (!isPrevious)
-                Icon(
-                  Icons.arrow_circle_right_rounded,
-                  color: goal.color,
-                  size: 22,
-                ),
+                Icon(Icons.arrow_circle_right_rounded, color: color, size: 22),
             ],
           ),
         ),

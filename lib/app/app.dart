@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_performance/firebase_performance.dart';
@@ -5,9 +7,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:seed_app/core/utils/haptics.dart';
 
 import '../core/l10n/generated/app_localizations.dart';
 import '../core/theme/app_theme.dart';
+import '../features/actions/presentation/providers/outbox_providers.dart';
 import '../features/mascot/presentation/providers/mascot_providers.dart';
 import '../features/settings/settings.dart';
 import '../shared/providers/app_language_provider.dart';
@@ -63,6 +67,11 @@ class _SeedAppState extends ConsumerState<SeedApp> with WidgetsBindingObserver {
         },
         fireImmediately: true,
       )
+      ..listenManual(
+        userSettingsProvider.select((s) => s.value?.hapticsEnabled),
+        (_, on) => hapticsEnabled = on ?? true,
+        fireImmediately: true,
+      )
       ..listenManual(appLocaleProvider, (_, locale) {
         FirebaseCrashlytics.instance.setCustomKey(
           'locale',
@@ -84,6 +93,13 @@ class _SeedAppState extends ConsumerState<SeedApp> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(ref.read(actionOutboxProvider.notifier).drain(retryNow: true));
+    }
   }
 
   @override

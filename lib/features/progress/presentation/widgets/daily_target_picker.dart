@@ -116,20 +116,21 @@ class _DailyTargetPickerState extends ConsumerState<DailyTargetPicker> {
                   final value = index + 1;
                   final isSelected = value == _selectedTarget;
 
-                  return Center(
-                    child: AnimatedDefaultTextStyle(
-                      duration: durationFast,
-                      style: theme.textTheme.headlineLarge!.copyWith(
-                        fontWeight: isSelected
-                            ? FontWeight.bold
-                            : FontWeight.normal,
-                        color: isSelected
-                            ? colorScheme.primary
-                            : colorScheme.onSurface.withValues(
-                                alpha: opacityMedium,
-                              ),
+                  return Semantics(
+                    selected: isSelected,
+                    child: Center(
+                      child: AnimatedDefaultTextStyle(
+                        duration: durationFast,
+                        style: theme.textTheme.headlineLarge!.copyWith(
+                          fontWeight: isSelected
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                          color: isSelected
+                              ? colorScheme.primary
+                              : colorScheme.onSurfaceVariant,
+                        ),
+                        child: Text('$value'),
                       ),
-                      child: Text('$value'),
                     ),
                   );
                 },

@@ -42,6 +42,25 @@ void main() {
       },
     );
 
+    test('keeps the end when text is inserted into a full value', () {
+      final formatter = Utf16LengthLimitingTextInputFormatter(5);
+      final full = value('abcde');
+
+      expect(formatter.formatEditUpdate(full, value('aXbcde')), full);
+    });
+
+    test('truncates an over-long replacement of a selection', () {
+      final formatter = Utf16LengthLimitingTextInputFormatter(3);
+      const selected = TextEditingValue(
+        text: 'abc',
+        selection: TextSelection(baseOffset: 0, extentOffset: 3),
+      );
+
+      final result = formatter.formatEditUpdate(selected, value('vwxyz'));
+
+      expect(result.text, 'vwx');
+    });
+
     test('counts UTF-16 units, matching the rule (BMP chars are one unit)', () {
       // 'あ' is one UTF-16 unit; a 5-unit cap allows exactly 5 of them.
       final formatter = Utf16LengthLimitingTextInputFormatter(5);

@@ -3,11 +3,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import 'package:seed_app/core/constants/ui_constants.dart';
+import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/progress/domain/entities/calendar_day_data.dart';
 import 'package:seed_app/shared/widgets/widgets.dart';
 import '../providers/progress_providers.dart';
 import 'calendar_day_cell.dart';
 import 'day_detail_bottom_sheet.dart';
+
+int _startingWeekday(BuildContext context, DateTime month) {
+  final firstDay = MaterialLocalizations.of(context).firstDayOfWeekIndex;
+  return (DateTime(month.year, month.month).weekday - firstDay) % 7;
+}
+
+int _weekRows(int startingWeekday, int dayCount) =>
+    ((startingWeekday + dayCount) / DateTime.daysPerWeek).ceil();
 
 /// Monthly calendar view showing daily progress.
 ///
@@ -20,6 +29,9 @@ class ProgressCalendar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedMonth = ref.watch(selectedMonthProvider);
     final calendarDataAsync = ref.watch(monthCalendarDataProvider);
+    final cellHeight = CalendarDayCell.heightFor(
+      MediaQuery.textScalerOf(context),
+    );
     final canGoNext = ref
         .watch(selectedMonthProvider.notifier)
         .canGoToNextMonth;
@@ -31,14 +43,33 @@ class ProgressCalendar extends ConsumerWidget {
         _buildWeekdayLabels(context),
         const SizedBox(height: spacingSm),
         calendarDataAsync.when(
-          data: (data) => _buildCalendarGrid(context, selectedMonth, data),
-          loading: () => const SizedBox(
-            height: 200,
-            child: Center(child: CircularProgressIndicator()),
+          data: (data) =>
+              _buildCalendarGrid(context, selectedMonth, data, cellHeight),
+          loading: () => SkeletonGrid(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: DateTime.daysPerWeek,
+              mainAxisExtent: cellHeight - spacingXs,
+              mainAxisSpacing: spacingXs,
+              crossAxisSpacing: spacingXs,
+            ),
+            itemCount:
+                DateTime.daysPerWeek *
+                _weekRows(
+                  _startingWeekday(context, selectedMonth),
+                  DateUtils.getDaysInMonth(
+                    selectedMonth.year,
+                    selectedMonth.month,
+                  ),
+                ),
           ),
-          error: (_, _) => const SizedBox(
+          error: (_, _) => SizedBox(
             height: 200,
-            child: Center(child: ErrorDisplay(compact: true)),
+            child: Center(
+              child: ErrorDisplay(
+                compact: true,
+                onRetry: () => ref.invalidate(monthCalendarDataProvider),
+              ),
+            ),
           ),
         ),
       ],
@@ -118,19 +149,20 @@ class ProgressCalendar extends ConsumerWidget {
     BuildContext context,
     DateTime selectedMonth,
     List<CalendarDayData> calendarData,
+    double cellHeight,
   ) {
-    // Get the first day of the month
-    final firstDayOfMonth = DateTime(selectedMonth.year, selectedMonth.month);
-    final firstDay = MaterialLocalizations.of(context).firstDayOfWeekIndex;
-    final startingWeekday = (firstDayOfMonth.weekday - firstDay) % 7;
+    final l10n = AppLocalizations.of(context);
+    final fullDate = MaterialLocalizations.of(context).formatFullDate;
+    final startingWeekday = _startingWeekday(context, selectedMonth);
+
+    void showDay(DateTime date) =>
+        DayDetailBottomSheet.show(context, date: date);
 
     // Build rows
     final rows = <Widget>[];
     var currentDay = 0;
 
-    // Calculate number of rows needed
-    final totalCells = startingWeekday + calendarData.length;
-    final numRows = (totalCells / 7).ceil();
+    final numRows = _weekRows(startingWeekday, calendarData.length);
 
     for (var row = 0; row < numRows; row++) {
       final cells = <Widget>[];
@@ -140,22 +172,29 @@ class ProgressCalendar extends ConsumerWidget {
 
         if (cellIndex < startingWeekday || currentDay >= calendarData.length) {
           // Empty cell
-          cells.add(const Expanded(child: SizedBox(height: 50)));
+          cells.add(Expanded(child: SizedBox(height: cellHeight)));
         } else {
           final dayData = calendarData[currentDay];
           cells.add(
             Expanded(
               child: SizedBox(
-                height: 50,
-                child: CalendarDayCell(
-                  data: dayData,
-                  onTap: dayData.isFuture
-                      ? null
-                      : () => DayDetailBottomSheet.show(
-                          context,
-                          date: dayData.date,
+                height: cellHeight,
+                child: dayData.isFuture
+                    ? CalendarDayCell(data: dayData)
+                    : Semantics(
+                        button: true,
+                        label: l10n.calendarDayLabel(
+                          fullDate(dayData.date),
+                          dayData.goalCount,
+                          dayData.goalTarget,
                         ),
-                ),
+                        onTap: () => showDay(dayData.date),
+                        excludeSemantics: true,
+                        child: CalendarDayCell(
+                          data: dayData,
+                          onTap: () => showDay(dayData.date),
+                        ),
+                      ),
               ),
             ),
           );

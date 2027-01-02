@@ -69,6 +69,15 @@ void main() {
       expect(body, isNot(contains('User ID:')));
     });
 
+    test('the cap keeps the emoji that the text field accepts', () {
+      final accepted = '\u{1F331}' * feedbackDescriptionMaxLength;
+      final body = buildSample(
+        description: '${accepted}x',
+      ).queryParameters['body']!;
+      expect(body, contains(accepted));
+      expect(body, isNot(contains('${accepted}x')));
+    });
+
     test('description is trimmed before embedding', () {
       final body = buildSample(
         description: '   leading and trailing whitespace   \n',

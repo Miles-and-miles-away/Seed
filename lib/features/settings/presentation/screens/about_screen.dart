@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:seed_app/app/router.dart';
+import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/utils/external_link.dart';
@@ -75,6 +76,16 @@ class AboutScreen extends ConsumerWidget {
                   onTap: () => _showLicenses(context),
                 ),
                 SettingsTile(
+                  leading: const Icon(Icons.fact_check_outlined),
+                  title: '${l10n.aboutFactSources} $externalLinkChar',
+                  showChevron: false,
+                  onTap: () => openExternalUrl(
+                    context,
+                    '${AppConstants.sourcesPageUrl}?lang='
+                    '${Localizations.localeOf(context).languageCode}',
+                  ),
+                ),
+                SettingsTile(
                   leading: const Icon(Icons.public),
                   title: '${l10n.aboutSdgIconsCredit} $externalLinkChar',
                   showChevron: false,
@@ -112,9 +123,7 @@ class AboutScreen extends ConsumerWidget {
               child: Text(
                 l10n.aboutFooterMade,
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurface.withValues(
-                    alpha: opacityMedium,
-                  ),
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
                 textAlign: TextAlign.center,
               ),

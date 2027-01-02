@@ -74,11 +74,15 @@ class FoodCalculator {
   /// Minimum reduction when the two meals do not draw on the same
   /// source tier -- a doubling, not 20%.
   ///
-  /// A tier-2 row (the species-resolved seafood, for instance) is
-  /// measured to a narrower boundary than the Poore & Nemecek tier-1
-  /// rows, so it reads systematically low against them. Only a gap far
-  /// wider than that offset survives the mismatch.
+  /// A tier-2 row is measured to a different system boundary from the
+  /// tier-1 rows (narrower, or with different land-use accounting), so
+  /// it can read high or low against them. Only a gap far wider than
+  /// that offset survives the mismatch.
   static const crossTierMinPercent = 50.0;
+
+  /// Never ranked against each other at any amounts (copy rule 18): the
+  /// sources behind the two disagree by two to three times about cocoa.
+  static const _chocolatePair = ('milk_chocolate', 'dark_chocolate');
 
   /// Whether the comparison may state a verdict, and if not, why.
   ///
@@ -95,32 +99,44 @@ class FoodCalculator {
     if (summary.deltaGrams.round() <= 0) {
       return const VerdictCheck(VerdictBlock.tooClose, verdictMinPercent);
     }
-    final tiers = <int>{};
-    FoodItem? widest;
-    var widestRatio = 0.0;
-    for (final option in options) {
-      for (final ingredient in option) {
-        final item = _require(itemsById, ingredient.itemId);
-        tiers.add(item.sourceTier);
-        final ratio = item.statisticRatio;
-        if (ratio != null && ratio > widestRatio) {
-          widest = item;
-          widestRatio = ratio;
-        }
-      }
-    }
-    // An item whose own two published figures differ by `ratio` can only
-    // be ranked once the gap outruns that spread: the better meal has to
-    // emit less than 1/ratio of the other. Blanket-blocking these was
-    // too blunt -- a beef portion beats a chocolate serving 6x over,
-    // which no statistic choice reverses.
-    if (widest != null) {
-      final required = (1 - 1 / widestRatio) * 100;
-      if (summary.deltaPercent < required) {
-        return VerdictCheck(VerdictBlock.uncertainItem, required, widest);
-      }
+    final tiers = <int>{
+      for (final option in options)
+        for (final ingredient in option)
+          if (ingredient.grams > 0)
+            _require(itemsById, ingredient.itemId).sourceTier,
+    };
+    if (_splitsPair(options, _chocolatePair)) {
+      return const VerdictCheck(VerdictBlock.chocolatePair, 100);
     }
     final floor = tiers.length > 1 ? crossTierMinPercent : verdictMinPercent;
+    // A winner that loses or ties on medians is an artefact of the mean.
+    final best = options[summary.bestIndex];
+    final worst = options[summary.worstIndex];
+    final bestMedian = _medianCo2eGrams(itemsById, best);
+    final worstMedian = _medianCo2eGrams(itemsById, worst);
+    if (bestMedian >= worstMedian) {
+      final belowZero = _belowZeroItem(itemsById, worst);
+      // The higher meal is at or below 0 on medians: refuse, state no bar.
+      if (worstMedian <= 0) {
+        return VerdictCheck(VerdictBlock.uncertainItem, 100, belowZero);
+      }
+      // Here bestMedian >= worstMedian > 0, so both R are defined.
+      // R = mean total / median total; the order holds past 1 - Rb / Rw.
+      final bestRatio = mealCo2eGrams(itemsById, best) / bestMedian;
+      final worstRatio = mealCo2eGrams(itemsById, worst) / worstMedian;
+      final required = (1 - bestRatio / worstRatio) * 100;
+      if (required < floor) {
+        return VerdictCheck(
+          tiers.length > 1 ? VerdictBlock.crossSource : VerdictBlock.tooClose,
+          floor,
+        );
+      }
+      return VerdictCheck(
+        VerdictBlock.uncertainItem,
+        required,
+        belowZero ?? _widestItem(itemsById, worst),
+      );
+    }
     // Ahead of the tie-group check: a gap already inside the floor is
     // too close on its own terms, and blaming a tie group for it told
     // the user their ingredients disagree when they hold one value.
@@ -150,6 +166,72 @@ class FoodCalculator {
     return const VerdictCheck(VerdictBlock.none, 0);
   }
 
+  /// An item's median per kg: the published one, else mean / ratio.
+  static double _medianPerKg(FoodItem item) =>
+      item.medianKgCo2ePerKg ?? item.kgCo2ePerKg / (item.statisticRatio ?? 1);
+
+  /// A meal's total on medians.
+  static double _medianCo2eGrams(
+    Map<String, FoodItem> itemsById,
+    List<MealIngredient> ingredients,
+  ) {
+    var total = 0.0;
+    for (final ingredient in ingredients) {
+      total +=
+          _medianPerKg(_require(itemsById, ingredient.itemId)) *
+          ingredient.grams;
+    }
+    return total;
+  }
+
+  /// The first ingredient with a median of zero or below, if any.
+  static FoodItem? _belowZeroItem(
+    Map<String, FoodItem> itemsById,
+    List<MealIngredient> ingredients,
+  ) {
+    for (final ingredient in ingredients) {
+      final item = _require(itemsById, ingredient.itemId);
+      if (ingredient.grams > 0 && _medianPerKg(item) <= 0) return item;
+    }
+    return null;
+  }
+
+  /// The ingredient with the widest mean/median ratio in [ingredients].
+  static FoodItem? _widestItem(
+    Map<String, FoodItem> itemsById,
+    List<MealIngredient> ingredients,
+  ) {
+    FoodItem? widest;
+    for (final ingredient in ingredients) {
+      final item = _require(itemsById, ingredient.itemId);
+      if (ingredient.grams <= 0) continue;
+      if ((item.statisticRatio ?? 1) > (widest?.statisticRatio ?? 1)) {
+        widest = item;
+      }
+    }
+    return widest;
+  }
+
+  /// Whether one option holds the first item and another the second.
+  static bool _splitsPair(
+    List<List<MealIngredient>> options,
+    (String, String) pair,
+  ) {
+    bool holds(List<MealIngredient> option, String id) => option.any(
+      (ingredient) => ingredient.itemId == id && ingredient.grams > 0,
+    );
+    for (var i = 0; i < options.length; i++) {
+      for (var j = 0; j < options.length; j++) {
+        if (i != j &&
+            holds(options[i], pair.$1) &&
+            holds(options[j], pair.$2)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
   /// Option totals with every tie group that spans the options flattened
   /// to its lowest member factor, or null when no group spans them.
   ///
@@ -164,7 +246,9 @@ class FoodCalculator {
     for (var i = 0; i < options.length; i++) {
       for (final ingredient in options[i]) {
         final group = _require(itemsById, ingredient.itemId).tieGroup;
-        if (group != null) (sides[group] ??= <int>{}).add(i);
+        if (group != null && ingredient.grams > 0) {
+          (sides[group] ??= <int>{}).add(i);
+        }
       }
     }
     final floors = <String, double>{};
@@ -172,7 +256,7 @@ class FoodCalculator {
       for (final ingredient in option) {
         final item = _require(itemsById, ingredient.itemId);
         final group = item.tieGroup;
-        if (group == null) continue;
+        if (group == null || ingredient.grams <= 0) continue;
         if ((sides[group]?.length ?? 0) < 2) continue;
         final current = floors[group];
         if (current == null || item.kgCo2ePerKg < current) {
@@ -216,6 +300,9 @@ enum VerdictBlock {
   /// Which option wins swaps when the shared derivation basis is held
   /// to a single value, so the winner is an artefact of the source.
   tiedBasisFlips,
+
+  /// Milk chocolate on one side and dark chocolate on the other.
+  chocolatePair,
 }
 
 /// The verdict decision, with enough detail to explain itself.
@@ -225,6 +312,8 @@ class VerdictCheck {
   final VerdictBlock block;
 
   /// The reduction this comparison would have needed, in percent.
+  /// 100 means no bar applies: [VerdictBlock.chocolatePair], or an
+  /// [item] with a median of zero or below.
   final double requiredPercent;
 
   /// The ingredient responsible, when [block] is

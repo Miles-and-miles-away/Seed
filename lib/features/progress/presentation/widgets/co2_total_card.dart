@@ -8,7 +8,7 @@ import 'package:seed_app/features/progress/domain/entities/time_period.dart';
 import 'package:seed_app/features/progress/presentation/widgets/period_comparison_badge.dart';
 
 /// Headline card on the Impact dashboard: the total CO2 saved for the
-/// selected period in kilograms (one decimal), the period header,
+/// selected period, the period header,
 /// and a comparison badge against the previous equivalent period.
 class Co2TotalCard extends StatelessWidget {
   const Co2TotalCard({required this.stats, super.key});
@@ -27,14 +27,6 @@ class Co2TotalCard extends StatelessWidget {
       TimePeriod.allTime => l10n.co2SavedAllTime,
     };
 
-    final kg = formatDecimal(
-      stats.totalKg,
-      l10n.localeName,
-      minDigits: 1,
-      maxDigits: 1,
-    );
-    final kgText = '$kg$unitSpace${l10n.kgUnit}';
-
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(spacingXl),
@@ -47,7 +39,7 @@ class Co2TotalCard extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            kgText,
+            formatCO2Compact(stats.totalGrams, l10n.localeName),
             style: theme.textTheme.displaySmall?.copyWith(
               color: theme.colorScheme.primary,
               fontWeight: FontWeight.bold,

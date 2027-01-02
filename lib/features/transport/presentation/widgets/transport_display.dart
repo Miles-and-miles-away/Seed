@@ -47,13 +47,17 @@ String transportModeFactorLabel(AppLocalizations l10n, TransportMode mode) {
 /// Binding data-honesty sublabel for a mode, or null when the mode
 /// needs no caveat (data review 2026-07-17/18). Shown on comparison
 /// bars and in the per-mode science sheet:
-/// - electric car: the 73 g/km factor is grid-dependent;
-/// - private jet: the 1,700 g/pkm includes the same radiative-forcing
-///   uplift as the airline factors, so the comparison is like-for-like;
+/// - electric car: the 93 g/km factor is grid-dependent;
+/// - private jet and helicopter: both include the same radiative-forcing
+///   uplift as the airline factors, but the helicopter has no
+///   fuel-supply part;
+/// - Shinkansen: the operator's CO2 figure, with no fuel-supply part;
 /// - active/micro modes: their zero-direct or electricity-only basis.
 String? transportModeBasisNote(AppLocalizations l10n, TransportMode mode) {
   if (mode.id == 'car_bev') return l10n.transportBasisEvGrid;
   if (mode.id == 'private_jet') return l10n.transportBasisJetRf;
+  if (mode.id == 'helicopter') return l10n.transportBasisHelicopter;
+  if (mode.id == 'rail_shinkansen') return l10n.transportBasisShinkansen;
   if (mode.group == 'active' || mode.group == 'micro') {
     return mode.gCo2ePerKm == 0
         ? l10n.transportBasisZeroDirect
@@ -68,9 +72,9 @@ String? transportModeBasisNote(AppLocalizations l10n, TransportMode mode) {
 ///
 /// Used only where the journey has to describe itself outside the
 /// two-column screen -- chiefly the logged custom action, which lands
-/// in the action history with no columns around it. On screen the
-/// options are named "Option A" / "Option B"; naming a single
-/// dominant leg there read as an arbitrary pick from the list.
+/// in the action history with no columns around it. On screen
+/// `namedOptionLabel` names a single-mode option after its column;
+/// naming a dominant leg there read as an arbitrary pick.
 String journeySummaryLabel(
   AppLocalizations l10n,
   List<JourneyLeg> legs,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,6 +9,7 @@ import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
+import 'package:seed_app/features/actions/presentation/utils/handle_action_tap.dart';
 import 'package:seed_app/features/food/data/models/food_item_model.dart';
 import 'package:seed_app/features/food/data/models/meal_ingredient_model.dart';
 import 'package:seed_app/features/food/domain/services/food_calculator.dart';
@@ -17,7 +20,6 @@ import 'package:seed_app/features/food/presentation/widgets/food_display.dart';
 import 'package:seed_app/features/food/presentation/widgets/food_item_picker.dart';
 import 'package:seed_app/features/food/presentation/widgets/food_science_sheet.dart';
 import 'package:seed_app/features/food/presentation/widgets/ingredient_editor_sheet.dart';
-import 'package:seed_app/features/mascot/mascot.dart';
 import 'package:seed_app/features/progress/domain/entities/impact_equivalency.dart';
 import 'package:seed_app/features/progress/domain/services/impact_equivalencies.dart';
 import 'package:seed_app/features/progress/presentation/providers/progress_providers.dart';
@@ -227,11 +229,11 @@ class _FoodCalculatorScreenState extends ConsumerState<FoodCalculatorScreen> {
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CalculatorHint(
-            check.block == VerdictBlock.tooClose
-                ? l10n.foodComparisonTooClose
-                : l10n.foodVerdictBlockedTitle,
-          ),
+          CalculatorHint(switch (check.block) {
+            VerdictBlock.tooClose => l10n.foodComparisonTooClose,
+            VerdictBlock.chocolatePair => l10n.foodVerdictChocolatePairTitle,
+            _ => l10n.foodVerdictBlockedTitle,
+          }),
           TextButton(
             onPressed: () => _explainNoVerdict(l10n, locale, check),
             child: Text(l10n.foodVerdictWhyCta),
@@ -239,11 +241,12 @@ class _FoodCalculatorScreenState extends ConsumerState<FoodCalculatorScreen> {
         ],
       );
     }
-    // On screen the options are the column names; naming a single
-    // ingredient read as an arbitrary pick from the list. The banked
-    // action still gets the full meal description.
-    final bestLabel = optionLabel(l10n, summary.bestIndex);
-    final worstLabel = optionLabel(l10n, summary.worstIndex);
+    String label(int option) => namedOptionLabel(l10n, option, {
+      for (final entry in options[option])
+        itemsById[entry.itemId]!.name(locale),
+    });
+    final bestLabel = label(summary.bestIndex);
+    final worstLabel = label(summary.worstIndex);
     final carKm = ref
         .watch(impactEquivalenciesDataProvider)
         .whenOrNull(
@@ -298,11 +301,12 @@ class _FoodCalculatorScreenState extends ConsumerState<FoodCalculatorScreen> {
 
   /// Explains why the comparison declined to name a winner.
   ///
-  /// Five different reasons, and they are not interchangeable: two
+  /// Six different reasons, and they are not interchangeable: two
   /// close meals, two incompatible sources, one ingredient whose own
-  /// evidence is too wide to rank on, a gap that rests on items sharing
-  /// a derivation, or a winner that swaps when that derivation is held
-  /// to one value.
+  /// evidence is too wide to rank on (or whose midpoint is below zero),
+  /// a gap that rests on items sharing a derivation, a winner that
+  /// swaps when that derivation is held to one value, or milk chocolate
+  /// against dark chocolate.
   void _explainNoVerdict(
     AppLocalizations l10n,
     String locale,
@@ -313,6 +317,10 @@ class _FoodCalculatorScreenState extends ConsumerState<FoodCalculatorScreen> {
       VerdictBlock.crossSource => l10n.foodVerdictCrossSource(percent),
       VerdictBlock.tiedBasis => l10n.foodVerdictTiedBasis(percent),
       VerdictBlock.tiedBasisFlips => l10n.foodVerdictTiedBasisFlips,
+      VerdictBlock.chocolatePair => l10n.foodVerdictChocolatePair,
+      VerdictBlock.uncertainItem
+          when (check.item?.medianKgCo2ePerKg ?? 1) <= 0 =>
+        l10n.foodVerdictMidpointBelowZero(check.item!.name(locale)),
       VerdictBlock.uncertainItem => l10n.foodVerdictUncertainItem(
         check.item?.name(locale) ?? '',
         switch (check.item?.statisticRatio) {
@@ -330,7 +338,9 @@ class _FoodCalculatorScreenState extends ConsumerState<FoodCalculatorScreen> {
     };
     showExplainerDialog(
       context,
-      title: l10n.foodVerdictBlockedTitle,
+      title: check.block == VerdictBlock.chocolatePair
+          ? l10n.foodVerdictChocolatePairTitle
+          : l10n.foodVerdictBlockedTitle,
       body: body,
     );
   }
@@ -354,15 +364,19 @@ class _FoodCalculatorScreenState extends ConsumerState<FoodCalculatorScreen> {
           chosenIds: chosenIds,
           baselineIds: baselineIds,
         ),
-    successMessage: l10n.foodChoiceLoggedMessage(
-      formatCO2Compact(deltaGrams.round(), l10n.localeName),
+    successMessage: () => withLogNews(
+      l10n,
+      l10n.foodChoiceLoggedMessage(
+        formatCO2Compact(deltaGrams.round(), l10n.localeName),
+        choicePoints(deltaGrams.round()),
+      ),
+      ref.read(actionLogProvider).value,
     ),
     onSuccess: () {
-      MascotCheer.show(
-        context,
-        streakDays: ref.read(actionLogProvider).value?.firstLogStreakDays,
-      );
-      ref.read(mealOptionsProvider.notifier).clear();
+      final result = ref.read(actionLogProvider).value;
+      if (result != null) {
+        unawaited(reportLogNews(context, ref, result, alwaysCheer: true));
+      }
     },
   );
 }

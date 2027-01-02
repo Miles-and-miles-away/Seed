@@ -18,6 +18,8 @@ void showEnergyScienceSheet(
     context,
     title: behavior.name(languageCode),
     markdown: _body(l10n, behavior, languageCode),
+    sourcesAnchor: 'energy-${behavior.id}',
+    hasQuote: behavior.sources.isNotEmpty,
   );
 }
 

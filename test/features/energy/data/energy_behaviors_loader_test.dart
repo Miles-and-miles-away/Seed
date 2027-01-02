@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:seed_app/features/energy/data/energy_behaviors_data.dart';
@@ -9,6 +11,16 @@ import 'package:seed_app/features/energy/data/energy_behaviors_data.dart';
 /// right -- the app would fail at runtime with the tests green.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('the generator expects the same behavior count', () {
+    final generator = File(
+      'scripts/generators/build_energy_behaviors.py',
+    ).readAsStringSync();
+    expect(
+      generator,
+      contains('\nEXPECTED_BEHAVIORS = $ENERGY_BEHAVIOR_COUNT\n'),
+    );
+  });
 
   test('loadEnergyBehaviors resolves the bundled asset', () async {
     final behaviors = await loadEnergyBehaviors();

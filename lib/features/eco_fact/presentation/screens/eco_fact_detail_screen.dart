@@ -1,7 +1,9 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/utils/date_helpers.dart';
@@ -51,7 +53,19 @@ class _EcoFactDetailScreenState extends ConsumerState<EcoFactDetailScreen> {
         _maybeMarkViewed(isLocked: isLocked);
 
         final name = fact.name(locale);
-        final card = EcoFactCard(fact: fact, isLocked: isLocked);
+        final card = Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            EcoFactCard(fact: fact, isLocked: isLocked),
+            if (isLocked) ...[
+              const SizedBox(height: spacingLg),
+              FilledButton(
+                onPressed: () => context.go(appRoutes.home),
+                child: Text(l10n.ecoFactLockedAction),
+              ),
+            ],
+          ],
+        );
         final inBar = name.isEmpty || _fitsAppBar(context, name);
         return Scaffold(
           // "Today's" would be wrong for an inbox fact, so the bar stays blank.

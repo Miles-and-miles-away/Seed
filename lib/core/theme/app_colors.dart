@@ -38,6 +38,7 @@ abstract class AppColors {
   static const success = Color(0xFF4CAF50);
   static const warning = Color(0xFFFFC107);
   static const error = Color(0xFFF44336);
+  static const errorOnDark = Color(0xFFFFB4AB);
   static const streak = Color(0xFFFF9800);
 
   // Reserved for the info affordance; nothing else may use it.
@@ -49,7 +50,6 @@ abstract class AppColors {
   static const celebrationOrange = Color(0xFFFFA500);
   static const celebrationPink = Color(0xFFFF69B4);
   static const glowBlue = Color(0xFF90CAF9);
-  static const eggBeige = Color(0xFFF5F5DC);
   static const sunYellow = Color(0xFFFFEB3B);
   static const sunAmber = Color(0xFFFFC107);
   static const sunOrange = Color(0xFFFF9800);

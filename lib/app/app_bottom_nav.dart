@@ -159,41 +159,45 @@ class _NavBarItem extends StatelessWidget {
         ? colorScheme.primary
         : colorScheme.onSurfaceVariant;
 
-    return InkWell(
-      onTap: onTap,
-      onHover: onHover,
-      borderRadius: borderRadiusMd,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: spacingXs,
-          vertical: spacingSm,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(isSelected ? selectedIcon : icon, color: color, size: 24),
-            const SizedBox(height: spacingXs),
-            // Labels render at natural size; FittedBox.scaleDown only
-            // shrinks them when a translation (e.g. JP katakana) would
-            // overflow the Expanded cell.
-            MediaQuery.withClampedTextScaling(
-              maxScaleFactor: _maxLabelScale,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  softWrap: false,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: color,
-                    fontWeight: isSelected
-                        ? FontWeight.w600
-                        : FontWeight.normal,
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      child: InkWell(
+        onTap: onTap,
+        onHover: onHover,
+        borderRadius: borderRadiusMd,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: spacingXs,
+            vertical: spacingSm,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(isSelected ? selectedIcon : icon, color: color, size: 24),
+              const SizedBox(height: spacingXs),
+              // Labels render at natural size; FittedBox.scaleDown only
+              // shrinks them when a translation (e.g. JP katakana) would
+              // overflow the Expanded cell.
+              MediaQuery.withClampedTextScaling(
+                maxScaleFactor: _maxLabelScale,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: color,
+                      fontWeight: isSelected
+                          ? FontWeight.w600
+                          : FontWeight.normal,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

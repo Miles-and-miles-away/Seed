@@ -1,9 +1,11 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart' hide Durations;
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
-import 'package:seed_app/core/theme/app_colors.dart';
 import 'package:seed_app/core/theme/text_styles.dart';
 import 'package:seed_app/core/utils/reduce_motion.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
@@ -23,6 +25,7 @@ const _bubbleMinLineWidth =
 
 const _mascotSize = 120.0;
 const _compactMascotSize = 80.0;
+const _tightMascotSize = 40.0;
 
 /// Compact bubble height that does not scale with text.
 const _bubbleChrome =
@@ -31,15 +34,23 @@ const _bubbleChrome =
 /// Name, two lines of page text and the button label at text scale 1.
 const _bubbleMinText = 92.0;
 
+/// From this scale on, text scrolls so that the band keeps its spotlight.
+const _maxBandTextScale = 1.5;
+
 /// A band shorter than this gets the full scrim and a centred bubble.
 double _minBandHeight(TextScaler scaler) =>
-    _bubbleChrome + scaler.scale(_bubbleMinText);
+    _bubbleChrome +
+    scaler.clamp(maxScaleFactor: _maxBandTextScale).scale(_bubbleMinText);
+
+/// A band shorter than this puts the mascot beside its name.
+double _roomyBandHeight(TextScaler scaler) =>
+    _bubbleChrome + kMinInteractiveDimension + scaler.scale(2 * _bubbleMinText);
 
 /// Fraction of its height the bubble slides in by, from away from the rect.
 const _slideOffset = 0.1;
 
 /// The mascot explaining one walkthrough item over a dark scrim: short
-/// pages tapped through in order, with the checklist under the last one.
+/// pages tapped through in order. The intro ends on the checklist.
 /// Finding the final checklist entry appends a confetti completion page.
 class WalkthroughOverlay extends ConsumerStatefulWidget {
   const WalkthroughOverlay({
@@ -100,7 +111,6 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay> {
     final mascotName =
         ref.watch(activeMascotProvider.select((m) => m.value?.name)) ?? '';
     final assetPath = ref.watch(activeMascotAssetPathProvider);
-    final found = {...?ref.watch(walkthroughFoundProvider), item.name};
     final pages = [
       ...item.pages(l10n, mascotName: mascotName),
       if (_completes) l10n.walkthroughComplete,
@@ -114,7 +124,6 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay> {
 
     // Per overlay, not per page, so a fallback page keeps the same size.
     final compact = widget.spotlight != null;
-    final inset = compact ? spacingLg : spacingXxl;
     final mascotSize = compact ? _compactMascotSize : _mascotSize;
     final height = MediaQuery.sizeOf(context).height;
     final safe = MediaQuery.paddingOf(context);
@@ -126,7 +135,14 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay> {
       _ when rectBelow => height - safe.bottom - rect.bottom,
       _ => rect.top - safe.top,
     };
-    final fits = band >= _minBandHeight(MediaQuery.textScalerOf(context));
+    final scaler = MediaQuery.textScalerOf(context);
+    final fits = band >= _minBandHeight(scaler);
+    final tight = compact && (fits ? band : height) < _roomyBandHeight(scaler);
+    final inset = tight
+        ? spacingSm
+        : compact
+        ? spacingLg
+        : spacingXxl;
     final spotlight = fits ? rect : null;
     final below = fits && rectBelow;
     final (bandTop, bandBottom) = switch (spotlight) {
@@ -141,38 +157,53 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay> {
         ? _slideOffset
         : -_slideOffset;
 
+    final avatarSize = tight ? _tightMascotSize : mascotSize;
+    // Still, since a second live mascot over Home stalls the UI thread.
+    final avatar = assetPath == null
+        ? SizedBox(height: avatarSize)
+        : MascotAvatar(assetPath: assetPath, size: avatarSize, animate: false);
+    final name = Text(
+      mascotName,
+      style: theme.textTheme.titleMedium?.copyWith(
+        color: Colors.white,
+        fontWeight: FontWeight.bold,
+      ),
+    );
     final text = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // A still frame: Home's mascot keeps animating beneath, and two
-        // live mascots were enough to stall the UI thread.
-        if (assetPath == null)
-          SizedBox(height: mascotSize)
-        else
-          MascotAvatar(assetPath: assetPath, size: mascotSize, animate: false),
-        const SizedBox(height: spacingSm),
-        Text(
-          mascotName,
-          style: theme.textTheme.titleMedium?.copyWith(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: spacingLg),
+        if (tight)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              avatar,
+              const SizedBox(width: spacingSm),
+              Flexible(child: name),
+            ],
+          )
+        else ...[
+          avatar,
+          const SizedBox(height: spacingSm),
+          name,
+        ],
+        SizedBox(height: tight ? spacingXs : spacingLg),
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(spacingLg),
-            child: PhraseText(
-              pages[_page],
-              minLineWidth: _bubbleMinLineWidth,
-              style: theme.textTheme.bodyLarge,
-              textAlign: TextAlign.center,
+            padding: EdgeInsets.all(tight ? spacingMd : spacingLg),
+            child: Semantics(
+              liveRegion: true,
+              child: PhraseText(
+                pages[_page],
+                minLineWidth: _bubbleMinLineWidth,
+                style: theme.textTheme.bodyLarge,
+                textAlign: TextAlign.center,
+              ),
             ),
           ),
         ).animate(key: ValueKey(_page)).fadeIn(duration: durationNormal),
-        if (isLast) ...[
+        if (isLast && item == WalkthroughItem.intro) ...[
           const SizedBox(height: spacingXl),
-          _Checklist(found: found, current: item),
+          const _Checklist(),
         ],
       ],
     );
@@ -205,9 +236,12 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Flexible(
-                            child: SingleChildScrollView(
+                            child: _FadingEnd(
                               controller: _scroll,
-                              child: text,
+                              child: SingleChildScrollView(
+                                controller: _scroll,
+                                child: text,
+                              ),
                             ),
                           ),
                           SizedBox(height: inset),
@@ -215,6 +249,14 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay> {
                             label: buttonLabel,
                             onPressed: () => _advance(isLast: isLast),
                           ),
+                          if (!_completes)
+                            TextButton(
+                              onPressed: _skip,
+                              style: TextButton.styleFrom(
+                                foregroundColor: Colors.white,
+                              ),
+                              child: Text(l10n.walkthroughSkip),
+                            ),
                         ],
                       ).animate().slideY(
                         begin: slide,
@@ -246,13 +288,127 @@ class _WalkthroughOverlayState extends ConsumerState<WalkthroughOverlay> {
     if (_completes) analytics.logWalkthroughCompleted();
     widget.onDismiss();
   }
+
+  void _skip() {
+    if (_done) return;
+    _done = true;
+    widget.onPage?.call(null);
+    ref
+        .read(settingsProvider.notifier)
+        .markWalkthroughFound(walkthroughSkipped);
+    widget.onDismiss();
+  }
+}
+
+/// Fades the lower edge of a scroll view while there is more below it, with
+/// an arrow that goes there.
+class _FadingEnd extends StatefulWidget {
+  const _FadingEnd({required this.controller, required this.child});
+
+  final ScrollController controller;
+  final Widget child;
+
+  @override
+  State<_FadingEnd> createState() => _FadingEndState();
+}
+
+class _FadingEndState extends State<_FadingEnd> {
+  static const double _fade = 24;
+  static const double _arrowSize = 32;
+
+  /// The strip that a tap scrolls on. No words show under its arrow.
+  static const double _strip = _fade + _arrowSize;
+
+  bool _hasMore = false;
+
+  bool _onMetrics(ScrollMetrics metrics) {
+    final hasMore = metrics.extentAfter > 1;
+    if (hasMore != _hasMore) setState(() => _hasMore = hasMore);
+    return false;
+  }
+
+  void _goOn() {
+    final position = widget.controller.position;
+    final to = math.min(
+      position.pixels + position.viewportDimension - _strip,
+      position.maxScrollExtent,
+    );
+    if (reduceMotionOf(context)) return position.jumpTo(to);
+    unawaited(
+      position.animateTo(to, duration: durationNormal, curve: Curves.easeOut),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    alignment: Alignment.bottomCenter,
+    children: [
+      _fading(),
+      if (_hasMore)
+        SizedBox(
+          width: double.infinity,
+          height: _strip,
+          child: GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            excludeFromSemantics: true,
+            onTap: _goOn,
+            child: const IgnorePointer(
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: _Arrow(size: _arrowSize),
+              ),
+            ),
+          ),
+        ),
+    ],
+  );
+
+  Widget _fading() => NotificationListener<ScrollMetricsNotification>(
+    onNotification: (it) => _onMetrics(it.metrics),
+    child: NotificationListener<ScrollUpdateNotification>(
+      onNotification: (it) => _onMetrics(it.metrics),
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (bounds) => LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: [
+            1 - math.min(1, _strip / bounds.height),
+            1 - math.min(1, _arrowSize / bounds.height),
+          ],
+          colors: [
+            Colors.white,
+            if (_hasMore) Colors.transparent else Colors.white,
+          ],
+        ).createShader(bounds),
+        child: widget.child,
+      ),
+    ),
+  );
+}
+
+class _Arrow extends StatelessWidget {
+  const _Arrow({required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return CircleAvatar(
+      radius: size / 2,
+      backgroundColor: colors.primary,
+      child: Icon(
+        Icons.arrow_downward,
+        size: size - 2 * spacingXs,
+        color: colors.onPrimary,
+      ),
+    );
+  }
 }
 
 class _Checklist extends StatelessWidget {
-  const _Checklist({required this.found, required this.current});
-
-  final Set<String> found;
-  final WalkthroughItem current;
+  const _Checklist();
 
   @override
   Widget build(BuildContext context) {
@@ -275,12 +431,8 @@ class _Checklist extends StatelessWidget {
             child: Row(
               children: [
                 Icon(
-                  found.contains(item.name)
-                      ? Icons.check_circle
-                      : Icons.radio_button_unchecked,
-                  color: found.contains(item.name)
-                      ? AppColors.gold
-                      : Colors.white.withValues(alpha: opacityMedium),
+                  Icons.radio_button_unchecked,
+                  color: Colors.white.withValues(alpha: opacityMedium),
                   size: 20,
                 ),
                 const SizedBox(width: spacingSm),
@@ -289,9 +441,6 @@ class _Checklist extends StatelessWidget {
                     item.label(l10n),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: Colors.white,
-                      fontWeight: item == current
-                          ? FontWeight.bold
-                          : FontWeight.normal,
                     ),
                   ),
                 ),
@@ -319,6 +468,7 @@ Future<void> showWalkthroughItem(
       spotlight: spotlight,
       onPage: onPage,
     ),
+    haptic: false,
   );
 }
 

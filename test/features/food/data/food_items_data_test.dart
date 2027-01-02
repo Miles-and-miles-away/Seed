@@ -1,6 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:seed_app/features/food/data/models/food_item_model.dart';
+import 'package:seed_app/features/quiz/presentation/quiz_cards.dart';
 
 import '../../../helpers/dataset_helpers.dart';
 
@@ -12,6 +15,11 @@ import '../../../helpers/dataset_helpers.dart';
 /// as cwd) instead of through a loader.
 void main() {
   const itemCount = 166;
+  final answerHint = RegExp(
+    'co2|co₂|carbon|emission|footprint|greenhouse|'
+    '炭素|排出|温室|カーボン|'
+    'carbono|emisi|huella|invernadero',
+  );
   const validGroups = {
     'meat',
     'seafood',
@@ -133,6 +141,44 @@ void main() {
       }
     });
 
+    test('an introduction comes in all three languages, before any figure', () {
+      final introduced = items.where((i) => i.containsKey('about'));
+      final quizFoods = items.where((i) => isQuizFood(FoodItem.fromJson(i)));
+      expect(introduced.toSet(), containsAll(quizFoods));
+      for (final item in introduced) {
+        for (final key in ['about', 'about_ja', 'about_es']) {
+          final text = item[key] as String;
+          expect(text, isNotEmpty, reason: '${item['id']} $key');
+          // The quiz shows it before the answer.
+          expect(
+            text.toLowerCase(),
+            isNot(matches(answerHint)),
+            reason: '${item['id']} $key',
+          );
+        }
+      }
+    });
+
+    test('the sources page carries every introduction', () {
+      final page = File('public/calculator-sources.html').readAsStringSync();
+      // Escaped as Python's html.escape does in scripts/site/build_site.py.
+      String escaped(String text) => text
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('>', '&gt;')
+          .replaceAll('"', '&quot;')
+          .replaceAll("'", '&#x27;');
+      for (final item in items.where((i) => i.containsKey('about'))) {
+        for (final key in ['about', 'about_ja', 'about_es']) {
+          expect(
+            page,
+            contains(escaped(item[key] as String)),
+            reason: '${item['id']} $key: run scripts/site/build_site.py',
+          );
+        }
+      }
+    });
+
     test('group sizes match the researched dataset', () {
       // Data pin: catches silent group reassignment, which no
       // other test observes (RESEARCH_FOOD.md section 4).
@@ -243,6 +289,49 @@ void main() {
       final beans = items.firstWhere((i) => i['id'] == 'beans_lentils');
       final text = json.encode(beans).toLowerCase();
       expect(text.contains('peas emit just 1 kilogram'), isFalse);
+    });
+  });
+
+  group('food_items.json source tiers', () {
+    // Ingredient-only floors of a processed product: the product's own
+    // processing and packaging are not counted, so the boundary is
+    // narrower than the parents' cradle to retail.
+    const ingredientFloors = {
+      'sake',
+      'crisps',
+      'popcorn',
+      'instant_noodles',
+      'coffee_instant',
+      'tomato_paste',
+      'ketchup',
+      'frozen_pizza',
+    };
+
+    test('a tier is 1 or 2 and a derived item shares its parent', () {
+      final tierOf = {
+        for (final item in items) item['id'] as String: item['source_tier'],
+      };
+      for (final item in items) {
+        final id = item['id'] as String;
+        expect({1, 2}, contains(item['source_tier']), reason: id);
+        if (ingredientFloors.contains(id)) continue;
+        final parent = item['parent'] as String?;
+        if (parent != null) {
+          expect(item['source_tier'], tierOf[parent], reason: id);
+        }
+      }
+    });
+
+    test('an ingredient-only floor is tier 2', () {
+      for (final id in ingredientFloors) {
+        final item = items.firstWhere((i) => i['id'] == id);
+        expect(item['source_tier'], 2, reason: id);
+      }
+    });
+
+    test('milk chocolate is tier 1, priced on tier-1 rows', () {
+      final milk = items.firstWhere((i) => i['id'] == 'milk_chocolate');
+      expect(milk['source_tier'], 1);
     });
   });
 

@@ -495,7 +495,7 @@ Event tracking for user behavior analysis fully implemented.
 | `streak_milestone` | `days`, `weeks` | User hits streak milestone |
 | `shop_item_viewed` | `item_id`, `item_type` | User views shop item |
 | `shop_item_purchased` | `item_id`, `points_spent` | User buys item |
-| `mascot_unlocked` | `species`, `points_spent` | User unlocks new mascot |
+| `mascot_unlocked` | `species` | User hatches and names a new mascot |
 | `sdg_viewed` | `sdg_number` | User views SDG detail |
 | `notification_enabled` | - | User enables notifications |
 | `notification_disabled` | - | User disables notifications |

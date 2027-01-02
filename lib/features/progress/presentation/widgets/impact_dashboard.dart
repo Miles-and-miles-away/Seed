@@ -7,6 +7,7 @@ import 'package:seed_app/core/theme/text_styles.dart';
 import 'package:seed_app/features/progress/domain/entities/co2_chart_data.dart';
 import 'package:seed_app/features/progress/domain/entities/co2_stats.dart';
 import 'package:seed_app/features/progress/domain/entities/time_period.dart';
+import 'package:seed_app/features/progress/domain/services/time_period_range.dart';
 import 'package:seed_app/features/progress/presentation/providers/co2_chart_data_provider.dart';
 import 'package:seed_app/features/progress/presentation/providers/co2_stats_provider.dart';
 import 'package:seed_app/features/progress/presentation/widgets/co2_category_chart.dart';
@@ -87,9 +88,13 @@ class _ImpactDashboardState extends ConsumerState<ImpactDashboard> {
               height: 160,
               child: Center(child: CircularProgressIndicator()),
             ),
-            error: (_, _) => const SizedBox(
+            error: (_, _) => SizedBox(
               height: 160,
-              child: Center(child: ErrorDisplay()),
+              child: Center(
+                child: ErrorDisplay(
+                  onRetry: () => ref.invalidate(co2StatsProvider(_period)),
+                ),
+              ),
             ),
           ),
           _ChartsSection(period: _period),
@@ -118,6 +123,7 @@ class _ChartsSection extends ConsumerStatefulWidget {
 class _ChartsSectionState extends ConsumerState<_ChartsSection> {
   Co2TrendData? _trend;
   Co2CategoryData? _category;
+  late int _categoryDays;
 
   @override
   Widget build(BuildContext context) {
@@ -131,6 +137,9 @@ class _ChartsSectionState extends ConsumerState<_ChartsSection> {
     final categoryData = _category = categoryAsync.isLoading
         ? categoryAsync.value ?? _category
         : categoryAsync.value;
+    if (!categoryAsync.isLoading || categoryAsync.hasValue) {
+      _categoryDays = TimePeriodRange.trendWindowDays(widget.period);
+    }
     final hasTrend = trendData?.isPlottable ?? false;
     final hasCategory = categoryData?.isPlottable ?? false;
 
@@ -143,7 +152,8 @@ class _ChartsSectionState extends ConsumerState<_ChartsSection> {
         children: [
           if (hasTrend) Co2TrendChart(data: trendData!),
           if (hasTrend && hasCategory) const SizedBox(height: spacingMd),
-          if (hasCategory) Co2CategoryChart(data: categoryData!),
+          if (hasCategory)
+            Co2CategoryChart(data: categoryData!, windowDays: _categoryDays),
         ],
       ),
     );

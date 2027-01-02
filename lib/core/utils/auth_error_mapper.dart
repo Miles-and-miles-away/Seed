@@ -40,6 +40,12 @@ String _mapAuthCode(String code, AppLocalizations l10n) {
     case 'invalid-credential':
       return l10n.errorAuthInvalidCredentials;
 
+    // Re-authentication errors
+    case 'user-mismatch':
+      return l10n.errorAuthUserMismatch;
+    case 'requires-recent-login':
+      return l10n.errorAuthRecentLogin;
+
     // Rate limiting
     case 'too-many-requests':
       return l10n.errorAuthTooManyRequests;

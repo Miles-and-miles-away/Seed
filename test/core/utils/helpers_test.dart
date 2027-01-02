@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/core/utils/helpers.dart';
@@ -20,6 +22,31 @@ void main() {
       const stage2Level = 10;
       expect(calculatePointsForLevel(stage2Level), lessThan(twoWeeksPoints));
     });
+
+    test('no point total gives a lower level than the 100 x 1.05 curve', () {
+      int earlierLevel(int points) {
+        var level = 1;
+        var needed = 100.0;
+        while (needed.round() <= points) {
+          needed += 100 * pow(1.05, level);
+          level++;
+        }
+        return level;
+      }
+
+      expect(earlierLevel(205), 3);
+      for (var points = 0; points <= 30000; points += 7) {
+        expect(
+          calculateLevel(points),
+          greaterThanOrEqualTo(earlierLevel(points)),
+          reason: '$points points',
+        );
+      }
+    });
+
+    test('the points cap of the security rules stays under level 1000', () {
+      expect(calculateLevel(1000000000), lessThan(1000));
+    });
   });
 
   group('calculateLevel', () {
@@ -32,19 +59,19 @@ void main() {
     });
 
     test('returns 1 for points below first threshold', () {
-      expect(calculateLevel(50), 1);
+      expect(calculateLevel(20), 1);
     });
 
     test('returns 2 when points reach level 2 threshold', () {
-      // Level 2 requires 100 points (base)
-      expect(calculateLevel(100), 2);
+      // Level 2 requires 21 points (base)
+      expect(calculateLevel(21), 2);
     });
 
     test('returns correct level for higher point values', () {
-      // Level 3 requires 100 + 105 = 205 points
-      expect(calculateLevel(205), 3);
-      // Level 5 requires ~431 points
-      expect(calculateLevel(475), 5);
+      // Level 3 requires 21 + 21.5 = 43 points
+      expect(calculateLevel(43), 3);
+      // Level 5 requires 87 points
+      expect(calculateLevel(100), 5);
     });
 
     test('handles large point values', () {
@@ -64,13 +91,13 @@ void main() {
     });
 
     test('returns base points for level 2', () {
-      // Level 2 requires pointsPerLevel (100) points
-      expect(calculatePointsForLevel(2), 100);
+      // Level 2 requires pointsPerLevel (21) points
+      expect(calculatePointsForLevel(2), 21);
     });
 
     test('returns scaled points for level 3', () {
-      // Level 3 requires 100 + 105 = 205 points
-      expect(calculatePointsForLevel(3), 205);
+      // Level 3 requires 21 + 21.5 = 43 points
+      expect(calculatePointsForLevel(3), 43);
     });
 
     test('increases monotonically with level', () {
@@ -85,19 +112,19 @@ void main() {
 
   group('calculatePointsToNextLevel', () {
     test('returns points needed from 0', () {
-      // At 0 points, level is 1, next level (2) requires 100 points
-      expect(calculatePointsToNextLevel(0), 100);
+      // At 0 points, level is 1, next level (2) requires 21 points
+      expect(calculatePointsToNextLevel(0), 21);
     });
 
     test('returns remaining points when partially through level', () {
-      // At 50 points, still level 1, need 50 more to reach level 2
-      expect(calculatePointsToNextLevel(50), 50);
+      // At 10 points, still level 1, need 11 more to reach level 2
+      expect(calculatePointsToNextLevel(10), 11);
     });
 
     test('returns full requirement when just reaching new level', () {
-      // At 100 points, level is 2, next level (3) requires 205 total
-      // So need 205 - 100 = 105 more
-      expect(calculatePointsToNextLevel(100), 105);
+      // At 21 points, level is 2, next level (3) requires 43 total
+      // So need 43 - 21 = 22 more
+      expect(calculatePointsToNextLevel(21), 22);
     });
 
     test('returns positive value for any valid points', () {
@@ -109,22 +136,22 @@ void main() {
 
   group('calculateLevelProgress', () {
     test('returns 0.0 at start of level', () {
-      // At exactly 100 points (start of level 2)
-      expect(calculateLevelProgress(100), closeTo(0.0, 0.01));
+      // At exactly 21 points (start of level 2)
+      expect(calculateLevelProgress(21), closeTo(0.0, 0.01));
     });
 
     test('returns value between 0 and 1 when partially through level', () {
-      // Level 2 is 100-205 points (105 point range)
-      // At 152 points, we're ~52/105 = ~0.5 through
-      final progress = calculateLevelProgress(152);
+      // Level 2 is 21-43 points (22 point range)
+      // At 32 points, we're 11/22 = 0.5 through
+      final progress = calculateLevelProgress(32);
       expect(progress, greaterThan(0.0));
       expect(progress, lessThan(1.0));
       expect(progress, closeTo(0.5, 0.01));
     });
 
     test('returns close to 1.0 near end of level', () {
-      // Just before level 4 (314 points out of 315 needed)
-      final progress = calculateLevelProgress(314);
+      // Just before level 4 (64 points out of 65 needed)
+      final progress = calculateLevelProgress(64);
       expect(progress, greaterThan(0.9));
       expect(progress, lessThanOrEqualTo(1.0));
     });

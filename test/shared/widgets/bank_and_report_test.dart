@@ -20,7 +20,7 @@ void main() {
             onPressed: () => bankAndReport(
               context,
               log: () async => outcomes.removeAt(0),
-              successMessage: 'Banked',
+              successMessage: () => 'Banked',
               onSuccess: onSuccess,
             ),
             child: const Text('bank'),
@@ -31,6 +31,17 @@ void main() {
     await tester.tap(find.text('bank'));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('only a banked saving gives a light haptic', (tester) async {
+    final haptics = recordHaptics(tester);
+    await bankWith(tester, [
+      AsyncValue.error(Exception('rejected'), StackTrace.empty),
+    ], onSuccess: () {});
+    expect(haptics, isEmpty);
+
+    await bankWith(tester, [const AsyncValue.data(null)], onSuccess: () {});
+    expect(haptics, ['HapticFeedbackType.lightImpact']);
+  });
 
   testWidgets('offline Retry banks again', (tester) async {
     var successes = 0;
@@ -75,7 +86,7 @@ void main() {
                             StackTrace.empty,
                           );
                         },
-                        successMessage: 'Banked',
+                        successMessage: () => 'Banked',
                         onSuccess: () {},
                       ),
                       child: const Text('bank'),

@@ -172,6 +172,12 @@ abstract class AppLocalizations {
   /// **'Log Out'**
   String get authLogout;
 
+  /// No description provided for @authLogoutConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out of Seed? You need to log in again to use the app.'**
+  String get authLogoutConfirm;
+
   /// No description provided for @authEmail.
   ///
   /// In en, this message translates to:
@@ -280,6 +286,18 @@ abstract class AppLocalizations {
   /// **'No actions found'**
   String get noActionsFound;
 
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clearFilters;
+
+  /// No description provided for @actionLogAllActions.
+  ///
+  /// In en, this message translates to:
+  /// **'All actions'**
+  String get actionLogAllActions;
+
   /// No description provided for @actionHistoryTitle.
   ///
   /// In en, this message translates to:
@@ -322,6 +340,12 @@ abstract class AppLocalizations {
   /// **'Level {level}'**
   String levelLabel(int level);
 
+  /// No description provided for @levelReached.
+  ///
+  /// In en, this message translates to:
+  /// **'You reached Level {level}!'**
+  String levelReached(int level);
+
   /// No description provided for @stageWithLevel.
   ///
   /// In en, this message translates to:
@@ -331,8 +355,20 @@ abstract class AppLocalizations {
   /// No description provided for @co2Saved.
   ///
   /// In en, this message translates to:
-  /// **'{amount} CO₂ saved'**
+  /// **'{amount} CO2e saved'**
   String co2Saved(String amount);
+
+  /// CO2e of a logged one-time action that counts only in the all-time total
+  ///
+  /// In en, this message translates to:
+  /// **'{amount}, lifetime total only'**
+  String co2LifetimeAmount(String amount);
+
+  /// Shown in the log dialog for one-time actions with a saving of a year or more
+  ///
+  /// In en, this message translates to:
+  /// **'This saving covers a year or more. It counts in your lifetime total, not in today\'s saving.'**
+  String get co2LifetimeNote;
 
   /// No description provided for @mascotName.
   ///
@@ -406,6 +442,24 @@ abstract class AppLocalizations {
   /// **'Your companion has grown stronger!'**
   String get evolutionSubtitle;
 
+  /// New ability of every species at the second stage
+  ///
+  /// In en, this message translates to:
+  /// **'{name} can now giggle!'**
+  String evolutionLearnedGiggle(String name);
+
+  /// New abilities of the mushroom at the second stage
+  ///
+  /// In en, this message translates to:
+  /// **'{name} can now giggle and puff out spores!'**
+  String evolutionLearnedSpores(String name);
+
+  /// New ability of the coral at the third stage
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s fish can now dart around!'**
+  String evolutionLearnedFish(String name);
+
   /// No description provided for @evolutionContinue.
   ///
   /// In en, this message translates to:
@@ -433,7 +487,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileTotalCO2.
   ///
   /// In en, this message translates to:
-  /// **'Total CO₂ Saved'**
+  /// **'Total CO2e Saved'**
   String get profileTotalCO2;
 
   /// No description provided for @profileMemberSince.
@@ -501,6 +555,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Theme'**
   String get settingsTheme;
+
+  /// No description provided for @settingsHaptics.
+  ///
+  /// In en, this message translates to:
+  /// **'Haptic feedback'**
+  String get settingsHaptics;
+
+  /// No description provided for @settingsHapticsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibrate on logs and celebrations'**
+  String get settingsHapticsSubtitle;
 
   /// No description provided for @settingsThemeSystem.
   ///
@@ -628,6 +694,12 @@ abstract class AppLocalizations {
   /// **'Something went wrong. Please try again.'**
   String get errorGeneric;
 
+  /// No description provided for @loadingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get loadingLabel;
+
   /// No description provided for @startupFailed.
   ///
   /// In en, this message translates to:
@@ -711,6 +783,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Invalid email or password. Please try again.'**
   String get errorAuthInvalidCredentials;
+
+  /// No description provided for @errorAuthUserMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'That is a different account. Choose the account you use for Seed.'**
+  String get errorAuthUserMismatch;
+
+  /// No description provided for @errorAuthRecentLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'For your security, log out, log in again, and then retry.'**
+  String get errorAuthRecentLogin;
 
   /// No description provided for @errorAuthTooManyRequests.
   ///
@@ -835,13 +919,13 @@ abstract class AppLocalizations {
   /// No description provided for @progressTargetDescriptionEasy.
   ///
   /// In en, this message translates to:
-  /// **'A gentle start — perfect for beginners!'**
+  /// **'A gentle start, perfect for beginners!'**
   String get progressTargetDescriptionEasy;
 
   /// No description provided for @progressTargetDescriptionModerate.
   ///
   /// In en, this message translates to:
-  /// **'A balanced challenge — recommended for most users.'**
+  /// **'A balanced challenge, recommended for most users.'**
   String get progressTargetDescriptionModerate;
 
   /// No description provided for @progressTargetDescriptionChallenge.
@@ -853,7 +937,7 @@ abstract class AppLocalizations {
   /// No description provided for @progressTargetDescriptionExpert.
   ///
   /// In en, this message translates to:
-  /// **'Expert level — you\'re a sustainability champion!'**
+  /// **'Expert level: you\'re a sustainability champion!'**
   String get progressTargetDescriptionExpert;
 
   /// No description provided for @languageSettingsTitle.
@@ -1186,6 +1270,24 @@ abstract class AppLocalizations {
   /// **'Log an action to start a new streak.'**
   String get mascotGreetingNoStreak;
 
+  /// No description provided for @mascotGreetingReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m glad you\'re here.'**
+  String get mascotGreetingReturn;
+
+  /// Home mascot's daily greeting when it recalls the personal goal
+  ///
+  /// In en, this message translates to:
+  /// **'I remember your goal: “{goal}”'**
+  String mascotRemembersGoal(String goal);
+
+  /// Mascot's speech bubble when a streak becomes the longest so far
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days: your longest streak yet!'**
+  String mascotCheerLongestStreak(int count);
+
   /// Mascot's speech bubble after the first log of the day
   ///
   /// In en, this message translates to:
@@ -1225,13 +1327,13 @@ abstract class AppLocalizations {
   /// No description provided for @sortCo2HighToLow.
   ///
   /// In en, this message translates to:
-  /// **'CO₂ (High to Low)'**
+  /// **'CO2e (High to Low)'**
   String get sortCo2HighToLow;
 
   /// No description provided for @sortCo2LowToHigh.
   ///
   /// In en, this message translates to:
-  /// **'CO₂ (Low to High)'**
+  /// **'CO2e (Low to High)'**
   String get sortCo2LowToHigh;
 
   /// No description provided for @sortPointsHighToLow.
@@ -1273,7 +1375,7 @@ abstract class AppLocalizations {
   /// No description provided for @sdgCo2SavedForGoal.
   ///
   /// In en, this message translates to:
-  /// **'{amount} CO₂ saved for this goal'**
+  /// **'{amount} CO2e saved for this goal'**
   String sdgCo2SavedForGoal(String amount);
 
   /// No description provided for @sdgRelatedActions.
@@ -1345,8 +1447,14 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAnalytics.
   ///
   /// In en, this message translates to:
-  /// **'Privacy'**
+  /// **'Share usage data'**
   String get settingsAnalytics;
+
+  /// No description provided for @settingsPrivacySection.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get settingsPrivacySection;
 
   /// No description provided for @settingsAnalyticsSubtitle.
   ///
@@ -1387,7 +1495,7 @@ abstract class AppLocalizations {
   /// No description provided for @eggDiscoverySubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Log actions every day for 30 days to hatch it.'**
+  /// **'Log actions every day for 7 days to hatch it.'**
   String get eggDiscoverySubtitle;
 
   /// No description provided for @eggDaysLeftHint.
@@ -1395,6 +1503,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{Log actions on {count} more day to hatch your egg.} other{Log actions on {count} more days to hatch your egg.}} Miss a day and the count starts again.'**
   String eggDaysLeftHint(int count);
+
+  /// Line under the streak in the mascot's speech while the user has an egg
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Your egg hatches in {count} more day.} other{Your egg hatches in {count} more days.}}'**
+  String eggHatchesIn(int count);
 
   /// No description provided for @eggStreakResetMessage.
   ///
@@ -1485,6 +1599,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nurture your egg to discover a new companion!'**
   String get maxEvolutionEggHint;
+
+  /// No description provided for @maxEvolutionSwitchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your companion is fully grown. Choose another one in My Mascots and help it grow!'**
+  String get maxEvolutionSwitchHint;
 
   /// No description provided for @sdgAboutGoal.
   ///
@@ -1786,6 +1906,12 @@ abstract class AppLocalizations {
   /// **'SDG icons: United Nations'**
   String get aboutSdgIconsCredit;
 
+  /// No description provided for @aboutFactSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources'**
+  String get aboutFactSources;
+
   /// No description provided for @aboutSubtitleTracker.
   ///
   /// In en, this message translates to:
@@ -1897,7 +2023,7 @@ abstract class AppLocalizations {
   /// No description provided for @mascotStatCo2Together.
   ///
   /// In en, this message translates to:
-  /// **'CO₂ saved together'**
+  /// **'CO2e saved together'**
   String get mascotStatCo2Together;
 
   /// No description provided for @mascotLevelShort.
@@ -2074,6 +2200,12 @@ abstract class AppLocalizations {
   /// **'Welcome Back'**
   String get authWelcomeBack;
 
+  /// No description provided for @authWelcomeNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Seed'**
+  String get authWelcomeNew;
+
   /// No description provided for @authSignInSubtitle.
   ///
   /// In en, this message translates to:
@@ -2185,7 +2317,7 @@ abstract class AppLocalizations {
   /// No description provided for @authVerifyInstructions.
   ///
   /// In en, this message translates to:
-  /// **'Click the link in the email to verify your account, then return here and tap the button below.'**
+  /// **'Click the link in the email to verify your account, then return here and tap the button below. No email? Check your spam folder.'**
   String get authVerifyInstructions;
 
   /// No description provided for @authChecking.
@@ -2308,6 +2440,30 @@ abstract class AppLocalizations {
   /// **'Source'**
   String get ecoFactSource;
 
+  /// No description provided for @sourcesPageLink.
+  ///
+  /// In en, this message translates to:
+  /// **'See quote and source on our website'**
+  String get sourcesPageLink;
+
+  /// Link to our website for an entry that has no quote
+  ///
+  /// In en, this message translates to:
+  /// **'See the source notes on our website'**
+  String get sourceNotesPageLink;
+
+  /// No description provided for @ecoFactSourceSays.
+  ///
+  /// In en, this message translates to:
+  /// **'The source says'**
+  String get ecoFactSourceSays;
+
+  /// No description provided for @quoted.
+  ///
+  /// In en, this message translates to:
+  /// **'“{text}”'**
+  String quoted(String text);
+
   /// No description provided for @labelPrefix.
   ///
   /// In en, this message translates to:
@@ -2325,6 +2481,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Complete today\'s challenge to unlock this fact!'**
   String get ecoFactLocked;
+
+  /// No description provided for @ecoFactLockedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to today\'s challenge'**
+  String get ecoFactLockedAction;
 
   /// No description provided for @ecoFactInboxTitle.
   ///
@@ -2530,6 +2692,12 @@ abstract class AppLocalizations {
   /// **'Calendar'**
   String get progressCalendarTab;
 
+  /// Screen reader label of a day in the progress calendar
+  ///
+  /// In en, this message translates to:
+  /// **'{date}. {count, plural, =1{1 action} other{{count} actions}} logged. Daily goal: {target}.'**
+  String calendarDayLabel(String date, int count, int target);
+
   /// No description provided for @ecoDexTab.
   ///
   /// In en, this message translates to:
@@ -2569,32 +2737,26 @@ abstract class AppLocalizations {
   /// No description provided for @co2SavedToday.
   ///
   /// In en, this message translates to:
-  /// **'CO2 saved today'**
+  /// **'CO2e saved today'**
   String get co2SavedToday;
 
   /// No description provided for @co2SavedThisWeek.
   ///
   /// In en, this message translates to:
-  /// **'CO2 saved this week'**
+  /// **'CO2e saved this week'**
   String get co2SavedThisWeek;
 
   /// No description provided for @co2SavedThisMonth.
   ///
   /// In en, this message translates to:
-  /// **'CO2 saved this month'**
+  /// **'CO2e saved this month'**
   String get co2SavedThisMonth;
 
   /// No description provided for @co2SavedAllTime.
   ///
   /// In en, this message translates to:
-  /// **'CO2 saved all time'**
+  /// **'CO2e saved all time'**
   String get co2SavedAllTime;
-
-  /// No description provided for @kgUnit.
-  ///
-  /// In en, this message translates to:
-  /// **'kg'**
-  String get kgUnit;
 
   /// No description provided for @comparisonVsYesterday.
   ///
@@ -2617,8 +2779,8 @@ abstract class AppLocalizations {
   /// No description provided for @trendChartTitle.
   ///
   /// In en, this message translates to:
-  /// **'Daily trend'**
-  String get trendChartTitle;
+  /// **'Daily trend, last {days} days'**
+  String trendChartTitle(int days);
 
   /// No description provided for @trendChartAverageLabel.
   ///
@@ -2632,17 +2794,23 @@ abstract class AppLocalizations {
   /// **'trend'**
   String get trendChartTrendLabel;
 
+  /// Explains the unit and the logarithmic axis of the trend chart
+  ///
+  /// In en, this message translates to:
+  /// **'kg CO2e per day. Each step up is 10 times more, and days under 10 g sit at the bottom.'**
+  String get trendChartAxisNote;
+
   /// No description provided for @trendChartSemantics.
   ///
   /// In en, this message translates to:
-  /// **'{days, plural, =1{CO2 saved over 1 day} other{CO2 saved per day over {days} days}}. Average {average} a day, highest {peak}.'**
+  /// **'{days, plural, =1{CO2e saved over 1 day} other{CO2e saved per day over {days} days}}. Average {average} a day, highest {peak}.'**
   String trendChartSemantics(int days, String average, String peak);
 
   /// No description provided for @categoryChartTitle.
   ///
   /// In en, this message translates to:
-  /// **'By category'**
-  String get categoryChartTitle;
+  /// **'By category, last {days} days'**
+  String categoryChartTitle(int days);
 
   /// No description provided for @categoryOther.
   ///
@@ -2659,7 +2827,7 @@ abstract class AppLocalizations {
   /// No description provided for @equivTreesLabel.
   ///
   /// In en, this message translates to:
-  /// **'tree-years'**
+  /// **'trees over 10 years'**
   String get equivTreesLabel;
 
   /// No description provided for @equivCarKmLabel.
@@ -2695,7 +2863,7 @@ abstract class AppLocalizations {
   /// No description provided for @impactInfoIntro.
   ///
   /// In en, this message translates to:
-  /// **'We translate the CO2 you\'ve saved into everyday comparisons. The figures are illustrative -- we use global averages and mix CO2 with CO2-equivalent (methane, grid electricity, food lifecycle), so your real impact will vary with local grid mix and supply chain. Some actions overlap: for example, a Full Vegan Day and a Skip a Beef Meal on the same day can count the same saving twice. We accept this to keep logging simple, so your total can be higher than your real saving.'**
+  /// **'We translate the CO2e you\'ve saved into everyday comparisons. The figures are illustrative -- we use world, UK and US averages and mix CO2 with CO2-equivalent (methane, grid electricity, food lifecycle), so your real impact will vary with local grid mix and supply chain. Some actions overlap: for example, a Full Vegan Day and a Skip a Beef Meal on the same day can count the same saving twice. We accept this to keep logging simple, so your total can be higher than your real saving.'**
   String get impactInfoIntro;
 
   /// No description provided for @impactInfoFormulaLabel.
@@ -2713,7 +2881,7 @@ abstract class AppLocalizations {
   /// No description provided for @equivTreesExplainer.
   ///
   /// In en, this message translates to:
-  /// **'CO2 absorbed in one year by an urban tree, averaged over its first 10 years of growth (US EPA).'**
+  /// **'CO2 absorbed by one urban tree seedling over its first 10 years after planting. It is a US average for medium-growth trees that allows for seedlings that do not survive (based on US EPA).'**
   String get equivTreesExplainer;
 
   /// No description provided for @equivCarKmExplainer.
@@ -2725,19 +2893,19 @@ abstract class AppLocalizations {
   /// No description provided for @equivPhoneChargesExplainer.
   ///
   /// In en, this message translates to:
-  /// **'Grid electricity used to fully charge an average smartphone, based on the world average grid mix. Cleaner grids (e.g. Norway) use less; coal-heavy grids use more.'**
+  /// **'CO2e from the grid electricity needed to fully charge a common smartphone (0.019 kWh, US EPA), at the world average grid mix (458 g CO2e per kWh, Ember, 2025). The same charge emits less on a cleaner grid and more on a coal-heavy grid.'**
   String get equivPhoneChargesExplainer;
 
   /// No description provided for @equivBurgersExplainer.
   ///
   /// In en, this message translates to:
-  /// **'Full lifecycle emissions of one beef burger (113 g patty), from cattle farming to retail. A chicken burger emits roughly 7x less; a bean burger roughly 40x less.'**
+  /// **'Emissions of the 113 g beef patty in one burger, from cattle farming to retail. The same weight of chicken emits roughly 7x less. The same weight of dried beans or lentils emits roughly 40x less.'**
   String get equivBurgersExplainer;
 
   /// No description provided for @equivFormulaTemplate.
   ///
   /// In en, this message translates to:
-  /// **'g of CO2 / {factor}'**
+  /// **'g saved / {factor}'**
   String equivFormulaTemplate(String factor);
 
   /// No description provided for @ecoDexTitle.
@@ -2827,7 +2995,7 @@ abstract class AppLocalizations {
   /// No description provided for @ecoDexInfoBody.
   ///
   /// In en, this message translates to:
-  /// **'The Eco-Dex is your encyclopedia of facts about our planet. Entries unlock automatically as you use Seed: logging actions, saving CO2, keeping up streaks, completing challenges, and reading eco facts. Tap a locked card for a hint on how to discover it, and tap a discovered entry to read its full fact. Discoveries do not award points: each one rewards you with knowledge.'**
+  /// **'The Eco-Dex is your encyclopedia of facts about our planet. Entries unlock automatically as you use Seed: logging actions, saving CO2e, keeping up streaks, completing challenges, and reading eco facts. Tap a locked card for a hint on how to discover it, and tap a discovered entry to read its full fact. Discoveries do not award points: each one rewards you with knowledge.'**
   String get ecoDexInfoBody;
 
   /// No description provided for @transportCalculatorTitle.
@@ -2896,35 +3064,11 @@ abstract class AppLocalizations {
   /// **'Your mascot'**
   String get mascotLinkTitle;
 
-  /// No description provided for @transportJourneyEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a leg to build your journey and see its CO2e footprint.'**
-  String get transportJourneyEmpty;
-
   /// Button under each journey column that opens the mode picker for that column
   ///
   /// In en, this message translates to:
   /// **'Add leg'**
   String get transportAddLeg;
-
-  /// No description provided for @transportEditLeg.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit leg'**
-  String get transportEditLeg;
-
-  /// No description provided for @transportSelectMode.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a transport mode'**
-  String get transportSelectMode;
-
-  /// No description provided for @transportChangeMode.
-  ///
-  /// In en, this message translates to:
-  /// **'Change'**
-  String get transportChangeMode;
 
   /// No description provided for @transportDistanceLabel.
   ///
@@ -2935,7 +3079,7 @@ abstract class AppLocalizations {
   /// No description provided for @transportDistanceInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Enter a distance of 0 km or more'**
+  /// **'Enter a distance of more than 0 km'**
   String get transportDistanceInvalid;
 
   /// No description provided for @transportDistanceEstimateNote.
@@ -2953,7 +3097,7 @@ abstract class AppLocalizations {
   /// Shown in the leg editor when the leg's cities imply a different flight band than the air mode picked
   ///
   /// In en, this message translates to:
-  /// **'This distance uses the {band} factor, so a short hop is never priced as a long-haul flight.'**
+  /// **'This route counts as {band}, so a short hop is never priced as a long-haul flight.'**
   String transportFlightBandNote(String band);
 
   /// No description provided for @transportOccupantsLabel.
@@ -2979,18 +3123,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'People in the vehicle: {count}'**
   String transportOccupantsSemantic(int count);
-
-  /// No description provided for @transportTotalLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Total'**
-  String get transportTotalLabel;
-
-  /// No description provided for @transportRemoveLeg.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove leg'**
-  String get transportRemoveLeg;
 
   /// No description provided for @transportFromCity.
   ///
@@ -3109,8 +3241,20 @@ abstract class AppLocalizations {
   /// No description provided for @transportBasisJetRf.
   ///
   /// In en, this message translates to:
-  /// **'Includes the same high-altitude (radiative forcing) uplift as flights'**
+  /// **'Includes the same non-CO2 (radiative forcing) uplift as flights'**
   String get transportBasisJetRf;
+
+  /// Basis note for the helicopter
+  ///
+  /// In en, this message translates to:
+  /// **'Includes the same non-CO2 (radiative forcing) uplift as flights, but no fuel-supply emissions'**
+  String get transportBasisHelicopter;
+
+  /// Basis note for the Shinkansen
+  ///
+  /// In en, this message translates to:
+  /// **'Shinkansen: operator figure, CO2 only, with no fuel-supply emissions'**
+  String get transportBasisShinkansen;
 
   /// No description provided for @transportBasisZeroDirect.
   ///
@@ -3123,30 +3267,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Electricity only'**
   String get transportBasisElectricityOnly;
-
-  /// No description provided for @transportComparisonTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Compare journeys'**
-  String get transportComparisonTitle;
-
-  /// No description provided for @transportAddToComparison.
-  ///
-  /// In en, this message translates to:
-  /// **'Add as option'**
-  String get transportAddToComparison;
-
-  /// Heading above the staged comparison option chips in the transport and food calculator builders
-  ///
-  /// In en, this message translates to:
-  /// **'Options to compare'**
-  String get calculatorStagedOptions;
-
-  /// Tooltip on the delete button of a staged comparison option chip
-  ///
-  /// In en, this message translates to:
-  /// **'Remove this option'**
-  String get calculatorRemoveOption;
 
   /// Live CO2e preview in the leg/ingredient editor, recomputed as distance, quantity or occupancy changes
   ///
@@ -3178,11 +3298,11 @@ abstract class AppLocalizations {
   /// **'Option B'**
   String get calculatorOptionB;
 
-  /// Empty-state hint inside a comparison column
+  /// Column name plus its only item, for example Option B (Train)
   ///
   /// In en, this message translates to:
-  /// **'Drag or tap an item below to add it here'**
-  String get calculatorDropHint;
+  /// **'{option} ({item})'**
+  String calculatorOptionNamed(String option, String item);
 
   /// Button adding the selected item to column A
   ///
@@ -3195,12 +3315,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add to B'**
   String get calculatorAddToB;
-
-  /// Opens the full grouped picker from the item pool
-  ///
-  /// In en, this message translates to:
-  /// **'Browse all'**
-  String get calculatorBrowseAll;
 
   /// Placeholder shown in an empty journey column
   ///
@@ -3219,6 +3333,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Both options have the same emissions, so there is no saving to log'**
   String get calculatorSameEmissions;
+
+  /// Title of the result panel when a calculator does not name a winner
+  ///
+  /// In en, this message translates to:
+  /// **'No winner here'**
+  String get calculatorNoVerdict;
 
   /// Tooltip on the remove button of a card inside a comparison column
   ///
@@ -3244,18 +3364,6 @@ abstract class AppLocalizations {
   /// **'Accessed {date}'**
   String scienceAccessed(String date);
 
-  /// No description provided for @transportComparisonFull.
-  ///
-  /// In en, this message translates to:
-  /// **'Comparison full ({max} options)'**
-  String transportComparisonFull(int max);
-
-  /// No description provided for @transportOptionStaged.
-  ///
-  /// In en, this message translates to:
-  /// **'Added option {count}'**
-  String transportOptionStaged(int count);
-
   /// No description provided for @transportComparisonDelta.
   ///
   /// In en, this message translates to:
@@ -3267,10 +3375,22 @@ abstract class AppLocalizations {
     int percent,
   );
 
+  /// No description provided for @transportVerdictTooClose.
+  ///
+  /// In en, this message translates to:
+  /// **'These journeys are within {percent}% of each other. The factors are averages for each mode, so a gap this small can disappear on a real trip. Both totals are shown above, and neither is named the winner.'**
+  String transportVerdictTooClose(int percent);
+
+  /// Note under a transport result when the two journeys have very different lengths
+  ///
+  /// In en, this message translates to:
+  /// **'One journey is more than twice as long as the other. The result is only useful if both go to the same place.'**
+  String get transportDifferentLengthsNote;
+
   /// No description provided for @transportComparisonTreesEquiv.
   ///
   /// In en, this message translates to:
-  /// **'That\'s about {count} trees absorbing CO2 for a year'**
+  /// **'That\'s about what {count} urban tree seedlings absorb in their first 10 years'**
   String transportComparisonTreesEquiv(String count);
 
   /// No description provided for @transportMethodologyTitle.
@@ -3282,14 +3402,8 @@ abstract class AppLocalizations {
   /// No description provided for @transportMethodologyBody.
   ///
   /// In en, this message translates to:
-  /// **'Every figure in this tool is an estimate for learning, traceable to the sources listed below.\n\n### What\'s counted\nFuel and energy on a lifecycle basis: fuel burned by engines plus the emissions of producing and delivering that fuel (well-to-tank). Electric cars, e-bikes, e-scooters, the metro, trams and international rail count their electricity at this tool\'s lifecycle grid factor. National rail does the same for its electric trains, and counts its diesel trains with their well-to-tank term. Private jets, helicopters and the Shinkansen have no fuel-supply figure in their sources, so they count direct emissions only. Vehicle manufacturing and infrastructure are excluded. Walking and cycling count as zero by convention -- the calories you burn are left out, as they may not add to a normal diet.\n\n### Occupancy\nCars and taxis are measured per vehicle, so their footprint is divided by the number of people aboard. Buses, trains and flights are already per passenger, at typical occupancy.\n\n### Flights and radiative forcing\nAircraft warm the climate beyond their CO2 through contrails and high-altitude effects. Following DESNZ 2026, flight and private-jet factors include a 1.7x central-estimate uplift on the CO2 from burning the fuel. The fuel-supply part carries no uplift. Private jets carry the same uplift, so the comparison stays like for like.\n\n### Electric modes and the grid\nElectric cars, e-bikes, e-scooters and electric trains emit nothing from the tailpipe; their footprint comes from generating the electricity. This tool uses a global-average grid of {grid} g CO2e per kWh, which varies widely by country and time of day, so your real figure may be higher or lower.\n\n### Averages, not your exact trip\nFactors are category averages, not your specific vehicle, route or driving style. Use them to compare options, not for precise carbon accounting.\n\n### Close calls\nSome modes sit very close -- national rail and the metro, for example, are about 3 grams apart and their order can flip between yearly factor revisions. Treat small differences as a tie, not a clear winner.'**
+  /// **'Every figure in this tool is an estimate for learning, traceable to the sources listed below.\n\n### What\'s counted\nFuel and energy on a lifecycle basis: fuel burned by engines plus the emissions of producing and delivering that fuel (well-to-tank). Electric cars, e-bikes, e-scooters, the metro, trams and international rail count their electricity at this tool\'s lifecycle grid factor. National rail does the same for its electric trains, and counts its diesel trains with their well-to-tank term. Helicopters and the Shinkansen count direct emissions only, because the figures they are based on have no fuel-supply part. Vehicle manufacturing and infrastructure are excluded. Walking and cycling count as zero by convention -- the calories you burn are left out, as they may not add to a normal diet.\n\n### Occupancy\nCars and taxis are measured per vehicle, so their footprint is divided by the number of people aboard. Buses, trains and flights are already per passenger, at typical occupancy.\n\n### Flights and radiative forcing\nAircraft warm the climate beyond their CO2 through contrails and high-altitude effects. Following DESNZ 2026, flight, private-jet and helicopter factors include a 1.7x central-estimate uplift on the CO2 from burning the fuel. The fuel-supply part carries no uplift. Private jets and helicopters carry the same uplift. The helicopter factor has no fuel-supply part, so it is low next to a private jet.\n\n### Electric modes and the grid\nElectric cars, e-bikes, e-scooters and electric trains emit nothing from the tailpipe; their footprint comes from generating the electricity. This tool uses a global-average grid of {grid} g CO2e per kWh, which varies widely by country and time of day, so your real figure may be higher or lower.\n\n### Averages, not your exact trip\nFactors are category averages, not your specific vehicle, route or driving style. Use them to compare options, not for precise carbon accounting.\n\n### Close calls\nSome modes sit very close -- national rail and the metro, for example, are less than 2 grams apart and their order can flip between yearly factor revisions. When two journeys on different modes are within 20% of each other, this tool names no winner.\n\n### Which flight factor\nDESNZ defines its flight factors by UK geography. This tool applies them by distance in every country. A flight uses the domestic figure up to 434 km and the short-haul figure from 1,484 km. These are the DESNZ average lengths of domestic and short-haul flights. Between them, the figure moves in a straight line from one to the other. Above 3,700 km, a flight uses the long-haul figure.'**
   String transportMethodologyBody(int grid);
-
-  /// No description provided for @transportLogChoiceTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Take the greener option?'**
-  String get transportLogChoiceTitle;
 
   /// No description provided for @transportLogChoiceBody.
   ///
@@ -3306,32 +3420,14 @@ abstract class AppLocalizations {
   /// No description provided for @transportChoiceLoggedMessage.
   ///
   /// In en, this message translates to:
-  /// **'Logged. You banked {amount} CO2e.'**
-  String transportChoiceLoggedMessage(String amount);
+  /// **'{points, plural, one{Logged. You banked {amount} CO2e and earned 1 point.} other{Logged. You banked {amount} CO2e and earned {points} points.}}'**
+  String transportChoiceLoggedMessage(String amount, int points);
 
   /// No description provided for @transportCustomActionName.
   ///
   /// In en, this message translates to:
   /// **'Chose {greener} over {worse}'**
   String transportCustomActionName(String greener, String worse);
-
-  /// No description provided for @transportChoseLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'I took'**
-  String get transportChoseLabel;
-
-  /// No description provided for @transportInsteadOfLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'instead of'**
-  String get transportInsteadOfLabel;
-
-  /// No description provided for @transportChoiceDistinctHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick two different options to log the choice you made.'**
-  String get transportChoiceDistinctHint;
 
   /// No description provided for @transportActionsEntryTitle.
   ///
@@ -3369,41 +3465,11 @@ abstract class AppLocalizations {
   /// **'Methodology & sources'**
   String get foodMethodologyTitle;
 
-  /// No description provided for @foodTotalLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Total'**
-  String get foodTotalLabel;
-
-  /// No description provided for @foodMealEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Add an ingredient to build your meal and see its CO2e footprint.'**
-  String get foodMealEmpty;
-
   /// Button under each meal column that opens the food picker for that column
   ///
   /// In en, this message translates to:
   /// **'Add ingredient'**
   String get foodAddIngredient;
-
-  /// No description provided for @foodEditIngredient.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit ingredient'**
-  String get foodEditIngredient;
-
-  /// No description provided for @foodSelectItem.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a food'**
-  String get foodSelectItem;
-
-  /// No description provided for @foodChangeItem.
-  ///
-  /// In en, this message translates to:
-  /// **'Change'**
-  String get foodChangeItem;
 
   /// No description provided for @foodQuantityLabel.
   ///
@@ -3434,12 +3500,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{grams} g'**
   String foodGramsValue(String grams);
-
-  /// No description provided for @foodRemoveIngredient.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove ingredient'**
-  String get foodRemoveIngredient;
 
   /// No description provided for @foodItemScienceTooltip.
   ///
@@ -3541,30 +3601,6 @@ abstract class AppLocalizations {
   /// **'Oils'**
   String get foodGroupOils;
 
-  /// No description provided for @foodAddToComparison.
-  ///
-  /// In en, this message translates to:
-  /// **'Add as option'**
-  String get foodAddToComparison;
-
-  /// No description provided for @foodComparisonFull.
-  ///
-  /// In en, this message translates to:
-  /// **'Comparison full ({max} options)'**
-  String foodComparisonFull(int max);
-
-  /// No description provided for @foodOptionStaged.
-  ///
-  /// In en, this message translates to:
-  /// **'Added option {count}'**
-  String foodOptionStaged(int count);
-
-  /// No description provided for @foodComparisonTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Compare meals'**
-  String get foodComparisonTitle;
-
   /// Food group heading
   ///
   /// In en, this message translates to:
@@ -3610,7 +3646,7 @@ abstract class AppLocalizations {
   /// Caveat for rows from a narrower-boundary source
   ///
   /// In en, this message translates to:
-  /// **'Measured over a shorter supply chain than most foods here, so it reads low against them.'**
+  /// **'Measured on a different basis from most foods here, so it is not like-for-like with them.'**
   String get foodBoundaryNarrower;
 
   /// Header above recently picked items in the food picker
@@ -3640,7 +3676,7 @@ abstract class AppLocalizations {
   /// Body: the meals come from different studies
   ///
   /// In en, this message translates to:
-  /// **'These meals are measured by different studies, one of which covers a shorter supply chain. Part of any gap between them could be that difference rather than a real one, so we\'d need one meal to emit less than half the other -- around {percent}% -- before saying which is better.'**
+  /// **'These meals are measured on different bases. Part of any gap between them could be that difference rather than a real one, so we\'d need one meal to emit less than half the other -- around {percent}% -- before saying which is better.'**
   String foodVerdictCrossSource(int percent);
 
   /// Body: the delta rests on items sharing one derivation basis
@@ -3655,10 +3691,28 @@ abstract class AppLocalizations {
   /// **'Which meal comes out ahead here depends on an accounting choice in the source study rather than on the food. Some ingredients on the two sides share one underlying research figure, and holding that figure to a single value reverses the result. A winner that swaps like that is a fact about the study, so we won\'t name one. Both totals are shown above.'**
   String get foodVerdictTiedBasisFlips;
 
+  /// Body: milk chocolate in one meal and dark chocolate in the other
+  ///
+  /// In en, this message translates to:
+  /// **'One meal has milk chocolate and the other has dark chocolate. Milk chocolate is lower per kg because it holds less cocoa. But the two figures rest on sources that disagree by two to three times about cocoa itself, so we never name a winner between these two chocolates, whatever the amounts. Both totals are shown above.'**
+  String get foodVerdictChocolatePair;
+
+  /// Title: milk chocolate in one meal and dark chocolate in the other
+  ///
+  /// In en, this message translates to:
+  /// **'No winner between these two chocolates'**
+  String get foodVerdictChocolatePairTitle;
+
+  /// Body: one ingredient has an average above zero and a midpoint below zero
+  ///
+  /// In en, this message translates to:
+  /// **'{item} is the problem here, not your meals. The research behind it disagrees with itself: its average is above zero, but its midpoint is below zero. On the midpoint, the meal that emits more on average does not emit more, so we won\'t name a winner. You can still log the meal as a normal action.'**
+  String foodVerdictMidpointBelowZero(String item);
+
   /// Body: one ingredient has a wide mean/median spread
   ///
   /// In en, this message translates to:
-  /// **'{item} is the problem here, not your meals. The research behind it disagrees with itself: a minority of very high-impact producers pulls its average to {ratio} times its midpoint, so where it lands depends heavily on which farms you count. A gap of about {percent}% would outrun that uncertainty; this one doesn\'t. You can still log the meal as a normal action.'**
+  /// **'{item} is the problem here, not your meals. The research behind it disagrees with itself: a minority of high-impact producers pulls its average to {ratio} times its midpoint, so where it lands depends on which farms you count. A gap of about {percent}% would outrun that uncertainty; this one doesn\'t. You can still log the meal as a normal action.'**
   String foodVerdictUncertainItem(String item, String ratio, int percent);
 
   /// Shown instead of a verdict when two meals are within the comparison gate
@@ -3684,29 +3738,11 @@ abstract class AppLocalizations {
   /// **'That\'s about {km} km not driven in a petrol car'**
   String foodComparisonCarKmEquiv(int km);
 
-  /// No description provided for @foodChoseLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'I ate'**
-  String get foodChoseLabel;
-
-  /// No description provided for @foodInsteadOfLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'instead of'**
-  String get foodInsteadOfLabel;
-
   /// No description provided for @foodLogChoiceBody.
   ///
   /// In en, this message translates to:
   /// **'Log this as a food action and bank the {amount} CO2e you avoid by choosing the lower-carbon meal.'**
   String foodLogChoiceBody(String amount);
-
-  /// No description provided for @foodChoiceDistinctHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick two different meals to log the choice you made.'**
-  String get foodChoiceDistinctHint;
 
   /// No description provided for @foodLogChoiceCta.
   ///
@@ -3717,8 +3753,8 @@ abstract class AppLocalizations {
   /// No description provided for @foodChoiceLoggedMessage.
   ///
   /// In en, this message translates to:
-  /// **'Logged. You banked {amount} CO2e.'**
-  String foodChoiceLoggedMessage(String amount);
+  /// **'{points, plural, one{Logged. You banked {amount} CO2e and earned 1 point.} other{Logged. You banked {amount} CO2e and earned {points} points.}}'**
+  String foodChoiceLoggedMessage(String amount, int points);
 
   /// No description provided for @foodCustomActionName.
   ///
@@ -3735,7 +3771,7 @@ abstract class AppLocalizations {
   /// No description provided for @foodMethodologyBody.
   ///
   /// In en, this message translates to:
-  /// **'Every figure in this tool is an estimate for learning, traceable to the sources listed below.\n\n### What\'s counted\nEach factor covers a food\'s full cradle-to-retail lifecycle -- land-use change, farming, animal feed, processing, transport and packaging -- from Poore & Nemecek\'s 2018 meta-analysis of ~38,000 farms, as published by Our World in Data. Home cooking energy and household food waste are excluded. This is a wider boundary than the transport calculator\'s fuel-and-energy scope, so never add figures from the two tools together. Figures are the study\'s production-weighted means including supply-chain losses, not its medians, because means better represent total global impact.\n\n### One number, huge spread\nThese are global category averages. The same food can vary 10-50x between producers: beef ranges from about 9 to 105 kg CO2e per 100 g of protein, and tomatoes from 0.45 kg CO2e/kg grown outdoors in season to 2.20 in a heated greenhouse. Use the figures to compare foods, not to judge a specific farm.\n\n### Why we don\'t always name a winner\nEvery figure here is an average across thousands of farms, and those farms are not spread evenly around it. A minority of high-impact producers pulls the average above what a typical farm looks like, which is why the study also publishes a midpoint -- the value with half of world production either side of it. For most foods the two sit close together. For some they do not: dark chocolate averages 46.65 kg CO2e/kg against a midpoint of 18.7, and farmed fish 13.63 against 5.1.\n\nWe use the averages, because they represent total global impact rather than the typical farm. The consequence is that two foods close together can change places depending on which of the two figures you read. So this tool only calls one meal better than another when the gap reaches 20%; below that it shows both totals and leaves the comparison to you.\n\nThat 20% is a guide, not a guarantee: for some pairs of foods, a gap above 20% can still reverse under the midpoint. The widest cases are four foods whose own average and midpoint differ by more than a factor of two: dark chocolate, farmed fish, farmed prawns and tree nuts. For those, a winner shows only when the gap is wide enough to hold under the midpoint as well. And where a comparison spans two different studies -- a few foods here are measured by a second source over a shorter supply chain -- we require one meal to emit less than half the other, because a smaller gap could be nothing more than the difference in what each study counted.\n\n### \'Organic\' and \'local\'\nThere is no organic or local discount here, and that is deliberate. Transport is usually under 10% of a food\'s footprint, so local beef still has a far bigger footprint than imported beans, and organic is often similar or higher per kg. What you eat matters far more than how far it travelled or how it was farmed.'**
+  /// **'Every figure in this tool is an estimate for learning, traceable to the sources listed below.\n\n### What\'s counted\nMost factors cover a food\'s full cradle-to-retail lifecycle -- land-use change, farming, animal feed, processing, transport and packaging -- from Poore & Nemecek\'s 2018 meta-analysis of ~38,000 farms, as published by Our World in Data. Home cooking energy and household food waste are excluded. A food measured on another basis says so in its own notes. This is a wider boundary than the transport calculator\'s fuel-and-energy scope, so never add figures from the two tools together. Figures are the study\'s production-weighted means including supply-chain losses, not its medians, because means better represent total global impact.\n\n### One number, huge spread\nThese are global category averages. The same food can vary 10-50x between producers: beef ranges from about 9 to 105 kg CO2e per 100 g of protein, and tomatoes from 0.45 kg CO2e/kg grown outdoors in season to 2.20 in a heated greenhouse. Use the figures to compare foods, not to judge a specific farm.\n\n### Why we don\'t always name a winner\nEvery figure here is an average across thousands of farms, and those farms are not spread evenly around it. A minority of high-impact producers pulls the average above what a typical farm looks like, which is why the study also publishes a midpoint -- the value with half of world production either side of it. For most foods the two sit close together. For some they do not: dark chocolate averages 46.65 kg CO2e/kg against a midpoint of 4.95, and coffee 28.53 against 8.15. Both midpoints come from the study\'s own published data and include supply-chain losses, as the averages do, so they sit on the same basis.\n\nWe use the averages, because they represent total global impact rather than the typical farm. The consequence is that two foods close together can change places depending on which of the two figures you read. So this tool only calls one meal better than another when the gap reaches 20%; below that it shows both totals and leaves the comparison to you.\n\nThat 20% is not enough on its own: for some pairs of foods, a gap above 20% can still reverse under the midpoint. So the tool also totals both meals on the midpoints, where they are published, and names a winner only if it still wins there. The widest cases are nine foods whose own average is more than twice their own midpoint: chocolate, coffee, tomatoes and the products made from them. And where a comparison mixes two different measurement boundaries -- some foods here are measured on a different basis, and each one says so -- we require one meal to emit less than half the other, because a smaller gap could be nothing more than the difference in what each figure counts.\n\n### \'Organic\' and \'local\'\nThere is no organic or local discount here, and that is deliberate. Transport is usually under 10% of a food\'s footprint, so local beef still has a far bigger footprint than imported beans, and organic is often similar or higher per kg. What you eat matters far more than how far it travelled or how it was farmed.'**
   String get foodMethodologyBody;
 
   /// No description provided for @energyGroupHotWater.
@@ -3813,7 +3849,7 @@ abstract class AppLocalizations {
   /// No description provided for @energyLowConfidenceNote.
   ///
   /// In en, this message translates to:
-  /// **'Least certain figure in this dataset'**
+  /// **'One of the least certain figures in this dataset'**
   String get energyLowConfidenceNote;
 
   /// No description provided for @energyFactorPerMinute.
@@ -3933,7 +3969,7 @@ abstract class AppLocalizations {
   /// No description provided for @energyComparisonDelta.
   ///
   /// In en, this message translates to:
-  /// **'{label} uses {amount} CO2e less than {worse} ({percent}% lower)'**
+  /// **'{label} emits {amount} CO2e less than {worse} ({percent}% lower)'**
   String energyComparisonDelta(
     String label,
     String amount,
@@ -3944,19 +3980,19 @@ abstract class AppLocalizations {
   /// No description provided for @energyComparisonRatio.
   ///
   /// In en, this message translates to:
-  /// **'{worse} costs {multiple}x as much CO2e as {label}'**
+  /// **'{worse} emits {multiple}x as much CO2e as {label}'**
   String energyComparisonRatio(String worse, String multiple, String label);
 
   /// No description provided for @energyComparisonSavesEquiv.
   ///
   /// In en, this message translates to:
-  /// **'That\'s {amount} saved, about {charges, plural, one{{charges} phone charge} other{{charges} phone charges}} of electricity'**
+  /// **'That\'s {amount} less, about {charges, plural, one{{charges} phone charge} other{{charges} phone charges}} of electricity'**
   String energyComparisonSavesEquiv(String amount, int charges);
 
   /// No description provided for @energyComparisonSavesOnly.
   ///
   /// In en, this message translates to:
-  /// **'That\'s {amount} saved'**
+  /// **'That\'s {amount} less'**
   String energyComparisonSavesOnly(String amount);
 
   /// No description provided for @energyPhoneChargesEquiv.
@@ -3986,7 +4022,7 @@ abstract class AppLocalizations {
   /// No description provided for @energyMethodologyBody.
   ///
   /// In en, this message translates to:
-  /// **'Every figure in this tool is an estimate for learning, traceable to the sources listed below.\n\n### What\'s counted\nThe electricity or gas your home uses while you do the thing, on a lifecycle basis: electricity uses a lifecycle grid factor, and gas includes the well-to-tank term (extracting, processing and delivering the gas, about +17%). That matches the transport calculator\'s convention. The food calculator counts the whole lifecycle of the food itself -- never add results across the three tools. Nothing here awards points: energy habits earn in the Action Log.\n\n### Why one number for the whole world?\nElectricity is not equally clean everywhere. The same tumble-dryer load costs about 0.6 kg of CO2e on the UK grid, 1.9 kg in Japan and 3.1 kg in India -- a five-fold spread for an identical action. Where your electricity comes from -- solar, wind and nuclear, or coal -- can matter as much as what you do with it.\n\nWe considered shipping a separate factor for every country, and decided not to. Real accuracy would need your country, your region or utility within it (a single US average hides a 26-subregion spread), and ideally the time of day, because a grid running on midday solar is far cleaner than the same grid at evening peak. All of those numbers move: the UK\'s official factor fell 26% in one annual release. Maintaining a hundred figures that each go stale on their own schedule is a good way to be confidently wrong in a hundred places instead of honestly approximate in one.\n\nSo we did three things instead.\n\n**One clearly-dated global figure.** We use {grid} g CO2e per kWh, the 2025 world average published by Ember. It is too high for the UK or France and too low for India or Poland, and we say so.\n\n**Comparisons that are right for everyone.** Nearly every comparison here is between two things that run on the same kind of energy -- a bath against a shower, a tumble dryer against a washing line, a hot wash against a cold one. There the grid factor cancels out entirely: a bath costs 2.3 times a ten-minute shower whether you are in Glasgow, Tokyo or Delhi. The absolute numbers shift with your grid; the comparison does not.\n\n**No verdict where your grid decides the answer.** Gas against electricity is the one comparison that genuinely flips. Below about 280 g CO2e per kWh, electric water heating beats gas; above it, gas wins. The UK is already below that line; Japan is well above it. So both numbers are shown and no winner is declared, because the honest answer depends on where you live, not on what you did.\n\nTo check your own grid, compare the figure your electricity supplier or your government\'s energy statistics publish with the {grid} above, and you will know which way these numbers lean for you.\n\n### Where the heat is\nAnything that makes or moves heat -- showers, baths, drying, space heating and air conditioning -- costs up to about 670 times as much as anything that makes light or computation; the ranked list below shows it. A fan is the exception in the cooling group: it moves air rather than heat, for about a tenth of an air conditioner\'s hourly draw. A fridge runs all day, but you cannot shower-length your fridge, so it is not in the picker; its efficiency class matters when you replace it.\n\nFour ways to heat a room, per hour. The air conditioner, gas and kerosene figures are METI\'s averages for one hour a day. The electric heater figure is its 1.2 kW rating on high:\n\n- Air conditioner (heat pump): 97 g CO2e\n- Gas fan heater: 209 g\n- Kerosene fan heater: 300 g\n- Portable electric resistance heater: 550 g\n\nA heat-pump air conditioner is about 5.7x lower carbon than a resistance heater, 2.2x lower than gas and 3.1x lower than kerosene. The electric heater uses less once its thermostat cycles, so its ratios are upper bounds. Kerosene beats resistance electric but loses badly to the heat pump -- which is why all four are always shown together.\n\n### Average use, not rated\nThe air-conditioner figures are METI\'s averages for an hour of use in a model wooden house in Tokyo (JIS C9612); the catalogue rating is about 2x higher because it is measured at full load. The kotatsu figure is the makers\' own thermostat-averaged measurement -- roughly 8x less than a portable electric heater. The calculator has no setpoint presets, because METI gives no hours per day for its per-degree savings. The common rule of thumb says about 13% (cooling) / 10% (heating) per degree (Ministry of the Environment, Japan), so treat per-degree savings as approximate rather than linear.\n\n### Standby, honestly\nPer-device standby draw collapsed from 1-3 W to about 0.5 W while device counts rose faster, leaving households with “approximately the same amount of standby energy but now dispersed over many more products” (Lawrence Berkeley National Laboratory). Standby is neither trivial nor 10% of your bill.\n\n### Lighting\nThe lights-off figures assume an 8.5 W LED: about 16 g for four hours. On an incandescent bulb the same four hours are about 110 g -- and swapping the bulb saves far more than switching it off.\n\n### Avoided emissions\nSecondhand actions in the Action Log (a used car, secondhand clothing, the library) credit a decision not to buy new. Two people crediting the same avoided manufacture is coherent; adding those credits together is not, because the manufacturing happened once.'**
+  /// **'Every figure in this tool is an estimate for learning, traceable to the sources listed below.\n\n### What\'s counted\nThe electricity or gas your home uses while you do the thing, on a lifecycle basis: electricity uses a lifecycle grid factor, and gas includes the well-to-tank term (extracting, processing and delivering the gas, about +17%). That matches the transport calculator\'s convention. The food calculator counts the whole lifecycle of the food itself -- never add results across the three tools. Nothing here awards points: energy habits earn in the Action Log.\n\n### Why one number for the whole world?\nElectricity is not equally clean everywhere. The same tumble-dryer load costs about 0.6 kg of CO2e on the UK grid, 2.0 kg in Japan and 3.2 kg in India -- a five-fold spread for an identical action. Where your electricity comes from -- solar, wind and nuclear, or coal -- can matter as much as what you do with it.\n\nWe considered shipping a separate factor for every country, and decided not to. Real accuracy would need your country, your region or utility within it (a single US average hides a 26-subregion spread), and ideally the time of day, because a grid running on midday solar is far cleaner than the same grid at evening peak. All of those numbers move: the UK\'s official factor fell 26% in one annual release. Maintaining a hundred figures that each go stale on their own schedule is a good way to be confidently wrong in a hundred places instead of honestly approximate in one.\n\nSo we did three things instead.\n\n**One clearly-dated global figure.** We use {grid} g CO2e per kWh, the 2025 world average published by Ember. It is too high for the UK or France and too low for India or Poland, and we say so.\n\n**Comparisons that are right for everyone.** Nearly every comparison here is between two things that run on the same kind of energy -- a bath against a shower, a tumble dryer against a washing line, a hot wash against a cold one. There the grid factor cancels out entirely: a bath costs 2.3 times a ten-minute shower whether you are in Glasgow, Tokyo or Delhi. The absolute numbers shift with your grid; the comparison does not.\n\n**No verdict where your grid decides the answer.** Gas against electricity is the one comparison that genuinely flips. Below about 280 g CO2e per kWh, a resistance electric water heater beats gas; above it, gas wins. A heat pump water heater needs about a quarter of that electricity, so it already beats gas at the world average used here. The UK is already below that line; Japan is well above it. So both numbers are shown and no winner is declared, because the honest answer depends on where you live, not on what you did.\n\nTo check your own grid, compare the figure your electricity supplier or your government\'s energy statistics publish with the {grid} above, and you will know which way these numbers lean for you.\n\n### Where the heat is\nAnything that makes or moves heat -- showers, baths, drying, space heating and air conditioning -- emits up to about 670 times as much CO2e as an hour of LED light. The ranked list compares energy instead, so its multiples differ. A fan is the exception in the cooling group: it moves air rather than heat, for about a tenth of an air conditioner\'s hourly draw. A fridge runs all day, but you cannot shower-length your fridge, so it is not in the picker; its efficiency class matters when you replace it.\n\nFour ways to heat a room, per hour. The air conditioner, gas and kerosene figures are METI\'s averages for one hour a day. The electric heater figure is its 1.2 kW rating on high:\n\n- Air conditioner (heat pump): 97 g CO2e\n- Gas fan heater: 209 g\n- Kerosene fan heater: 300 g\n- Portable electric resistance heater: 550 g\n\nA heat-pump air conditioner is about 5.7x lower carbon than a resistance heater, 2.2x lower than gas and 3.1x lower than kerosene. The electric heater uses less once its thermostat cycles, so its ratios are upper bounds. Kerosene beats resistance electric but loses badly to the heat pump -- which is why all four are always shown together.\n\n### Average use, not rated\nThe air-conditioner figures are METI\'s averages for an hour of use in a model wooden house in Tokyo (JIS C9612); the catalogue rating is about 2x higher because it is measured at the rated output under fixed test conditions. The kotatsu figure is the maker\'s thermostat-averaged measurement for one model on its high setting -- roughly 7x less than a portable electric heater. The calculator has no setpoint presets, because METI gives no hours per day for its per-degree savings. The common rule of thumb says about 13% (cooling) / 10% (heating) per degree (Ministry of the Environment, Japan), so treat per-degree savings as approximate rather than linear.\n\n### Standby, honestly\nPer-device standby draw collapsed from 1-3 W to about 0.5 W while device counts rose faster, leaving households with “approximately the same amount of standby energy but now dispersed over many more products” (Lawrence Berkeley National Laboratory).\n\n### Lighting\nThe lights-off figures assume an 8.5 W LED: about 16 g for four hours. On an incandescent bulb the same four hours are about 110 g -- and swapping the bulb saves far more than switching it off.\n\n### Avoided emissions\nSecondhand actions in the Action Log (a used car, secondhand clothing, the library) credit a decision not to buy new. Two people crediting the same avoided manufacture is coherent; adding those credits together is not, because the manufacturing happened once.'**
   String energyMethodologyBody(int grid);
 
   /// No description provided for @energyRankedTitle.
@@ -4004,7 +4040,7 @@ abstract class AppLocalizations {
   /// No description provided for @energyRankedGasNote.
   ///
   /// In en, this message translates to:
-  /// **'Gas appliances are in the same ranking, because this ranks energy. Watch for one thing: a gas water heater uses more energy than an electric one for the same bath, yet on today\'s world-average grid it emits less. Below about 280 g CO2e per kWh of electricity that flips and electric wins. Energy use is the part you choose; how clean the grid is depends on your country, and it improves every year.'**
+  /// **'Gas appliances are in the same ranking, because this ranks energy. Watch for one thing: a gas water heater uses more energy than an electric one for the same bath, yet on today\'s world-average grid it emits less. Below about 280 g CO2e per kWh of electricity that flips and electric wins. A heat pump water heater already emits less than gas. Energy use is the part you choose; how clean the grid is depends on your country, and it improves every year.'**
   String get energyRankedGasNote;
 
   /// No description provided for @energyRankedMultiple.
@@ -4012,12 +4048,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{multiple}x'**
   String energyRankedMultiple(String multiple);
-
-  /// No description provided for @energyComparisonNoVerdict.
-  ///
-  /// In en, this message translates to:
-  /// **'No winner here'**
-  String get energyComparisonNoVerdict;
 
   /// No description provided for @energyVerdictDifferentGroup.
   ///
@@ -4226,7 +4256,7 @@ abstract class AppLocalizations {
   /// No description provided for @quizNoteFood.
   ///
   /// In en, this message translates to:
-  /// **'Food figures are cradle-to-retail lifecycle averages (Poore & Nemecek, 2018) for one serving.'**
+  /// **'Most food figures are cradle-to-retail lifecycle averages (Poore & Nemecek, 2018) for one serving.'**
   String get quizNoteFood;
 
   /// No description provided for @quizNoteTransport.
@@ -4244,13 +4274,13 @@ abstract class AppLocalizations {
   /// No description provided for @quizFlightDomesticNote.
   ///
   /// In en, this message translates to:
-  /// **'Within the UK, about 430 km on average'**
+  /// **'Within one country, up to 434 km'**
   String get quizFlightDomesticNote;
 
   /// No description provided for @quizFlightShortHaulNote.
   ///
   /// In en, this message translates to:
-  /// **'International, about 1,500 km on average'**
+  /// **'From 1,484 to 3,700 km'**
   String get quizFlightShortHaulNote;
 
   /// No description provided for @quizFlightLongHaulNote.
@@ -4520,7 +4550,7 @@ abstract class AppLocalizations {
   /// A calculator comparison in Fact recall; the figure is a multiple or a percentage computed from the calculator data.
   ///
   /// In en, this message translates to:
-  /// **'Per passenger per kilometre, a domestic flight emits about {figure} as much CO2e as the Shinkansen.'**
+  /// **'Per passenger per kilometre, a domestic flight emits about {figure} as much CO2e as the Shinkansen. The flight figure also counts fuel production and high-altitude effects. The Shinkansen figure counts only CO2 from running the train.'**
   String factRecallFlightShinkansen(String figure);
 
   /// A calculator comparison in Fact recall; the figure is a multiple or a percentage computed from the calculator data.
@@ -4739,6 +4769,12 @@ abstract class AppLocalizations {
   /// **'Next'**
   String get walkthroughNext;
 
+  /// No description provided for @walkthroughSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip the tour'**
+  String get walkthroughSkip;
+
   /// No description provided for @walkthroughGotIt.
   ///
   /// In en, this message translates to:
@@ -4780,6 +4816,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This page could not be found.'**
   String get routeNotFound;
+
+  /// No description provided for @routeNotFoundAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Home'**
+  String get routeNotFoundAction;
+
+  /// No description provided for @actionSavedOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this device. It will sync automatically.'**
+  String get actionSavedOffline;
+
+  /// No description provided for @offlineSyncRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 action could not be synced.} other{{count} actions could not be synced.}}'**
+  String offlineSyncRejected(int count);
+
+  /// No description provided for @offlineSyncRejectedItem.
+  ///
+  /// In en, this message translates to:
+  /// **'{action}: {reason}'**
+  String offlineSyncRejectedItem(String action, String reason);
+
+  /// No description provided for @offlineSyncReasonExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'waited more than {days} days'**
+  String offlineSyncReasonExpired(int days);
+
+  /// No description provided for @offlineSyncReasonMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'the action has changed or no longer exists'**
+  String get offlineSyncReasonMismatch;
+
+  /// No description provided for @offlineSyncReasonLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'over the limit for one day'**
+  String get offlineSyncReasonLimit;
+
+  /// No description provided for @offlineSyncReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'the server did not accept it'**
+  String get offlineSyncReasonOther;
+
+  /// No description provided for @offlineSyncExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Go online within {days, plural, one{1 day} other{{days} days}} to keep {count, plural, one{1 action} other{{count} actions}}.'**
+  String offlineSyncExpiry(int days, int count);
+
+  /// No description provided for @offlineSyncSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Syncing 1 action} other{Syncing {count} actions}}'**
+  String offlineSyncSyncing(int count);
+
+  /// No description provided for @offlineSyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 action could not sync yet. Seed will try again.} other{{count} actions could not sync yet. Seed will try again.}}'**
+  String offlineSyncFailed(int count);
+
+  /// No description provided for @offlineSyncRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed. Tap to retry.'**
+  String get offlineSyncRetry;
+
+  /// No description provided for @offlineSyncDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All actions synced.'**
+  String get offlineSyncDone;
+
+  /// No description provided for @offlineSyncWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 action saved on this device. It syncs automatically.} other{{count} actions saved on this device. They sync automatically.}}'**
+  String offlineSyncWaiting(int count);
 }
 
 class _AppLocalizationsDelegate

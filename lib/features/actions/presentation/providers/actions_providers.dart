@@ -14,6 +14,7 @@ import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/data/repositories/action_log_repository.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/actions/domain/enums/action_sort_option.dart';
+import 'package:seed_app/features/actions/presentation/providers/outbox_providers.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/challenge/challenge.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
@@ -21,8 +22,10 @@ import 'package:seed_app/features/progress/presentation/providers/co2_chart_data
 import 'package:seed_app/features/progress/presentation/providers/co2_stats_provider.dart';
 import 'package:seed_app/features/progress/presentation/providers/progress_providers.dart';
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
+import 'package:seed_app/shared/models/custom_action_model.dart';
 import 'package:seed_app/shared/providers/analytics_providers.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
+import 'package:seed_app/shared/providers/custom_action_providers.dart';
 
 export 'package:seed_app/features/actions/data/repositories/action_log_repository.dart'
     show ActionLogResult;
@@ -103,8 +106,34 @@ Stream<List<ActionLogModel>> userActionLogs(Ref ref) async* {
     return;
   }
   final pages = ref.watch(actionHistoryPagesProvider);
+  final waiting = ref.watch(waitingLogsProvider);
   final repo = await ref.watch(actionLogRepositoryProvider.future);
-  yield* repo.watchUserActionLogs(userId, limit: pages * actionHistoryPageSize);
+  yield* repo
+      .watchUserActionLogs(userId, limit: pages * actionHistoryPageSize)
+      .map((logs) => mergeWaitingLogs(logs, waiting));
+}
+
+const _recentLogsRead = 30;
+const _maxRecentActions = 4;
+
+/// The library actions behind the latest logs, newest first. Read once per
+/// visit, so a log does not move the tiles under the user's finger.
+@riverpod
+Future<List<ActionModel>> recentActions(Ref ref) async {
+  final userId = ref.watch(userIdProvider);
+  if (userId == null) return const [];
+  final waiting = ref.read(waitingLogsProvider);
+  final (library, repo) = await (
+    ref.watch(actionLibraryProvider.future),
+    ref.watch(actionLogRepositoryProvider.future),
+  ).wait;
+  final logs = await repo
+      .watchUserActionLogs(userId, limit: _recentLogsRead)
+      .first;
+  final byId = {for (final action in library) action.id: action};
+  return {
+    for (final log in mergeWaitingLogs(logs, waiting)) ?byId[log.actionId],
+  }.take(_maxRecentActions).toList();
 }
 
 // =============================================================================
@@ -141,6 +170,8 @@ class ActionSearchQuery extends _$ActionSearchQuery {
 }
 
 const _shuffleSeedRange = 1 << 32;
+const _templateTimeout = Duration(seconds: 5);
+const _goalCountTimeout = Duration(seconds: 2);
 
 /// One shuffle per Log Action visit, redrawn when Shuffle is picked.
 @riverpod
@@ -161,7 +192,7 @@ class SelectedSortOption extends _$SelectedSortOption {
   @override
   ActionSortOption build() {
     ref.watch(userIdProvider);
-    return ActionSortOption.random;
+    return ActionSortOption.alphabeticalAsc;
   }
 
   void select(ActionSortOption option) {
@@ -180,6 +211,8 @@ class PinnedActionId extends _$PinnedActionId {
 
   // ignore: use_setters_to_change_properties
   void pin(String id) => state = id;
+
+  void clear() => state = null;
 }
 
 /// Selected SDG for filtering actions.
@@ -214,8 +247,10 @@ Future<List<ActionLogModel>> actionsForDay(Ref ref, DateTime day) async {
   if (userId == null) return const [];
 
   final (start, end) = _dayBounds(day);
+  final waiting = ref.watch(waitingLogsProvider);
   final repo = await ref.watch(actionLogRepositoryProvider.future);
-  return repo.getActionLogsForRange(userId, start, end);
+  final logs = await repo.getActionLogsForRange(userId, start, end);
+  return mergeWaitingLogs(logs, waiting, start: start, end: end);
 }
 
 /// Streams today's action logs for the current user via a day-range
@@ -232,9 +267,12 @@ Stream<List<ActionLogModel>> todayActions(Ref ref) async* {
   }
 
   final (start, end) = _dayBounds(ref.watch(clockProvider)());
+  final waiting = ref.watch(waitingLogsProvider);
 
   final repo = await ref.watch(actionLogRepositoryProvider.future);
-  yield* repo.watchActionLogsForRange(userId, start, end);
+  yield* repo
+      .watchActionLogsForRange(userId, start, end)
+      .map((logs) => mergeWaitingLogs(logs, waiting, start: start, end: end));
 }
 
 /// The app language, for action names and the A-Z sort.
@@ -361,6 +399,7 @@ class ActionLogNotifier extends _$ActionLogNotifier {
     String languageCode = 'en',
     bool countsAsUnique = true,
     String? uniqueKey,
+    CustomAction? customAction,
   }) async {
     // A repeat of an action still waiting or in flight would double-log.
     if (!_pending.add(action.id)) return null;
@@ -371,6 +410,7 @@ class ActionLogNotifier extends _$ActionLogNotifier {
         languageCode: languageCode,
         countsAsUnique: countsAsUnique,
         uniqueKey: uniqueKey,
+        customAction: customAction,
       );
     } finally {
       _pending.remove(action.id);
@@ -392,6 +432,7 @@ class ActionLogNotifier extends _$ActionLogNotifier {
     required String languageCode,
     required bool countsAsUnique,
     required String? uniqueKey,
+    required CustomAction? customAction,
   }) async {
     appLogger.debug('ActionLog: logAction called for ${action.nameEn}');
 
@@ -407,6 +448,8 @@ class ActionLogNotifier extends _$ActionLogNotifier {
     }
 
     state = const AsyncValue.loading();
+    // Started now so the DNS probe runs during the waits below.
+    final offlineProbe = ref.read(isOfflineProvider)();
 
     // One write at a time, so each can wait out the gap after the last.
     final previous = _lastWrite;
@@ -419,18 +462,62 @@ class ActionLogNotifier extends _$ActionLogNotifier {
     // The daily summary is written inside the logAction transaction,
     // so only analytics remain as follow-up work here.
     final result = await AsyncValue.guard(() async {
-      // A write inside the rules' gap is rejected, so wait it out instead.
-      final cooldown = actionLogCooldown();
-      if (cooldown > Duration.zero) await Future<void>.delayed(cooldown);
       final actionLogRepo = await ref.read(actionLogRepositoryProvider.future);
-      return actionLogRepo.logAction(
-        userId: user.uid,
+      final outbox = ref.read(actionOutboxProvider.notifier);
+      final now = ref.read(clockProvider)();
+      final entry = OutboxEntry(
+        logId: actionLogRepo.newLogId(user.uid),
         action: action,
         languageCode: languageCode,
+        loggedAtMs: now.millisecondsSinceEpoch,
+        utcOffsetMinutes: now.timeZoneOffset.inMinutes,
         note: note,
         countsAsUnique: countsAsUnique,
         uniqueKey: uniqueKey,
+        customAction: customAction,
+        mascotId: user.activeMascotId,
       );
+      final goalCountBefore = _goalCountToday(user.uid);
+      Future<ActionLogResult> queue({required bool offline}) => outbox.enqueue(
+        entry,
+        goalCountBefore: goalCountBefore,
+        offline: offline,
+      );
+      final offline = await offlineProbe;
+      try {
+        return await queue(offline: offline);
+      } on Object catch (e) {
+        // Only an empty outbox may go live, so no log passes older ones.
+        if (offline || ref.read(actionOutboxProvider).pending.isNotEmpty) {
+          rethrow;
+        }
+        appLogger.warning('ActionLog: outbox failed, logging live: $e');
+      }
+      // A write inside the rules' gap is rejected, so wait it out instead.
+      final cooldown = actionLogCooldown();
+      if (cooldown > Duration.zero) await Future<void>.delayed(cooldown);
+      try {
+        // The rules check a live custom log against its stored template.
+        if (customAction != null) {
+          await ref
+              .read(customActionRepositoryProvider)
+              .create(user.uid, customAction)
+              .timeout(_templateTimeout);
+        }
+        return await actionLogRepo.logAction(
+          userId: user.uid,
+          action: action,
+          languageCode: languageCode,
+          note: note,
+          countsAsUnique: countsAsUnique,
+          uniqueKey: uniqueKey,
+          logId: entry.logId,
+        );
+      } on Object catch (e) {
+        if (!isOfflineError(e)) rethrow;
+        appLogger.warning('ActionLog: offline, saved on this device');
+        return queue(offline: true);
+      }
     });
     written.complete();
 
@@ -456,6 +543,7 @@ class ActionLogNotifier extends _$ActionLogNotifier {
           ..invalidate(trendWindowSummariesProvider)
           ..invalidate(co2TrendDataProvider)
           ..invalidate(co2CategoryDataProvider)
+          ..invalidate(calendarMonthProvider)
           ..invalidate(monthCalendarDataProvider);
         if (result.value?.eggStreakReset ?? false) {
           ref.read(eggStreakResetSignalProvider.notifier).fire();
@@ -471,6 +559,23 @@ class ActionLogNotifier extends _$ActionLogNotifier {
     // A failure always lands: its caller reads the error from the state.
     if (result.hasError || _pending.length == 1) state = result;
     return result.asData?.value;
+  }
+
+  /// Reads the summary itself: [todaySummaryProvider] pauses while no
+  /// visible screen shows it.
+  Future<int> _goalCountToday(String userId) async {
+    final shown = ref.read(todaySummaryProvider).value?.goalCount ?? 0;
+    try {
+      final summary = await ref
+          .read(progressRepositoryProvider)
+          .watchTodaySummary(userId)
+          .first
+          .timeout(_goalCountTimeout);
+      return summary?.goalCount ?? 0;
+    } on Object catch (e) {
+      appLogger.warning('ActionLog: goal count not read: $e');
+      return shown;
+    }
   }
 
   Future<void> _logAnalytics(
@@ -489,6 +594,16 @@ class ActionLogNotifier extends _$ActionLogNotifier {
       );
       if (result?.shouldShowMilestone ?? false) {
         await analytics.logStreakMilestone(days: result!.newStreakDays);
+      }
+      final (newLevel, brokenStreak) = (result?.newLevel, result?.brokenStreak);
+      if (newLevel != null) {
+        await analytics.logLevelUp(
+          newLevel: newLevel,
+          totalPoints: result!.newPoints,
+        );
+      }
+      if (brokenStreak != null) {
+        await analytics.logStreakBroken(previousStreak: brokenStreak);
       }
     } on Exception catch (e) {
       appLogger.error('ActionLog: analytics failed', error: e);

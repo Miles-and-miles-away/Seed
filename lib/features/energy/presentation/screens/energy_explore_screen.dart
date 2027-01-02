@@ -77,47 +77,53 @@ class _EnergyExploreScreenState extends ConsumerState<EnergyExploreScreen> {
     final theme = Theme.of(context);
     final accent = ActionCategory.energy.color;
     final (id, icon) = baseline;
-    return Material(
-      color: isSelected
-          ? accent.withValues(alpha: opacityLight)
-          : theme.colorScheme.surface,
-      borderRadius: borderRadiusMd,
-      child: InkWell(
-        onTap: () => setState(() => _anchorId = id),
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      child: Material(
+        color: isSelected
+            ? accent.withValues(alpha: opacityLight)
+            : theme.colorScheme.surface,
         borderRadius: borderRadiusMd,
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            vertical: spacingMd,
-            horizontal: spacingSm,
-          ),
-          decoration: BoxDecoration(
-            borderRadius: borderRadiusMd,
-            // One width for every state: a thicker selected border made
-            // that button 2pt taller than its neighbours.
-            border: Border.all(
-              color: isSelected ? accent : theme.colorScheme.outlineVariant,
+        child: InkWell(
+          onTap: () => setState(() => _anchorId = id),
+          borderRadius: borderRadiusMd,
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+              vertical: spacingMd,
+              horizontal: spacingSm,
             ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                icon,
-                size: 18,
-                color: isSelected ? accent : theme.colorScheme.onSurfaceVariant,
+            decoration: BoxDecoration(
+              borderRadius: borderRadiusMd,
+              // One width for every state: a thicker selected border made
+              // that button 2pt taller than its neighbours.
+              border: Border.all(
+                color: isSelected ? accent : theme.colorScheme.outlineVariant,
               ),
-              const SizedBox(width: spacingSm),
-              Flexible(
-                child: Text(
-                  energyAnchorChipLabel(l10n, id),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    fontWeight: isSelected ? FontWeight.bold : null,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  icon,
+                  size: 18,
+                  color: isSelected
+                      ? accent
+                      : theme.colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: spacingSm),
+                Flexible(
+                  child: Text(
+                    energyAnchorChipLabel(l10n, id),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      fontWeight: isSelected ? FontWeight.bold : null,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

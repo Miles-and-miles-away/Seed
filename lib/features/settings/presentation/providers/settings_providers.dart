@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:seed_app/core/constants/app_constants.dart';
+import 'package:seed_app/core/utils/app_logger.dart';
 import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/settings/data/models/action_reminder_model.dart';
@@ -145,6 +146,8 @@ Set<String>? walkthroughFound(Ref ref) {
   final days = displayedStreak(
     storedStreak: u.currentStreak,
     lastActionDate: u.lastActionDate,
+    lastActionUtcOffsetMinutes: u.lastActionUtcOffsetMinutes,
+    lastActionDay: u.lastActionDay,
     now: ref.watch(clockProvider)(),
   );
   final week = days ~/ 7;
@@ -231,6 +234,23 @@ class SettingsNotifier extends _$SettingsNotifier {
     return true;
   }
 
+  /// Asks the OS for permission while the daily reminder is on, once
+  /// per device. The setting is account-wide, so a refusal keeps it.
+  Future<void> confirmDailyReminder() async {
+    if (!ref.read(notificationsEnabledProvider)) return;
+    try {
+      final status = await ref.read(fcmServiceProvider).permissionStatus();
+      if (!ref.mounted || status != AuthorizationStatus.notDetermined) return;
+      await _permitted();
+    } on Object catch (e, stack) {
+      appLogger.error(
+        'Reminder permission failed',
+        error: e,
+        stackTrace: stack,
+      );
+    }
+  }
+
   /// Toggles action reminders, like [toggleNotifications].
   Future<bool> toggleActionReminders({required bool enabled}) async {
     if (enabled && !await _permitted()) return false;
@@ -280,6 +300,10 @@ class SettingsNotifier extends _$SettingsNotifier {
       analytics.setEnabled(enabled: enabled);
     });
   }
+
+  /// Turns haptic feedback on or off.
+  Future<void> toggleHaptics({required bool enabled}) =>
+      _write((uid, repo) => repo.setHapticsEnabled(uid, enabled: enabled));
 
   /// Updates the account's language.
   Future<void> updateLanguage(String language) =>

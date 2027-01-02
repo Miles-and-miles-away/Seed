@@ -40,6 +40,32 @@ void main() {
       expect(innerCustomPaint(), findsOneWidget);
     });
 
+    testWidgets('a rebuild with equal data keeps the reveal', (tester) async {
+      Widget build(List<int> completed) => wrap(
+        RainbowSunWidget(
+          goalCount: 1,
+          goalTarget: 3,
+          completedSdgs: completed,
+          sdgColors: colors,
+        ),
+      );
+      double reveal() =>
+          (tester.widget<CustomPaint>(innerCustomPaint()).painter!
+                  as RainbowSunPainter)
+              .animationValue;
+
+      await tester.pumpWidget(build([1]));
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(build([1]));
+      await tester.pump();
+      expect(reveal(), 1);
+
+      await tester.pumpWidget(build([1, 2]));
+      await tester.pump();
+      expect(reveal(), lessThan(1));
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('rebuilds with updated completedSdgs', (tester) async {
       Widget build(List<int> completed) => wrap(
         RainbowSunWidget(

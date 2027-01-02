@@ -6,19 +6,19 @@ This guide walks you through setting up and running the Seed app on iOS.
 
 ### 1. Install Flutter
 
-Download and install Flutter SDK (version 3.44.1 or later):
+Install the Flutter version that CI pins (`flutter-version` in
+`.github/workflows/ci.yml`). It is a pre-release, so Homebrew does not
+give it:
 
 ```bash
-# macOS (Homebrew)
-brew install flutter
-
-# Or download from https://docs.flutter.dev/get-started/install
+git clone -b 3.49.0-0.1.pre https://github.com/flutter/flutter.git
+export PATH="$PWD/flutter/bin:$PATH"
 ```
 
 Verify installation:
 ```bash
 flutter --version
-# Expected: Flutter 3.44.1 or later
+# Expected: Flutter 3.49.0-0.1.pre
 ```
 
 ### 2. Install Xcode
@@ -34,24 +34,7 @@ xcode-select --install
 sudo xcodebuild -license accept
 ```
 
-### 3. Install CocoaPods
-
-CocoaPods is required for iOS dependency management:
-
-```bash
-# Using Homebrew (recommended)
-brew install cocoapods
-
-# Or using gem
-sudo gem install cocoapods
-```
-
-Verify:
-```bash
-pod --version
-```
-
-### 4. Configure Xcode Simulators
+### 3. Configure Xcode Simulators
 
 Open Xcode at least once to download iOS simulators:
 
@@ -74,6 +57,9 @@ cd path/to/Seed
 ```bash
 flutter pub get
 ```
+
+The iOS plugins use Swift Package Manager. There is no `Podfile`, and
+you do not need CocoaPods.
 
 ### 3. Configure Firebase
 
@@ -115,13 +101,7 @@ so keep the `dart pub global activate flutterfire_cli` step above. An iOS
 CI job has to activate `flutterfire_cli` too; only Android is built in CI
 today.
 
-### 4. Install iOS Pods
-
-```bash
-cd ios && pod install && cd ..
-```
-
-### 5. Run Code Generation
+### 4. Run Code Generation
 
 Required for Riverpod and Freezed classes:
 
@@ -129,7 +109,7 @@ Required for Riverpod and Freezed classes:
 dart run build_runner build
 ```
 
-### 6. Generate Localization Files
+### 5. Generate Localization Files
 
 ```bash
 flutter gen-l10n
@@ -225,10 +205,13 @@ xcrun simctl erase "iPhone 17 Pro"
 xcrun simctl uninstall booted com.seedahabit.app
 ```
 
-### Available Simulators (iOS 26.2)
+### Choosing a Simulator
 
-| Device | Description |
-|--------|-------------|
+The available devices depend on the installed Xcode. List them with
+`xcrun simctl list devices available`. The primary development device
+is the iPhone 17 Pro.
+
+--------|-------------|
 | iPhone 17 Pro | Primary development device |
 | iPhone 17 Pro Max | Larger screen testing |
 | iPhone 17 | Standard size testing |
@@ -254,7 +237,6 @@ Hot reload (`r`) and hot restart (`R`) handle most changes automatically.
 | Command | When Needed |
 |---------|-------------|
 | `flutter pub get` | After modifying `pubspec.yaml` (adding/removing packages) |
-| `cd ios && pod install && cd ..` | After adding iOS-specific dependencies |
 | `dart run build_runner build` | After modifying `@riverpod` or `@freezed` classes |
 | `flutter gen-l10n` | After modifying ARB localization files |
 | `flutter clean` | Only when you have weird build issues (rare) |
@@ -292,7 +274,7 @@ flutter run -d "iPhone 17 Pro"
 flutter build ios
 
 # Clean build (only when having issues)
-flutter clean && flutter pub get && cd ios && pod install && cd ..
+flutter clean && flutter pub get
 ```
 
 --------------------------------------------------------------------------
@@ -309,21 +291,6 @@ flutter doctor -v
 Fix any issues shown with ✗ or !
 
 ### Common Issues
-
-#### "CocoaPods not installed"
-```bash
-brew install cocoapods
-cd ios && pod install && cd ..
-```
-
-#### Pod Install Failures
-```bash
-cd ios
-pod deintegrate
-pod cache clean --all
-pod install
-cd ..
-```
 
 #### Code Signing Issues
 1. Open `ios/Runner.xcworkspace` in Xcode
@@ -344,11 +311,7 @@ xcrun simctl create "My iPhone" "iPhone 17 Pro"
 #### Build Cache Issues
 ```bash
 flutter clean
-cd ios
-rm -rf Pods Podfile.lock
 rm -rf ~/Library/Developer/Xcode/DerivedData
-pod install
-cd ..
 flutter pub get
 flutter run
 ```
@@ -391,7 +354,7 @@ project via `--account`.
 
 | Setting | Value |
 |---------|-------|
-| iOS Deployment Target | 14.0 |
+| iOS Deployment Target | 16.0 |
 | Bundle Identifier | com.seedahabit.app |
 | Swift Version | 5.0 |
 

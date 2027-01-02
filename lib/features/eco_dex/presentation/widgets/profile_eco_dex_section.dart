@@ -9,8 +9,7 @@ import 'package:seed_app/features/eco_dex/data/models/eco_dex_entry_model.dart';
 import 'package:seed_app/features/eco_dex/presentation/providers/eco_dex_providers.dart';
 import 'package:seed_app/features/eco_dex/presentation/widgets/eco_dex_entry_image.dart';
 import 'package:seed_app/features/eco_dex/presentation/widgets/eco_dex_entry_sheet.dart';
-import 'package:seed_app/features/progress/presentation/screens/progress_screen.dart';
-import 'package:seed_app/shared/widgets/phrase_text.dart';
+import 'package:seed_app/shared/widgets/widgets.dart';
 
 /// Compact Eco-Dex preview shown inside the Profile screen. Shows up
 /// to [_maxThumbs] most recent discoveries plus a "+N more" chip and
@@ -50,7 +49,7 @@ class ProfileEcoDexSection extends ConsumerWidget {
       borderRadius: borderRadiusLg,
       child: InkWell(
         borderRadius: borderRadiusLg,
-        onTap: () => context.go('${appRoutes.progress}?tab=$progressTabEcoDex'),
+        onTap: () => context.go(appRoutes.progressEcoDex),
         child: Padding(
           padding: const EdgeInsets.all(spacingLg),
           child: Column(
@@ -74,7 +73,10 @@ class ProfileEcoDexSection extends ConsumerWidget {
               ),
               const SizedBox(height: spacingLg),
               if (dataAsync.isLoading)
-                const _LoadingRow()
+                Semantics(
+                  label: l10n.loadingLabel,
+                  child: const SkeletonLine(width: double.infinity, height: 52),
+                )
               else if (recent.isEmpty)
                 PhraseText(
                   l10n.ecoDexEmptyHint,
@@ -123,22 +125,29 @@ class _ThumbRow extends StatelessWidget {
         for (final entry in recent)
           Padding(
             padding: const EdgeInsets.only(right: spacingMd),
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: () =>
-                  EcoDexEntrySheet.show(context, entry: entry, locale: locale),
-              child: Container(
-                width: 52,
-                height: 52,
-                padding: const EdgeInsets.all(spacingXs),
-                decoration: BoxDecoration(
-                  color: colorScheme.primaryContainer.withValues(
-                    alpha: opacityMedium,
-                  ),
-                  shape: BoxShape.circle,
+            child: Semantics(
+              button: true,
+              label: entry.name(locale),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: () => EcoDexEntrySheet.show(
+                  context,
+                  entry: entry,
+                  locale: locale,
                 ),
-                child: ClipOval(
-                  child: EcoDexEntryImage(iconName: entry.iconName, size: 40),
+                child: Container(
+                  width: 52,
+                  height: 52,
+                  padding: const EdgeInsets.all(spacingXs),
+                  decoration: BoxDecoration(
+                    color: colorScheme.primaryContainer.withValues(
+                      alpha: opacityMedium,
+                    ),
+                    shape: BoxShape.circle,
+                  ),
+                  child: ClipOval(
+                    child: EcoDexEntryImage(iconName: entry.iconName, size: 40),
+                  ),
                 ),
               ),
             ),
@@ -161,24 +170,6 @@ class _ThumbRow extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-class _LoadingRow extends StatelessWidget {
-  const _LoadingRow();
-
-  @override
-  Widget build(BuildContext context) {
-    return const SizedBox(
-      height: 52,
-      child: Center(
-        child: SizedBox(
-          width: 20,
-          height: 20,
-          child: CircularProgressIndicator(strokeWidth: 2),
-        ),
-      ),
     );
   }
 }

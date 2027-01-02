@@ -77,6 +77,10 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.byType(SingleChildScrollView), findsWidgets);
+      expect(
+        tester.getBottomLeft(find.textContaining('Help it grow')).dy,
+        lessThan(tester.getTopLeft(find.byType(TextFormField)).dy - 16),
+      );
 
       await disposeAndFlush(tester);
     });

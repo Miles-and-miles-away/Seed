@@ -55,6 +55,9 @@ abstract class AppUserModel with _$AppUserModel {
     /// Device UTC offset when [lastActionDate] was written.
     int? lastActionUtcOffsetMinutes,
 
+    /// Local day (yyyy-MM-dd) of the latest-dated log; the streak source.
+    @Default('') String lastActionDay,
+
     /// FCM token for push notifications.
     String? fcmToken,
 

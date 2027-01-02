@@ -299,7 +299,7 @@ void main() {
   };
   // Measured peaks plus 0.01, over every width, scale and cap.
   final lineRatioLimit = {
-    'arb': 1.114,
+    'arb': 1.127,
     'facts': 1.179,
     'actions': 1.068,
     'challenges': 1.177,
@@ -352,7 +352,7 @@ void main() {
   test('corpora are complete', () {
     expect(_arb.length, greaterThan(600));
     expect(_facts, hasLength(366));
-    expect(_actions, hasLength(92));
+    expect(_actions, hasLength(93));
     expect(_challenges, isNotEmpty);
     expect(_dailyCard, hasLength(24));
     expect(_dailyCard, contains('「電気を消す」を記録して、今日のエコファクトを解除しよう'));

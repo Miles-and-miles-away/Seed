@@ -14,7 +14,10 @@ part 'user_settings_model.g.dart';
 abstract class UserSettingsModel with _$UserSettingsModel {
   const factory UserSettingsModel({
     /// Daily reminder to complete the challenge that unlocks the fact.
-    @Default(false) bool notificationsEnabled,
+    /// On unless the user turns it off; shown once the OS allows it.
+    @JsonKey(name: AppConstants.fieldDailyReminderOn)
+    @Default(true)
+    bool notificationsEnabled,
 
     /// Local time of the daily reminder.
     @Default(AppConstants.defaultReminderHour) int reminderHour,
@@ -42,6 +45,9 @@ abstract class UserSettingsModel with _$UserSettingsModel {
 
     /// Whether analytics and crashlytics collection is enabled.
     @Default(true) bool analyticsEnabled,
+
+    /// Whether logs and celebrations give haptic feedback.
+    @Default(true) bool hapticsEnabled,
 
     /// Preferred theme: a ThemeMode name ('system', 'light', 'dark').
     @Default('system') String themeMode,

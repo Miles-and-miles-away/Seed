@@ -29,7 +29,7 @@ const _figures = {
   'food:lamb-pork': ('3.2 times', '3.2倍', '3,2 veces'),
   'food:milk-oat': ('3.5 times', '3.5倍', '3,5 veces'),
   'transport:flight-shinkansen': ('13 times', '13倍', '13 veces'),
-  'transport:jet-longhaul': ('12 times', '12倍', '12 veces'),
+  'transport:jet-longhaul': ('10 times', '10倍', '10 veces'),
   'transport:ferry-car-foot': ('6.9 times', '6.9倍', '6,9 veces'),
   'transport:car-coach': ('4.5 times', '4.5倍', '4,5 veces'),
   'transport:car-bus': ('62%', '62%', '62%'),
@@ -38,7 +38,7 @@ const _figures = {
   'energy:showers': ('4.3 times', '4.3倍', '4,3 veces'),
   'energy:washes': ('4.9 times', '4.9倍', '4,9 veces'),
   'energy:cooling': ('10 times', '10倍', '10 veces'),
-  'energy:dryers': ('2.2 times', '2.2倍', '2,2 veces'),
+  'energy:dryers': ('2.3 times', '2.3倍', '2,3 veces'),
   'energy:dishwasher': ('32%', '32%', '32%'),
 };
 
@@ -176,10 +176,10 @@ void main() {
 
     test('dryers never offer a decoy under 2 times', () {
       final dryers = facts['en']!.firstWhere((f) => f.id == 'energy:dryers');
-      expect(dryers.figure, '2.2 times');
+      expect(dryers.figure, '2.3 times');
       expect(decoyPairs(dryers, const [], _blank), [
-        ('4.4 times', '8.8 times'),
-        ('3.3 times', '5 times'),
+        ('4.6 times', '9.2 times'),
+        ('3.4 times', '5.2 times'),
       ]);
     });
 

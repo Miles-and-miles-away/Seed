@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:seed_app/core/theme/app_theme.dart';
 import 'package:seed_app/core/utils/helpers.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/mascot/data/mascot_species_loader.dart';
@@ -8,8 +9,10 @@ import 'package:seed_app/features/mascot/data/models/egg_model.dart';
 import 'package:seed_app/features/mascot/data/models/mascot_model.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/drawn_mascot_painter.dart';
+import 'package:seed_app/features/mascot/presentation/drawn/reveal_effects.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
 import 'package:seed_app/features/mascot/presentation/screens/mascot_screen.dart';
+import 'package:seed_app/features/mascot/presentation/widgets/mascot_collection_section.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_display.dart';
 
 import '../../../../helpers/test_helpers.dart';
@@ -29,13 +32,6 @@ final _testMascot = MascotModel(
 const _testUser = AppUserModel(uid: 'u1', email: 'u@example.com');
 
 void main() {
-  // The real mascotSpeciesDataProvider loads bundled assets so the species
-  // ("seed") resolves and the screen renders past its loading spinner.
-  final mascotOverrides = [
-    activeMascotProvider.overrideWith((_) => Stream.value(_testMascot)),
-    allMascotsProvider.overrideWith((_) => Stream.value([_testMascot])),
-  ];
-
   // Warm the bundled species asset on the real event loop. rootBundle IO does
   // not run under the fake test clock, so without this the species future
   // resolves on the first test only and later tests stay on the loading
@@ -48,12 +44,18 @@ void main() {
   Future<void> pumpMascotScreen(
     WidgetTester tester, {
     AppUserModel user = _testUser,
+    List<MascotModel>? mascots,
   }) async {
+    final all = mascots ?? [_testMascot];
     sizeViewport(tester);
     await warmSpeciesBundle(tester);
     await tester.pumpWidget(
       createTestWidget(
-        overrides: [userOverride(user), ...mascotOverrides],
+        overrides: [
+          userOverride(user),
+          activeMascotProvider.overrideWith((_) => Stream.value(all.first)),
+          allMascotsProvider.overrideWith((_) => Stream.value(all)),
+        ],
         child: const MascotScreen(),
       ),
     );
@@ -108,6 +110,38 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       expect(find.byType(MascotScreen), findsNothing);
+    });
+
+    testWidgets('at full growth it points to a mascot that can still grow', (
+      tester,
+    ) async {
+      const hint = 'Choose another one in My Mascots';
+      const grown = MascotModel(
+        id: 'grown',
+        speciesId: 'seed',
+        mascotLevel: 50,
+        isFullyEvolved: true,
+      );
+      for (final (others, shows) in [
+        (const <MascotModel>[], false),
+        (const [MascotModel(id: 'small', speciesId: 'seed')], true),
+        (
+          const [MascotModel(id: 'lifted', speciesId: 'seed', mascotLevel: 50)],
+          false,
+        ),
+      ]) {
+        await pumpMascotScreen(tester, mascots: [grown, ...others]);
+        await tester.scrollUntilVisible(
+          find.text('Maximum Evolution!'),
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(
+          find.textContaining(hint),
+          shows ? findsOneWidget : findsNothing,
+        );
+        await disposeAndFlush(tester);
+      }
     });
 
     testWidgets('renders the Our Journey section and mascot name', (
@@ -168,20 +202,32 @@ void main() {
       await disposeAndFlush(tester);
     });
 
+    testWidgets('while an earned egg waits, no hint on how to earn one', (
+      tester,
+    ) async {
+      await pumpMascotScreen(
+        tester,
+        user: _testUser.copyWith(eggPendingDiscovery: true),
+      );
+
+      expect(find.textContaining('you find an egg'), findsNothing);
+      await disposeAndFlush(tester);
+    });
+
     testWidgets('an egg shows the days left and the reset rule', (
       tester,
     ) async {
       await pumpMascotScreen(
         tester,
         user: _testUser.copyWith(
-          egg: EggModel(receivedAt: DateTime(2026), hatchingStreakDays: 12),
+          egg: EggModel(receivedAt: DateTime(2026), hatchingStreakDays: 3),
         ),
       );
 
-      expect(find.byIcon(Icons.egg_outlined), findsOneWidget);
+      expect(find.byType(DrawnEgg), findsOneWidget);
       expect(
         find.text(
-          'Log actions on 18 more days to hatch your egg. '
+          'Log actions on 4 more days to hatch your egg. '
           'Miss a day and the count starts again.',
         ),
         findsOneWidget,
@@ -197,7 +243,7 @@ void main() {
         user: _testUser.copyWith(
           egg: EggModel(
             receivedAt: DateTime(2020),
-            hatchingStreakDays: 12,
+            hatchingStreakDays: 3,
             lastHatchingActivityDate: DateTime(2020),
           ),
         ),
@@ -207,7 +253,7 @@ void main() {
         find.text("You missed a day, so your egg's count started again."),
         findsOneWidget,
       );
-      expect(find.text('Day 0/30'), findsOneWidget);
+      expect(find.text('Day 0/7'), findsOneWidget);
       await disposeAndFlush(tester);
     });
 
@@ -224,6 +270,84 @@ void main() {
       expect(find.byType(TextField), findsOneWidget);
 
       await disposeAndFlush(tester);
+    });
+  });
+
+  group('the collection', () {
+    setUpAll(loadTestFonts);
+
+    for (final MapEntry(key: name, value: scaler) in {
+      '1.0': TextScaler.noScaling,
+      '1.3': const TextScaler.linear(1.3),
+      '2.0': const TextScaler.linear(2),
+      'Android nonlinear 200%': const NonlinearScaler200(),
+    }.entries) {
+      testWidgets('its thumbnails and egg fit at $name', (tester) async {
+        await warmSpeciesBundle(tester);
+        await tester.pumpWidget(
+          createTestWidget(
+            scaffold: true,
+            theme: appTheme(Brightness.light),
+            overrides: [
+              userOverride(
+                _testUser.copyWith(
+                  egg: EggModel(
+                    receivedAt: DateTime(2026),
+                    hatchingStreakDays: 2,
+                  ),
+                ),
+              ),
+            ],
+            child: MediaQuery(
+              data: MediaQueryData(textScaler: scaler),
+              child: MascotCollectionSection(
+                mascots: [
+                  _testMascot,
+                  _testMascot.copyWith(id: 'm2', name: 'Bud'),
+                ],
+                activeMascotId: 'm1',
+                hasEgg: true,
+              ),
+            ),
+          ),
+        );
+        await pumpUntilFound(tester, find.text('Bud'));
+        expect(tester.takeException(), isNull);
+        await disposeAndFlush(tester);
+      });
+    }
+
+    testWidgets('names the active one as selected, others as buttons', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await warmSpeciesBundle(tester);
+      await tester.pumpWidget(
+        createTestWidget(
+          scaffold: true,
+          overrides: [userOverride(_testUser)],
+          child: MascotCollectionSection(
+            mascots: [
+              _testMascot,
+              _testMascot.copyWith(id: 'm2', name: 'Bud'),
+            ],
+            activeMascotId: 'm1',
+            hasEgg: false,
+          ),
+        ),
+      );
+      await pumpUntilFound(tester, find.text('Bud'));
+
+      expect(
+        tester.getSemantics(find.text('Sprouty')),
+        isSemantics(isButton: false, isSelected: true),
+      );
+      expect(
+        tester.getSemantics(find.text('Bud')),
+        isSemantics(isButton: true, isSelected: false, hasTapAction: true),
+      );
+      await disposeAndFlush(tester);
+      semantics.dispose();
     });
   });
 }

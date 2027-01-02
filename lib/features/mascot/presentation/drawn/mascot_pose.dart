@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/animation.dart';
 import 'package:flutter/foundation.dart';
@@ -26,7 +27,44 @@ class MascotPose {
     this.hips = 0,
     this.swim = 0,
     this.hide = 0,
+    this.snooze = 0,
+    this.tune = 0,
+    this.glad = 0,
+    this.sparkle = 0,
+    this.stars = 0,
+    this.glow = 0,
+    this.quirk = 0,
   });
+
+  /// The pose between [a] and [b]. What counts progress comes from [b].
+  factory MascotPose.lerp(MascotPose a, MascotPose b, double t) {
+    double mix(double from, double to) => lerpDouble(from, to, t)!;
+    return MascotPose(
+      squash: mix(a.squash, b.squash),
+      lean: mix(a.lean, b.lean),
+      armL: mix(a.armL, b.armL),
+      armR: mix(a.armR, b.armR),
+      topSway: mix(a.topSway, b.topSway),
+      gaze: Offset.lerp(a.gaze, b.gaze, t)!,
+      eyeOpen: mix(a.eyeOpen, b.eyeOpen),
+      smile: mix(a.smile, b.smile),
+      wink: mix(a.wink, b.wink),
+      wow: mix(a.wow, b.wow),
+      kickL: mix(a.kickL, b.kickL),
+      kickR: mix(a.kickR, b.kickR),
+      sink: mix(a.sink, b.sink),
+      hips: mix(a.hips, b.hips),
+      swim: b.swim,
+      hide: mix(a.hide, b.hide),
+      snooze: b.snooze,
+      tune: b.tune,
+      glad: mix(a.glad, b.glad),
+      sparkle: mix(a.sparkle, b.sparkle),
+      stars: b.stars,
+      glow: b.glow,
+      quirk: b.quirk,
+    );
+  }
 
   /// Body height change as a fraction; the width compensates.
   final double squash;
@@ -68,6 +106,30 @@ class MascotPose {
   /// Companions hide behind the body from 0 to 1 and come back by 2.
   final double hide;
 
+  /// Progress of the "Zzz" that floats up from a sleeper; 0 and 1 show none.
+  final double snooze;
+
+  /// Progress of the notes that float up from a hum; 0 and 1 show none.
+  final double tune;
+
+  /// 1 shuts both eyes into happy arches and leaves the mouth alone.
+  final double glad;
+
+  /// 1 turns the eye highlights into stars and keeps the eyes open
+  /// through a smile.
+  final double sparkle;
+
+  /// Progress of the stars that twinkle around the mascot; 0 and 1 show
+  /// none.
+  final double stars;
+
+  /// Progress of the gold light behind the mascot; 0 and 1 show none.
+  final double glow;
+
+  /// Progress of the gesture that only this species has, such as the fish
+  /// dart of the coral; 0 and 1 are at rest.
+  final double quirk;
+
   MascotPose copyWith({
     double? squash,
     double? lean,
@@ -85,6 +147,13 @@ class MascotPose {
     double? hips,
     double? swim,
     double? hide,
+    double? snooze,
+    double? tune,
+    double? glad,
+    double? sparkle,
+    double? stars,
+    double? glow,
+    double? quirk,
   }) => MascotPose(
     squash: squash ?? this.squash,
     lean: lean ?? this.lean,
@@ -102,6 +171,13 @@ class MascotPose {
     hips: hips ?? this.hips,
     swim: swim ?? this.swim,
     hide: hide ?? this.hide,
+    snooze: snooze ?? this.snooze,
+    tune: tune ?? this.tune,
+    glad: glad ?? this.glad,
+    sparkle: sparkle ?? this.sparkle,
+    stars: stars ?? this.stars,
+    glow: glow ?? this.glow,
+    quirk: quirk ?? this.quirk,
   );
 }
 

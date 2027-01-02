@@ -31,24 +31,22 @@ void main() {
 
       // It shares the search row, and the labels run to "Puntos
       // (Mayor a menor)", which squeezed the field to 107px.
-      expect(find.byIcon(Icons.shuffle), findsOneWidget);
-      expect(find.text('Shuffle'), findsNothing);
+      expect(find.byIcon(Icons.sort), findsOneWidget);
+      expect(find.text('Name (A-Z)'), findsNothing);
     });
 
-    testWidgets('the disc shows shuffle while random, sort after a pick', (
-      tester,
-    ) async {
+    testWidgets('the disc shows shuffle only while random', (tester) async {
       await tester.pumpWidget(buildDropdown());
       await tester.pumpAndSettle();
-      expect(find.byIcon(Icons.shuffle), findsOneWidget);
-      expect(find.byIcon(Icons.sort), findsNothing);
-
-      await openMenu(tester);
-      await tester.tap(find.text('Points (High to Low)'));
-      await tester.pumpAndSettle();
-
       expect(find.byIcon(Icons.sort), findsOneWidget);
       expect(find.byIcon(Icons.shuffle), findsNothing);
+
+      await openMenu(tester);
+      await tester.tap(find.text('Shuffle'));
+      await tester.pumpAndSettle();
+
+      expect(find.byIcon(Icons.shuffle), findsOneWidget);
+      expect(find.byIcon(Icons.sort), findsNothing);
     });
 
     testWidgets('Shuffle is the first menu item, with the shuffle icon', (
@@ -110,7 +108,7 @@ void main() {
       final button = tester.widget<PopupMenuButton<ActionSortOption>>(
         find.byType(PopupMenuButton<ActionSortOption>),
       );
-      expect(button.tooltip, 'Sort: Shuffle');
+      expect(button.tooltip, 'Sort: Name (A-Z)');
     });
 
     testWidgets('opens popup menu on tap', (tester) async {
@@ -136,8 +134,8 @@ void main() {
       expect(find.text('Shuffle'), findsOneWidget);
       expect(find.text('Name (A-Z)'), findsOneWidget);
       expect(find.text('Name (Z-A)'), findsOneWidget);
-      expect(find.text('CO\u2082 (High to Low)'), findsOneWidget);
-      expect(find.text('CO\u2082 (Low to High)'), findsOneWidget);
+      expect(find.text('CO2e (High to Low)'), findsOneWidget);
+      expect(find.text('CO2e (Low to High)'), findsOneWidget);
       expect(find.text('Points (High to Low)'), findsOneWidget);
       expect(find.text('Points (Low to High)'), findsOneWidget);
     });
@@ -201,5 +199,29 @@ void main() {
 
       expect(find.byIcon(Icons.check), findsOneWidget);
     });
+  });
+
+  testWidgets('a screen reader hears which order is on', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      createTestWidget(
+        overrides: [userIdProvider.overrideWithValue('test-uid')],
+        scaffold: true,
+        child: const ActionSortDropdown(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(ActionSortDropdown));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getSemantics(find.text('Name (A-Z)')),
+      isSemantics(isSelected: true, hasTapAction: true),
+    );
+    expect(
+      tester.getSemantics(find.text('Points (High to Low)')),
+      isSemantics(isSelected: false),
+    );
+    semantics.dispose();
   });
 }

@@ -1,13 +1,6 @@
 /// Honest flight-band selection for a flight leg (Phase 8.3).
 ///
-/// DESNZ defines exactly three flight rows -- domestic, short-haul,
-/// long-haul -- and no "medium-haul". Its domestic factor is for flights
-/// that start and end in the UK (methodology paper para 8.8), with no
-/// distance limit, so other same-country flights are not domestic here.
-/// The short/long split is geographic and UK-centric; para 8.8 retires
-/// the earlier 3,700 km rule as simplistic. A global app cannot use the
-/// UK geography, so the auto-pick keeps that superseded but still
-/// DESNZ-cited boundary, inventing no threshold of its own.
+/// DESNZ bands follow UK geography, so the app picks by distance instead.
 library;
 
 const flightModeDomestic = 'flight_domestic';
@@ -17,8 +10,18 @@ const flightModeLongHaul = 'flight_longhaul';
 /// DEFRA's pre-2025 short-haul vs long-haul boundary (straight-line km).
 const flightLongHaulMinKm = 3700.0;
 
-/// DESNZ domestic scope: the UK, Isle of Man and Channel Islands.
-const _desnzDomesticCountryCodes = {'GB', 'IM', 'JE', 'GG'};
+/// DESNZ average domestic and short-haul flight lengths (km).
+const flightDomesticAvgKm = 434.0;
+const flightShortHaulAvgKm = 1484.0;
+
+/// Share of the short-haul factor in a flight of [km]: none up
+/// to [flightDomesticAvgKm], all of it from [flightShortHaulAvgKm].
+double flightShortHaulShare(double km) =>
+    ((km - flightDomesticAvgKm) / (flightShortHaulAvgKm - flightDomesticAvgKm))
+        .clamp(0, 1);
+
+/// DESNZ counts the UK, Isle of Man and Channel Islands as one country.
+const _ukCountryCodes = {'GB', 'IM', 'JE', 'GG'};
 
 /// The honest flight-mode id for a leg of [straightLineKm] between
 /// countries [fromCc] and [toCc] (null when unknown, e.g. manual
@@ -27,16 +30,22 @@ const _desnzDomesticCountryCodes = {'GB', 'IM', 'JE', 'GG'};
 /// - Beyond [flightLongHaulMinKm]: long-haul regardless of country
 ///   -- a long within-country flight is cruise-dominated, not the
 ///   takeoff-dominated profile the domestic factor describes.
-/// - Otherwise both ends inside the DESNZ domestic scope: domestic.
-/// - Otherwise (any other or unknown country): short-haul.
+/// - Same country, up to [flightShortHaulAvgKm]: domestic.
+/// - Otherwise (longer, cross-border or unknown country): short-haul.
+///
+/// Domestic and short-haul differ in name only:
+/// `TransportCalculator.pricedMode` prices both by distance.
 String flightBandModeId({
   required double straightLineKm,
   String? fromCc,
   String? toCc,
 }) {
   if (straightLineKm > flightLongHaulMinKm) return flightModeLongHaul;
-  final domestic =
-      _desnzDomesticCountryCodes.contains(fromCc) &&
-      _desnzDomesticCountryCodes.contains(toCc);
-  return domestic ? flightModeDomestic : flightModeShortHaul;
+  final sameCountry =
+      fromCc != null &&
+      (fromCc == toCc ||
+          _ukCountryCodes.contains(fromCc) && _ukCountryCodes.contains(toCc));
+  return sameCountry && straightLineKm <= flightShortHaulAvgKm
+      ? flightModeDomestic
+      : flightModeShortHaul;
 }

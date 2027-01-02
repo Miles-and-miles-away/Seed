@@ -1,3 +1,5 @@
+import 'package:seed_app/core/utils/localized.dart';
+
 /// A single external resource link for an SDG.
 class SdgResource {
   const SdgResource({
@@ -25,11 +27,7 @@ class SdgResource {
   final SdgResourceType type;
 
   String title(String locale) {
-    return switch (locale) {
-      'ja' when titleJa.isNotEmpty => titleJa,
-      'es' when titleEs.isNotEmpty => titleEs,
-      _ => titleEn,
-    };
+    return localized(locale, en: titleEn, ja: titleJa, es: titleEs);
   }
 }
 

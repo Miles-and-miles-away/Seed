@@ -3,6 +3,7 @@
 // ignore_for_file: invalid_annotation_target
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'package:seed_app/core/utils/localized.dart';
 import 'package:seed_app/features/food/data/models/serving_preset_model.dart';
 import 'package:seed_app/shared/models/emission_source_model.dart';
 
@@ -28,6 +29,12 @@ abstract class FoodItem with _$FoodItem {
     @Default([]) List<String> searchTermsEn,
     @Default([]) List<String> searchTermsJa,
     @Default([]) List<String> searchTermsEs,
+
+    /// What the food is or where it comes from. Every food in the quiz
+    /// has one.
+    @Default('') String about,
+    @Default('') String aboutJa,
+    @Default('') String aboutEs,
     @Default('') String calculationNotes,
     @Default('') String calculationNotesJa,
     @Default('') String calculationNotesEs,
@@ -39,17 +46,22 @@ abstract class FoodItem with _$FoodItem {
     @Default('as_purchased') String weightBasis,
     @Default('grams') String entryMode,
     @Default('') String defaultServingId,
+
+    /// System boundary of the value: 1 is the dataset's cradle-to-retail
+    /// boundary, including values derived from it; 2 is any other.
     @Default(1) int sourceTier,
     String? tieGroup,
 
-    /// How far this item's own published mean and median diverge, as a
-    /// ratio, when the source publishes both and they differ enough to
-    /// matter. Null for everything else.
+    /// This item's mean over its median, from the source or derived from
+    /// it. Null when no median is published, which counts as 1.
     ///
-    /// A minority of very high-impact producers dominates these
-    /// averages, so a comparison involving the item is only safe once
-    /// the gap exceeds the ratio itself.
+    /// The calculator re-totals each meal on medians (mean / ratio) and
+    /// names no winner that loses or ties there.
     double? statisticRatio,
+
+    /// The published median itself, for a median of zero or below that
+    /// a positive ratio cannot express. Takes precedence over the ratio.
+    double? medianKgCo2ePerKg,
   }) = _FoodItem;
 
   const FoodItem._();
@@ -71,18 +83,20 @@ abstract class FoodItem with _$FoodItem {
   ];
 
   /// Localized display name with English fallback.
-  String name(String locale) => switch (locale) {
-    'ja' when nameJa.isNotEmpty => nameJa,
-    'es' when nameEs.isNotEmpty => nameEs,
-    _ => nameEn,
-  };
+  String name(String locale) =>
+      localized(locale, en: nameEn, ja: nameJa, es: nameEs);
+
+  /// Localized introduction with English fallback; empty when it has none.
+  String aboutText(String locale) =>
+      localized(locale, en: about, ja: aboutJa, es: aboutEs);
 
   /// Localized calculation notes with English fallback.
-  String notes(String locale) => switch (locale) {
-    'ja' when calculationNotesJa.isNotEmpty => calculationNotesJa,
-    'es' when calculationNotesEs.isNotEmpty => calculationNotesEs,
-    _ => calculationNotes,
-  };
+  String notes(String locale) => localized(
+    locale,
+    en: calculationNotes,
+    ja: calculationNotesJa,
+    es: calculationNotesEs,
+  );
 
   /// True when a raw grams entry is a trap for this item.
   ///

@@ -39,7 +39,7 @@ void main() async {
       _bindingZone = Zone.current;
       WidgetsFlutterBinding.ensureInitialized();
       registerBundledLicences();
-      await SystemChrome.setPreferredOrientations([
+      final orientation = SystemChrome.setPreferredOrientations([
         DeviceOrientation.portraitUp,
       ]);
 
@@ -53,6 +53,7 @@ void main() async {
         'FileLanguageStore wait after Firebase',
         languageStore.load(),
       );
+      await orientation;
 
       // Initialize App Check before other Firebase services. Profile builds
       // are sideloaded too, so only store builds can attest.

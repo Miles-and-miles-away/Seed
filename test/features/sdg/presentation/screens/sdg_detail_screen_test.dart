@@ -2,6 +2,7 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:seed_app/core/theme/app_theme.dart';
 import 'package:seed_app/features/sdg/data/sdg_goals_loader.dart';
 import 'package:seed_app/features/sdg/presentation/providers/sdg_providers.dart';
 import 'package:seed_app/features/sdg/presentation/screens/sdg_detail_screen.dart';
@@ -196,5 +197,42 @@ void main() {
       );
       expect(find.byIcon(Icons.info_outline), findsNothing);
     });
+  });
+
+  testWidgets('the goal links read on the page and name their goal', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final data = await tester.runAsync(loadSdgGoals);
+    await tester.pumpWidget(
+      createTestWidget(
+        firebaseAuth: createMockFirebaseAuth(),
+        firestore: FakeFirebaseFirestore(),
+        theme: appTheme(Brightness.light),
+        overrides: [
+          sdgGoalsDataProvider.overrideWith((ref) async => data!),
+          currentLanguageProvider.overrideWith((ref) => 'en'),
+        ],
+        child: const SdgDetailScreen(goalNumber: 6),
+      ),
+    );
+    await tester.pump();
+
+    final link = find.bySemanticsLabel(
+      'Goal 7: ${data!.goals[6].shortTitle('en')}',
+    );
+    await tester.scrollUntilVisible(
+      link,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    final onSurface = appTheme(Brightness.light).colorScheme.onSurface;
+    expect(link, findsOneWidget);
+    expect(tester.widget<Text>(find.text('7')).style?.color, onSurface);
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.arrow_circle_right_rounded)).color,
+      onSurface,
+    );
+    semantics.dispose();
   });
 }

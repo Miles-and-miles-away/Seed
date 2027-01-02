@@ -95,9 +95,10 @@ class EggHatchingService {
   /// evolved, then any.
   MascotSpeciesModel selectHatchingSpecies(
     List<MascotModel> ownedMascots,
-    List<MascotSpeciesModel> allSpecies,
-  ) {
-    final rng = Random();
+    List<MascotSpeciesModel> allSpecies, {
+    Random? random,
+  }) {
+    final rng = random ?? Random();
 
     // Restrict to species currently offered; fall back to the full list
     // if data ever leaves us with none (never hatch nothing).

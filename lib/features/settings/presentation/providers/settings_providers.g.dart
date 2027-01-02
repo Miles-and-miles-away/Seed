@@ -514,7 +514,7 @@ final class PendingStreakMilestoneProvider
 }
 
 String _$pendingStreakMilestoneHash() =>
-    r'da7a0d8a549462d9734e46fa1b1572bd4c3aee34';
+    r'0c301498cfeca78b4e8bf8b742ea7751d9fa8e24';
 
 /// Returns the preferred theme mode, defaulting to the system setting.
 
@@ -647,7 +647,7 @@ final class SettingsNotifierProvider
   }
 }
 
-String _$settingsNotifierHash() => r'b25f9794048850ba2c943bf6e1ecec1f2ea534b6';
+String _$settingsNotifierHash() => r'3f559f8487ac9cd22db81856a6059f1ecbf90002';
 
 /// Notifier that handles settings mutations.
 /// Uses AsyncValue to track loading and error states.

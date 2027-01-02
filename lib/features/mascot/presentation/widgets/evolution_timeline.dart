@@ -93,7 +93,7 @@ class EvolutionTimeline extends StatelessWidget {
           style: textTheme.labelSmall?.copyWith(
             color: isUnlocked
                 ? colorScheme.onSurface
-                : colorScheme.onSurface.withValues(alpha: opacityHalf),
+                : colorScheme.onSurfaceVariant,
             fontWeight: isCurrentStage ? FontWeight.bold : null,
           ),
           textAlign: TextAlign.center,
@@ -105,7 +105,7 @@ class EvolutionTimeline extends StatelessWidget {
           style: textTheme.labelSmall?.copyWith(
             color: isUnlocked
                 ? colorScheme.primary
-                : colorScheme.onSurface.withValues(alpha: opacityMedium),
+                : colorScheme.onSurfaceVariant,
           ),
         ),
       ],

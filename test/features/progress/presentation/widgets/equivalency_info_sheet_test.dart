@@ -64,16 +64,16 @@ void main() {
       expect(find.text('How we calculate this'), findsOneWidget);
 
       // All four equivalency labels render.
-      expect(find.text('tree-years'), findsOneWidget);
+      expect(find.text('trees over 10 years'), findsOneWidget);
       expect(find.text('km not driven'), findsOneWidget);
       expect(find.text('phone charges'), findsOneWidget);
       expect(find.text('beef burgers'), findsOneWidget);
 
       // Formula template renders factor from JSON, locale-formatted.
-      expect(find.textContaining('g of CO2 / 21,000'), findsOneWidget);
-      expect(find.textContaining('g of CO2 / 200'), findsOneWidget);
-      expect(find.textContaining('g of CO2 / 8'), findsOneWidget);
-      expect(find.textContaining('g of CO2 / 3,000'), findsOneWidget);
+      expect(find.textContaining('g saved / 21,000'), findsOneWidget);
+      expect(find.textContaining('g saved / 200'), findsOneWidget);
+      expect(find.textContaining('g saved / 8'), findsOneWidget);
+      expect(find.textContaining('g saved / 3,000'), findsOneWidget);
 
       // Source citations from JSON are present and labelled.
       expect(find.textContaining('US EPA'), findsWidgets);

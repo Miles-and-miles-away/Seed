@@ -1,7 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:seed_app/features/energy/data/energy_behaviors_data.dart';
-
 import '../../../helpers/dataset_helpers.dart';
 
 /// Exact-value pins for every shipped figure (Phase 8.13).
@@ -39,22 +37,22 @@ void main() {
       'wash_cold': 0.35,
       'wash_warm': 1.3,
       'wash_hot': 1.7,
-      'dryer_vented': 4.5, // not the model-specific 4.63
+      'dryer_vented': 4.63,
       'dryer_heatpump': 2.05,
       'line_dry': 0,
       'aircon_heating': 0.211124, // METI model house, not the JIS rated 0.455
       'portable_electric_heater': 1.2, // not 1.5
-      'kotatsu': 0.15, // not the 0.3-0.6 nameplate
-      'electric_blanket': 0.025,
+      'kotatsu': 0.18, // not the 0.3-0.6 nameplate
+      'electric_blanket': 0.022,
       'aircon_cooling': 0.226607, // METI model house, not the JIS rated 0.435
       'fan': 0.022, // Panasonic F-CV339 highest notch, the action's basis
       'kettle': 0.116278,
       'ih_hob': 0.116598,
       'gas_hob': 0.282389, // efficiency 0.35, not 0.32 or 0.42
-      'oven': 0.82, // EU 60-70 L midpoint, not 1.0/hour or 2.0
-      'microwave': 0.019,
-      'rice_cooker': 0.16,
-      'rice_cook_keepwarm': 0.226,
+      'oven': 0.823, // EU 60-70 L midpoint, not 1.0/hour or 2.0
+      'microwave': 0.019444,
+      'rice_cooker': 0.158,
+      'rice_cook_keepwarm': 0.224,
       'led_bulb': 0.0085,
       'incandescent_bulb': 0.06,
       'tv': 0.079096,
@@ -62,7 +60,7 @@ void main() {
       'laptop_charge': 0.063294,
       'standby': 0.8, // not 1.78
     };
-    expect(expected, hasLength(ENERGY_BEHAVIOR_COUNT));
+    expect(expected, hasLength(byId.length));
     expect(byId.keys.toSet(), expected.keys.toSet());
     for (final entry in expected.entries) {
       expect(
@@ -111,7 +109,7 @@ void main() {
       'laptop_charge': 'device',
       'standby': 'device',
     };
-    expect(expected, hasLength(ENERGY_BEHAVIOR_COUNT));
+    expect(expected, hasLength(byId.length));
     for (final entry in expected.entries) {
       expect(
         byId[entry.key]!['comparable_group'],
@@ -156,7 +154,7 @@ void main() {
       'laptop_charge': 'electricity',
       'standby': 'electricity',
     };
-    expect(expected, hasLength(ENERGY_BEHAVIOR_COUNT));
+    expect(expected, hasLength(byId.length));
     for (final entry in expected.entries) {
       expect(byId[entry.key]!['carrier'], entry.value, reason: entry.key);
     }
@@ -240,12 +238,12 @@ void main() {
       'wash_cold': 'high',
       'wash_warm': 'high',
       'wash_hot': 'medium',
-      'dryer_vented': 'high',
+      'dryer_vented': 'medium',
       'dryer_heatpump': 'high',
       'line_dry': 'high',
       'aircon_heating': 'high',
       'portable_electric_heater': 'medium',
-      'kotatsu': 'medium_high',
+      'kotatsu': 'medium',
       'electric_blanket': 'medium',
       'aircon_cooling': 'high',
       'fan': 'medium',
@@ -263,7 +261,7 @@ void main() {
       'laptop_charge': 'medium',
       'standby': 'low',
     };
-    expect(expected, hasLength(ENERGY_BEHAVIOR_COUNT));
+    expect(expected, hasLength(byId.length));
     for (final entry in expected.entries) {
       expect(byId[entry.key]!['confidence'], entry.value, reason: entry.key);
     }

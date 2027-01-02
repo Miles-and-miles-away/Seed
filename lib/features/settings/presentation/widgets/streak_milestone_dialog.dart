@@ -42,28 +42,10 @@ class StreakMilestoneDialog extends ConsumerStatefulWidget {
       _StreakMilestoneDialogState();
 }
 
-class _StreakMilestoneDialogState extends ConsumerState<StreakMilestoneDialog> {
-  bool _showContent = false;
-  bool _showButton = false;
-
+class _StreakMilestoneDialogState extends ConsumerState<StreakMilestoneDialog>
+    with CelebrationEntrance {
   @override
-  void initState() {
-    super.initState();
-    _startAnimationSequence();
-  }
-
-  Future<void> _startAnimationSequence() async {
-    await Future<void>.delayed(durationNormal);
-    if (mounted) {
-      setState(() => _showContent = true);
-    }
-
-    // Show button after content animation
-    await Future<void>.delayed(durationCelebration);
-    if (mounted) {
-      setState(() => _showButton = true);
-    }
-  }
+  Duration get buttonDelay => durationCelebration;
 
   @override
   Widget build(BuildContext context) {
@@ -74,18 +56,10 @@ class _StreakMilestoneDialogState extends ConsumerState<StreakMilestoneDialog> {
 
     return CelebrationOverlay(
       children: [
-        TimedConfettiLayer(
-          colors: [
-            AppColors.gold,
-            colorScheme.primary,
-            colorScheme.secondary,
-            AppColors.success,
-            AppColors.celebrationPink,
-          ],
-        ),
+        TimedConfettiLayer(colors: themedConfettiColors(colorScheme)),
 
         // Main content
-        if (_showContent)
+        if (showContent)
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
@@ -94,17 +68,7 @@ class _StreakMilestoneDialogState extends ConsumerState<StreakMilestoneDialog> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     // Title
-                    Text(
-                          l10n.streakMilestoneTitle,
-                          style: theme.textTheme.headlineMedium?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          textAlign: TextAlign.center,
-                        )
-                        .animate()
-                        .fadeIn(delay: 100.ms, duration: 400.ms)
-                        .slideY(begin: -0.2, end: 0),
+                    CelebrationTitle(l10n.streakMilestoneTitle, delay: 100.ms),
 
                     const SizedBox(height: spacingXxxl),
 
@@ -156,59 +120,13 @@ class _StreakMilestoneDialogState extends ConsumerState<StreakMilestoneDialog> {
 
                     const SizedBox(height: spacingXxxl),
 
-                    // Week streak badge
-                    Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: spacingXxl,
-                            vertical: spacingMd,
-                          ),
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [
-                                AppColors.gold,
-                                AppColors.celebrationOrange,
-                              ],
-                            ),
-                            borderRadius: borderRadiusXxl,
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.gold.withValues(
-                                  alpha: opacityMedium,
-                                ),
-                                blurRadius: 16,
-                                spreadRadius: 2,
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.local_fire_department,
-                                color: Colors.white,
-                                size: 28,
-                              ),
-                              const SizedBox(width: spacingSm),
-                              Flexible(
-                                child: Text(
-                                  l10n.streakMilestoneWeeks(widget.weekNumber),
-                                  textAlign: TextAlign.center,
-                                  style: theme.textTheme.titleLarge?.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        )
-                        .animate()
-                        .fadeIn(delay: 700.ms, duration: durationFast)
-                        .scale(
-                          begin: const Offset(0.5, 0.5),
-                          end: const Offset(1, 1),
-                          curve: Curves.elasticOut,
-                        ),
+                    CelebrationBadge(
+                      icon: Icons.local_fire_department,
+                      iconSize: 28,
+                      label: l10n.streakMilestoneWeeks(widget.weekNumber),
+                      style: theme.textTheme.titleLarge,
+                      delay: 700.ms,
+                    ),
 
                     const SizedBox(height: spacingLg),
 
@@ -236,23 +154,11 @@ class _StreakMilestoneDialogState extends ConsumerState<StreakMilestoneDialog> {
                     const SizedBox(height: spacingXxxl),
 
                     // Continue button
-                    if (_showButton)
-                      FilledButton(
-                            onPressed: widget.onDismiss,
-                            style: FilledButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: spacingHuge,
-                                vertical: spacingLg,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: borderRadiusLg,
-                              ),
-                            ),
-                            child: Text(l10n.streakMilestoneContinue),
-                          )
-                          .animate()
-                          .fadeIn(duration: 400.ms)
-                          .slideY(begin: 0.3, end: 0),
+                    if (showButton)
+                      CelebrationButton(
+                        label: l10n.streakMilestoneContinue,
+                        onPressed: widget.onDismiss,
+                      ),
                   ],
                 ),
               ),

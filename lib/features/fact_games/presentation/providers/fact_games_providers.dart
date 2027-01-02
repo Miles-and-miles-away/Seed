@@ -1,4 +1,6 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart'
+    show ProviderListenableSelect;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
@@ -28,7 +30,20 @@ part 'fact_games_providers.g.dart';
 /// a match shows the user a fact they skipped.
 @riverpod
 Future<List<GameFact>> factGamesPool(Ref ref, String locale) async {
-  final userFuture = ref.watch(currentUserProvider.future);
+  // Lists compare by identity, so join them to rebuild on new content only.
+  ref.watch(
+    currentUserProvider.select((user) {
+      final value = user.value;
+      return (
+        user.hasValue,
+        value?.uid,
+        value?.unlockedFactDates.join(','),
+        value?.viewedFactDates.join(','),
+        value?.ecodexDiscovered.join(','),
+      );
+    }),
+  );
+  final userFuture = ref.read(currentUserProvider.future);
   final factsFuture = ref.watch(ecoFactsProvider.future);
   final sourcesFuture = _textSources(ref);
   final user = await userFuture;

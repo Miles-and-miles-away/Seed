@@ -77,4 +77,21 @@ void main() {
       expect(tapped, 1);
     });
   });
+
+  testWidgets('the icon of a locked row reads on the page', (tester) async {
+    await tester.pumpWidget(
+      wrap(
+        MailListTile(
+          subject: 'Old',
+          date: DateTime(2026, 1, 10),
+          state: MailRowState.locked,
+        ),
+      ),
+    );
+    final icon = find.byIcon(Icons.lock_outline);
+    expect(
+      tester.widget<Icon>(icon).color,
+      Theme.of(tester.element(icon)).colorScheme.onSurfaceVariant,
+    );
+  });
 }

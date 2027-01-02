@@ -8,8 +8,10 @@ import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/features/settings/presentation/widgets/action_reminder_sheet.dart';
 import 'package:seed_app/features/settings/presentation/widgets/settings_tile.dart';
+import 'package:seed_app/shared/providers/notification_providers.dart';
 
-/// The daily challenge reminder switch and its time.
+/// The daily challenge reminder switch and its time, below a warning
+/// while a reminder is on but the OS blocks notifications.
 ///
 /// [onRefused] runs when the OS refuses notifications; by default it
 /// shows the blocked snackbar.
@@ -22,12 +24,23 @@ class DailyReminderTiles extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final on = ref.watch(notificationsEnabledProvider);
+    final blocked =
+        (on || ref.watch(actionRemindersEnabledProvider)) &&
+        ref.watch(notificationPermissionStatusProvider).value == false;
     final time = ref.watch(reminderTimeProvider);
     final notifier = ref.read(settingsProvider.notifier);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (blocked)
+          SettingsTile(
+            title: l10n.notifBlockedTitle,
+            subtitle: l10n.notifBlockedSubtitle,
+            leading: const Icon(Icons.notifications_off_outlined),
+            dangerous: true,
+            onTap: ref.read(notificationServiceProvider).openSettings,
+          ),
         SettingsSwitchTile(
           title: l10n.notifDailyReminder,
           subtitle: l10n.notifDailyReminderSubtitle,
@@ -73,7 +86,7 @@ Future<void> showDailyReminderSheet(BuildContext context, WidgetRef ref) {
     isScrollControlled: true,
     shape: sheetShape,
     builder: (sheetContext) => SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.only(bottom: spacingLg),
         child: DailyReminderTiles(
           // The sheet would hide the snackbar, so close it first.
