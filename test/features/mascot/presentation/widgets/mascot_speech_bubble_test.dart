@@ -101,7 +101,7 @@ void main() {
     final box = tester.getRect(find.byKey(_mascotKey));
     final bubble = tester.widget<SpeechBubble>(find.byType(SpeechBubble));
     final tip =
-        tester.getRect(find.byType(SpeechBubble)).bottomLeft + bubble.tail;
+        tester.getRect(find.byType(SpeechBubble)).bottomLeft + bubble.tail!;
     final speech = drawnMascotPainter('seed', 1).speechPoint / 100 * _size;
     const feet = Offset(_size * 0.5, _size * 0.96);
     final mouth =
