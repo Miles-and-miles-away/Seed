@@ -769,6 +769,35 @@ void main() {
     );
     expect(outside, 0);
   });
+  test('an arm is lit on top and has its shade below', () async {
+    const lit = Color(0xFFFF0000);
+    const shade = Color(0xFF00FF00);
+    for (final MapEntry(key: who, value: k) in _skels.entries) {
+      final arm = ArmView(
+        Offset.zero,
+        const Offset(20, 0),
+        const Offset(40, 0),
+        k.arm,
+        0,
+      );
+      final recorder = PictureRecorder();
+      arm.draw(Canvas(recorder)..translate(0, 20), lit, shade);
+      final image = await recorder.endRecording().toImage(40, 40);
+      final px = (await image.toByteData())!;
+      Color at(double side) {
+        final y = 20 + side * k.arm.width(0.75);
+        final i = 4 * (y.floor() * 40 + 30);
+        return Color.fromARGB(
+          255,
+          px.getUint8(i),
+          px.getUint8(i + 1),
+          px.getUint8(i + 2),
+        );
+      }
+
+      expect([at(-0.7), at(0.7)], [lit, shade], reason: who);
+    }
+  });
   test('an arm has its full width between the joints', () {
     for (final skel in _skels.values) {
       for (final wrist in const [Offset(30, 0), Offset(22, 22)]) {
