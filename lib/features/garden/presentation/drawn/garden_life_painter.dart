@@ -241,6 +241,7 @@ class GardenLifePainter extends CustomPainter {
     view,
     seconds: animator.seconds,
     light: dark ? plantMoonlight : null,
+    mirrored: animator.turn < 0,
     paintSleeper: _inHammock ? () => _paintMascot(canvas) : null,
   );
 

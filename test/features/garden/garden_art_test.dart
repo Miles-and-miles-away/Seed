@@ -425,10 +425,16 @@ void main() {
   ) async {
     const garden = Size(1700, 2210);
     const cell = Size(420, 400);
-    final spot = GardenView.fit(garden, _world).project(sleepSpotOf(_world));
-    Widget asleep(String speciesId, int stage, {required bool dark}) {
+    Widget asleep(
+      String speciesId,
+      int stage, {
+      required bool dark,
+      GardenWorld? inWorld,
+    }) {
+      final world = inWorld ?? _world;
+      final spot = GardenView.fit(garden, world).project(sleepSpotOf(world));
       final animator = GardenAnimator(random: math.Random(1))
-        ..sync(_mixedGarden(_world), world: _world, today: _day)
+        ..sync(_mixedGarden(world), world: world, today: _day)
         ..setNight(enabled: true, atOnce: true);
       addTearDown(animator.dispose);
       return OverflowBox(
@@ -442,19 +448,25 @@ void main() {
             speciesId,
             stage,
             garden,
-            world: _world,
+            world: world,
             dark: dark,
           ),
         ),
       );
     }
 
+    // With land only on the right, the sleeper lies the other way round.
+    final mirrored = GardenWorld({GardenPlace.right: _largest});
     await _expectSheet(tester, 'garden_hammock.png', cell, [
       for (final stage in const [1, 2, 3, 4])
         [
           for (final speciesId in drawnSpeciesIds)
             asleep(speciesId, stage, dark: stage.isEven),
         ],
+      [
+        for (final speciesId in drawnSpeciesIds)
+          asleep(speciesId, 4, dark: false, inWorld: mirrored),
+      ],
     ]);
   });
 }
