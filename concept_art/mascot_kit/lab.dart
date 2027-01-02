@@ -1,4 +1,5 @@
 // A lab for the kit characters: pick one and a gesture, or play them all.
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -11,15 +12,20 @@ import 'gestures.dart';
 import 'kit.dart';
 import 'smooth.dart';
 
-/// The seconds of a clip, and its drawing at a clip time and a lab time.
+/// The seconds of a clip, and its drawing at a clip time, a lab time and a look.
 typedef Clip = ({
   double seconds,
-  void Function(Canvas canvas, double t, double now) paint,
+  void Function(Canvas canvas, double t, double now, Look look) paint,
 });
 
-const double _gap = 1.2, _asleep = 12, _idleSeconds = 6, _followSeconds = 8;
+const double _gap = 1.2;
+const double _asleep = 12;
+const double _idleSeconds = 6;
+const double _followSeconds = 8;
+const double _inBed = 1.5;
 const double _thumb = 72;
-const int _cell = 400, _stages = 4;
+const int _cell = 400;
+const int _stages = 4;
 const _still = (x: 0.0, z: 0.0);
 
 late final Map<String, double> _heights;
@@ -59,7 +65,8 @@ Future<void> main() async {
 }
 
 Map<String, Clip> clipsOf(String kind, int stage) {
-  final who = keyOf(kind, stage), high = _heights[who]!;
+  final who = keyOf(kind, stage);
+  final high = _heights[who]!;
   final w = Walker.still(who, high);
   final all = Walker(who, high, acts: true);
   final skip = Walker(who, high, trip: true, skips: true);
@@ -68,13 +75,26 @@ Map<String, Clip> clipsOf(String kind, int stage) {
   final old = Walker.still(oldWho, _heights[oldWho]!);
   final now = evolving(who, high, 1);
   final comes = const {'seed4', 'coral3', 'coral4'}.contains(who);
-  Clip part(Walker w, double from, double to) {
-    final at = w.at(from).$2;
+  // A clip over the pose that shows now, moved with the body of the look.
+  void over(
+    Canvas c,
+    double now,
+    Look look,
+    (Pose, ({double x, double z})) Function(Pose rest) play,
+  ) {
+    final (rest, by) = follow(w, now, look, over: idle(w, now));
+    final (p, body) = play(rest);
+    w.paintPose(c, p, (x: body.x + by.x, z: body.z + by.z));
+  }
+
+  Clip part(Walker walk, double from, double to) {
+    final at = walk.at(from).$2;
     return (
       seconds: to - from,
-      paint: (c, t, _) {
-        final (p, body) = w.at(from + t);
-        w.paintPose(c, p, (x: body.x - at.x, z: body.z - at.z));
+      paint: (c, t, now, _) {
+        final (pose, body) = walk.at(from + t, clock: now);
+        final p = makeWay(w, idle(w, now), pose, t, to - from);
+        walk.paintPose(c, p, (x: body.x - at.x, z: body.z - at.z));
       },
     );
   }
@@ -82,24 +102,40 @@ Map<String, Clip> clipsOf(String kind, int stage) {
   return {
     'idle': (
       seconds: comes ? idleLoop : _idleSeconds,
-      paint: (c, t, now) =>
-          w.paintPose(c, comes ? idle(w, t) : w.at(now).$1, _still),
+      paint: (c, t, now, look) => over(c, now, look, (rest) => (rest, _still)),
     ),
     for (final g in Gesture.values)
       if (g.fits(kind, stage))
         g.name: (
           seconds: g.seconds,
-          paint: (c, t, now) {
-            final (p, body) = playGesture(w, g, now, t / g.seconds);
-            w.paintPose(c, p, body);
-          },
+          paint: (c, t, now, look) => over(
+            c,
+            now,
+            look,
+            (rest) => playGesture(w, g, now, t / g.seconds, over: rest),
+          ),
         ),
     'sleep': (
       seconds: sleepSeconds(_asleep),
-      paint: (c, t, now) {
-        final (p, body) = playSleep(w, now, t, _asleep);
-        w.paintPose(c, p, body);
-      },
+      paint: (c, t, now, look) => over(
+        c,
+        now,
+        look,
+        (rest) => playSleep(w, now, t, _asleep, over: rest),
+      ),
+    ),
+    // With no cloth. The way out is the way in, played back.
+    'bed': (
+      seconds: bedSeconds * 2 + _inBed,
+      paint: (c, t, now, look) => over(c, now, look, (rest) {
+        final at = math.min(
+          math.min(t, bedSeconds),
+          bedSeconds * 2 + _inBed - t,
+        );
+        final since = at - bedSleepAt;
+        final (p, body) = playSleep(w, now, since, double.infinity, over: rest);
+        return (toBed(w, p, at).$1, body);
+      }),
     ),
     'walk': part(all, 0, all.waveAt),
     'wave': part(all, all.waveAt, all.waveEnd),
@@ -109,9 +145,16 @@ Map<String, Clip> clipsOf(String kind, int stage) {
     for (final act in GardenAct.values)
       act.name: (
         seconds: act.seconds,
-        paint: (c, t, now) {
+        paint: (c, t, now, _) {
           final tool = act.tool ?? Tool.can;
-          final (p, body) = work(w, act, tool, now, t / act.seconds);
+          final (p, body) = work(
+            w,
+            act,
+            tool,
+            now,
+            t / act.seconds,
+            over: idle(w, now),
+          );
           final from = w.at(now).$2;
           w.paintPose(c, p, (x: body.x - from.x, z: body.z - from.z));
         },
@@ -119,12 +162,12 @@ Map<String, Clip> clipsOf(String kind, int stage) {
     if (egg != null)
       'hatch': (
         seconds: egg.danceEnd,
-        paint: (c, t, _) => paintHatch(c, egg, t),
+        paint: (c, t, _, _) => paintHatch(c, egg, t),
       ),
     if (stage > 1)
       'evolve': (
         seconds: evolvedAt(now),
-        paint: (c, t, _) => paintEvolve(c, old, now, t),
+        paint: (c, t, _, _) => paintEvolve(c, old, now, t),
       ),
   };
 }
@@ -139,8 +182,8 @@ class KitLab extends StatefulWidget {
 class _KitLabState extends State<KitLab> with SingleTickerProviderStateMixin {
   static const String _follow = 'follow finger';
 
-  late final Ticker _ticker = createTicker(_tick)..start();
-  final _frame = ValueNotifier(0.0);
+  late final Ticker _ticker;
+  final _frame = ValueNotifier<double>(0);
   String _kind = species.first;
   int _stage = _stages;
   late Map<String, Clip> _clips = clipsOf(_kind, _stage);
@@ -189,21 +232,21 @@ class _KitLabState extends State<KitLab> with SingleTickerProviderStateMixin {
   });
 
   void _paint(Canvas canvas) {
-    final now = _frame.value, t = now - _from, clip = _clips[_name];
-    if (clip == null) {
-      final (p, body) = follow(_rest, now, _look);
-      _rest.paintPose(canvas, p, body);
-    } else if (t < clip.seconds) {
-      clip.paint(canvas, t, now);
+    final now = _frame.value;
+    final t = now - _from;
+    final clip = _clips[_name];
+    if (clip != null && t < clip.seconds) {
+      clip.paint(canvas, t, now, _look);
     } else {
-      _rest.paintPose(canvas, _rest.at(now).$1, _still);
+      final (p, body) = follow(_rest, now, _look, over: idle(_rest, now));
+      _rest.paintPose(canvas, p, body);
     }
   }
 
   @override
   void initState() {
     super.initState();
-    _ticker;
+    _ticker = createTicker(_tick)..start();
   }
 
   @override

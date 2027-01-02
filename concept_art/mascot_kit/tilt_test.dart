@@ -9,7 +9,9 @@ import 'cast.dart';
 import 'harness.dart';
 
 const String _out = 'concept_art/mascot_kit/panel/gills_tilt.png';
-const double _cell = 640, _head = 50, _zoom = 1.6;
+const double _cell = 640;
+const double _head = 50;
+const double _zoom = 1.6;
 const List<double> _tips = [0, 5, 10, 15, 20];
 
 void main() {

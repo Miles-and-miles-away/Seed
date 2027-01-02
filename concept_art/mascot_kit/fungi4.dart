@@ -71,7 +71,8 @@ const List<List<(double, double)>> _network = [
   [(268, 56), (250, 72), (240, 92)],
 ];
 // The threads pass under the feet, not in front of them.
-const double _threadUp = 5, _threadOut = 130;
+const double _threadUp = 5;
+const double _threadOut = 130;
 
 final Map<String, Pose> fungi4Poses = castPoses(
   34,
@@ -113,14 +114,16 @@ const List<List<double>> _babySpots = [
 ];
 const double _babyEye = 3.2;
 // The lowest point under the foot, and the height of the whole baby.
-const double _babyLow = 2.7, _babyHigh = 18;
+const double _babyLow = 2.7;
+const double _babyHigh = 18;
 
 Form _babyBody(Offset foot, double k, double yaw) =>
     Form(_scaled(_babyStem, k), origin: foot, yaw: yaw, capBot: 2 * k);
 
 /// One baby mushroom of size [k] on the ground point [foot].
 void _drawBaby(Canvas canvas, Offset foot, double k, double yaw) {
-  final s = _babyBody(foot, k, yaw), stem = s.outline().path;
+  final s = _babyBody(foot, k, yaw);
+  final stem = s.outline().path;
   final cap = Form(
     _scaled(_babyDome, k),
     origin: s.pt(0, _babyRim * k, 0),
@@ -173,9 +176,11 @@ void _drawBabies(Canvas canvas, Pose p, {required bool front}) {
 /// The threads lie on the ground, so the feet and the body cover them. They
 /// have no height, so they go in to the feet.
 void _drawNetwork(Canvas canvas, Pose p) {
-  final grown = p.grown(0), threads = <_Thread>[];
+  final grown = p.grown(0);
+  final threads = <_Thread>[];
   for (final t in _network) {
-    final from = t.first.$2, to = t.last.$2;
+    final from = t.first.$2;
+    final to = t.last.$2;
     final share = (_threadOut * grown - from) / (to - from);
     if (share <= 0) continue;
     final line = _curve([
@@ -195,7 +200,8 @@ void _drawNetwork(Canvas canvas, Pose p) {
   if (threads.isNotEmpty) drawLimbs(canvas, threads, _spot, _shade);
 }
 
-final Kept _far = Kept(), _near = Kept();
+final Kept _far = Kept();
+final Kept _near = Kept();
 
 void drawFungi4Crown(Canvas canvas, Pose p) => _drawWideCrown(
   canvas,

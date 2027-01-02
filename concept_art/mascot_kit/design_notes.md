@@ -89,8 +89,8 @@ The rules are in `Plan/PDR_MASCOT_KIT.md`. This file holds the values.
   - `wink`: 1 closes the eye on the right of the screen, -1 the other one.
   - `nearFrom`: the yaw where the near arm starts to come before the body.
   - `tip`: the fungi cap tips by this angle in depth, from stage 2. Above 0 it
-    tips back, and below 0 it tips to the viewer. The default is 0. Only
-    `hatTip` uses it, below 0. The lean and the sway
+    tips back, and below 0 it tips to the viewer. The default is 0.
+    `hatTip` and `follow` use it, below 0. The lean and the sway
     turn the drawing on the screen only, so they do not show the gills.
   - `armR`, `legR` are the right side of the character (x below 0).
 - Limits, all clamped in `solve`: swing -25 to 60, lift 0 to 160, bend 0
@@ -175,7 +175,7 @@ left foot lifted:
   | size | 1.25 | 1.25 | 1.58 |
   | `_base1`, form origin height | 48 | 41 | 37 |
   | widest half width | 51 | 60 | 44 |
-  | eye | 17 | 18.5 | 14 |
+  | eye | 16.3 | 18.5 | 16.1 |
   | rest yaw | 30 | 24 | 34 |
   | front body area, box units | 13461 | 13705 | 13608 |
 
@@ -223,7 +223,7 @@ left foot lifted:
   | widest half width | 50 (hem) | 62 | 64.5 (cap), 44.5 (stem) |
   | leg | 56 | 60 | 45 |
   | arm bones | 19 + 19 | 14.5 + 14.5 | 12.5 + 12.5 |
-  | eye | 13.1 | 14.6 | 10.8 |
+  | eye | 12.5 | 14.6 | 12 |
   | rest yaw | 30 | 24 | 34 |
   | front body area, box units | 25560 | 26526 | 25479 |
 
@@ -280,7 +280,7 @@ left foot lifted:
   | widest half width | 62 (hem) | 67.5 | 75.5 (cap), 47.5 (stem) |
   | leg | 56 | 62 | 48 |
   | arm bones | 20 + 20 | 15.5 + 15.5 | 13.5 + 13.5 |
-  | eye | 13.5 | 15 | 11.3 |
+  | eye | 12.9 | 15 | 12.4 |
   | rest yaw | 30 | 24 | 34 |
   | front body area, box units | 30656 | 31161 | 30726 |
 
@@ -511,6 +511,15 @@ One method makes all three stages. `gaits` holds the values that change:
   body hides the far hand and the can. Stage 1 turns more, because the mouth
   must reach past the body.
 - `Walker.wait` gives time for the work between the two trips.
+- The ground parts stay up for garden work and sink only for the walk (owner
+  decision). They grow when the mascot arrives, before the work starts.
+- The arms and the tool go in front of the ground parts (`groundFirst`). Beyond
+  36 degrees the near parts touch the body in the view, so they go after it.
+- `Walker.at` takes the `clock` of the rest. If not, the walk starts at breath 0
+  and the body steps by up to about 3 px.
+- `makeWay` brings the companions home in the first 0.5 s of a walk or of the
+  work, and back in the last 0.5 s. If not, a fish jumps up to 174 units in one
+  frame. It reads `idle` in each frame, so `idle` needs no restart after it.
 
 ### Hatch, change of stage, pointer and idle (`routines.dart`)
 

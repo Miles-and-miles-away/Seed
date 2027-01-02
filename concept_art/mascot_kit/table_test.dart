@@ -1,3 +1,4 @@
+// ignore_for_file: do_not_use_environment, avoid_redundant_argument_values
 // The light table: named drawings in a grid, or on one cell with ONION.
 // flutter test --no-pub --dart-define=SHOW=dot:small,big@110 \
 //   concept_art/mascot_kit/table_test.dart

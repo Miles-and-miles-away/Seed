@@ -46,7 +46,8 @@ class _Thread extends ArmView {
 
   @override
   Offset at(double t) {
-    final x = t * (path.length - 1), i = x.floor().clamp(0, path.length - 2);
+    final x = t * (path.length - 1);
+    final i = x.floor().clamp(0, path.length - 2);
     return Offset.lerp(path[i], path[i + 1], x - i)!;
   }
 }
@@ -69,7 +70,8 @@ void _drawThread(Canvas canvas, Form s, Pose p) {
 
 void drawFungi1(Canvas canvas, Pose p) {
   beginBody(canvas, fungi1Size, _line, p);
-  final s = fungi1Form(p), o = s.outline();
+  final s = fungi1Form(p);
+  final o = s.outline();
   holdInMouth(canvas, p, s, _face1, fungi1Size, front: false);
   _drawThread(canvas, s, p);
   tone(

@@ -68,7 +68,9 @@ final Map<String, Pose> seedPoses = castPoses(
 const double _leafLit = 0.4;
 
 void _leafAt(Canvas canvas, Offset b, Offset d, double w) {
-  final len = d.distance, u = unit(d), side = dot(normal(u), toLight);
+  final len = d.distance;
+  final u = unit(d);
+  final side = dot(normal(u), toLight);
   final n = normal(u) * (side < 0 ? 1.0 : -1.0);
   final lit = 1 - math.min(side.abs() / _leafLit, 1.0);
   final low = [
@@ -100,7 +102,8 @@ void _leafAt(Canvas canvas, Offset b, Offset d, double w) {
 typedef _Leaf = (V3, double);
 const List<_Leaf> _pair = [(V3(40, 26, -12), 15.5), (V3(-38, 22, 12), 14.5)];
 
-const double _shakes = 5, _flutter = 17;
+const double _shakes = 5;
+const double _flutter = 17;
 
 /// How far leaf [i] is from its rest, -1 to 1. Neighbours go opposite ways.
 double _shiver(Pose p, int i) =>
@@ -119,7 +122,8 @@ void _sprout(Canvas canvas, Form s, Pose p, double high, List<_Leaf> leaves) {
   canvas.drawPath(stem, Paint()..color = _leafShade);
   penPts(canvas, [b - n * 4.6, t - n * 3], const [1.6, 1.4]);
   penPts(canvas, [b + n * 4.6, t + n * 3], const [2.6, 2.2]);
-  final c = cosD(p.yaw), sn = sinD(p.yaw);
+  final c = cosD(p.yaw);
+  final sn = sinD(p.yaw);
   // A leaf that points at the viewer keeps most of its length.
   final lone = leaves.length == 1;
   void leaf(_Leaf l) {

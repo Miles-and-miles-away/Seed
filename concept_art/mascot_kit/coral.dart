@@ -32,6 +32,7 @@ const Skel coralSkel = Skel(
   leg: 58,
   arm: ArmSpec.fin(13, 13, 11, 2.8),
   foot: Size(28, 21.5),
+  bedSize: 0.96,
 );
 // The eye width is from the app rig at this body size.
 const Face _face = Face(
@@ -165,7 +166,7 @@ void _drawBody(
 void drawCoral(Canvas canvas, Pose p) {
   const root = stand;
   final b = solve(coralSkel, p);
-  beginBody(canvas, coralSkel.size, _line, p);
+  beginBody(canvas, coralSkel.sizeOf(p), _line, p);
   final s = coralForm(p);
   final o = s.outline();
   drawArms(canvas, root, p, coralSkel, b, _body, _shade, o.path, front: false);

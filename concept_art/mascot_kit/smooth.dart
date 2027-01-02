@@ -9,8 +9,10 @@ import 'fungi.dart';
 import 'kit.dart';
 import 'seed.dart';
 
-const double cellWide = 640, cellHigh = 480;
-const double figureHigh = 200, groundY = 330;
+const double cellWide = 640;
+const double cellHigh = 480;
+const double figureHigh = 200;
+const double groundY = 330;
 const int filmFrames = 276;
 const double restSeconds = 1;
 const List<double> blinks = [0.5, 3.4, 8.4];
@@ -88,22 +90,22 @@ class Gait {
     required this.groove,
   });
 
-  final double cadence,
-      waveAt,
-      waddle,
-      topSway,
-      squash,
-      bounce,
-      late,
-      leap,
-      down,
-      push,
-      air,
-      settle,
-      crush,
-      land,
-      beat,
-      groove;
+  final double cadence;
+  final double waveAt;
+  final double waddle;
+  final double topSway;
+  final double squash;
+  final double bounce;
+  final double late;
+  final double leap;
+  final double down;
+  final double push;
+  final double air;
+  final double settle;
+  final double crush;
+  final double land;
+  final double beat;
+  final double groove;
 }
 
 const Map<int, Gait> gaits = {
@@ -183,12 +185,18 @@ const Map<int, Gait> gaits = {
 
 // A companion: its lag, its turn after the body, and its float in seconds, and
 // the height of the float. A bird in the air stays clear of the canopy.
-const double _followLate = 0.35, _lookLate = 0.12, _lookSeconds = 0.5;
-const double _floatSeconds = 2.7, _float = 3, _flySeconds = 0.7;
-const double _clear = 14, _wingSeconds = 0.25;
+const double _followLate = 0.35;
+const double _lookLate = 0.12;
+const double _lookSeconds = 0.5;
+const double _floatSeconds = 2.7;
+const double _float = 3;
+const double _flySeconds = 0.7;
+const double _clear = 14;
+const double _wingSeconds = 0.25;
 // The bird has no front view: at the top of a small arc its turn goes from this
 // yaw to the same yaw on the other side.
-const double _birdYaw = 40, _arc = 12;
+const double _birdYaw = 40;
+const double _arc = 12;
 
 /// The wing angle of a bird that flies.
 double wingAt(double t) => 20 + 50 * math.cos(t * 2 * math.pi / _wingSeconds);
@@ -197,23 +205,43 @@ double wingAt(double t) => 20 + 50 * math.cos(t * 2 * math.pi / _wingSeconds);
 double birdTurn(double share) =>
     share < 0.5 ? share * 2 * _birdYaw : 180 - (1 - share) * 2 * _birdYaw;
 
+/// The share that gives [turn] in [birdTurn].
+double birdShare(double turn) =>
+    turn < 90 ? turn / (2 * _birdYaw) : 1 - (180 - turn) / (2 * _birdYaw);
+
 // A fish that leads swims this share of the lag ahead, clear of the crown.
 const double _lead = -0.25;
 const double _leafLag = 1.6;
 
 // The motion values of the app, in degrees or as shares.
-const double _breathSeconds = 3.6, _breath = 0.016, _breathTop = 2.9;
+const double _breathSeconds = 3.6;
+const double _breath = 0.016;
+const double _breathTop = 2.9;
 const double _breathArm = 3.4;
-const double _waveSeconds = 1.6, _waveEdge = 0.22, _waveTop = 6.9;
-const double _waveRoll = 2.6, _waveOther = 14, _waveSwings = 3;
-const double _shutSeconds = 0.083, _holdSeconds = 0.05, _openSeconds = 0.133;
+const double _waveSeconds = 1.6;
+const double _waveEdge = 0.22;
+const double _waveTop = 6.9;
+const double _waveRoll = 2.6;
+const double _waveOther = 14;
+const double _waveSwings = 3;
+const double _shutSeconds = 0.083;
+const double _holdSeconds = 0.05;
+const double _openSeconds = 0.133;
 
-const double _armSwing = 30, _armMid = 5, _armFlap = 10;
+const double _armSwing = 30;
+const double _armMid = 5;
+const double _armFlap = 10;
 // The front view shows only the sideways part of an arm, so it flaps as in the
 // app. The far arm also flaps, higher, so that its hand clears the body.
-const double _frontMid = 9, _frontFlap = 19.5, _farLift = 80, _farFlap = 12;
+const double _frontMid = 9;
+const double _frontFlap = 19.5;
+const double _farLift = 80;
+const double _farFlap = 12;
 // The near arm changes its order with the hand clear of the body.
-const double _startLift = 72, _passLift = 45, _passSwing = -25, _passFrom = 16;
+const double _startLift = 72;
+const double _passLift = 45;
+const double _passSwing = -25;
+const double _passFrom = 16;
 // The steps in which the arm goes up before the first turn.
 const double _armsUp = 0.6;
 const double _walkLean = 5;
@@ -221,79 +249,131 @@ const double _walkLean = 5;
 // Stage 1 goes by hops: their number, the way to one side in film pixels, the
 // film pixels for each cell unit, the seconds in the air, and the height.
 const int hops = 11;
-const double _hopWay = 270, _ballScale = 0.9, hopAir = 0.3, _hopHigh = 0.17;
+const double _hopWay = 270;
+const double _ballScale = 0.9;
+const double hopAir = 0.3;
+const double _hopHigh = 0.17;
 // Its greeting: seconds, tilt, and the height of the bounce in units.
-const double _greetSeconds = 2, _greetRoll = 9, _rockUp = 5, _greetTop = 2;
+const double _greetSeconds = 2;
+const double _greetRoll = 9;
+const double _rockUp = 5;
+const double _greetTop = 2;
 
 // The squash goes from -1 in the crouch to these values: at the push, before
 // the landing and in the overshoot of the settle.
-const double _tall = 0.5, _fall = 0.35, _over = 0.22;
+const double _tall = 0.5;
+const double _fall = 0.35;
+const double _over = 0.22;
 // Above 2 the jump hangs at its top.
 const double _hang = 2.4;
 // Shares of the leg: the lower hips in a crouch, the higher hips in a stretch,
 // and the feet that go up below the body in the air.
-const double _kneel = 0.11, _tiptoe = 0.06, _tuck = 0.08;
+const double _kneel = 0.11;
+const double _tiptoe = 0.06;
+const double _tuck = 0.08;
 // What follows late: seconds for each unit of [Gait.late], and degrees.
-const double _lagSeconds = 0.08, _topThrow = 11, _hopTop = 18, _armThrow = 12;
-const double _join = 0.22, _pause = 0.3, _endRest = 1.5;
+const double _lagSeconds = 0.08;
+const double _topThrow = 11;
+const double _hopTop = 18;
+const double _armThrow = 12;
+const double _join = 0.22;
+const double _pause = 0.3;
+const double _endRest = 1.5;
 // After the wave the body goes back to its rest yaw with one small step a foot.
-const double _backSeconds = 0.6, _backLift = 0.12;
+const double _backSeconds = 0.6;
+const double _backLift = 0.12;
 
 // The dance, from the app: two bars, the hips as a share of the hip width, the
 // free foot as a share of the leg, and the top part in degrees.
-const int danceBeats = 8, shortBeats = 4, evolveBeats = 2;
-const double _danceHip = 0.35, _danceLift = 0.12, _danceTop = 8;
-const double _danceDip = 0.85, _danceTall = 0.25;
+const int danceBeats = 8;
+const int shortBeats = 4;
+const int evolveBeats = 2;
+const double _danceHip = 0.35;
+const double _danceLift = 0.12;
+const double _danceTop = 8;
+const double _danceDip = 0.85;
+const double _danceTall = 0.25;
 // The parts on the ground: the seconds that one takes to sink and to grow, the
 // seconds from the first to the last one, the wait after the dance and the rest
 // after the growth. [_crest] is the share of the way up to the overshoot.
-const double _sinkSeconds = 0.38, _sinkSpread = 0.17;
-const double _growSeconds = 0.75, _growSpread = 0.6, _growWait = 0.3;
-const double _grownRest = 0.5, _crest = 0.7, _overgrow = 0.06;
+const double _sinkSeconds = 0.38;
+const double _sinkSpread = 0.17;
+const double _growSeconds = 0.75;
+const double _growSpread = 0.6;
+const double _growWait = 0.3;
+const double _grownRest = 0.5;
+const double _crest = 0.7;
+const double _overgrow = 0.06;
 // The way that a companion goes up, late, when the body jumps.
-const double _fishRise = 7, _birdRise = 15;
+const double _fishRise = 7;
+const double _birdRise = 15;
 
 const int steps = 15;
 // Shares of the leg: the lift of a passing foot and the lower hips at a contact.
-const double _lift = 0.12, _frontLift = 0.2, _drop = 0.04, _frontDrop = 0.08;
+const double _lift = 0.12;
+const double _frontLift = 0.2;
+const double _drop = 0.04;
+const double _frontDrop = 0.08;
 // The passing foot of the walk view stays below the body. It goes up early and
 // comes down softly, passes the other foot fast between these shares of a step,
 // and goes round its viewer side by a share of the hip width.
-const double _liftEarly = 0.7, _passStart = 0.15, _passEnd = 0.75, _round = 0.4;
+const double _liftEarly = 0.7;
+const double _passStart = 0.15;
+const double _passEnd = 0.75;
+const double _round = 0.4;
 
 // The skip. One step place is a step and a hop on the same foot, so the body goes
 // up twice in a cycle. First its places each second as a share of [Gait.cadence],
 // then the number of steps and of skips for one trip of the same length, and
 // the hops of stage 1 for a shorter one.
 const double _skipCadence = 0.64;
-const int tripSteps = 9, tripSkips = 5, tripHops = 6;
+const int tripSteps = 9;
+const int tripSkips = 5;
+const int tripHops = 6;
 // Shares of a step place: the push and the landing of the hop. Then the two
 // places of the foot on the path.
-const double skipUp = 0.32, skipDown = 0.72, _stepAt = 0.2, _hopTo = 0.76;
+const double skipUp = 0.32;
+const double skipDown = 0.72;
+const double _stepAt = 0.2;
+const double _hopTo = 0.76;
 // The height of the hop as a share of [Gait.leap], the squash as a share of
 // [Gait.crush], and the part of [_hopTop] that the top gets.
-const double _skipHigh = 0.5, _skipCrush = 0.8, _skipTop = 0.5;
+const double _skipHigh = 0.5;
+const double _skipCrush = 0.8;
+const double _skipTop = 0.5;
 // The knee: shares of the leg up and ahead, and the time when it is ahead.
-const double _kneeUp = 0.32, _kneeAhead = 0.5, _kneeAt = 0.45;
+const double _kneeUp = 0.32;
+const double _kneeAhead = 0.5;
+const double _kneeAt = 0.45;
 // The other foot in the hop: shares of the leg behind and below the body.
-const double _trail = 0.15, _reach = 0.14;
+const double _trail = 0.15;
+const double _reach = 0.14;
 // The lower hips of a landing, less than [_kneel], so that both feet show.
 const double _skipKneel = 0.04;
 // The share of a step place that the last step takes.
 const double _closing = 0.5;
 // The arms in degrees: the middle, the swing, the lift to the side, and the elbow
 // of the arm in front.
-const double _skipMid = 15, _skipSwing = 45, _skipLift = 22, _skipBend = 25;
+const double _skipMid = 15;
+const double _skipSwing = 45;
+const double _skipLift = 22;
+const double _skipBend = 25;
 const double _tripRest = 0.8;
 
 /// The feet of the walk view go on one line, so no contact closes them.
-const double _narrow = 0.9, _hipShift = 0.06, _openShift = 0.18;
+const double _narrow = 0.9;
+const double _hipShift = 0.06;
+const double _openShift = 0.18;
 // Half the steps of the turn at the far end.
-const double _turnHalf = 1.7, _frontTurnHalf = 1.3;
+const double _turnHalf = 1.7;
+const double _frontTurnHalf = 1.3;
 // For one degree of turn in a step: the lean into the turn and the lag of the
 // top part, then the shares of the lean against it before and after.
-const double _turnLean = 0.1, _turnTop = 0.14;
-const double _before = 0.35, _after = 0.3, _apart = 1.7;
+const double _turnLean = 0.1;
+const double _turnTop = 0.14;
+const double _before = 0.35;
+const double _after = 0.3;
+const double _apart = 1.7;
 
 typedef _Ground = ({double x, double z});
 
@@ -367,10 +447,14 @@ class Walker {
     _rest = sheets[who]!.drawings['rest']!;
     _wave = sheets[who]!.drawings['waveA'] ?? _rest;
     final leg = way / unit;
-    var x = 0.0, z = 0.0, far = 0.0;
+    var x = 0.0;
+    var z = 0.0;
+    var far = 0.0;
     for (var i = 0; i <= _n * _fine; i++) {
       _way.add((x: x, z: z));
-      final u = i / _fine, yaw = _heading(u), v = _speed(u) / _fine;
+      final u = i / _fine;
+      final yaw = _heading(u);
+      final v = _speed(u) / _fine;
       x += v * sinD(yaw);
       z += v * cosD(yaw);
       far = math.max(far, x.abs());
@@ -380,8 +464,8 @@ class Walker {
     stride = before != null
         ? before!._far * before!.stride / far
         : (trip ? Walker(who, height).stride : leg / far);
-    final mid = _left ? -far / 2 : far / 2,
-        from = before?._way.last.z ?? (trip ? -z * stride : 0);
+    final mid = _left ? -far / 2 : far / 2;
+    final from = before?._way.last.z ?? (trip ? -z * stride : 0);
     for (final (i, p) in _way.indexed) {
       _way[i] = (x: (p.x - mid) * stride, z: from + p.z * stride);
     }
@@ -397,7 +481,11 @@ class Walker {
   static const int _fine = 100;
 
   final String who;
-  final bool front, acts, trip, skips, still;
+  final bool front;
+  final bool acts;
+  final bool trip;
+  final bool skips;
+  final bool still;
   final Walker? before;
 
   /// The film time when a character at rest starts its short dance, or null.
@@ -414,12 +502,15 @@ class Walker {
 
   /// The film pixels of one skeleton unit, the height of the character in these
   /// units, and the film pixels of its way to one side.
-  late final double unit, high, way;
+  late final double unit;
+  late final double high;
+  late final double way;
 
   /// The body travel for one step.
   late final double stride;
   late final double _far;
-  late final Pose _rest, _wave;
+  late final Pose _rest;
+  late final Pose _wave;
   final List<_Ground> _way = [];
 
   String get _kind => stage == 2 ? who : who.substring(0, who.length - 1);
@@ -449,7 +540,7 @@ class Walker {
   double get tripEnd => stage == 4 ? growAt + _growRest : end + _tripRest;
 
   double get waveAt => trip ? _never : gait.waveAt;
-  static const double _never = 1e6;
+  static const double _never = 1000000000000;
   double get waveEnd => waveAt + (ball ? _greetSeconds : _waveSeconds);
   double get jumpAt =>
       acts ? waveEnd + _backSeconds + _pause / 2 : double.infinity;
@@ -484,13 +575,12 @@ class Walker {
   };
 
   /// How much of the ground part [i] shows. The last one to grow sinks first.
-  double _grown(double t, int i) {
-    final late = i / (parts - 1);
-    final x = t < begin
-        ? (begin - _sinkSpread * late - t) / _sinkSeconds
-        : (t - growAt - _growSpread * late) / _growSeconds;
-    return _growth(x);
-  }
+  double _grown(double t, int i) =>
+      t < begin ? _sinking(begin - t, i) : growing(t - growAt, i);
+
+  /// How much of the ground part [i] shows [left] seconds before all are gone.
+  double _sinking(double left, int i) =>
+      _growth((left - _sinkSpread * i / (parts - 1)) / _sinkSeconds);
 
   /// How much of the ground part [i] shows [t] seconds after the growth starts.
   double growing(double t, int i) =>
@@ -531,7 +621,8 @@ class Walker {
   double _heading(double u) => trip ? _oneWay(u) : _wayAndBack(u);
 
   double _oneWay(double u) {
-    final from = _left ? frontYaw : _rest.yaw, to = _left ? -walkYaw : walkYaw;
+    final from = _left ? frontYaw : _rest.yaw;
+    final to = _left ? -walkYaw : walkYaw;
     return from +
         (to - from) * smoothstep(_armsUp * _soft, 1.9 * _soft, u) +
         (frontYaw - to) * smoothstep(_n - _endFrom * _soft, _n * 1.0, u);
@@ -544,8 +635,10 @@ class Walker {
       (walkYaw + frontYaw) * smoothstep(_n - _endFrom, _n - _endTo, u);
 
   _Ground _path(double u) {
-    final i = (u * _fine).clamp(0.0, _way.length - 1.0), a = _way[i.floor()];
-    final b = _way[i.ceil()], t = i - i.floor();
+    final i = (u * _fine).clamp(0.0, _way.length - 1.0);
+    final a = _way[i.floor()];
+    final b = _way[i.ceil()];
+    final t = i - i.floor();
     return (x: mix(a.x, b.x, t), z: mix(a.z, b.z, t));
   }
 
@@ -585,7 +678,8 @@ class Walker {
     final u = n < (skips && hopped ? 0 : 1)
         ? 0.0
         : (n >= _n - 1 ? _n * 1.0 : n + at);
-    final still = u == 0 || u == _n, yaw = _yaw(u);
+    final still = u == 0 || u == _n;
+    final yaw = _yaw(u);
     final inward = still || front ? 0.0 : _narrow * (1 - _facing(yaw));
     final side = (i == 0 ? -1 : 1) * k.hipX * (1 - inward);
     return (_add(_path(u), yaw, side, k.hipZ), yaw);
@@ -618,12 +712,15 @@ class Walker {
   /// The squash and the height share of the hops on the way. The last place of a
   /// skip has no hop.
   (double, double) _hop(double t) {
-    final step = 1 / cadence, v = t - start - (skips ? skipUp * step : 0);
+    final step = 1 / cadence;
+    final v = t - start - (skips ? skipUp * step : 0);
     final air = skips ? (skipDown - skipUp) * step : hopAir;
     final last = _n - (skips ? 2 : 1);
-    final i = (v / step).floor().clamp(0, last), s = v - i * step;
+    final i = (v / step).floor().clamp(0, last);
+    final s = v - i * step;
     if (s < air || i == last) return _leap(s, air);
-    final x = (s - air) / (step - air), from = mix(_fall, _tall, x);
+    final x = (s - air) / (step - air);
+    final from = mix(_fall, _tall, x);
     return (from - (from + gait.land) * math.sin(math.pi * x), 0);
   }
 
@@ -654,12 +751,15 @@ class Walker {
 
   /// Companion [i] follows the path late, with no part in the waddle. Its place
   /// is relative to the ground point [body].
-  Drift _drift(double t, int i, _Ground body) {
-    final now = _path(_u(t)), then = _path(_u(t - _followLate * (1 + i * 0.3)));
+  Drift _drift(double t, int i, _Ground body, double? clock) {
+    final now = _path(_u(t));
+    final then = _path(_u(t - _followLate * (1 + i * 0.3)));
     // Fish 0 is on the left, fish 1 on the right.
-    final lag = then.x - now.x, fish = _kind == 'coral';
+    final lag = then.x - now.x;
+    final fish = _kind == 'coral';
     final near = fish && (i == 0 ? lag > 0 : lag < 0);
-    final late = i * _lookLate, mid = _turnAt;
+    final late = i * _lookLate;
+    final mid = _turnAt;
     final back = fish ? mid : mid + _followLate - _lookSeconds / 2;
     final turnsBack = trip && !_left ? double.infinity : end;
     double part(double from) =>
@@ -673,9 +773,7 @@ class Walker {
     double arc(double from) => fish ? 0 : _arc * math.sin(math.pi * part(from));
     final free = fish ? 1.0 : _fly(t);
     final jump = _span(t - late, takeoff - 0.3, landing + 0.8, 0.5);
-    final float = math.sin(
-      t * 2 * math.pi / _cycle(_floatSeconds * (1 + i * 0.2)),
-    );
+    final float = math.sin(_clocked(t, clock, _floatSeconds * (1 + i * 0.2)));
     return (
       by: Offset(
         (now.x - body.x + lag * (near ? _lead : 1)) * free,
@@ -689,9 +787,13 @@ class Walker {
     );
   }
 
-  /// The pose at [t] seconds and the place of the body on the ground.
-  (Pose, _Ground) at(double t) {
-    if (before != null && t < since) return before!.at(t);
+  double _clocked(double t, double? clock, double seconds) =>
+      (clock ?? t) * 2 * math.pi / (clock == null ? _cycle(seconds) : seconds);
+
+  /// The pose at [t] seconds and the place of the body on the ground. With the
+  /// [clock] of the idle pose, the breath and the blinks go on from it.
+  (Pose, _Ground) at(double t, {double? clock}) {
+    if (before != null && t < since) return before!.at(t, clock: clock);
     final Gait(
       :waddle,
       :topSway,
@@ -711,7 +813,7 @@ class Walker {
         smoothstep(0, 1.2 * _soft, u) *
         (1 - smoothstep(_n - 1.2 * _soft, _n * 1.0, u));
     final side = on * math.sin(phase);
-    final breathing = t * 2 * math.pi / _cycle(_breathSeconds);
+    final breathing = _clocked(t, clock, _breathSeconds);
     // The lean goes on after the last step.
     final v = (t - start) * cadence;
     double turned(double late) =>
@@ -756,8 +858,8 @@ class Walker {
         : side * shift + sideways * _danceHip * k.hipX;
     final body = _add(_path(u), yaw, over, 0);
     final stand = k.leg * cosD(standKnee / 2);
-    final flight = rise / (gait.leap * high),
-        tuck = skips ? 0.0 : _tuck * k.leg * flight;
+    final flight = rise / (gait.leap * high);
+    final tuck = skips ? 0.0 : _tuck * k.leg * flight;
     final hipY =
         stand -
         on * (front ? _frontDrop : _drop) * k.leg +
@@ -765,7 +867,8 @@ class Walker {
         q * (q < 0 ? (skips ? _skipKneel : _kneel) : _tiptoe) * k.leg +
         (skips ? _reach * k.leg * flight / _skipHigh : 0);
 
-    final n = math.min(u.floor(), _n - 1), s = u - n;
+    final n = math.min(u.floor(), _n - 1);
+    final s = u - n;
     final stretch =
         1 -
         (skips ? 0 : on * squash * (1 - side.abs())) +
@@ -776,7 +879,7 @@ class Walker {
     LegPose leg(int i) {
       final stands = support(n) == i;
       var (foot, footYaw) = _plant(stands ? n : n - 1, i, hopped: !stands);
-      final free = math.max(0.0, (i == 0 ? 1 : -1) * sideways);
+      final free = math.max<double>(0, (i == 0 ? 1 : -1) * sideways);
       var lift = tuck + free * free * _danceLift * k.leg;
       if (back > 0) {
         final f = (back * 2 - i).clamp(0.0, 1.0);
@@ -786,12 +889,15 @@ class Walker {
       } else if (skips && n < _n - 1) {
         // A foot in the air goes with the body, from place to place.
         final (to, toYaw) = _plant(stands ? n : n + 1, i, hopped: stands);
-        final off = stands ? skipUp : 0.0, down = stands ? skipDown : 1.0;
+        final off = stands ? skipUp : 0.0;
+        final down = stands ? skipDown : 1.0;
         if (s >= down) {
           (foot, footYaw) = (to, toYaw);
         } else if (s > off) {
           final f = smoothstep(off, stands ? down : _kneeAt, s);
-          final a = _path(n + off), b = _path(n + down), now = _path(u);
+          final a = _path(n + off);
+          final b = _path(n + down);
+          final now = _path(u);
           final arch = math.sin(math.pi * (s - off) / (down - off));
           final ahead = stands ? -_trail : _kneeAhead;
           foot = _add(
@@ -809,7 +915,7 @@ class Walker {
       } else if (!stands) {
         final (to, toYaw) = _plant(n + 1, i);
         // The last step of a skip is quick, or the hem hides the foot.
-        final way = skips ? math.min(1.0, s / _closing) : s;
+        final way = skips ? math.min<double>(1, s / _closing) : s;
         final f = front ? _ease(s) : smoothstep(_passStart, _passEnd, way);
         final round = -_round * k.hipX * sinD(yaw) / sinD(walkYaw);
         foot = _add(
@@ -826,7 +932,8 @@ class Walker {
                 ? math.sqrt(math.sin(math.pi * s))
                 : math.sin(math.pi * math.pow(way, _liftEarly)));
       }
-      final dx = (foot.x - body.x) * wide, dz = (foot.z - body.z) * wide;
+      final dx = (foot.x - body.x) * wide;
+      final dz = (foot.z - body.z) * wide;
       final x = dx * cosD(yaw) - dz * sinD(yaw);
       final z = dx * sinD(yaw) + dz * cosD(yaw) - k.hipZ;
       return legTo(k, i, x, z, hipY - lift, footYaw - yaw);
@@ -835,15 +942,16 @@ class Walker {
     // The arms go up late and come down late.
     final reach =
         _ease((t - takeoff + 0.04) / 0.28) * (1 - _ease((t - landing) / 0.36));
-    final hang = _rest.armR,
-        pump = on * (skips ? -math.sin(phase - late / 2) : math.cos(phase));
+    final hang = _rest.armR;
+    final pump = on * (skips ? -math.sin(phase - late / 2) : math.cos(phase));
     final open = _open(yaw);
     final home = _loops ? _ease(back) : 0.0;
     final pass = [
       for (final i in const [0, 1]) _passes(u, i) * (1 - home),
     ];
     ArmPose arm(int i) {
-      final way = i == 0 ? 1 : -1, raise = i == 1 ? up : 0.0;
+      final way = i == 0 ? 1 : -1;
+      final raise = i == 1 ? up : 0.0;
       final far = on * smoothstep(0.2, 0.6, -way * sinD(yaw)) * _farShows;
       final flap = way * side * mix(_armFlap, _frontFlap, open);
       final near =
@@ -852,7 +960,7 @@ class Walker {
           flap +
           (skips ? on * _skipLift : 0);
       // An arm in front goes in the walk direction. To the side it is a stump.
-      final front = skips ? math.max(0.0, way * pump) : 0.0;
+      final front = skips ? math.max<double>(0, way * pump) : 0.0;
       final lift = mix(
         near * (1 - front),
         _farLift + _farFlap * way * side,
@@ -921,7 +1029,9 @@ class Walker {
         armL: arm(1),
         legR: ball ? const LegPose() : leg(0),
         legL: ball ? const LegPose() : leg(1),
-        blink: _blink(still ? t % _blinkLoop : t, _blinks),
+        blink: clock == null
+            ? _blink(still ? t % _blinkLoop : t, _blinks)
+            : _blink(clock % _blinkLoop, blinks),
         smile: [
           up,
           dance,
@@ -944,7 +1054,7 @@ class Walker {
         fly: _fly(t),
         wing: _fly(t) * wingAt(t),
         drift: [
-          for (final i in const [0, 1]) _drift(t, i, body),
+          for (final i in const [0, 1]) _drift(t, i, body, clock),
         ],
         ground: [for (var i = 0; i < parts; i++) _grown(t, i)],
       ),

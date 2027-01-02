@@ -79,7 +79,8 @@ Future<void> _shot(
     final raw = (await image.toByteData())!;
     for (var i = 0; i < panels.length; i++) {
       for (final (dx, dy) in _corners(cell)) {
-        final x = cell * (i % cols) + dx, y = cell * (i ~/ cols) + dy;
+        final x = cell * (i % cols) + dx;
+        final y = cell * (i ~/ cols) + dy;
         if (raw.getUint32((y * cols * cell + x) * 4) != 0xFFFFFFFF) {
           throw StateError('${panels[i].name}: background is not white');
         }
@@ -96,7 +97,7 @@ Future<void> _shot(
 /// Writes still.png and frames/ to [folder], and the film to [film] or to
 /// film.mp4 there.
 ///
-/// With --dart-define=AT=<seconds> it writes only look.png: all panels at
+/// With `--dart-define=AT=<seconds>` it writes only look.png: all panels at
 /// that time, 900 px each.
 Future<void> renderFilm(
   String folder,
@@ -104,6 +105,7 @@ Future<void> renderFilm(
   double seconds = 8,
   String? film,
 }) async {
+  // ignore: do_not_use_environment
   const at = String.fromEnvironment('AT');
   if (at.isNotEmpty) {
     await _shot(

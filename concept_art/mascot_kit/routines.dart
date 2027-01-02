@@ -1,16 +1,24 @@
 part of 'gestures.dart';
 
-typedef _Placed = (Pose, ({double x, double z}));
+typedef Placed = (Pose, ({double x, double z}));
 
 // The child leaves the egg small, with a hop, and lands. Seconds and units.
-const double _popSeconds = 0.6, _popSmall = 0.5, _popHop = 44;
-const double _popDip = 0.045, _popSettle = 0.35;
+const double _popSeconds = 0.6;
+const double _popSmall = 0.5;
+const double _popHop = 44;
+const double _popDip = 0.045;
+const double _popSettle = 0.35;
 // Seconds from the split of the egg: the eyes open, look and see the viewer.
-const double _wakeAt = 0.7, _lookAt = 1.1, _gaspAt = 2.7, _hatchDance = 3.3;
-const double _gaspIn = 0.25, _gaspOut = 0.2, _gaspTall = 0.04;
+const double _wakeAt = 0.7;
+const double _lookAt = 1.1;
+const double _gaspAt = 2.7;
+const double _hatchDance = 3.3;
+const double _gaspIn = 0.25;
+const double _gaspOut = 0.2;
+const double _gaspTall = 0.04;
 
 /// The pose of the walker of a routine, and the way of its body from its place.
-_Placed _inPlace(Walker w, double t) {
+Placed _inPlace(Walker w, double t) {
   final (pose, body) = w.at(t);
   final from = w.at(0).$2;
   return (pose, (x: body.x - from.x, z: body.z - from.z));
@@ -34,9 +42,9 @@ Walker hatching(String who, double height, [double since = 0]) =>
 
 /// The pose of the child of [w] at film time [t]. Before the egg splits it is
 /// the pose of the split.
-_Placed playHatch(Walker w, double t) {
+Placed playHatch(Walker w, double t) {
   final (rest, by) = _inPlace(w, t);
-  final s = math.max(0.0, t - w.danceAt + _hatchDance);
+  final s = math.max<double>(0, t - w.danceAt + _hatchDance);
   if (t >= w.danceEnd) return (rest, by);
   final look = -_sin(
     (s - _lookAt).clamp(0, _gaspAt - _lookAt) / (_gaspAt - _lookAt),
@@ -77,7 +85,7 @@ void paintHatch(Canvas canvas, Walker w, double t) {
 
   shell(front: false);
   if (egg >= eggSeconds) {
-    final u = math.min((egg - eggSeconds) / _popSeconds, 1.0);
+    final u = math.min<double>((egg - eggSeconds) / _popSeconds, 1);
     final size = mix(_popSmall, 1, easeOutBack(u));
     final hop = _popHop * math.sin(math.pi * u) * w.scale;
     final (pose, body) = playHatch(w, t);
@@ -93,15 +101,24 @@ void paintHatch(Canvas canvas, Walker w, double t) {
 }
 
 // Seconds from the swap: the look at the new body, and the crouch.
-const double _newLook = 1.8, _newCrouch = 0.35;
+const double _newLook = 1.8;
+const double _newCrouch = 0.35;
 // The old stage shakes: its start, its growth, the shakes a second and degrees.
-const double _trembleAt = 0.2, _trembleIn = 0.6, _trembles = 6;
-const double _trembleRoll = 1.3, _trembleTop = 1.6;
-const double _newArms = 30, _newLean = 5, _newKnee = 26, _newDip = 0.09;
+const double _trembleAt = 0.2;
+const double _trembleIn = 0.6;
+const double _trembles = 6;
+const double _trembleRoll = 1.3;
+const double _trembleTop = 1.6;
+const double _newArms = 30;
+const double _newLean = 5;
+const double _newKnee = 26;
+const double _newDip = 0.09;
 // A glow that stays in its fade range shows at about half strength.
-const double _glowLong = 2.6, _softGlow = 0.09;
+const double _glowLong = 2.6;
+const double _softGlow = 0.09;
 // The companions and the ground parts come after the dance.
-const double _comeAt = 0.3, _comeLong = 2.2;
+const double _comeAt = 0.3;
+const double _comeLong = 2.2;
 // A place out of the cell, from its middle, in cell units.
 const double _outside = 470;
 // The box of 100 of the smoke, as a share of the taller stage.
@@ -127,8 +144,9 @@ double _swapAt(Walker now) => now.danceAt - _newLook - _newCrouch;
 
 /// The character that shows at film time [t] while [old] becomes [now], with
 /// its pose.
-(Walker, _Placed) playEvolve(Walker old, Walker now, double t) {
-  final s = t - _swapAt(now), w = s < 0 ? old : now;
+(Walker, Placed) playEvolve(Walker old, Walker now, double t) {
+  final s = t - _swapAt(now);
+  final w = s < 0 ? old : now;
   final (rest, body) = _inPlace(w, t);
   final since = s + swapSeconds;
   if (since <= 0 || t >= evolvedAt(now)) return (w, (rest, body));
@@ -202,7 +220,8 @@ Pose _arrive(Walker w, Walker old, Pose p, double s, double come) {
       ],
     );
   }
-  final all = shoals[w.who]!, before = shoals[old.who];
+  final all = shoals[w.who]!;
+  final before = shoals[old.who];
   return p.copy(
     free: [
       for (var i = 0; i < all.length; i++)
@@ -249,10 +268,18 @@ const Look noLook = (eyes: Offset.zero, body: Offset.zero);
 
 // The full look is this far from the face, in film pixels. Then the shares of
 // the way that the eyes and the body do each second, and degrees.
-const double _followFar = 240, _followHigh = 130, _eyeRate = 9, _bodyRate = 5;
+const double _followFar = 240;
+const double _followHigh = 130;
+const double _eyeRate = 9;
+const double _bodyRate = 5;
 // The rest view faces right, so the turn to the left is the larger one.
-const double _turnLeft = 24, _turnRight = 8, _followLean = 5, _followRoll = 1.5;
-const double _followTop = 2.5, _followFace = 7, _followTall = 0.05;
+const double _turnLeft = 24;
+const double _turnRight = 8;
+const double _followLean = 5;
+const double _followRoll = 1.5;
+const double _followTop = 2.5;
+const double _followFace = 7;
+const double _followTall = 0.05;
 const double _followTip = 7;
 
 /// The middle of the face of [w] in its cell.
@@ -276,9 +303,10 @@ Look chase(Look now, Offset to, double dt) {
   return (eyes: go(now.eyes, _eyeRate), body: go(now.body, _bodyRate));
 }
 
-/// The rest pose of [w] at [t] with [look]. The blinks go on.
-_Placed follow(Walker w, double t, Look look) {
-  final rest = w.at(t).$1;
+/// The rest pose of [w] at [t] with [look]. The blinks go on. [over] is as in
+/// [playGesture].
+Placed follow(Walker w, double t, Look look, {Pose? over}) {
+  final rest = over ?? w.at(t).$1;
   final Offset(:dx, :dy) = look.body;
   if (look == noLook) return (rest, (x: 0, z: 0));
   return fitMove(
@@ -299,15 +327,19 @@ _Placed follow(Walker w, double t, Look look) {
 
 /// Seconds of the loop of the companions while the body is at rest.
 const double idleLoop = 12;
-const double _swimLeg = idleLoop / 2, _swimTurn = 0.1;
+const double _swimLeg = idleLoop / 2;
+const double _swimTurn = 0.1;
 // The bird leaves its two seats at these times and flies this long and high.
 const List<double> _crossAt = [2.6, 8.4];
-const double _crossLong = 2.2, _crossArc = 46, _crossTurn = 0.3;
+const double _crossLong = 2.2;
+const double _crossArc = 46;
+const double _crossTurn = 0.3;
 
 /// The rest pose of [w] at [t]. The bird and the fish go to the other side and
 /// back once in each [idleLoop].
 Pose idle(Walker w, double t) {
-  final p = w.at(t).$1, c = t % idleLoop;
+  final p = w.at(t).$1;
+  final c = t % idleLoop;
   final ways = switch (w.who) {
     'seed4' => _birdIdle(p, c),
     'coral3' || 'coral4' => _fishIdle(w, p, c),
@@ -319,11 +351,13 @@ Pose idle(Walker w, double t) {
 List<Free>? _birdIdle(Pose p, double c) {
   final [away, back] = _crossAt;
   if (c <= away || c >= back + _crossLong) return null;
-  final s = seed4Form(p), canopy = canopy4Path(s, p);
+  final s = seed4Form(p);
+  final canopy = canopy4Path(s, p);
   Offset seat(double side) => fromBody(p, perch4(s, p, canopy, side)) - stand;
   final first = c < back;
   final u = ((c - (first ? away : back)) / _crossLong).clamp(0.0, 1.0);
-  final share = smoothstep(0, 1, u), turn = smoothstep(0, _crossTurn, u);
+  final share = smoothstep(0, 1, u);
+  final turn = smoothstep(0, _crossTurn, u);
   final at =
       Offset.lerp(seat(1), seat(-1), first ? share : 1 - share)! -
       Offset(0, _crossArc * math.pow(math.sin(math.pi * u), 0.8));
@@ -337,7 +371,8 @@ List<Free>? _birdIdle(Pose p, double c) {
 }
 
 List<Free> _fishIdle(Walker w, Pose p, double c) {
-  final leg = c ~/ _swimLeg, u = c / _swimLeg - leg;
+  final leg = c ~/ _swimLeg;
+  final u = c / _swimLeg - leg;
   final share = smoothstep(0, 1, u);
   return [
     for (var i = 0; i < shoals[w.who]!.length; i++)

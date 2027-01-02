@@ -48,7 +48,8 @@ double stageSeconds(int stage) =>
     reelOf(keyOf(species.first, stage)).length / fps;
 
 Panel _panel(String who, String key) {
-  final reel = reelOf(key), sheet = sheets[key]!;
+  final reel = reelOf(key);
+  final sheet = sheets[key]!;
   return Panel(who, (canvas, seconds) {
     final at = (seconds * fps).round().clamp(0, reel.length - 1);
     final (action, (_, pose)) = reel[at];
@@ -63,13 +64,15 @@ List<Frame> _hold(String name, Pose pose, int frames) =>
 
 const int _pause = 12;
 const List<String> _steps = ['c1', 'p1', 'c2', 'p2'];
-const int _stepFrames = 6, _cycles = 7;
+const int _stepFrames = 6;
+const int _cycles = 7;
 
 /// The frames of the full circle of a walk.
 final int roundFrames = _stepFrames * _steps.length * _cycles;
 
 // The yaw and the wing change on twos.
-const int _twos = 2, _flyFrames = 8;
+const int _twos = 2;
+const int _flyFrames = 8;
 const List<double> _wingBeat = [70, 25, -30];
 
 Pose _bird(Pose p, int frame, double fly, [double to = 1]) => p.copy(
@@ -106,10 +109,10 @@ const int _hops = 8;
 
 /// The body turns only in the air, so it does not twist on the ground.
 List<Frame> _hopRound(Map<String, Pose> d) {
-  final rest = d['rest']!,
-      rise = d['rise']!,
-      air = d['air']!,
-      land = d['land']!;
+  final rest = d['rest']!;
+  final rise = d['rise']!;
+  final air = d['air']!;
+  final land = d['land']!;
   final flight = <Frame>[
     ('rise', rise),
     ('up', rise.blend(air, 0.7)),
@@ -134,7 +137,8 @@ List<Frame> _hopRound(Map<String, Pose> d) {
 
 /// [play] at the rest yaw, a turn to the front, and [play] again.
 List<Frame> _twice(Map<String, Pose> d, List<Frame> Function(double) play) {
-  final rest = d['rest']!, front = d['front']!;
+  final rest = d['rest']!;
+  final front = d['front']!;
   return [
     ...play(rest.yaw),
     for (final t in const [0.25, 0.5, 0.75])
@@ -143,7 +147,8 @@ List<Frame> _twice(Map<String, Pose> d, List<Frame> Function(double) play) {
   ];
 }
 
-const int _swings = 3, _swingFrames = 4;
+const int _swings = 3;
+const int _swingFrames = 4;
 
 List<Frame> _wave(Map<String, Pose> d) => _twice(d, (yaw) {
   final [rest, a, b] = [
@@ -230,7 +235,8 @@ List<Frame> _leap(
   ];
 }
 
-const int _flight = 7, _shortFlight = 5;
+const int _flight = 7;
+const int _shortFlight = 5;
 
 List<Frame> _jump(Map<String, Pose> d) => _jumps(d, d['air']!.up);
 
@@ -257,7 +263,8 @@ const double _hopShare = 0.5;
 
 /// Two beats in each view, then a small hop that turns back to the rest view.
 List<Frame> _dance(Map<String, Pose> d) {
-  final rest = d['rest']!, dip = d['dip']!;
+  final rest = d['rest']!;
+  final dip = d['dip']!;
   List<Frame> beat(String name, double from, double to, double late) => [
     for (final t in const [1 / 3, 2 / 3])
       ..._hold('dip', dip.copy(yaw: mix(from, to, t), flop: late), _twos),
