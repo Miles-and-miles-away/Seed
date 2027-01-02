@@ -77,6 +77,7 @@ class DayChangeNotifier extends _$DayChangeNotifier {
       ..invalidate(impactSummariesProvider)
       ..invalidate(actionRemindersProvider)
       ..invalidate(dailyGreetingDueProvider)
+      ..invalidate(returningAfterBreakProvider)
       ..invalidate(eggStreakDaysProvider)
       ..invalidate(shouldShowEggDiscoveryProvider);
 
