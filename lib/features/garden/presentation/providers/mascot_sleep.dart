@@ -9,7 +9,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:seed_app/features/actions/presentation/providers/actions_providers.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
-import 'package:seed_app/features/garden/presentation/providers/garden_providers.dart';
 import 'package:seed_app/features/settings/settings.dart';
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
 import 'package:seed_app/shared/providers/clock_provider.dart';
@@ -35,15 +34,14 @@ bool isBedTime(Ref ref) {
   return bedTime.contains(now);
 }
 
-/// Whether the hello to a new user or a birthday present keeps the mascot up,
-/// or null while that is not known.
+/// Whether the hello to a new user keeps the mascot up, or null while that is
+/// not known.
 @riverpod
 bool? mascotKeptUp(Ref ref) {
   final settings = ref.watch(userSettingsProvider);
   if (settings.isLoading && !settings.hasValue) return null;
   final found = {...?settings.value?.walkthroughFound};
-  return WalkthroughItem.next(found) == WalkthroughItem.tour ||
-      ref.watch(birthdaySeedsProvider) > 0;
+  return WalkthroughItem.next(found) == WalkthroughItem.tour;
 }
 
 /// Whether the mascot is in its hammock, or null while that is not known.

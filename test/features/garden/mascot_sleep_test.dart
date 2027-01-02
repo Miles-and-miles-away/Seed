@@ -203,18 +203,9 @@ void main() {
     expect(asleep(), isTrue);
   });
 
-  sleepTest('a birthday present keeps it up, then 2 minutes more', (
-    tester,
-  ) async {
+  sleepTest('a birthday present does not keep it up', (tester) async {
     await openAt(tester, 23);
     container.read(_gift.notifier).put(1);
-    expect(asleep(), isFalse);
-    await tester.pump(const Duration(minutes: 5));
-    expect(asleep(), isFalse);
-    container.read(_gift.notifier).put(0);
-    await tester.pump(const Duration(seconds: 119));
-    expect(asleep(), isFalse);
-    await tester.pump(const Duration(seconds: 1));
     expect(asleep(), isTrue);
   });
 
