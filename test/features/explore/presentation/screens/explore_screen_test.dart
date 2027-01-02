@@ -6,26 +6,21 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:seed_app/app/app_bottom_nav.dart';
 import 'package:seed_app/app/router.dart';
-import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/theme/app_colors.dart';
 import 'package:seed_app/core/theme/app_theme.dart';
 import 'package:seed_app/core/utils/ja_phrase.dart';
-import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/auth/data/models/app_user_model.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/eco_dex/presentation/providers/eco_dex_providers.dart';
 import 'package:seed_app/features/explore/explore.dart';
 import 'package:seed_app/features/fact_games/fact_games.dart';
-import 'package:seed_app/features/walkthrough/walkthrough.dart';
-import 'package:seed_app/shared/widgets/celebration_overlay.dart';
+import 'package:seed_app/shared/widgets/phrase_text.dart';
 
 import '../../../../helpers/test_helpers.dart';
 import '../../../eco_dex/eco_dex_fixtures.dart';
 import '../../../fact_games/fact_games_fixtures.dart';
-import '../../../walkthrough/walkthrough_test_support.dart';
 
 const _titles = [
   'Transport',
@@ -35,6 +30,14 @@ const _titles = [
   'Higher or lower?',
   'Fact pairs',
   'Fact recall',
+];
+
+final _entries = [
+  ...calculatorEntries,
+  energyRankedEntry,
+  quizEntry,
+  factPairsEntry,
+  factRecallEntry,
 ];
 
 const _factGames = {
@@ -92,8 +95,12 @@ void main() {
         'LEARN AND PLAY',
         ..._titles.skip(3),
       ];
-      final tops = [for (final t in order) tester.getTopLeft(find.text(t)).dy];
-      expect(tops, [...tops]..sort());
+      final places = [for (final t in order) tester.getTopLeft(find.text(t))];
+      final reading = [...places]
+        ..sort(
+          (a, b) => a.dy == b.dy ? a.dx.compareTo(b.dx) : a.dy.compareTo(b.dy),
+        );
+      expect(places, reading);
       expect(find.text('Two routes, any mix of modes'), findsOneWidget);
       expect(find.text('Which produces more carbon?'), findsOneWidget);
       for (final subtitle in _factGames.values) {
@@ -214,7 +221,7 @@ void main() {
       expect(find.text('0 of 10 Eco-Dex entries discovered'), findsOneWidget);
     });
 
-    testWidgets('unlocked fact games show their subtitles and chevrons', (
+    testWidgets('unlocked fact games show their subtitles and no lock', (
       tester,
     ) async {
       sizeViewport(tester);
@@ -229,11 +236,6 @@ void main() {
           reason: title,
         );
         expect(
-          find.descendant(of: tile, matching: find.byIcon(Icons.chevron_right)),
-          findsOneWidget,
-          reason: title,
-        );
-        expect(
           find.descendant(of: tile, matching: find.byIcon(Icons.lock_outline)),
           findsNothing,
           reason: title,
@@ -242,73 +244,74 @@ void main() {
     });
 
     testWidgets('each tile wears its own category colour', (tester) async {
-      // All three used to be the same primaryContainer blue, which said
-      // nothing about which domain each one leads to.
+      sizeViewport(tester);
       await tester.pumpWidget(buildScreen());
       await tester.pumpAndSettle();
 
-      Color avatarColour(String label) => tester
-          .widget<CircleAvatar>(
-            find.descendant(
-              of: find.widgetWithText(ExploreTile, label),
-              matching: find.byType(CircleAvatar),
-            ),
-          )
-          .backgroundColor!;
-
-      for (final (label, category) in const [
-        ('Transport', ActionCategory.transport),
-        ('Food', ActionCategory.food),
-        ('Home energy', ActionCategory.energy),
+      for (final (title, colour) in const [
+        ('Transport', AppColors.categoryTransport),
+        ('Food', AppColors.categoryFood),
+        ('Home energy', AppColors.categoryEnergy),
+        ('Where your energy goes', AppColors.categoryEnergy),
+        ('Higher or lower?', AppColors.success),
+        ('Fact pairs', AppColors.categoryWater),
+        ('Fact recall', AppColors.categoryAdvocacy),
       ]) {
-        expect(
-          avatarColour(label),
-          category.color.withValues(alpha: opacityLight),
-          reason: '$label tile should carry its category colour',
+        final disc = tester.widget<CircleAvatar>(
+          find.descendant(
+            of: find.widgetWithText(ExploreTile, title),
+            matching: find.byType(CircleAvatar),
+          ),
         );
+        expect(disc.backgroundColor, colour, reason: title);
       }
-      // ...and three distinct colours, not one repeated.
-      expect({
-        for (final l in const ['Transport', 'Food', 'Home energy'])
-          avatarColour(l),
-      }, hasLength(3));
     });
 
     for (final brightness in Brightness.values) {
-      testWidgets('icons take the readable tone, ${brightness.name}', (
-        tester,
-      ) async {
-        sizeViewport(tester);
-        final theme = appTheme(brightness);
-        await tester.pumpWidget(buildScreen(theme: theme));
-        await tester.pumpAndSettle();
-
-        final expected = {
-          'Transport': AppColors.categoryTransport,
-          'Food': AppColors.categoryFood,
-          'Home energy': AppColors.categoryEnergy,
-          'Where your energy goes': AppColors.categoryEnergy,
-          'Higher or lower?': theme.colorScheme.primary,
-          'Fact pairs': AppColors.categoryLearning,
-          'Fact recall': AppColors.categoryAdvocacy,
-        };
-        for (final MapEntry(key: title, value: colour) in expected.entries) {
-          final icon = tester.widget<Icon>(
-            find.descendant(
-              of: find.descendant(
-                of: find.widgetWithText(ExploreTile, title),
-                matching: find.byType(CircleAvatar),
+      for (final MapEntry(key: species, value: seed)
+          in AppColors.speciesThemeSeeds.entries) {
+        testWidgets('tiles read under the $species theme, ${brightness.name}', (
+          tester,
+        ) async {
+          for (final entry in [gardenEntry, ..._entries]) {
+            final garden = entry == gardenEntry;
+            await tester.pumpWidget(
+              createTestWidget(
+                theme: appTheme(brightness, seedColor: seed),
+                child: ExploreTile(
+                  entry: entry,
+                  picture: garden ? const SizedBox.shrink() : null,
+                ),
               ),
-              matching: find.byType(Icon),
-            ),
-          );
-          expect(
-            icon.color,
-            readableTextColor(colour, brightness),
-            reason: title,
-          );
-        }
-      });
+            );
+            final ink = tester.widget<Ink>(find.byType(Ink));
+            final fills =
+                (ink.decoration as BoxDecoration?)?.gradient?.colors ??
+                [tester.widget<Card>(find.byType(Card)).color!];
+            for (final text in tester.widgetList<RichText>(
+              find.descendant(
+                of: find.byType(PhraseText),
+                matching: find.byType(RichText),
+              ),
+            )) {
+              for (final fill in fills) {
+                expect(
+                  contrastRatio(text.text.style!.color!, fill),
+                  greaterThanOrEqualTo(4.5),
+                  reason: text.text.toPlainText(),
+                );
+              }
+            }
+            if (garden) continue;
+            final icon = tester.widget<Icon>(find.byIcon(entry.icon));
+            expect(
+              contrastRatio(icon.color!, entry.color),
+              greaterThanOrEqualTo(3),
+              reason: entry.route,
+            );
+          }
+        });
+      }
     }
 
     testWidgets('each tile pushes its route', (tester) async {
@@ -370,45 +373,6 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('the quiz border follows the tile corners, reduced motion', (
-      tester,
-    ) async {
-      sizeViewport(tester);
-      await tester.pumpWidget(
-        createTestWidget(
-          overrides: [
-            ...walkthroughOverrides(
-              settings: Stream.value(
-                settingsWith(
-                  WalkthroughItem.values.where(
-                    (i) => i != WalkthroughItem.quiz,
-                  ),
-                ),
-              ),
-            ),
-            _discovered(),
-          ],
-          child: const MediaQuery(
-            data: MediaQueryData(disableAnimations: true),
-            child: ExploreScreen(),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      final border = tester.widget<DecoratedBox>(
-        find.descendant(
-          of: find.byType(WalkthroughShimmer),
-          matching: find.byWidgetPredicate(
-            (w) =>
-                w is DecoratedBox &&
-                w.position == DecorationPosition.foreground,
-          ),
-        ),
-      );
-      expect((border.decoration as BoxDecoration).borderRadius, borderRadiusLg);
-    });
-
     group('fits', () {
       final japanese = ThemeData(fontFamily: 'FlutterTest');
 
@@ -445,7 +409,7 @@ void main() {
         }
       }
 
-      for (final scale in [1.3, 2.0]) {
+      for (final scale in [1.0, 1.3, 2.0]) {
         testWidgets('Japanese titles wrap between phrases at 320pt, $scale', (
           tester,
         ) async {
@@ -460,13 +424,7 @@ void main() {
           await tester.pumpAndSettle();
 
           final l10n = lookupAppLocalizations(const Locale('ja'));
-          for (final entry in [
-            ...calculatorEntries,
-            energyRankedEntry,
-            quizEntry,
-            factPairsEntry,
-            factRecallEntry,
-          ]) {
+          for (final entry in _entries) {
             final title = entry.title(l10n);
             final lines = renderedLines(
               tester,
@@ -482,8 +440,8 @@ void main() {
                 reason: '$lines',
               );
             }
-            // At 2.0 a line holds four glyphs, shorter than エネルギー.
-            if (scale < 2) {
+            // At 1.3 a grid tile's line holds five glyphs, too few for エネルギーの.
+            if (scale != 1.3) {
               expect(
                 breaksBetweenPhrases(lines, jaPhrases(title)),
                 isTrue,
@@ -493,270 +451,6 @@ void main() {
           }
         });
       }
-    });
-  });
-
-  group('calculators walkthrough', () {
-    const statusBar = 24.0;
-
-    Widget buildPending(
-      Iterable<WalkthroughItem> found, {
-      TextScaler textScaler = TextScaler.noScaling,
-    }) => createTestWidget(
-      locale: const Locale('en'),
-      overrides: [
-        ...walkthroughOverrides(settings: Stream.value(settingsWith(found))),
-        _discovered(),
-      ],
-      child: MediaQuery(
-        data: MediaQueryData(textScaler: textScaler),
-        child: const ExploreScreen(),
-      ),
-    );
-
-    /// Explore under a status bar and above the nav, scaled app-wide.
-    Future<void> pumpInShell(WidgetTester tester, Size size, double scale) {
-      sizeViewport(tester, size: size);
-      tester.view.padding = const FakeViewPadding(top: statusBar);
-      tester.view.viewPadding = const FakeViewPadding(top: statusBar);
-      tester.platformDispatcher.textScaleFactorTestValue = scale;
-      addTearDown(() {
-        tester.view.resetPadding();
-        tester.view.resetViewPadding();
-        tester.platformDispatcher.clearTextScaleFactorTestValue();
-      });
-      return tester.pumpWidget(
-        createTestWidget(
-          locale: const Locale('en'),
-          overrides: [
-            ...walkthroughOverrides(
-              settings: Stream.value(settingsWith([WalkthroughItem.intro])),
-            ),
-            _discovered(),
-          ],
-          child: Scaffold(
-            body: const ExploreScreen(),
-            bottomNavigationBar: AppBottomNav(
-              currentIndex: 2,
-              onTabSelected: (_) {},
-              onActionPressed: () {},
-            ),
-          ),
-        ),
-      );
-    }
-
-    Future<void> settle(WidgetTester tester) async {
-      for (var i = 0; i < 3; i++) {
-        await tester.pump(durationSlow);
-      }
-    }
-
-    Future<void> openOverlay(WidgetTester tester) async {
-      await pumpUntilFound(tester, find.byType(WalkthroughOverlay));
-      // The first page's callback, then the bubble's and button's entrance,
-      // whose controllers start a frame late.
-      await settle(tester);
-    }
-
-    // No scrolling first: the button must be reachable where it lands.
-    Future<void> next(WidgetTester tester, String label) async {
-      await tester.tap(
-        find.widgetWithText(CelebrationButton, label).hitTestable(),
-      );
-      await settle(tester);
-    }
-
-    Rect? clearRect(WidgetTester tester) => tester
-        .widget<CelebrationOverlay>(find.byType(CelebrationOverlay))
-        .clearRect;
-
-    Rect bubbleText(WidgetTester tester) => tester.getRect(
-      find.descendant(
-        of: find.byType(WalkthroughOverlay),
-        matching: find.byType(SingleChildScrollView),
-      ),
-    );
-
-    Rect bubble(WidgetTester tester) => bubbleText(tester).expandToInclude(
-      tester.getRect(
-        find.descendant(
-          of: find.byType(WalkthroughOverlay),
-          matching: find.byType(TextButton),
-        ),
-      ),
-    );
-
-    /// Wholly on screen, tappable, and in the text's band beside the tile.
-    void expectButtonReachable(WidgetTester tester, {double top = 0}) {
-      final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
-      final button = tester.getRect(find.byType(CelebrationButton));
-      expect(button.top, greaterThanOrEqualTo(top));
-      expect(button.bottom, lessThanOrEqualTo(screen.height));
-      expect(button.left, greaterThanOrEqualTo(0));
-      expect(button.right, lessThanOrEqualTo(screen.width));
-      expect(find.byType(CelebrationButton).hitTestable(), findsOneWidget);
-      final clear = clearRect(tester);
-      if (clear == null) return;
-      expect(button.overlaps(clear), isFalse);
-      expect(bubbleText(tester).overlaps(clear), isFalse);
-      expect(bubbleText(tester).top < clear.top, button.top < clear.top);
-    }
-
-    List<double> tileOpacities(WidgetTester tester) => [
-      for (final tile in tester.widgetList<AnimatedOpacity>(
-        find.descendant(
-          of: find.byType(ExploreTile),
-          matching: find.byType(AnimatedOpacity),
-        ),
-      ))
-        tile.opacity,
-    ];
-
-    testWidgets('lights each explained tile in turn', (tester) async {
-      sizeViewport(tester);
-      await tester.pumpWidget(buildPending([WalkthroughItem.intro]));
-      await openOverlay(tester);
-
-      final card = find.descendant(
-        of: find.byType(WalkthroughOverlay),
-        matching: find.byType(Card),
-      );
-      for (var page = 0; page < 4; page++) {
-        if (page > 0) await next(tester, 'Next');
-        final tile = tester.getRect(find.byType(ExploreTile).at(page));
-        expect(clearRect(tester), tile, reason: 'page $page');
-        expect(tester.getRect(card).overlaps(tile), isFalse);
-        expectButtonReachable(tester);
-        expect(tileOpacities(tester), [
-          for (var i = 0; i < _titles.length; i++)
-            if (i == page) 1 else opacityMuted,
-        ], reason: 'page $page');
-      }
-
-      await next(tester, 'Got it');
-      await tester.pump();
-      expect(find.byType(WalkthroughOverlay), findsNothing);
-      expect(tileOpacities(tester), List.filled(_titles.length, 1));
-      await flushOverlayTimers(tester);
-    });
-
-    testWidgets('the bubble takes the taller band beside the tile', (
-      tester,
-    ) async {
-      sizeViewport(tester, size: const Size(393, 852));
-      await tester.pumpWidget(buildPending([WalkthroughItem.intro]));
-      await openOverlay(tester);
-
-      // The transport tile sits high, so the bubble goes below it...
-      expect(
-        bubble(tester).top,
-        greaterThanOrEqualTo(clearRect(tester)!.bottom),
-      );
-      expectButtonReachable(tester);
-      for (var page = 1; page < 4; page++) {
-        await next(tester, 'Next');
-        expect(clearRect(tester), isNotNull, reason: 'page $page');
-        expectButtonReachable(tester);
-      }
-      // ...and the ranking tile sits low, so the bubble goes above it.
-      final ranked = clearRect(tester)!;
-      expect(ranked.center.dy, greaterThan(852 / 2));
-      expect(bubble(tester).bottom, lessThanOrEqualTo(ranked.top));
-      await flushOverlayTimers(tester);
-    });
-
-    for (final (size, scale) in [
-      (const Size(360, 640), 1.0),
-      (const Size(320, 480), 2.0),
-    ]) {
-      testWidgets('the button stays reachable in the shell at '
-          '${size.width.toInt()}x${size.height.toInt()}, text scale $scale', (
-        tester,
-      ) async {
-        await pumpInShell(tester, size, scale);
-        await openOverlay(tester);
-
-        for (var page = 0; page < 4; page++) {
-          expectButtonReachable(tester, top: statusBar);
-          await next(tester, page < 3 ? 'Next' : 'Got it');
-        }
-        await tester.pump();
-        expect(find.byType(WalkthroughOverlay), findsNothing);
-        await flushOverlayTimers(tester);
-      });
-    }
-
-    for (final (size, scale) in [
-      (const Size(360, 740), 1.0),
-      (const Size(393, 852), 1.3),
-    ]) {
-      testWidgets('each tile keeps its spotlight at '
-          '${size.width.toInt()}x${size.height.toInt()}, text scale $scale', (
-        tester,
-      ) async {
-        await pumpInShell(tester, size, scale);
-        await openOverlay(tester);
-
-        for (var page = 0; page < 4; page++) {
-          expect(clearRect(tester), isNotNull, reason: 'page $page');
-          expectButtonReachable(tester, top: statusBar);
-          await next(tester, page < 3 ? 'Next' : 'Got it');
-        }
-        await flushOverlayTimers(tester);
-      });
-    }
-
-    testWidgets('a band too short for the bubble gets the full scrim', (
-      tester,
-    ) async {
-      const height = 500.0;
-      await pumpInShell(tester, const Size(320, height), 2);
-      await openOverlay(tester);
-
-      final transport = tester.getRect(find.byType(ExploreTile).first);
-      final nav = tester.getRect(find.byType(AppBottomNav));
-      expect(transport.bottom, lessThan(nav.top), reason: 'transport fits');
-      expect(clearRect(tester), isNull);
-      expect(bubble(tester).center.dy, closeTo((statusBar + height) / 2, 1));
-      await flushOverlayTimers(tester);
-    });
-
-    testWidgets('a tile below the fold scrolls into view for its page', (
-      tester,
-    ) async {
-      sizeViewport(tester, size: const Size(360, 500));
-      await tester.pumpWidget(buildPending([WalkthroughItem.intro]));
-      await openOverlay(tester);
-      Rect ranked() => tester.getRect(find.byType(ExploreTile).at(3));
-
-      for (var page = 1; page < 4; page++) {
-        await next(tester, 'Next');
-      }
-      expect(ranked().bottom, lessThan(500));
-      expectButtonReachable(tester);
-
-      await next(tester, 'Got it');
-      await tester.pump();
-      expect(ranked().bottom, greaterThan(500), reason: 'back at the top');
-      await flushOverlayTimers(tester);
-    });
-
-    testWidgets('the completion page has no spotlight', (tester) async {
-      sizeViewport(tester);
-      await tester.pumpWidget(
-        buildPending(
-          WalkthroughItem.values.where((i) => i != WalkthroughItem.calculators),
-        ),
-      );
-      await openOverlay(tester);
-
-      for (var page = 1; page < 5; page++) {
-        await next(tester, 'Next');
-      }
-      expect(find.text('Got it'), findsOneWidget);
-      expect(clearRect(tester), isNull);
-      await flushOverlayTimers(tester);
     });
   });
 }

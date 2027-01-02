@@ -7,7 +7,6 @@ import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/eco_fact/presentation/providers/eco_fact_providers.dart';
 import 'package:seed_app/features/eco_fact/presentation/widgets/mail_list_tile.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
-import 'package:seed_app/features/walkthrough/walkthrough.dart';
 import 'package:seed_app/shared/widgets/widgets.dart';
 
 /// Inbox-style screen listing the user's eco-fact mail. Tapping a row
@@ -20,30 +19,25 @@ class EcoFactScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final inboxAsync = ref.watch(ecoFactInboxProvider);
 
-    return WalkthroughTrigger(
-      item: WalkthroughItem.ecoFact,
-      child: Scaffold(
-        appBar: AppBar(title: Text(l10n.ecoFactInboxTitle)),
-        body: inboxAsync.when(
-          data: (items) {
-            if (items.isEmpty) {
-              return MascotEmptyState(
-                icon: Icons.mark_email_unread_outlined,
-                message: l10n.ecoFactInboxEmpty,
-              );
-            }
-            return ListView.separated(
-              itemCount: items.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
-              itemBuilder: (context, i) => _InboxRow(item: items[i]),
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.ecoFactInboxTitle)),
+      body: inboxAsync.when(
+        data: (items) {
+          if (items.isEmpty) {
+            return MascotEmptyState(
+              icon: Icons.mark_email_unread_outlined,
+              message: l10n.ecoFactInboxEmpty,
             );
-          },
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (_, _) => Center(
-            child: ErrorDisplay(
-              onRetry: () => ref.invalidate(ecoFactsProvider),
-            ),
-          ),
+          }
+          return ListView.separated(
+            itemCount: items.length,
+            separatorBuilder: (_, _) => const Divider(height: 1),
+            itemBuilder: (context, i) => _InboxRow(item: items[i]),
+          );
+        },
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (_, _) => Center(
+          child: ErrorDisplay(onRetry: () => ref.invalidate(ecoFactsProvider)),
         ),
       ),
     );

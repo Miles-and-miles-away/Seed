@@ -11,7 +11,7 @@ class ExploreEntry {
     required this.title,
     required this.subtitle,
     required this.route,
-    this.color,
+    required this.color,
   });
 
   final IconData icon;
@@ -19,11 +19,19 @@ class ExploreEntry {
   final String Function(AppLocalizations l10n) subtitle;
   final String route;
 
-  /// The domain's category colour; null takes the scheme's primary.
-  final Color? color;
+  /// Fills the disc and tints the tile, the same under every mascot theme.
+  final Color color;
 }
 
-/// Transport, food and home energy, in walkthrough page order.
+final gardenEntry = ExploreEntry(
+  icon: Icons.local_florist,
+  color: AppColors.success,
+  title: (l10n) => l10n.gardenTitle,
+  subtitle: (l10n) => l10n.gardenCardSubtitle,
+  route: appRoutes.garden,
+);
+
+/// Transport, food and home energy.
 final calculatorEntries = [
   ExploreEntry(
     icon: Icons.commute,
@@ -59,22 +67,21 @@ final energyRankedEntry = ExploreEntry(
 
 /// Domain-neutral: the game rotates between all three datasets.
 final quizEntry = ExploreEntry(
-  icon: Icons.quiz_outlined,
+  icon: Icons.swap_vert,
+  color: AppColors.success,
   title: (l10n) => l10n.quizTitle,
   subtitle: (l10n) => l10n.exploreQuizSubtitle,
   route: appRoutes.quiz,
 );
 
-/// Blue grey sets the fact games apart from the quiz's primary green.
 final factPairsEntry = ExploreEntry(
-  icon: Icons.style,
-  color: AppColors.categoryLearning,
+  icon: Icons.compare,
+  color: AppColors.categoryWater,
   title: (l10n) => l10n.factPairsTitle,
   subtitle: (l10n) => l10n.factPairsSubtitle,
   route: appRoutes.factPairs,
 );
 
-/// Pink stays clear of the info tones and of the other tiles' colours.
 final factRecallEntry = ExploreEntry(
   icon: Icons.psychology_outlined,
   color: AppColors.categoryAdvocacy,

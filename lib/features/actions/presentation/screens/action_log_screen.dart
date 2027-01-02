@@ -14,7 +14,6 @@ import 'package:seed_app/features/actions/data/models/action_model.dart';
 import 'package:seed_app/features/actions/domain/enums/action_category.dart';
 import 'package:seed_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seed_app/features/mascot/mascot.dart';
-import 'package:seed_app/features/walkthrough/walkthrough.dart';
 import 'package:seed_app/shared/widgets/widgets.dart';
 import '../providers/actions_providers.dart';
 import '../utils/handle_action_tap.dart';
@@ -201,126 +200,121 @@ class _ActionLogScreenState extends ConsumerState<ActionLogScreen> {
       ),
     );
 
-    return WalkthroughTrigger(
-      item: WalkthroughItem.logAction,
-      // Arriving from the daily challenge card ticks that item only.
-      enabled: widget.initialCategory == null,
-      child: Scaffold(
-        appBar: AppBar(
-          title: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(l10n.actionLogTitle),
-          ),
-          // Action log is a primary destination reached via the bottom-nav
-          // Action button; navigation is via the tabs, so suppress the
-          // implicit back arrow to avoid a redundant second exit.
-          automaticallyImplyLeading: false,
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(56),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                spacingLg,
-                0,
-                spacingLg,
-                spacingSm,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: ValueListenableBuilder<bool>(
-                      valueListenable: _showClear,
-                      builder: (context, show, _) => TextField(
-                        controller: _searchController,
-                        decoration: InputDecoration(
-                          hintText: l10n.actionSearchHint,
-                          prefixIcon: const Icon(Icons.search),
-                          suffixIcon: show
-                              ? IconButton(
-                                  icon: const Icon(Icons.clear),
-                                  tooltip: MaterialLocalizations.of(
-                                    context,
-                                  ).clearButtonTooltip,
-                                  onPressed: _clearSearch,
-                                )
-                              : null,
-                          filled: true,
-                          fillColor: theme.colorScheme.surfaceContainerHighest,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(28),
-                            borderSide: BorderSide.none,
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: spacingLg,
-                            vertical: spacingMd,
-                          ),
+    return Scaffold(
+      appBar: AppBar(
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(l10n.actionLogTitle),
+        ),
+        // Action log is a primary destination reached via the bottom-nav
+        // Action button; navigation is via the tabs, so suppress the
+        // implicit back arrow to avoid a redundant second exit.
+        automaticallyImplyLeading: false,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(56),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              spacingLg,
+              0,
+              spacingLg,
+              spacingSm,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: ValueListenableBuilder<bool>(
+                    valueListenable: _showClear,
+                    builder: (context, show, _) => TextField(
+                      controller: _searchController,
+                      decoration: InputDecoration(
+                        hintText: l10n.actionSearchHint,
+                        prefixIcon: const Icon(Icons.search),
+                        suffixIcon: show
+                            ? IconButton(
+                                icon: const Icon(Icons.clear),
+                                tooltip: MaterialLocalizations.of(
+                                  context,
+                                ).clearButtonTooltip,
+                                onPressed: _clearSearch,
+                              )
+                            : null,
+                        filled: true,
+                        fillColor: theme.colorScheme.surfaceContainerHighest,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(28),
+                          borderSide: BorderSide.none,
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: spacingLg,
+                          vertical: spacingMd,
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: spacingSm),
-                  const ActionSortDropdown(),
-                ],
-              ),
+                ),
+                const SizedBox(width: spacingSm),
+                const ActionSortDropdown(),
+              ],
             ),
           ),
         ),
-        body: Column(
-          children: [
-            // Category tabs
-            const SizedBox(height: spacingSm),
-            ActionCategoryTabs(
-              selectedCategory: selectedCategory,
-              onCategorySelected: (category) {
-                ref.read(selectedCategoryProvider.notifier).select(category);
-              },
-            ),
-            const SizedBox(height: spacingSm),
-            Expanded(
-              child: NestedScrollView(
-                headerSliverBuilder: (context, _) => [
-                  const SliverToBoxAdapter(child: SdgFilterChips()),
-                  if (hasFilter)
-                    SliverToBoxAdapter(
-                      child: Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: TextButton(
-                          onPressed: _clearFilters,
-                          child: Text(l10n.clearFilters),
-                        ),
+      ),
+      body: Column(
+        children: [
+          // Category tabs
+          const SizedBox(height: spacingSm),
+          ActionCategoryTabs(
+            selectedCategory: selectedCategory,
+            onCategorySelected: (category) {
+              ref.read(selectedCategoryProvider.notifier).select(category);
+            },
+          ),
+          const SizedBox(height: spacingSm),
+          Expanded(
+            child: NestedScrollView(
+              headerSliverBuilder: (context, _) => [
+                const SliverToBoxAdapter(child: SdgFilterChips()),
+                if (hasFilter)
+                  SliverToBoxAdapter(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: TextButton(
+                        onPressed: _clearFilters,
+                        child: Text(l10n.clearFilters),
                       ),
                     ),
-                  if (hasLogged && !hasFilter) ...[
-                    SliverToBoxAdapter(child: _recentHeader(l10n)),
-                    if (_recentOpen && recent != null)
-                      _recentGrid(recent, languageCode),
-                    _sectionHeader(l10n.actionLogAllActions),
-                  ],
-                ],
-                body: filteredActionsAsync.when(
-                  data: (actions) => _buildActionsGrid(actions, languageCode),
-                  loading: () => SkeletonGrid(
-                    padding: _gridPadding,
-                    gridDelegate: _gridDelegate(),
-                    itemCount: _skeletonTileCount,
                   ),
-                  error: (error, _) => Center(
-                    child: ErrorDisplay(
-                      onRetry: () => ref.invalidate(actionLibraryProvider),
-                    ),
+                if (hasLogged && !hasFilter) ...[
+                  SliverToBoxAdapter(child: _recentHeader(l10n)),
+                  if (_recentOpen && recent != null)
+                    _recentGrid(recent, languageCode),
+                  _sectionHeader(l10n.actionLogAllActions),
+                ],
+              ],
+              body: filteredActionsAsync.when(
+                data: (actions) => _buildActionsGrid(actions, languageCode),
+                loading: () => SkeletonGrid(
+                  padding: _gridPadding,
+                  gridDelegate: _gridDelegate(),
+                  itemCount: _skeletonTileCount,
+                ),
+                error: (error, _) => Center(
+                  child: ErrorDisplay(
+                    onRetry: () => ref.invalidate(actionLibraryProvider),
                   ),
                 ),
               ),
             ),
-          ],
-        ),
-        bottomNavigationBar: AppBottomNav(
-          // No shell tab is active while the Action log is open; the centre
-          // Action button highlights to mark the current screen instead.
-          currentIndex: null,
-          isActionSelected: true,
-          onTabSelected: _goToTab,
-          onActionPressed: () {},
-        ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: AppBottomNav(
+        // No shell tab is active while the Action log is open; the centre
+        // Action button highlights to mark the current screen instead.
+        currentIndex: null,
+        isActionSelected: true,
+        onTabSelected: _goToTab,
+        onActionPressed: () {},
       ),
     );
   }

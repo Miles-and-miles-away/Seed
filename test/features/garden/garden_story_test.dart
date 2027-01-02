@@ -4,7 +4,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/features/garden/data/garden_repository.dart';
 import 'package:seed_app/features/garden/domain/garden_grid.dart';
 import 'package:seed_app/features/garden/domain/garden_plant.dart';
@@ -14,15 +13,12 @@ import 'package:seed_app/features/garden/garden.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_hut.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_life_painter.dart';
 import 'package:seed_app/features/garden/presentation/drawn/garden_view.dart';
-import 'package:seed_app/features/garden/presentation/drawn/plant_painter.dart';
 import 'package:seed_app/features/garden/presentation/garden_camera.dart';
 import 'package:seed_app/features/garden/presentation/providers/garden_providers.dart';
 import 'package:seed_app/features/garden/presentation/widgets/birthday_gift.dart';
 import 'package:seed_app/features/garden/presentation/widgets/garden_panel.dart';
 import 'package:seed_app/features/garden/presentation/widgets/garden_scene.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_display.dart';
-import 'package:seed_app/features/walkthrough/walkthrough.dart';
-import 'package:seed_app/shared/widgets/celebration_overlay.dart';
 
 import 'garden_test_support.dart';
 
@@ -32,7 +28,6 @@ final _large = {
       biome: {'cols': 5, 'rows': 5},
   },
 };
-const _garden = [WalkthroughItem.garden];
 const _smallPhone = Size(320, 568);
 final _full = {
   'beds': {
@@ -75,9 +70,6 @@ class _Refusing extends GardenRepository {
 }
 
 final _shopPill = find.widgetWithText(FilledButton, 'Shop');
-final _seedArt = find.byWidgetPredicate(
-  (widget) => widget is CustomPaint && widget.painter is SeedPortrait,
-);
 
 void main() {
   late GardenHarness garden;
@@ -432,14 +424,14 @@ void main() {
 
     testWidgets('no button while the hut is in view', (tester) async {
       await garden.pump(tester);
-      expect(cameraOf(tester).shopOnScreen, isNotNull);
+      expect(cameraOf(tester).showsShop.value, isTrue);
       expect(_shopPill, findsNothing);
       await closeGarden(tester);
     });
 
     testWidgets('a button on a phone too small for the hut', (tester) async {
       await garden.pump(tester, size: _smallPhone);
-      expect(cameraOf(tester).shopOnScreen, isNull);
+      expect(cameraOf(tester).showsShop.value, isFalse);
       await tester.tap(_shopPill);
       await settle(tester);
       expect(find.byType(GardenShopScreen), findsOneWidget);
@@ -476,11 +468,11 @@ void main() {
       await garden.pump(tester);
       final camera = cameraOf(tester)..lookAt(Offset.zero);
       await settle(tester, 40);
-      expect(camera.shopOnScreen, isNotNull);
+      expect(camera.showsShop.value, isTrue);
       expect(_shopPill, findsNothing);
       await tester.drag(find.byType(GardenScene), const Offset(-250, -250));
       await settle(tester, 1);
-      expect(camera.shopOnScreen, isNull);
+      expect(camera.showsShop.value, isFalse);
       expect(_shopPill, findsOneWidget);
       await closeGarden(tester);
     });
@@ -496,188 +488,20 @@ void main() {
     });
   });
 
-  group('the walkthrough', () {
-    Future<void> next(WidgetTester tester) async {
-      await tester.tap(find.text('Next'));
+  group('the first visit', () {
+    testWidgets('brings one sunflower seed', (tester) async {
+      await garden.pump(tester, bag: const {});
       await settle(tester);
-    }
-
-    Future<bool?> welcomed() async =>
-        (await garden.garden.get()).data()?['welcomed'] as bool?;
-
-    testWidgets('hands over one sunflower seed', (tester) async {
-      await garden.pump(tester, bag: const {}, toFind: _garden);
-      expect(find.textContaining('This is our garden'), findsOneWidget);
-      expect(await welcomed(), isNull);
-      await next(tester);
-      expect(find.textContaining('a sunflower seed'), findsOneWidget);
-      expect(await welcomed(), isTrue);
       expect(await garden.bag(), {'sunflower': 1});
-      await next(tester);
-      expect(find.textContaining("I'll plant it for you"), findsOneWidget);
-      await next(tester);
-      expect(find.textContaining('water drop'), findsWidgets);
-      await next(tester);
-      expect(find.textContaining('your level never goes down'), findsOneWidget);
-      expect(await garden.bag(), {'sunflower': 1});
+      expect((await garden.garden.get()).data()?['welcomed'], isTrue);
       await closeGarden(tester);
     });
 
-    for (final (size, shown) in const [
-      (Size(390, 844), 'the hut'),
-      (Size(320, 720), 'the button'),
-    ]) {
-      testWidgets('the shop page at ${size.width} wide lights $shown', (
-        tester,
-      ) async {
-        await garden.pump(tester, size: size, still: true, toFind: _garden);
-        for (var page = 0; page < 3; page++) {
-          await next(tester);
-        }
-        final lit = tester
-            .widget<CelebrationOverlay>(find.byType(CelebrationOverlay))
-            .clearRect;
-        final hut = cameraOf(tester).shopOnScreen;
-        final scene = tester.getTopLeft(find.byType(GardenScene));
-        expect(hut == null, shown == 'the button');
-        expect(lit, hut?.shift(scene) ?? tester.getRect(_shopPill));
-        await closeGarden(tester);
-      });
-    }
-
-    testWidgets('the light on the shop stays while the mascot walks', (
-      tester,
-    ) async {
-      await garden.haveGarden(_large);
-      await garden.pump(tester, toFind: _garden, discovered: const ['bio_10']);
-      for (var page = 0; page < 3; page++) {
-        await next(tester);
-      }
-      final camera = cameraOf(tester);
-      final place = camera.value;
-      final scene = tester.widget<GardenScene>(find.byType(GardenScene));
-      final start = scene.animator.gardener.position;
-      var moved = false;
-      for (var frame = 0; frame < 200; frame++) {
-        await settle(tester, 1);
-        moved |= scene.animator.gardener.position != start;
-        expect(camera.value, place);
-      }
-      expect(moved, isTrue);
-      expect(
-        tester
-            .widget<CelebrationOverlay>(find.byType(CelebrationOverlay))
-            .clearRect,
-        camera.shopOnScreen?.shift(
-              tester.getTopLeft(find.byType(GardenScene)),
-            ) ??
-            tester.getRect(_shopPill),
-      );
-      await tester.tap(find.text('Got it'));
-      await settle(tester, 100);
-      expect(camera.value, isNot(place));
-      await closeGarden(tester);
-    });
-
-    testWidgets('a user who skips still gets the seed', (tester) async {
-      await garden.pump(tester, bag: const {}, toFind: _garden);
-      await tester.tap(find.text('Skip'));
-      await settle(tester, 10);
-      expect(await garden.bag(), {'sunflower': 1});
-      await closeGarden(tester);
-    });
-
-    testWidgets('who already has a garden gets no second seed', (tester) async {
+    testWidgets('brings no second seed later', (tester) async {
       await garden.haveBed('home_0_0', 'sunflower');
-      await garden.pump(tester, bag: const {'welcomed': true}, toFind: _garden);
-      final words = find.textContaining('This is our garden');
-      expect(tester.getSemantics(words), isSemantics(isLiveRegion: true));
-      await next(tester);
-      expect(find.textContaining('water drop'), findsWidgets);
-      expect(find.textContaining('a sunflower seed'), findsNothing);
-      expect(await garden.bag(), isEmpty);
-      await closeGarden(tester);
-    });
-
-    testWidgets('who left after the gift still learns to plant', (
-      tester,
-    ) async {
-      await garden.pump(
-        tester,
-        bag: const {
-          'welcomed': true,
-          'seeds': {'sunflower': 1},
-        },
-        toFind: _garden,
-      );
-      await next(tester);
-      expect(find.textContaining("I'll plant it for you"), findsOneWidget);
-      expect(await garden.bag(), {'sunflower': 1});
-      await closeGarden(tester);
-    });
-
-    testWidgets('it closes the list of a new user', (tester) async {
-      await garden.pump(tester, bag: const {}, toFind: _garden);
-      for (var page = 0; page < 5; page++) {
-        await next(tester);
-      }
-      expect(find.textContaining("That's everything"), findsOneWidget);
-      await closeGarden(tester);
-    });
-
-    testWidgets('who finished the old list sees the garden steps only', (
-      tester,
-    ) async {
-      await garden.pump(
-        tester,
-        bag: const {},
-        toFind: _garden,
-        discovered: const ['bio_10'],
-      );
-      for (var page = 0; page < 4; page++) {
-        await next(tester);
-      }
-      expect(find.text('Next'), findsNothing);
-      expect(find.text('Skip'), findsNothing);
-      expect(find.text('Skip the tour'), findsNothing);
-      await tester.tap(find.text('Got it'));
-      await settle(tester, 10);
-      expect(find.textContaining("That's everything"), findsNothing);
-      final settings = (await garden.user.get()).data()?['settings'] as Map?;
-      expect(settings?['walkthroughFound'], contains('garden'));
-      await closeGarden(tester);
-    });
-
-    testWidgets('it stays away once found', (tester) async {
-      await garden.pump(tester);
-      expect(find.text('Skip'), findsNothing);
-      await closeGarden(tester);
-    });
-
-    testWidgets('a skipped tour still brings the first seed', (tester) async {
-      await garden.pump(
-        tester,
-        still: true,
-        bag: const {},
-        toFind: WalkthroughItem.values,
-        skippedTour: true,
-      );
+      await garden.pump(tester, bag: const {'welcomed': true});
       await settle(tester);
-      expect(find.byType(WalkthroughOverlay), findsNothing);
-      expect(await garden.bag(), {'sunflower': 1});
-      await closeGarden(tester);
-    });
-
-    testWidgets('no seed is for sale while it still waits', (tester) async {
-      await garden.pump(
-        tester,
-        still: true,
-        points: 100,
-        bag: const {},
-        toFind: const [WalkthroughItem.intro, ..._garden],
-      );
-      expect(find.text('Skip'), findsNothing);
-      expect(find.text('Visit the shop'), findsNothing);
+      expect(await garden.bag(), isEmpty);
       await closeGarden(tester);
     });
   });
@@ -1216,91 +1040,6 @@ void main() {
         }
         await closeGarden(tester);
       }
-    });
-
-    testWidgets('never covers the first seed with large text', (tester) async {
-      await garden.pump(
-        tester,
-        still: true,
-        size: _smallPhone,
-        textScale: 2,
-        bag: const {},
-        toFind: _garden,
-      );
-      await tester.tap(find.text('Next'));
-      await settle(tester);
-      expect(find.text('Tap your seed to plant it'), findsNothing);
-      final seed = tester.getRect(_seedArt);
-      expect(
-        tester.getRect(find.text('Skip')).bottom,
-        lessThanOrEqualTo(seed.top),
-      );
-      await closeGarden(tester);
-    });
-
-    for (final locale in AppLocalizations.supportedLocales) {
-      testWidgets('shows that more words follow, in $locale', (tester) async {
-        await garden.pump(
-          tester,
-          still: true,
-          size: _smallPhone,
-          textScale: 2,
-          locale: locale,
-          bag: const {},
-          toFind: _garden,
-        );
-        final next = find.text(lookupAppLocalizations(locale).walkthroughNext);
-        final arrow = find.byIcon(Icons.arrow_downward);
-        var pages = 0;
-        while (next.evaluate().isNotEmpty) {
-          pages++;
-          final position = tester
-              .state<ScrollableState>(
-                find
-                    .descendant(
-                      of: find.byType(WalkthroughOverlay),
-                      matching: find.byType(Scrollable),
-                    )
-                    .first,
-              )
-              .position;
-          expect(arrow, findsOneWidget);
-          for (var tap = 0; tap < 20 && arrow.evaluate().isNotEmpty; tap++) {
-            await tester.tapAt(tester.getCenter(arrow));
-            await settle(tester);
-          }
-          expect(arrow, findsNothing);
-          expect(position.pixels, position.maxScrollExtent);
-          await tester.tap(next);
-          await settle(tester);
-        }
-        expect(pages, greaterThan(3));
-        await closeGarden(tester);
-      });
-    }
-
-    testWidgets('shows every word of the walkthrough', (tester) async {
-      await garden.pump(
-        tester,
-        still: true,
-        size: _smallPhone,
-        bag: const {},
-        toFind: _garden,
-      );
-      while (find.text('Next').evaluate().isNotEmpty) {
-        final scroll = tester.state<ScrollableState>(
-          find
-              .descendant(
-                of: find.byType(WalkthroughOverlay),
-                matching: find.byType(Scrollable),
-              )
-              .first,
-        );
-        expect(scroll.position.maxScrollExtent, 0);
-        await tester.tap(find.text('Next'));
-        await settle(tester);
-      }
-      await closeGarden(tester);
     });
   });
 }

@@ -14,22 +14,10 @@ import 'package:seed_app/shared/widgets/phrase_text.dart';
 /// animated layers. The backdrop sits in its own [RepaintBoundary] so the
 /// fade does not invalidate the animated content above it (Impeller).
 class CelebrationOverlay extends StatelessWidget {
-  const CelebrationOverlay({
-    required this.children,
-    this.clearRect,
-    this.clearRadius,
-    super.key,
-  });
+  const CelebrationOverlay({required this.children, super.key});
 
   /// Layers stacked above the backdrop, in paint order.
   final List<Widget> children;
-
-  /// Screen rect the backdrop leaves clear, full width, so the surface
-  /// being explained stays visible. Null covers everything.
-  final Rect? clearRect;
-
-  /// Leaves only [clearRect] itself clear, with these corners.
-  final BorderRadius? clearRadius;
 
   @override
   Widget build(BuildContext context) {
@@ -38,52 +26,11 @@ class CelebrationOverlay extends StatelessWidget {
         color: Colors.black.withValues(alpha: opacityNearOpaque),
       ).animate().fadeIn(duration: durationNormal),
     );
-    final clear = clearRect;
-    final radius = clearRadius;
     return Material(
       color: Colors.transparent,
-      child: Stack(
-        children: [
-          if (clear == null)
-            backdrop
-          else if (radius != null)
-            ClipPath(clipper: _Around(radius.toRRect(clear)), child: backdrop)
-          else ...[
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: clear.top,
-              child: backdrop,
-            ),
-            Positioned(
-              top: clear.bottom,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: backdrop,
-            ),
-          ],
-          ...children,
-        ],
-      ),
+      child: Stack(children: [backdrop, ...children]),
     );
   }
-}
-
-class _Around extends CustomClipper<Path> {
-  const _Around(this.hole);
-
-  final RRect hole;
-
-  @override
-  Path getClip(Size size) => Path()
-    ..fillType = PathFillType.evenOdd
-    ..addRect(Offset.zero & size)
-    ..addRRect(hole);
-
-  @override
-  bool shouldReclip(_Around old) => old.hole != hole;
 }
 
 /// Bold white headline that fades in and drops into place after [delay].
@@ -272,9 +219,10 @@ ValueNotifier<int> _countOn(NavigatorState navigator) =>
     _celebrationCounts[navigator] ??= ValueNotifier(0);
 
 /// Presents [builder]'s widget as a full-screen celebration: transparent
-/// barrier, no transition, dismiss wired to pop. The shared launcher every
-/// `show*Celebration` helper delegates to. The dismiss callback pops once:
-/// a rapid double tap must not pop the dialog and then the route beneath.
+/// barrier, no transition, dismiss wired to close it. The shared launcher
+/// every `show*Celebration` helper delegates to. The dismiss callback works
+/// once, and only on the dialog: a rapid double tap must not pop the route
+/// beneath, nor a page that came on top meanwhile.
 ///
 /// Celebrations on one root navigator show one at a time, in call order.
 /// The future completes when this one closes, or at once when [context]
@@ -298,7 +246,9 @@ Future<void> showCelebrationOverlay(
       pageBuilder: (context, _, _) => builder(() {
         if (dismissed) return;
         dismissed = true;
-        Navigator.of(context).pop();
+        final route = ModalRoute.of(context)!;
+        final navigator = Navigator.of(context);
+        route.isCurrent ? navigator.pop() : navigator.removeRoute(route);
       }),
     );
   });

@@ -32,6 +32,7 @@ import 'package:seed_app/shared/providers/notification_providers.dart';
 import 'package:seed_app/shared/services/analytics_service.dart';
 import 'package:seed_app/shared/services/fcm_service.dart';
 import 'package:seed_app/shared/services/notification_service.dart';
+import 'package:seed_app/shared/widgets/celebration_overlay.dart';
 
 import '../features/walkthrough/walkthrough_test_support.dart';
 import '../helpers/test_helpers.dart';
@@ -103,6 +104,7 @@ void main() {
     bool withMascot = false,
     NotificationService? notifications,
     DateTime? now,
+    Stream<List<MascotModel>>? mascots,
   }) {
     return ProviderScope(
       overrides: [
@@ -115,8 +117,17 @@ void main() {
         firestoreProvider.overrideWithValue(FakeFirebaseFirestore()),
         // Home renders inside the shell; skip Firestore mascot lookups.
         hasMascotProvider.overrideWithValue(withMascot),
+        if (mascots != null) ...[
+          userOverride(const AppUserModel(uid: 'test-uid', email: 'e')),
+          allMascotsProvider.overrideWith((_) => mascots),
+        ],
         if (withMascot) ...[
           userOverride(const AppUserModel(uid: 'test-uid', email: 'e')),
+          allMascotsProvider.overrideWith(
+            (_) => Stream.value(const [
+              MascotModel(id: 'm', speciesId: 'seed', name: 'Pip'),
+            ]),
+          ),
           activeMascotProvider.overrideWith(
             (_) => Stream.value(
               const MascotModel(id: 'm', speciesId: 'seed', name: 'Pip'),
@@ -345,6 +356,67 @@ void main() {
     await pumpRedirects(tester);
   }
 
+  group('a user without a mascot', () {
+    late StreamController<List<MascotModel>> mascots;
+
+    Future<void> pumpNew(WidgetTester tester) async {
+      setLargeScreenSize(tester);
+      mascots = StreamController();
+      addTearDown(mascots.close);
+      await tester.pumpWidget(
+        buildApp(authReturning(createMockUser()), mascots: mascots.stream),
+      );
+      await pumpRedirects(tester);
+    }
+
+    final home = find.byType(HomeScreen).hitTestable();
+    final eggs = find.byType(MascotSelectionScreen);
+
+    testWidgets('sees the eggs and never Home before them', (tester) async {
+      await pumpNew(tester);
+      expect(find.byType(SplashScreen), findsWidgets);
+      expect(home, findsNothing);
+
+      mascots.add(const []);
+      await pumpRedirects(tester);
+      expect(eggs, findsOneWidget);
+      expect(home, findsNothing);
+      expect(find.byType(AppBottomNav).hitTestable(), findsNothing);
+
+      await tester.binding.handlePopRoute();
+      await pumpRedirects(tester);
+      expect(tester.takeException(), isNull);
+
+      mascots.add(const [MascotModel(id: 'm', speciesId: 'seed', name: 'Pip')]);
+      await pumpRedirects(tester);
+      expect(eggs, findsNothing);
+      expect(home, findsOneWidget);
+      await disposeAndFlush(tester);
+    });
+
+    testWidgets('gets Home when the account does not load in time', (
+      tester,
+    ) async {
+      await pumpNew(tester);
+      await tester.pump(const Duration(seconds: 5));
+      await pumpRedirects(tester);
+      expect(home, findsOneWidget);
+
+      mascots.add(const []);
+      await pumpRedirects(tester);
+      expect(eggs, findsOneWidget);
+      await disposeAndFlush(tester);
+    });
+
+    testWidgets('gets Home when the account cannot be read', (tester) async {
+      await pumpNew(tester);
+      mascots.addError(Exception('unreadable'));
+      await pumpRedirects(tester);
+      expect(home, findsOneWidget);
+      await disposeAndFlush(tester);
+    });
+  });
+
   group('Explore tab and Mascot screen', () {
     const homeTabIndex = 0;
     const exploreTabIndex = 2;
@@ -485,7 +557,9 @@ void main() {
       tester,
     ) async {
       setLargeScreenSize(tester);
-      await tester.pumpWidget(buildApp(authReturning(createMockUser())));
+      await tester.pumpWidget(
+        buildApp(authReturning(createMockUser()), withMascot: true),
+      );
       await pumpRedirects(tester);
       expect(find.byType(HomeScreen), findsOneWidget);
 
@@ -521,7 +595,11 @@ void main() {
       setLargeScreenSize(tester);
       final notifications = NotificationService.forTesting();
       await tester.pumpWidget(
-        buildApp(authReturning(createMockUser()), notifications: notifications),
+        buildApp(
+          authReturning(createMockUser()),
+          withMascot: true,
+          notifications: notifications,
+        ),
       );
       await pumpRedirects(tester);
 
@@ -545,6 +623,39 @@ void main() {
       await disposeAndFlush(tester);
     });
 
+    testWidgets('waits until an open celebration closes', (tester) async {
+      setLargeScreenSize(tester);
+      final notifications = NotificationService.forTesting();
+      await tester.pumpWidget(
+        buildApp(
+          authReturning(createMockUser()),
+          withMascot: true,
+          notifications: notifications,
+        ),
+      );
+      await pumpRedirects(tester);
+      late VoidCallback dismiss;
+      unawaited(
+        showCelebrationOverlay(tester.element(find.byType(MainShell)), (close) {
+          dismiss = close;
+          return const Text('party');
+        }),
+      );
+      await pumpRedirects(tester);
+
+      notifications.tappedRoute.value = appRoutes.dailyFact;
+      await pumpRedirects(tester);
+      expect(find.text('party'), findsOneWidget);
+      expect(locationOf(tester), appRoutes.home);
+
+      dismiss();
+      await pumpRedirects(tester);
+      expect(find.text('party'), findsNothing);
+      expect(locationOf(tester), appRoutes.dailyFact);
+
+      await disposeAndFlush(tester);
+    });
+
     testWidgets('made while signed out never opens', (tester) async {
       setLargeScreenSize(tester);
       final notifications = NotificationService.forTesting();
@@ -563,7 +674,11 @@ void main() {
       final notifications = NotificationService.forTesting()
         ..tappedRoute.value = '/log-action?category=energy';
       await tester.pumpWidget(
-        buildApp(authReturning(createMockUser()), notifications: notifications),
+        buildApp(
+          authReturning(createMockUser()),
+          withMascot: true,
+          notifications: notifications,
+        ),
       );
       await pumpRedirects(tester);
 

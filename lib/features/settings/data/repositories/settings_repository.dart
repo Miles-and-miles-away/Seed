@@ -212,11 +212,11 @@ class SettingsRepository {
     });
   }
 
-  /// Records a walkthrough item as found.
-  Future<void> markWalkthroughFound(String uid, String itemId) async {
+  /// Records walkthrough items as found.
+  Future<void> markWalkthroughFound(String uid, List<String> itemIds) async {
     await _userDoc(uid).update({
       '${AppConstants.fieldSettings}.${AppConstants.fieldWalkthroughFound}':
-          FieldValue.arrayUnion([itemId]),
+          FieldValue.arrayUnion(itemIds),
     });
   }
 

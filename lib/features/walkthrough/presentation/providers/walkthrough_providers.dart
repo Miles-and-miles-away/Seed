@@ -1,27 +1,46 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
+import 'package:seed_app/shared/providers/analytics_providers.dart';
 import '../walkthrough_items.dart';
 
 part 'walkthrough_providers.g.dart';
 
-/// Whether [item] still shimmers and pops. Nothing is pending until the
-/// mascot exists and its celebrations are done (the character does the
-/// talking), after a skip, and no checklist item is before the intro.
+/// The item Home shows next, or null. Nothing shows until the mascot exists
+/// and its celebrations are done.
 @riverpod
-bool walkthroughPending(Ref ref, WalkthroughItem item) {
+WalkthroughItem? nextWalkthroughItem(Ref ref) {
   if (!ref.watch(hasMascotProvider) ||
       ref.watch(hasNewEvolutionProvider) ||
       ref.watch(shouldShowEggDiscoveryProvider)) {
-    return false;
+    return null;
   }
   final found = ref.watch(walkthroughFoundProvider);
-  if (found == null ||
-      found.contains(item.name) ||
-      found.contains(walkthroughSkipped)) {
-    return false;
-  }
-  return item == WalkthroughItem.intro ||
-      found.contains(WalkthroughItem.intro.name);
+  return found == null ? null : WalkthroughItem.next(found);
+}
+
+/// What a new user still has to find, or null while no hunt is on.
+@riverpod
+List<WalkthroughItem>? walkthroughHunt(Ref ref) {
+  final found = ref.watch(walkthroughFoundProvider);
+  if (found == null || !ref.watch(hasMascotProvider)) return null;
+  return WalkthroughItem.hunt(found);
+}
+
+/// Ends the walkthrough before the user has seen it all. The future completes
+/// on server ack, so never while offline.
+Future<void> skipWalkthrough(WidgetRef ref) {
+  unawaited(
+    ref
+        .read(analyticsServiceProvider)
+        .logWalkthroughItemFound(item: walkthroughSkipped),
+  );
+  return ref.read(settingsProvider.notifier).markWalkthroughFound([
+    walkthroughSkipped,
+    for (final item in WalkthroughItem.features) item.name,
+  ]);
 }

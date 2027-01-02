@@ -29,8 +29,8 @@ bool isConditionMet(
     // No photo: only social sign-in sets one. The gate skips the first log.
     ProfileCompleteCondition() =>
       user.displayName != null && user.totalActionsCount >= 2,
-    WalkthroughCompleteCondition() => WalkthroughItem.checklist.every(
-      (item) => user.walkthroughFound.contains(item.name),
+    WalkthroughCompleteCondition() => user.walkthroughFound.contains(
+      WalkthroughItem.tour.name,
     ),
     EcodexCountCondition(:final count) => user.ecodexDiscovered.length >= count,
     ChallengesCompletedCondition(:final count) =>

@@ -258,8 +258,10 @@ void main() {
         await firestore.collection('users').doc(walkthroughTestUid).set({
           'uid': walkthroughTestUid,
         });
-        await repo.markWalkthroughFound(walkthroughTestUid, 'intro');
-        await repo.markWalkthroughFound(walkthroughTestUid, 'quiz');
+        await repo.markWalkthroughFound(walkthroughTestUid, [
+          'intro',
+          'garden',
+        ]);
       });
 
       Future<List<String>> found() =>
@@ -311,7 +313,7 @@ void main() {
         await tester.pump(const Duration(seconds: 1));
 
         expect(find.byType(AlertDialog), findsNothing);
-        expect(await found(), ['intro', 'quiz']);
+        expect(await found(), ['intro', 'garden']);
         expect(analytics.events, isEmpty);
       });
 

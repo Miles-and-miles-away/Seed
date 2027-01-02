@@ -63,6 +63,18 @@ class AppBottomNav extends StatelessWidget {
   /// Whether the centre Action button should render as selected.
   final bool isActionSelected;
 
+  /// The bar of a pushed route is a second one, and a global key has one place.
+  Widget _toFind(
+    WalkthroughItem item,
+    WalkthroughTarget target,
+    Widget child,
+  ) => currentIndex == null
+      ? child
+      : WalkthroughFind(
+          item: item,
+          child: KeyedSubtree(key: target.key, child: child),
+        );
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -82,23 +94,19 @@ class AppBottomNav extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: WalkthroughShimmer(
-              item: WalkthroughItem.progress,
-              atHome: currentIndex == 0,
-              child: _NavBarItem(
-                icon: Icons.calendar_today_outlined,
-                selectedIcon: Icons.calendar_today,
-                label: l10n.navProgress,
-                isSelected: currentIndex == 1,
-                onTap: () => onTabSelected(1),
-              ),
+            child: _NavBarItem(
+              icon: Icons.calendar_today_outlined,
+              selectedIcon: Icons.calendar_today,
+              label: l10n.navProgress,
+              isSelected: currentIndex == 1,
+              onTap: () => onTabSelected(1),
             ),
           ),
           Expanded(
-            child: WalkthroughShimmer(
-              item: WalkthroughItem.logAction,
-              atHome: currentIndex == 0,
-              child: _NavBarItem(
+            child: _toFind(
+              WalkthroughItem.action,
+              WalkthroughTarget.action,
+              _NavBarItem(
                 icon: Icons.add_circle_outline,
                 selectedIcon: Icons.add_circle,
                 label: l10n.navLogAction,
@@ -109,11 +117,10 @@ class AppBottomNav extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: WalkthroughShimmer(
-              item: WalkthroughItem.calculators,
-              orItems: const [WalkthroughItem.quiz, WalkthroughItem.garden],
-              atHome: currentIndex == 0,
-              child: _NavBarItem(
+            child: _toFind(
+              WalkthroughItem.explore,
+              WalkthroughTarget.explore,
+              _NavBarItem(
                 icon: Icons.explore_outlined,
                 selectedIcon: Icons.explore,
                 label: l10n.navExplore,

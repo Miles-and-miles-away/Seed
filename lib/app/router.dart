@@ -204,7 +204,7 @@ GoRouter router(Ref ref) {
 
     routes: [
       // Splash / Loading screen
-      _route(appRoutes.splash, const _SplashScreen(), name: 'splash'),
+      _route(appRoutes.splash, const SplashScreen(), name: 'splash'),
 
       // Auth routes
       GoRoute(
@@ -543,9 +543,10 @@ class _LaunchPageRoute extends PageRoute<void>
   bool get maintainState => true;
 }
 
-/// Splash screen shown while determining auth state.
-class _SplashScreen extends StatelessWidget {
-  const _SplashScreen();
+/// Splash screen shown while determining auth state, and for a new user until
+/// the account is ready.
+class SplashScreen extends StatelessWidget {
+  const SplashScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

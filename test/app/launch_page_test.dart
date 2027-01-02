@@ -62,7 +62,7 @@ class _AppState extends ConsumerState<_App> {
 }
 
 final _splash = find.byWidgetPredicate(
-  (w) => '${w.runtimeType}' == '_SplashScreen',
+  (w) => '${w.runtimeType}' == 'SplashScreen',
 );
 
 /// The test binding never reports a rasterized frame by itself.

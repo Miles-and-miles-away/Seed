@@ -22,13 +22,13 @@ import 'package:seed_app/features/garden/presentation/drawn/garden_life_painter.
 import 'package:seed_app/features/garden/presentation/garden_animator.dart';
 import 'package:seed_app/features/garden/presentation/garden_labels.dart';
 import 'package:seed_app/features/garden/presentation/providers/garden_providers.dart';
+import 'package:seed_app/features/garden/presentation/widgets/birthday_gift.dart';
 import 'package:seed_app/features/garden/presentation/widgets/garden_map.dart';
 import 'package:seed_app/features/garden/presentation/widgets/garden_panel.dart';
 import 'package:seed_app/features/garden/presentation/widgets/garden_scene.dart';
 import 'package:seed_app/features/garden/presentation/widgets/thirst_hint.dart';
 import 'package:seed_app/features/mascot/presentation/drawn/mascot_gesture.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
-import 'package:seed_app/features/walkthrough/walkthrough.dart';
 
 import '../../helpers/test_helpers.dart';
 import 'garden_test_support.dart';
@@ -1732,18 +1732,15 @@ void main() {
       await closeGarden(tester);
     });
 
-    testWidgets('waits for the walkthrough', (tester) async {
-      garden.now = DateTime(2026, 1, 2, 22);
-      await garden.pump(tester, toFind: const [WalkthroughItem.garden]);
-      await settle(tester, 20);
-      expect(activity(tester), isNot(GardenerActivity.sleep));
-      await closeGarden(tester);
-    });
-
-    testWidgets('waits for the birthday present', (tester) async {
+    testWidgets('a birthday present opens while the mascot sleeps', (
+      tester,
+    ) async {
       garden.now = DateTime(2026, 1, 2, 22);
       await garden.pump(tester, birth: DateTime(2025, 1, 2));
-      expect(activity(tester), isNot(GardenerActivity.sleep));
+      expect(activity(tester), GardenerActivity.sleep);
+      await tester.tap(find.byType(BirthdayGift));
+      await settle(tester);
+      expect(find.text('Keep it for later'), findsOneWidget);
       await closeGarden(tester);
     });
   });

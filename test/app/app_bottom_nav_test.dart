@@ -1,16 +1,13 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:seed_app/app/app_bottom_nav.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
-import 'package:seed_app/features/walkthrough/walkthrough.dart';
 
-import '../features/walkthrough/walkthrough_test_support.dart';
 import '../helpers/test_helpers.dart';
 
 void main() {
@@ -52,72 +49,20 @@ void main() {
   }
 
   group('AppBottomNav', () {
-    testWidgets('shimmers the Progress, Action and Explore items while '
-        'pending', (tester) async {
+    testWidgets('the bar of a pushed page can show beside that of the shell', (
+      tester,
+    ) async {
       await tester.pumpWidget(
-        wrap(
-          overrides: walkthroughOverrides(
-            settings: Stream.value(settingsWith([WalkthroughItem.intro])),
-          ),
+        Column(
+          textDirection: TextDirection.ltr,
+          children: [
+            for (final index in [0, null])
+              Expanded(child: wrap(currentIndex: index)),
+          ],
         ),
       );
-      await tester.pump();
-
-      final shimmers = tester
-          .widgetList<WalkthroughShimmer>(find.byType(WalkthroughShimmer))
-          .map((s) => [s.item, ...s.orItems]);
-      expect(shimmers, [
-        [WalkthroughItem.progress],
-        [WalkthroughItem.logAction],
-        [
-          WalkthroughItem.calculators,
-          WalkthroughItem.quiz,
-          WalkthroughItem.garden,
-        ],
-      ]);
-      expect(find.byType(Animate), findsNWidgets(3));
-      await flushOverlayTimers(tester);
-    });
-
-    testWidgets('the items sweep again on each return to Home', (tester) async {
-      final overrides = walkthroughOverrides(
-        settings: Stream.value(settingsWith([WalkthroughItem.intro])),
-      );
-      Future<void> show(int tab) async {
-        await tester.pumpWidget(wrap(currentIndex: tab, overrides: overrides));
-        await tester.pump();
-      }
-
-      await show(0);
-      await restSweeps(tester);
-      await show(3);
-      await restSweeps(tester);
-      await show(0);
-      expect(tester.binding.transientCallbackCount, 3);
-      await flushOverlayTimers(tester);
-    });
-
-    testWidgets('the Explore item still sweeps while only the quiz is '
-        'pending', (tester) async {
-      await tester.pumpWidget(
-        wrap(
-          overrides: walkthroughOverrides(
-            settings: Stream.value(
-              settingsWith(
-                WalkthroughItem.values.where((i) => i != WalkthroughItem.quiz),
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-
-      expect(find.byType(Animate), findsOneWidget);
-      expect(
-        find.ancestor(of: find.text('Explore'), matching: find.byType(Animate)),
-        findsOneWidget,
-      );
-      await flushOverlayTimers(tester);
+      expect(tester.takeException(), isNull);
+      expect(find.byType(AppBottomNav), findsNWidgets(2));
     });
 
     testWidgets('renders all five navigation entries', (tester) async {

@@ -57,7 +57,7 @@ sealed class EcoDexCondition with _$EcoDexCondition {
   /// Unlock when the user has set a display name and photo.
   const factory EcoDexCondition.profileComplete() = ProfileCompleteCondition;
 
-  /// Unlock once every walkthrough checklist item has been found.
+  /// Unlock once the user has finished the welcome tour.
   const factory EcoDexCondition.walkthroughComplete() =
       WalkthroughCompleteCondition;
 

@@ -2,663 +2,937 @@ import 'dart:async';
 
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:seed_app/app/app_bottom_nav.dart';
+import 'package:seed_app/app/router.dart';
 import 'package:seed_app/core/constants/app_constants.dart';
 import 'package:seed_app/core/constants/ui_constants.dart';
+import 'package:seed_app/core/theme/app_colors.dart';
+import 'package:seed_app/core/theme/app_theme.dart';
 import 'package:seed_app/features/settings/data/models/user_settings_model.dart';
 import 'package:seed_app/features/settings/data/repositories/settings_repository.dart';
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
 import 'package:seed_app/shared/widgets/celebration_overlay.dart';
-import 'package:seed_app/shared/widgets/confetti_painter.dart';
 
 import '../../helpers/test_helpers.dart';
 import 'walkthrough_test_support.dart';
 
 const _uid = walkthroughTestUid;
-const _allButQuiz = [
-  WalkthroughItem.intro,
-  WalkthroughItem.logAction,
-  WalkthroughItem.dailyChallenge,
-  WalkthroughItem.sdg,
-  WalkthroughItem.ecoFact,
-  WalkthroughItem.calculators,
-  WalkthroughItem.progress,
-];
+const _phone = Size(390, 844);
+const _titles = ["Hi, I'm Pip", '4 things to find'];
+const _found = {
+  WalkthroughItem.action: 'Log a sustainable action',
+  WalkthroughItem.challenge: 'Do a daily challenge',
+  WalkthroughItem.explore: 'Explore the mini games',
+  WalkthroughItem.garden: 'Tend the garden',
+};
+const _explorePath = '/explore-page';
 
-void main() {
-  late FakeFirebaseFirestore firestore;
-  late SettingsRepository repo;
-  late RecordingWalkthroughAnalytics analytics;
+/// Applies writes locally, but the server never acknowledges them, or
+/// [refuses] them.
+class _OfflineSettingsRepository extends SettingsRepository {
+  _OfflineSettingsRepository({required super.firestore, this.refuses = false});
 
-  setUp(() async {
-    firestore = FakeFirebaseFirestore();
-    repo = SettingsRepository(firestore: firestore);
-    analytics = RecordingWalkthroughAnalytics();
-    await firestore.collection(AppConstants.collectionUsers).doc(_uid).set({
-      'uid': _uid,
-      AppConstants.fieldSettings: <String, dynamic>{},
-    });
-  });
+  final bool refuses;
 
-  Future<void> seedFound(Iterable<WalkthroughItem> items) async {
-    for (final item in items) {
-      await repo.markWalkthroughFound(_uid, item.name);
-    }
+  @override
+  Future<void> markWalkthroughFound(String uid, List<String> itemIds) {
+    if (refuses) return Future.error(Exception('refused'));
+    unawaited(super.markWalkthroughFound(uid, itemIds));
+    return Completer<void>().future;
   }
 
-  Widget wrap(Widget child, {Stream<UserSettingsModel>? settings}) =>
-      createTestWidget(
-        scaffold: true,
-        locale: const Locale('en'),
-        overrides: walkthroughOverrides(
-          settings: settings ?? repo.watchSettings(_uid),
-          firestore: firestore,
-          analytics: analytics,
-        ),
-        child: WarmUser(child: child),
-      );
-
-  Future<void> pumpTrigger(
-    WidgetTester tester,
-    WalkthroughItem item, {
-    Stream<UserSettingsModel>? settings,
-    Size size = const Size(1200, 2400),
-  }) async {
-    sizeViewport(tester, size: size);
-    await tester.pumpWidget(
-      wrap(
-        WalkthroughTrigger(item: item, child: const Text('screen')),
-        settings: settings,
-      ),
-    );
-    await pumpUntilFound(tester, find.byType(WalkthroughOverlay));
+  @override
+  Future<void> resetWalkthrough(String uid) {
+    unawaited(super.resetWalkthrough(uid));
+    return Completer<void>().future;
   }
+}
 
-  Future<void> tapButton(WidgetTester tester, String label) async {
-    await tester.tap(find.text(label));
-    await tester.pump();
-    await tester.pump();
-  }
+/// The parts of Home that the walkthrough lights up, in their places. The
+/// challenge starts below the fold of a small phone.
+class _Home extends StatelessWidget {
+  const _Home(this.challengeHeight, this.onNavTap);
 
-  group('WalkthroughShimmer', () {
-    Widget shimmer(Iterable<WalkthroughItem> found, {Widget? child}) => wrap(
-      child ??
-          const WalkthroughShimmer(
-            item: WalkthroughItem.quiz,
-            child: Text('anchor'),
-          ),
-      settings: Stream.value(settingsWith(found)),
-    );
+  final ValueNotifier<double> challengeHeight;
+  final VoidCallback onNavTap;
 
-    testWidgets('sweeps once, then requests no frames until the gap ends', (
-      tester,
-    ) async {
-      await tester.pumpWidget(shimmer([WalkthroughItem.intro]));
-      await tester.pump();
-      expect(find.byType(Animate), findsOneWidget);
-      expect(tester.binding.hasScheduledFrame, isTrue);
-
-      // Past the sweep: the controller is idle, so nothing asks to paint.
-      await tester.pump(const Duration(milliseconds: 1100));
-      await tester.pump();
-      expect(tester.binding.hasScheduledFrame, isFalse);
-
-      // The gap ends and the next sweep starts.
-      await tester.pump(const Duration(seconds: 1));
-      expect(tester.binding.hasScheduledFrame, isTrue);
-      await flushOverlayTimers(tester);
-    });
-
-    testWidgets('rests after ten sweeps', (tester) async {
-      await tester.pumpWidget(shimmer([WalkthroughItem.intro]));
-      await tester.pump();
-      var sweeps = 0;
-      for (var second = 0; second < 40; second++) {
-        await tester.pump(const Duration(milliseconds: 1100));
-        await tester.pump();
-        final resting = !tester.binding.hasScheduledFrame;
-        await tester.pump(const Duration(seconds: 1));
-        if (resting && tester.binding.hasScheduledFrame) sweeps++;
-      }
-      expect(sweeps, 9);
-      expect(tester.binding.hasScheduledFrame, isFalse);
-      await flushOverlayTimers(tester);
-    });
-
-    testWidgets('sweeps again when its tab or page is shown again', (
-      tester,
-    ) async {
-      final tab = ValueNotifier(0);
-      addTearDown(tab.dispose);
-      await tester.pumpWidget(
-        shimmer(
-          [WalkthroughItem.intro],
-          child: ValueListenableBuilder(
-            valueListenable: tab,
-            builder: (_, index, _) => IndexedStack(
-              index: index,
-              children: [
-                for (var i = 0; i < 2; i++)
-                  TickerMode(
-                    enabled: i == index,
-                    child: i == 0
-                        ? const WalkthroughShimmer(
-                            item: WalkthroughItem.quiz,
-                            child: Text('anchor'),
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      );
-      await restSweeps(tester);
-
-      tab.value = 1;
-      await tester.pump();
-      await tester.pump();
-      expect(tester.binding.hasScheduledFrame, isFalse);
-      tab.value = 0;
-      await tester.pump();
-      expect(tester.binding.hasScheduledFrame, isTrue);
-      await restSweeps(tester);
-
-      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
-      unawaited(
-        navigator.push(
-          MaterialPageRoute<void>(builder: (_) => const SizedBox.shrink()),
-        ),
-      );
-      await tester.pumpAndSettle();
-      navigator.pop();
-      await tester.pumpAndSettle();
-      // Past the pop: only a sweep's own gap can ask for the next frame.
-      await tester.pump(const Duration(seconds: 1));
-      expect(tester.binding.hasScheduledFrame, isTrue);
-      await flushOverlayTimers(tester);
-    });
-
-    testWidgets('is the identity once found, and before the intro', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        shimmer([WalkthroughItem.intro, WalkthroughItem.quiz]),
-      );
-      await tester.pump();
-      expect(find.byType(Animate), findsNothing);
-      expect(find.text('anchor'), findsOneWidget);
-
-      await tester.pumpWidget(shimmer(const []));
-      await tester.pump();
-      expect(find.byType(Animate), findsNothing);
-    });
-
-    testWidgets('one of orItems keeps the sweep while only it is pending', (
-      tester,
-    ) async {
-      const both = WalkthroughShimmer(
-        item: WalkthroughItem.calculators,
-        orItems: [WalkthroughItem.quiz],
-        child: Text('anchor'),
-      );
-      await tester.pumpWidget(shimmer(_allButQuiz, child: both));
-      await tester.pump();
-      expect(find.byType(Animate), findsOneWidget);
-      await flushOverlayTimers(tester);
-
-      await tester.pumpWidget(
-        shimmer([..._allButQuiz, WalkthroughItem.quiz], child: both),
-      );
-      await tester.pump();
-      expect(find.byType(Animate), findsNothing);
-      expect(find.text('anchor'), findsOneWidget);
-    });
-
-    testWidgets('draws a static border under reduced motion', (tester) async {
-      await tester.pumpWidget(
-        MediaQuery(
-          data: const MediaQueryData(disableAnimations: true),
-          child: shimmer([WalkthroughItem.intro]),
-        ),
-      );
-      await tester.pump();
-      expect(find.byType(Animate), findsNothing);
-      expect(
-        find.byWidgetPredicate(
-          (w) =>
-              w is DecoratedBox && w.position == DecorationPosition.foreground,
-        ),
-        findsOneWidget,
-      );
-    });
-  });
-
-  group('WalkthroughTrigger', () {
-    testWidgets('pops once, marks the item found, then stays quiet', (
-      tester,
-    ) async {
-      await seedFound([WalkthroughItem.intro]);
-      final haptics = recordHaptics(tester);
-      late StateSetter rebuild;
-      sizeViewport(tester);
-      await tester.pumpWidget(
-        wrap(
-          StatefulBuilder(
-            builder: (_, setState) {
-              rebuild = setState;
-              return const WalkthroughTrigger(
-                item: WalkthroughItem.quiz,
-                child: Text('screen'),
-              );
-            },
-          ),
-        ),
-      );
-      await pumpUntilFound(tester, find.byType(WalkthroughOverlay));
-      expect(haptics, isEmpty);
-
-      rebuild(() {});
-      await tester.pump();
-      await tester.pump();
-      expect(find.byType(WalkthroughOverlay), findsOneWidget);
-
-      await tapButton(tester, 'Got it');
-      expect(find.byType(WalkthroughOverlay), findsNothing);
-      await settleWrites(tester);
-      expect(await foundInFirestore(firestore, _uid), ['intro', 'quiz']);
-      expect(analytics.events, ['found:quiz']);
-      await flushOverlayTimers(tester);
-    });
-
-    testWidgets('does nothing when the item is already found', (tester) async {
-      await seedFound([WalkthroughItem.intro, WalkthroughItem.quiz]);
-      sizeViewport(tester);
-      await tester.pumpWidget(
-        wrap(
-          const WalkthroughTrigger(
-            item: WalkthroughItem.quiz,
-            child: Text('screen'),
-          ),
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-
-      final container = ProviderScope.containerOf(
-        tester.element(find.text('screen')),
-      );
-      expect(container.read(walkthroughFoundProvider), {'intro', 'quiz'});
-      expect(find.byType(WalkthroughOverlay), findsNothing);
-    });
-
-    testWidgets('waits while offstage and re-arms after a reset', (
-      tester,
-    ) async {
-      final settings = StreamController<UserSettingsModel>();
-      final onstage = ValueNotifier(false);
-      addTearDown(settings.close);
-      addTearDown(onstage.dispose);
-      sizeViewport(tester);
-      await tester.pumpWidget(
-        wrap(
-          ValueListenableBuilder<bool>(
-            valueListenable: onstage,
-            builder: (_, enabled, _) => TickerMode(
-              enabled: enabled,
-              child: const WalkthroughTrigger(
-                item: WalkthroughItem.quiz,
-                child: Text('screen'),
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SingleChildScrollView(
+      child: Column(
+        children: [
+          const SizedBox(width: double.infinity),
+          const SizedBox(height: 120),
+          SizedBox.square(key: WalkthroughTarget.mascot.key, dimension: 160),
+          const WalkthroughProgress(),
+          const SizedBox(height: 270),
+          ValueListenableBuilder(
+            valueListenable: challengeHeight,
+            builder: (_, height, _) => WalkthroughFind(
+              item: WalkthroughItem.challenge,
+              child: SizedBox(
+                key: WalkthroughTarget.challenge.key,
+                width: 300,
+                height: height,
               ),
             ),
           ),
-          settings: settings.stream,
-        ),
-      );
-      settings.add(settingsWith([WalkthroughItem.intro]));
-      await tester.pump();
-      await tester.pump();
-      expect(find.byType(WalkthroughOverlay), findsNothing);
+          const SizedBox(height: 900),
+        ],
+      ),
+    ),
+    bottomNavigationBar: AppBottomNav(
+      currentIndex: 0,
+      onTabSelected: (_) => onNavTap(),
+      onActionPressed: onNavTap,
+    ),
+  );
+}
 
-      onstage.value = true;
-      await pumpUntilFound(tester, find.byType(WalkthroughOverlay));
+/// Explore, with a garden card as high as the real one.
+class _Explore extends StatelessWidget {
+  const _Explore();
 
-      await tapButton(tester, 'Got it');
-      settings.add(settingsWith([WalkthroughItem.intro, WalkthroughItem.quiz]));
-      await tester.pump();
-      expect(find.byType(WalkthroughOverlay), findsNothing);
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(),
+    body: SingleChildScrollView(
+      padding: const EdgeInsets.all(spacingLg),
+      child: Column(
+        children: [
+          WalkthroughFind(
+            item: WalkthroughItem.garden,
+            child: SizedBox(
+              key: WalkthroughTarget.garden.key,
+              width: double.infinity,
+              height: 96,
+            ),
+          ),
+          const SizedBox(height: 900),
+        ],
+      ),
+    ),
+    bottomNavigationBar: AppBottomNav(
+      currentIndex: null,
+      onTabSelected: (_) {},
+      onActionPressed: () {},
+    ),
+  );
+}
 
-      settings.add(settingsWith([WalkthroughItem.intro]));
-      await pumpUntilFound(tester, find.byType(WalkthroughOverlay));
-      expect(find.byType(WalkthroughOverlay), findsOneWidget);
-      await flushOverlayTimers(tester);
-    });
+void main() {
+  late FakeFirebaseFirestore firestore;
+  late RecordingWalkthroughAnalytics analytics;
+  late ValueNotifier<bool> onScreen;
+  late ValueNotifier<double> challengeHeight;
+  late int navTaps;
 
-    testWidgets('a screen reader hears each page', (tester) async {
-      final semantics = tester.ensureSemantics();
-      await seedFound([WalkthroughItem.intro]);
-      await pumpTrigger(tester, WalkthroughItem.calculators);
+  setUpAll(loadTestFonts);
 
-      Future<void> fadeIn() async {
-        for (var i = 0; i < 3; i++) {
-          await tester.pump(durationSlow);
-        }
-      }
-
-      final live = find.semantics.byPredicate(
-        (node) => node.flagsCollection.isLiveRegion,
-      );
-      await fadeIn();
-      final first = live.evaluate().single.label;
-      await tapButton(tester, 'Next');
-      await fadeIn();
-      final second = live.evaluate().single.label;
-
-      expect(first, isNotEmpty);
-      expect(second, isNotEmpty);
-      expect(second, isNot(first));
-      semantics.dispose();
-      await flushOverlayTimers(tester);
-    });
-
-    for (final still in const [false, true]) {
-      testWidgets('an arrow scrolls on, reduced motion: $still', (
-        tester,
-      ) async {
-        final semantics = tester.ensureSemantics();
-        tester.platformDispatcher
-          ..textScaleFactorTestValue = 2
-          ..accessibilityFeaturesTestValue = FakeAccessibilityFeatures(
-            disableAnimations: still,
-          );
-        addTearDown(tester.platformDispatcher.clearAllTestValues);
-        await seedFound([WalkthroughItem.intro]);
-        await pumpTrigger(
-          tester,
-          WalkthroughItem.sdg,
-          size: const Size(320, 568),
-        );
-        await tester.pump();
-        while (find.text('Next').evaluate().isNotEmpty) {
-          await tapButton(tester, 'Next');
-        }
-        for (var i = 0; i < 5; i++) {
-          await tester.pump(durationNormal);
-        }
-
-        final arrow = find.byIcon(Icons.arrow_downward);
-        expect(arrow, findsOneWidget);
-        final view = find.descendant(
-          of: find.byType(WalkthroughOverlay),
-          matching: find.byType(SingleChildScrollView),
-        );
-        final tappable = find.semantics.byAction(SemanticsAction.tap);
-        expect(
-          [for (final node in tappable.evaluate()) node.label],
-          ['Got it', 'Skip the tour'],
-        );
-        final strip = find.ancestor(
-          of: arrow,
-          matching: find.byType(GestureDetector),
-        );
-        final stripHeight = tester.getSize(strip.first).height;
-        expect(stripHeight, greaterThanOrEqualTo(kMinInteractiveDimension));
-        final position = tester
-            .state<ScrollableState>(
-              find.descendant(of: view, matching: find.byType(Scrollable)),
-            )
-            .position;
-
-        // Beside the arrow, just above the button.
-        await tester.tapAt(
-          tester.getRect(view).bottomLeft + const Offset(4, -4),
-        );
-        await tester.pump();
-        final step = position.viewportDimension - stripHeight;
-        expect(position.pixels, still ? step : 0);
-        await tester.pump(durationNormal * 2);
-        await tester.pump();
-        expect(position.pixels, step);
-        expect(find.byType(WalkthroughOverlay), findsOneWidget);
-
-        position.jumpTo(position.maxScrollExtent);
-        await tester.pump();
-        await tester.pump();
-        expect(arrow, findsNothing);
-        semantics.dispose();
-        await flushOverlayTimers(tester);
-      });
-    }
-
-    testWidgets('system back does not dismiss the overlay', (tester) async {
-      await seedFound([WalkthroughItem.intro]);
-      await pumpTrigger(tester, WalkthroughItem.quiz);
-
-      await tester.binding.handlePopRoute();
-      await tester.pump();
-      expect(find.byType(WalkthroughOverlay), findsOneWidget);
-      await flushOverlayTimers(tester);
-    });
+  setUp(() {
+    navTaps = 0;
+    firestore = FakeFirebaseFirestore();
+    analytics = RecordingWalkthroughAnalytics();
+    onScreen = ValueNotifier(true);
+    addTearDown(onScreen.dispose);
+    challengeHeight = ValueNotifier(100);
+    addTearDown(challengeHeight.dispose);
   });
 
-  group('CelebrationOverlay', () {
-    final backdrop = find.byWidgetPredicate(
-      (w) =>
-          w is Container &&
-          w.color == Colors.black.withValues(alpha: opacityNearOpaque),
+  Future<void> store(List<String> found) =>
+      firestore.collection(AppConstants.collectionUsers).doc(_uid).set({
+        'uid': _uid,
+        AppConstants.fieldSettings: {AppConstants.fieldWalkthroughFound: found},
+      });
+
+  Future<List<String>> stored() => foundInFirestore(firestore, _uid);
+
+  Future<void> pumpHome(
+    WidgetTester tester, {
+    Size size = _phone,
+    double textScale = 1,
+    bool still = false,
+    Locale locale = const Locale('en'),
+    Stream<UserSettingsModel>? settings,
+    bool refuses = false,
+    List<Override> overrides = const [],
+  }) async {
+    sizeViewport(tester, size: size);
+    tester.platformDispatcher
+      ..textScaleFactorTestValue = textScale
+      ..accessibilityFeaturesTestValue = FakeAccessibilityFeatures(
+        disableAnimations: still,
+      );
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    final repository = _OfflineSettingsRepository(
+      firestore: firestore,
+      refuses: refuses,
     );
-
-    Future<void> pumpOverlay(WidgetTester tester, {Rect? clearRect}) async {
-      sizeViewport(tester, size: const Size(400, 800));
-      await tester.pumpWidget(
-        MaterialApp(
-          home: CelebrationOverlay(clearRect: clearRect, children: const []),
-        ),
-      );
-      await tester.pumpAndSettle();
-    }
-
-    testWidgets('a clear rect splits the backdrop above and below it', (
-      tester,
-    ) async {
-      const clear = Rect.fromLTRB(0, 100, 400, 180);
-      await pumpOverlay(tester, clearRect: clear);
-
-      expect(backdrop, findsNWidgets(2));
-      expect(
-        tester.getRect(backdrop.first),
-        const Rect.fromLTRB(0, 0, 400, 100),
-      );
-      expect(
-        tester.getRect(backdrop.last),
-        const Rect.fromLTRB(0, 180, 400, 800),
-      );
-    });
-
-    testWidgets('without one, a single backdrop covers the screen', (
-      tester,
-    ) async {
-      await pumpOverlay(tester);
-
-      expect(backdrop, findsOneWidget);
-      expect(tester.getRect(backdrop), const Rect.fromLTRB(0, 0, 400, 800));
-    });
-  });
-
-  group('WalkthroughOverlay', () {
-    testWidgets('steps through pages without the checklist', (tester) async {
-      await seedFound([
-        WalkthroughItem.intro,
-        WalkthroughItem.sdg,
-        WalkthroughItem.ecoFact,
-      ]);
-      await pumpTrigger(tester, WalkthroughItem.calculators);
-
-      await expectCentred(tester, find.text('Next'));
-      await tapButton(tester, 'Next');
-      await tapButton(tester, 'Next');
-      await tapButton(tester, 'Next');
-      expect(find.text('Got it'), findsOneWidget);
-      expect(find.text('THINGS TO FIND'), findsNothing);
-      expect(find.byType(TimedConfettiLayer), findsNothing);
-
-      await tapButton(tester, 'Got it');
-      await flushOverlayTimers(tester);
-    });
-
-    for (final still in const [false, true]) {
-      testWidgets('an arrow scrolls on, reduced motion: $still', (
-        tester,
-      ) async {
-        final semantics = tester.ensureSemantics();
-        tester.platformDispatcher
-          ..textScaleFactorTestValue = 2
-          ..accessibilityFeaturesTestValue = FakeAccessibilityFeatures(
-            disableAnimations: still,
-          );
-        addTearDown(tester.platformDispatcher.clearAllTestValues);
-        await seedFound([WalkthroughItem.intro]);
-        await pumpTrigger(
-          tester,
-          WalkthroughItem.sdg,
-          size: const Size(320, 568),
-        );
-        await tester.pump();
-        while (find.text('Next').evaluate().isNotEmpty) {
-          await tapButton(tester, 'Next');
-        }
-        for (var i = 0; i < 5; i++) {
-          await tester.pump(durationNormal);
-        }
-
-        final arrow = find.byIcon(Icons.arrow_downward);
-        expect(arrow, findsOneWidget);
-        final view = find.descendant(
-          of: find.byType(WalkthroughOverlay),
-          matching: find.byType(SingleChildScrollView),
-        );
-        final tappable = find.semantics.byAction(SemanticsAction.tap);
-        expect(
-          [for (final node in tappable.evaluate()) node.label],
-          ['Got it', 'Skip the tour'],
-        );
-        final strip = find.ancestor(
-          of: arrow,
-          matching: find.byType(GestureDetector),
-        );
-        expect(
-          tester.getSize(strip.first).height,
-          greaterThanOrEqualTo(kMinInteractiveDimension),
-        );
-        final position = tester
-            .state<ScrollableState>(
-              find.descendant(of: view, matching: find.byType(Scrollable)),
-            )
-            .position;
-
-        // Beside the arrow, just above the button.
-        await tester.tapAt(
-          tester.getRect(view).bottomLeft + const Offset(4, -4),
-        );
-        await tester.pump();
-        final step =
-            position.viewportDimension - tester.getSize(strip.first).height;
-        expect(position.pixels, still ? step : 0);
-        await tester.pump(durationNormal * 2);
-        await tester.pump();
-        expect(position.pixels, step);
-        expect(find.byType(WalkthroughOverlay), findsOneWidget);
-
-        position.jumpTo(position.maxScrollExtent);
-        await tester.pump();
-        await tester.pump();
-        expect(arrow, findsNothing);
-        semantics.dispose();
-        await flushOverlayTimers(tester);
-      });
-    }
-
-    testWidgets('the last item ends with confetti and a completed event', (
-      tester,
-    ) async {
-      await seedFound([..._allButQuiz, WalkthroughItem.garden]);
-      await pumpTrigger(tester, WalkthroughItem.quiz);
-
-      expect(find.text('Next'), findsOneWidget);
-      await tapButton(tester, 'Next');
-      expect(find.textContaining("That's everything"), findsOneWidget);
-      expect(find.byType(TimedConfettiLayer), findsOneWidget);
-      expect(find.text('THINGS TO FIND'), findsNothing);
-      expect(find.text('Skip the tour'), findsNothing);
-
-      await tapButton(tester, 'Got it');
-      expect(find.byType(WalkthroughOverlay), findsNothing);
-      await settleWrites(tester);
-      expect(analytics.events, ['found:quiz', 'completed']);
-      await flushOverlayTimers(tester);
-    });
-
-    testWidgets("the intro greets by name, ends on Let's go, ticks nothing", (
-      tester,
-    ) async {
-      await pumpTrigger(tester, WalkthroughItem.intro);
-      await pumpUntilFound(tester, find.textContaining("Hi, I'm Pip"));
-
-      expect(find.textContaining("Hi, I'm Pip"), findsOneWidget);
-      expect(find.text('Pip'), findsOneWidget);
-      await tapButton(tester, 'Next');
-      expect(find.text("Let's go"), findsOneWidget);
-      expect(find.byIcon(Icons.check_circle), findsNothing);
-      expect(find.byIcon(Icons.radio_button_unchecked), findsNWidgets(8));
-
-      await tapButton(tester, "Let's go");
-      expect(find.byType(WalkthroughOverlay), findsNothing);
-      await settleWrites(tester);
-      expect(await foundInFirestore(firestore, _uid), ['intro']);
-      await flushOverlayTimers(tester);
-    });
-
-    testWidgets('skip ends the tour, and finds nothing', (tester) async {
-      final pages = <int?>[];
-      sizeViewport(tester);
-      await tester.pumpWidget(
-        wrap(
-          WalkthroughTrigger(
-            item: WalkthroughItem.intro,
-            onPage: pages.add,
-            child: const WalkthroughTrigger(
-              item: WalkthroughItem.quiz,
-              child: Text('screen'),
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => ValueListenableBuilder(
+            valueListenable: onScreen,
+            builder: (_, enabled, child) =>
+                TickerMode(enabled: enabled, child: child!),
+            child: WarmUser(
+              child: WalkthroughTrigger(
+                child: _Home(challengeHeight, () => navTaps++),
+              ),
             ),
           ),
         ),
-      );
-      await pumpUntilFound(tester, find.byType(WalkthroughOverlay));
+        GoRoute(path: _explorePath, builder: (_, _) => const _Explore()),
+        GoRoute(
+          path: appRoutes.garden,
+          builder: (_, _) => const Scaffold(body: Text('the garden')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      createTestWidget(
+        locale: locale,
+        theme: appTheme(Brightness.light),
+        router: router,
+        overrides: [
+          ...walkthroughOverrides(
+            settings: settings ?? repository.watchSettings(_uid),
+            firestore: firestore,
+            analytics: analytics,
+          ),
+          settingsRepositoryProvider.overrideWithValue(repository),
+          ...overrides,
+        ],
+        child: const SizedBox.shrink(),
+      ),
+    );
+    await pumpUntilFound(tester, find.byType(WalkthroughOverlay));
+    await tester.pumpAndSettle();
+  }
 
-      await tapButton(tester, 'Skip the tour');
-      await settleWrites(tester);
+  Future<void> tap(WidgetTester tester, String label) async {
+    await tester.tap(find.text(label));
+    await tester.pumpAndSettle();
+    await settleWrites(tester);
+  }
 
-      expect(find.byType(WalkthroughOverlay), findsNothing);
-      expect(pages.last, isNull);
-      expect(await foundInFirestore(firestore, _uid), [walkthroughSkipped]);
-      expect(analytics.events, isEmpty);
-      await flushOverlayTimers(tester);
-    });
+  final overlay = find.byType(WalkthroughOverlay);
+  final card = find.descendant(
+    of: overlay,
+    matching: find.byWidgetPredicate(
+      (w) => w is Material && w.borderRadius == borderRadiusXl,
+    ),
+  );
 
-    testWidgets('a replayed intro never shows the completion page', (
+  ScrollableState homeScroll(WidgetTester tester) => tester.state(
+    find.descendant(of: find.byType(_Home), matching: find.byType(Scrollable)),
+  );
+
+  void expectClear(WidgetTester tester, WalkthroughTarget target) => expect(
+    tester.getRect(card).overlaps(tester.getRect(find.byKey(target.key))),
+    isFalse,
+    reason: 'the card covers the ${target.name}',
+  );
+
+  void expectLit(WidgetTester tester, WalkthroughTarget target) {
+    final lit = tester.getRect(find.byKey(target.key));
+    final paint = find.descendant(
+      of: overlay,
+      matching: find.byWidgetPredicate(
+        (w) =>
+            w is CustomPaint &&
+            w.painter.runtimeType.toString() == '_ScrimPainter',
+      ),
+    );
+    expect(
+      tester.renderObject(paint),
+      paints
+        ..path(
+          includes: [lit.topLeft - const Offset(2, -20)],
+          excludes: [lit.center],
+        )
+        ..rrect(
+          rrect: borderRadiusLg.toRRect(
+            lit.intersect(Offset.zero & tester.view.physicalSize),
+          ),
+        ),
+    );
+  }
+
+  /// The part that glows for [item].
+  Finder glow(WalkthroughItem item) => find.descendant(
+    of: find.byWidgetPredicate((w) => w is WalkthroughFind && w.item == item),
+    matching: find.byType(AbsorbPointer),
+  );
+
+  Future<void> toExplore(WidgetTester tester) async {
+    unawaited(
+      GoRouter.of(tester.element(find.byType(_Home))).push(_explorePath),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> toHome(WidgetTester tester) async {
+    GoRouter.of(tester.element(find.byType(_Explore))).pop();
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> open(WidgetTester tester, WalkthroughItem item) async {
+    await tester.ensureVisible(glow(item));
+    await tester.pumpAndSettle();
+    await tester.tapAt(tester.getTopLeft(glow(item)) + const Offset(20, 20));
+    await tester.pumpAndSettle();
+  }
+
+  group('the hello', () {
+    testWidgets('has two steps over the mascot, then starts the hunt', (
       tester,
     ) async {
-      await seedFound(WalkthroughItem.checklist);
-      await pumpTrigger(tester, WalkthroughItem.intro);
+      await store([]);
+      final haptics = recordHaptics(tester);
+      await pumpHome(tester);
 
-      await tapButton(tester, 'Next');
-      expect(find.text("Let's go"), findsOneWidget);
-      expect(find.byType(TimedConfettiLayer), findsNothing);
-      await flushOverlayTimers(tester);
+      final place = tester.getRect(card);
+      final next = tester.getRect(find.byType(FilledButton));
+      for (final (page, title) in _titles.indexed) {
+        expect(
+          tester
+              .widget<Opacity>(
+                find.ancestor(
+                  of: find.text(title),
+                  matching: find.byType(Opacity),
+                ),
+              )
+              .opacity,
+          1,
+        );
+        expectLit(tester, WalkthroughTarget.mascot);
+        expectClear(tester, WalkthroughTarget.mascot);
+        expect(tester.getRect(card), place, reason: 'step $page');
+        if (page == 0) {
+          expect(tester.getRect(find.byType(FilledButton)), next);
+          await tap(tester, 'Next');
+        }
+      }
+      for (final title in _found.values) {
+        expect(find.text(title), findsOneWidget);
+      }
+      expect(haptics, isEmpty);
+      expect(find.byType(AbsorbPointer).evaluate(), isNotEmpty);
+      await tap(tester, "Let's go");
+
+      expect(overlay, findsNothing);
+      expect(await stored(), [walkthroughWelcomed]);
+      expect(analytics.events, ['found:$walkthroughWelcomed']);
+      expect(find.text('0 of 4 found'), findsOneWidget);
+    });
+
+    testWidgets('one tap on Skip ends it, with the news of today', (
+      tester,
+    ) async {
+      await store([]);
+      await pumpHome(tester);
+      await tap(tester, 'Skip');
+
+      expect(overlay, findsNothing);
+      expect(await stored(), [walkthroughSkipped, 'gardenNews']);
+      expect(analytics.events, ['found:$walkthroughSkipped']);
+    });
+
+    testWidgets('system back skips it and stays on Home', (tester) async {
+      await store([]);
+      await pumpHome(tester);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await settleWrites(tester);
+
+      expect(overlay, findsNothing);
+      expect(find.byType(_Home), findsOneWidget);
+      expect(await stored(), [walkthroughSkipped, 'gardenNews']);
+    });
+
+    testWidgets('without motion each step is there at once', (tester) async {
+      final platform = tester.platformDispatcher
+        ..accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+          disableAnimations: true,
+        );
+      addTearDown(platform.clearAccessibilityFeaturesTestValue);
+      await store([]);
+      await pumpHome(tester, still: true, size: const Size(320, 568));
+      await tester.tap(find.text('Next'));
+      await tester.pump();
+      final title = find.ancestor(
+        of: find.text(_titles[1]),
+        matching: find.byType(Opacity),
+      );
+      expect(tester.widget<Opacity>(title).opacity, 1);
+      await tester.pump(const Duration(milliseconds: 100));
+      // A fast second tap does not end it.
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle();
+      expect(overlay, findsOneWidget);
+      await tap(tester, 'Skip');
+    });
+
+    testWidgets('each step starts at the top of a text that scrolls', (
+      tester,
+    ) async {
+      await store([]);
+      await pumpHome(tester, size: const Size(320, 568), textScale: 3);
+      final text = tester
+          .state<ScrollableState>(
+            find.descendant(of: card, matching: find.byType(Scrollable)),
+          )
+          .position;
+      expect(text.maxScrollExtent, greaterThan(0));
+      await tester.drag(find.text(_titles[0]), const Offset(0, -60));
+      await tester.pumpAndSettle();
+      expect(text.pixels, greaterThan(0));
+      await tap(tester, 'Next');
+      expect(text.pixels, 0);
+      await tap(tester, 'Skip');
+    });
+
+    testWidgets('scrolls back to the mascot, and ends at the top of Home', (
+      tester,
+    ) async {
+      final settings = StreamController<UserSettingsModel>();
+      addTearDown(settings.close);
+      await store([]);
+      await pumpHome(
+        tester,
+        size: const Size(320, 568),
+        settings: settings.stream,
+      );
+      final home = homeScroll(tester);
+      home.position.jumpTo(200);
+      settings.add(const UserSettingsModel());
+      await tester.pumpAndSettle();
+      expect(home.position.pixels, lessThan(200));
+      expectLit(tester, WalkthroughTarget.mascot);
+      expectClear(tester, WalkthroughTarget.mascot);
+
+      await tap(tester, 'Skip');
+      expect(home.position.pixels, 0);
+    });
+
+    testWidgets('texts of unequal length keep the card in place', (
+      tester,
+    ) async {
+      await store([]);
+      await pumpHome(tester, locale: const Locale('ja'), textScale: 1.3);
+      final heights = {
+        for (final step in tester.renderObjectList<RenderBox>(
+          find.descendant(of: card, matching: find.byType(Opacity)),
+        ))
+          step.size.height,
+      };
+      expect(heights.length, greaterThan(1));
+      final place = tester.getRect(card);
+      await tap(tester, '次へ');
+      expect(tester.getRect(card), place);
+      await tap(tester, 'はじめる');
+    });
+
+    testWidgets('a screen reader hears one step at a time', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await store([]);
+      await pumpHome(tester);
+      final live = find.semantics.byPredicate(
+        (node) => node.flagsCollection.isLiveRegion,
+      );
+      expect(live.evaluate().single.label, contains(_titles[0]));
+      await tap(tester, 'Next');
+      expect(live.evaluate().single.label, contains(_titles[1]));
+      expect(find.bySemanticsLabel('Step 2 of 2'), findsOneWidget);
+      await tap(tester, 'Skip');
+      semantics.dispose();
     });
   });
+
+  group('the hunt', () {
+    testWidgets('each glowing part explains itself once, in any order', (
+      tester,
+    ) async {
+      await store([walkthroughWelcomed]);
+      await pumpHome(tester);
+      const order = [
+        WalkthroughItem.explore,
+        WalkthroughItem.challenge,
+        WalkthroughItem.action,
+        WalkthroughItem.garden,
+      ];
+      for (final (i, item) in order.indexed) {
+        expect(find.text('$i of 4 found'), findsOneWidget);
+        if (item == WalkthroughItem.garden) await toExplore(tester);
+        await open(tester, item);
+        expect(find.text(_found[item]!), findsOneWidget);
+        expectLit(tester, item.target);
+        expectClear(tester, item.target);
+        await tap(tester, 'Got it');
+        expect(overlay, findsNothing);
+        expect(glow(item), findsNothing);
+      }
+      await toHome(tester);
+      expect(navTaps, 0);
+      expect(find.textContaining('of 4 found'), findsNothing);
+      expect(await stored(), [
+        walkthroughWelcomed,
+        'explore',
+        'challenge',
+        'action',
+        'garden',
+        'tour',
+        'gardenNews',
+      ]);
+      expect(analytics.events, [
+        'found:explore',
+        'found:challenge',
+        'found:action',
+        'found:garden',
+        'completed',
+      ]);
+      await tester.tap(find.byIcon(Icons.explore_outlined));
+      expect(navTaps, 1);
+    });
+
+    testWidgets('two quick taps open one card', (tester) async {
+      await store([walkthroughWelcomed]);
+      await pumpHome(tester);
+      final part = tester.widget<GestureDetector>(
+        find
+            .descendant(
+              of: find.widgetWithIcon(WalkthroughFind, Icons.explore_outlined),
+              matching: find.byType(GestureDetector),
+            )
+            .first,
+      );
+      // Both taps in one frame, before the first card covers the part.
+      part.onTap!();
+      part.onTap!();
+      await tester.pumpAndSettle();
+      await tap(tester, 'Got it');
+      expect(overlay, findsNothing);
+      expect(analytics.events, ['found:explore']);
+    });
+
+    testWidgets('finds nothing when something else closes the card', (
+      tester,
+    ) async {
+      await store([walkthroughWelcomed]);
+      await pumpHome(tester);
+      await open(tester, WalkthroughItem.explore);
+      Navigator.of(tester.element(overlay)).pop();
+      await tester.pumpAndSettle();
+      await settleWrites(tester);
+      expect(await stored(), [walkthroughWelcomed]);
+      expect(analytics.events, isEmpty);
+    });
+
+    testWidgets('goes on where it was after a restart', (tester) async {
+      await store([walkthroughWelcomed, 'action']);
+      await pumpHome(tester);
+      expect(overlay, findsNothing);
+      expect(find.text('1 of 4 found'), findsOneWidget);
+      expect(glow(WalkthroughItem.action), findsNothing);
+      expect(glow(WalkthroughItem.explore), findsOneWidget);
+    });
+
+    testWidgets('Skip ends it, with the news of today', (tester) async {
+      await store([walkthroughWelcomed]);
+      await pumpHome(tester);
+      await tap(tester, 'Skip');
+      for (final item in WalkthroughItem.finds) {
+        expect(glow(item), findsNothing);
+      }
+      expect(overlay, findsNothing);
+      expect(await stored(), [
+        walkthroughWelcomed,
+        walkthroughSkipped,
+        'gardenNews',
+      ]);
+      expect(analytics.events, ['found:$walkthroughSkipped']);
+    });
+
+    testWidgets('a screen reader opens a part by its name', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await store([walkthroughWelcomed]);
+      await pumpHome(tester);
+      tester.semantics.tap(find.semantics.byLabel('Explore the mini games'));
+      await tester.pumpAndSettle();
+      expect(overlay, findsOneWidget);
+      await tap(tester, 'Got it');
+      semantics.dispose();
+    });
+
+    testWidgets('without motion the gold stands still', (tester) async {
+      await store([walkthroughWelcomed]);
+      await pumpHome(tester, still: true);
+      expect(glow(WalkthroughItem.action), findsOneWidget);
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    testWidgets('the light moves in the same frame as a scroll', (
+      tester,
+    ) async {
+      await store([walkthroughWelcomed]);
+      await pumpHome(tester, size: const Size(375, 667));
+      await open(tester, WalkthroughItem.challenge);
+      final home = homeScroll(tester).position;
+      home.jumpTo(home.pixels - 20);
+      await tester.pump();
+
+      final edge = tester
+          .getRect(find.byKey(WalkthroughTarget.challenge.key))
+          .topCenter;
+      final pixel = await tester.runAsync(() async {
+        final image = await captureImage(
+          tester.element(find.byType(Navigator)),
+        );
+        final bytes = (await image.toByteData())!;
+        final row = edge.dy.floor() - 1;
+        final at = (row * image.width + edge.dx.floor()) * 4;
+        image.dispose();
+        return [for (var i = 0; i < 3; i++) bytes.getUint8(at + i)];
+      });
+      final gold = AppColors.gold.toARGB32();
+      expect(pixel, [gold >> 16 & 0xff, gold >> 8 & 0xff, gold & 0xff]);
+      await tap(tester, 'Got it');
+    });
+
+    testWidgets('lifts a challenge that grows, and drops one that shrinks', (
+      tester,
+    ) async {
+      await store([walkthroughWelcomed]);
+      await pumpHome(tester, size: const Size(375, 667));
+      await open(tester, WalkthroughItem.challenge);
+      final before = homeScroll(tester).position.pixels;
+
+      challengeHeight.value = 200;
+      await tester.pumpAndSettle();
+      expect(homeScroll(tester).position.pixels, greaterThan(before));
+      expectLit(tester, WalkthroughTarget.challenge);
+      expectClear(tester, WalkthroughTarget.challenge);
+
+      challengeHeight.value = 100;
+      await tester.pumpAndSettle();
+      expect(homeScroll(tester).position.pixels, before);
+      await tap(tester, 'Got it');
+    });
+
+    testWidgets('a challenge taller than the screen shows its top', (
+      tester,
+    ) async {
+      challengeHeight.value = 700;
+      await store([walkthroughWelcomed]);
+      await pumpHome(tester, size: const Size(320, 568));
+      await open(tester, WalkthroughItem.challenge);
+      final challenge = find.byKey(WalkthroughTarget.challenge.key);
+      expect(tester.getTopLeft(challenge).dy, spacingLg);
+      await tap(tester, 'Got it');
+    });
+
+    testWidgets('the garden goes to the top of Explore, under its bar', (
+      tester,
+    ) async {
+      await store([walkthroughWelcomed]);
+      await pumpHome(tester);
+      await toExplore(tester);
+      final explore =
+          tester
+              .state<ScrollableState>(
+                find.descendant(
+                  of: find.byType(_Explore),
+                  matching: find.byType(Scrollable),
+                ),
+              )
+              .position
+            ..jumpTo(60);
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(200, 80));
+      await tester.pumpAndSettle();
+      expect(find.text('Tend the garden'), findsOneWidget);
+      expect(explore.pixels, 0);
+      expectLit(tester, WalkthroughTarget.garden);
+      expectClear(tester, WalkthroughTarget.garden);
+      await tap(tester, 'Got it');
+    });
+
+    testWidgets('the light follows a part that moves', (tester) async {
+      await store([walkthroughWelcomed]);
+      await pumpHome(tester);
+      await open(tester, WalkthroughItem.challenge);
+      final home = homeScroll(tester).position;
+      home.jumpTo(home.pixels - 40);
+      await tester.pumpAndSettle();
+      expectLit(tester, WalkthroughTarget.challenge);
+      await tap(tester, 'Got it');
+    });
+  });
+
+  group('a new feature', () {
+    testWidgets('shows once to a user of the older tour and opens', (
+      tester,
+    ) async {
+      await store(['intro', 'quiz']);
+      await pumpHome(tester);
+      expect(find.text('New: our garden'), findsOneWidget);
+      expectLit(tester, WalkthroughTarget.explore);
+      await tap(tester, 'Visit the garden');
+
+      expect(find.text('the garden'), findsOneWidget);
+      expect(overlay, findsNothing);
+      expect(await stored(), ['intro', 'quiz', 'gardenNews']);
+      expect(analytics.events, ['found:gardenNews']);
+    });
+
+    testWidgets('goes away for good with No thanks', (tester) async {
+      await store([walkthroughSkipped]);
+      await pumpHome(tester);
+      await tap(tester, 'No thanks');
+
+      expect(overlay, findsNothing);
+      expect(find.byType(_Home), findsOneWidget);
+      expect(await stored(), [walkthroughSkipped, 'gardenNews']);
+      expect(analytics.events, ['found:gardenNews_$walkthroughSkipped']);
+    });
+
+    testWidgets('shows one at each start, the oldest first', (tester) async {
+      // Another item stands in for a second feature.
+      final secondFeature = nextWalkthroughItemProvider.overrideWith((ref) {
+        final found = ref.watch(walkthroughFoundProvider);
+        return found == null
+            ? null
+            : WalkthroughItem.next(
+                found,
+                news: const [
+                  WalkthroughItem.gardenNews,
+                  WalkthroughItem.explore,
+                ],
+              );
+      });
+      await store(['tour']);
+      await pumpHome(tester, overrides: [secondFeature]);
+      expect(find.text('New: our garden'), findsOneWidget);
+      await tap(tester, 'Visit the garden');
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.text('the garden'), findsOneWidget);
+      expect(overlay, findsNothing);
+      expect(await stored(), ['tour', 'gardenNews']);
+      GoRouter.of(tester.element(find.text('the garden'))).go('/');
+      await tester.pumpAndSettle();
+      expect(overlay, findsNothing);
+      await flushOverlayTimers(tester);
+
+      await pumpHome(tester, overrides: [secondFeature]);
+      expect(find.text(_found[WalkthroughItem.explore]!), findsOneWidget);
+      await flushOverlayTimers(tester);
+    });
+
+    testWidgets('leaves the tour free to replay after a tab out of it', (
+      tester,
+    ) async {
+      await store(['intro']);
+      await pumpHome(tester);
+      await tap(tester, 'Visit the garden');
+      GoRouter.of(tester.element(find.text('the garden'))).go('/');
+      await tester.pumpAndSettle();
+      expect(overlay, findsNothing);
+
+      await store([]);
+      await tester.pumpAndSettle();
+      expect(find.text(_titles[0]), findsOneWidget);
+      await tap(tester, 'Skip');
+    });
+  });
+
+  group('the trigger', () {
+    testWidgets('shows nothing to a user who knows it all', (tester) async {
+      await store(['intro', 'gardenNews']);
+      await pumpHome(tester);
+      expect(overlay, findsNothing);
+    });
+
+    testWidgets('waits off screen, and starts again after a reset', (
+      tester,
+    ) async {
+      final settings = StreamController<UserSettingsModel>();
+      addTearDown(settings.close);
+      await store([]);
+      onScreen.value = false;
+      await pumpHome(tester, settings: settings.stream);
+      settings.add(const UserSettingsModel());
+      await tester.pumpAndSettle();
+      expect(overlay, findsNothing);
+
+      onScreen.value = true;
+      await tester.pumpAndSettle();
+      expect(overlay, findsOneWidget);
+      await tap(tester, 'Skip');
+      expect(overlay, findsNothing);
+
+      settings.add(settingsWith(WalkthroughItem.values));
+      await tester.pumpAndSettle();
+      expect(overlay, findsNothing);
+      settings.add(const UserSettingsModel());
+      await tester.pumpAndSettle();
+      expect(overlay, findsOneWidget);
+      await tap(tester, 'Skip');
+    });
+
+    testWidgets('replays while the server is out of reach', (tester) async {
+      await store([]);
+      await pumpHome(tester);
+      await tap(tester, 'Next');
+      await tap(tester, 'Skip');
+      expect(await stored(), [walkthroughSkipped, 'gardenNews']);
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(_Home)),
+      );
+      unawaited(container.read(settingsProvider.notifier).resetWalkthrough());
+      await tester.pumpAndSettle();
+      expect(find.text(_titles[0]), findsOneWidget);
+      await tap(tester, 'Skip');
+      expect(overlay, findsNothing);
+      expect(await stored(), [walkthroughSkipped, 'gardenNews']);
+    });
+
+    testWidgets('does not come back when the server refuses the save', (
+      tester,
+    ) async {
+      final settings = StreamController<UserSettingsModel>();
+      addTearDown(settings.close);
+      await store([]);
+      await pumpHome(tester, settings: settings.stream, refuses: true);
+      settings.add(const UserSettingsModel());
+      await tester.pumpAndSettle();
+      await tap(tester, 'Skip');
+
+      settings.add(settingsWith(WalkthroughItem.values));
+      await tester.pumpAndSettle();
+      settings.add(const UserSettingsModel());
+      await tester.pumpAndSettle();
+      expect(overlay, findsNothing);
+    });
+
+    testWidgets('saves nothing when something else closes the card', (
+      tester,
+    ) async {
+      await store([]);
+      await pumpHome(tester);
+      onScreen.value = false;
+      await tester.pump();
+      Navigator.of(tester.element(overlay)).pop();
+      await tester.pumpAndSettle();
+      await settleWrites(tester);
+      expect(await stored(), isEmpty);
+      expect(analytics.events, isEmpty);
+
+      onScreen.value = true;
+      await tester.pumpAndSettle();
+      expect(overlay, findsOneWidget);
+      await tap(tester, 'Skip');
+    });
+
+    testWidgets('waits for a celebration, and for Home after it', (
+      tester,
+    ) async {
+      final settings = StreamController<UserSettingsModel>();
+      addTearDown(settings.close);
+      await store([]);
+      await pumpHome(tester, settings: settings.stream);
+      late VoidCallback dismiss;
+      unawaited(
+        showCelebrationOverlay(tester.element(find.byType(_Home)), (onDismiss) {
+          dismiss = onDismiss;
+          return const SizedBox.expand();
+        }),
+      );
+      await tester.pumpAndSettle();
+      settings.add(const UserSettingsModel());
+      await tester.pumpAndSettle();
+      expect(overlay, findsNothing);
+
+      onScreen.value = false;
+      await tester.pump();
+      dismiss();
+      await tester.pumpAndSettle();
+      expect(overlay, findsNothing);
+
+      onScreen.value = true;
+      await tester.pumpAndSettle();
+      expect(overlay, findsOneWidget);
+      await tap(tester, 'Skip');
+    });
+  });
+
+  for (final locale in const [Locale('en'), Locale('ja'), Locale('es')]) {
+    for (final size in const [Size(320, 568), Size(375, 667), _phone]) {
+      testWidgets('leaves what it lights in sight in $locale on $size', (
+        tester,
+      ) async {
+        for (final scale in const [1.3, 2.0, 3.0]) {
+          await store([]);
+          await pumpHome(tester, size: size, textScale: scale, locale: locale);
+          final button = find.descendant(
+            of: overlay,
+            matching: find.byType(FilledButton),
+          );
+          for (final item in [
+            WalkthroughItem.tour,
+            WalkthroughItem.tour,
+            ...WalkthroughItem.finds,
+          ]) {
+            if (item == WalkthroughItem.garden) await toExplore(tester);
+            if (item != WalkthroughItem.tour) await open(tester, item);
+            expectClear(tester, item.target);
+            expect(button.hitTestable(), findsOneWidget);
+            await tester.tap(button);
+            await tester.pumpAndSettle();
+            await settleWrites(tester);
+          }
+          expect(overlay, findsNothing);
+          expect(await stored(), contains('tour'));
+          await tester.pumpWidget(const SizedBox.shrink());
+        }
+      });
+    }
+    for (final found in const [
+      <String>[],
+      ['intro'],
+    ]) {
+      for (final scale in const [1.0, 2.0]) {
+        testWidgets('fits a small phone in $locale at text scale $scale, '
+            'found: $found', (tester) async {
+          await store(found);
+          await pumpHome(
+            tester,
+            size: const Size(320, 568),
+            textScale: scale,
+            locale: locale,
+          );
+          final screen = Offset.zero & const Size(320, 568);
+          for (final type in [TextButton, FilledButton]) {
+            final button = find.descendant(
+              of: overlay,
+              matching: find.byType(type),
+            );
+            final rect = tester.getRect(button);
+            expect(screen.expandToInclude(rect), screen);
+            expect(button.hitTestable(), findsOneWidget);
+          }
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+  }
 }

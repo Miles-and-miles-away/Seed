@@ -71,6 +71,15 @@ int _differentPixels(Uint8List a, Uint8List b) {
   return count;
 }
 
+CustomPainter _paintOf(WidgetTester tester) => tester
+    .widget<CustomPaint>(
+      find.descendant(
+        of: find.byType(DrawnEgg),
+        matching: find.byType(CustomPaint),
+      ),
+    )
+    .painter!;
+
 void main() {
   const egg = HatchingEgg(size: 100, child: SizedBox.square(key: _new));
   const smoke = EvolutionSmoke(
@@ -78,6 +87,19 @@ void main() {
     before: SizedBox.square(key: _old),
     after: SizedBox.square(key: _new),
   );
+
+  testWidgets('a tint colours the shell', (tester) async {
+    Future<void> pumpEgg(Color? tint) =>
+        _pump(tester, DrawnEgg(size: 100, tint: tint));
+    await pumpEgg(null);
+    final plain = _paintOf(tester);
+    await pumpEgg(Colors.red);
+    expect(_paintOf(tester).shouldRepaint(plain), isTrue);
+    await pumpEgg(Colors.red);
+    final red = _paintOf(tester);
+    await pumpEgg(Colors.red);
+    expect(_paintOf(tester).shouldRepaint(red), isFalse);
+  });
 
   testWidgets('the mascot mounts only when the egg splits', (tester) async {
     await _pump(tester, egg);

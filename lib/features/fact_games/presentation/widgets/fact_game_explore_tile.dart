@@ -15,13 +15,11 @@ class FactGameExploreTile extends ConsumerWidget {
   const FactGameExploreTile({
     required this.entry,
     required this.needed,
-    this.dimmed = false,
     super.key,
   });
 
   final ExploreEntry entry;
   final int needed;
-  final bool dimmed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -30,7 +28,7 @@ class FactGameExploreTile extends ConsumerWidget {
     final locked = loaded && count < needed;
     return ExploreTile(
       entry: entry,
-      dimmed: dimmed,
+      stacked: true,
       subtitle: locked
           ? AppLocalizations.of(context).factGamesLockedProgress(count, needed)
           : null,

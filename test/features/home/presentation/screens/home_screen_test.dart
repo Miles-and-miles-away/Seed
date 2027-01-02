@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:seed_app/app/router.dart';
+import 'package:seed_app/core/constants/ui_constants.dart';
 import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 import 'package:seed_app/core/theme/app_theme.dart';
 import 'package:seed_app/features/actions/data/models/action_model.dart';
@@ -25,6 +26,7 @@ import 'package:seed_app/features/home/presentation/widgets/sync_icon_button.dar
 import 'package:seed_app/features/mascot/data/models/mascot_model.dart';
 import 'package:seed_app/features/mascot/presentation/providers/mascot_providers.dart';
 import 'package:seed_app/features/mascot/presentation/widgets/mascot_display.dart';
+import 'package:seed_app/features/mascot/presentation/widgets/mascot_speech_bubble.dart';
 import 'package:seed_app/features/sdg/presentation/widgets/sdg_carousel.dart';
 import 'package:seed_app/features/settings/settings.dart';
 import 'package:seed_app/features/walkthrough/walkthrough.dart';
@@ -98,7 +100,6 @@ void main() {
       WidgetTester tester, {
       Locale? locale,
       TextScaler textScaler = TextScaler.noScaling,
-      Stream<List<MascotModel>>? mascots,
       bool hasMascot = false,
       List<Override> overrides = const [],
     }) async {
@@ -107,7 +108,7 @@ void main() {
           overrides: [
             hasMascotProvider.overrideWithValue(hasMascot),
             allMascotsProvider.overrideWith(
-              (_) => mascots ?? Stream.value(const <MascotModel>[]),
+              (_) => Stream.value(const <MascotModel>[]),
             ),
             homeVisitSignalProvider.overrideWith(_StubHomeVisitSignal.new),
             todayChallengeActionProvider.overrideWithValue(
@@ -144,38 +145,86 @@ void main() {
       }
     }
 
-    testWidgets('anchors the walkthrough intro and three shimmers', (
+    testWidgets('holds the parts that the walkthrough lights up', (
       tester,
     ) async {
-      // Tall enough for the SDG carousel sliver to build.
       sizeViewport(tester);
-      await pumpHomeScreen(tester);
+      await pumpHomeScreen(tester, hasMascot: true);
 
-      final trigger = tester.widget<WalkthroughTrigger>(
-        find.byType(WalkthroughTrigger),
-      );
-      expect(trigger.item, WalkthroughItem.intro);
+      Finder part(WalkthroughTarget target) => find.byKey(target.key);
+      expect(find.byType(WalkthroughTrigger), findsOneWidget);
+      expect(part(WalkthroughTarget.mascot), findsOneWidget);
       expect(
-        tester.getTopLeft(find.byType(WalkthroughRemainingCard)).dy,
-        greaterThan(tester.getTopLeft(find.byType(DailyChallengeCard)).dy),
+        tester.widget(part(WalkthroughTarget.challenge)),
+        isA<DailyChallengeCard>(),
       );
-      final shimmers = tester
-          .widgetList<WalkthroughShimmer>(find.byType(WalkthroughShimmer))
-          .map((s) => s.item)
-          .toSet();
-      expect(shimmers, {
-        WalkthroughItem.ecoFact,
-        WalkthroughItem.dailyChallenge,
-        WalkthroughItem.sdg,
-      });
-      expect(
-        find.ancestor(
-          of: find.byType(SettingsIconButton),
-          matching: find.byType(WalkthroughShimmer),
+
+      await disposeAndFlush(tester);
+    });
+
+    testWidgets('the walkthrough keeps clear of the mascot at large text', (
+      tester,
+    ) async {
+      sizeViewport(tester, size: const Size(800, 568));
+      await pumpHomeScreen(
+        tester,
+        hasMascot: true,
+        textScaler: const TextScaler.linear(2),
+        overrides: [
+          nextWalkthroughItemProvider.overrideWithValue(WalkthroughItem.tour),
+        ],
+      );
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      final card = find.descendant(
+        of: find.byType(WalkthroughOverlay),
+        matching: find.byWidgetPredicate(
+          (w) => w is Material && w.borderRadius == borderRadiusXl,
         ),
-        findsNothing,
       );
+      final mascot = tester.getRect(find.byKey(WalkthroughTarget.mascot.key));
+      expect(mascot.top, greaterThan(0));
+      expect(mascot.bottom, lessThan(tester.getRect(card).top));
+      await disposeAndFlush(tester);
+    });
 
+    for (final item in [null, WalkthroughItem.tour]) {
+      testWidgets('the mascot greets, or lives on under the walkthrough: '
+          '${item?.name}', (tester) async {
+        sizeViewport(tester);
+        await pumpHomeScreen(
+          tester,
+          hasMascot: true,
+          overrides: [nextWalkthroughItemProvider.overrideWithValue(item)],
+        );
+        await tester.pump();
+        expect(
+          find.byType(WalkthroughOverlay),
+          item == null ? findsNothing : findsOneWidget,
+        );
+        final mascot = find.byType(MascotDisplay);
+        expect(tester.widget<MascotDisplay>(mascot).greets, item == null);
+        expect(TickerMode.valuesOf(tester.element(mascot)).enabled, isTrue);
+        await disposeAndFlush(tester);
+      });
+    }
+
+    testWidgets('the mascot gives a clue and no greeting in the hunt', (
+      tester,
+    ) async {
+      sizeViewport(tester);
+      await pumpHomeScreen(
+        tester,
+        hasMascot: true,
+        overrides: [
+          nextWalkthroughItemProvider.overrideWithValue(null),
+          walkthroughHuntProvider.overrideWithValue([WalkthroughItem.garden]),
+        ],
+      );
+      final mascot = find.byType(MascotDisplay);
+      expect(tester.widget<MascotDisplay>(mascot).greets, isFalse);
+      expect(find.textContaining('Our garden glows'), findsOneWidget);
       await disposeAndFlush(tester);
     });
 
@@ -258,34 +307,12 @@ void main() {
       await disposeAndFlush(tester);
     });
 
-    testWidgets('displays mascot selection prompt when no mascot', (
-      tester,
-    ) async {
-      await pumpHomeScreen(tester);
-
-      // Verify mascot selection prompt is shown (uses localized strings)
-      // The button has a pets icon
-      expect(find.byIcon(Icons.pets), findsOneWidget);
-
-      await disposeAndFlush(tester);
-    });
-
-    testWidgets('no mascot prompt while the user doc loads', (tester) async {
-      final pending = StreamController<List<MascotModel>>();
-      addTearDown(pending.close);
-
-      await pumpHomeScreen(tester, mascots: pending.stream);
-
-      expect(find.byIcon(Icons.pets), findsNothing);
-
-      await disposeAndFlush(tester);
-    });
-
     group('a mascot in bed', () {
       Future<void> pumpAsleep(
         WidgetTester tester, {
         required bool? asleep,
         bool back = false,
+        bool hunts = false,
         TextScaler textScaler = TextScaler.noScaling,
       }) => pumpHomeScreen(
         tester,
@@ -301,8 +328,23 @@ void main() {
           mascotAsleepProvider.overrideWith(() => _Asleep(asleep)),
           dailyGreetingDueProvider.overrideWithValue(true),
           returningAfterBreakProvider.overrideWithValue(back),
+          walkthroughHuntProvider.overrideWithValue(
+            hunts ? [WalkthroughItem.garden] : null,
+          ),
         ],
       );
+
+      for (final asleep in [true, false]) {
+        testWidgets('its clue has a tail only awake: asleep $asleep', (
+          tester,
+        ) async {
+          await pumpAsleep(tester, asleep: asleep, hunts: true);
+          final bubble = tester.widget<SpeechBubble>(find.byType(SpeechBubble));
+          expect(bubble.text, contains('Our garden glows'));
+          expect(bubble.tail, asleep ? isNull : isNotNull);
+          await disposeAndFlush(tester);
+        });
+      }
 
       testWidgets('leaves one sign, and is back once it wakes', (tester) async {
         await pumpAsleep(tester, asleep: true);
@@ -598,19 +640,6 @@ void main() {
       // Looking for SDG goal indicators - there should be 17 goals
       // At least some should be visible in the carousel
       expect(find.byType(SdgCarousel), findsOneWidget);
-
-      await disposeAndFlush(tester);
-    });
-
-    testWidgets('mascot selection has proper styling', (tester) async {
-      await pumpHomeScreen(tester);
-
-      // Find the mascot selection container (has gradient decoration)
-      final mascotContainer = find.ancestor(
-        of: find.byIcon(Icons.pets),
-        matching: find.byType(Container),
-      );
-      expect(mascotContainer, findsAtLeast(1));
 
       await disposeAndFlush(tester);
     });

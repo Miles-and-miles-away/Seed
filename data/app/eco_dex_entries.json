@@ -1232,9 +1232,9 @@
       "condition": {
         "type": "walkthroughComplete"
       },
-      "hintEn": "Find everything on the Things to find list to discover this entry",
-      "hintJa": "「見つけるもの」リストをすべて見つけてこのエントリーを発見しましょう",
-      "hintEs": "Encuentra todo en la lista «Cosas por descubrir» para desbloquear esta entrada"
+      "hintEn": "Finish the welcome tour to discover this entry. You can replay it in Settings",
+      "hintJa": "アプリ案内を最後まで見て、このエントリーを発見しましょう。設定からもう一度見られます",
+      "hintEs": "Completa el recorrido de bienvenida para desbloquear esta entrada. Puedes repetirlo en Ajustes"
     },
     {
       "id": "bio_11",

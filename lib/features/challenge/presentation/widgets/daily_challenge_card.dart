@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,7 +13,6 @@ import 'package:seed_app/features/challenge/domain/models/challenge_templates.da
 import 'package:seed_app/features/challenge/presentation/providers/challenge_providers.dart';
 import 'package:seed_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:seed_app/features/settings/presentation/widgets/daily_reminder_tiles.dart';
-import 'package:seed_app/features/walkthrough/walkthrough.dart';
 import 'package:seed_app/shared/providers/notification_providers.dart';
 import 'package:seed_app/shared/widgets/error_display.dart';
 import 'package:seed_app/shared/widgets/no_word_break.dart';
@@ -91,7 +88,7 @@ class DailyChallengeCard extends ConsumerWidget {
       return _CompletedCard(
         theme: theme,
         l10n: l10n,
-        onTap: () => _openFact(context, ref),
+        onTap: () => context.push(appRoutes.dailyFact),
       );
     }
 
@@ -102,7 +99,7 @@ class DailyChallengeCard extends ConsumerWidget {
       challenge: challenge,
       action: action,
       streak: ref.watch(challengeStreakProvider),
-      onTap: (route) => _explainThenOpen(context, ref, route),
+      onTap: context.push,
     );
   }
 }
@@ -478,31 +475,4 @@ class _StreakBadge extends StatelessWidget {
       ),
     );
   }
-}
-
-const _item = WalkthroughItem.dailyChallenge;
-
-/// Explains the card the first time it is tapped, then navigates.
-Future<void> _explainThenOpen(
-  BuildContext context,
-  WidgetRef ref,
-  String route,
-) async {
-  if (ref.read(walkthroughPendingProvider(_item))) {
-    await showWalkthroughItem(context, _item);
-    if (!context.mounted) return;
-  }
-  await context.push(route);
-}
-
-/// One explanation per tap: the inbox explains itself on arrival, so the
-/// card is ticked silently here.
-Future<void> _openFact(BuildContext context, WidgetRef ref) {
-  if (ref.read(walkthroughPendingProvider(_item))) {
-    // Not awaited: offline, the write only completes on server ack.
-    unawaited(
-      ref.read(settingsProvider.notifier).markWalkthroughFound(_item.name),
-    );
-  }
-  return context.push(appRoutes.dailyFact);
 }

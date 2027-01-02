@@ -8,7 +8,6 @@ import 'package:seed_app/core/l10n/generated/app_localizations.dart';
 /// view, and the way back to the mascot while the user looks round.
 class GardenControls extends StatelessWidget {
   const GardenControls({
-    required this.shopKey,
     required this.showsShop,
     required this.following,
     required this.onFollow,
@@ -26,8 +25,6 @@ class GardenControls extends StatelessWidget {
     ),
     shape: RoundedRectangleBorder(borderRadius: borderRadiusLg),
   );
-
-  final Key shopKey;
 
   /// Whether the camera shows the shop hut.
   final ValueListenable<bool> showsShop;
@@ -50,7 +47,6 @@ class GardenControls extends StatelessWidget {
               builder: (_, isShown, button) =>
                   isShown ? const SizedBox.shrink() : button!,
               child: FilledButton.tonalIcon(
-                key: shopKey,
                 onPressed: onShop,
                 style: FilledButton.styleFrom(minimumSize: _least),
                 icon: const Icon(Icons.storefront),

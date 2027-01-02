@@ -16,6 +16,7 @@ import '../features/mascot/mascot.dart';
 import '../shared/providers/analytics_providers.dart';
 import '../shared/providers/day_change_provider.dart';
 import '../shared/providers/notification_providers.dart';
+import '../shared/widgets/celebration_overlay.dart';
 import 'app_bottom_nav.dart';
 import 'router.dart';
 
@@ -45,9 +46,15 @@ class _MainShellState extends ConsumerState<MainShell> {
   final _shownEvolutions = <String>{};
   final _shownHatchIds = <String>{};
 
+  /// Ends the wait for the account of a new user, who may be offline.
+  static const _patience = Duration(seconds: 5);
+  bool _waits = true;
+  late final Timer _wait;
+
   @override
   void initState() {
     super.initState();
+    _wait = Timer(_patience, () => setState(() => _waits = false));
     // The shell only shows once signed in, so a tap from a cold start
     // waits here for the auth redirects to settle.
     _tappedRoute.addListener(_openTappedRoute);
@@ -156,37 +163,57 @@ class _MainShellState extends ConsumerState<MainShell> {
 
   @override
   void dispose() {
+    _wait.cancel();
     _tappedRoute.removeListener(_openTappedRoute);
     super.dispose();
   }
 
-  void _openTappedRoute() {
+  Future<void> _openTappedRoute() async {
     final route = _tappedRoute.value;
     if (route == null || !mounted) return;
     _tappedRoute.value = null;
+    // A page that opens now would lie under the celebration, or trap it.
+    await celebrationsDone(context);
+    if (!mounted) return;
     final router = GoRouter.of(context);
     // Replace an open action log rather than stack a second one.
     if (router.state.uri.path == appRoutes.actionLog &&
         route != appRoutes.dailyFact) {
-      router.pushReplacement(route);
+      unawaited(router.pushReplacement(route));
     } else if (route == appRoutes.dailyFact) {
       // Pushing a Home-branch page from a root route duplicates the shell.
       router.go(route);
     } else {
-      router.push(route);
+      unawaited(router.push(route));
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: widget.navigationShell,
-      bottomNavigationBar: AppBottomNav(
-        currentIndex: widget.navigationShell.currentIndex,
-        onTabSelected: _onItemTapped,
-        onActionPressed: _onActionPressed,
-        onActionHover: _onActionHover,
-      ),
+    final cover = switch (ref.watch(allMascotsProvider)) {
+      AsyncValue(value: final mascots?) =>
+        mascots.isEmpty ? const MascotSelectionScreen() : null,
+      AsyncValue(hasError: true) => null,
+      _ => _waits ? const SplashScreen() : null,
+    };
+    return Stack(
+      children: [
+        // Covered, not replaced: the router asks its navigators about back.
+        Visibility(
+          visible: cover == null,
+          maintainState: true,
+          child: Scaffold(
+            body: widget.navigationShell,
+            bottomNavigationBar: AppBottomNav(
+              currentIndex: widget.navigationShell.currentIndex,
+              onTabSelected: _onItemTapped,
+              onActionPressed: _onActionPressed,
+              onActionHover: _onActionHover,
+            ),
+          ),
+        ),
+        ?cover,
+      ],
     );
   }
 

@@ -196,10 +196,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get mascotSelectionTitle => 'あなたの相棒を選ぼう';
+  String get mascotSelectionTitle => 'タマゴを選ぼう';
 
   @override
-  String get mascotSelectionSubtitle => 'この小さな相棒は、あなたのサステナブルな旅と一緒に成長していきます！';
+  String get mascotSelectionSubtitle => '中で相棒が待っています。あなたと一緒に成長します。';
+
+  @override
+  String get mascotSelectionOtherEgg => '別のタマゴを選ぶ';
+
+  @override
+  String get eggTree => '木';
 
   @override
   String get mascotNameLabel => '相棒に名前をつけよう';
@@ -3017,116 +3023,93 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String walkthroughIntro1(String name) {
-    return 'はじめまして、$nameです。Seedは毎日の小さな選択を習慣に変えるアプリ。あなたが続けるほど、わたしも育ちます。';
+  String walkthroughIntroTitle(String name) {
+    return 'こんにちは、$nameです';
   }
 
   @override
-  String get walkthroughIntro2 =>
-      'このアプリには見た目以上のものがあります。見つけてほしいもののリストを作りました。金色に光っているものは、まだ見つけていない場所です。';
+  String get walkthroughIntroText => '毎日の小さな選択を習慣に。あなたが続けるほど、わたしも育ちます。';
 
   @override
-  String get walkthroughItemLogAction => 'アクションの記録方法を見る';
+  String get walkthroughActionTitle => 'サステナブルなアクションを記録';
 
   @override
-  String get walkthroughItemDailyChallenge => '今日のチャレンジ';
+  String get walkthroughActionText => 'アクションを選ぶと、減らせたCO2が分かります。';
 
   @override
-  String get walkthroughItemSdg => 'SDGsを知る';
+  String get walkthroughChallengeTitle => '1日1つのチャレンジに挑戦';
 
   @override
-  String get walkthroughItemEcoFact => '今日のエコファクト';
+  String get walkthroughChallengeText => '達成すると、今日のエコファクトを解除できます。';
 
   @override
-  String get walkthroughItemCalculators => '計算ツールを知る';
+  String get walkthroughExploreTitle => 'ミニゲームを探索';
 
   @override
-  String get walkthroughItemQuiz => '「多い？ 少ない？」で遊ぶ';
+  String get walkthroughExploreText => 'クイズで遊んだり、毎日の選択肢を比べたりできます。';
 
   @override
-  String get walkthroughItemGarden => 'ガーデンを訪ねる';
+  String get walkthroughGardenTitle => 'ガーデンのお世話';
 
   @override
-  String get walkthroughItemProgress => '進み具合を見る';
+  String get walkthroughGardenText => '種を植えて、水をあげて、成長を見守りましょう。';
 
   @override
-  String get walkthroughLogAction1 =>
-      'ここがSeedの中心です。今日やったことを選ぶと、減らせたCO2をわたしが数えます。';
+  String get walkthroughGardenNewsTitle => '新登場：わたしたちのガーデン';
 
   @override
-  String get walkthroughDailyChallenge1 =>
-      '毎日新しいチャレンジが一つ。達成すると今日のエコファクトが開き、チャレンジの連続記録も続きます。';
+  String get walkthroughGardenNewsText =>
+      'ひまわりの種があなたを待っています。水をあげて育てましょう。他の種はポイントで交換できます。';
 
   @override
-  String get walkthroughSdg1 =>
-      '17の持続可能な開発目標は、世界のやることリスト。それぞれのターゲット、これまでの進み具合、役に立つアクションが見られます。';
+  String get walkthroughGardenNewsOpen => 'ガーデンを訪ねる';
 
   @override
-  String get walkthroughEcoFact1 => '毎日ここに新しいエコファクトが届きます。今日のチャレンジを達成すると開けます。';
+  String get walkthroughNoThanks => '閉じる';
 
   @override
-  String get walkthroughCalculators1 =>
-      '3つの計算ツールで2つの選択肢を並べて比べられます。移動：好きな手段を組み合わせた2つのルート。環境に優しい方を選んだら、アクションとして記録できます。';
+  String walkthroughStep(int step, int total) {
+    final intl.NumberFormat stepNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String stepString = stepNumberFormat.format(step);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '全$totalStringステップ中$stepString';
+  }
 
   @override
-  String get walkthroughCalculators2 => '食事：2つの献立を材料ごとに比較。軽い方を選んだら、こちらも記録できます。';
+  String walkthroughHuntTitle(int count) {
+    return '見つけるものは$countつ';
+  }
 
   @override
-  String get walkthroughCalculators3 =>
-      '家庭のエネルギー：シャワーから乾燥機まで、2つの習慣を比較。学ぶためのツールで、ポイントはつきません。';
+  String get walkthroughHuntText => '金色に光っています。見つけたらタップしてください。わたしがヒントを出します。';
 
   @override
-  String get walkthroughCalculators4 =>
-      'その下の「エネルギーの行き先」では、日々の習慣を、LED 1時間、スマホ充電1回、ケトル1L、扇風機1時間のいずれかを基準にランキングで見られます。';
+  String get walkthroughGotIt => '了解';
 
   @override
-  String get walkthroughQuiz1 =>
-      '2つのもの、1つの問い：どちらがCO2を多く出す？連続正解を伸ばしましょう。ポイントはなし、自慢できるだけです。';
+  String get walkthroughActionClue => '下のバーの、金色の「＋」をタップ！';
 
   @override
-  String get walkthroughGarden1 =>
-      'ここはわたしたちのガーデンです。いつでも「探索」の一番上から来られます。指でなぞると見回せて、つまむと拡大・縮小できます。';
+  String get walkthroughChallengeClue => 'わたしの少し下に、光るものがあります。';
 
   @override
-  String get walkthroughGarden2 => 'あなたへの贈り物があります。ひまわりの種です。種袋に入れておきました。';
+  String get walkthroughExploreClue => '下のバーに、金色のコンパスがあります。';
 
   @override
-  String get walkthroughGarden3 => '種をタップして花壇を選んでください。わたしが植えます。';
+  String get walkthroughGardenClue => '「探索」の上に、光るガーデンがあります。';
 
   @override
-  String get walkthroughGarden4 =>
-      'しずくマークは、種や植物ののどが渇いたしるしです。タップしてくれれば、わたしが水をあげます。種は、最初の水で芽を出しますよ！';
-
-  @override
-  String get walkthroughGarden5 =>
-      'ショップには、他の種や雨、新しい土地があります。アクションで貯めたポイントで交換できます。交換しても、レベルは下がりません。';
-
-  @override
-  String get walkthroughProgress1 => 'カレンダー：記録した日と、1日の目標。';
-
-  @override
-  String get walkthroughProgress2 =>
-      'インパクト：減らせたCO2を、木、車の走行距離、スマホの充電回数、ハンバーガーの個数に換算。';
-
-  @override
-  String get walkthroughProgress3 =>
-      'エコ図鑑：Seedを使うなかで見つかる地球の豆知識。一つ一つが小さな知識で、ポイントではありません。';
-
-  @override
-  String get walkthroughComplete =>
-      'これで全部です。もうSeedのことはよく分かりましたね。エコ図鑑に新しい発見が待っています。一緒に育っていきましょう。';
-
-  @override
-  String get walkthroughChecklistTitle => '見つけるもの';
+  String walkthroughProgress(int found, int total) {
+    return '$total個中$found個発見';
+  }
 
   @override
   String get walkthroughNext => '次へ';
-
-  @override
-  String get walkthroughSkip => '案内をスキップ';
-
-  @override
-  String get walkthroughGotIt => 'わかった';
 
   @override
   String get walkthroughStart => 'はじめる';
@@ -3138,8 +3121,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsReplayWalkthroughSubtitle => 'マスコットがもう一度アプリを案内します';
 
   @override
-  String get settingsReplayWalkthroughConfirm =>
-      'アプリ案内をもう一度見ますか？見つけるまで、すべてがまた金色に光ります。';
+  String get settingsReplayWalkthroughConfirm => 'ホームで短い案内がもう一度始まります。';
 
   @override
   String get settingsReplayWalkthroughAction => 'もう一度見る';

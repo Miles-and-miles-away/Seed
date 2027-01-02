@@ -17,7 +17,7 @@ final _uid = NotifierProvider<_Value<String?>, String?>(() => _Value('a'));
 final _gift = NotifierProvider<_Value<int>, int>(() => _Value(0));
 
 final _toured = UserSettingsModel(
-  walkthroughFound: [WalkthroughItem.intro.name],
+  walkthroughFound: [WalkthroughItem.tour.name],
 );
 
 class _Value<T> extends Notifier<T> {
@@ -203,30 +203,26 @@ void main() {
     expect(asleep(), isTrue);
   });
 
-  sleepTest('a birthday present keeps it up, then 2 minutes more', (
-    tester,
-  ) async {
+  sleepTest('a birthday present does not keep it up', (tester) async {
     await openAt(tester, 23);
     container.read(_gift.notifier).put(1);
-    expect(asleep(), isFalse);
-    await tester.pump(const Duration(minutes: 5));
-    expect(asleep(), isFalse);
-    container.read(_gift.notifier).put(0);
-    await tester.pump(const Duration(seconds: 119));
-    expect(asleep(), isFalse);
-    await tester.pump(const Duration(seconds: 1));
     expect(asleep(), isTrue);
   });
 
-  sleepTest('the welcome tour keeps it up, a skip does not', (tester) async {
-    await openAt(tester, 23);
-    set(const UserSettingsModel());
-    expect(asleep(), isFalse);
-    set(const UserSettingsModel(walkthroughFound: [walkthroughSkipped]));
-    expect(asleep(), isFalse);
-    await tester.pump(const Duration(minutes: 2));
-    expect(asleep(), isTrue);
-  });
+  for (final done in [walkthroughWelcomed, walkthroughSkipped]) {
+    sleepTest('the hello keeps it up, then 2 minutes more: $done', (
+      tester,
+    ) async {
+      await openAt(tester, 23);
+      set(const UserSettingsModel());
+      await tester.pump(const Duration(minutes: 5));
+      expect(asleep(), isFalse);
+      set(UserSettingsModel(walkthroughFound: [done]));
+      expect(asleep(), isFalse);
+      await tester.pump(const Duration(minutes: 2));
+      expect(asleep(), isTrue);
+    });
+  }
 
   sleepTest('a new bed time counts at once', (tester) async {
     await openAt(tester, 23);
